@@ -265,7 +265,7 @@
     "sent": "Inviato il {{time}}",
     "otherRegisters": "Altri registri di fatturazione",
     "title": "Registro e chiusure",
-    "register": "Registro della piattaforma",
+    "register": "Registro",
     "mine": "Fatture ricevute da CasaZen",
     "intro": "Consulta le versioni XML, gli esiti e i movimenti delle commissioni.",
     "allKinds": "Tutte le origini",
@@ -275,35 +275,30 @@
     "kind": "Origine fattura",
     "status": "Stato SDI",
     "xml": "Scarica XML",
-    "detail": "Dettaglio fattura",
     "close": "Chiudi",
     "error": "Impossibile completare la richiesta.",
     "actionError": "Operazione non completata. Aggiorna la pratica e controlla i dati e la presa in carico.",
     "loading": "Caricamento…",
-    "base": "Imponibile",
-    "vat": "IVA",
     "total": "Totale",
     "origin": "Origine",
     "problem": "Motivo",
     "claim": "Prendi in carico",
     "assigned": "La pratica è in carico a un altro operatore.",
     "code": "Codice destinatario verificato",
-    "vatNumber": "Partita IVA del destinatario",
-    "fiscalCode": "Codice fiscale del destinatario",
+    "vatNumber": "Partita IVA",
+    "fiscalCode": "Codice fiscale",
     "sameNumber": "Compila solo i campi da correggere. Il nuovo XML mantiene numero, data e importo.",
     "resend": "Correggi e metti in invio",
     "retry": "Ripeti i controlli",
     "externalRef": "Riferimento fiscale esterno",
-    "manual": "Registra emissione manuale",
     "movements": "Movimenti riconciliati",
     "history": "Storico degli invii",
     "monthly": "Chiusura commissioni",
-    "monthlyHint": "Elabora un mese concluso per preparare le commissioni per fornitore e valuta. CasaZen tiene conto dei rimborsi. Conferma l’invio di ogni documento da Fatturazione e SDI.",
+    "monthlyHint": "Elabora un mese concluso per preparare le fatture delle commissioni. CasaZen tiene conto dei rimborsi.",
     "period": "Mese concluso",
     "runClose": "Elabora il mese",
     "created_one": "Nuova fattura: {{count}}.",
     "created_other": "Nuove fatture: {{count}}.",
-    "open": "Apri pratica",
     "rejections": "Scarti SDI",
     "reload": "Aggiorna",
     "empty": "Nessuna fattura per questa selezione.",
@@ -346,8 +341,8 @@
     "direct": "Prestazione",
     "credit": "Nota di credito",
     "confirmClose": {
-      "title": "Elabora il mese {{month}}?",
-      "description": "CasaZen prepara le fatture delle commissioni di questo mese concluso. Controlla il mese prima di confermare."
+      "title": "Elabori {{month}}?",
+      "description": "CasaZen prepara le fatture delle commissioni. Nessun documento parte allo SDI senza conferma."
     },
     "aiCredit": "Ricarica AI",
     "sdiCredit": "Ricarica documenti SDI",
@@ -358,7 +353,15 @@
     "pilotTitle": "Pilota Agency · Prospetto non fiscale",
     "pilotDiscount": "Canone {{amount}} · Sconto 100% (−{{amount}})",
     "pilotTotal": "Totale dovuto {{amount}}",
-    "pilotNote": "Nessun addebito. La promozione non scade automaticamente."
+    "pilotNote": "Nessun addebito. La promozione non scade automaticamente.",
+    "documents_one": "{{count}} documento",
+    "documents_other": "{{count}} documenti",
+    "loadError": "Impossibile caricare il registro",
+    "noDocuments": "Nessun documento",
+    "correction": "Correzione",
+    "amounts": "Importi",
+    "recordEyebrow": "Registro · documento",
+    "document": "Documento"
   },
   "taskGroups": {
     "arrivals": "Arrivi",
@@ -618,7 +621,9 @@
       "refused": "Il channel manager ha rifiutato la verifica. Controlla che l’utente autorizzato possa vedere tutte le strutture dell’agenzia.",
       "cancelled": "Autorizzazione annullata sul channel manager. Puoi riprovare per questa agenzia.",
       "invalid": "La risposta del channel manager è incompleta o la richiesta è scaduta. Avvia una nuova autorizzazione per l’agenzia.",
-      "failed": "Non è stato possibile completare l’autorizzazione. Avvia una nuova richiesta per l’agenzia."
+      "failed": "Non è stato possibile completare l’autorizzazione. Avvia una nuova richiesta per l’agenzia.",
+      "title": "Autorizzazione del channel manager",
+      "empty": "Nessuna struttura da autorizzare nelle pratiche recenti."
     },
     "openPreparation": "Apri la preparazione della struttura",
     "selectProperties": "Immobili del lotto",
@@ -737,7 +742,11 @@
       "octorate_preparation_create_precondition_failed": "Il channel manager non ha confermato la creazione. Verifica la rete configurata e cerca la struttura prima di indicare un ID.",
       "octorate_preparation_existing_account": "L’organizzazione usa già un proprio account separato sul channel manager. Verifica il collegamento esistente prima di riprovare.",
       "cm_auth_failed": "Il channel manager ha rifiutato l’accesso. Controlla il passaggio interrotto per questa struttura. Se serve un nuovo consenso per l’agenzia, usa «Autorizza l’accesso alle strutture»."
-    }
+    },
+    "property": "Immobile",
+    "organization": "Organizzazione",
+    "toComplete": "Da completare",
+    "emptyBatchesDescription": "I lotti compaiono qui quando prepari gli immobili selezionati."
   },
   "activationJourney": {
     "connectionList": {
@@ -1000,7 +1009,12 @@
     "publish": "Pubblica versione",
     "restore": "Ripristina {{version}}",
     "cardDescription": "Affina gli agenti predefiniti con soggiorni inventati.",
-    "open": "Apri il Playground"
+    "open": "Apri il Playground",
+    "yes": "Sì",
+    "no": "No",
+    "scenarioNumber": "Scenario {{number}}",
+    "removeScenario": "Rimuovi lo scenario {{number}}",
+    "detail": "Dettaglio per scenario"
   },
   "registrationPreparation": {
     "providerAction": "Dati per la registrazione · OpenAPI",
@@ -2160,15 +2174,15 @@
       "items": "Righe e IVA",
       "preview": "Anteprima",
       "recipient": {
-        "name": "Nome e cognome o ragione sociale",
+        "name": "Nome o ragione sociale",
         "vat": "Partita IVA",
         "fiscalCode": "Codice fiscale",
         "street": "Indirizzo",
         "civic": "Civico",
         "postal": "CAP",
         "city": "Comune",
-        "province": "Provincia (sigla)",
-        "country": "Paese (2 lettere)",
+        "province": "Provincia",
+        "country": "Paese",
         "code": "Codice destinatario",
         "pec": "PEC"
       },
@@ -2189,7 +2203,7 @@
       "description": "Descrizione",
       "quantity": "Quantità",
       "unitPrice": "Prezzo unitario netto",
-      "vatRate": "IVA (%)",
+      "vatRate": "IVA %",
       "nature": "Natura IVA",
       "select": "Scegli un codice",
       "addLine": "Aggiungi riga",
@@ -2201,7 +2215,7 @@
       "settings": "Apri Impostazioni",
       "finishBeforeIssue": "Prima di procedere",
       "invalid": "Controlla i dati del documento e riprova.",
-      "futureNumber": "Il numero fiscale sarà assegnato alla conferma.",
+      "futureNumber": "Assegnato all’emissione",
       "issuer": "Emittente",
       "issuerName": "CasaZen",
       "stamp": "Bollo",
@@ -2212,7 +2226,7 @@
       "confirmTest": "Ho verificato la bozza e autorizzo l’invio in ambiente di prova.",
       "testHint": "Il documento sarà inviato alla sandbox di Openapi. La simulazione non produce effetti fiscali.",
       "confirmLive": "Ho verificato la bozza e autorizzo l’emissione e l’invio reale allo SDI.",
-      "liveHint": "Dopo la conferma il documento entrerà nella coda di invio. Non potrai più modificarlo.",
+      "liveHint": "Dopo la conferma il documento non è più modificabile.",
       "saved": "Bozza salvata in Fatturazione e SDI.",
       "testQueued": "Simulazione in coda. Verifica l’esito di prova nel registro.",
       "liveQueued": "Invio autorizzato. Segui l’esito SDI nel registro.",
@@ -2249,12 +2263,20 @@
         "credit_invalid": "Controlla la fattura di origine e l’importo ancora accreditabile.",
         "xml_invalid": "L’XML non supera i controlli FatturaPA. Controlla i dati fiscali e le righe.",
         "unchanged_correction": "Correggi la causa dello scarto prima di autorizzare il nuovo invio."
-      }
+      },
+      "stepTitle": "Passo {{step}}",
+      "stepOf": "passo {{step}} di {{total}}",
+      "shortDate": "Data",
+      "number": "Numero",
+      "documentTotal": "Totale documento",
+      "amount": "Importo",
+      "netPrice": "Prezzo netto",
+      "natureOnlyZero": "Solo con aliquota zero",
+      "liveTitle": "Invio reale allo SDI"
     },
     "sdiService": {
       "proQuota": "Pro deve includere più documenti di Business.",
       "proPrice": "Il canone Pro deve essere superiore al canone Business.",
-      "hostPlan": "Host e gestori immobiliari",
       "supplierPlans": "Piani per i fornitori",
       "supplierHint": "Business e Pro includono l’invio allo SDI per una partita IVA italiana. Configura per ciascun piano il prezzo mensile IVA esclusa, i documenti inclusi e un ID prezzo Stripe ricorrente. Free e Smart consentono l’esportazione XML.",
       "supplierBusinessPrice": "Business · canone (€)",
@@ -2286,7 +2308,7 @@
       "enableLive": "Abilita invii reali dei clienti",
       "enableHint": "Salva per applicare la scelta. Ogni emittente richiede un abbonamento e una delega. Con il servizio sospeso resta disponibile l’esportazione XML.",
       "retest": "La modifica del token sospende gli invii. Salva e verifica di nuovo la connessione.",
-      "pricing": "Prezzi e costi",
+      "pricing": "Prezzi per host e gestori",
       "pricingHint": "Definisci il canone mensile per partita IVA e le ricariche valide nel mese di acquisto. Inserisci importi in euro, IVA esclusa.",
       "monthlyPrice": "Canone mensile (€)",
       "monthlyDocuments": "Documenti inclusi al mese",
@@ -2307,10 +2329,17 @@
       "loadError": "Impossibile caricare gli emittenti.",
       "noIssuers": "Nessun emittente registrato.",
       "activated": "P. IVA ••••{{suffix}} · Attivazione del {{date}}",
-      "sent": "Invii del mese · {{used}}",
       "revokeFor": "Revoca autorizzazione per {{name}}, partita IVA con finale {{suffix}}",
       "revoke": "Revoca autorizzazione",
-      "revokeHint": "Blocchi gli invii di {{name}} per la partita IVA che termina con {{suffix}}. L’abbonamento rimane attivo e i documenti già inviati restano invariati."
+      "revokeHint": "Blocchi gli invii di {{name}} per la partita IVA che termina con {{suffix}}. L’abbonamento rimane attivo e i documenti già inviati restano invariati.",
+      "disabledTitle": "Servizio disattivato",
+      "issuerMissingTitle": "Emittente CasaZen mancante",
+      "conflictTitle": "Salvataggio in conflitto",
+      "issuer": "Emittente",
+      "status": "Stato",
+      "sentShort_one": "{{count}} invio",
+      "sentShort_other": "{{count}} invii",
+      "revokeShort": "Revoca…"
     },
     "fiscalSettings": {
       "search": "Emittente, partita IVA, numerazione, canale SDI Openapi e conservazione.",
@@ -2322,8 +2351,8 @@
       "sandboxHint": "Usa un token sandbox di Openapi e dati di prova. Le simulazioni non hanno valore fiscale.",
       "live": "Ambiente di produzione",
       "liveHint": "Le fatture confermate vengono trasmesse allo SDI tramite Openapi. Verifica la numerazione prima di abilitare gli invii.",
-      "savedStatus": "Stato della configurazione salvata",
-      "complete": "Completato",
+      "savedStatus": "Stato salvato",
+      "complete": "Completo",
       "pending": "Da completare",
       "issuer": "Emittente",
       "connection": "Connessione Openapi",
@@ -2365,7 +2394,7 @@
       "email": "Email aziendale",
       "consent": "Autorizzo l’attivazione del servizio per questa partita IVA e accetto gli eventuali costi previsti dal contratto Openapi.",
       "confirmActivation": "Conferma attivazione",
-      "dispatch": "Conservazione e invio",
+      "dispatch": "Invii allo SDI",
       "preservation": "Conservazione a norma",
       "preservationHint": "Scegli il servizio per le fatture di CasaZen. Salvare la scelta non attiva servizi a pagamento.",
       "externalHint": "Confermi di avere già un conservatore esterno. Gestisci con lui il deposito di XML e ricevute.",
@@ -2456,7 +2485,10 @@
         "openapi_timeout": "Tempo di attesa scaduto. Ripeti il test prima di un’altra attivazione.",
         "openapi_live_forbidden": "Questo ambiente non consente operazioni reali.",
         "invalidEmail": "Verifica l’email aziendale e ripeti il test."
-      }
+      },
+      "verified": "Verificata",
+      "clearTokenPending": "Quando salvi, il token viene rimosso e gli invii sono disabilitati.",
+      "keepToken": "Mantieni il token salvato"
     },
     "guide": {
       "title": "Guida alla console staff",
@@ -2464,9 +2496,22 @@
       "workspaces": "Cerca il workspace e apri Gestisci. Verifica il piano e lo stato dell’abbonamento. Per gli abbonamenti gestiti da Stripe si applicano i vincoli del contratto.",
       "billing": "In Fatturazione e SDI apri un incasso o scegli Nuova fattura. Completa i dati, salva la bozza e verifica l’anteprima. In ambiente di prova puoi simulare l’invio. Gestisci emittente e Openapi in Impostazioni › Fatturazione CasaZen. Per la conservazione Openapi, verifica il servizio per la partita IVA e conferma il deposito dal dettaglio della fattura emessa.",
       "failed": "Se l’esito è incerto, scegli Cerca invio su Openapi prima di riprovare. Per uno scarto verifica il motivo e correggi la bozza. In caso di mancata consegna avvisa il cliente.",
-      "review": "Controlla il trattamento IVA e documenta l’esito nella bozza. Se hai già emesso la fattura fuori da CasaZen, apri la pratica e usa Registra emissione esterna prima di creare una bozza.",
+      "review": "Controlla il trattamento IVA e documenta l’esito nella bozza. Se hai già emesso la fattura fuori da CasaZen, apri la pratica e usa Registra emissione manuale prima di creare una bozza.",
       "jobs": "Controlla l’ultima esecuzione dei processi di sistema. In Impostazioni trovi le integrazioni, la configurazione IA e l’ambiente demo.",
-      "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica di nuovo. In Funzioni attive apri una voce per leggere cosa fa senza modificarne lo stato."
+      "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica. In Funzioni attive leggi cosa fa ogni funzione e se è attiva: da qui lo stato non si modifica.",
+      "shortGroups": {
+        "support": "Membri, piano e richieste di aiuto.",
+        "suppliers": "Stato, storico e contestazioni.",
+        "fiscal": "Separate dal servizio SDI dei clienti.",
+        "rules": "CIN e regole territoriali.",
+        "operations": "Processi e integrazioni.",
+        "content": "Anteprima prima di pubblicare."
+      },
+      "openPage": "Vai alla pagina",
+      "open": "Apri",
+      "topics": "Argomenti",
+      "short": "Guida",
+      "description": "Come si lavora in ogni area della console."
     },
     "billing": {
       "title": "Fatturazione e SDI",
@@ -2482,13 +2527,11 @@
       "delivered": "Il provider conferma la consegna della fattura.",
       "awaitingReceipt": "Il provider ha ricevuto la fattura. L’esito SDI è ancora in attesa.",
       "configError": "Impossibile verificare il canale per i file XML esterni. Aggiorna la pagina prima di procedere.",
-      "loadError": "Impossibile caricare le fatture CasaZen.",
+      "loadError": "Impossibile caricare le fatture",
       "empty": "Nessuna fattura",
       "firstInvoice": "Le fatture appariranno qui quando CasaZen registra un pagamento o chiude un periodo di commissioni.",
       "count_one": "{{count}} fattura",
       "count_other": "{{count}} fatture",
-      "workspaceFilter": "Workspace selezionato",
-      "removeWorkspace": "Rimuovi filtro workspace",
       "search": "Workspace, numero fattura o ID Stripe",
       "all": "Tutte",
       "status": {
@@ -2509,7 +2552,6 @@
         "simulated": "Simulazione riuscita"
       },
       "invoice": "Fattura",
-      "detail": "Fattura {{number}}",
       "workspace": "Workspace",
       "date": "Registrata il",
       "net": "Imponibile",
@@ -2519,11 +2561,11 @@
       "updated": "Ultimo aggiornamento",
       "taxReview": "Verifica fiscale",
       "onlyReview": "Solo fatture segnalate",
-      "reference": "Riferimento di emissione",
+      "reference": "Riferimento",
       "failed": "Invio non riuscito. Controlla l’esito sul portale del provider prima di riprovare.",
       "reviewHint": "L’invio da CasaZen è sospeso. Dopo il controllo fiscale, emetti la fattura nel gestionale contabile e registra il riferimento.",
       "incomplete": "Per l’invio servono numero fattura, valuta, Paese del cliente e almeno uno tra partita IVA e codice fiscale.",
-      "customer": "Dati del cliente",
+      "customer": "Cliente",
       "vatId": "Partita IVA",
       "fiscalCode": "Codice fiscale",
       "customerCountry": "Paese",
@@ -2549,8 +2591,8 @@
         "reverse_charge_vat_id_not_verified": "Inversione contabile con partita IVA non verificata",
         "multiple_tax_rates": "Più aliquote IVA"
       },
-      "submit": "Invia allo SDI",
-      "retry": "Riprova invio SDI",
+      "submit": "Invia allo SDI con XML",
+      "retry": "Riprova invio",
       "manual": "Registra emissione manuale",
       "manualHint": "Inserisci il numero della fattura già emessa o il nome del file SDI. La registrazione non invia nulla.",
       "xml": "File XML FatturaPA",
@@ -2558,8 +2600,7 @@
       "xmlError": "Scegli un file .xml leggibile in UTF-8, non vuoto e di dimensione massima 1 MiB.",
       "confirmManual": "Ho verificato i dati fiscali e confermo che la fattura è già stata emessa.",
       "confirmSubmit": "Ho verificato il documento e confermo che la fattura non è già stata trasmessa.",
-      "register": "Registra emissione",
-      "confirmSend": "Conferma invio",
+      "confirmSend": "Invia allo SDI",
       "registered": "Emissione manuale registrata.",
       "submittedHint": "Il provider ha preso in carico la fattura. Verifica l’esito SDI nel dettaglio della fattura.",
       "unknownResult": "Esito non disponibile. Aggiorna l’elenco e verifica lo stato prima di riprovare.",
@@ -2577,7 +2618,6 @@
       "fiscalNumber": "Numero fiscale",
       "stripeRef": "Riferimento Stripe",
       "checkTax": "Verifica il trattamento IVA e documenta la decisione nella bozza prima di confermare.",
-      "reconcile": "Registra emissione esterna",
       "testMode": "Test",
       "liveMode": "Produzione",
       "channel": {
@@ -2592,7 +2632,7 @@
         "draftHint": "Puoi salvare le bozze. Verifica le impostazioni prima di confermare un invio.",
         "testHint": "Gli invii di prova non hanno valore fiscale.",
         "liveHint": "Ogni documento richiede la tua conferma prima della trasmissione allo SDI.",
-        "settings": "Impostazioni"
+        "settings": "Configura"
       },
       "next": {
         "complete": "Completa dati",
@@ -2701,7 +2741,17 @@
       "environment": {
         "live": "Produzione · invii reali allo SDI",
         "test": "Prova · simulazioni senza valore fiscale"
-      }
+      },
+      "moreActions": "Altre azioni",
+      "noResults": "Cambia lo stato, la ricerca o i filtri per vedere altre fatture.",
+      "vies": {
+        "verified": "Verificata",
+        "unverified": "Non verificata",
+        "pending": "In corso",
+        "unavailable": "Non disponibile"
+      },
+      "retryConfirm": "Riprova",
+      "registeredOn": "registrata il {{date}}"
     },
     "staffInvite": {
       "qrError": "Impossibile generare il QR. Puoi comunque copiare il link dell’invito.",
@@ -2712,7 +2762,14 @@
       "create": "Invia invito e genera QR",
       "expires": "Invito personale valido fino al {{date}}.",
       "qrTitle": "Crea la tua agenzia su CasaZen",
-      "personalQr": "QR personale, riservato all’email invitata. Il destinatario crea una nuova agenzia e ne diventa amministratore."
+      "personalQr": "QR personale, riservato all’email invitata. Il destinatario crea una nuova agenzia e ne diventa amministratore.",
+      "email": "Email",
+      "listTitle": "Inviti inviati",
+      "count_one": "{{count}} invito",
+      "count_other": "{{count}} inviti",
+      "emptyDescription": "Gli inviti che invii appariranno qui con il loro stato.",
+      "qrPage": "QR di invito · fornitori e host",
+      "expiresShort": "scade il {{date}}"
     },
     "dashboard": {
       "short": {
@@ -2800,10 +2857,7 @@
     "cin": {
       "title": "Conformità",
       "description": "Verifica dei codici identificativi nazionali (D.L. 145/2023).",
-      "filters": "Filtri",
       "loadError": "Impossibile caricare i dati CIN. Riprova più tardi.",
-      "retry": "Riprova",
-      "pagination": "Pagina {{page}} di {{totalPages}} ({{totalCount}} proprietà)",
       "previous": "Precedente",
       "next": "Successiva",
       "filter": {
@@ -2818,10 +2872,13 @@
         "owner": "Proprietario",
         "cin": "CIN",
         "status": "Stato",
-        "empty": "Nessun dato trovato."
+        "empty": "Nessun dato trovato.",
+        "emptyDescription": "Cambia il filtro di stato."
       },
       "referenceTables": "Tabelle normative (imposta di soggiorno, dati affitti lunghi, regioni ISTAT) stanno in Impostazioni › Tabelle normative.",
-      "referenceTablesLink": "Tabelle normative"
+      "referenceTablesLink": "Tabelle normative",
+      "count_one": "{{count}} proprietà",
+      "count_other": "{{count}} proprietà"
     },
     "users": {
       "title": "Utenti",
@@ -2838,9 +2895,9 @@
       },
       "filter": {
         "allRoles": "Tutti i ruoli",
-        "allStatuses": "Tutti gli stati",
         "active": "Attivi",
-        "inactive": "Inattivi"
+        "inactive": "Inattivi",
+        "allWorkspaces": "Tutti i workspace"
       },
       "table": {
         "name": "Utente",
@@ -2851,7 +2908,7 @@
         "deactivateAction": "Disattiva",
         "reactivateAction": "Riattiva",
         "removeAction": "Rimuovi",
-        "empty": "Nessun utente trovato."
+        "empty": "Nessun utente trovato"
       },
       "deactivateDialog": {
         "title": "Disattiva utente",
@@ -2893,7 +2950,10 @@
         "kind": "Tipo",
         "deactivate": "Disattiva…",
         "remove": "Rimuovi…"
-      }
+      },
+      "noResults": "Cambia la ricerca o azzera i filtri.",
+      "count_one": "{{count}} utente",
+      "count_other": "{{count}} utenti"
     },
     "workspaces": {
       "title": "Workspace",
@@ -2957,7 +3017,9 @@
         "madeInternal": "Organizzazione resa interna.",
         "madeExternal": "Organizzazione tolta dalle interne.",
         "failed": "Non riusciamo a cambiare l'organizzazione interna."
-      }
+      },
+      "count_one": "{{count}} workspace",
+      "count_other": "{{count}} workspace"
     },
     "ai": {
       "title": "Configurazione AI",
@@ -2990,35 +3052,35 @@
       "keyHelp": "La chiave non viene più mostrata dopo il salvataggio.",
       "deepSeekWarning": "DeepSeek tratta i prompt in Cina. Attivarlo lo aggiunge ai sub-responsabili. Fallo solo se la base del trasferimento è stata decisa.",
       "transferWarning": "I prompt escono da CasaZen verso il provider scelto, che entra nell'elenco dei sub-responsabili. Sede e base del trasferimento restano da completare finché non le configuri sul server.",
-      "clearKey": "Rimuovi la chiave salvata in questo pannello",
-      "save": "Salva provider"
+      "save": "Salva provider",
+      "keepKey": "Mantieni la chiave salvata",
+      "clearKeyPending": "Quando salvi, la chiave salvata in questo pannello viene rimossa."
     },
     "jobs": {
       "title": "Processi",
       "description": "Processi in background della piattaforma.",
-      "loadError": "Impossibile caricare i job. Riprova più tardi.",
-      "retry": "Riprova",
+      "loadError": "Impossibile caricare i processi",
       "table": {
         "job": "Job",
         "cron": "Cron",
         "lastRun": "Ultima esecuzione",
         "nextRun": "Prossima esecuzione",
         "status": "Stato",
-        "empty": "Nessun job trovato."
+        "empty": "Nessun job registrato",
+        "emptyDescription": "I processi compaiono qui quando la piattaforma li registra."
       },
-      "refreshInterval": "Aggiornato ogni 30 secondi"
+      "refreshInterval": "Aggiornato ogni 30 secondi",
+      "search": "Cerca un job",
+      "count_one": "{{count}} job",
+      "count_other": "{{count}} job",
+      "runs": "ultima {{last}} · prossima {{next}}"
     },
     "demo": {
       "title": "Ambiente demo",
       "description": "La vetrina e i dati di prova della piattaforma.",
       "unavailableTitle": "Non disponibile",
       "unavailable": "Questa installazione è di produzione: la modalità demo non esiste qui.",
-      "enabled": "Modalità demo attiva",
-      "disabled": "Modalità demo spenta",
-      "template": "Template {{version}}",
-      "lastReset": "Ultimo reset: {{when}}",
-      "neverReset": "La vetrina non è ancora stata creata.",
-      "showcaseCount": "{{count}} annunci demo in archivio",
+      "neverReset": "Mai creata",
       "orgLabel": "Organizzazione",
       "orgPlaceholder": "Scegli un'organizzazione",
       "apply": "Completa conformità di test",
@@ -3032,7 +3094,6 @@
       "confirmPlaceholder": "RESET",
       "cancel": "Annulla",
       "loadError": "Impossibile caricare l'ambiente demo.",
-      "retry": "Riprova",
       "applyDone": "Pubblicati {{published}} annunci. Dati di test scritti su {{filled}}.",
       "resetDone": "Vetrina ricreata: {{created}} annunci, {{removed}} precedenti rimossi.",
       "actionError": "Operazione non riuscita.",
@@ -3042,7 +3103,16 @@
       "verificationHelp": "Sul prossimo soggiorno confermato di un ospite @example.com, in un immobile fuori dalla Svizzera e senza check-in, crea il caso di un check-in online con documento e selfie in cui il confronto automatico non è bastato. Lo trovi in Adempimenti › Verifiche dell'organizzazione.",
       "verificationDone": "Verifica da validare creata: {{property}}, arrivo il {{date}}.",
       "verificationNoStay": "Nessun soggiorno adatto: serve una prenotazione confermata e non conclusa di un ospite @example.com, in un immobile fuori dalla Svizzera e senza check-in.",
-      "verificationPhotosOff": "Il banco di verifica è spento: senza, le foto non vengono conservate. Attiva IdentityOperatorWorkbench."
+      "verificationPhotosOff": "Il banco di verifica è spento: senza, le foto non vengono conservate. Attiva IdentityOperatorWorkbench.",
+      "statusTitle": "Stato della demo",
+      "mode": "Modalità demo",
+      "on": "Attiva",
+      "off": "Spenta",
+      "templateLabel": "Template",
+      "lastResetLabel": "Ultimo ripristino",
+      "showcaseLabel": "Annunci della vetrina",
+      "orgHint": "Le azioni valgono solo per questa organizzazione.",
+      "verificationTitle": "Verifica con foto"
     },
     "supplierInvite": {
       "newInvite": "Nuovo invito",
@@ -3282,35 +3352,30 @@
       "title": "SEO e contenuti",
       "description": "Pagine pubbliche per comune: guide agli adempimenti, tassa di soggiorno e microsite dei fornitori.",
       "generateAll": "Genera tutti",
-      "aiBudget": "Budget AI piattaforma",
-      "budgetTokens": "{{used}} / {{cap}} token questo mese",
+      "aiBudget": "Budget AI",
+      "budgetTokens": "{{used}} / {{cap}} token",
       "budgetLoading": "Caricamento del budget…",
       "budgetError": "Impossibile caricare il budget AI.",
       "topComuni": {
         "title": "Comuni che convertono",
-        "description": "Clic sul pulsante \"Pubblica la tua casa\" delle pagine SEO, per comune, negli ultimi {{days}} giorni.",
+        "description": "Clic, registrazioni avviate e completate per comune negli ultimi {{days}} giorni.",
         "loadError": "Impossibile caricare le statistiche dei comuni.",
         "retry": "Riprova",
         "empty": "Nessun clic registrato negli ultimi {{days}} giorni.",
         "retention": "Gli eventi non contengono dati personali e vengono eliminati dopo {{days}} giorni.",
         "columns": {
           "comune": "Comune",
-          "ctaClicks": "Clic sul pulsante",
-          "signupStarts": "Registrazioni avviate",
-          "signups": "Registrazioni completate"
+          "ctaClicks": "Clic",
+          "signupStarts": "Avviate",
+          "signups": "Completate"
         }
       },
-      "loading": "Caricamento…",
-      "loadError": "Impossibile caricare le pagine SEO. Riprova più tardi.",
+      "loadError": "Impossibile caricare i contenuti",
       "filter": {
-        "label": "Stato della revisione",
         "all": "Tutte",
         "draft": "Da revisionare",
         "reviewed": "Revisionate"
       },
-      "pagination": "Pagina {{page}} di {{totalPages}} · {{totalCount}} pagine",
-      "previous": "Precedente",
-      "next": "Successiva",
       "pageType": {
         "complianceGuide": "Guida adempimenti",
         "touristTaxCalc": "Tassa di soggiorno",
@@ -3326,12 +3391,17 @@
         "review": "Rivedi",
         "openPublic": "Apri pagina pubblica",
         "withdraw": "Ritira",
-        "empty": "Nessuna pagina SEO."
+        "empty": "Nessun contenuto",
+        "emptyDescription": "Le pagine compaiono dopo la prima generazione.",
+        "generatedOn": "Generata il {{date}}",
+        "reviewedOn": "Rivista il {{date}}"
       },
       "publication": {
         "published": "Pubblicata",
         "publishedWithPending": "Pubblicata · nuova revisione da approvare",
-        "notPublished": "Non pubblicata"
+        "notPublished": "Non pubblicata",
+        "toReview": "Da revisionare",
+        "withdrawn": "Ritirata"
       },
       "contentStatus": {
         "generated": "Testo generato, da revisionare",
@@ -3348,16 +3418,19 @@
         "title": "Provider AI",
         "loading": "Caricamento del provider…",
         "loadError": "Impossibile caricare la configurazione AI.",
-        "statusActive": "Provider attivo: {{provider}}. Le prossime generazioni chiamano questo provider.",
+        "statusActive": "Attivo · {{provider}}",
         "statusInactive": "Nessun provider esterno attivo. Puoi scrivere il testo a mano oppure configurare un provider e rigenerare.",
-        "openSettings": "Apri la configurazione AI"
+        "openSettings": "Apri le impostazioni AI",
+        "active": "Attivo",
+        "inactive": "Non attivo",
+        "settings": "Impostazioni"
       },
       "confirmDialog": {
-        "title": "Conferma generazione",
+        "title": "Genera tutti",
         "cancel": "Annulla",
-        "confirm": "Conferma",
-        "description_one": "Verrà accodato un job per generare le pagine SEO di {{count}} comune nel registry (2 pagine ciascuno). I testi restano in bozza: vanno letti e approvati uno per uno prima della pubblicazione.",
-        "description_other": "Verrà accodato un job per generare le pagine SEO di tutti i comuni nel registry ({{count}} comuni, 2 pagine ciascuno). I testi restano in bozza: vanno letti e approvati uno per uno prima della pubblicazione."
+        "confirm": "Genera tutti",
+        "description_one": "Generi con l’AI le pagine di {{count}} comune (2 pagine). Il consumo rientra nel budget AI del mese; i nuovi testi restano in bozza: vanno letti e approvati uno per uno.",
+        "description_other": "Generi con l’AI le pagine di tutti i comuni ({{count}} comuni, 2 pagine ciascuno). Il consumo rientra nel budget AI del mese; i nuovi testi restano in bozza: vanno letti e approvati uno per uno."
       },
       "review": {
         "title": "Revisione: {{title}}",
@@ -3388,19 +3461,25 @@
         "notePlaceholder": "Es. riferimento del parere legale",
         "approve": "Approva e pubblica",
         "close": "Chiudi",
-        "history": "Storico della revisione",
+        "history": "Storico",
         "historyEmpty": "Nessuna approvazione registrata.",
-        "historyApproved": "Approvata da {{actor}} il {{date}}",
-        "historyWithdrawn": "Ritirata da {{actor}} il {{date}}",
-        "historyNote": "Nota: {{note}}"
+        "historyApproved": "Approvato da {{actor}}",
+        "historyWithdrawn": "Ritirato da {{actor}}",
+        "historyNote": "nota: {{note}}",
+        "eyebrow": "Revisione",
+        "approval": "Approvazione"
       },
       "withdrawDialog": {
-        "title": "Ritirare la pagina?",
-        "description": "«{{title}}» torna in bozza: sparisce dal sito pubblico e dalla sitemap finché non approvi di nuovo un testo.",
-        "noteLabel": "Motivo (facoltativo)",
+        "title": "Ritira la pagina",
+        "description": "La pagina «{{title}}» non sarà più visibile al pubblico: torna in bozza ed esce dalla sitemap finché non approvi di nuovo un testo.",
+        "noteLabel": "Nota (facoltativa)",
         "cancel": "Annulla",
         "confirm": "Ritira"
-      }
+      },
+      "budgetPeriod": "Consumo di questo mese",
+      "budgetOf": "di {{cap}} token AI",
+      "count_one": "{{count}} pagina",
+      "count_other": "{{count}} pagine"
     },
     "marketing": {
       "title": "Marketing",
@@ -3410,11 +3489,9 @@
         "title": "Attribuzioni signup (UTM e referrer)",
         "description": "Da dove arrivano i nuovi host: UTM source, medium, campaign e host del sito di provenienza, raccolti al momento del signup.",
         "loadError": "Impossibile caricare le attribuzioni.",
-        "retry": "Riprova",
         "empty": "Nessuna registrazione con attribuzione negli ultimi {{days}} giorni.",
         "period_one": "Ultimi {{days}} giorni · {{count}} registrazione",
         "period_other": "Ultimi {{days}} giorni · {{count}} registrazioni",
-        "pagination": "Pagina {{page}} di {{pageCount}}",
         "table": {
           "recordedAt": "Registrata il",
           "source": "Source",
@@ -3427,7 +3504,10 @@
     },
     "profile": {
       "title": "Profilo",
-      "description": "Informazioni account e strumenti per il test API."
+      "description": "Informazioni account e strumenti per il test API.",
+      "superAdmin": "Super admin",
+      "name": "Nome",
+      "account": "Account"
     },
     "badges": {
       "job": {
@@ -3469,7 +3549,6 @@
         "categories": "Categorie e comuni",
         "status": "Stato",
         "openRequests": "Richieste aperte",
-        "actions": "Azioni",
         "registeredOn": "Registrato il {{date}}",
         "suspendedOn": "Sospeso il {{date}}"
       },
@@ -3543,8 +3622,14 @@
         "searchError": "Ricerca non riuscita.",
         "publish": "Pubblica nel marketplace",
         "unpublish": "Rimuovi dal marketplace",
-        "updateError": "Impossibile aggiornare il marketplace."
-      }
+        "updateError": "Impossibile aggiornare il marketplace.",
+        "title": "Marketplace CasaZen"
+      },
+      "emptyDescription": "I fornitori registrati su CasaZen appariranno qui.",
+      "count_one": "{{count}} fornitore",
+      "count_other": "{{count}} fornitori",
+      "openRequestsShort_one": "{{count}} richiesta aperta",
+      "openRequestsShort_other": "{{count}} richieste aperte"
     },
     "inviteQr": {
       "title": "QR di invito",
@@ -3568,7 +3653,9 @@
       "copy": "Copia link",
       "copied": "Link copiato.",
       "copyError": "Impossibile copiare il link.",
-      "popupBlocked": "Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito e riprova."
+      "popupBlocked": "Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito e riprova.",
+      "campaignTitle": "Campagna",
+      "printText": "Testo di stampa: «{{text}}»"
     },
     "invites": {
       "title": "Inviti",
@@ -3585,10 +3672,9 @@
       "description": "Quante fatture elettroniche CasaZen ha inviato allo SDI per ogni cliente nel mese (ora di Roma). L’intermediario fa pagare ogni file inviato, anche quelli rifiutati.",
       "previous": "Mese prima",
       "next": "Mese dopo",
-      "total": "Totale del mese: {{attempts}} invii, {{accepted}} accettati.",
-      "loadError": "Impossibile leggere gli invii allo SDI.",
-      "retry": "Riprova",
-      "empty": "Nessun invio e nessun cliente con il canale di CasaZen in questo mese.",
+      "total": "{{attempts}} invii · {{accepted}} accettati · {{refused}} rifiutati",
+      "loadError": "Impossibile caricare i consumi",
+      "empty": "Nessun invio in questo mese",
       "table": {
         "organization": "Cliente",
         "channel": "Canale",
@@ -3600,23 +3686,22 @@
         "CasaZen": "CasaZen",
         "Own": "Proprio"
       },
-      "monthTotal": "Totale del mese"
+      "monthTotal": "Totale del mese",
+      "refusedCount_one": "{{count}} rifiutato",
+      "refusedCount_other": "{{count}} rifiutati",
+      "phoneRow": "{{channel}} · inviati {{attempts}} · accettati {{accepted}}",
+      "billed": "L’intermediario fa pagare ogni file inviato, anche quelli rifiutati.",
+      "romeTime": "Ora di Roma.",
+      "month": "Mese",
+      "emptyDescription": "Nessun cliente ha inviato documenti allo SDI."
     },
     "serviceDisputes": {
       "title": "Contestazioni",
       "description": "Le segnalazioni sui lavori dei fornitori. Decidi entro la scadenza.",
-      "filter": {
-        "label": "Quali contestazioni",
-        "open": "Da decidere",
-        "all": "Tutte"
-      },
       "loadError": "Impossibile leggere le contestazioni.",
       "retry": "Riprova",
       "empty": "Nessuna contestazione.",
       "emptyOpen": "Nessuna contestazione da decidere.",
-      "previous": "Pagina prima",
-      "next": "Pagina dopo",
-      "page": "Pagina {{page}} di {{pages}}",
       "open": "Apri",
       "overdue": "In ritardo",
       "openedByCasaZen": "Aperta da CasaZen",
@@ -3624,12 +3709,9 @@
       "table": {
         "openedAt": "Aperta il",
         "supplier": "Fornitore",
-        "reason": "Motivo",
         "status": "Stato",
         "refundable": "Rimborsabile",
-        "actions": "Azioni",
         "aiProposal": "Proposta AI",
-        "confidence": "Fiducia",
         "request": "Richiesta",
         "due": "Decidi entro",
         "paid": "Pagato"
@@ -3658,10 +3740,7 @@
         "supplierHasTime": "Il fornitore può rispondere fino al {{when}}: prima di allora non si decide.",
         "noReply": "Il fornitore non ha risposto.",
         "adminNote": "Nota interna",
-        "refundDone": "Rimborso di {{amount}} eseguito.",
-        "refundPending": "Rimborso di {{amount}} in corso.",
         "titleWith": "Contestazione · {{service}}",
-        "supplierLine": "Fornitore: {{supplier}}",
         "request": "Richiesta: {{service}} · stato {{status}} · n. {{id}}",
         "reason": "Motivo:",
         "asks": "Chiede: {{ask}}.",
@@ -3683,16 +3762,8 @@
       },
       "resolve": {
         "legend": "Decisione",
-        "for_customer": {
-          "label": "Dai ragione al cliente",
-          "hint": "Il cliente riceve il rimborso indicato; il fornitore riceve il resto del suo prezzo."
-        },
-        "for_supplier": {
-          "label": "Dai ragione al fornitore",
-          "hint": "Il fornitore viene pagato al prossimo giro dei pagamenti, il cliente non riceve rimborsi."
-        },
         "outcomeRequired": "Scegli una decisione.",
-        "amount": "Rimborso al cliente ({{currency}})",
+        "amount": "Rimborso ({{currency}})",
         "amountHint": "Al massimo {{max}}.",
         "amountHintGuarantee": "Al massimo {{max}}, il prezzo del fornitore: la garanzia resta a CasaZen.",
         "amountProblem": {
@@ -3702,14 +3773,12 @@
         "note": "Nota interna (facoltativa)",
         "noteHint": "Resta a CasaZen: non la vedono né il cliente né il fornitore.",
         "noteTooLong": "La nota può avere al massimo 1000 caratteri.",
-        "send": "Conferma la decisione",
         "done": "Decisione registrata.",
         "error": "Impossibile registrare la decisione.",
         "confirm": {
           "title": "Confermi la decisione?",
-          "for_customer": "Il cliente riceve un rimborso di {{amount}} tramite Stripe; {{supplier}} riceve il resto del suo prezzo. La decisione è definitiva.",
-          "for_supplier": "{{supplier}} viene pagato al prossimo giro dei pagamenti e il cliente non riceve rimborsi. La decisione è definitiva.",
-          "yes": "Sì, conferma",
+          "for_customer": "{{payer}} riceve {{amount}} e {{supplier}} {{rest}}. La decisione è definitiva.",
+          "for_supplier": "{{supplier}} riceve {{rest}} e {{payer}} non riceve rimborsi. La decisione è definitiva.",
           "back": "Torna indietro",
           "refund": "Rimborsa {{amount}}",
           "none": "Paga il fornitore"
@@ -3731,17 +3800,6 @@
         "withThis": "Con questa decisione",
         "next": "Continua"
       },
-      "reply": "Risposta del fornitore",
-      "balance": "Pagamento di {{amount}} · Rimborsabile {{remaining}}",
-      "pay": "A favore del fornitore",
-      "full": "Rimborsa il saldo",
-      "amount": "Importo in euro",
-      "partial": "Rimborso parziale",
-      "confirm": "Confermi la decisione?",
-      "confirmRefund": "Per il servizio di {{name}}, Stripe riceverà una richiesta di rimborso di {{amount}}. La decisione è definitiva.",
-      "confirmPay": "Il pagamento a {{name}} riprenderà dopo il termine per le contestazioni. La decisione è definitiva.",
-      "save": "Conferma decisione",
-      "saved": "Decisione registrata.",
       "tabs": {
         "to_decide": "Da decidere",
         "ai": "Decise dall’AI",
@@ -3792,7 +3850,7 @@
         "afterReply": "Dopo la risposta, entro le {{time}}",
         "saved": "Impostazioni dell’AI salvate.",
         "settings": {
-          "title": "Prima valutazione AI",
+          "title": "Decisioni dell’AI",
           "loadError": "Impossibile leggere le impostazioni dell’AI.",
           "explain": "L’AI legge la segnalazione, la risposta del fornitore e i fatti della prova del lavoro (la lista con gli orari, gli orari delle foto, il resoconto) e propone una decisione con un motivo. Non vede le foto né i dati di pagamento. Decide da sola solo sopra la soglia; sotto, la proposta arriva a voi.",
           "review_one": "Una decisione automatica diventa definitiva dopo {{count}} ora: fino ad allora cliente e fornitore possono chiedere che la riveda una persona.",
@@ -3894,34 +3952,35 @@
       },
       "checks": {
         "database": "Database",
-        "hangfire": "Code di lavoro (Hangfire)",
-        "dbConnections": "Connessioni al database",
-        "email": "Email (Resend)",
+        "hangfire": "Hangfire",
+        "dbConnections": "Connessioni DB",
+        "email": "Email Resend",
         "storage": "Archivio file",
-        "stripe": "Pagamenti (Stripe)",
-        "einvoicing": "Fatturazione elettronica (SDI)",
-        "biometrics": "Verifica dell’identità",
-        "auth0": "Accesso (Auth0)",
-        "vercel": "Domini (Vercel)",
-        "apiUrl": "Indirizzo pubblico dell’API",
+        "stripe": "Stripe",
+        "einvoicing": "SDI",
+        "biometrics": "Verifica identità",
+        "auth0": "Auth0",
+        "vercel": "Vercel",
+        "apiUrl": "Indirizzo API",
         "legal": "Documenti legali",
-        "comuni": "Elenco dei comuni ISTAT",
-        "social": "Pubblicazione sui social"
+        "comuni": "Comuni ISTAT",
+        "social": "Social"
       },
       "health": {
         "title": "Servizi esterni",
         "description": "Lo stato si aggiorna ogni minuto. Se compare un avviso, scegli Come risolvere per ricevere istruzioni dall’IA.",
         "interval": "Lo stato si aggiorna ogni minuto.",
         "details": "Dettagli tecnici",
-        "refresh": "Aggiorna",
+        "refresh": "Verifica di nuovo",
         "loading": "Caricamento dello stato dei servizi",
         "loadError": "Non è stato possibile leggere lo stato dei servizi.",
         "overall": "Stato complessivo",
-        "commit": "Versione {{commit}}"
+        "commit": "Versione {{commit}}",
+        "more_one": "+ un altro servizio che funziona",
+        "more_other": "+ altri {{count}} servizi che funzionano"
       },
       "flags": {
         "title": "Funzioni attive",
-        "description": "Seleziona una funzione per scoprire cosa fa. Lo stato dipende dalle variabili d’ambiente del backend con prefisso Features__.",
         "loading": "Caricamento delle funzioni",
         "summary": "{{enabled}} attive su {{total}}",
         "on": "Attiva",
@@ -4056,7 +4115,9 @@
           "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima.",
           "serviceRequestPhotos": "Chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto facoltative a testa.",
           "hostTaskAutomation": "Attività automatiche: ciò che CasaZen può fare da sola non viene più chiesto. Ogni mattina cerca su Alloggiati Web le ricevute dei giorni di arrivo con le credenziali salvate, chiunque abbia inviato gli ospiti (solo in produzione). Le comunicazioni affidate al channel manager e l'ISTAT che invia non chiedono la ricevuta. La pulizia va al fornitore scelto nella scheda dell'immobile 7 giorni prima della partenza, se l'organizzazione non ha una routine di pulizia. Un calendario iCal che non si aggiorna compare dopo 2 ore. Restano da fare: rifiuti, invii non riusciti, credenziali rifiutate, collegamento non attivo. Spento: ogni voce si chiede come prima."
-        }
+        },
+        "showAll": "Mostra tutte le {{total}} funzioni",
+        "showLess": "Mostra meno funzioni"
       },
       "operations": {
         "title": "Gestione delle connessioni",
@@ -4069,12 +4130,12 @@
         "note": "L’IA suggerisce i passaggi in base all’ultimo controllo. Verificali prima di intervenire. Nessuna impostazione viene modificata.",
         "loading": "Controllo il servizio e preparo le istruzioni…",
         "verify": "Come verificare il risultato",
-        "recheck": "Verifica di nuovo",
+        "recheck": "Verifica",
         "resolved": "Il servizio funziona. L’avviso è rientrato.",
         "changed": "L’avviso è cambiato. Richiedi le istruzioni per il nuovo problema.",
         "persists": "Il controllo segnala ancora lo stesso problema.",
         "unavailable": "L’IA non ha potuto preparare le istruzioni. Puoi riprovare o verificare di nuovo il servizio.",
-        "retry": "Richiedi di nuovo le istruzioni",
+        "retry": "Riprova",
         "notConfigured": "Per generare le istruzioni, configura il servizio IA della piattaforma in Impostazioni.",
         "configure": "Apri le impostazioni IA",
         "budgetExceeded": "Il budget IA della piattaforma è esaurito. Verifica il limite mensile prima di riprovare.",
@@ -4092,7 +4153,7 @@
       },
       "guide": {
         "support": "Apri il numero dei membri per verificare gli utenti del workspace. Prima di modificare il piano controlla cliente, piano pagato e accesso effettivo. Nelle richieste di assistenza verifica l’esito e lascia una nota quando serve.",
-        "suppliers": "Controlla lo stato del fornitore e lo storico delle sospensioni. Nelle contestazioni verifica la scadenza, leggi entrambe le versioni e controlla la somma rimborsabile prima della decisione.",
+        "suppliers": "Controlla lo stato del fornitore e lo storico delle sospensioni. Nelle contestazioni verifica la scadenza, leggi entrambe le versioni e controlla la somma rimborsabile prima della decisione. In Pagamenti segui ogni pagamento dei servizi e, prima di un rimborso, controlla importo e destinatario.",
         "fiscal": "Le fatture di CasaZen sono separate dal servizio SDI dei clienti. Verifica emittente, documento e ultimo esito prima di un nuovo invio. Se arrivi da un workspace, controlla il filtro attivo.",
         "rules": "Per un CIN mancante apri l’elenco filtrato dalla panoramica. Per le regole territoriali verifica località, fonte e data di validità prima di modificare i dati.",
         "operations": "Apri i processi non riusciti e verifica l’ultima esecuzione. Dopo aver controllato le integrazioni, aggiorna i risultati. Le impostazioni della piattaforma sono distinte dal profilo personale.",
@@ -4109,8 +4170,6 @@
       "cinMissing": "CIN mancanti",
       "change": "{{name}} · da {{from}} a {{to}}",
       "deadline": "Scadenza",
-      "records": "Risultati",
-      "details": "Approfondimenti",
       "scope": "Ambiente condiviso",
       "target": "Organizzazione selezionata",
       "orgError": "Impossibile caricare le organizzazioni.",
@@ -4158,12 +4217,16 @@
         "istat": "ISTAT regioni portale scadenza statistiche",
         "profile": "profilo account email token API",
         "guide": "guida aiuto istruzioni"
-      }
+      },
+      "searchShort": "Cerca nelle impostazioni"
     },
     "secrets": {
       "tokenSetOn": "Impostato il {{date}}",
       "keySetOn": "Impostata il {{date}}",
-      "replace": "Sostituisci"
+      "replace": "Sostituisci",
+      "tokenSet": "Token salvato",
+      "keySet": "Chiave salvata",
+      "remove": "Rimuovi chiave"
     },
     "servicePayments": {
       "description": "Elenco dei fornitori e pagamenti.",
@@ -4200,7 +4263,23 @@
         "refunded": "Rimborsato",
         "partlyRefunded": "Rimborsato in parte",
         "paid": "Pagato al fornitore",
-        "pending": "Non ancora pagato"
+        "pending": "Non ancora pagato",
+        "Requested": "Da pagare",
+        "Processing": "Pagamento in corso",
+        "Authorized": "Importo bloccato",
+        "Paid": "Pagato al fornitore",
+        "Failed": "Pagamento non riuscito",
+        "Canceled": "Annullato",
+        "PartiallyRefunded": "Rimborsato in parte",
+        "Refunded": "Rimborsato",
+        "NeedsReview": "Da controllare",
+        "Held": "Trattenuto da CasaZen",
+        "Released": "Pagato al fornitore",
+        "Disputed": "Fermo · contestato",
+        "TransferFailed": "Trasferimento in attesa",
+        "CardDispute": "Contestato dalla banca",
+        "RefundFailed": "Rimborso non riuscito",
+        "unknown": "Stato non riconosciuto"
       },
       "move": {
         "blocked": "Importo bloccato sulla carta",
@@ -4288,8 +4367,56 @@
         "pending": {
           "title": "Il cliente non ha ancora pagato",
           "body": "Non ci sono movimenti da controllare."
-        }
+        },
+        "nextAttempt": "Prossimo tentativo: {{when}}."
+      },
+      "title": "Pagamenti",
+      "supplier": "Fornitore",
+      "created": "Creato",
+      "table": {
+        "request": "Richiesta",
+        "status": "Stato",
+        "paid": "Pagato",
+        "supplier": "Al fornitore"
+      },
+      "late": {
+        "label": "Ritardo del pagamento",
+        "yes": "In ritardo",
+        "no": "In tempo"
+      },
+      "refund": {
+        "open": "Rimborsa…",
+        "again": "Invia di nuovo",
+        "title": "Rimborsa il cliente",
+        "description": "I soldi tornano a {{payer}} sulla carta usata per pagare.",
+        "payer": "chi ha pagato",
+        "keepCommission": "CasaZen trattiene la commissione",
+        "amount": "Rimborso ({{currency}})",
+        "max": "Al massimo {{max}}.",
+        "invalid": "Scrivi un importo valido, per esempio 45 o 45,50.",
+        "tooMuch": "Il rimborso non può superare {{max}}.",
+        "reason": "Motivo (facoltativo)",
+        "continue": "Continua",
+        "back": "Torna indietro",
+        "cancel": "Annulla",
+        "confirmTitle": "Rimborsi {{amount}}?",
+        "confirmText": "{{payer}} riceve {{amount}} tramite Stripe. Il pagamento è di {{supplier}}. L’operazione non si può annullare.",
+        "send": "Rimborsa {{amount}}",
+        "succeeded": "Rimborso di {{amount}} riuscito.",
+        "pending": "Rimborso di {{amount}} in corso: Stripe lo sta eseguendo.",
+        "refused": "Stripe ha rifiutato il rimborso di {{amount}}. Nessuna somma è stata restituita.",
+        "unknown": "Non sappiamo se il rimborso è partito. Controlla i movimenti prima di inviarlo di nuovo.",
+        "error": "Rimborso non inviato."
       }
+    },
+    "register": {
+      "actions": "Azioni",
+      "actionsOn": "Azioni su {{name}}"
+    },
+    "copyId": {
+      "label": "Copia {{what}}: {{id}}",
+      "done": "Copiato.",
+      "error": "Non è stato possibile copiare."
     }
   },
   "agencyFinance": {
@@ -14908,7 +15035,6 @@
     "retry": "Riprova",
     "form": {
       "title": "Nuovo invito",
-      "email": "Email dell'host da invitare",
       "emailFriend": "Email del tuo amico",
       "message": "Messaggio (facoltativo)",
       "locale": "Lingua dell'email (facoltativa)",
@@ -15691,10 +15817,9 @@
       "Monthly": "Una volta al mese",
       "Unknown": "Da verificare"
     },
-    "description": "Per ogni regione: il sistema del suo portale, la scadenza, i dati statistici richiesti agli ospiti e se il channel manager invia l'ISTAT. Gli host leggono questa tabella nel wizard dell'invio e nella pagina del loro immobile: quello che non hai verificato resta «da verificare».",
+    "description": "Per ogni regione: il sistema del suo portale, la scadenza, i dati statistici richiesti agli ospiti e se il channel manager invia l’ISTAT.",
     "dialog": {
-      "description": "Salvando dici di aver letto la riga sulla sua fonte: la data di verifica si aggiorna e resta una riga nel registro delle modifiche. Quello che scrivi è ciò che vedono gli host.",
-      "title": "Modifica {{region}}"
+      "description": "Salvando dici di aver letto la riga sulla sua fonte: la data di verifica si aggiorna e resta una riga nel registro delle modifiche. Quello che scrivi è ciò che vedono gli host."
     },
     "edit": "Modifica",
     "empty": "La tabella non ha righe.",
@@ -15729,7 +15854,7 @@
       "portalUrlHint": "Comincia con https://. Gli host lo aprono da qui.",
       "sourceUrl": "Fonte",
       "sourceUrlHint": "La pagina o l'atto ufficiale da cui hai letto questi valori (https://).",
-      "system": "Sistema del portale",
+      "system": "Sistema",
       "verifiedAt": "Verificata il",
       "verifiedAtHint": "Il giorno in cui hai controllato la riga sulla fonte."
     },
@@ -15750,13 +15875,15 @@
       "changed": "Questa riga è stata modificata da un'altra persona dopo che l'hai aperta: chiudi e riaprila per vedere i valori attuali. Non salviamo valori vecchi.",
       "unreadable": "Non riusciamo a rileggere la tabella: non salviamo valori che potrebbero essere vecchi. Chiudi e riprova tra un momento."
     },
-    "summary": "Da verificare: {{pending}} su {{total}}.",
     "title": "Regioni ISTAT",
     "toast": {
       "rereadFailed": "Non riusciamo a leggere la riga aggiornata: riprova.",
       "saved": "{{region}}: riga salvata.",
       "saveFailed": "Non siamo riusciti a salvare la riga."
-    }
+    },
+    "verifiedOn": "verificata il {{date}}",
+    "summary_other": "{{count}} regioni su {{total}} da verificare",
+    "summary_one": "{{count}} regione su {{total}} da verificare"
   },
   "language": {
     "switchToItalian": "Passa all'italiano",
@@ -18392,7 +18519,9 @@
     "countOf": "{{base}} su {{total}}",
     "detail": {
       "description": "Il dettaglio della riga che hai scelto.",
-      "openPage": "Apri la scheda completa"
+      "openPage": "Apri la scheda completa",
+      "next": "Successivo (J)",
+      "previous": "Precedente (K)"
     },
     "export": {
       "done_one": "Esportazione pronta: {{count}} riga nel file CSV.",
@@ -18428,7 +18557,8 @@
     "more": {
       "button": "Colonne, ordine ed esportazione",
       "columns": "Scegli le colonne…",
-      "sort": "Ordina per…"
+      "sort": "Ordina per…",
+      "order": "Ordine"
     },
     "noResults": {
       "description": "Prova a togliere un filtro o a cercare con un’altra parola.",
@@ -18484,7 +18614,8 @@
       "saved": "Vista «{{name}}» salvata",
       "saveDescription": "La ritrovi nel menu «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
       "saveItem": "Salva questa vista…",
-      "saveTitle": "Salva questa vista"
+      "saveTitle": "Salva questa vista",
+      "chooseDescription": "Scegli una vista: porta con sé ricerca, filtri, colonne e ordine."
     }
   },
   "login": {
@@ -19534,7 +19665,6 @@
     "imuTitle": "Canali IMU dei Comuni",
     "imuEmpty": "Nessun canale IMU.",
     "loadError": "Impossibile caricare i dati.",
-    "retry": "Riprova",
     "edit": "Modifica",
     "close": "Chiudi",
     "save": "Salva",
@@ -19608,15 +19738,15 @@
       "zone": "Zona",
       "sheets": "Fogli: {{sheets}}",
       "sheetsLabel": "Fogli catastali (separati da virgola)",
-      "surface": "Superficie",
       "minSqm": "Mq minimo (escluso)",
       "maxSqm": "Mq massimo (incluso)",
       "subFascia": "Sub-fascia {{n}}",
       "min": "Min {{n}}",
-      "max": "Max {{n}}"
+      "max": "Max {{n}}",
+      "save": "Salva fascia"
     },
     "imu": {
-      "editTitle": "Canale IMU — {{comune}}",
+      "editTitle": "Modifica canale IMU",
       "editDescription": "Destinatario, contatti e aliquota IMU della comunicazione al Comune.",
       "rateUnknown": "Aliquota non nota",
       "rate": {
@@ -19644,15 +19774,13 @@
       }
     },
     "verify": {
-      "title": "Segna verificato — {{subject}}",
       "description": "Registra la data del controllo rispetto a una fonte ufficiale e la fonte stessa.",
-      "date": "Data verifica",
+      "date": "Data della verifica",
       "source": "Fonte",
       "sourcePlaceholder": "Es. PDF dell'accordo, delibera comunale, telefonata con l'ufficio tributi",
-      "confirm": "Conferma",
       "subject": {
-        "agreement": "accordo territoriale di {{comune}}",
-        "imu": "canale IMU di {{comune}}"
+        "agreement": "accordo territoriale",
+        "imu": "canale IMU"
       }
     },
     "audit": {
@@ -19665,9 +19793,9 @@
       }
     },
     "agreement": {
-      "title": "Accordo territoriale — {{comune}}",
-      "loading": "Accordo territoriale",
-      "description": "Stato, scadenza, fonte e regole del calcolo del canone. La data di verifica si aggiorna solo con «Segna verificato»."
+      "title": "Modifica accordo",
+      "description": "Stato, scadenza, fonte e regole del calcolo del canone. La data di verifica si aggiorna solo con «Segna verificato».",
+      "dataTitle": "Stato e scadenza"
     },
     "toast": {
       "saved": "Salvato.",
@@ -19675,7 +19803,9 @@
       "verified": "Verifica registrata.",
       "verifyFailed": "Verifica non riuscita."
     },
-    "internalOnly": "Solo uso interno"
+    "internalOnly": "Solo uso interno",
+    "zoneCount_other": "{{count}} zone",
+    "zoneCount_one": "{{count}} zona"
   },
   "marketing": {
     "confirm": {
@@ -21139,7 +21269,9 @@
       "longRentRequests_one": "{{count}} intervento che aspetta te",
       "longRentRequests_other": "{{count}} interventi che aspettano te",
       "supplierDisputes_one": "{{count}} contestazione a cui rispondere",
-      "supplierDisputes_other": "{{count}} contestazioni a cui rispondere"
+      "supplierDisputes_other": "{{count}} contestazioni a cui rispondere",
+      "staffPayments_one": "{{count}} pagamento da controllare",
+      "staffPayments_other": "{{count}} pagamenti da controllare"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -21190,7 +21322,10 @@
     "payoutSchedule": "Calendario dei bonifici",
     "propertyBalances": "Saldo per immobile",
     "supplierDisputes": "Contestazioni",
-    "supplierPayments": "Pagamenti"
+    "supplierPayments": "Pagamenti",
+    "section": "Sezione",
+    "adminServicePayments": "Pagamenti",
+    "searchStaff": "Cerca nella console staff"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -22049,19 +22184,19 @@
         "cancel": {
           "confirm": "Annulla la richiesta",
           "description": "La richiesta si chiude senza essere fatta. L'utente lo vede in Da fare. Puoi aggiungere una nota.",
-          "label": "Annulla",
+          "label": "Annulla la richiesta…",
           "title": "Annulli la richiesta?"
         },
         "done": {
           "confirm": "Segna come fatta",
           "description": "Hai fatto quello che l'utente chiedeva: la sua attività in Da fare si chiude. Puoi aggiungere una nota.",
-          "label": "Segna come fatta",
+          "label": "Segna come fatta…",
           "title": "La richiesta è fatta?"
         },
         "take": {
           "confirm": "Prendi in carico",
           "description": "La richiesta passa a «In corso» e risulta a te. Puoi aggiungere una nota per l'utente.",
-          "label": "Prendi in carico",
+          "label": "Prendi in carico…",
           "title": "Prendi in carico la richiesta?"
         }
       },
@@ -22123,9 +22258,10 @@
             "started": "Iniziato",
             "unknown": "Stato non riconosciuto",
             "verified": "Verificato"
-          }
+          },
+          "summary": "{{done}} di {{total}} fatti"
         },
-        "title": "Cosa serve per questa richiesta"
+        "title": "Cosa controllare"
       },
       "contexts": {
         "panelChannelAccess": "Accesso a un canale",
@@ -22140,11 +22276,11 @@
       "copyLabel": "Copia {{what}}",
       "description": "Le richieste «Fallo per me» degli utenti: prendile in carico e chiudile con una nota.",
       "detail": {
-        "description": "Cosa manca per questa richiesta e le credenziali da aprire.",
         "loadError": "Non è stato possibile caricare la richiesta.",
         "loading": "Carico la richiesta...",
         "notFound": "Questa richiesta non c'è più.",
-        "stale": "Non siamo riusciti ad aggiornare la richiesta: potrebbe non essere aggiornata."
+        "stale": "Non siamo riusciti ad aggiornare la richiesta: potrebbe non essere aggiornata.",
+        "eyebrow": "Richiesta di aiuto"
       },
       "dialogCancel": "Chiudi senza cambiare",
       "empty": "Nessuna richiesta aperta",
@@ -22156,7 +22292,7 @@
         "done": "Fatte",
         "inProgress": "In corso",
         "label": "Mostra",
-        "open": "Aperte (da prendere in carico e in corso)",
+        "open": "Aperte",
         "requested": "Da prendere in carico"
       },
       "hostSees": "L'utente vede lo stato in Da fare.",
@@ -22165,7 +22301,8 @@
         "draft": "Bozza collegata",
         "draftOf": "Bozza collegata ({{type}})",
         "org": "Organizzazione",
-        "request": "Richiesta"
+        "request": "Richiesta",
+        "title": "Identificativi"
       },
       "lastPage": "Vai all'ultima pagina",
       "listLabel": "Richieste di aiuto",
@@ -22218,7 +22355,6 @@
         }
       },
       "row": {
-        "actions": "Azioni sulla richiesta",
         "hostNote": "Nota dell'utente:",
         "note": "Nota:",
         "open": "Apri la richiesta",
@@ -22243,7 +22379,8 @@
         "done": "Fatta",
         "inProgress": "In corso",
         "requested": "Da prendere in carico",
-        "unknown": "Stato non riconosciuto"
+        "unknown": "Stato non riconosciuto",
+        "requestedShort": "Da prendere"
       },
       "title": "Richieste di aiuto",
       "updated": "Richiesta aggiornata",
@@ -22265,7 +22402,8 @@
         "replace": "Sostituisci le credenziali del pannello",
         "save": "Salva nel deposito",
         "saved": "Credenziali salvate nel deposito."
-      }
+      },
+      "emptyDescription": "Le nuove richieste degli utenti compaiono qui."
     },
     "bulk": {
       "adminOnly": "Questa pagina la gestisce l'amministratore dell'organizzazione.",
@@ -27847,13 +27985,14 @@
     "loading": "Caricamento...",
     "notConfigured": "Non configurato",
     "apiToken": "Token API",
-    "apiTokenDescription": "Copia il Bearer token della sessione corrente per testare le API (es. Swagger locale). Non condividere il token: contiene i tuoi permessi di accesso.",
+    "apiTokenDescription": "Il token della tua sessione per provare l’API. Non condividerlo: contiene i tuoi permessi di accesso.",
     "tokenUnavailable": "Token non disponibile. Effettua di nuovo il login.",
     "tokenCopied": "Token copiato negli appunti",
     "tokenCopyError": "Impossibile copiare il token",
     "copying": "Copia in corso...",
-    "copyToken": "Copia il token",
-    "tokenPasteInstructions": "Incolla il token in Authorize (con o senza prefisso Bearer )."
+    "copyToken": "Copia token",
+    "tokenPasteInstructions": "Incollalo nell’intestazione Authorization dello strumento di test, con o senza il prefisso Bearer.",
+    "tokenHidden": "Il token non è mostrato"
   },
   "property": {
     "country": "Paese",
@@ -40029,7 +40168,6 @@
     "delete": "Elimina aliquota",
     "description": "Gestisci le aliquote dell'imposta di soggiorno per tutti i comuni.",
     "loadError": "Impossibile caricare le aliquote fiscali.",
-    "retry": "Riprova",
     "pageDescription": "Gestisci le aliquote dell’imposta di soggiorno per tutti i comuni.",
     "actions": "Azioni",
     "editAction": "Modifica",
@@ -40040,8 +40178,8 @@
     "notes": "Note",
     "minimumAge": "Età minima",
     "effectiveTo": "Data fine validità",
-    "createDescription": "Inserisci i dettagli per la nuova aliquota fiscale.",
-    "editDescription": "Modifica i dettagli dell'aliquota esistente.",
+    "createDescription": "Inserisci i dettagli per la nuova aliquota. Importi per persona per notte.",
+    "editDescription": "Modifica i dettagli dell’aliquota esistente. Importi per persona per notte.",
     "deleteDescription": "Confermi l'eliminazione dell'aliquota per {{city}}? Questa azione è reversibile (soft delete).",
     "validation": {
       "cityRequired": "La città è obbligatoria",
@@ -40086,20 +40224,26 @@
       "ThirdParty": "Da gestionali, blog o stampa: è un indizio, non una fonte. Da confermare prima dell'uso."
     },
     "istatCode": "Codice ISTAT",
-    "category": "Categoria di struttura",
+    "category": "Categoria della struttura",
     "categoryPlaceholder": "Vuoto = tutti gli alloggi del comune",
-    "calculationMethod": "Tipo di tariffa",
+    "calculationMethod": "Metodo di calcolo",
     "calculationMethods": {
-      "PerPersonPerNight": "Importo fisso per persona per notte",
-      "PercentOfNightlyPrice": "Percentuale del prezzo per persona per notte"
+      "PerPersonPerNight": "Importo fisso per notte",
+      "PercentOfNightlyPrice": "Percentuale"
     },
     "percentOfNightlyPrice": "Percentuale del prezzo (%)",
-    "capPerPersonPerNight": "Tetto per persona per notte (€)",
-    "reducedRateMaxAge": "Tariffa ridotta fino all'età di (inclusa)",
-    "reducedRatePerPersonPerNight": "Tariffa ridotta per persona per notte (€)",
-    "seasonStart": "Stagione dal (MM-GG)",
-    "seasonEnd": "Stagione al (MM-GG)",
-    "seasonPlaceholder": "MM-GG"
+    "capPerPersonPerNight": "Tetto per notte (€)",
+    "reducedRateMaxAge": "Età ridotta fino a",
+    "reducedRatePerPersonPerNight": "Importo ridotto (€)",
+    "seasonStart": "Inizio stagione (MM-GG)",
+    "seasonEnd": "Fine stagione (MM-GG)",
+    "seasonPlaceholder": "MM-GG",
+    "deleteReversible": "Elimina (reversibile)…",
+    "from": "dal {{date}}",
+    "cityRegion": "Città · regione",
+    "season": "Stagione",
+    "sourceUrl": "URL della fonte",
+    "ratePerNightAmount": "Tariffa per notte (€)"
   },
   "team": {
     "access": {

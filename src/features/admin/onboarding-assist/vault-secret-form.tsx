@@ -79,7 +79,8 @@ export function VaultSecretForm({ orgId, propertyId, present }: VaultSecretFormP
 
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" className={TOUCH_TARGET} onClick={() => setOpen(true)} iconRight={<KeyRound />} data-testid="assist-vault-open">
+      <Button type="button" variant="outline" size="sm" className={TOUCH_TARGET} onClick={() => setOpen(true)} data-testid="assist-vault-open">
+        <KeyRound className="size-4" aria-hidden="true" />
         {t(present ? 'onboardingPlan.assist.vault.replace' : 'onboardingPlan.assist.vault.open')}
       </Button>
     );
@@ -118,7 +119,7 @@ export function VaultSecretForm({ orgId, propertyId, present }: VaultSecretFormP
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className={TOUCH_TARGET} loading={store.isPending} data-testid="assist-vault-save">
+        <Button type="submit" variant="ink" className={TOUCH_TARGET} loading={store.isPending} data-testid="assist-vault-save">
           {t('onboardingPlan.assist.vault.save')}
         </Button>
         <Button type="button" variant="outline" className={TOUCH_TARGET} disabled={store.isPending} onClick={close} data-testid="assist-vault-cancel">

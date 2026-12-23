@@ -13,6 +13,8 @@ import type { StatusTone } from '@/lib/status-dictionary';
 import { useAdminServicePayment, useRefundAdminServicePayment } from '@/queries/use-admin-service-payments';
 import { ErrorRow, LoadingRows } from '../components/admin-list-parts';
 import { ConfirmAdminActionDialog } from '../components/confirm-admin-action-dialog';
+import { ServiceRefundDialog } from '../components/service-refund-dialog';
+import { refundableCents } from '../lib/service-payment';
 import { STAFF_SUPPLIERS_PATH, stripePaymentUrl } from './paths';
 import { PAYMENT_TONES, paymentStateOf } from './payment-state';
 import { paymentMovements, paymentParts, serviceNameOf } from './payment-story';
@@ -42,6 +44,7 @@ function Loaded({ detail, close }: { detail: AdminServicePaymentDetail; close: (
   const { payment, refunds } = detail;
   const retry = useRefundAdminServicePayment(payment.id);
   const [asking, setAsking] = useState(false);
+  const [refunding, setRefunding] = useState(false);
   const state = paymentStateOf(payment);
   const money = (cents: number) => exactMoney(cents, i18n.language, payment.currency);
   const failed = payment.refundFailed ? refunds[refunds.length - 1] : undefined;
@@ -83,6 +86,11 @@ function Loaded({ detail, close }: { detail: AdminServicePaymentDetail; close: (
           ) : (
             stripe
           )}
+          {!failed && refundableCents(detail) > 0 ? (
+            <Button variant="outline" className="bg-card" onClick={() => setRefunding(true)} data-testid="service-payment-refund">
+              {t(`${key}.refund.open`)}
+            </Button>
+          ) : null}
           {failed ? (
             <Button onClick={() => setAsking(true)} disabled={retry.isPending} data-testid="service-payment-retry">
               {t(`${key}.retry.open`)}
@@ -101,6 +109,7 @@ function Loaded({ detail, close }: { detail: AdminServicePaymentDetail; close: (
           <DeskLines lines={references.map((line) => ({ label: line.label, value: <span className="break-all font-mono text-[13px]">{line.value}</span> }))} />
         </DeskSection>
       ) : null}
+      {refunding ? <ServiceRefundDialog detail={detail} onClose={() => setRefunding(false)} /> : null}
       {asking && failed ? (
         <ConfirmAdminActionDialog
           title={t(`${key}.retry.title`, { amount })}

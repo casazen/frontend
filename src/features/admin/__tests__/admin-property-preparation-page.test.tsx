@@ -46,7 +46,7 @@ describe('AdminPropertyPreparationPage', () => {
 
     const ready = await screen.findByRole('checkbox', { name: /Lario Suite Brienno/ }, { timeout: 5_000 });
     expect(ready).not.toBeChecked();
-    expect(ready.closest('label')?.querySelector('[data-monogram]')).toHaveTextContent('Q');
+    expect(ready.closest('label')).toHaveTextContent('Quokka360');
     expect(screen.getByRole('checkbox', { name: /Urban Residence 06.*coordinate.*telefono/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /Florida Ascona Room 10/ })).toBeDisabled();
     const start = screen.getByRole('button', { name: 'Prepara gli immobili selezionati' });

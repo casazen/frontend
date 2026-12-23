@@ -3,9 +3,25 @@ import { ApiClient } from '@/api/client';
 export const ADMIN_SERVICE_PAYMENT_VIEWS = ['All', 'Review', 'Held', 'Paid', 'Refunded'] as const;
 export type AdminServicePaymentView = (typeof ADMIN_SERVICE_PAYMENT_VIEWS)[number];
 
+export const ADMIN_SERVICE_PAYMENT_STATUSES = [
+  'Requested', 'Processing', 'Authorized', 'Held', 'Disputed', 'TransferFailed', 'NeedsReview', 'Paid', 'Released', 'PartiallyRefunded', 'Refunded', 'Failed', 'Canceled',
+] as const;
+
+export interface AdminServicePaymentQuery {
+  view: AdminServicePaymentView;
+  status?: string;
+  supplierOrgId?: string;
+  late?: boolean;
+  from?: string;
+  to?: string;
+  page: number;
+  pageSize: number;
+}
+
 export interface AdminServicePayment {
   id: string;
   serviceRequestId: string;
+  supplierOrgId?: string;
   supplierName: string;
   payerName: string | null;
   propertyName?: string | null;
@@ -65,12 +81,12 @@ export interface AdminServicePaymentCounts {
 
 export interface RefundAdminServicePayment {
   amountCents: number;
-  reason: string;
+  reason: string | null;
   keepCommission: boolean;
 }
 
 export const AdminServicePaymentsApi = {
-  list: (query: { view: AdminServicePaymentView; page: number; pageSize: number }) =>
+  list: (query: AdminServicePaymentQuery) =>
     ApiClient.get<{ items: AdminServicePayment[]; totalCount: number; page: number; pageSize: number }>('/admin/supplier-payments', { ...query }),
   counts: () => ApiClient.get<AdminServicePaymentCounts>('/admin/supplier-payments/counts'),
   exportMonth: (month: string) => ApiClient.getBlob(`/admin/supplier-payments/export?month=${encodeURIComponent(month)}`),

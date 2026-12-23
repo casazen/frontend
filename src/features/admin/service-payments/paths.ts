@@ -2,9 +2,9 @@ export const SERVICE_PAYMENT_DRAWER_KIND = 'service-payment';
 export const SERVICE_DISPUTE_DRAWER_KIND = 'service-dispute';
 export const STAFF_DRAWER_KINDS: readonly string[] = [SERVICE_DISPUTE_DRAWER_KIND, SERVICE_PAYMENT_DRAWER_KIND];
 export const STAFF_SUPPLIERS_PATH = '/app/admin/suppliers';
-export const STAFF_SERVICE_PAYMENTS_PATH = '/app/admin/suppliers/payments';
 
-export const stripePaymentUrl = (paymentIntentId: string) => `https://dashboard.stripe.com/payments/${encodeURIComponent(paymentIntentId)}`;
+export const stripePaymentUrl = (paymentIntentId: string) =>
+  `https://dashboard.stripe.com/${String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '').startsWith('pk_test_') ? 'test/' : ''}payments/${encodeURIComponent(paymentIntentId)}`;
 
 /** The links already sent by email name the list and the panel with words of their own (`?view=…&dispute=…`): the same page, said as the lists say it. */
 export function currentStaffSearch(params: URLSearchParams, param: string, kind: string): string | null {

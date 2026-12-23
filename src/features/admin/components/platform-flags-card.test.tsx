@@ -26,45 +26,30 @@ function renderCard(live = false) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('FlagsCard', () => {
-  it.each(['it', 'en'])('expands descriptions independently without changing the feature states in %s', async (locale) => {
+  it.each(['it', 'en'])('lists the active features first, each with its description and state, in %s', async (locale) => {
     await i18n.changeLanguage(locale);
     renderCard();
-    const summary = i18n.t('admin.integrations.flags.summary', { enabled: 1, total: Object.keys(flags).length });
-    const enabled = `otaPartnerApi ${i18n.t('admin.integrations.flags.on')}`;
-    const disabled = `agencyTier ${i18n.t('admin.integrations.flags.off')}`;
-    const first = screen.getByRole('button', { name: enabled, expanded: false });
-    const second = screen.getByRole('button', { name: disabled, expanded: false });
-    expect(screen.getByText(summary)).toBeVisible();
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-
-    fireEvent.click(first);
-    expect(first).toHaveAttribute('aria-expanded', 'true');
-    const panel = screen.getByRole('region', { name: enabled });
-    expect(panel).toHaveAttribute('id', first.getAttribute('aria-controls'));
-    expect(panel).toHaveTextContent(i18n.t('admin.integrations.flags.details.otaPartnerApi'));
-
-    fireEvent.click(second);
-    expect(screen.getByRole('region', { name: disabled })).toHaveTextContent(i18n.t('admin.integrations.flags.details.agencyTier'));
-    expect(panel).toBeVisible();
-    fireEvent.click(first);
-    expect(first).toHaveAttribute('aria-expanded', 'false');
-    expect(panel).not.toBeVisible();
-    expect(second).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(summary)).toBeVisible();
+    expect(screen.getByText(i18n.t('admin.integrations.flags.summary', { enabled: 1, total: 3 }))).toBeVisible();
+    const rows = screen.getAllByRole('listitem');
+    expect(rows.map((row) => row.querySelector('code')?.textContent)).toEqual(['Features__OtaPartnerApi', 'Features__AgencyTier', 'Features__FutureFeature']);
+    expect(rows[0]).toHaveTextContent(i18n.t('admin.integrations.flags.details.otaPartnerApi'));
+    expect(rows[0]).toHaveTextContent(i18n.t('admin.integrations.flags.on'));
+    expect(rows[1]).toHaveTextContent(i18n.t('admin.integrations.flags.off'));
+    expect(rows[2]).toHaveTextContent(i18n.t('admin.integrations.flags.unavailable'));
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('keeps keyboard navigation in alphabetical order and describes unknown keys with a localized fallback', async () => {
+  it('shows the first features and the rest on request', async () => {
     await i18n.changeLanguage('it');
-    renderCard();
-    const buttons = screen.getAllByRole('button');
-    expect(buttons.map((button) => button.querySelector('code')?.textContent)).toEqual(['agencyTier', 'futureFeature', 'otaPartnerApi']);
-    buttons[0].focus();
-    fireEvent.keyDown(buttons[0], { key: 'ArrowDown' });
-    expect(buttons[1]).toHaveFocus();
-    fireEvent.keyDown(buttons[1], { key: 'Home' });
-    expect(buttons[0]).toHaveFocus();
-    fireEvent.click(buttons[1]);
-    expect(screen.getByRole('region')).toHaveTextContent(i18n.t('admin.integrations.flags.unavailable'));
+    const many = Object.fromEntries(Array.from({ length: 10 }, (_, index) => [`feature${index}`, false]));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FeatureFlagsContext.Provider value={{ flags: many as unknown as FeatureFlags, isLoading: false }}><FlagsCard /></FeatureFlagsContext.Provider>
+      </QueryClientProvider>,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(8);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.integrations.flags.showAll', { total: 10 }) }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(10);
   });
 
   it('shows loading and a retryable error instead of reporting all features as disabled', async () => {
@@ -73,10 +58,10 @@ describe('FlagsCard', () => {
     renderCard(true);
     expect(screen.getByRole('status')).toHaveTextContent(i18n.t('admin.integrations.flags.loading'));
     expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('admin.integrations.flags.loadError'));
-    expect(screen.queryByText('otaPartnerApi')).not.toBeInTheDocument();
+    expect(screen.queryByText('OtaPartnerApi')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: i18n.t('shared.errorState.retry') }));
-    const name = await screen.findByText('otaPartnerApi', undefined, { timeout: 3000 });
-    expect(name.closest('button')).toHaveAccessibleName(`otaPartnerApi ${i18n.t('admin.integrations.flags.on')}`);
+    const name = await screen.findByText('OtaPartnerApi', undefined, { timeout: 3000 });
+    expect(name.closest('li')).toHaveTextContent(i18n.t('admin.integrations.flags.on'));
     expect(read).toHaveBeenCalledTimes(2);
   });
 });

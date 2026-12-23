@@ -2,21 +2,22 @@ import { useMemo } from 'react';
 import { CreditCard } from 'lucide-react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ADMIN_SERVICE_PAYMENT_VIEWS, type AdminServicePayment, type AdminServicePaymentCounts, type AdminServicePaymentView } from '@/api/admin-service-payments.api';
+import { ADMIN_SERVICE_PAYMENT_STATUSES, ADMIN_SERVICE_PAYMENT_VIEWS, type AdminServicePayment, type AdminServicePaymentCounts, type AdminServicePaymentView } from '@/api/admin-service-payments.api';
+import { PageHeader } from '@/components/layout/page-header';
 import { CopyButton } from '@/components/shared/copy-button';
 import { DeskPill } from '@/components/shared/desk/desk';
-import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { DeskListView } from '@/components/shared/list-view/desk-list-view';
+import { parseDateRange } from '@/components/shared/list-view/list-state';
 import { useListState } from '@/components/shared/list-view/use-list-state';
 import { requestCode } from '@/lib/desk-when';
 import { exactMoney } from '@/lib/exact-money';
+import { addDays, romeWallTimeToUtc } from '@/lib/stay-dates';
 import { useAdminServicePaymentCounts, useAdminServicePayments } from '@/queries/use-admin-service-payments';
 import { ExportMonth } from './export-month';
 import { currentStaffSearch, SERVICE_PAYMENT_DRAWER_KIND } from './paths';
 import { PAYMENT_TONES, paymentMoneyOf, paymentStateOf } from './payment-state';
 import { serviceNameOf } from './payment-story';
-import { StaffSupplierSections } from './supplier-sections';
 
 const PAGE_SIZE = 20;
 const key = 'admin.servicePayments';
@@ -87,6 +88,17 @@ function PaymentsPage() {
       ],
       chips: ADMIN_SERVICE_PAYMENT_VIEWS.map((id) => ({ id, label: t(`${key}.views.${id}`), counted: true })),
       defaultChip: 'All',
+      filters: [
+        { type: 'select', id: 'status', label: t(`${key}.columns.status`), options: ADMIN_SERVICE_PAYMENT_STATUSES.map((value) => ({ value, label: t(`${key}.status.${value}`) })) },
+        {
+          type: 'select',
+          id: 'supplier',
+          label: t(`${key}.supplier`),
+          options: (shown) => [...new Map(shown.flatMap((payment) => (payment.supplierOrgId ? [[payment.supplierOrgId, payment.supplierName] as const] : [])))].map(([value, label]) => ({ value, label })),
+        },
+        { type: 'select', id: 'late', label: t(`${key}.late.label`), options: [{ value: 'true', label: t(`${key}.late.yes`) }, { value: 'false', label: t(`${key}.late.no`) }] },
+        { type: 'date', id: 'created', label: t(`${key}.created`) },
+      ],
       primaryAction: (_payment, openDetail) => ({ id: 'open', label: t(`${key}.open`), onSelect: openDetail, testId: 'service-payments-open' }),
       detail: { drawerKind: SERVICE_PAYMENT_DRAWER_KIND },
       csv: false,
@@ -97,14 +109,23 @@ function PaymentsPage() {
   }, [t, i18n.language]);
   const { state } = useListState(list);
   const view = ADMIN_SERVICE_PAYMENT_VIEWS.includes(state.chip as AdminServicePaymentView) ? (state.chip as AdminServicePaymentView) : 'All';
-  const rows = useAdminServicePayments({ view, page: state.page, pageSize: PAGE_SIZE });
+  const range = parseDateRange(state.filters.created ?? '');
+  const rows = useAdminServicePayments({
+    view,
+    status: state.filters.status || undefined,
+    supplierOrgId: state.filters.supplier || undefined,
+    late: state.filters.late ? state.filters.late === 'true' : undefined,
+    from: range.from ? romeWallTimeToUtc(range.from, '00:00') : undefined,
+    to: range.to ? romeWallTimeToUtc(addDays(range.to, 1), '00:00') : undefined,
+    page: state.page,
+    pageSize: PAGE_SIZE,
+  });
   const counts = useAdminServicePaymentCounts().data;
   const money = (cents: number, payment: AdminServicePayment) => exactMoney(cents, i18n.language, payment.currency);
 
   return (
     <div className="min-w-0 space-y-5 max-md:space-y-3 xl:px-2" data-testid="admin-service-payments-page">
-      <DeskHeader title={t('admin.suppliers.title')} description={t(`${key}.description`)} />
-      <StaffSupplierSections current="payments" />
+      <PageHeader title={t('admin.suppliers.title')} description={t(`${key}.description`)} />
       <DeskListView<AdminServicePayment>
         list={list}
         rows={rows.data?.items ?? []}

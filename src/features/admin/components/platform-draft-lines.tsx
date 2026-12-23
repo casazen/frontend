@@ -19,6 +19,7 @@ interface Props {
   lines: LineValues[];
   errors: string[];
   checkNumbers: boolean;
+  /** Given by the supplier who issues; without it the document is of CasaZen, with the fields of the staff boards. */
   issuerRegime?: 'RF01' | 'RF19';
   onChange: (draft: PlatformDraft, lines: LineValues[]) => void;
 }
@@ -26,6 +27,7 @@ interface Props {
 export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuerRegime }: Props) {
   const { t, i18n } = useTranslation();
   const { draft, currency, taxReviewReason, expectedTotal, fiscalNumber } = view;
+  const staff = issuerRegime === undefined;
   const flatRate = issuerRegime === 'RF19';
   const { parsed, problems } = draftValues(lines);
   const money = (value: number) => formatMoney(value, currency, i18n.language, t);
@@ -34,7 +36,7 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuer
   }
   function decimal(index: number, key: 'quantity' | 'unitPrice' | 'vatRate') {
     return (
-      <Field key={key} label={t('admin.draft.' + key)} error={checkNumbers ? problems[index][key] : undefined}>
+      <Field key={key} label={t('admin.draft.' + key)} className={staff && key === 'unitPrice' ? 'max-sm:order-1 max-sm:col-span-2' : undefined} error={checkNumbers ? problems[index][key] : undefined}>
         <Input type="text" inputMode="decimal" autoComplete="off" maxLength={22}
           className="tabular-nums" readOnly={flatRate && key === 'vatRate'} value={lines[index][key]} onChange={(event) => {
             const value = event.target.value;
@@ -43,6 +45,13 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuer
       </Field>
     );
   }
+  const taxNote = (
+    <Field label={t('admin.draft.taxNote')} hint={taxReviewReason ? t('admin.draft.taxHint') : undefined} className={taxReviewReason ? 'mt-2' : undefined}
+      error={errors.includes('tax_review') ? t('admin.draft.errors.tax_review') : undefined}>
+      <Textarea value={draft.taxReviewNote} maxLength={1000} rows={3}
+        onChange={(event) => onChange({ ...draft, taxReviewNote: event.target.value }, lines)} />
+    </Field>
+  );
   return (
     <>
       <div className="grid items-start gap-4 sm:grid-cols-2">
@@ -57,15 +66,6 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuer
           </div>
         )}
       </div>
-      {taxReviewReason && (
-        <Alert variant="warning" title={t('admin.billing.tax.' + taxReviewReason, { defaultValue: t('admin.billing.taxReview') })}>
-          <Field label={t('admin.draft.taxNote')} hint={t('admin.draft.taxHint')} className="mt-2"
-            error={errors.includes('tax_review') ? t('admin.draft.errors.tax_review') : undefined}>
-            <Textarea value={draft.taxReviewNote} maxLength={1000} rows={2}
-              onChange={(event) => onChange({ ...draft, taxReviewNote: event.target.value }, lines)} />
-          </Field>
-        </Alert>
-      )}
       {lines.map((row, i) => (
         <fieldset key={i} className="min-w-0 space-y-3 rounded-xl border bg-card px-4 pt-3 pb-4">
           <legend className="sr-only">{t('admin.draft.line', { index: i + 1 })}</legend>
@@ -80,21 +80,23 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuer
               </Button>
             )}
           </div>
+          <div className={staff ? 'grid gap-x-3.5 gap-y-3 sm:grid-cols-2' : 'contents'}>
           <Field label={t('admin.draft.description')}>
             <Input type="text" value={row.description} maxLength={1000} autoComplete="off"
               onChange={(event) => patch(i, { description: event.target.value })} />
           </Field>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className={staff ? 'grid grid-cols-2 gap-x-3.5 gap-y-3 sm:contents' : 'grid grid-cols-2 gap-3 sm:grid-cols-3'}>
             {amounts.map((key) => decimal(i, key))}
-            {parsed[i].vatRate === 0 && (
-              <Field label={t('admin.draft.nature')} className="sm:col-span-3"
+            {(staff || parsed[i].vatRate === 0) && (
+              <Field label={t('admin.draft.nature')} className={staff ? 'col-span-2 max-sm:order-1' : 'sm:col-span-3'}
                 error={!row.nature && errors.includes('vat_nature') ? t('admin.draft.errors.vat_nature') : undefined}>
-                <Select disabled={flatRate} value={row.nature} onChange={(event) => patch(i, { nature: event.target.value })}>
-                  <option value="">{t('admin.draft.select')}</option>
+                <Select disabled={flatRate || (parsed[i].vatRate !== 0 && !row.nature)} value={row.nature} onChange={(event) => patch(i, { nature: event.target.value })}>
+                  <option value="">{t(parsed[i].vatRate === 0 ? 'admin.draft.select' : 'admin.draft.natureOnlyZero')}</option>
                   {natures.map((value) => <option key={value} value={value}>{value}</option>)}
                 </Select>
               </Field>
             )}
+          </div>
           </div>
         </fieldset>
       ))}
@@ -109,6 +111,9 @@ export function DraftLines({ view, lines, errors, checkNumbers, onChange, issuer
           {t('admin.draft.applyStamp')}
         </label>}
       </div>
+      {taxReviewReason ? (
+        <Alert variant="warning" title={t('admin.billing.tax.' + taxReviewReason, { defaultValue: t('admin.billing.taxReview') })}>{taxNote}</Alert>
+      ) : staff ? taxNote : null}
     </>
   );
 }

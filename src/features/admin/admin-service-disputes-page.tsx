@@ -3,7 +3,7 @@ import { Scale } from 'lucide-react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_SERVICE_DISPUTE_VIEWS, type AdminServiceDispute, type AdminServiceDisputeView } from '@/api/admin-service-disputes.api';
-import { DeskHeader } from '@/components/shared/desk/desk-header';
+import { PageHeader } from '@/components/layout/page-header';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { DeskListView } from '@/components/shared/list-view/desk-list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
@@ -61,6 +61,7 @@ function DisputesPage() {
         { id: 'supplier', label: t(`${key}.table.supplier`), default: true, render: (dispute) => dispute.supplierName },
         { id: 'status', label: t(`${key}.table.status`), default: true, render: (dispute) => <DisputePills dispute={dispute} withAi={withAi} /> },
         { id: 'due', label: t(`${key}.table.due`), default: true, render: (dispute) => (dispute.decisionDueAt && isOpenServiceDispute(dispute.status) ? deskMoment(dispute.decisionDueAt, i18n.language) : '—') },
+        { id: 'openedAt', label: t(`${key}.table.openedAt`), render: (dispute) => deskMoment(dispute.openedAt, i18n.language) },
         { id: 'paid', label: t(`${key}.table.paid`), default: true, align: 'end', render: (dispute) => money(dispute.amountCents, dispute) },
         { id: 'refundable', label: t(`${key}.table.refundable`), default: true, align: 'end', render: (dispute) => money(dispute.refundableCents, dispute) },
       ],
@@ -80,7 +81,7 @@ function DisputesPage() {
 
   return (
     <div className="min-w-0 space-y-5 max-md:space-y-3 xl:px-2" data-testid="service-disputes-page">
-      <DeskHeader title={t(`${key}.title`)} description={t(`${key}.description`)} />
+      <PageHeader title={t(`${key}.title`)} description={t(`${key}.description`)} />
       <DeskListView<AdminServiceDispute>
         list={shown}
         rows={rows.data?.items ?? []}

@@ -65,4 +65,20 @@ describe('«Fornitori › Pagamenti» of the staff console', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sì, invia il rimborso' }));
     await waitFor(() => expect(send).toHaveBeenCalledWith('p1', { amountCents: 6000, reason: 'Nuovo invio dopo un rimborso non riuscito', keepCommission: true }));
   });
+
+  it('gives money back up to the price of the supplier: the guarantee stays with CasaZen', async () => {
+    const send = vi.spyOn(AdminServicePaymentsApi, 'refund').mockResolvedValue(refund);
+    open({ ...payment, status: 'Held', refundedCents: 0, releasedAt: null, stripeTransferId: null }, []);
+    fireEvent.click((await screen.findAllByTestId('service-payments-open'))[0]);
+    fireEvent.click(await screen.findByTestId('service-payment-refund', undefined, { timeout: 5000 }));
+    const amount = await screen.findByTestId('service-refund-amount');
+    expect(amount).toHaveValue('160');
+    fireEvent.change(amount, { target: { value: '176' } });
+    fireEvent.click(screen.getByTestId('service-refund-continue'));
+    expect(screen.queryByTestId('service-refund-send')).not.toBeInTheDocument();
+    fireEvent.change(amount, { target: { value: '160' } });
+    fireEvent.click(screen.getByTestId('service-refund-continue'));
+    fireEvent.click(await screen.findByTestId('service-refund-send'));
+    await waitFor(() => expect(send).toHaveBeenCalledWith('p1', { amountCents: 16000, reason: null, keepCommission: true }));
+  });
 });

@@ -1,16 +1,21 @@
-import { AgentPlaygroundCard, AgentPlaygroundLink } from './agent-playground';
-import { SecretSetAt } from './components/secret-set-at';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
-import { BrandLogo } from '@/components/shared/brand-logo';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ErrorState } from '@/components/shared/error-state';
+import { PanelSection } from '@/components/shared/panel-section';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { SkeletonLine } from '@/components/ui/skeleton';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useAiSettings, useUpdateAiSettings } from '@/queries/use-admin-seo';
 import type { AiAdminSettings, AiProviderName } from '@/types/seo.types';
+import { AgentPlaygroundCard, AgentPlaygroundLink } from './agent-playground';
+import { SecretSetAt } from './components/secret-set-at';
+import { SettingsNotice } from './components/settings-notice';
+import { SettingsActionBar } from './components/settings-save-bar';
 
 const PROVIDERS: AiProviderName[] = ['Stub', 'DeepSeek', 'OpenAI', 'Anthropic', 'OpenAiCompatible'];
 
@@ -30,7 +35,6 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const [replacing, setReplacing] = useState(false);
-  const keySetAt = flags.staffConsole && settings.hasStoredKey ? settings.apiKeySetAt ?? null : null;
   const update = useUpdateAiSettings();
   const [provider, setProvider] = useState<AiProviderName>(() => knownProvider(settings.provider));
   const [model, setModel] = useState(settings.model ?? '');
@@ -55,119 +59,82 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
         clearApiKey,
         ...(trimmedKey ? { apiKey: trimmedKey } : {}),
       },
-      { onSuccess: () => { setApiKey(''); setReplacing(false); } },
+      { onSuccess: () => { setApiKey(''); setReplacing(false); setClearApiKey(false); } },
     );
   }
 
   const external = provider !== 'Stub';
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const keySaved = flags.staffConsole && settings.hasStoredKey && !replacing && !clearApiKey;
 
   return (
     <>
-      <p role="status" className="flex items-center gap-3 rounded-xl bg-primary-soft px-4 py-3 text-sm font-medium text-primary-text" data-testid="admin-ai-status">
-        {settings.externalActive && settings.provider === 'OpenAI' ? <BrandLogo brand="OpenAI" variant="chip" /> : null}
+      <p role="status" className="flex items-start gap-2.5 rounded-lg border border-info-foreground bg-info-soft px-3.5 py-2.5 text-[13px] leading-snug text-info-foreground" data-testid="admin-ai-status">
+        <Sparkles className="mt-px size-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0 break-words">
           {settings.externalActive
             ? t('admin.ai.statusActive', { provider: settings.provider })
             : t('admin.ai.statusInactive')}
-          {settings.apiKeyHint && !keySetAt ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
+          {settings.apiKeyHint && !flags.staffConsole ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
           {` · ${t(settings.source === 'admin' ? 'admin.ai.sourceAdmin' : 'admin.ai.sourceEnvironment')}`}
         </span>
       </p>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-1">
-                  <Label htmlFor="admin-ai-provider">{t('admin.ai.providerLabel')}</Label>
-                  <select
-                    id="admin-ai-provider"
-                    className="min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base md:text-sm"
-                    value={provider}
-                    onChange={(event) => handleProvider(event.target.value as AiProviderName)}
-                    data-testid="admin-ai-provider"
-                  >
-                    {PROVIDERS.map((item) => (
-                      <option key={item} value={item}>
-                        {t(`admin.ai.providers.${item}`)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="admin-ai-model">{t('admin.ai.modelLabel')}</Label>
-                  <Input
-                    id="admin-ai-model"
-                    value={model}
-                    maxLength={100}
-                    disabled={!external}
-                    placeholder={t('admin.ai.modelPlaceholder')}
-                    onChange={(event) => setModel(event.target.value)}
-                    data-testid="admin-ai-model"
-                  />
-                </div>
-                {external && (
-                  <div className="space-y-1 md:col-span-2">
-                    <Label htmlFor="admin-ai-base-url">{t('admin.ai.baseUrlLabel')}</Label>
-                    <Input
-                      id="admin-ai-base-url"
-                      value={baseUrl}
-                      maxLength={300}
-                      placeholder={
-                        provider === 'OpenAiCompatible'
-                          ? t('admin.ai.baseUrlRequired')
-                          : t('admin.ai.baseUrlPlaceholder')
-                      }
-                      onChange={(event) => setBaseUrl(event.target.value)}
-                      data-testid="admin-ai-base-url"
-                    />
-                  </div>
-                )}
-                {external && (
-                  <div className="space-y-1 md:col-span-2">
-                    <Label htmlFor="admin-ai-key">{t('admin.ai.keyLabel')}</Label>
-                    {keySetAt && !replacing ? (
-                      <SecretSetAt label="key" setAt={keySetAt} onReplace={() => setReplacing(true)} testId="admin-ai-key-set" />
-                    ) : (
-                    <Input
-                      id="admin-ai-key"
-                      type="password"
-                      autoComplete="off"
-                      value={apiKey}
-                      maxLength={500}
-                      placeholder={
-                        settings.apiKeyConfigured
-                          ? t('admin.ai.keyKeepPlaceholder')
-                          : t('admin.ai.keyPlaceholder')
-                      }
-                      onChange={(event) => setApiKey(event.target.value)}
-                      autoFocus={replacing}
-                      data-testid="admin-ai-key"
-                    />
-                    )}
-                    <p className="text-xs text-muted-foreground">{t('admin.ai.keyHelp')}</p>
-                  </div>
-                )}
-              </div>
-
-              {external && (
-                <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning-foreground" data-testid="admin-ai-transfer-warning">
-                  {provider === 'DeepSeek' ? t('admin.ai.deepSeekWarning') : t('admin.ai.transferWarning')}
-                </p>
-              )}
-
-              {settings.hasStoredKey && (
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={clearApiKey}
-                    onChange={(event) => setClearApiKey(event.target.checked)}
-                    data-testid="admin-ai-clear-key"
-                  />
-                  {t('admin.ai.clearKey')}
-                </label>
-              )}
-
-      <Button onClick={handleSave} disabled={update.isPending} data-testid="admin-ai-save">
-        {t('admin.ai.save')}
-      </Button>
+      <PanelSection level={2} title={t('admin.ai.formTitle')}>
+        <p className="text-[13px] text-muted-foreground">{t('admin.ai.formDescription')}</p>
+        <Field label={t('admin.ai.providerLabel')}>
+          <select id="admin-ai-provider" value={provider} data-testid="admin-ai-provider"
+            className="min-h-11 w-full rounded-md border border-input bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+            onChange={(event) => handleProvider(event.target.value as AiProviderName)}>
+            {PROVIDERS.map((item) => <option key={item} value={item}>{t(`admin.ai.providers.${item}`)}</option>)}
+          </select>
+        </Field>
+        {external && (
+          <SettingsNotice tone="warning" testId="admin-ai-transfer-warning">
+            {provider === 'DeepSeek' ? t('admin.ai.deepSeekWarning') : t('admin.ai.transferWarning')}
+          </SettingsNotice>
+        )}
+        <div className="grid gap-3.5 md:grid-cols-2 [&_input]:min-h-11">
+          <Field label={t('admin.ai.modelLabel')}>
+            <Input id="admin-ai-model" value={model} maxLength={100} disabled={!external} placeholder={t('admin.ai.modelPlaceholder')}
+              onChange={(event) => setModel(event.target.value)} data-testid="admin-ai-model" />
+          </Field>
+          {external && (
+            <Field label={t('admin.ai.baseUrlLabel')}>
+              <Input id="admin-ai-base-url" value={baseUrl} maxLength={300}
+                placeholder={t(provider === 'OpenAiCompatible' ? 'admin.ai.baseUrlRequired' : 'admin.ai.baseUrlPlaceholder')}
+                onChange={(event) => setBaseUrl(event.target.value)} data-testid="admin-ai-base-url" />
+            </Field>
+          )}
+        </div>
+        {keySaved ? (
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">{t('admin.ai.keyLabel')}</p>
+            <SecretSetAt label="key" setAt={settings.apiKeySetAt} onReplace={() => setReplacing(true)} testId="admin-ai-key-set"
+              onRemove={() => { setApiKey(''); setClearApiKey(true); }} />
+          </div>
+        ) : external && !clearApiKey ? (
+          <Field label={t('admin.ai.keyLabel')} hint={t('admin.ai.keyHelp')}>
+            <Input id="admin-ai-key" type="password" autoComplete="off" value={apiKey} maxLength={500} className="min-h-11"
+              placeholder={t(settings.apiKeyConfigured ? 'admin.ai.keyKeepPlaceholder' : 'admin.ai.keyPlaceholder')}
+              onChange={(event) => setApiKey(event.target.value)} autoFocus={replacing} data-testid="admin-ai-key" />
+          </Field>
+        ) : null}
+        {clearApiKey && (
+          <SettingsNotice tone="warning" action={<Button type="button" variant="outline" size="sm" className="text-foreground pointer-coarse:min-h-11" onClick={() => setClearApiKey(false)}>{t('admin.ai.keepKey')}</Button>}>
+            {t('admin.ai.clearKeyPending')}
+          </SettingsNotice>
+        )}
+        {settings.hasStoredKey && !keySaved && !clearApiKey && (
+          <Button type="button" variant="danger-outline" size="sm" className="max-md:min-h-12 max-md:w-full pointer-coarse:min-h-11" onClick={() => { setApiKey(''); setClearApiKey(true); }} data-testid="admin-ai-clear-key">
+            {t('admin.secrets.remove')}
+          </Button>
+        )}
+        <SettingsActionBar className="justify-end">
+          <Button type="button" variant={isPhone ? 'default' : 'ink'} className="min-h-11 max-md:min-h-12 max-md:w-full" onClick={handleSave} loading={update.isPending} data-testid="admin-ai-save">
+            {t('admin.ai.save')}
+          </Button>
+        </SettingsActionBar>
+      </PanelSection>
     </>
   );
 }
@@ -182,25 +149,15 @@ export function AdminAiPage() {
     : 'empty';
 
   return (
-    <div className="space-y-6" data-testid="admin-ai-page">
+    <div className="space-y-5 max-md:space-y-3" data-testid="admin-ai-page">
       <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} action={flags.staffConsole ? undefined : <AgentPlaygroundLink />} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('admin.ai.formTitle')}</CardTitle>
-          <CardDescription>{t('admin.ai.formDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {settings.isLoading ? (
-            <p className="text-sm text-muted-foreground">{t('admin.ai.loading')}</p>
-          ) : settings.isError || !data ? (
-            <p className="text-sm text-destructive" data-testid="admin-ai-error">
-              {t('admin.ai.loadError')}
-            </p>
-          ) : (
-            <AiProviderForm key={formKey} settings={data} />
-          )}
-        </CardContent>
-      </Card>
+      {settings.isLoading ? (
+        <SkeletonLine lines={6} label={t('admin.ai.loading')} />
+      ) : settings.isError || !data ? (
+        <ErrorState title={t('admin.ai.loadError')} onRetry={() => void settings.refetch()} testId="admin-ai-error" />
+      ) : (
+        <AiProviderForm key={formKey} settings={data} />
+      )}
       {flags.staffConsole && <AgentPlaygroundCard />}
     </div>
   );

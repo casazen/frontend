@@ -265,7 +265,7 @@
     "sent": "Submitted {{time}}",
     "otherRegisters": "Other invoice registers",
     "title": "Register and closing",
-    "register": "Platform register",
+    "register": "Register",
     "mine": "Invoices from CasaZen",
     "intro": "Check XML versions, outcomes and commission entries.",
     "allKinds": "All sources",
@@ -275,35 +275,30 @@
     "kind": "Invoice source",
     "status": "Exchange status",
     "xml": "Download XML",
-    "detail": "Invoice details",
     "close": "Close",
     "error": "The request could not be completed.",
     "actionError": "Action incomplete. Refresh the case and check its data and assignment.",
     "loading": "Loading…",
-    "base": "Net",
-    "vat": "VAT",
     "total": "Total",
     "origin": "Source",
     "problem": "Reason",
     "claim": "Claim case",
     "assigned": "Another staff member owns this case.",
     "code": "Verified recipient code",
-    "vatNumber": "Recipient VAT number",
-    "fiscalCode": "Recipient tax code",
+    "vatNumber": "VAT number",
+    "fiscalCode": "Tax code",
     "sameNumber": "Fill in only the fields to correct. The new XML keeps the invoice number, date and amount.",
     "resend": "Correct and queue transmission",
     "retry": "Run checks again",
     "externalRef": "External fiscal reference",
-    "manual": "Record manual issue",
     "movements": "Reconciled entries",
     "history": "Transmission history",
     "monthly": "Close commissions",
-    "monthlyHint": "Process a completed month to prepare commissions by supplier and currency. CasaZen accounts for refunds. Confirm each submission in Billing and SDI.",
+    "monthlyHint": "Process a completed month to prepare the commission invoices. CasaZen accounts for refunds.",
     "period": "Completed month",
     "runClose": "Process month",
     "created_one": "New invoice: {{count}}.",
     "created_other": "New invoices: {{count}}.",
-    "open": "Open case",
     "rejections": "SDI rejections",
     "reload": "Refresh",
     "empty": "No invoices for this selection.",
@@ -346,8 +341,8 @@
     "direct": "Service",
     "credit": "Credit note",
     "confirmClose": {
-      "title": "Process the month {{month}}?",
-      "description": "CasaZen prepares the commission invoices of this closed month. Check the month before you confirm."
+      "title": "Process {{month}}?",
+      "description": "CasaZen prepares the commission invoices. No document is sent to the SDI without confirmation."
     },
     "aiCredit": "AI top-up",
     "sdiCredit": "SDI document top-up",
@@ -358,7 +353,15 @@
     "pilotTitle": "Agency pilot · Non-tax statement",
     "pilotDiscount": "Subscription {{amount}} · 100% discount (−{{amount}})",
     "pilotTotal": "Amount due {{amount}}",
-    "pilotNote": "No charge. The promotion does not expire automatically."
+    "pilotNote": "No charge. The promotion does not expire automatically.",
+    "documents_one": "{{count}} document",
+    "documents_other": "{{count}} documents",
+    "loadError": "Could not load the register",
+    "noDocuments": "No documents",
+    "correction": "Correction",
+    "amounts": "Amounts",
+    "recordEyebrow": "Register · document",
+    "document": "Document"
   },
   "taskGroups": {
     "arrivals": "Arrivals",
@@ -618,7 +621,9 @@
       "refused": "The channel manager refused the check. Make sure the authorized user can see all the agency’s accommodations.",
       "cancelled": "Authorization was cancelled on the channel manager. You can try again for this agency.",
       "invalid": "The reply from the channel manager is incomplete or the request expired. Start a new authorization for the agency.",
-      "failed": "Authorization could not be completed. Start a new request for the agency."
+      "failed": "Authorization could not be completed. Start a new request for the agency.",
+      "title": "Channel manager authorization",
+      "empty": "No accommodation to authorize in the recent requests."
     },
     "openPreparation": "Open property preparation",
     "selectProperties": "Properties in this batch",
@@ -737,7 +742,11 @@
       "octorate_preparation_create_precondition_failed": "The channel manager did not confirm creation. Check the configured network and look for the property before entering an ID.",
       "octorate_preparation_existing_account": "The organization already uses its own separate account on the channel manager. Check the existing connection before retrying.",
       "cm_auth_failed": "The channel manager refused access. Check which step failed for this property. If the agency needs to authorize access, use “Authorize accommodation access”."
-    }
+    },
+    "property": "Property",
+    "organization": "Organization",
+    "toComplete": "Required",
+    "emptyBatchesDescription": "Batches show up here once you prepare the selected properties."
   },
   "activationJourney": {
     "connectionList": {
@@ -1000,7 +1009,12 @@
     "publish": "Publish version",
     "restore": "Restore {{version}}",
     "cardDescription": "Tune the default agents with invented stays.",
-    "open": "Open the Playground"
+    "open": "Open the Playground",
+    "yes": "Yes",
+    "no": "No",
+    "scenarioNumber": "Scenario {{number}}",
+    "removeScenario": "Remove scenario {{number}}",
+    "detail": "Detail by scenario"
   },
   "registrationPreparation": {
     "providerAction": "Registration details · OpenAPI",
@@ -2160,15 +2174,15 @@
       "items": "Items and VAT",
       "preview": "Preview",
       "recipient": {
-        "name": "Full name or company name",
+        "name": "Name or company name",
         "vat": "VAT number",
         "fiscalCode": "Tax code",
         "street": "Street",
         "civic": "Street number",
         "postal": "Postal code",
         "city": "City",
-        "province": "Province code",
-        "country": "Country (2 letters)",
+        "province": "Province",
+        "country": "Country",
         "code": "Recipient code",
         "pec": "Certified email (PEC)"
       },
@@ -2189,7 +2203,7 @@
       "description": "Description",
       "quantity": "Quantity",
       "unitPrice": "Net unit price",
-      "vatRate": "VAT (%)",
+      "vatRate": "VAT %",
       "nature": "VAT nature code",
       "select": "Select a code",
       "addLine": "Add item",
@@ -2201,7 +2215,7 @@
       "settings": "Open settings",
       "finishBeforeIssue": "Before continuing",
       "invalid": "Check the document details and try again.",
-      "futureNumber": "The fiscal number will be assigned on confirmation.",
+      "futureNumber": "Assigned on issue",
       "issuer": "Issuer",
       "issuerName": "CasaZen",
       "stamp": "Stamp duty",
@@ -2212,7 +2226,7 @@
       "confirmTest": "I have checked the draft and authorise a test submission.",
       "testHint": "The document will be submitted to the Openapi sandbox. Test submissions have no fiscal effect.",
       "confirmLive": "I have checked the draft and authorise issuance and live submission to SDI.",
-      "liveHint": "After confirmation the document will enter the submission queue and can no longer be edited.",
+      "liveHint": "After you confirm, the document can no longer be changed.",
       "saved": "Draft saved in Billing and SDI.",
       "testQueued": "Simulation queued. Check the test outcome in the register.",
       "liveQueued": "Submission authorised. Track the SDI outcome in the register.",
@@ -2249,12 +2263,20 @@
         "credit_invalid": "Check the original invoice and the amount still eligible for credit.",
         "xml_invalid": "The XML did not pass FatturaPA validation. Check tax details and line items.",
         "unchanged_correction": "Correct the rejection reason before authorising another submission."
-      }
+      },
+      "stepTitle": "Step {{step}}",
+      "stepOf": "step {{step}} of {{total}}",
+      "shortDate": "Date",
+      "number": "Number",
+      "documentTotal": "Document total",
+      "amount": "Amount",
+      "netPrice": "Net price",
+      "natureOnlyZero": "Only with a zero rate",
+      "liveTitle": "Real submission to SDI"
     },
     "sdiService": {
       "proQuota": "Pro must include more documents than Business.",
       "proPrice": "The Pro fee must exceed the Business fee.",
-      "hostPlan": "Hosts and property managers",
       "supplierPlans": "Supplier plans",
       "supplierHint": "Business and Pro include SDI submission for an Italian VAT number. Set the monthly fee excluding VAT, included documents and recurring Stripe price ID for each plan. Free and Smart allow XML export.",
       "supplierBusinessPrice": "Business · monthly fee (€)",
@@ -2286,7 +2308,7 @@
       "enableLive": "Enable live customer submissions",
       "enableHint": "Save to apply your choice. Each issuer needs a subscription and a mandate. XML export remains available when the service is paused.",
       "retest": "Changing the token pauses submissions. Save and test the connection again.",
-      "pricing": "Pricing and costs",
+      "pricing": "Prices for hosts and managers",
       "pricingHint": "Set the monthly fee per VAT number and top-ups valid for the month of purchase. Enter amounts in euros excluding VAT.",
       "monthlyPrice": "Monthly fee (€)",
       "monthlyDocuments": "Documents per month",
@@ -2307,10 +2329,17 @@
       "loadError": "Unable to load issuers.",
       "noIssuers": "No issuers registered.",
       "activated": "VAT ••••{{suffix}} · Activated on {{date}}",
-      "sent": "Monthly submissions · {{used}}",
       "revokeFor": "Revoke authorisation for {{name}}, VAT number ending in {{suffix}}",
       "revoke": "Revoke authorisation",
-      "revokeHint": "You will stop submissions for {{name}} and the VAT number ending in {{suffix}}. The subscription stays active and previous submissions remain unchanged."
+      "revokeHint": "You will stop submissions for {{name}} and the VAT number ending in {{suffix}}. The subscription stays active and previous submissions remain unchanged.",
+      "disabledTitle": "Service turned off",
+      "issuerMissingTitle": "CasaZen issuer missing",
+      "conflictTitle": "Save conflict",
+      "issuer": "Issuer",
+      "status": "Status",
+      "sentShort_one": "{{count}} submission",
+      "sentShort_other": "{{count}} submissions",
+      "revokeShort": "Revoke…"
     },
     "fiscalSettings": {
       "search": "Issuer, VAT number, numbering, Openapi SDI channel and preservation.",
@@ -2322,7 +2351,7 @@
       "sandboxHint": "Use an Openapi sandbox token and test data. Simulations have no fiscal value.",
       "live": "Production environment",
       "liveHint": "Confirmed invoices go to SDI through Openapi. Check numbering before enabling submission.",
-      "savedStatus": "Saved configuration status",
+      "savedStatus": "Saved status",
       "complete": "Complete",
       "pending": "Pending",
       "issuer": "Issuer",
@@ -2365,7 +2394,7 @@
       "email": "Business email",
       "consent": "I authorise service activation for this VAT number and accept any charges under the Openapi contract.",
       "confirmActivation": "Confirm activation",
-      "dispatch": "Preservation and submission",
+      "dispatch": "Submissions to SDI",
       "preservation": "Compliant preservation",
       "preservationHint": "Choose a service for CasaZen invoices. Saving your selection does not activate a paid service.",
       "externalHint": "You confirm that you already use an external preservation service. Arrange the deposit of XML files and receipts with that provider.",
@@ -2456,7 +2485,10 @@
         "openapi_timeout": "Request timed out. Test the connection before activating again.",
         "openapi_live_forbidden": "Live operations are unavailable in this environment.",
         "invalidEmail": "Check the business email and repeat the test."
-      }
+      },
+      "verified": "Verified",
+      "clearTokenPending": "When you save, the token is removed and sending is turned off.",
+      "keepToken": "Keep the saved token"
     },
     "guide": {
       "title": "Staff console guide",
@@ -2464,9 +2496,22 @@
       "workspaces": "Find the workspace and open Manage. Check its plan and subscription status. Contract restrictions apply to Stripe-managed subscriptions.",
       "billing": "In Billing and SDI, open a payment or select New invoice. Complete the details, save the draft and check the preview. In test mode you can simulate a submission. Manage the issuer and Openapi in Settings › CasaZen invoicing. For Openapi legal storage, verify the service for the VAT number and confirm the deposit from the issued invoice details.",
       "failed": "When the outcome is uncertain, select Find on Openapi before trying again. For a rejection, review the reason and correct the draft. If delivery fails, notify the customer.",
-      "review": "Review VAT and record the decision in the draft. If the invoice was issued outside CasaZen, open the record and select Record external issue before creating a draft.",
+      "review": "Review VAT and record the decision in the draft. If the invoice was issued outside CasaZen, open the record and select Record manual issue before creating a draft.",
       "jobs": "Check the latest run of each system job. Open Settings for integrations, AI configuration and the demo environment.",
-      "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check again. In Active features, open a feature to see what it does without changing its status."
+      "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check. In Active features, read what each feature does and whether it is on: its status cannot be changed from here.",
+      "shortGroups": {
+        "support": "Members, plan and help requests.",
+        "suppliers": "Status, history and disputes.",
+        "fiscal": "Separate from the customers’ SDI service.",
+        "rules": "CIN and local rules.",
+        "operations": "Jobs and integrations.",
+        "content": "Preview before publishing."
+      },
+      "openPage": "Go to the page",
+      "open": "Open",
+      "topics": "Topics",
+      "short": "Guide",
+      "description": "How to work in each area of the console."
     },
     "billing": {
       "title": "Billing and SDI",
@@ -2482,13 +2527,11 @@
       "delivered": "The provider confirms delivery of the invoice.",
       "awaitingReceipt": "The provider received the invoice. The SDI outcome is still pending.",
       "configError": "Could not verify the external XML channel. Refresh before continuing.",
-      "loadError": "Could not load CasaZen invoices.",
+      "loadError": "Could not load the invoices",
       "empty": "No invoices",
       "firstInvoice": "Invoices appear when CasaZen records a payment or closes a commission period.",
       "count_one": "{{count}} invoice",
       "count_other": "{{count}} invoices",
-      "workspaceFilter": "Selected workspace",
-      "removeWorkspace": "Clear workspace filter",
       "search": "Workspace, invoice number or Stripe ID",
       "all": "All",
       "status": {
@@ -2509,7 +2552,6 @@
         "simulated": "Simulation successful"
       },
       "invoice": "Invoice",
-      "detail": "Invoice {{number}}",
       "workspace": "Workspace",
       "date": "Recorded",
       "net": "Net amount",
@@ -2519,11 +2561,11 @@
       "updated": "Last update",
       "taxReview": "Tax review",
       "onlyReview": "Flagged invoices only",
-      "reference": "Issue reference",
+      "reference": "Reference",
       "failed": "Submission failed. Check the provider portal before trying again.",
       "reviewHint": "Submission through CasaZen is on hold. After reviewing the tax treatment, issue the invoice in your accounting system and record its reference.",
       "incomplete": "Submission requires the invoice number, currency, customer country and either a VAT ID or tax code.",
-      "customer": "Customer details",
+      "customer": "Customer",
       "vatId": "VAT ID",
       "fiscalCode": "Tax code",
       "customerCountry": "Country",
@@ -2549,8 +2591,8 @@
         "reverse_charge_vat_id_not_verified": "Reverse charge with unverified VAT ID",
         "multiple_tax_rates": "Multiple VAT rates"
       },
-      "submit": "Send to SDI",
-      "retry": "Retry SDI submission",
+      "submit": "Send to SDI with XML",
+      "retry": "Retry submission",
       "manual": "Record manual issue",
       "manualHint": "Enter the issued invoice number or the SDI file name. Recording it will not send anything.",
       "xml": "FatturaPA XML file",
@@ -2558,8 +2600,7 @@
       "xmlError": "Choose a readable, non-empty UTF-8 .xml file up to 1 MiB.",
       "confirmManual": "I checked the tax details and confirm this invoice has already been issued.",
       "confirmSubmit": "I checked the document and confirm this invoice has not already been submitted.",
-      "register": "Record issue",
-      "confirmSend": "Confirm submission",
+      "confirmSend": "Send to SDI",
       "registered": "Manual issue recorded.",
       "submittedHint": "The provider accepted the invoice for processing. Check the SDI outcome in the invoice details.",
       "unknownResult": "Result unavailable. Refresh the list and check the status before trying again.",
@@ -2577,7 +2618,6 @@
       "fiscalNumber": "Tax invoice number",
       "stripeRef": "Stripe reference",
       "checkTax": "Check the VAT treatment and record the decision in the draft before confirming.",
-      "reconcile": "Record external issue",
       "testMode": "Test",
       "liveMode": "Production",
       "channel": {
@@ -2592,7 +2632,7 @@
         "draftHint": "You can save drafts. Check the settings before confirming a submission.",
         "testHint": "Test submissions have no fiscal value.",
         "liveHint": "Each document requires your confirmation before submission to SDI.",
-        "settings": "Settings"
+        "settings": "Configure"
       },
       "next": {
         "complete": "Complete details",
@@ -2701,7 +2741,17 @@
       "environment": {
         "live": "Production · real submissions to the SDI",
         "test": "Test · simulations with no fiscal value"
-      }
+      },
+      "moreActions": "More actions",
+      "noResults": "Change the status, the search or the filters to see other invoices.",
+      "vies": {
+        "verified": "Verified",
+        "unverified": "Not verified",
+        "pending": "In progress",
+        "unavailable": "Not available"
+      },
+      "retryConfirm": "Retry",
+      "registeredOn": "recorded on {{date}}"
     },
     "staffInvite": {
       "qrError": "Unable to generate QR. You can still copy the invitation link.",
@@ -2712,7 +2762,14 @@
       "create": "Send invitation and generate QR",
       "expires": "Personal invitation valid until {{date}}.",
       "qrTitle": "Create your agency on CasaZen",
-      "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator."
+      "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator.",
+      "email": "Email",
+      "listTitle": "Invitations sent",
+      "count_one": "{{count}} invitation",
+      "count_other": "{{count}} invitations",
+      "emptyDescription": "The invitations you send will appear here with their status.",
+      "qrPage": "Invite QR codes · suppliers and hosts",
+      "expiresShort": "expires {{date}}"
     },
     "dashboard": {
       "short": {
@@ -2800,10 +2857,7 @@
     "cin": {
       "title": "Compliance",
       "description": "National identification code verification (D.L. 145/2023).",
-      "filters": "Filters",
       "loadError": "Unable to load CIN data. Please try again later.",
-      "retry": "Retry",
-      "pagination": "Page {{page}} of {{totalPages}} ({{totalCount}} properties)",
       "previous": "Previous",
       "next": "Next",
       "filter": {
@@ -2818,10 +2872,13 @@
         "owner": "Owner",
         "cin": "CIN",
         "status": "Status",
-        "empty": "No data found."
+        "empty": "No data found.",
+        "emptyDescription": "Change the status filter."
       },
       "referenceTables": "The regulatory tables (tourist tax, long-term rental data, ISTAT regions) are in Settings › Regulatory tables.",
-      "referenceTablesLink": "Regulatory tables"
+      "referenceTablesLink": "Regulatory tables",
+      "count_one": "{{count}} property",
+      "count_other": "{{count}} properties"
     },
     "users": {
       "title": "Users",
@@ -2838,9 +2895,9 @@
       },
       "filter": {
         "allRoles": "All roles",
-        "allStatuses": "All statuses",
         "active": "Active",
-        "inactive": "Inactive"
+        "inactive": "Inactive",
+        "allWorkspaces": "All workspaces"
       },
       "table": {
         "name": "User",
@@ -2851,7 +2908,7 @@
         "deactivateAction": "Deactivate",
         "reactivateAction": "Reactivate",
         "removeAction": "Remove",
-        "empty": "No users found."
+        "empty": "No users found"
       },
       "deactivateDialog": {
         "title": "Deactivate user",
@@ -2893,7 +2950,10 @@
         "kind": "Type",
         "deactivate": "Deactivate…",
         "remove": "Remove…"
-      }
+      },
+      "noResults": "Change the search or clear the filters.",
+      "count_one": "{{count}} user",
+      "count_other": "{{count}} users"
     },
     "workspaces": {
       "title": "Workspaces",
@@ -2957,7 +3017,9 @@
         "madeInternal": "Organization made internal.",
         "madeExternal": "Organization removed from the internal ones.",
         "failed": "We could not change the internal organization."
-      }
+      },
+      "count_one": "{{count}} workspace",
+      "count_other": "{{count}} workspaces"
     },
     "ai": {
       "title": "AI configuration",
@@ -2990,35 +3052,35 @@
       "keyHelp": "The key is not shown again after you save it.",
       "deepSeekWarning": "DeepSeek processes prompts in China. Turning it on adds it to the subprocessors. Do it only after the transfer basis has been decided.",
       "transferWarning": "Prompts leave CasaZen for the provider you choose, which is added to the subprocessor list. Location and transfer basis stay incomplete until you set them on the server.",
-      "clearKey": "Remove the key saved in this panel",
-      "save": "Save provider"
+      "save": "Save provider",
+      "keepKey": "Keep the saved key",
+      "clearKeyPending": "When you save, the key saved in this panel is removed."
     },
     "jobs": {
       "title": "Processes",
       "description": "The platform’s background processes.",
-      "loadError": "Could not load jobs. Try again later.",
-      "retry": "Retry",
+      "loadError": "Could not load the processes",
       "table": {
         "job": "Job",
         "cron": "Cron",
         "lastRun": "Last run",
         "nextRun": "Next run",
         "status": "Status",
-        "empty": "No jobs found."
+        "empty": "No jobs registered",
+        "emptyDescription": "Processes show up here once the platform registers them."
       },
-      "refreshInterval": "Refreshed every 30 seconds"
+      "refreshInterval": "Refreshed every 30 seconds",
+      "search": "Search for a job",
+      "count_one": "{{count}} job",
+      "count_other": "{{count}} jobs",
+      "runs": "last {{last}} · next {{next}}"
     },
     "demo": {
       "title": "Demo environment",
       "description": "The platform’s showcase and test data.",
       "unavailableTitle": "Unavailable",
       "unavailable": "This installation is production: demo mode does not exist here.",
-      "enabled": "Demo mode on",
-      "disabled": "Demo mode off",
-      "template": "Template {{version}}",
-      "lastReset": "Last reset: {{when}}",
-      "neverReset": "The showcase has not been created yet.",
-      "showcaseCount": "{{count}} demo listings on file",
+      "neverReset": "Never created",
       "orgLabel": "Organization",
       "orgPlaceholder": "Choose an organization",
       "apply": "Fill test compliance",
@@ -3032,7 +3094,6 @@
       "confirmPlaceholder": "RESET",
       "cancel": "Cancel",
       "loadError": "The demo environment could not be loaded.",
-      "retry": "Retry",
       "applyDone": "Published {{published}} listings. Test data written on {{filled}}.",
       "resetDone": "Showcase rebuilt: {{created}} listings, {{removed}} previous ones removed.",
       "actionError": "The operation failed.",
@@ -3042,7 +3103,16 @@
       "verificationHelp": "On the next confirmed stay of an @example.com guest, in a property outside Switzerland and without a check-in, creates the case of an online check-in with document and selfie where the automatic comparison was not enough. You find it in the organization's Compliance › Verifications.",
       "verificationDone": "Verification to validate created: {{property}}, arriving on {{date}}.",
       "verificationNoStay": "No suitable stay: it needs a confirmed, not yet finished booking of an @example.com guest, in a property outside Switzerland and without a check-in.",
-      "verificationPhotosOff": "The verification workbench is off: without it the photos are not kept. Turn on IdentityOperatorWorkbench."
+      "verificationPhotosOff": "The verification workbench is off: without it the photos are not kept. Turn on IdentityOperatorWorkbench.",
+      "statusTitle": "Demo status",
+      "mode": "Demo mode",
+      "on": "On",
+      "off": "Off",
+      "templateLabel": "Template",
+      "lastResetLabel": "Last reset",
+      "showcaseLabel": "Showcase listings",
+      "orgHint": "The actions apply to this organization only.",
+      "verificationTitle": "Photo check"
     },
     "supplierInvite": {
       "newInvite": "New invitation",
@@ -3282,35 +3352,30 @@
       "title": "SEO and content",
       "description": "Public pages by municipality: compliance guides, tourist tax and supplier microsites.",
       "generateAll": "Generate all",
-      "aiBudget": "Platform AI budget",
-      "budgetTokens": "{{used}} / {{cap}} tokens this month",
+      "aiBudget": "AI budget",
+      "budgetTokens": "{{used}} / {{cap}} tokens",
       "budgetLoading": "Loading the budget…",
       "budgetError": "Unable to load the AI budget.",
       "topComuni": {
         "title": "Municipalities that convert",
-        "description": "Clicks on the \"Publish your home\" button of the SEO pages, by municipality, in the last {{days}} days.",
+        "description": "Clicks, signups started and completed by municipality in the last {{days}} days.",
         "loadError": "The municipality statistics could not be loaded.",
         "retry": "Retry",
         "empty": "No clicks recorded in the last {{days}} days.",
         "retention": "Events hold no personal data and are deleted after {{days}} days.",
         "columns": {
           "comune": "Municipality",
-          "ctaClicks": "Button clicks",
-          "signupStarts": "Signups started",
-          "signups": "Signups completed"
+          "ctaClicks": "Clicks",
+          "signupStarts": "Started",
+          "signups": "Completed"
         }
       },
-      "loading": "Loading...",
-      "loadError": "Unable to load SEO pages. Please try again later.",
+      "loadError": "Unable to load the content",
       "filter": {
-        "label": "Review status",
         "all": "All",
         "draft": "To review",
         "reviewed": "Reviewed"
       },
-      "pagination": "Page {{page}} of {{totalPages}} · {{totalCount}} pages",
-      "previous": "Previous",
-      "next": "Next",
       "pageType": {
         "complianceGuide": "Compliance guide",
         "touristTaxCalc": "Tourist tax",
@@ -3326,12 +3391,17 @@
         "review": "Review",
         "openPublic": "Open public page",
         "withdraw": "Withdraw",
-        "empty": "No SEO pages."
+        "empty": "No content",
+        "emptyDescription": "Pages show up after the first generation.",
+        "generatedOn": "Generated on {{date}}",
+        "reviewedOn": "Reviewed on {{date}}"
       },
       "publication": {
         "published": "Published",
         "publishedWithPending": "Published · new revision to approve",
-        "notPublished": "Not published"
+        "notPublished": "Not published",
+        "toReview": "To review",
+        "withdrawn": "Withdrawn"
       },
       "contentStatus": {
         "generated": "Generated text, to review",
@@ -3348,16 +3418,19 @@
         "title": "AI provider",
         "loading": "Loading the provider…",
         "loadError": "Unable to load the AI configuration.",
-        "statusActive": "Active provider: {{provider}}. The next generations call this provider.",
+        "statusActive": "Active · {{provider}}",
         "statusInactive": "No external provider is active. Write the text yourself, or configure a provider and regenerate.",
-        "openSettings": "Open AI configuration"
+        "openSettings": "Open the AI settings",
+        "active": "Active",
+        "inactive": "Not active",
+        "settings": "Settings"
       },
       "confirmDialog": {
-        "title": "Confirm generation",
+        "title": "Generate all",
         "cancel": "Cancel",
-        "confirm": "Confirm",
-        "description_one": "A job will be queued to generate SEO pages for {{count}} municipality in the registry (2 pages each). The texts stay drafts: each one must be read and approved before it is published.",
-        "description_other": "A job will be queued to generate SEO pages for all municipalities in the registry ({{count}} municipalities, 2 pages each). The texts stay drafts: each one must be read and approved before it is published."
+        "confirm": "Generate all",
+        "description_one": "You generate the pages of {{count}} municipality with AI (2 pages). The usage counts towards the AI budget of the month; the new texts stay drafts: each one must be read and approved.",
+        "description_other": "You generate the pages of all municipalities with AI ({{count}} municipalities, 2 pages each). The usage counts towards the AI budget of the month; the new texts stay drafts: each one must be read and approved."
       },
       "review": {
         "title": "Review: {{title}}",
@@ -3388,19 +3461,25 @@
         "notePlaceholder": "E.g. reference of the legal opinion",
         "approve": "Approve and publish",
         "close": "Close",
-        "history": "Review history",
+        "history": "History",
         "historyEmpty": "No approval recorded.",
-        "historyApproved": "Approved by {{actor}} on {{date}}",
-        "historyWithdrawn": "Withdrawn by {{actor}} on {{date}}",
-        "historyNote": "Note: {{note}}"
+        "historyApproved": "Approved by {{actor}}",
+        "historyWithdrawn": "Withdrawn by {{actor}}",
+        "historyNote": "note: {{note}}",
+        "eyebrow": "Review",
+        "approval": "Approval"
       },
       "withdrawDialog": {
-        "title": "Withdraw the page?",
-        "description": "“{{title}}” goes back to draft: it leaves the public site and the sitemap until you approve a text again.",
-        "noteLabel": "Reason (optional)",
+        "title": "Withdraw the page",
+        "description": "The page “{{title}}” will no longer be visible to the public: it goes back to draft and leaves the sitemap until you approve a text again.",
+        "noteLabel": "Note (optional)",
         "cancel": "Cancel",
         "confirm": "Withdraw"
-      }
+      },
+      "budgetPeriod": "Used this month",
+      "budgetOf": "of {{cap}} AI tokens",
+      "count_one": "{{count}} page",
+      "count_other": "{{count}} pages"
     },
     "marketing": {
       "title": "Marketing",
@@ -3410,11 +3489,9 @@
         "title": "Signup attributions (UTM and referrer)",
         "description": "Where new hosts come from: UTM source, medium, campaign and referrer host, captured at signup.",
         "loadError": "Could not load the attributions.",
-        "retry": "Retry",
         "empty": "No signup with an attribution in the last {{days}} days.",
         "period_one": "Last {{days}} days · {{count}} signup",
         "period_other": "Last {{days}} days · {{count}} signups",
-        "pagination": "Page {{page}} of {{pageCount}}",
         "table": {
           "recordedAt": "Recorded on",
           "source": "Source",
@@ -3427,7 +3504,10 @@
     },
     "profile": {
       "title": "Profile",
-      "description": "Account information and API testing tools."
+      "description": "Account information and API testing tools.",
+      "superAdmin": "Super admin",
+      "name": "Name",
+      "account": "Account"
     },
     "badges": {
       "job": {
@@ -3469,7 +3549,6 @@
         "categories": "Categories and comuni",
         "status": "Status",
         "openRequests": "Open requests",
-        "actions": "Actions",
         "registeredOn": "Registered on {{date}}",
         "suspendedOn": "Suspended on {{date}}"
       },
@@ -3543,8 +3622,14 @@
         "searchError": "The search failed.",
         "publish": "Publish in the marketplace",
         "unpublish": "Remove from the marketplace",
-        "updateError": "Could not update the marketplace."
-      }
+        "updateError": "Could not update the marketplace.",
+        "title": "CasaZen marketplace"
+      },
+      "emptyDescription": "Suppliers registered on CasaZen will appear here.",
+      "count_one": "{{count}} supplier",
+      "count_other": "{{count}} suppliers",
+      "openRequestsShort_one": "{{count}} open request",
+      "openRequestsShort_other": "{{count}} open requests"
     },
     "inviteQr": {
       "title": "Invite QR codes",
@@ -3568,7 +3653,9 @@
       "copy": "Copy link",
       "copied": "Link copied.",
       "copyError": "Could not copy the link.",
-      "popupBlocked": "The browser blocked the print window: allow popups for this site and try again."
+      "popupBlocked": "The browser blocked the print window: allow popups for this site and try again.",
+      "campaignTitle": "Campaign",
+      "printText": "Printed text: “{{text}}”"
     },
     "invites": {
       "title": "Invitations",
@@ -3585,10 +3672,9 @@
       "description": "How many electronic invoices CasaZen sent to the SDI for each customer in the month (Rome time). The intermediary charges every file sent, rejected ones included.",
       "previous": "Previous month",
       "next": "Next month",
-      "total": "Month total: {{attempts}} submissions, {{accepted}} accepted.",
-      "loadError": "The SDI submissions could not be read.",
-      "retry": "Retry",
-      "empty": "No submission and no customer on CasaZen’s channel in this month.",
+      "total": "{{attempts}} sent · {{accepted}} accepted · {{refused}} refused",
+      "loadError": "Could not load the usage",
+      "empty": "No submissions this month",
       "table": {
         "organization": "Customer",
         "channel": "Channel",
@@ -3600,23 +3686,22 @@
         "CasaZen": "CasaZen",
         "Own": "Own"
       },
-      "monthTotal": "Month total"
+      "monthTotal": "Month total",
+      "refusedCount_one": "{{count}} refused",
+      "refusedCount_other": "{{count}} refused",
+      "phoneRow": "{{channel}} · sent {{attempts}} · accepted {{accepted}}",
+      "billed": "The intermediary charges every file sent, refused ones included.",
+      "romeTime": "Rome time.",
+      "month": "Month",
+      "emptyDescription": "No customer has sent documents to the SDI."
     },
     "serviceDisputes": {
       "title": "Disputes",
       "description": "Reports about suppliers' jobs. Decide by the deadline.",
-      "filter": {
-        "label": "Which disputes",
-        "open": "To decide",
-        "all": "All"
-      },
       "loadError": "Could not read the disputes.",
       "retry": "Try again",
       "empty": "No disputes.",
       "emptyOpen": "No disputes to decide.",
-      "previous": "Previous page",
-      "next": "Next page",
-      "page": "Page {{page}} of {{pages}}",
       "open": "Open",
       "overdue": "Late",
       "openedByCasaZen": "Opened by CasaZen",
@@ -3624,12 +3709,9 @@
       "table": {
         "openedAt": "Opened on",
         "supplier": "Supplier",
-        "reason": "Reason",
         "status": "Status",
         "refundable": "Refundable",
-        "actions": "Actions",
         "aiProposal": "AI proposal",
-        "confidence": "Confidence",
         "request": "Request",
         "due": "Decide by",
         "paid": "Paid"
@@ -3658,10 +3740,7 @@
         "supplierHasTime": "The supplier can reply until {{when}}: no decision before then.",
         "noReply": "The supplier did not reply.",
         "adminNote": "Internal note",
-        "refundDone": "Refund of {{amount}} done.",
-        "refundPending": "Refund of {{amount}} in progress.",
         "titleWith": "Dispute · {{service}}",
-        "supplierLine": "Supplier: {{supplier}}",
         "request": "Request: {{service}} · status {{status}} · no. {{id}}",
         "reason": "Reason:",
         "asks": "Asks for {{ask}}.",
@@ -3683,16 +3762,8 @@
       },
       "resolve": {
         "legend": "Decision",
-        "for_customer": {
-          "label": "Decide for the customer",
-          "hint": "The customer gets the refund below; the supplier gets the rest of its price."
-        },
-        "for_supplier": {
-          "label": "Decide for the supplier",
-          "hint": "The supplier is paid at the next payment run, and the customer gets no refund."
-        },
         "outcomeRequired": "Choose a decision.",
-        "amount": "Refund to the customer ({{currency}})",
+        "amount": "Refund ({{currency}})",
         "amountHint": "At most {{max}}.",
         "amountHintGuarantee": "At most {{max}}, the supplier's price: CasaZen keeps the guarantee.",
         "amountProblem": {
@@ -3702,14 +3773,12 @@
         "note": "Internal note (optional)",
         "noteHint": "It stays with CasaZen: neither the customer nor the supplier sees it.",
         "noteTooLong": "The note can be at most 1000 characters.",
-        "send": "Confirm the decision",
         "done": "Decision saved.",
         "error": "Could not save the decision.",
         "confirm": {
           "title": "Confirm the decision?",
-          "for_customer": "The customer receives a refund of {{amount}} through Stripe; {{supplier}} receives the rest of their price. The decision is final.",
-          "for_supplier": "{{supplier}} is paid at the next payout run and the customer receives no refund. The decision is final.",
-          "yes": "Yes, confirm",
+          "for_customer": "{{payer}} receives {{amount}} and {{supplier}} {{rest}}. The decision is final.",
+          "for_supplier": "{{supplier}} receives {{rest}} and {{payer}} gets no refund. The decision is final.",
           "back": "Go back",
           "refund": "Refund {{amount}}",
           "none": "Pay the supplier"
@@ -3731,17 +3800,6 @@
         "withThis": "With this decision",
         "next": "Continue"
       },
-      "reply": "Supplier reply",
-      "balance": "Payment of {{amount}} · Refundable {{remaining}}",
-      "pay": "In favour of the supplier",
-      "full": "Refund remaining balance",
-      "amount": "Amount in euros",
-      "partial": "Partial refund",
-      "confirm": "Confirm your decision?",
-      "confirmRefund": "Stripe will receive a refund request for {{amount}} for the service from {{name}}. This decision is final.",
-      "confirmPay": "Payment to {{name}} resumes after the dispute window ends. This decision is final.",
-      "save": "Confirm decision",
-      "saved": "Decision recorded.",
       "tabs": {
         "to_decide": "To decide",
         "ai": "Decided by the AI",
@@ -3792,7 +3850,7 @@
         "afterReply": "After the reply, by {{time}}",
         "saved": "AI settings saved.",
         "settings": {
-          "title": "AI first assessment",
+          "title": "AI decisions",
           "loadError": "Could not read the AI settings.",
           "explain": "The AI reads the report, the supplier’s reply and the facts of the work proof (the list with its times, the photo times, the report) and proposes a decision with a reason. It does not see the photos or the payment data. It decides on its own only above the threshold; below it, the proposal comes to you.",
           "review_one": "An automatic decision becomes final after {{count}} hour: until then the customer and the supplier can ask for a person to review it.",
@@ -3894,34 +3952,35 @@
       },
       "checks": {
         "database": "Database",
-        "hangfire": "Job queues (Hangfire)",
-        "dbConnections": "Database connections",
-        "email": "Email (Resend)",
+        "hangfire": "Hangfire",
+        "dbConnections": "DB connections",
+        "email": "Email Resend",
         "storage": "File storage",
-        "stripe": "Payments (Stripe)",
-        "einvoicing": "E-invoicing (SDI)",
+        "stripe": "Stripe",
+        "einvoicing": "SDI",
         "biometrics": "Identity verification",
-        "auth0": "Sign-in (Auth0)",
-        "vercel": "Domains (Vercel)",
-        "apiUrl": "Public API address",
+        "auth0": "Auth0",
+        "vercel": "Vercel",
+        "apiUrl": "API address",
         "legal": "Legal documents",
-        "comuni": "ISTAT municipalities list",
-        "social": "Social publishing"
+        "comuni": "ISTAT municipalities",
+        "social": "Social"
       },
       "health": {
         "title": "Outside services",
         "description": "Status updates every minute. Select How to fix next to an alert for AI guidance.",
         "interval": "Status updates every minute.",
         "details": "Technical details",
-        "refresh": "Refresh",
+        "refresh": "Check again",
         "loading": "Loading the state of the services",
         "loadError": "The state of the services could not be read.",
         "overall": "Overall state",
-        "commit": "Version {{commit}}"
+        "commit": "Version {{commit}}",
+        "more_one": "+ one more service that works",
+        "more_other": "+ {{count}} more services that work"
       },
       "flags": {
         "title": "Switched-on functions",
-        "description": "Select a feature to see what it does. Its status depends on the backend environment variables starting with Features__.",
         "loading": "Loading the functions",
         "summary": "{{enabled}} on out of {{total}}",
         "on": "On",
@@ -4056,7 +4115,9 @@
           "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before.",
           "serviceRequestPhotos": "Whoever asks for a job and the supplier who quotes it can each add up to 5 optional photos.",
           "hostTaskAutomation": "Automatic tasks: what CasaZen can do by itself is no longer asked. Every morning it looks on Alloggiati Web for the receipts of the arrival days with the saved credentials, whoever sent the guests (production only). Communications entrusted to the channel manager, and the ISTAT it sends, do not ask for the receipt. The cleaning goes to the supplier chosen on the property 7 days before departure, if the organization has no cleaning routine. An iCal calendar that does not update shows after 2 hours. Still to do: refusals, failed sends, refused credentials, an inactive connection. Off: every item is asked as before."
-        }
+        },
+        "showAll": "Show all {{total}} features",
+        "showLess": "Show fewer features"
       },
       "operations": {
         "title": "Managing the connections",
@@ -4069,12 +4130,12 @@
         "note": "AI suggests steps based on the latest check. Review them before taking action. No settings are changed.",
         "loading": "Checking the service and preparing instructions…",
         "verify": "How to verify the result",
-        "recheck": "Check again",
+        "recheck": "Check",
         "resolved": "The service is healthy. The alert has cleared.",
         "changed": "The alert has changed. Request guidance for the new issue.",
         "persists": "The check still reports the same issue.",
         "unavailable": "AI could not prepare the instructions. Try again or check the service again.",
-        "retry": "Request instructions again",
+        "retry": "Try again",
         "notConfigured": "To generate instructions, configure the platform AI service in Settings.",
         "configure": "Open AI settings",
         "budgetExceeded": "The platform AI budget is exhausted. Check the monthly limit before trying again.",
@@ -4092,7 +4153,7 @@
       },
       "guide": {
         "support": "Open the member count to check users in the workspace. Before changing the plan, verify the customer, the paid plan and the actual access. Check the outcome of support requests and leave a note if needed.",
-        "suppliers": "Check the supplier’s status and suspension history. For disputes, check the deadline, read both accounts and check the refundable amount before deciding.",
+        "suppliers": "Check the supplier’s status and suspension history. For disputes, check the deadline, read both accounts and check the refundable amount before deciding. In Payments you follow every service payment; before a refund, check the amount and who receives it.",
         "fiscal": "CasaZen invoices are separate from the customer SDI service. Check the issuer, document and latest outcome before sending again. If you came from a workspace, check which filter is active.",
         "rules": "Open the missing CIN list from the overview. For local regulations, verify the area, source and validity period before making changes.",
         "operations": "Open failed jobs and check the latest run. After checking integrations, refresh the results. Platform settings are separate from your personal profile.",
@@ -4109,8 +4170,6 @@
       "cinMissing": "Missing CIN codes",
       "change": "{{name}} · from {{from}} to {{to}}",
       "deadline": "Deadline",
-      "records": "Results",
-      "details": "Further reading",
       "scope": "Shared environment",
       "target": "Selected organisation",
       "orgError": "Could not load organisations.",
@@ -4158,12 +4217,16 @@
         "istat": "ISTAT regions portal deadline statistics",
         "profile": "profile account email token API",
         "guide": "guide help instructions"
-      }
+      },
+      "searchShort": "Search the settings"
     },
     "secrets": {
       "tokenSetOn": "Set on {{date}}",
       "keySetOn": "Set on {{date}}",
-      "replace": "Replace"
+      "replace": "Replace",
+      "tokenSet": "Token saved",
+      "keySet": "Key saved",
+      "remove": "Remove key"
     },
     "servicePayments": {
       "description": "List of suppliers and payments.",
@@ -4200,7 +4263,23 @@
         "refunded": "Refunded",
         "partlyRefunded": "Partly refunded",
         "paid": "Paid to the supplier",
-        "pending": "Not paid yet"
+        "pending": "Not paid yet",
+        "Requested": "To be paid",
+        "Processing": "Payment in progress",
+        "Authorized": "Amount on hold",
+        "Paid": "Paid to the supplier",
+        "Failed": "Payment failed",
+        "Canceled": "Canceled",
+        "PartiallyRefunded": "Partly refunded",
+        "Refunded": "Refunded",
+        "NeedsReview": "To check",
+        "Held": "Held by CasaZen",
+        "Released": "Paid to the supplier",
+        "Disputed": "On hold · disputed",
+        "TransferFailed": "Transfer waiting",
+        "CardDispute": "Disputed by the bank",
+        "RefundFailed": "Refund failed",
+        "unknown": "Unknown status"
       },
       "move": {
         "blocked": "Amount blocked on the card",
@@ -4288,8 +4367,56 @@
         "pending": {
           "title": "The customer has not paid yet",
           "body": "There are no movements to check."
-        }
+        },
+        "nextAttempt": "Next attempt: {{when}}."
+      },
+      "title": "Payments",
+      "supplier": "Supplier",
+      "created": "Created",
+      "table": {
+        "request": "Request",
+        "status": "Status",
+        "paid": "Paid",
+        "supplier": "To the supplier"
+      },
+      "late": {
+        "label": "Late payment",
+        "yes": "Late",
+        "no": "On time"
+      },
+      "refund": {
+        "open": "Refund…",
+        "again": "Send again",
+        "title": "Refund the client",
+        "description": "The money goes back to {{payer}} on the card used to pay.",
+        "payer": "the payer",
+        "keepCommission": "CasaZen keeps the commission",
+        "amount": "Refund ({{currency}})",
+        "max": "At most {{max}}.",
+        "invalid": "Enter a valid amount, for example 45 or 45.50.",
+        "tooMuch": "The refund cannot exceed {{max}}.",
+        "reason": "Reason (optional)",
+        "continue": "Continue",
+        "back": "Go back",
+        "cancel": "Cancel",
+        "confirmTitle": "Refund {{amount}}?",
+        "confirmText": "{{payer}} receives {{amount}} through Stripe. The payment is for {{supplier}}. This cannot be undone.",
+        "send": "Refund {{amount}}",
+        "succeeded": "Refund of {{amount}} completed.",
+        "pending": "Refund of {{amount}} in progress: Stripe is processing it.",
+        "refused": "Stripe refused the refund of {{amount}}. No money was returned.",
+        "unknown": "We do not know whether the refund went out. Check the movements before sending it again.",
+        "error": "Refund not sent."
       }
+    },
+    "register": {
+      "actions": "Actions",
+      "actionsOn": "Actions on {{name}}"
+    },
+    "copyId": {
+      "label": "Copy {{what}}: {{id}}",
+      "done": "Copied.",
+      "error": "Could not copy."
     }
   },
   "agencyFinance": {
@@ -14908,7 +15035,6 @@
     "retry": "Retry",
     "form": {
       "title": "New invitation",
-      "email": "Email of the host to invite",
       "emailFriend": "Your friend's email",
       "message": "Message (optional)",
       "locale": "Language of the email (optional)",
@@ -15691,10 +15817,9 @@
       "Monthly": "Once a month",
       "Unknown": "To be verified"
     },
-    "description": "For each region: the system of its portal, the deadline, the statistical data asked of the guests and whether the channel manager sends the ISTAT. Hosts read this table in the sender wizard and on the page of their property: whatever you have not verified stays «to be verified».",
+    "description": "For each region: the system of its portal, the deadline, the statistical data asked of guests and whether the channel manager sends the ISTAT data.",
     "dialog": {
-      "description": "By saving you say you read the row against its source: the date of the check is updated and a line stays in the log of changes. What you write here is what the hosts see.",
-      "title": "Edit {{region}}"
+      "description": "By saving you say you read the row against its source: the date of the check is updated and a line stays in the log of changes. What you write here is what the hosts see."
     },
     "edit": "Edit",
     "empty": "The table has no rows.",
@@ -15729,7 +15854,7 @@
       "portalUrlHint": "Starts with https://. Hosts open it from here.",
       "sourceUrl": "Source",
       "sourceUrlHint": "The official page or act you read these values from (https://).",
-      "system": "System of the portal",
+      "system": "System",
       "verifiedAt": "Checked on",
       "verifiedAtHint": "The day you checked the row against the source."
     },
@@ -15750,13 +15875,15 @@
       "changed": "This row was changed by someone else after you opened it: close it and open it again to see the current values. Old values are not saved.",
       "unreadable": "We cannot read the table again: values that may be old are not saved. Close this and try again in a moment."
     },
-    "summary": "To be verified: {{pending}} of {{total}}.",
     "title": "ISTAT regions",
     "toast": {
       "rereadFailed": "We cannot read the current row: try again.",
       "saved": "{{region}}: row saved.",
       "saveFailed": "We could not save the row."
-    }
+    },
+    "verifiedOn": "verified on {{date}}",
+    "summary_other": "{{count}} regions of {{total}} to verify",
+    "summary_one": "{{count}} region of {{total}} to verify"
   },
   "language": {
     "switchToItalian": "Switch to Italian",
@@ -18392,7 +18519,9 @@
     "countOf": "{{base}} of {{total}}",
     "detail": {
       "description": "The detail of the row you chose.",
-      "openPage": "Open the full page"
+      "openPage": "Open the full page",
+      "next": "Next (J)",
+      "previous": "Previous (K)"
     },
     "export": {
       "done_one": "Export ready: {{count}} row in the CSV file.",
@@ -18428,7 +18557,8 @@
     "more": {
       "button": "Columns, order and export",
       "columns": "Choose the columns…",
-      "sort": "Sort by…"
+      "sort": "Sort by…",
+      "order": "Order"
     },
     "noResults": {
       "description": "Try removing a filter or searching with another word.",
@@ -18484,7 +18614,8 @@
       "saved": "View “{{name}}” saved",
       "saveDescription": "You will find it in the “Views” menu, with the search, filters, columns and order as they are now. It stays on this computer.",
       "saveItem": "Save this view…",
-      "saveTitle": "Save this view"
+      "saveTitle": "Save this view",
+      "chooseDescription": "Choose a view: it brings its search, filters, columns and order."
     }
   },
   "login": {
@@ -19534,7 +19665,6 @@
     "imuTitle": "Comune IMU channels",
     "imuEmpty": "No IMU channels.",
     "loadError": "Could not load the data.",
-    "retry": "Retry",
     "edit": "Edit",
     "close": "Close",
     "save": "Save",
@@ -19608,15 +19738,15 @@
       "zone": "Zone",
       "sheets": "Sheets: {{sheets}}",
       "sheetsLabel": "Cadastral sheets (comma separated)",
-      "surface": "Surface",
       "minSqm": "Min sqm (exclusive)",
       "maxSqm": "Max sqm (inclusive)",
       "subFascia": "Sub-band {{n}}",
       "min": "Min {{n}}",
-      "max": "Max {{n}}"
+      "max": "Max {{n}}",
+      "save": "Save band"
     },
     "imu": {
-      "editTitle": "IMU channel — {{comune}}",
+      "editTitle": "Edit IMU channel",
       "editDescription": "Recipient, contacts and IMU rate of the comune communication.",
       "rateUnknown": "Rate unknown",
       "rate": {
@@ -19644,15 +19774,13 @@
       }
     },
     "verify": {
-      "title": "Mark verified — {{subject}}",
       "description": "Records the date the data was checked against an official source, and the source.",
       "date": "Verification date",
       "source": "Source",
       "sourcePlaceholder": "E.g. the agreement's PDF, a comune deliberation, a call with the ufficio tributi",
-      "confirm": "Confirm",
       "subject": {
-        "agreement": "territorial agreement of {{comune}}",
-        "imu": "IMU channel of {{comune}}"
+        "agreement": "local agreement",
+        "imu": "IMU channel"
       }
     },
     "audit": {
@@ -19665,9 +19793,9 @@
       }
     },
     "agreement": {
-      "title": "Territorial agreement — {{comune}}",
-      "loading": "Territorial agreement",
-      "description": "Status, expiry, source and the rules of the rent calculation. The verification date only changes via “Mark verified”."
+      "title": "Edit agreement",
+      "description": "Status, expiry, source and the rules of the rent calculation. The verification date only changes via “Mark verified”.",
+      "dataTitle": "Status and expiry"
     },
     "toast": {
       "saved": "Saved.",
@@ -19675,7 +19803,9 @@
       "verified": "Verification recorded.",
       "verifyFailed": "Verification failed."
     },
-    "internalOnly": "Internal use only"
+    "internalOnly": "Internal use only",
+    "zoneCount_other": "{{count}} zones",
+    "zoneCount_one": "{{count}} zone"
   },
   "marketing": {
     "confirm": {
@@ -21139,7 +21269,9 @@
       "longRentRequests_one": "{{count}} request waiting for you",
       "longRentRequests_other": "{{count}} requests waiting for you",
       "supplierDisputes_one": "{{count}} dispute to answer",
-      "supplierDisputes_other": "{{count}} disputes to answer"
+      "supplierDisputes_other": "{{count}} disputes to answer",
+      "staffPayments_one": "{{count}} payment to check",
+      "staffPayments_other": "{{count}} payments to check"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
@@ -21190,7 +21322,10 @@
     "payoutSchedule": "Transfer calendar",
     "propertyBalances": "Balance per property",
     "supplierDisputes": "Disputes",
-    "supplierPayments": "Payments"
+    "supplierPayments": "Payments",
+    "section": "Section",
+    "adminServicePayments": "Payments",
+    "searchStaff": "Search the staff console"
   },
   "notFound": {
     "title": "Page not found",
@@ -22049,19 +22184,19 @@
         "cancel": {
           "confirm": "Cancel the request",
           "description": "The request is closed without being done. The user sees it in To do. You can add a note.",
-          "label": "Cancel",
+          "label": "Cancel the request…",
           "title": "Cancel the request?"
         },
         "done": {
           "confirm": "Mark as done",
           "description": "You did what the user asked: their activity in To do closes. You can add a note.",
-          "label": "Mark as done",
+          "label": "Mark as done…",
           "title": "Is the request done?"
         },
         "take": {
           "confirm": "Take it",
           "description": "The request moves to «In progress» and is yours. You can add a note for the user.",
-          "label": "Take it",
+          "label": "Take it…",
           "title": "Take the request?"
         }
       },
@@ -22123,9 +22258,10 @@
             "started": "Started",
             "unknown": "State not recognized",
             "verified": "Verified"
-          }
+          },
+          "summary": "{{done}} of {{total}} done"
         },
-        "title": "What this request needs"
+        "title": "What to check"
       },
       "contexts": {
         "panelChannelAccess": "Access to a channel",
@@ -22140,11 +22276,11 @@
       "copyLabel": "Copy {{what}}",
       "description": "The «Do it for me» requests of the users: take them and close them with a note.",
       "detail": {
-        "description": "What is missing for this request and the credentials to open.",
         "loadError": "The request could not be loaded.",
         "loading": "Loading the request...",
         "notFound": "This request is not there any more.",
-        "stale": "We could not update the request: it may be out of date."
+        "stale": "We could not update the request: it may be out of date.",
+        "eyebrow": "Help request"
       },
       "dialogCancel": "Close without changing",
       "empty": "No open request",
@@ -22156,7 +22292,7 @@
         "done": "Done",
         "inProgress": "In progress",
         "label": "Show",
-        "open": "Open (to take and in progress)",
+        "open": "Open",
         "requested": "To take"
       },
       "hostSees": "The user sees the status in To do.",
@@ -22165,7 +22301,8 @@
         "draft": "Linked draft",
         "draftOf": "Linked draft ({{type}})",
         "org": "Organization",
-        "request": "Request"
+        "request": "Request",
+        "title": "Identifiers"
       },
       "lastPage": "Go to the last page",
       "listLabel": "Help requests",
@@ -22218,7 +22355,6 @@
         }
       },
       "row": {
-        "actions": "Actions on the request",
         "hostNote": "Note of the user:",
         "note": "Note:",
         "open": "Open the request",
@@ -22243,7 +22379,8 @@
         "done": "Done",
         "inProgress": "In progress",
         "requested": "Requested",
-        "unknown": "Status not recognised"
+        "unknown": "Status not recognised",
+        "requestedShort": "To take"
       },
       "title": "Help requests",
       "updated": "Request updated",
@@ -22265,7 +22402,8 @@
         "replace": "Replace the panel credentials",
         "save": "Save in the vault",
         "saved": "Credentials saved in the vault."
-      }
+      },
+      "emptyDescription": "New requests from users appear here."
     },
     "bulk": {
       "adminOnly": "The organization administrator manages this page.",
@@ -27847,13 +27985,14 @@
     "loading": "Loading...",
     "notConfigured": "Not configured",
     "apiToken": "API Token",
-    "apiTokenDescription": "Copy the current session Bearer token to test the APIs (e.g. local Swagger). Do not share the token: it contains your access permissions.",
+    "apiTokenDescription": "The token of your session, to try the API. Do not share it: it carries your access permissions.",
     "tokenUnavailable": "Token unavailable. Please log in again.",
     "tokenCopied": "Token copied to clipboard",
     "tokenCopyError": "Unable to copy the token",
     "copying": "Copying...",
-    "copyToken": "Copy the token",
-    "tokenPasteInstructions": "Paste the token in Authorize (with or without the Bearer prefix)."
+    "copyToken": "Copy token",
+    "tokenPasteInstructions": "Paste it in the Authorization header of your test tool, with or without the Bearer prefix.",
+    "tokenHidden": "The token is not shown"
   },
   "property": {
     "country": "Country",
@@ -40029,7 +40168,6 @@
     "delete": "Delete rate",
     "description": "Manage the tourist tax rates for every comune.",
     "loadError": "Failed to load tax rates.",
-    "retry": "Retry",
     "pageDescription": "Manage the tourist tax rates for all municipalities.",
     "actions": "Actions",
     "editAction": "Edit",
@@ -40040,8 +40178,8 @@
     "notes": "Notes",
     "minimumAge": "Minimum age",
     "effectiveTo": "End date",
-    "createDescription": "Enter the details for the new tax rate.",
-    "editDescription": "Edit the details of the existing tax rate.",
+    "createDescription": "Enter the details of the new rate. Amounts are per person per night.",
+    "editDescription": "Edit the details of the existing rate. Amounts are per person per night.",
     "deleteDescription": "Confirm deletion of the tax rate for {{city}}? This action is reversible (soft delete).",
     "validation": {
       "cityRequired": "The city is required",
@@ -40088,18 +40226,24 @@
     "istatCode": "ISTAT code",
     "category": "Accommodation category",
     "categoryPlaceholder": "Empty = every accommodation of the municipality",
-    "calculationMethod": "Rate type",
+    "calculationMethod": "Calculation method",
     "calculationMethods": {
-      "PerPersonPerNight": "Fixed amount per person per night",
-      "PercentOfNightlyPrice": "Percentage of the price per person per night"
+      "PerPersonPerNight": "Fixed amount per night",
+      "PercentOfNightlyPrice": "Percentage"
     },
     "percentOfNightlyPrice": "Percentage of the price (%)",
-    "capPerPersonPerNight": "Cap per person per night (€)",
-    "reducedRateMaxAge": "Reduced rate up to age (included)",
-    "reducedRatePerPersonPerNight": "Reduced rate per person per night (€)",
-    "seasonStart": "Season from (MM-DD)",
-    "seasonEnd": "Season to (MM-DD)",
-    "seasonPlaceholder": "MM-DD"
+    "capPerPersonPerNight": "Cap per night (€)",
+    "reducedRateMaxAge": "Reduced rate up to age",
+    "reducedRatePerPersonPerNight": "Reduced amount (€)",
+    "seasonStart": "Season start (MM-DD)",
+    "seasonEnd": "Season end (MM-DD)",
+    "seasonPlaceholder": "MM-DD",
+    "deleteReversible": "Delete (reversible)…",
+    "from": "from {{date}}",
+    "cityRegion": "City · region",
+    "season": "Season",
+    "sourceUrl": "Source URL",
+    "ratePerNightAmount": "Rate per night (€)"
   },
   "team": {
     "access": {

@@ -69,7 +69,7 @@ describe('staff integrations', () => {
     expect(dialog.getByText('Il dominio è verificato.')).toBeVisible();
     expect(guidance).toHaveBeenCalledWith('email', 'it', expect.any(AbortSignal));
     vi.mocked(PlatformHealthApi.getReadiness).mockResolvedValue({ ...health, checks: [{ name: 'email', status: 'healthy' }] });
-    fireEvent.click(dialog.getByRole('button', { name: 'Verifica di nuovo' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Verifica' }));
     expect(await dialog.findByText(i18n.t('admin.integrations.guidance.resolved'))).toBeVisible();
     expect(guidance).toHaveBeenCalledTimes(1);
     expect(dialog.queryByText('Mittente da verificare.')).not.toBeInTheDocument();
@@ -79,8 +79,8 @@ describe('staff integrations', () => {
     const guidance = vi.spyOn(PlatformHealthApi, 'guidance').mockRejectedValueOnce(new Error('private-detail'))
       .mockResolvedValueOnce({ outcome: 'notConfigured' });
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: /Come risolvere.*Fatturazione/ }));
-    const retry = await screen.findByRole('button', { name: 'Richiedi di nuovo le istruzioni' });
+    fireEvent.click(await screen.findByRole('button', { name: /Come risolvere.*SDI/ }));
+    const retry = await screen.findByRole('button', { name: 'Riprova' });
     expect(screen.queryByText(/private-detail/)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Fatturazione CasaZen' })).toHaveAttribute('href', '/app/admin/settings/invoicing');
     fireEvent.click(retry);
@@ -90,7 +90,7 @@ describe('staff integrations', () => {
 
   it('does not advertise AI when the staff feature is off', async () => {
     renderPage(false);
-    expect(await screen.findByText('Email (Resend)')).toBeVisible();
+    expect(await screen.findByText('Email Resend')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Come risolvere/ })).not.toBeInTheDocument();
   });
 

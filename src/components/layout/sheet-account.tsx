@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { ChevronDown, Compass, LogOut, SlidersHorizontal, User } from 'lucide-react';
+import { ChevronDown, LogOut, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -7,9 +7,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { profilePathForContext } from '@/lib/profile-path';
 import { cn, getInitials } from '@/lib/utils';
-import { useAppShell } from './app-shell-context';
 import { LanguageSwitcher } from './language-switcher';
-import { WorkspaceViewDialog } from './workspace-view-dialog';
 
 interface SheetAccountProps {
   onNavigate: () => void;
@@ -22,9 +20,7 @@ export function SheetAccount({ onNavigate }: SheetAccountProps) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const { activeContext } = useWorkspace();
-  const shell = useAppShell();
   const [open, setOpen] = useState(false);
-  const [customizing, setCustomizing] = useState(false);
   const panelId = useId();
 
   if (!user) return null;
@@ -33,12 +29,6 @@ export function SheetAccount({ onNavigate }: SheetAccountProps) {
 
   return (
     <section data-testid="sheet-account" className="mt-4 border-t pt-3">
-      {activeContext === 'admin' ? (
-        <Link to="/app/admin/help" onClick={onNavigate} className={ROW_CLASS}>
-          <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {t('guide.button')}
-        </Link>
-      ) : null}
       <button
         type="button"
         aria-expanded={open}
@@ -68,19 +58,11 @@ export function SheetAccount({ onNavigate }: SheetAccountProps) {
           <span className="text-sm font-medium">{t('language.label')}</span>
           <LanguageSwitcher />
         </div>
-        {/* The other areas keep the profile menu in the bar of the phone, which has this entry. */}
-        {activeContext === 'admin' && shell?.viewKey ? (
-          <button type="button" onClick={() => setCustomizing(true)} className={ROW_CLASS}>
-            <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {t('workspaceView.title')}
-          </button>
-        ) : null}
         <button type="button" onClick={logout} className={ROW_CLASS}>
           <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
           {t('shared.userMenu.logout')}
         </button>
       </div>
-      {customizing && shell?.viewKey ? <WorkspaceViewDialog viewKey={shell.viewKey} contextKey={shell.contextKey} onClose={() => setCustomizing(false)} /> : null}
     </section>
   );
 }

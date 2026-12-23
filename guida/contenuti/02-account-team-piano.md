@@ -201,15 +201,15 @@ In **Contestazioni**, voce del menu sotto **Fornitori**, le schede «Da decidere
 
 Prima di confermare una decisione il dettaglio mostra dove finisce ogni euro: quanto torna al cliente, quanto riceve il fornitore e la garanzia, che resta a CasaZen. Sotto trovi i movimenti Stripe con importo, data e riferimento da copiare.
 
-In **Fornitori › Pagamenti** vedi i pagamenti dei servizi: «Tutti», «Da controllare», «Trattenuti», «Pagati» e «Rimborsati». Per ognuno leggi quanto è stato pagato, quanto è tornato al cliente, quanto ha ricevuto il fornitore e quanto resta a CasaZen. Se Stripe rifiuta un rimborso, apri il pagamento e invialo di nuovo: l’app chiede conferma e la garanzia non viene mai rimborsata.
+In **Fornitori › Pagamenti** vedi i pagamenti dei servizi: «Tutti», «Da controllare», «Trattenuti», «Pagati» e «Rimborsati». Per ognuno leggi quanto è stato pagato, quanto è tornato al cliente, quanto ha ricevuto il fornitore e quanto resta a CasaZen. Se Stripe rifiuta un rimborso, apri il pagamento e invialo di nuovo: l’app chiede conferma e la garanzia non viene mai rimborsata. Con «Rimborsa…» restituisci tutto o parte del prezzo del fornitore finché i soldi non gli sono stati trasferiti. In **Filtri** scegli stato, fornitore, ritardo e data.
 
 Il riquadro «Prima valutazione AI», sotto l’elenco, regola la «Decisione automatica», la «Soglia di fiducia» (dal 50 al 100%) e il «Rimborso massimo deciso dall’AI»: se lo lasci vuoto, l’AI non rimborsa mai da sola e propone soltanto. Non decide mai da sola quando il fornitore non ha risposto in tempo o non si è presentato, con il motivo «Altro», sopra il rimborso massimo o sotto la soglia. Se il servizio AI non è configurato, il riquadro lo dice e decide sempre lo staff.
 
-In **Processi** seleziona **Processi non riusciti** per isolare gli errori. **Aggiorna** rilegge gli esiti senza avviare i processi. In **Ambiente demo** verifica l’organizzazione prima di reimpostare la vetrina. Se annulli, alla riapertura serve una nuova conferma.
+In **Processi** seleziona **Processi non riusciti** per isolare gli errori. **Aggiorna** rilegge gli esiti senza avviare i processi. In **Ambiente demo** verifica l’organizzazione prima di reimpostare la vetrina. Se annulli o cambi organizzazione, serve una nuova conferma.
 
-In **Impostazioni › Integrazioni**, apri una voce di **Funzioni attive** per leggerne la descrizione. Selezionala di nuovo per richiuderla. Il pannello mostra lo stato dell’ambiente e non lo modifica.
+In **Impostazioni › Integrazioni**, leggi in **Funzioni attive** che cosa fa ogni funzione e se è attiva: le attive sono le prime e **Mostra tutte** apre l’elenco completo. Il pannello mostra lo stato dell’ambiente e non lo modifica.
 
-Se un servizio segnala **Da completare** o **Non funziona**, scegli **Come risolvere**. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli **Verifica di nuovo**. Se manca il servizio IA, puoi configurarlo in **Impostazioni**.
+Se un servizio segnala **Da completare** o **Non funziona**, scegli **Come risolvere**. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli **Verifica**. Se manca il servizio IA, puoi configurarlo in **Impostazioni**.
 
 Se amministri un’agenzia con il piano Agency Base e la funzione è attiva, trovi le attività interne in **Persone → Attività** nell’area di amministrazione del tuo workspace.
 
@@ -408,7 +408,7 @@ L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le c
 
 ### Come emette una fattura il super admin CasaZen?
 1. In **Console staff › Impostazioni › Fatturazione CasaZen** verifica l’emittente, la serie e il canale Openapi. Controlla se stai operando in ambiente di prova o in produzione.
-2. In **Fatturazione e SDI** apri un incasso o scegli **Nuova fattura**. La colonna e il filtro **Origine fattura** distinguono abbonamenti, ricariche AI e SDI, modulo SDI, contratti a canone concordato, registrazioni dei contratti, commissioni e prestazioni. Se una fattura è già stata emessa con un altro gestionale, apri la pratica e scegli **Registra emissione esterna** prima di creare la bozza.
+2. In **Fatturazione e SDI** apri un incasso o scegli **Nuova fattura**. La colonna e il filtro **Origine fattura** distinguono abbonamenti, ricariche AI e SDI, modulo SDI, contratti a canone concordato, registrazioni dei contratti, commissioni e prestazioni. Se una fattura è già stata emessa con un altro gestionale, apri la pratica e scegli **Registra emissione manuale** prima di creare la bozza.
 3. Completa i dati del cliente, compreso il suo codice destinatario o la PEC quando necessario. Il codice di ricezione delle fatture di CasaZen non serve per emettere la fattura. Verifica righe e IVA e controlla l’anteprima. Puoi salvare la bozza anche con gli invii sospesi. Il riferimento Stripe è separato dal numero fiscale.
 4. Conferma la singola versione. In ambiente di prova la simulazione non ha valore fiscale. In produzione, prima di riprovare un invio con esito incerto, cerca il documento su Openapi.
 5. In **Registro e chiusure** consulta le versioni XML e gli esiti, oppure elabora un mese di commissioni. Per uno scarto correggi il documento prima di approvarlo di nuovo. In caso di mancata consegna avvisa il cliente ed evita un secondo invio. Per un documento già emesso, quando necessario, crea una nota di credito collegata.

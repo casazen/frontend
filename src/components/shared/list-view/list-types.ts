@@ -63,6 +63,8 @@ export type ListOptions<Row> = readonly ListOption[] | ((rows: readonly Row[]) =
 interface ListFilterBase {
   id: string;
   label: string;
+  /** The name in the address when it is not `f_<id>`: a filter other pages already link to (`?orgId=`). */
+  param?: string;
 }
 
 export interface ListSelectFilter<Row> extends ListFilterBase {
@@ -94,6 +96,8 @@ export interface ListChip<Row> {
   urgent?: boolean;
   counted?: boolean | 'always';
   count?: (rows: readonly Row[]) => number;
+  /** With `singleRow`: the pill is not drawn, and pressing the other one again leads back to it. */
+  hidden?: boolean;
 }
 
 export interface ListRowAction {
@@ -107,10 +111,14 @@ export interface ListRowAction {
   href?: string;
   external?: boolean;
   onSelect?: () => void;
-  variant?: 'default' | 'secondary' | 'soft' | 'outline' | 'ink';
+  variant?: 'default' | 'secondary' | 'soft' | 'outline' | 'ink' | 'ghost' | 'danger-outline';
   danger?: boolean;
   disabled?: boolean;
   testId?: string;
+  /** With `singleRow`, on a phone the main action goes in «⋯» unless it says to stay in sight. */
+  onPhone?: boolean;
+  /** It opens what a tap on the row or on its title already opens: left out of the single rows of a phone. */
+  opensRow?: boolean;
 }
 
 export type ListMenuEntry = ListRowAction | 'separator';
@@ -168,6 +176,10 @@ export interface ListDetail<Row> {
   description?: (row: Row) => string | undefined;
   render: (row: Row, api: { close: () => void }) => ReactNode;
   pageHref?: (row: Row) => string | undefined;
+  /** With it the panel wears the look of the staff boards, with the arrows to the row before and the row after. */
+  eyebrow?: (row: Row) => string;
+  status?: (row: Row) => ReactNode;
+  footer?: (row: Row, api: { close: () => void }) => ReactNode;
 }
 
 /**
@@ -227,8 +239,10 @@ export interface ListDefinition<Row> {
   rowKey: (row: Row) => string;
   rowLabel: (row: Row) => string;
   columns: readonly ListColumn<Row>[];
-  /** Only for a list whose mockup shows six or seven columns at once (the bookings with their payment, the payments of the staff): every other list keeps five. */
+  /** Only for a list whose mockup shows six or seven columns at once (the bookings with their payment, the four amounts of a supplier payment): every other list keeps five. */
   wideDefaultColumns?: boolean;
+  /** The lists of the staff boards: one row of filters above the table and, on a phone, rows instead of cards. */
+  singleRow?: boolean;
 
   search?: {
     label: string;
@@ -238,12 +252,18 @@ export interface ListDefinition<Row> {
   chips?: readonly ListChip<Row>[];
   defaultChip?: string;
   allChip?: string;
+  /** The name of the quick filter in the address when it is not `chip`: one other pages already link to (`?cinStatus=`). */
+  chipParam?: string;
+  /** With `singleRow`: a few words after the pills. */
+  filterNote?: string;
   filters?: readonly ListFilter<Row>[];
   defaultSort?: string;
   views?: readonly ListPresetView[];
 
   primaryAction?: (row: Row, openDetail?: () => void) => ListRowAction | null | undefined;
   menu?: (row: Row) => readonly ListMenuEntry[];
+  /** In the table the entries of the menu are buttons in sight instead of «⋯»: for a row with one or two of them. */
+  inlineMenu?: boolean;
   bulk?: readonly ListBulkEntry<Row>[];
 
   card?: (row: Row, columns: readonly ListColumn<Row>[]) => ListCardContent;
