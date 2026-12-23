@@ -251,6 +251,10 @@
     "preview": "Prezzo diretto con commissione CasaZen 0%. Nel marketplace si aggiunge il 10%."
   },
   "platformFiscal": {
+    "pilotTitle": "Pilota Agency · Prospetto non fiscale",
+    "pilotDiscount": "Canone {{amount}} · Sconto 100% (−{{amount}})",
+    "pilotTotal": "Totale dovuto {{amount}}",
+    "pilotNote": "Nessun addebito. La promozione non scade automaticamente.",
     "supplierInvoices": "Fatture CasaZen per commissioni",
     "supplierHint": "Qui trovi gli XML emessi da CasaZen per le tue commissioni. Carica i documenti per gli ospiti nella richiesta di servizio.",
     "address": "Indirizzo di fatturazione e recapito SDI",
@@ -3907,7 +3911,8 @@
           "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi.",
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
-          "interventionPayer": "Interventi: «Chi paga» (proprietario, agenzia, ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. La scelta resta registrata sull'intervento: non crea ancora righe nella distinta del proprietario né addebiti sulla prenotazione. Spento: tutto come prima."
+          "interventionPayer": "Interventi: «Chi paga» (proprietario, agenzia, ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. La scelta resta registrata sull'intervento: non crea ancora righe nella distinta del proprietario né addebiti sulla prenotazione. Spento: tutto come prima.",
+          "demoWorkspaces": "Al login i titolari scelgono tra le organizzazioni collegate. La scelta vale per la scheda corrente."
         }
       },
       "operations": {
@@ -17430,7 +17435,7 @@
       "receiptOk": "Ricevuta scaricata",
       "receiptError": "Impossibile scaricare la ricevuta.",
       "delegaTitle": "Delega e attestazione",
-      "delegaIntro": "Conferma di essere il locatore o un intermediario autorizzato. Testo bozza da confermare con legale.",
+      "delegaIntro": "Conferma di essere il locatore o un intermediario autorizzato.",
       "tosVersionLabel": "Versione ToS",
       "attestationCheckbox": "Ho letto e accetto l'attestazione di responsabilita del deposito",
       "confirmSubmit": "Autorizza e invia",
@@ -32156,6 +32161,13 @@
       "apeReadRegistry": "Dall’APE abbiamo letto la classe energetica {{energyClass}}. Il codice non si leggeva nel documento: l’abbiamo trovato nel Catasto Energetico di Regione Lombardia (CENED), {{code}}. Controllali; se serve, correggili.",
       "apeDone": "Fatto",
       "apeDataReadDescription": "Il contratto riporta il codice identificativo e la classe energetica dell’attestato."
+    },
+    "workspaceChoice": {
+      "title": "Scegli il workspace",
+      "description": "Con quale organizzazione vuoi lavorare?",
+      "error": "Impossibile caricare i workspace.",
+      "retry": "Riprova",
+      "logout": "Esci"
     },
     "contextPicker": {
       "loading": "Caricamento...",

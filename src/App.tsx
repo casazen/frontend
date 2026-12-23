@@ -1,3 +1,5 @@
+import { WorkspaceChoice } from '@/components/auth/workspace-choice';
+import { selectWorkspace } from '@/lib/demo-workspace';
 import { useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router-dom';
@@ -71,7 +73,7 @@ function AppShell() {
       <FeatureFlagsProvider>
         <UiVersionSync router={router} />
         <PublicSiteTokensSync />
-        <RouterProvider router={router} />
+        <WorkspaceChoice><RouterProvider router={router} /></WorkspaceChoice>
       </FeatureFlagsProvider>
       <AppToaster />
     </QueryClientProvider>
@@ -84,6 +86,7 @@ function AppShell() {
  * URL as the SDK does by default.
  */
 function handleAuthRedirect(appState?: { returnTo?: unknown; supplierClaim?: unknown; ownerInvitation?: unknown; ownerContactInvitation?: unknown }) {
+  selectWorkspace();
   const supplierClaim = parsePendingSupplierClaim(appState?.supplierClaim);
   if (supplierClaim) savePendingSupplierClaim(supplierClaim);
 

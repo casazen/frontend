@@ -450,3 +450,55 @@ describe('logging (A1-34, A9-36)', () => {
     }
   });
 });
+
+describe('demo workspace boundaries', () => {
+  it('only scopes protected calls and keeps the list on the original JWT', async () => {
+    const ctx = await load();
+    const { selectWorkspace } = await import('@/lib/demo-workspace');
+    selectWorkspace({ id: 'demo', primary: false });
+    const { listWorkspaces } = await import('@/api/workspaces.api');
+    await listWorkspaces();
+    await ctx.api.get('/users/me');
+    await ctx.api.get('/public/features', { public: true });
+    selectWorkspace();
+    await ctx.api.get('/users/me');
+    expect(ctx.calls.map(c => c.headers.get('X-Demo-Workspace'))).toEqual([undefined, 'demo', undefined, undefined]);
+    expect(ctx.authorization(0)).toBe('Bearer cached-token');
+    expect(ctx.authorization(2)).toBeUndefined();
+  });
+
+  it('cancels a write if the workspace changes while obtaining the token', async () => {
+    const ctx = await load();
+    const { selectWorkspace } = await import('@/lib/demo-workspace');
+    selectWorkspace({ id: 'demo', primary: false });
+    ctx.getAccessToken.mockImplementationOnce(async () => {
+      selectWorkspace();
+      return 'token';
+    });
+    await expect(ctx.api.post('/bookings')).rejects.toMatchObject({ code: 'ERR_CANCELED' });
+    expect(ctx.calls).toHaveLength(0);
+  });
+
+  it('discards a late response instead of populating another workspace cache', async () => {
+    const { selectWorkspace } = await import('@/lib/demo-workspace');
+    const ctx = await load(() => {
+      selectWorkspace({ id: 'demo', primary: false });
+      return { status: 200, data: { private: true } };
+    });
+    await expect(ctx.api.get('/bookings')).rejects.toMatchObject({ code: 'ERR_CANCELED' });
+    expect(ctx.calls).toHaveLength(1);
+  });
+
+  it('never replays a failed write in another workspace after refresh', async () => {
+    const ctx = await load((_, index) => ({ status: index === 0 ? 401 : 200 }));
+    const { selectWorkspace } = await import('@/lib/demo-workspace');
+    selectWorkspace({ id: 'demo', primary: false });
+    ctx.refreshAccessToken.mockImplementationOnce(async () => {
+      selectWorkspace({ id: 'other', primary: false });
+      return 'new-token';
+    });
+    await expect(ctx.api.post('/bookings')).rejects.toMatchObject({ code: 'ERR_CANCELED' });
+    expect(ctx.calls).toHaveLength(1);
+    expect(ctx.onSessionExpired).not.toHaveBeenCalled();
+  });
+});

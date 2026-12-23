@@ -251,6 +251,10 @@
     "preview": "Direct price with 0% CasaZen commission. Marketplace sales add 10%."
   },
   "platformFiscal": {
+    "pilotTitle": "Agency pilot · Non-tax statement",
+    "pilotDiscount": "Subscription {{amount}} · 100% discount (−{{amount}})",
+    "pilotTotal": "Amount due {{amount}}",
+    "pilotNote": "No charge. The promotion does not expire automatically.",
     "supplierInvoices": "CasaZen commission invoices",
     "supplierHint": "Download XML files issued by CasaZen for your commissions. Upload guest documents in the service request.",
     "address": "Billing address and SDI delivery",
@@ -3907,7 +3911,8 @@
           "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
-          "interventionPayer": "Jobs: «Who pays» (owner, agency, guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. The choice is recorded on the job: it does not yet create lines on the owner statement or charges on the booking. Off: everything as before."
+          "interventionPayer": "Jobs: «Who pays» (owner, agency, guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. The choice is recorded on the job: it does not yet create lines on the owner statement or charges on the booking. Off: everything as before.",
+          "demoWorkspaces": "At sign-in, owners choose a linked organization for the current tab."
         }
       },
       "operations": {
@@ -17430,7 +17435,7 @@
       "receiptOk": "Receipt downloaded",
       "receiptError": "Unable to download the receipt.",
       "delegaTitle": "Delega and attestation",
-      "delegaIntro": "Confirm you are the landlord or an authorized intermediary. Draft wording pending counsel.",
+      "delegaIntro": "Confirm you are the landlord or an authorized intermediary.",
       "tosVersionLabel": "ToS version",
       "attestationCheckbox": "I have read and accept the filing-responsibility attestation",
       "confirmSubmit": "Authorize and submit",
@@ -32156,6 +32161,13 @@
       "apeReadRegistry": "From the APE we read the energy class {{energyClass}}. The code could not be read on the document: we found it in the energy register of Regione Lombardia (CENED), {{code}}. Check them; correct them if needed.",
       "apeDone": "Done",
       "apeDataReadDescription": "The contract states the identification code and the energy class of the certificate."
+    },
+    "workspaceChoice": {
+      "title": "Choose a workspace",
+      "description": "Which organization would you like to work with?",
+      "error": "Unable to load workspaces.",
+      "retry": "Try again",
+      "logout": "Sign out"
     },
     "contextPicker": {
       "loading": "Loading...",

@@ -1,3 +1,4 @@
+import { currentDemoWorkspace } from '@/lib/demo-workspace';
 import { apiConfig } from '@/config/api.config';
 import { ALERT_URGENCIES, type AlertUrgency, type PendingAlert } from '@/types/alert';
 
@@ -82,13 +83,24 @@ export function parseAlert(payload: unknown): PendingAlert | null {
 /**
  * The real SignalR connection, loaded on demand so that the library stays out of the first bundle. WebSockets first, with the
  * fallbacks of the negotiation (server-sent events, long polling); the access token is asked at every (re)connection, so a
- * refreshed token is the one used. Automatic reconnect is off: the client below owns the retries, and its backoff.
+ * refreshed token is the one used. The endpoint stays bound to the workspace selected when the connection opened.
  */
 export function createSignalrFactory(getAccessToken: () => Promise<string | undefined>, url: string = hubUrl()): HubConnectionFactory {
   return async () => {
+    const workspace = currentDemoWorkspace();
     const { HubConnectionBuilder, LogLevel } = await import('@microsoft/signalr');
+    function checkWorkspace() {
+      if (workspace !== currentDemoWorkspace()) throw new Error('Workspace changed');
+    }
+    async function accessTokenFactory() {
+      checkWorkspace();
+      const token = await getAccessToken();
+      checkWorkspace();
+      return token ?? '';
+    }
+    const endpoint = workspace ? `${url}${url.includes("?") ? "&" : "?"}demoWorkspace=${encodeURIComponent(workspace)}` : url;
     return new HubConnectionBuilder()
-      .withUrl(url, { accessTokenFactory: async () => (await getAccessToken()) ?? '' })
+      .withUrl(endpoint, { accessTokenFactory })
       .withAutomaticReconnect({ nextRetryDelayInMilliseconds: (context) => reconnectDelay(context.previousRetryCount + 1) })
       .configureLogging(LogLevel.None)
       .build();
