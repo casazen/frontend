@@ -191,7 +191,7 @@ export function PublicSiteShell({ mode = 'org' }: PublicSiteShellProps) {
               orgSlug={isOrgMode && org ? (org.slug ?? orgSlug) : undefined}
               hostName={org?.hostName}
               phone={org?.publicPhone}
-              acceptsBookings={org?.acceptsBookings}
+              acceptsBookings={org?.acceptsBookings && !org.demoCheckout}
               properties={isOrgMode ? properties : undefined}
             />
             <CookieConsentBanner />

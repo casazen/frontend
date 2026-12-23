@@ -1,6 +1,7 @@
-import { CircleHelp, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Compass, ShieldCheck } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { UserMenu } from '@/components/auth/user-menu';
 import { OrgBadge } from '@/components/org/org-badge';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -17,6 +18,18 @@ interface HeaderProps {
   search?: React.ReactNode;
   notifications?: React.ReactNode;
   help?: React.ReactNode;
+}
+
+function StaffPhoneTitle() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  if (pathname === '/app/admin') return <h1 className="truncate">{t('nav.dashboard')}</h1>;
+  return (
+    <>
+      <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
+      <span className="truncate">{t('areas.admin.name')}</span>
+    </>
+  );
 }
 
 export function Header({ search, notifications, help }: HeaderProps) {
@@ -40,11 +53,11 @@ export function Header({ search, notifications, help }: HeaderProps) {
         </span>
       ) : staff ? (
         <span className="flex min-w-0 flex-1 items-center gap-2 pl-2 font-semibold md:hidden">
-          <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
-          <span className="truncate">{t('areas.admin.name')}</span>
+          <StaffPhoneTitle />
         </span>
       ) : phoneArea ? <OrgBadge area={phoneArea} /> : null}
-      {search ? (
+      {/* On a phone the staff finds the search, the guide and the account in «Altro»: the bar keeps the title and the bell. */}
+      {search && !(staff && isPhone) ? (
         <div data-testid="header-search" className="min-w-0 max-w-2xl flex-[6] max-md:order-1 max-md:flex-none">
           {search}
         </div>
@@ -52,11 +65,13 @@ export function Header({ search, notifications, help }: HeaderProps) {
       <div className="flex-1 max-md:hidden" />
       <div className="flex shrink-0 items-center gap-0 max-md:order-2 md:gap-2">
         {notifications}
-        {staff ? (
-          <Link to="/app/admin/help" aria-label={t('admin.guide.title')} title={t('admin.guide.title')}
-            className="flex size-11 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
-            <CircleHelp className="size-5" aria-hidden />
-          </Link>
+        {staff ? (isPhone ? null :
+          <Button asChild variant="ghost" size="sm" className="h-10 gap-2 px-2.5">
+            <Link to="/app/admin/help" aria-label={t('admin.guide.title')} title={t('admin.guide.title')}>
+              <Compass className="size-5" aria-hidden />
+              <span className="hidden text-sm font-medium lg:inline">{t('guide.button')}</span>
+            </Link>
+          </Button>
         ) : help}
         {staff ? (
           <span className="hidden items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-text md:flex">
@@ -64,7 +79,7 @@ export function Header({ search, notifications, help }: HeaderProps) {
             {t('admin.dashboard.role')}
           </span>
         ) : phoneArea ? null : <OrgBadge />}
-        <UserMenu />
+        {staff && isPhone ? null : <UserMenu />}
       </div>
     </header>
   );

@@ -28,6 +28,7 @@ vi.mock('@/queries/use-users', () => ({
 vi.mock('@/queries/supplier/use-profile', () => ({
   useSupplierSuspended: () => supplier.suspended
 }));
+vi.mock('@/features/notifications/notification-bell', () => ({ NotificationBell: () => <span data-testid="bell" /> }));
 vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: () => ({}) }));
 
 function workspace(contextKeys: AppContextKey[]): WorkspaceContextValue {
@@ -218,6 +219,18 @@ describe('AppShellLayout (UI-03)', () => {
 
     expect(within(screen.getByRole('complementary')).getByText(i18n.t('shell.adminFooter'))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: i18n.t('admin.guide.title') })).toHaveAttribute('href', '/app/admin/help');
+  });
+
+  it('shows the staff the notifications bell', () => {
+    renderInRouter(
+      <AppShellLayout contextKey="admin">
+        <p>pagina</p>
+      </AppShellLayout>,
+      '/app/admin',
+      ['admin'],
+    );
+
+    expect(within(screen.getByRole('banner')).getByTestId('bell')).toBeInTheDocument();
   });
 
   it('AppShellLayout_SupplierSuspended_ShowsTheSuspensionBannerInsideTheContent', () => {

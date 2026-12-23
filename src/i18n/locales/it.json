@@ -2715,6 +2715,14 @@
       "personalQr": "QR personale, riservato all’email invitata. Il destinatario crea una nuova agenzia e ne diventa amministratore."
     },
     "dashboard": {
+      "short": {
+        "active": "Attivi {{value}}",
+        "trial": "In prova {{value}}",
+        "month_one": "{{count}} fattura",
+        "month_other": "{{count}} fatture"
+      },
+      "mostUrgent": "dal più urgente",
+      "shortcuts": "Scorciatoie",
       "title": "Panoramica CasaZen",
       "description": "Utenti, abbonamenti e fatture della piattaforma.",
       "loadError": "Impossibile caricare la panoramica di CasaZen.",
@@ -2772,10 +2780,12 @@
         }
       },
       "platformInvoicing": {
+        "phoneChannel": "Canale Openapi",
+        "phoneLastSent": "ultimo invio {{when}}",
         "title": "Fatturazione CasaZen",
         "channel": "Canale",
-        "sandbox": "Openapi · Ambiente di prova",
-        "live": "Openapi · Ambiente reale",
+        "sandbox": "Ambiente di prova",
+        "live": "Ambiente reale",
         "notReady": "da configurare",
         "paused": "invii sospesi",
         "lastSent": "Ultimo invio",

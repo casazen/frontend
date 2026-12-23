@@ -1,35 +1,50 @@
-import { ArrowUpRight, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useStaffAccess } from '../use-staff-access';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import { useStaffAccess } from '../use-staff-access';
 
 interface AdminKpiCardProps {
   title: string;
   value: string;
   description: string;
+  /** The same line without the note on the currency, for the narrow tile of the phone. */
+  shortDescription: string;
+  shortValue?: string;
   icon: LucideIcon;
   to: string;
   highlight?: boolean;
 }
 
-export function AdminKpiCard({ title, value, description, icon: Icon, to, highlight }: AdminKpiCardProps) {
+export function AdminKpiCard({ title, value, description, shortDescription, shortValue = value, icon: Icon, to, highlight }: AdminKpiCardProps) {
   const allowed = useStaffAccess()(to);
-  const content = (
+  const phone = useMediaQuery(PHONE_QUERY);
+  const content = phone ? (
     <>
-
-      <div className="flex items-start gap-2 text-sm font-medium">
-        <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{title}</span>
-        {allowed && <ArrowUpRight className="hidden size-4 text-muted-foreground group-hover:text-primary sm:block" aria-hidden />}
-      </div>
-      <strong className={cn('my-1 text-xl tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl', highlight && 'text-primary-text')}>
-        {value}
-      </strong>{' '}
-      <span className="text-xs leading-5 text-foreground/75 sm:text-sm">{description}</span>
+      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-text">
+        <Icon className="size-4" />
+      </span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <strong className="block text-lg leading-tight tabular-nums">{shortValue}</strong>{' '}
+        <span className="block text-xs text-muted-foreground">{title} · {shortDescription}</span>
+      </span>
+    </>
+  ) : (
+    <>
+      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <Icon className="size-4 shrink-0 text-primary-text" aria-hidden />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
+      </span>{' '}
+      <strong className="text-[1.375rem] font-semibold leading-tight tabular-nums [overflow-wrap:anywhere]">{value}</strong>{' '}
+      <span className="text-xs text-muted-foreground">{description}</span>
     </>
   );
-  const className = 'group row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  const className = cn(
+    'flex min-w-0 border bg-card outline-none',
+    phone ? 'min-h-15 items-center gap-2.5 rounded-xl px-3 py-2.5' : 'flex-col gap-0.5 rounded-lg px-4 py-3.5',
+    highlight && !phone && 'border-[var(--ametista-300)] bg-primary-soft/60',
+  );
   return allowed
-    ? <Link data-testid="admin-kpi" to={to} className={cn(className, 'hover:bg-muted')}>{content}</Link>
+    ? <Link data-testid="admin-kpi" to={to} className={cn(className, 'transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring')}>{content}</Link>
     : <div data-testid="admin-kpi" className={className}>{content}</div>;
 }

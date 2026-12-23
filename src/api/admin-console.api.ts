@@ -14,6 +14,8 @@ export type StaffActivationState = 'no_property' | 'channels_to_connect' | 'to_c
 export interface StaffNewWorkspace {
   orgId: string;
   name: string;
+  /** Absent until the backend adds it to the dashboard read. */
+  contactEmail?: string | null;
   createdAt: string;
   properties: number;
   activationState: StaffActivationState | string;

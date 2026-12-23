@@ -25,13 +25,13 @@ export function buildFaq({
 }: {
   t: TFunction;
   locale: string;
-  org: Pick<PublicOrgDto, 'displayName' | 'hostName' | 'acceptsBookings'>;
+  org: Pick<PublicOrgDto, 'displayName' | 'hostName' | 'acceptsBookings' | 'demoCheckout'>;
   cards: readonly PublicStayCard[];
 }): FaqItem[] {
   const host = org.hostName?.trim() || org.displayName;
   const items: FaqItem[] = [{ id: 'why', question: t('siteHome.faq.why.q'), answer: t('siteHome.faq.why.a', { host }) }];
 
-  if (org.acceptsBookings) items.push({ id: 'payment', question: t('siteHome.faq.payment.q'), answer: t('siteHome.faq.payment.a') });
+  if (org.acceptsBookings && !org.demoCheckout) items.push({ id: 'payment', question: t('siteHome.faq.payment.q'), answer: t('siteHome.faq.payment.a') });
   items.push(
     { id: 'cancel', question: t('siteHome.faq.cancel.q'), answer: t('siteHome.faq.cancel.a') },
     { id: 'tax', question: t('siteHome.faq.tax.q'), answer: t('siteHome.faq.tax.a') },

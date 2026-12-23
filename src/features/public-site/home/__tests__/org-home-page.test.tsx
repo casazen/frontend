@@ -204,7 +204,8 @@ describe('OrgHomePage states (DB-07b)', () => {
 it('renders the demo cover with a live search and the listings before the filters', async () => {
   await i18n.changeLanguage('it');
   mockStays({ data: result([card(), card({ id: 'p-2', name: 'Casa Blu' })]) });
-  renderHome({ demoCheckout: true, tagline: 'La tua estate sul mare' });
+  renderHome({ demoCheckout: true, acceptsBookings: true, tagline: 'La tua estate sul mare' });
+  expect(screen.getByTestId('home-hero')).not.toHaveTextContent(/stripe/i);
   expect(screen.getByTestId('home-hero').querySelector('em')).toHaveTextContent('mare');
   expect(screen.getByTestId('home-search')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Scegli la tua casa' })).toBeInTheDocument();
