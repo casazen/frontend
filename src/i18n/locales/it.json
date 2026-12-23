@@ -44948,6 +44948,8 @@
     "optional": "(facoltative)",
     "optionalLabel": "Foto facoltative",
     "add": "Aggiungi foto",
+    "addFailed_one": "{{count}} foto non è stata caricata. Riprova.",
+    "addFailed_other": "{{count}} foto non sono state caricate. Riprova.",
     "remove": "Togli la foto: {{name}}",
     "fromCustomer": "Foto del cliente · {{count}}",
     "chosen_one": "{{count}} foto",

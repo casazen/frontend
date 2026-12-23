@@ -19,6 +19,9 @@ import type { ServiceRequest } from '@/types/service-request';
 import { HostComplaint } from '../guarantee/host-complaint';
 import { StripeHistory } from '../guarantee/stripe-history';
 import { useHostGuarantee } from '../guarantee/use-host-guarantee';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { AddRequestPhotos } from '../lib/add-request-photos';
 import { DeskPhotos, RequestPhotosSection } from '../lib/request-photos';
 import { noPropertyLabel } from '../lib/place';
 import { checklistLabel, workProofStatus } from '../lib/work-proof';
@@ -64,6 +67,7 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
   const client = useQueryClient();
   const terms = useServicePaymentTerms();
   const over = closedWithRefund(request);
+  const { flags } = useFeatureFlags();
   const guarantee = useHostGuarantee('short-rent', request, permissions.canRequest && !over);
   const { payment, problem } = guarantee;
   const reminded = request.lastRemindedAt;
@@ -375,7 +379,7 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
         </DeskSection>
       ) : null}
 
-      <RequestPhotosSection photos={request.photos} side="host" description={title} />
+      <RequestPhotosSection photos={request.photos} side="host" description={title} action={canRequest && request.canAddPhotos && isFeatureEnabled(flags, 'serviceRequestPhotos') ? <AddRequestPhotos requestId={request.id} sent={request.photos?.filter((photo) => photo.uploadedBy === 'Host').length ?? 0} /> : null} />
 
       {problemOpen ? complaint : null}
 

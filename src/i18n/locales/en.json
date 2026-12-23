@@ -44948,6 +44948,8 @@
     "optional": "(optional)",
     "optionalLabel": "Optional photos",
     "add": "Add photos",
+    "addFailed_one": "{{count}} photo was not uploaded. Try again.",
+    "addFailed_other": "{{count}} photos were not uploaded. Try again.",
     "remove": "Remove the photo: {{name}}",
     "fromCustomer": "Photos from the customer · {{count}}",
     "chosen_one": "{{count}} photo",

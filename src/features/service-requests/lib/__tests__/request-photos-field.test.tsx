@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { addRequestPhoto } from '@/api/service-requests.api';
 import { captionOf, REQUEST_PHOTO_MAX, sendRequestPhotos, type PendingPhoto } from '../pending-photos';
 import { RequestPhotosField } from '../request-photos-field';
+import { AddRequestPhotos } from '../add-request-photos';
 
-vi.mock('@/api/service-requests.api', () => ({ addRequestPhoto: vi.fn() }));
+vi.mock('@/api/service-requests.api', async (original) => ({ ...(await original<object>()), addRequestPhoto: vi.fn() }));
 
 const photo = (name: string, type = 'image/jpeg') => new File(['x'], name, { type });
 
@@ -69,5 +71,22 @@ describe('sendRequestPhotos', () => {
     expect(await sendRequestPhotos('sr-1', 'supplier', photos)).toEqual([photos[1]]);
     expect(addRequestPhoto).toHaveBeenCalledTimes(3);
     expect(addRequestPhoto).toHaveBeenLastCalledWith('sr-1', 'supplier', photos[2].file, null);
+  });
+});
+
+describe('AddRequestPhotos', () => {
+  it('sends the photos to the request already made, up to the ones that still fit, and reads it again', async () => {
+    const client = new QueryClient();
+    const read = vi.spyOn(client, 'invalidateQueries');
+    render(
+      <QueryClientProvider client={client}>
+        <AddRequestPhotos requestId="r-1" sent={REQUEST_PHOTO_MAX - 1} />
+      </QueryClientProvider>,
+    );
+    const file = photo('rubinetto.jpg');
+    fireEvent.change(screen.getByTestId('request-photos-later-input'), { target: { files: [file, photo('sifone.jpg')] } });
+
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(addRequestPhoto).mock.calls).toEqual([['r-1', 'host', file, 'rubinetto']]);
   });
 });
