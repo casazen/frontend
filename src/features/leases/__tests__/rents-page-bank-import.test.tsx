@@ -84,18 +84,19 @@ describe('RentsPage: the import of the bank statement', () => {
     });
   });
 
-  it('render_TheLandlordWithRentToCollect_SeesAQuietWayToImportTheStatement_ThatOpensTheDialog', async () => {
+  it.each([
+    ['with rent to collect', {}],
+    ['with nothing to collect', { overdue: { count: 0, amount: 0 }, pending: { count: 0, amount: 0 } }],
+  ])('opens the import from the head of the page, %s', async (_name, counters) => {
     permissions.add('lease.create');
-    get.mockImplementation((url: string) => Promise.resolve({ data: url === '/long-rent/rents' ? register() : [] }));
+    get.mockImplementation((url: string) => Promise.resolve({ data: url === '/long-rent/rents' ? register(counters) : [] }));
 
     renderPage();
 
-    const hint = await screen.findByTestId('rents-import-hint');
-    expect(screen.queryByTestId('condominium-bank-link')).not.toBeInTheDocument();
-    expect(hint).toHaveTextContent('Hai ricevuto dei bonifici?');
+    await screen.findByTestId('rents-numbers');
+    const button = within(screen.getByTestId('page-header')).getByRole('button', { name: 'Importa estratto conto' });
     expect(screen.queryByTestId('bank-import-dialog')).not.toBeInTheDocument();
-
-    fireEvent.click(within(hint).getByRole('button', { name: 'Importa estratto conto' }));
+    fireEvent.click(button);
 
     const dialog = await screen.findByTestId('bank-import-dialog');
     expect(dialog).toHaveAttribute('data-stage', 'choose');
@@ -103,43 +104,33 @@ describe('RentsPage: the import of the bank statement', () => {
     expect(axios.post).not.toHaveBeenCalled();
   });
 
-  it('render_TheMenuOfThePage_HasTheImportToo_ForTheDaysNothingIsToCollect', async () => {
-    permissions.add('lease.create');
-    get.mockImplementation((url: string) =>
-      Promise.resolve({
-        data: url === '/long-rent/rents' ? register({ overdue: { count: 0, amount: 0 }, pending: { count: 0, amount: 0 } }) : [],
-      }),
-    );
+  it('shows what was collected, what is late and what is still to collect above the list', async () => {
+    get.mockImplementation((url: string) => Promise.resolve({ data: url === '/long-rent/rents' ? register({ pending: { count: 1, amount: 400 } }) : [] }));
 
     renderPage();
 
-    await screen.findByTestId('rents-numbers');
-    expect(screen.queryByTestId('rents-import-hint')).not.toBeInTheDocument();
-    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
-    fireEvent.click(await screen.findByTestId('rents-import-statement'));
-
-    expect(await screen.findByTestId('bank-import-dialog')).toBeInTheDocument();
+    expect(await screen.findByTestId('rents-number-collected')).toHaveTextContent(/Incassati\s*950,00/);
+    expect(screen.getByTestId('rents-number-overdue')).toHaveTextContent(/In ritardo\s*950,00/);
+    expect(screen.getByTestId('rents-number-pending')).toHaveTextContent(/Da incassare\s*400,00/);
+    expect(screen.getByTestId('rents-numbers')).toHaveTextContent(/1.?900,00.*attesi · 1 di 2 canoni/);
   });
 
-  it('render_AnImportStillWaitingItsSixSeconds_CannotBeStartedAgain_FromTheLineOrTheMenu', async () => {
+  it('cannot start an import again while one waits its six seconds', async () => {
     permissions.add('lease.create');
     get.mockImplementation((url: string) => Promise.resolve({ data: url === '/long-rent/rents' ? register() : [] }));
     holdForUndo({ key: BANK_IMPORT_KEY, message: "Registro 2 incassi dall'estratto conto", commit: async () => undefined });
 
     renderPage();
 
-    const hint = await screen.findByTestId('rents-import-hint');
-    const line = within(hint).getByRole('button', { name: 'Importa estratto conto' });
-    expect(line).toBeDisabled();
-    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
-    expect(await screen.findByTestId('rents-import-statement')).toHaveAttribute('aria-disabled', 'true');
-    fireEvent.click(line);
+    const button = await screen.findByRole('button', { name: 'Importa estratto conto' });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
     expect(screen.queryByTestId('bank-import-dialog')).not.toBeInTheDocument();
 
     act(() => {
       vi.mocked(toastUndo).mock.calls[0][1].undo();
     });
-    expect(line).toBeEnabled();
+    expect(button).toBeEnabled();
   });
 
   it('render_WhoMayOnlyReadTheRents_SeesNoWayToImport', async () => {
@@ -148,8 +139,6 @@ describe('RentsPage: the import of the bank statement', () => {
     renderPage();
 
     await screen.findByTestId('rents-numbers');
-    expect(screen.queryByTestId('rents-import-hint')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('page-header-more')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Importa estratto conto' })).not.toBeInTheDocument();
   });
 });
