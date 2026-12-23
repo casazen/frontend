@@ -18956,6 +18956,11 @@
       "direction": "Direction",
       "title": "Sort by"
     },
+    "tags": {
+      "label": "Active filters",
+      "remove": "Remove the filter: {{text}}",
+      "search": "Search: “{{q}}”"
+    },
     "views": {
       "button": "Views",
       "chooseDescription": "Choose a view: it brings its search, filters, columns and order.",

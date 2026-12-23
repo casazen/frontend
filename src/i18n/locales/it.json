@@ -18956,6 +18956,11 @@
       "direction": "Direzione",
       "title": "Ordina per"
     },
+    "tags": {
+      "label": "Filtri attivi",
+      "remove": "Rimuovi il filtro: {{text}}",
+      "search": "Cerca: «{{q}}»"
+    },
     "views": {
       "button": "Viste",
       "chooseDescription": "Scegli una vista: porta con sé ricerca, filtri, colonne e ordine.",
