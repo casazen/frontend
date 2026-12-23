@@ -172,8 +172,8 @@ describe('GuestsPage', () => {
     expect(cards.getByText('Roma')).toBeInTheDocument();
     expect(cards.queryByText('Italia')).toBeNull();
 
-    fireEvent.keyDown(screen.getByRole('button', { name: i18n.t('listView.more.button') }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: i18n.t('listView.more.columns') }));
+    fireEvent.click(screen.getByTestId('list-filters-button'));
+    fireEvent.click(await screen.findByRole('button', { name: i18n.t('listView.more.columns') }));
     const dialog = within(await screen.findByRole('dialog', { name: i18n.t('listView.columns.title') }));
     for (const key of ['guests.email', 'guests.city', 'guests.createdAt', 'guests.phone', 'guests.country']) {
       fireEvent.click(dialog.getByRole('checkbox', { name: i18n.t(key) }));
@@ -201,8 +201,8 @@ describe('GuestsPage', () => {
     expect(table.getAllByRole('columnheader').map((cell) => cell.textContent)).not.toContain('Marketing');
     expect(table.getByText('—')).toBeInTheDocument();
 
-    fireEvent.keyDown(screen.getByRole('button', { name: i18n.t('listView.more.button') }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: i18n.t('listView.more.columns') }));
+    fireEvent.click(screen.getByTestId('list-filters-button'));
+    fireEvent.click(await screen.findByRole('button', { name: i18n.t('listView.more.columns') }));
     const dialog = within(await screen.findByRole('dialog', { name: i18n.t('listView.columns.title') }));
     fireEvent.click(dialog.getByRole('checkbox', { name: i18n.t('guests.phone') }));
     fireEvent.click(dialog.getByRole('button', { name: i18n.t('listView.columns.apply') }));

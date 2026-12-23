@@ -3426,7 +3426,7 @@ Attenzione (su attivazione): quando CasaZen ha la ricevuta di un giorno, cancell
 4. Scegli l'immobile e il giorno (o il mese). Per una ricevuta Alloggiati vedi quanti soggiorni diventano in regola. Se usi un solo account del portale per più immobili, la ricevuta del giorno li comprende: spunta quelli che copre (tutti devono essere in Italia).
 5. Scegli il file (PDF, JPG o PNG) e premi «Carica la prova».
 La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta scaricabile per 30 giorni: se non l'hai ancora, la finestra ti spiega come recuperarla. Il file resta nel tuo archivio privato per cinque anni, poi viene cancellato.
-La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV. La scheda Prove elenca i file, con filtri per immobile, tipo e periodo, il pulsante «Scarica» e «Scarica l'archivio (ZIP)».
+La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV da «Filtri». La scheda Prove elenca i file con il pulsante «Scarica». Il periodo si sceglie sopra l'elenco; in «Filtri» trovi immobile, tipo e «Scarica l'archivio (ZIP)».
 Nel Riepilogo le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
 #### Comunicare l'ISTAT della tua Regione
@@ -3723,7 +3723,7 @@ Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già 
 
 1. Apri Adempimenti › Verifiche e scegli «Registro».
 2. Controlla il riquadro in alto: «Registro integro» significa che la catena delle impronte è stata ricalcolata e corrisponde. «Registro alterato dalla voce #N» indica una modifica successiva: contatta l'assistenza e conserva l'esportazione.
-3. Filtra per periodo o evento e premi «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
+3. Apri «Filtri» per scegliere periodo o evento e per premere «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
 
 #### Notificare gli ospiti alla polizia del Ticino
 
@@ -4398,7 +4398,7 @@ Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno 
 2. Se vuoi, aggiungi il filtro «Immobile» o «Metodo».
 3. Per un saldo da riscuotere online, apri la prenotazione e usa «Crea e invia il link» (o «Invia di nuovo»).
 Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
-1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; «Tutti» mostra di nuovo tutte le righe. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
 2. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
 3. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 
@@ -6338,7 +6338,7 @@ Ti serve: essere titolare o amministratore, il piano Agency Base e il percorso �
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
 6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
-7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale» aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
+7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale», nel menu «⋯» in alto, aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
 Se non hai ancora nessun proprietario e puoi aggiungerne, la pagina ti porta da sola al passo «Proprietari e rendiconti».
 
 #### Aggiungere i proprietari da un file
@@ -7369,7 +7369,7 @@ Ti serve: almeno un immobile con il comune scelto dall'elenco ufficiale (Immobil
 1. Apri Affitti brevi › Marketplace: si apre la scheda «Scopri».
 2. Premi «Servizi per la casa» tra i pulsanti in alto, oppure scorri fino al gruppo.
 3. Premi la categoria che ti serve (per esempio «Pulizie»). Sotto il nome leggi quanti fornitori ci sono («3 fornitori») oppure «Ancora nessun fornitore».
-4. Nell'elenco usa «Ordina per» (Consigliati, Nome, Prezzo, Risposta più rapida) e, se vuoi, «Solo verificati».
+4. Nell'elenco apri «Filtri» e usa «Ordina per» (Consigliati, Nome, Prezzo, Risposta più rapida); se vuoi, premi «Solo verificati» sopra l'elenco.
 5. Premi un fornitore per vedere la sua scheda.
 Se non vedi nessun fornitore, controlla che i tuoi immobili abbiano il comune: senza comune CasaZen non sa quale zona cercare.
 Suggerimento: se tutti i fornitori sono nascosti da «Solo verificati», premi «Azzera i filtri».

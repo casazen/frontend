@@ -12138,10 +12138,6 @@
         "option_one": "Almeno {{count}} soggiorno",
         "option_other": "Almeno {{count}} soggiorni"
       },
-      "panel": {
-        "button": "Filtri",
-        "buttonActive": "Filtri ({{active}})"
-      },
       "region": "Cerca e filtra gli ospiti",
       "search": {
         "hint": "Scrivi una parte del nome, oppure l'e-mail o il telefono per intero.",
@@ -18139,6 +18135,7 @@
       "clear": "Azzera",
       "dateOrder": "La data di inizio è dopo quella di fine.",
       "description": "Restringi l’elenco, scegli una vista o cambia colonne e ordine.",
+      "export": "Esportazione",
       "from": "Dal",
       "show": "Mostra i risultati",
       "showCount_one": "Mostra {{count}} risultato",
@@ -19657,11 +19654,8 @@
       "count_other": "{{count}} fornitori"
     },
     "filters": {
-      "open": "Filtri",
       "title": "Filtri e ordine",
-      "description": "Scegli come ordinare i fornitori e se vedere solo quelli verificati.",
-      "done_one": "Mostra {{count}} fornitore",
-      "done_other": "Mostra {{count}} fornitori"
+      "description": "Scegli come ordinare i fornitori."
     },
     "card": {
       "activate": "Attiva",
@@ -42489,7 +42483,7 @@
   "financeFlow": {
     "findDocument": "Cerca per titolo, tipo o immobile",
     "completeSetting": "Completa {{label}}",
-    "unassigned": "Senza immobili ({{count}})",
+    "unassigned": "Senza immobili",
     "shares": "Immobili e quote",
     "invites": "Inviti al portale",
     "openMandate": "Mandato di {{owner}}",

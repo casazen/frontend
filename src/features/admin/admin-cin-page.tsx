@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Select } from '@/components/ui/select';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { CinComplianceTable } from './components/cin-compliance-table';
@@ -44,34 +44,16 @@ export function AdminCinPage() {
     <div className="space-y-6">
       <PageHeader title={t('admin.cin.title')} description={t('admin.cin.description')} />
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {flags.staffConsole ? (
-          <div role="group" aria-label={t('admin.cin.filters')} className="flex flex-wrap gap-2" data-testid="cin-status-pills">
-            {(['', 'valid', 'missing', 'invalid'] as const).map(status => (
-              <Button key={status || 'all'} type="button" size="sm" variant={cinStatus === status ? 'soft' : 'outline'} aria-pressed={cinStatus === status}
-                className="min-h-11 rounded-full"
-                onClick={() => showPage(1, status)}>
-                {t(status ? `admin.cin.filter.${status}` : 'admin.cin.filter.allStatuses')}
-                {counts[status || 'all'] !== undefined && <span className="tabular-nums text-muted-foreground">{counts[status || 'all']}</span>}
-              </Button>
-            ))}
-          </div>
-        ) : (
-          <Select
-            wrapperClassName="max-w-sm"
-            aria-label={t('admin.cin.filters')}
-            value={cinStatus}
-            onChange={(event) => showPage(1, event.target.value as CinStatusFilter)}
-            data-testid="cin-status-filter"
-          >
-            <option value="">{t('admin.cin.filter.allStatuses')}</option>
-            <option value="valid">{t('admin.cin.filter.valid')}</option>
-            <option value="missing">{t('admin.cin.filter.missing')}</option>
-            <option value="invalid">{t('admin.cin.filter.invalid')}</option>
-          </Select>
-        )}
-        {data && !isError && <span role="status" className="text-sm tabular-nums">{t('admin.staff.records')} · {data.totalCount}</span>}
-      </div>
+      <FilterRow
+        label={t('admin.cin.filters')}
+        pillsLabel={t('admin.cin.filters')}
+        pillsTestId="cin-status-pills"
+        pills={(['', 'valid', 'missing', 'invalid'] as const).map((status) => (
+          <FilterPill key={status || 'all'} aria-pressed={cinStatus === status} count={flags.staffConsole ? counts[status || 'all'] : undefined} onClick={() => showPage(1, status)} data-testid={`cin-status-${status || 'all'}`}>
+            {t(status ? `admin.cin.filter.${status}` : 'admin.cin.filter.allStatuses')}
+          </FilterPill>
+        ))}
+      />
       {isError ? (
         <div className="space-y-3 py-8 text-center">
           <p className="text-destructive">{t('admin.cin.loadError')}</p>
@@ -82,6 +64,7 @@ export function AdminCinPage() {
       ) : (
         <>
           <CinComplianceTable items={data?.items ?? []} isLoading={isLoading} />
+          {data && <p role="status" className="text-sm tabular-nums text-muted-foreground">{t('admin.staff.records')} · {data.totalCount}</p>}
           {data && (page > 1 || data.totalCount > PAGE_SIZE) && (
             <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
               <span>

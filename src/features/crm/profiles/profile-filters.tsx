@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { FilterRow, FilterSearchInput, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -88,29 +87,19 @@ function SearchBox({ value, onCommit }: { value: string; onCommit: (text: string
   return (
     <form
       role="search"
-      className="min-w-0 max-w-xl lg:max-w-none"
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
         flush();
       }}
     >
-      <Field label={t('crm.filters.search.label')} hint={t('crm.filters.search.hint')}>
-        {(control) => (
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-foreground/60" aria-hidden="true" />
-            <Input
-              {...control}
-              type="search"
-              name="q"
-              value={draft}
-              placeholder={t('crm.filters.search.placeholder')}
-              autoComplete="off"
-              className="pl-9"
-              onChange={(event) => setDraft(event.target.value)}
-            />
-          </div>
-        )}
-      </Field>
+      <FilterSearchInput
+        label={t('crm.filters.search.label')}
+        title={t('crm.filters.search.hint')}
+        name="q"
+        value={draft}
+        placeholder={t('crm.filters.search.placeholder')}
+        onChange={(event) => setDraft(event.target.value)}
+      />
     </form>
   );
 }
@@ -118,17 +107,25 @@ function SearchBox({ value, onCommit }: { value: string; onCommit: (text: string
 type OnFilterChange = (patch: ProfileFilterPatch, options?: { replace?: boolean }) => void;
 
 interface FilterPanelProps {
-  id: string;
   filters: ProfileFilterState;
   onChange: OnFilterChange;
 }
 
-function FilterPanel({ id, filters, onChange }: FilterPanelProps) {
+function FilterPanel({ filters, onChange }: FilterPanelProps) {
   const { t } = useTranslation();
   const minStays = [...new Set([...MIN_STAYS_CHOICES, ...(filters.minStays === null ? [] : [filters.minStays])])].sort((a, b) => a - b);
 
   return (
-    <div id={id} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="crm-filters-panel">
+    <FiltersFields>
+      <Field label={t('crm.filters.sort.label')}>
+        <Select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as CrmProfileSort })}>
+          {PROFILE_SORTS.map((entry) => (
+            <option key={entry.sort} value={entry.sort}>
+              {t(entry.labelKey)}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <TextFilter
         label={t('crm.filters.country.label')}
         value={filters.country}
@@ -184,7 +181,7 @@ function FilterPanel({ id, filters, onChange }: FilterPanelProps) {
           <option value="unreachable">{t('crm.filters.email.unreachable')}</option>
         </Select>
       </Field>
-    </div>
+    </FiltersFields>
   );
 }
 
@@ -192,56 +189,26 @@ interface ProfileFiltersProps {
   filters: ProfileFilterState;
   activeCount: number;
   hasFilters: boolean;
+  pills?: ReactNode;
   onChange: OnFilterChange;
   onClear: () => void;
 }
 
-/**
- * The search, the order and the filters of the list of profiles: country, language, the channel the guest booked on, a
- * tag, the minimum of stays and whether the guest can be written to by e-mail. The search and the order are always in sight; the filters
- * are in a panel that opens by itself when one is on, so that the page is calm until the host needs it. The server narrows everything
- * to the properties the caller reaches; nothing here asks for a document, a birth date or a birth place.
- */
-export function ProfileFilters({ filters, activeCount, hasFilters, onChange, onClear }: ProfileFiltersProps) {
+export function ProfileFilters({ filters, activeCount, hasFilters, pills, onChange, onClear }: ProfileFiltersProps) {
   const { t } = useTranslation();
-  const panelId = useId();
-  const [open, setOpen] = useState(activeCount > 0);
-
   return (
-    <section aria-label={t('crm.filters.region')} className="space-y-4" data-testid="crm-filters">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
-        <SearchBox value={filters.search} onCommit={(search) => onChange({ search }, { replace: true })} />
-
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label={t('crm.filters.sort.label')} className="w-full sm:w-56">
-            <Select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as CrmProfileSort })}>
-              {PROFILE_SORTS.map((entry) => (
-                <option key={entry.sort} value={entry.sort}>
-                  {t(entry.labelKey)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Button
-            type="button"
-            variant="outline"
-            aria-expanded={open}
-            aria-controls={open ? panelId : undefined}
-            onClick={() => setOpen((current) => !current)}
-            data-testid="crm-filters-toggle"
-          >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            {activeCount > 0 ? t('crm.filters.panel.buttonActive', { active: activeCount }) : t('crm.filters.panel.button')}
-          </Button>
-          {hasFilters ? (
-            <Button type="button" variant="ghost" onClick={onClear} data-testid="crm-filters-clear">
-              {t('crm.filters.clear')}
-            </Button>
-          ) : null}
-        </div>
-      </div>
-
-      {open ? <FilterPanel id={panelId} filters={filters} onChange={onChange} /> : null}
-    </section>
+    <FilterRow
+      testId="crm-filters"
+      label={t('crm.filters.region')}
+      search={<SearchBox value={filters.search} onCommit={(search) => onChange({ search }, { replace: true })} />}
+      pillsLabel={t('crm.overview.label')}
+      pillsTestId="crm-overview"
+      pills={pills}
+      end={
+        <FiltersMenu count={activeCount} onClear={hasFilters ? onClear : undefined} clearLabel={t('crm.filters.clear')} clearTestId="crm-filters-clear" triggerTestId="crm-filters-toggle" panelTestId="crm-filters-panel">
+          <FilterPanel filters={filters} onChange={onChange} />
+        </FiltersMenu>
+      }
+    />
   );
 }

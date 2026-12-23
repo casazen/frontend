@@ -296,7 +296,7 @@ Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pi
 
 > **Su attivazione.** Dove è attiva, sotto l'elenco compare la **«Lista da incassare»**: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
 
-4. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+4. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; «Tutti» mostra di nuovo tutte le righe. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
 5. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
 6. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 

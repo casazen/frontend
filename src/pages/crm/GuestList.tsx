@@ -3,6 +3,7 @@ import { CalendarCheck, Clock, GitMerge, Heart, Languages, Mail, MailCheck, Mail
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill } from '@/components/shared/filter-row';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { NextStepCard } from '@/components/shared/calm/next-step-card';
 import { ListCardBody } from '@/components/shared/list-view/list-card';
@@ -163,33 +164,18 @@ function EmailCell({ profile }: { profile: CrmProfileListItem }) {
   );
 }
 
-function GuestOverview({ overview, controls }: { overview: CrmOverview; controls: ReturnType<typeof useProfileFilters> }) {
-  const { t } = useTranslation();
-  const { filters, change, hasFilters } = controls;
-  const items = [
+function overviewPillsOf(overview: CrmOverview, controls: ReturnType<typeof useProfileFilters>) {
+  const { filters, hasFilters, activeCount } = controls;
+  const pills = [
     { key: 'guests', icon: Users, count: overview.guests, stays: null, email: 'any' },
     { key: 'reachable', icon: MailCheck, count: overview.reachableByEmail, stays: null, email: 'reachable' },
     { key: 'returning', icon: Repeat, count: overview.returned, stays: 2, email: 'any' },
     { key: 'loyal', icon: Heart, count: overview.loyal, stays: 3, email: 'any' },
   ] as const;
-  return (
-    <div role="group" aria-label={t('crm.overview.label')} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap" data-testid="crm-overview">
-      {items.map(({ key, icon: Icon, count, stays, email }) => (
-        <button
-          key={key}
-          type="button"
-          className="flex min-h-11 items-center gap-2 rounded-md border px-3 py-1 text-sm hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background"
-          data-testid={`crm-filter-${key}`}
-          aria-pressed={key === 'guests' ? !hasFilters : filters.email === email && filters.minStays === stays && controls.activeCount === 1 && !filters.search}
-          onClick={() => change({ search: '', country: '', language: '', channel: '', tag: '', email, minStays: stays })}
-        >
-          <Icon className="size-4 shrink-0" aria-hidden="true" />
-          <span className="flex-1 text-start">{t(`crm.overview.${key}`)}</span>
-          <strong className="tabular-nums">{count}</strong>
-        </button>
-      ))}
-    </div>
-  );
+  return pills.map((pill) => ({
+    ...pill,
+    pressed: pill.key === 'guests' ? !hasFilters : filters.email === pill.email && filters.minStays === pill.stays && activeCount === 1 && !filters.search,
+  }));
 }
 
 function NextStep({ kind }: { kind: NextStepKind }) {
@@ -246,6 +232,8 @@ export default function GuestList() {
     return <Navigate replace to={{ search: searchOfPage(lastPage) }} />;
   }
 
+  const overviewPills = overview && overview.guests > 0 ? overviewPillsOf(overview, controls) : [];
+  const pillIsTheFilter = overviewPills.some((pill) => pill.pressed);
   const noGuestsAtAll = Boolean(data) && !isPlaceholderData && !hasFilters && totalCount === 0;
   let nextStep: NextStepKind | null = null;
   if (canMarket && !noGuestsAtAll && segments.data && campaigns.data) {
@@ -341,8 +329,6 @@ export default function GuestList() {
       {marketingEntry && canMarket ? <SettingsWizard open={configuring} onOpenChange={setConfiguring} /> : null}
       {canAskImported ? <ImportedConfirmationsDialog open={askingImported} onOpenChange={setAskingImported} propertyId={null} /> : null}
 
-      {overview && overview.guests > 0 ? <GuestOverview overview={overview} controls={controls} /> : null}
-
       {nextStep ? <NextStep kind={nextStep} /> : null}
 
       {noGuestsAtAll ? (
@@ -356,7 +342,25 @@ export default function GuestList() {
         />
       ) : (
         <>
-          <ProfileFilters filters={filters} activeCount={activeCount} hasFilters={hasFilters} onChange={change} onClear={clear} />
+          <ProfileFilters
+            filters={filters}
+            activeCount={pillIsTheFilter ? 0 : activeCount}
+            hasFilters={hasFilters}
+            onChange={change}
+            onClear={clear}
+            pills={overviewPills.length > 0 ? overviewPills.map(({ key, icon, count, stays, email, pressed }) => (
+              <FilterPill
+                key={key}
+                icon={icon}
+                count={count}
+                aria-pressed={pressed}
+                onClick={() => change({ search: '', country: '', language: '', channel: '', tag: '', email, minStays: stays })}
+                data-testid={`crm-filter-${key}`}
+              >
+                {t(`crm.overview.${key}`)}
+              </FilterPill>
+            )) : null}
+          />
 
           <div aria-busy={isPlaceholderData || undefined} className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
             <DataView

@@ -46,7 +46,7 @@ test('staff can still open the filtered CIN and channel reports', async ({ page 
       lastSyncAt: never ? null : '2026-11-18T12:00:00Z' }], totalCount: never ? 1 : 21, pageSize: 20, page: number } });
   });
   await page.goto(demoUrl('/app/admin/cin?cinStatus=missing', 'admin'), { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('cin-status-filter')).toHaveValue('missing');
+  await expect(page.getByTestId('cin-status-missing')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Casa senza CIN')).toBeVisible();
   await page.goto(demoUrl('/app/admin?otaStatus=failed', 'admin'));
   await expect(page.getByRole('heading', { name: 'Casa in ritardo 1' })).toBeVisible();

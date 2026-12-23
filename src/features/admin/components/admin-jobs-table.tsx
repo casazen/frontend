@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { RegisterSearch } from './register-search';
+import { FilterPill, FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
@@ -46,15 +45,17 @@ export function AdminJobsTable({ jobs, isLoading, failedOnly, onFilter }: AdminJ
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {jobs.length > 0 && <RegisterSearch value={query} onChange={setQuery} label={t('admin.jobs.table.job')} />}
-        {onFilter && (
-          <Button variant={failedOnly ? 'default' : 'outline'} aria-pressed={failedOnly} onClick={() => onFilter(!failedOnly)}>
-            {t('admin.staff.failedJobs')} · {failures.length}
-          </Button>
-        )}
-        <p className="text-sm text-muted-foreground">{t('admin.jobs.refreshInterval')}</p>
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        search={jobs.length > 0 ? <FilterSearchInput label={t('admin.jobs.table.job')} placeholder={t('commandPalette.title')} value={query} onChange={(event) => setQuery(event.target.value)} /> : null}
+        pillsLabel={t('admin.jobs.table.status')}
+        pills={onFilter ? (
+          <>
+            <FilterPill aria-pressed={!failedOnly} count={matched.length} onClick={() => onFilter(false)}>{t('listView.filters.all')}</FilterPill>
+            <FilterPill aria-pressed={Boolean(failedOnly)} count={failures.length} onClick={() => onFilter(true)}>{t('admin.staff.failedJobs')}</FilterPill>
+          </>
+        ) : null}
+      />
       <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm max-md:block">
         <thead className="max-md:sr-only">
@@ -96,6 +97,7 @@ export function AdminJobsTable({ jobs, isLoading, failedOnly, onFilter }: AdminJ
         </tbody>
       </table>
       </div>
+      <p className="text-sm text-muted-foreground">{t('admin.jobs.refreshInterval')}</p>
     </div>
   );
 }

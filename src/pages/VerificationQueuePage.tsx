@@ -6,6 +6,8 @@ import { VerificationMetricsCard } from '@/components/verification/VerificationM
 import { arrivalTiming, QUEUE_REASONS, queueReasonOf } from '@/components/verification/verification-model';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
+import { FilterPill, FilterRow, FiltersMenu } from '@/components/shared/filter-row';
+import { Field } from '@/components/ui/field';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useSearchParams } from 'react-router-dom';
@@ -88,38 +90,36 @@ function VerificationQueueList() {
               {t('verification.queue.showAll')}
             </Button>
           ) : (
-            <div className="grid max-w-2xl gap-3 sm:grid-cols-2">
-              <div className="min-w-0">
-                <label htmlFor="reason-filter" className="text-sm font-medium mb-2 block">
-                  {t('verification.filter.reason')}
-                </label>
-                <Select id="reason-filter" value={reasonFilter} onChange={(e) => setReasonFilter(e.target.value)}>
-                  <option value="all">{t('verification.filter.allReasons')}</option>
-                  {QUEUE_REASONS.map((reason) => (
-                    <option key={reason} value={reason}>
-                      {t(`verification.filter.reasons.${reason}`)}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="deadline-filter" className="text-sm font-medium mb-2 block">
-                  {t('verification.filter.deadline')}
-                </label>
-                <Select id="deadline-filter" value={deadlineFilter} onChange={(e) => setDeadlineFilter(e.target.value)}>
-                  <option value="all">{t('verification.filter.allDeadlines')}</option>
-                  <option value="past">{t('verification.filter.past')}</option>
-                  <option value="today">{t('verification.filter.today')}</option>
-                  <option value="upcoming">{t('verification.filter.upcoming')}</option>
-                </Select>
-              </div>
-              {(reasonFilter !== 'all' || deadlineFilter !== 'all') && (
-                <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={() => { setReasonFilter('all'); setDeadlineFilter('all'); }}>
-                  {t('revenue.resetFilters')}
-                </Button>
-              )}
-            </div>
+            <FilterRow
+              label={t('listView.filters.title')}
+              pillsLabel={t('verification.filter.deadline')}
+              pillsTestId="deadline-filter"
+              pills={(['all', 'past', 'today', 'upcoming'] as const).map((value) => (
+                <FilterPill key={value} aria-pressed={deadlineFilter === value} onClick={() => setDeadlineFilter(value)} data-testid={`deadline-filter-${value}`}>
+                  {t(value === 'all' ? 'verification.filter.allDeadlines' : `verification.filter.${value}`)}
+                </FilterPill>
+              ))}
+              end={
+                <FiltersMenu
+                  count={reasonFilter === 'all' ? 0 : 1}
+                  onClear={reasonFilter !== 'all' || deadlineFilter !== 'all' ? () => { setReasonFilter('all'); setDeadlineFilter('all'); } : undefined}
+                  clearLabel={t('revenue.resetFilters')}
+                  triggerTestId="verification-filters-button"
+                  panelTestId="verification-filters-panel"
+                >
+                  <Field label={t('verification.filter.reason')}>
+                    <Select id="reason-filter" value={reasonFilter} onChange={(event) => setReasonFilter(event.target.value)}>
+                      <option value="all">{t('verification.filter.allReasons')}</option>
+                      {QUEUE_REASONS.map((reason) => (
+                        <option key={reason} value={reason}>
+                          {t(`verification.filter.reasons.${reason}`)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </FiltersMenu>
+              }
+            />
           )}
 
           {bookingId && filteredVerifications.length === 0 ? (

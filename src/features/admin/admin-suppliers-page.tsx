@@ -6,8 +6,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent } from '@/components/ui/card';
-import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import { FilterPill, FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getSupplierStatusLabel } from '@/lib/i18n-labels';
 import { useAdminSuppliers, useReactivateSupplier, useSuspendSupplier } from '@/queries/supplier/use-admin';
@@ -71,33 +70,25 @@ function SuppliersTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-3 rounded-xl border bg-card p-3">
-        <Input
-          placeholder={t('admin.suppliers.searchPlaceholder')}
-          aria-label={t('admin.suppliers.searchPlaceholder')}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          className="max-w-xs"
-          data-testid="admin-suppliers-search"
-        />
-        <Select
-          wrapperClassName="w-full sm:w-56"
-          aria-label={t('admin.suppliers.filter.status')}
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as AdminSupplierStatus | '');
-            setPage(1);
-          }}
-          data-testid="admin-suppliers-status"
-        >
-          <option value="">{t('admin.suppliers.filter.allStatuses')}</option>
-          {ADMIN_SUPPLIER_STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {getSupplierStatusLabel(value, t)}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        search={<FilterSearchInput label={t('admin.suppliers.searchPlaceholder')} placeholder={t('admin.suppliers.searchPlaceholder')} value={input} onChange={(event) => setInput(event.target.value)} data-testid="admin-suppliers-search" />}
+        pillsLabel={t('admin.suppliers.filter.status')}
+        pillsTestId="admin-suppliers-status"
+        pills={(['', ...ADMIN_SUPPLIER_STATUSES] as const).map((value) => (
+          <FilterPill
+            key={value || 'all'}
+            aria-pressed={status === value}
+            onClick={() => {
+              setStatus(value);
+              setPage(1);
+            }}
+            data-testid={`admin-suppliers-status-${value || 'all'}`}
+          >
+            {value ? getSupplierStatusLabel(value, t) : t('admin.suppliers.filter.allStatuses')}
+          </FilterPill>
+        ))}
+      />
 
       <Card>
         <CardContent className="pt-6">{content}</CardContent>

@@ -4,7 +4,8 @@ import { MailCheck } from 'lucide-react';
 import { ErrorState } from '@/components/shared/error-state';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { FilterRow } from '@/components/shared/filter-row';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CrmAvatar } from '@/features/crm/lib/crm-avatar';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -32,32 +33,24 @@ export function GroupMembers({ segmentId, reason, page, presentReasons, onReason
 
   return (
     <section aria-labelledby="group-members-title" className="space-y-4" data-testid="group-members">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="group-members-title" className="text-lg font-semibold">
-          {t('marketingGroups.members.title')}
-        </h2>
-        {canRead ? (
-          <div className="flex items-center gap-2">
-            <Label htmlFor="group-members-reason" className="text-sm">
-              {t('marketingGroups.members.filter')}
-            </Label>
-            <select
-              id="group-members-reason"
-              className="h-9 rounded-lg border bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              value={reason ?? ''}
-              onChange={(event) => onReasonChange(isAudienceReason(event.target.value) ? event.target.value : null)}
-              data-testid="group-members-reason"
-            >
+      <h2 id="group-members-title" className="text-lg font-semibold">
+        {t('marketingGroups.members.title')}
+      </h2>
+      {canRead ? (
+        <FilterRow
+          label={t('listView.filters.title')}
+          start={
+            <Select aria-label={t('marketingGroups.members.filter')} value={reason ?? ''} onChange={(event) => onReasonChange(isAudienceReason(event.target.value) ? event.target.value : null)} data-testid="group-members-reason">
               <option value="">{t('marketingGroups.members.all')}</option>
               {options.map((item) => (
                 <option key={item} value={item}>
                   {t(`marketingGroups.reasons.${item}.label`)}
                 </option>
               ))}
-            </select>
-          </div>
-        ) : null}
-      </div>
+            </Select>
+          }
+        />
+      ) : null}
 
       {!canRead ? (
         <p className="text-sm text-foreground/75" data-testid="group-members-counts-only">

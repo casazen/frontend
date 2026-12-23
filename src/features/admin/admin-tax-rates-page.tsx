@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { RegisterSearch } from './components/register-search';
+import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -125,7 +125,7 @@ export function AdminTaxRatesPage() {
         <Card>
           <CardHeader className="space-y-3 border-b bg-surface-2">
             <CardTitle>{t('taxRates.listTitle')}</CardTitle>
-            {items.length > 0 && <RegisterSearch value={query} onChange={setQuery} label={t('taxRates.city') + ' / ' + t('taxRates.region')} />}
+            {items.length > 0 && <FilterRow label={t('listView.filters.title')} search={<FilterSearchInput label={t('taxRates.city') + ' / ' + t('taxRates.region')} placeholder={t('taxRates.city') + ' / ' + t('taxRates.region')} value={query} onChange={(event) => setQuery(event.target.value)} />} />}
           </CardHeader>
           <CardContent>
             {isLoading && (

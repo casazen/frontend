@@ -200,7 +200,7 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     renderPage();
     await screen.findByTestId('assist-requested');
 
-    fireEvent.change(screen.getByTestId('assist-filter'), { target: { value: 'done' } });
+    fireEvent.click(screen.getByTestId('assist-filter-done'));
 
     expect(await screen.findByTestId('assist-list-empty')).toHaveTextContent(i18n.t('onboardingPlan.assist.emptyFiltered'));
     expect(screen.queryByTestId('assist-list-past-end')).not.toBeInTheDocument();
@@ -211,7 +211,7 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     renderPage();
     await screen.findByTestId('assist-requested');
 
-    fireEvent.change(screen.getByTestId('assist-filter'), { target: { value: 'done' } });
+    fireEvent.click(screen.getByTestId('assist-filter-done'));
 
     const rows = await screen.findByTestId('assist-list-rows');
     expect(onboardingApi.listAssistQueue).toHaveBeenCalledWith({ status: 'Done', page: 1, pageSize: 25 });
@@ -233,7 +233,7 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     renderPage();
     await screen.findByTestId('assist-requested');
 
-    fireEvent.change(screen.getByTestId('assist-filter'), { target: { value: 'done' } });
+    fireEvent.click(screen.getByTestId('assist-filter-done'));
 
     const rows = await screen.findByTestId('assist-list-rows');
     expect(within(within(rows).getByTestId(`assist-row-${R1}`)).getByTestId('assist-row-outcome')).toHaveTextContent(i18n.t('onboardingPlan.assist.row.outcome.verified'));

@@ -194,6 +194,7 @@ describe('the archive of the proofs: the address and the filters', () => {
 
     await screen.findByTestId('proof-archive-table');
     expect(listCall()).toEqual({ propertyId: P1, from: '2026-08-01', to: '2026-08-31', kind: 'IstatProof', page: 1, pageSize: 25 });
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     expect(screen.getByTestId('archive-filter-property')).toHaveValue(P1);
     expect(screen.getByTestId('archive-filter-kind')).toHaveValue('IstatProof');
     expect(screen.getByTestId('archive-filter-period')).toHaveValue('2026-08');
@@ -256,6 +257,7 @@ describe('the archive of the proofs: the address and the filters', () => {
     renderPage(`${ARCHIVE}?page=2`);
     await screen.findByTestId('proof-archive-table');
 
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     fireEvent.change(screen.getByTestId('archive-filter-kind'), { target: { value: 'TouristTaxPayment' } });
 
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(`${ARCHIVE}?kind=TouristTaxPayment`));
@@ -289,6 +291,7 @@ describe('the archive of the proofs: the address and the filters', () => {
 
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(`${ARCHIVE}?period=2021`));
     await waitFor(() => expect(complianceArchiveApi.listEvidence).toHaveBeenLastCalledWith(expect.objectContaining({ from: '2021-01-01', to: '2021-12-31' })));
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     fireEvent.click(screen.getByTestId('archive-export-zip'));
     await waitFor(() => expect(complianceArchiveApi.exportProofs).toHaveBeenCalledWith('2021-01-01', '2021-12-31', undefined));
   });
@@ -357,6 +360,7 @@ describe('the archive of the proofs: the files', () => {
 
     await waitFor(() => expect(screen.getByTestId('proof-download-e2')).toBeDisabled());
     expect(screen.getByTestId('proof-download-e1')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     expect(screen.getByTestId('archive-export-zip')).toBeDisabled();
     fireEvent.click(screen.getByTestId('proof-download-e2'));
     expect(complianceArchiveApi.downloadProof).toHaveBeenCalledTimes(1);
@@ -450,6 +454,7 @@ describe('the archive of the proofs: the files', () => {
     renderPage(`${ARCHIVE}?property=${P1}&period=2026-08`);
     await screen.findByTestId('proof-archive-table');
 
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     fireEvent.click(screen.getByTestId('archive-export-zip'));
 
     await waitFor(() => expect(saveBlobAs).toHaveBeenCalledTimes(1));
@@ -462,6 +467,7 @@ describe('the archive of the proofs: the files', () => {
     renderPage();
     await screen.findByTestId('proof-archive-table');
 
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     fireEvent.click(screen.getByTestId('archive-export-zip'));
 
     expect(await screen.findByTestId('archive-export-error')).toHaveTextContent('più prove di quante ne entrino in un archivio');
@@ -475,6 +481,7 @@ describe('the archive of the proofs: the files', () => {
     const { client, unmount } = renderPage();
     await screen.findByTestId('proof-archive-table');
 
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     fireEvent.click(screen.getByTestId('archive-export-zip'));
 
     await screen.findByTestId('archive-export-error');
@@ -482,6 +489,7 @@ describe('the archive of the proofs: the files', () => {
     expect(failures.length).toBeGreaterThan(0);
     expect(holds(failures, 'SECRET-TOKEN')).toBe(false);
 
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     await waitFor(() => expect(screen.getByTestId('archive-export-zip')).not.toBeDisabled());
     fireEvent.click(screen.getByTestId('archive-export-zip'));
     await waitFor(() => expect(saveBlobAs).toHaveBeenCalledTimes(1));
@@ -498,6 +506,7 @@ describe('the archive of the proofs: permissions', () => {
     renderPage(`${ARCHIVE}?kind=TouristTaxDeclaration`);
 
     await screen.findByTestId('proof-archive-table');
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     const kinds = within(screen.getByTestId('archive-filter-kind'));
     expect(kinds.getByRole('option', { name: 'Prova ISTAT' })).toBeInTheDocument();
     expect(kinds.queryByRole('option', { name: /imposta di soggiorno/i })).not.toBeInTheDocument();
@@ -761,6 +770,7 @@ describe('the summary of the period', () => {
     renderPage(`${ARCHIVE}?property=${P2}&period=2026-08`, flags);
     await screen.findByTestId('coverage-report');
 
+    fireEvent.click(screen.getByTestId('archive-filters-button'));
     fireEvent.click(screen.getByTestId('archive-export-report-csv'));
 
     await waitFor(() => expect(saveBlobAs).toHaveBeenCalledTimes(1));

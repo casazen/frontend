@@ -4,7 +4,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useNow } from '@/hooks/use-now';
@@ -182,23 +182,16 @@ export function AdminAssistQueuePage() {
       </div>
 
       {allowed ? (
-        <div className="max-w-xs space-y-1">
-          <label htmlFor="assist-filter" className="text-sm font-medium">
-            {t('onboardingPlan.assist.filter.label')}
-          </label>
-          <Select
-            id="assist-filter"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value as QueueFilter)}
-            data-testid="assist-filter"
-          >
-            {FILTERS.map((value) => (
-              <option key={value} value={value}>
-                {t(`onboardingPlan.assist.filter.${value}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
+        <FilterRow
+          label={t('listView.filters.title')}
+          pillsLabel={t('onboardingPlan.assist.filter.label')}
+          pillsTestId="assist-filter"
+          pills={FILTERS.map((value) => (
+            <FilterPill key={value} aria-pressed={filter === value} onClick={() => setFilter(value)} data-testid={`assist-filter-${value}`}>
+              {t(`onboardingPlan.assist.filter.${value}`)}
+            </FilterPill>
+          ))}
+        />
       ) : null}
 
       {content}

@@ -80,7 +80,7 @@ describe('AdminCinPage', () => {
   it('opens the counter filter directly on the requested page', async () => {
     renderPage('/app/admin/cin?cinStatus=missing&page=2');
     await screen.findByText('Casa Verdi');
-    expect(screen.getByTestId('cin-status-filter')).toHaveValue('missing');
+    expect(screen.getByTestId('cin-status-missing')).toHaveAttribute('aria-pressed', 'true');
     expect(AdminApi.getCinCompliance).toHaveBeenCalledWith({ page: 2, pageSize: 20, cinStatus: 'missing' });
   });
 
@@ -94,7 +94,7 @@ describe('AdminCinPage', () => {
       page: 1,
       pageSize: 20,
     });
-    fireEvent.change(screen.getByTestId('cin-status-filter'), { target: { value: 'missing' } });
+    fireEvent.click(screen.getByTestId('cin-status-missing'));
 
     await waitFor(() =>
       expect(AdminApi.getCinCompliance).toHaveBeenLastCalledWith({ page: 1, pageSize: 20, cinStatus: 'missing' }),

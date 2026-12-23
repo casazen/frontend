@@ -1,6 +1,7 @@
-import { forwardRef, useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { ListFilter, Search, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -8,7 +9,6 @@ import { cn } from '@/lib/utils';
 
 interface FilterRowProps {
   label: string;
-  /** What moves the list in time, before the search. */
   start?: ReactNode;
   search?: ReactNode;
   searchClassName?: string;
@@ -24,10 +24,10 @@ interface FilterRowProps {
 export function FilterRow({ label, start, search, searchClassName, pills, pillsLabel, pillsTestId, end, className, testId }: FilterRowProps) {
   return (
     <div role="group" aria-label={label} data-testid={testId} className={cn('flex min-w-0 items-center gap-2 max-md:flex-wrap', className)}>
-      {start}
-      {search ? <div className={cn('min-w-0 shrink-0 max-md:flex-1 md:w-70', searchClassName)}>{search}</div> : null}
+      {start ? <div className="min-w-0 shrink-0 max-md:shrink max-md:grow max-md:basis-40">{start}</div> : null}
+      {search ? <div className={cn('min-w-0 shrink-0 max-md:shrink max-md:grow max-md:basis-40 md:w-70', searchClassName)}>{search}</div> : null}
       {pills ? (
-        <PillLine label={pillsLabel} testId={pillsTestId} after={Boolean(search || end)}>
+        <PillLine label={pillsLabel} testId={pillsTestId} after={Boolean(start || search)}>
           {pills}
         </PillLine>
       ) : null}
@@ -69,28 +69,31 @@ interface FilterPillProps extends Omit<ComponentPropsWithoutRef<'button'>, 'type
   icon?: LucideIcon;
 }
 
-export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(({ count, countLabel, icon: Icon, className, children, ...props }, ref) => (
-  <button
-    ref={ref}
-    type="button"
-    className={cn(
-      'inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-(--stone-400) bg-card px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted pointer-coarse:min-h-11',
-      'aria-pressed:border-(--ink-700) aria-pressed:bg-(--ink-700) aria-pressed:text-white',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-      className,
-    )}
-    {...props}
-  >
-    {Icon ? <Icon className="size-3.5" aria-hidden="true" /> : null}
-    {children}
-    {count !== undefined ? (
-      <>
-        <span aria-hidden="true" className="tabular-nums">{count}</span>
-        {countLabel ? <span className="sr-only">{countLabel}</span> : null}
-      </>
-    ) : null}
-  </button>
-));
+export const FilterPill = forwardRef<HTMLButtonElement, FilterPillProps>(({ count, countLabel, icon: Icon, className, children, ...props }, ref) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={cn(
+        'inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-(--stone-400) bg-card px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted pointer-coarse:min-h-11',
+        'aria-pressed:border-(--ink-700) aria-pressed:bg-(--ink-700) aria-pressed:text-white',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        className,
+      )}
+      {...props}
+    >
+      {Icon ? <Icon className="size-3.5" aria-hidden="true" /> : null}
+      {children}
+      {count !== undefined ? (
+        <>
+          <span aria-hidden="true" className="tabular-nums">{count}</span>
+          <span className="sr-only">{countLabel ?? t('listView.chips.count', { count })}</span>
+        </>
+      ) : null}
+    </button>
+  );
+});
 FilterPill.displayName = 'FilterPill';
 
 export const FilterSearchInput = forwardRef<HTMLInputElement, ComponentPropsWithoutRef<'input'> & { label: string }>(({ label, className, ...props }, ref) => (
@@ -109,10 +112,13 @@ export const FilterSearchInput = forwardRef<HTMLInputElement, ComponentPropsWith
 FilterSearchInput.displayName = 'FilterSearchInput';
 
 interface FiltersMenuProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   count?: number;
   description?: string;
+  onClear?: () => void;
+  clearLabel?: string;
+  clearTestId?: string;
   onCloseAutoFocus?: (event: Event) => void;
   triggerTestId?: string;
   panelTestId?: string;
@@ -121,33 +127,59 @@ interface FiltersMenuProps {
 
 /** The one «Filtri» button: everything about the list that is not the search or a state is behind it. */
 export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
-  ({ open, onOpenChange, count = 0, description, onCloseAutoFocus, triggerTestId, panelTestId, children }, ref) => {
+  ({ open: openNow, onOpenChange, count = 0, description, onClear, clearLabel, clearTestId, onCloseAutoFocus, triggerTestId, panelTestId, children }, ref) => {
     const { t } = useTranslation();
+    const [openHere, setOpenHere] = useState(false);
+    const open = openNow ?? openHere;
+    const changeOpen = (next: boolean) => {
+      setOpenHere(next);
+      onOpenChange?.(next);
+    };
     const isPhone = useMediaQuery(PHONE_QUERY);
     const title = t('listView.filters.title');
     const text = count > 0 ? t('listView.filters.buttonCount', { count }) : t('listView.filters.button');
+    const content = (
+      <>
+        {children}
+        {onClear ? (
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="mt-2 h-auto px-0 pointer-coarse:min-h-11"
+            onClick={() => {
+              onClear();
+              changeOpen(false);
+            }}
+            data-testid={clearTestId}
+          >
+            {clearLabel ?? t('listView.clear')}
+          </Button>
+        ) : null}
+      </>
+    );
     const tone = cn(count > 0 && 'border-(--ink-700) bg-(--ink-700) text-white hover:bg-(--ink-700)');
 
     if (isPhone) {
       return (
         <>
-          <FilterPill ref={ref} icon={ListFilter} aria-haspopup="dialog" aria-expanded={open} className={tone} onClick={() => onOpenChange(true)} data-testid={triggerTestId}>
+          <FilterPill ref={ref} icon={ListFilter} aria-haspopup="dialog" aria-expanded={open} className={tone} onClick={() => changeOpen(true)} data-testid={triggerTestId}>
             {text}
           </FilterPill>
-          <Dialog open={open} onOpenChange={onOpenChange}>
+          <Dialog open={open} onOpenChange={changeOpen}>
             <DialogContent data-testid={panelTestId} onCloseAutoFocus={onCloseAutoFocus}>
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription className={description ? undefined : 'sr-only'}>{description ?? t('listView.filters.description')}</DialogDescription>
               </DialogHeader>
-              <div className="min-w-0">{children}</div>
+              <div className="min-w-0">{content}</div>
             </DialogContent>
           </Dialog>
         </>
       );
     }
     return (
-      <Popover open={open} onOpenChange={onOpenChange}>
+      <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           <FilterPill ref={ref} icon={ListFilter} className={tone} data-testid={triggerTestId}>
             {text}
@@ -160,7 +192,7 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
           onCloseAutoFocus={onCloseAutoFocus}
           className="max-h-(--radix-popover-content-available-height) w-90 overflow-y-auto rounded-[10px] border-(--stone-300) shadow-lg"
         >
-          {children}
+          {content}
         </PopoverContent>
       </Popover>
     );
@@ -168,10 +200,14 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
 );
 FiltersMenu.displayName = 'FiltersMenu';
 
+export function FiltersFields({ children, testId }: { children: ReactNode; testId?: string }) {
+  return <div className="space-y-3" data-testid={testId}>{children}</div>;
+}
+
 export function FiltersSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="mt-4 border-t pt-3">
-      <h3 className="mb-1 text-xs font-semibold text-foreground/70">{title}</h3>
+      <p aria-hidden="true" className="mb-1 text-xs font-semibold text-foreground/70">{title}</p>
       <div className="flex flex-col">{children}</div>
     </section>
   );

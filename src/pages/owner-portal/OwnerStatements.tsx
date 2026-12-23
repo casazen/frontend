@@ -5,7 +5,7 @@ import { ArrowRight, Banknote, ExternalLink, Files, FileSpreadsheet, FileText, L
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { EmptyState } from '@/components/shared/empty-state';
 import { OwnerPdfPreview } from '@/features/owner-documents/pdf-preview';
-import { Segmented } from '@/components/ui/segmented';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { currentData, safeDownloadName, safeExternalUrl } from '@/features/owner-portal/owner-portal-model';
 import { currencyCode, formatMoney, invoiceKindOf, periodLabel, sortedInvoices, sortedStatements } from '@/features/owner-portal/owner-statement-model';
@@ -342,11 +342,19 @@ export function OwnerStatements() {
         </Button>
       ) : null}
 
-      <Segmented label={t('ownerDocumentDesk.type')} value={view} onValueChange={setView} className="flex-wrap [&>button]:min-h-11" options={[
-        { value: 'all', label: t('ownerDocumentDesk.all'), icon: Files },
-        { value: 'statements', label: t('ownerDocumentDesk.statementsAndSlips'), icon: Banknote },
-        { value: 'invoices', label: t('ownerDocumentDesk.invoices'), icon: ReceiptText },
-      ]} />
+      <FilterRow
+        label={t('listView.filters.title')}
+        pillsLabel={t('ownerDocumentDesk.type')}
+        pills={([
+          ['all', 'ownerDocumentDesk.all', Files],
+          ['statements', 'ownerDocumentDesk.statementsAndSlips', Banknote],
+          ['invoices', 'ownerDocumentDesk.invoices', ReceiptText],
+        ] as const).map(([value, labelKey, icon]) => (
+          <FilterPill key={value} icon={icon} aria-pressed={view === value} onClick={() => setView(value)}>
+            {t(labelKey)}
+          </FilterPill>
+        ))}
+      />
 
       {view !== 'invoices' && <section aria-labelledby="owner-statements-title" className="space-y-3">
         <SectionHeading id="owner-statements-title" title={t('ownerPortal.accounting.statementsTitle')} agency={statementAgency} />

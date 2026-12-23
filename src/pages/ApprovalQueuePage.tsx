@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { AlertCircle } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { LoadingScreen } from '@/components/shared/loading-screen';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
 import { ApprovalDecidedList } from '@/features/approvals/components/approval-decided-list';
 import { ApprovalEditDialog } from '@/features/approvals/components/approval-edit-dialog';
 import { ApprovalItemCard } from '@/features/approvals/components/approval-item-card';
@@ -138,23 +138,22 @@ export function ApprovalQueuePage() {
         ) : (
           <>
             {(waiting.length > 0 || decided.length > 0) && (
-              <div className="w-full sm:w-64">
-                <label htmlFor="type-filter" className="mb-2 block text-sm font-medium">
-                  {t('approval.filter.type')}
-                </label>
-                <Select id="type-filter" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
-                  <option value="all">{t('approval.filter.allTypes')}</option>
-                  {FILTERABLE_TYPES.filter(type => aiAccess !== false || type === 'Campaign').map((type) => (
-                    <option key={type} value={type}>
-                      {approvalTypeLabel(type, t)}
-                    </option>
-                  ))}
-                </Select>
-                <output htmlFor="type-filter" className="mt-2 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                  {typeFilter === 'all' ? t('approval.filter.allTypes') : approvalTypeLabel(typeFilter as ApprovalQueueItem['itemType'], t)}
-                  <span className="tabular-nums">{filteredItems.length}</span>
-                </output>
-              </div>
+              <FilterRow
+                label={t('listView.filters.title')}
+                pillsLabel={t('approval.filter.type')}
+                pillsTestId="type-filter"
+                pills={['all', ...FILTERABLE_TYPES.filter((type) => aiAccess !== false || type === 'Campaign')].map((type) => (
+                  <FilterPill
+                    key={type}
+                    aria-pressed={typeFilter === type}
+                    count={waiting.filter((item) => (aiAccess !== false || isCampaign(item)) && matchesType(item, type)).length}
+                    onClick={() => setTypeFilter(type)}
+                    data-testid={`type-filter-${type}`}
+                  >
+                    {type === 'all' ? t('approval.filter.allTypes') : approvalTypeLabel(type as ApprovalQueueItem['itemType'], t)}
+                  </FilterPill>
+                ))}
+              />
             )}
 
             {filteredItems.length === 0 ? (
