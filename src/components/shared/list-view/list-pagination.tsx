@@ -15,7 +15,7 @@ export function ListPagination({ page, pageSize, totalCount, onPageChange }: Lis
   if (pageCount <= 1) return null;
 
   return (
-    <nav aria-label={t('listView.pagination.label')} className="flex items-center gap-2" data-testid="list-pagination">
+    <nav aria-label={t('listView.pagination.label')} className="flex flex-wrap items-center gap-2" data-testid="list-pagination">
       <span className="text-sm text-foreground/70">{t('listView.pagination.page', { page, pageCount })}</span>
       <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
         <ChevronLeft className="size-4" aria-hidden="true" />
