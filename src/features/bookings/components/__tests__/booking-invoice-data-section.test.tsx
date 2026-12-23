@@ -139,8 +139,7 @@ describe('BookingInvoiceDataSection - what it says', () => {
     stored = invoiceData({ invoiceRequested: true, source: 'CheckIn' });
     renderSection();
 
-    expect(await screen.findByTestId('booking-invoice-requested')).toHaveTextContent("L'ospite ha chiesto la fattura al check-in.");
-    expect(screen.getByTestId('booking-invoice-empty')).toHaveTextContent('non ha scritto i suoi dati');
+    expect(await screen.findByTestId('booking-invoice-empty')).toHaveTextContent(i18n.t('invoiceData.section.requestedNoData'));
     expect(screen.getByTestId('booking-invoice-open')).toHaveTextContent('Aggiungi i dati');
   });
 
@@ -148,7 +147,6 @@ describe('BookingInvoiceDataSection - what it says', () => {
     renderSection();
 
     expect(await screen.findByTestId('booking-invoice-empty')).toHaveTextContent('Nessuna richiesta di fattura registrata.');
-    expect(screen.queryByText('Nessun dato di fatturazione per questa prenotazione.')).not.toBeInTheDocument();
     expect(screen.queryByTestId('booking-invoice-requested')).not.toBeInTheDocument();
     expect(screen.queryByTestId('booking-invoice-source')).not.toBeInTheDocument();
     expect(screen.getByTestId('booking-invoice-open')).toHaveTextContent('Aggiungi i dati');
@@ -178,8 +176,7 @@ describe('BookingInvoiceDataSection - the sub-step', () => {
     renderSection();
     fireEvent.click(await screen.findByTestId('booking-invoice-open'));
 
-    expect(await screen.findByTestId('invoice-data-substep')).toBeInTheDocument();
-    expect(screen.queryByTestId('booking-invoice-kind')).not.toBeInTheDocument();
+    expect(within(await screen.findByRole('dialog')).getByTestId('invoice-data-substep')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('invoice-data-substep-cancel'));
 

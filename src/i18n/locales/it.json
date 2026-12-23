@@ -416,7 +416,8 @@
     "earlyTime": "Check-in anticipato",
     "lateTime": "Check-out posticipato",
     "timeRequired": "Inserisci l’orario concordato prima di approvare la richiesta.",
-    "paymentDueBy": "In attesa del pagamento dell’ospite entro il {{date}}"
+    "paymentDueBy": "In attesa del pagamento dell’ospite entro il {{date}}",
+    "extraScope": "Entra nel catalogo della casa. Gli ospiti lo vedono solo se lo pubblichi."
   },
   "serviceCatalog": {
     "public": "Pubblico",
@@ -490,7 +491,8 @@
     "chat": "Chat CasaZen",
     "call": "Chiama",
     "reminder": "Promemoria inviato il {{date}}",
-    "openVerification": "Apri la verifica"
+    "openVerification": "Apri la verifica",
+    "codeLabel": "Codice di ingresso"
   },
   "preparationChoice": {
     "openStructures": "Verifica le strutture corrispondenti",
@@ -5773,7 +5775,8 @@
       "situation": "Situazione",
       "title": "Bozza dell'assistente",
       "sourcesConflict": "Le fonti dell’assistente non concordano su questa domanda: la bozza non sceglie e chiede la tua conferma. Controlla la risposta prima di inviarla.",
-      "sourcesConflictLink": "Scegli l’informazione giusta"
+      "sourcesConflictLink": "Scegli l’informazione giusta",
+      "suggest": "Suggerisci risposta"
     },
     "error": {
       "concurrentChange": "Qualcuno ha cambiato le istruzioni dell’assistente mentre le modificavi: non è stato salvato nulla. Qui trovi i valori aggiornati: controllali e rifai la tua modifica.",
@@ -7304,7 +7307,6 @@
       "guestLink": "Link personale dell’ospite",
       "checkInAccessDescription": "Condividi il link personale con l’ospite per aprire la sezione Check-in del suo portale.",
       "prepareCheckIn": "Abilita il check-in nel portale",
-      "accessSection": "Accesso ospite",
       "accessDescription": "Condividi il link personale di questo soggiorno o apri la vista che vedrà l’ospite.",
       "preview": "Apri il portale",
       "ordersSection": "Servizi e ordini",
@@ -7321,7 +7323,7 @@
       "stayChangeApproved": "Modifica del soggiorno approvata.",
       "stayChangeError": "Impossibile aggiornare la richiesta. Verifica date, prezzo e permessi oppure riprova.",
       "revoke": "Revoca link",
-      "confirmRevoke": "Conferma revoca",
+      "confirmRevoke": "Revoca link",
       "resend": "Invia email",
       "resent": "Email messa in coda.",
       "title": "Portale ospiti",
@@ -7330,12 +7332,14 @@
       "generate": "Genera link",
       "copy": "Copia link",
       "rotate": "Rigenera link",
-      "rotateNotice": "Il link già condiviso smetterà di funzionare.",
-      "confirm": "Conferma rigenerazione",
+      "confirm": "Rigenera link",
       "cancel": "Annulla",
       "copied": "Link copiato.",
       "copyError": "Seleziona e copia l’indirizzo del link.",
-      "changeError": "Impossibile aggiornare il link. Riprova."
+      "changeError": "Impossibile aggiornare il link. Riprova.",
+      "linkTitle": "Link del portale",
+      "rotateWarning": "<b>Rigenera link</b>: il link già condiviso smetterà di funzionare.",
+      "revokeWarning": "<b>Revoca link</b>: il link già condiviso smetterà di funzionare."
     }
   },
   "booking": {
@@ -8331,7 +8335,7 @@
       },
       "tabsLabel": "Sezioni della prenotazione",
       "created": "Creata il",
-      "lastUpdated": "Ultimo aggiornamento",
+      "lastUpdated": "Aggiornata",
       "guestInformationTitle": "Informazioni ospite",
       "balanceDue": "Resta da incassare",
       "paidAmount": "Importo incassato",
@@ -8357,10 +8361,10 @@
       "cleaningFee": "Pulizia",
       "touristTax": "Tassa di soggiorno",
       "noPriceBreakdown": "Dettaglio del prezzo non disponibile per questa prenotazione.",
-      "referenceDetails": "Riferimenti della prenotazione",
+      "referenceDetails": "Riferimenti",
       "openCheckInWizard": "Apri il check-in guidato",
       "checkInOnline": "Check-in online",
-      "code": "Codice prenotazione",
+      "code": "Codice",
       "fallbackTitle": "Prenotazione",
       "openProperty": "Apri l'immobile",
       "property": "Immobile",
@@ -8380,8 +8384,8 @@
         "channelTerms": "valgono le condizioni del canale"
       },
       "guestLanguage": {
-        "speaks": "Parla {{language}}",
-        "likely": "Lingua probabile: {{language}}"
+        "speaks": "parla {{language}}",
+        "likely": "probabilmente parla {{language}}"
       },
       "editStay": "Modifica",
       "expectedArrival": "arrivo previsto {{time}}",
@@ -8390,7 +8394,11 @@
       "servicesTitle": "Pulizie e interventi",
       "latestActivity": "Ultime attività",
       "openHistory": "Apri lo Storico",
-      "channelCode": "Codice del canale"
+      "channelCode": "Codice OTA",
+      "requests": "Richieste",
+      "askTheGuest": "Cosa dire all'ospite",
+      "changeOnChannelHere": "Date, ospiti e prezzo si cambiano su {{channel}}: usa «Modifica su {{channel}}» nella barra in alto. CasaZen riceve la modifica dal tuo channel manager.",
+      "changeOnChannelInMenu": "Date, ospiti e prezzo si cambiano su {{channel}}: usa «Modifica su {{channel}}» nel menu «…». CasaZen riceve la modifica dal tuo channel manager."
     },
     "next": {
       "allInOrder": {
@@ -8744,7 +8752,8 @@
         "ServiceCancelled": "Intervento annullato",
         "ServicePaid": "Intervento pagato",
         "PropertyReady": "Immobile pronto per una nuova prenotazione",
-        "NoShowMarked": "Mancato arrivo segnalato"
+        "NoShowMarked": "Mancato arrivo segnalato",
+        "ChargeAdded": "Addebito aggiunto"
       },
       "label": "Cronologia della prenotazione",
       "guidedCheckoutHelp": "Se la partenza è automatica, CasaZen la registra anche con il check-out guidato aperto.",
@@ -8768,16 +8777,44 @@
         "ServiceAccepted": "Pulizia accettata",
         "ServiceCompleted": "Pulizia completata"
       },
-      "namedRoutine": "Routine AI «{{name}}»",
+      "namedRoutine": "Routine «{{name}}»",
       "routineAction": "Azione della routine",
       "actor": {
         "Host": "Host",
         "Guest": "Ospite",
         "Supplier": "Fornitore",
-        "System": "CasaZen",
-        "Routine": "Routine AI",
-        "Octorate": "Il tuo channel manager",
-        "Customer": "Cliente"
+        "System": "Sistema",
+        "Routine": "Automatico",
+        "Octorate": "Channel manager",
+        "Customer": "Cliente",
+        "Stripe": "Sistema (Stripe)"
+      },
+      "openIntervention": "Apri intervento",
+      "propertyReadyHelp": "Dichiarato dopo le pulizie",
+      "noShowHelp": "Se arrivano più tardi, registra l'arrivo dalla prenotazione.",
+      "withPaymentLink": "{{amount}} con link di pagamento",
+      "emailTo": "Email a {{email}}",
+      "change": {
+        "checkIn": "Arrivo {{day}} invece di {{was}}",
+        "checkOut": "Partenza {{day}} invece di {{was}}",
+        "guests": "Ospiti da {{was}} a {{guests}}",
+        "property": "Immobile cambiato"
+      },
+      "document": {
+        "Passport": "passaporto",
+        "IdentityCard": "carta d'identità",
+        "DriversLicense": "patente",
+        "Other": "documento",
+        "selfie": "selfie",
+        "and": "e"
+      },
+      "headline": {
+        "paymentLink": "Incasso {{amount}} con link di pagamento",
+        "paymentMethod": "Incasso {{amount}} · {{method}}",
+        "payment": "Incasso {{amount}}",
+        "checkIn": "Check-in online: {{name}} ha inviato i documenti",
+        "received": "Prenotazione ricevuta da {{channel}}",
+        "charge": "Addebito {{name}} · {{amount}}"
       }
     },
     "messages": {
@@ -8988,7 +9025,7 @@
         "title": "Saltare questo messaggio?"
       },
       "status": {
-        "Blocked": "Bloccato",
+        "Blocked": "In attesa",
         "Cancelled": "Annullato",
         "Expired": "Scaduto",
         "Failed": "Invio non riuscito",
@@ -8999,7 +9036,11 @@
       },
       "textLabel": "Testo del messaggio",
       "textMissing": "Il testo non è disponibile: il modello del messaggio non c'è più.",
-      "title": "Messaggi programmati"
+      "title": "Messaggi programmati",
+      "afterIdentity": "parte dopo la verifica dell'identità",
+      "manage": "Gestisci i messaggi automatici dell'immobile",
+      "emptyTitle": "Nessun messaggio programmato",
+      "emptyHint": "Le routine decidono quali messaggi partono e quando."
     },
     "hero": {
       "label": "Riepilogo del soggiorno",
@@ -9828,7 +9869,14 @@
       },
       "submitted": "L’ospite ha inviato il modulo di check-in online.",
       "completedSwiss": "L’ospite ha inviato il modulo di check-in online. I dati degli ospiti servono per la notifica alla polizia del cantone.",
-      "showGuestNotification": "Vai alla notifica degli ospiti"
+      "showGuestNotification": "Vai alla notifica degli ospiti",
+      "issuedTitle": "Link generato da copiare",
+      "rows": {
+        "email": "Email",
+        "reminder": "Promemoria",
+        "next": "Prossimo",
+        "expiry": "Scadenza"
+      }
     },
     "choose": "Seleziona",
     "documentExpiresOn": {
@@ -15682,7 +15730,8 @@
       "readOnly": "Solo chi gestisce i pagamenti può modificarli.",
       "requested": "L'ospite ha chiesto la fattura al check-in.",
       "requestedNoData": "L'ospite ha chiesto la fattura al check-in, ma non ha scritto i suoi dati.",
-      "title": "Dati di fatturazione"
+      "title": "Dati di fatturazione",
+      "dialogIntro": "Li usi per intestare il documento fiscale di questo soggiorno."
     },
     "source": {
       "CheckIn": "Dati scritti dall'ospite al check-in.",
@@ -20833,7 +20882,9 @@
       "placeholder": "Scrivi la tua risposta…",
       "send": "Invia",
       "templates": "Modelli",
-      "translate": "Traduci"
+      "translate": "Traduci",
+      "sendWith": "Invia con",
+      "useTemplate": "Usa un modello"
     },
     "contact": {
       "directFirst": "Puoi scrivere tu per primo: l'ospite riceve il messaggio nella pagina della sua prenotazione.",
@@ -20928,7 +20979,9 @@
       "needsVerificationHint": "Non sappiamo se il canale l'ha ricevuto. Controlla prima di scriverlo di nuovo.",
       "retry": "Riprova",
       "sending": "In invio",
-      "sent": "Inviato"
+      "sent": "Inviato",
+      "read": "Letto",
+      "unread": "Da leggere"
     },
     "template": {
       "channel": "Modelli del canale",
@@ -20970,7 +21023,8 @@
       "sentBy": {
         "assistant": "Inviato con AI",
         "automation": "Inviato in automatico"
-      }
+      },
+      "templateNamed": "Modello: {{name}}"
     },
     "translate": {
       "error": "Non riesco a tradurre adesso. Riprova.",
@@ -32717,7 +32771,8 @@
       "showClosed_one": "Mostra la richiesta conclusa",
       "showClosed_other": "Mostra le {{count}} richieste concluse",
       "showMore_one": "Mostra un'altra",
-      "showMore_other": "Mostra altre {{count}}"
+      "showMore_other": "Mostra altre {{count}}",
+      "cleaningAssigned": "Assegnate"
     },
     "timeline": {
       "rejectionReason": "Motivo del rifiuto: {{reason}}",
@@ -40915,8 +40970,7 @@
       "pick": "Scegli una verifica dall'elenco.",
       "loadingCase": "Caricamento della verifica…",
       "caseFailed": "Impossibile caricare la verifica",
-      "stay": "{{property}} · {{arrival}} – {{departure}}",
-      "why": "Motivo:",
+      "why": "Perché è qui:",
       "approvedTitle": "Identità verificata",
       "approvedHint": "La decisione è nel registro. Da qui puoi inviare di nuovo il codice di accesso o mostrarlo all'ospite.",
       "rejectedTitle": "Verifica rifiutata: nessun codice di accesso viene inviato.",
@@ -40946,17 +41000,56 @@
         "missing": "Nessuna foto di questo tipo",
         "all": "Tutte le foto della verifica",
         "compare": "Confronta {{label}}",
-        "retention": "Le foto restano visibili finché la verifica è aperta e vengono cancellate alla decisione. Nel registro resta la loro impronta SHA-256."
+        "retention": "Foto visibili finché la verifica è aperta. Si cancellano alla decisione; nel registro resta la loro impronta.",
+        "view": {
+          "face": "Volto: documento e selfie",
+          "document": "Documento: fronte e retro"
+        },
+        "side": {
+          "document": "Foto del documento",
+          "face": "Selfie",
+          "front": "Documento (fronte)",
+          "back": "Documento (retro)"
+        },
+        "fullScreen": "A schermo intero"
       },
       "data": {
         "title": "Dati del check-in",
-        "none": "L'ospite non ha inserito dati nel check-in online: compilali alla decisione."
+        "none": "L'ospite non ha inserito dati nel check-in online: compilali alla decisione.",
+        "field": "Dato",
+        "readColumn": "Letto dal documento",
+        "enteredColumn": "Inserito dall'ospite",
+        "result": "Esito",
+        "readLine": "letto: {{value}}",
+        "enteredLine": "inserito: {{value}}",
+        "row": {
+          "name": "Nome e cognome",
+          "birth": "Nascita",
+          "document": "Documento",
+          "expiry": "Scadenza",
+          "nationality": "Cittadinanza",
+          "issued": "Rilascio"
+        },
+        "read": {
+          "same": "Come inserito",
+          "different": "Diverso",
+          "notRead": "Non letto",
+          "notExpired": "Non scaduto",
+          "expired": "Scaduto"
+        },
+        "outcome": {
+          "same": "Uguale",
+          "different": "Diverso",
+          "valid": "Valido",
+          "expired": "Scaduto",
+          "toCheck": "Da controllare"
+        }
       },
       "checks": {
-        "title": "Controlli dell'operatore",
-        "face": "Il volto corrisponde alla foto del documento",
-        "document": "Il documento è originale, leggibile e non scaduto",
-        "data": "I dati corrispondono al documento",
+        "title": "I tuoi controlli",
+        "face": "È la stessa persona",
+        "document": "Documento integro, non scaduto",
+        "data": "Dati coerenti (correggi in approvazione)",
         "hint": "Conferma i tre controlli per approvare."
       },
       "newPhoto": {
@@ -40966,7 +41059,8 @@
         "noChannel": "L'ospite non ha email né chat: inviagli il link tu, per esempio su WhatsApp.",
         "link": "Link per la nuova foto",
         "linkHint": "Il link è personale: invialo solo all'ospite di questa prenotazione.",
-        "again": "Invia di nuovo il link"
+        "again": "Invia di nuovo il link",
+        "ask": "Chiedi nuova foto"
       },
       "reject": {
         "open": "Rifiuta…",
@@ -41035,8 +41129,8 @@
         "other": "Altra foto"
       },
       "source": {
-        "checkin": "Check-in online",
-        "operator": "Caricata dall'operatore",
+        "checkin": "check-in",
+        "operator": "operatore",
         "whatsapp": "WhatsApp"
       },
       "channel": {
@@ -41048,7 +41142,7 @@
         "chat": "Chat CasaZen"
       },
       "code": {
-        "title": "Codice di accesso",
+        "title": "Codice d'accesso",
         "description": "Codice della struttura per {{name}}.",
         "sent": "Codice inviato all'ospite",
         "noChannel": "Nessun canale per inviare il codice",
@@ -41061,7 +41155,9 @@
         "send": "Invia il codice",
         "open": "Codice di accesso",
         "sendFailed": "Impossibile inviare il codice di accesso",
-        "revealFailed": "Impossibile mostrare il codice di accesso"
+        "revealFailed": "Impossibile mostrare il codice di accesso",
+        "ready": "Pronto",
+        "cardHint": "Invialo per email o nella chat del portale. Mostrarlo lascia traccia nel registro."
       },
       "evidence": {
         "added": "Foto aggiunta alla verifica",
@@ -41143,6 +41239,28 @@
         "sentBy": "Messaggio inviato: {{channels}}.",
         "noChannel": "Messaggio non inviato",
         "noChannelHint": "L'ospite non ha una chat aperta e su WhatsApp si può scrivere solo entro 24 ore dal suo ultimo messaggio. Copia il testo e mandalo in un altro modo, per esempio dal telefono della struttura."
+      },
+      "openWorkbench": "Apri nel banco di verifica",
+      "head": "capogruppo",
+      "reason": "{{check}}: {{result}}",
+      "validUntil": "Documento valido fino al {{date}}",
+      "readsAsEntered": "Dati letti = dati inseriti",
+      "arrivalBlocked": "arrivo bloccato",
+      "arrivesToday": "Arriva oggi {{time}}",
+      "arrivesOn": "Arriva {{day}} {{time}}",
+      "uploaded": {
+        "today": "oggi",
+        "both": "documento e selfie caricati {{day}} alle {{time}} dal check-in online",
+        "document": "documento caricato {{day}} alle {{time}} dal check-in online",
+        "selfie": "selfie caricato {{day}} alle {{time}} dal check-in online"
+      },
+      "afterApproval": {
+        "title": "Dopo l'approvazione: Codice d'accesso",
+        "text": "Potrai inviarlo subito per email o chat del portale. Se l'ospite non ha canali, lo mostri tu e resta nel registro."
+      },
+      "similarity": {
+        "uncertain": "Somiglianza del volto sotto la soglia",
+        "different": "Volto diverso da quello del documento"
       }
     }
   },
@@ -44213,7 +44331,17 @@
       "pending_one": "{{count}} da decidere",
       "pending_other": "{{count}} da decidere",
       "stepLabel": "{{step}}: {{state}}. {{text}}",
-      "guestThen": "Poi tocca all'ospite: {{text}}"
+      "guestThen": "Poi tocca all'ospite: {{text}}",
+      "dueToday": "entro le {{when}}",
+      "scroll_one": "{{count}} tappa",
+      "scroll_other": "{{count}} tappe · scorri",
+      "blockedBy": {
+        "identity": "Arrivo bloccato: identità da verificare",
+        "checkin": "Arrivo bloccato: check-in da completare",
+        "other": "Arrivo bloccato"
+      },
+      "doNow": "Cosa fare ora",
+      "arrivesToday": ", arrivo oggi"
     },
     "panel": {
       "position": "Attività {{index}} di {{total}}",
@@ -44237,7 +44365,12 @@
         "remindFailed": "Non è stato possibile inviare il sollecito. Riprova.",
         "remindedAt": "Ultimo sollecito {{when}}.",
         "remindedWait": "Sollecitato {{when}}: puoi sollecitare di nuovo da {{next}}."
-      }
+      },
+      "stepPosition": "Tappa {{index}} di {{total}} · {{step}}",
+      "previousStep": "Tappa precedente",
+      "nextStep": "Tappa successiva",
+      "identityApproved": "Identità approvata.",
+      "codeUnlocked": "La tappa Codice d'accesso si è sbloccata."
     },
     "todo": {
       "title": "Da fare e avvisi",
@@ -44339,21 +44472,37 @@
       "adults_other": "{{count}} adulti",
       "minors_one": "{{count}} minore",
       "minors_other": "{{count}} minori",
-      "from": "Dato ricevuto da {{channel}}",
-      "holder": "Intestatario",
+      "from": "Da {{channel}}.",
       "toComplete_one": "{{count}} da completare",
       "toComplete_other": "{{count}} da completare",
       "checkInDone": "{{complete}} di {{count}} completati",
       "openCheckInLink": "Link e promemoria",
-      "alloggiatiDue": "Entro {{date}}",
-      "openAlloggiati": "Vai alla comunicazione"
+      "openAlloggiati": "Apri le schedine",
+      "years_one": "{{count}} anno",
+      "years_other": "{{count}} anni",
+      "remind": "Invia promemoria",
+      "alloggiatiToSend": "Da inviare entro {{date}}",
+      "recordsReady_one": "{{count}} schedina pronta",
+      "recordsReady_other": "{{count}} schedine pronte",
+      "recordsWaiting_one": "{{count}} in attesa dei dati",
+      "recordsWaiting_other": "{{count}} in attesa dei dati",
+      "recordsAllWaiting_one": "{{count}} schedina in attesa dei dati",
+      "recordsAllWaiting_other": "{{count}} schedine in attesa dei dati",
+      "alloggiatiAutomatic": "Invio automatico attivo: parte appena sono complete.",
+      "slotsFollow": "Se cambia il numero di ospiti, i posti si aggiornano.",
+      "toSend": "Da inviare",
+      "sendBy": "Entro {{date}}."
     },
     "channelNotes": {
       "title": "Note del canale",
       "readOnly": "Sola lettura",
-      "from": "Ricevute da {{channel}}: si modificano solo lì.",
+      "from": "Ricevute da {{channel}} il {{date}}.",
       "fromGuest": "Dall'ospite",
-      "teamNotes": "Le note per lo staff, il proprietario e le pulizie sono in <notes>Note e documenti</notes>."
+      "teamNotes": "Le note per lo staff, il proprietario e le pulizie sono in <notes>Note e documenti</notes>.",
+      "receivedTitle": "Note dal canale",
+      "receivedHint": "Sola lettura: arrivano dal canale e non si modificano qui. Restano anche in Dettagli.",
+      "guestHint": "Sola lettura: le ha scritte l'ospite con la prenotazione. Restano anche in Dettagli.",
+      "by": "Da {{channel}}"
     },
     "payments": {
       "owedTitle": "Cosa è dovuto",
@@ -44365,29 +44514,71 @@
         "Guest": "Ospite",
         "Channel": "Canale"
       },
-      "total": "Totale soggiorno",
-      "split": "Incassa il canale {{channel}} · incassi tu {{guest}}",
+      "total": "Totale",
+      "split": "Canale {{channel}} · Ospite {{guest}}",
       "commissionTitle": "Commissioni del canale",
-      "commission": "Commissione",
-      "payout": "Bonifico atteso dal canale",
-      "payoutOn": "Previsto il {{date}}",
+      "payoutOn": "previsto il {{date}}",
       "collectedTitle": "Cosa è incassato",
       "balance": "Saldo",
       "collected": "Incassato",
-      "fromGuest": "Da incassare dall'ospite",
-      "fromChannel": "Da ricevere dal canale",
+      "fromGuest": "dall'ospite",
+      "fromChannel": "dal canale",
       "ledger": "Incassi registrati",
       "deposit": "Deposito cauzionale",
-      "noDeposit": "Nessun deposito richiesto per questa prenotazione.",
-      "dueDates": "Scadenze di pagamento",
-      "noDueDates": "Nessuna scadenza programmata.",
+      "noDeposit": "Nessun deposito",
+      "dueDates": "Scadenze",
+      "noDueDates": "Nessuna scadenza",
       "fiscal": {
         "title": "Documento fiscale",
         "Issued": "Emesso",
         "ToIssue": "Da emettere",
         "NotRequired": "Non previsto",
         "number": "n. {{number}}"
-      }
+      },
+      "splitGuest": "Ospite {{guest}}",
+      "splitNames": "Canale · Ospite",
+      "base": "Base",
+      "onBase": "su {{base}}",
+      "commissionOf": "Commissione {{channel}}",
+      "paymentFee": "Costo del pagamento",
+      "payoutFrom": "Accredito atteso da {{channel}}",
+      "taxOnArrival": "tassa di soggiorno all'arrivo",
+      "netExpected": "accredito netto atteso {{amount}}",
+      "line": {
+        "Stay": "Soggiorno",
+        "Cleaning": "Pulizie finali",
+        "TouristTax": "Tassa di soggiorno"
+      },
+      "flatRate": "Forfait",
+      "extra": "Extra",
+      "extraUntil": "Extra · fino alle {{time}}",
+      "extraFrom": "Extra · dalle {{time}}",
+      "taxedGuests_one": "{{count}} ospite",
+      "taxedGuests_other": "{{count}} ospiti",
+      "exemptGuests_one": "{{count}} esente",
+      "exemptGuests_other": "{{count}} esenti",
+      "municipalRate": "aliquota del Comune",
+      "payerDetail": {
+        "channel": "Canale · {{channel}}",
+        "paid": "Ospite · già pagato",
+        "onArrival": "Ospite · all'arrivo",
+        "toPay": "Ospite · da pagare"
+      },
+      "date": "Data",
+      "sourceTitle": "Fonte",
+      "totalCollected": "Totale incassato",
+      "source": {
+        "Card": "Link di pagamento (Stripe)",
+        "Cash": "Contanti",
+        "BankTransfer": "Bonifico",
+        "AtProperty": "In struttura"
+      },
+      "fee": "commissione {{amount}}",
+      "net": "netto {{amount}}",
+      "creditedOn": "accreditato il {{date}}",
+      "exemptMinors_one": "minore esente",
+      "exemptMinors_other": "{{count}} minori esenti",
+      "channelAmounts": "Cosa ha comunicato il canale"
     },
     "ownerNet": {
       "loadError": "Non è stato possibile calcolare il netto al proprietario.",
@@ -44397,7 +44588,6 @@
         "Final": "Definitivo"
       },
       "period": "Distinta di {{month}}",
-      "owner": "{{name}} · quota {{share}}%",
       "issues": {
         "owner_mandate_missing": "Manca il mandato del proprietario: il netto resta una stima.",
         "ownership_missing": "L'immobile non ha proprietari collegati.",
@@ -44408,19 +44598,34 @@
         "Estimate": "È una stima: diventa definitiva quando emetti la distinta del mese.",
         "Final": "Definitivo: compreso nella distinta emessa."
       },
-      "manual": "Modificato a mano",
-      "manualList": "Costi addebitati a mano",
       "manualBy": "Modificato a mano · {{name}}, {{date}}",
       "manualOn": "Modificato a mano il {{date}}",
-      "pending": "in attesa di approvazione, fuori dal netto"
+      "pending": "in attesa di approvazione, fuori dal netto",
+      "ownerName": "Proprietario: {{name}}",
+      "share": "quota {{share}}%",
+      "step": "Passaggio",
+      "inStatement": "nella distinta",
+      "withholding": "Ritenuta {{percent}}% (cedolare secca): si applica nella distinta mensile, non sulla singola prenotazione",
+      "withheldByPortal": "già trattenuta dal portale",
+      "rule": {
+        "net": "regola «{{percent}}% sul netto canale»",
+        "gross": "regola «{{percent}}% sul lordo»"
+      },
+      "line": {
+        "Stay": "Pernottamenti",
+        "ChannelCommission": "Commissioni del canale sulla quota soggiorno",
+        "Base": "Base di calcolo",
+        "AgencyCommission": "Commissione agenzia",
+        "Costs": "Costi addebitati",
+        "Net": "Netto proprietario"
+      }
     },
     "paymentLink": {
       "title": "Link di pagamento",
       "notIncluded": "Il link di pagamento fa parte delle prenotazioni dirette, non incluse nel tuo piano.",
-      "help": "Crea un link per incassare dall'ospite quanto manca, anche solo una parte.",
+      "help": "Crea un link per quello che l'ospite deve ancora pagare. L'ospite paga con carta; l'incasso si registra da solo.",
       "amount": "Importo",
       "description": "Causale",
-      "create": "Crea link",
       "sent": "Link inviato all'ospite",
       "created": "Link creato",
       "copy": "Copia link",
@@ -44429,8 +44634,11 @@
         "amount": "Importo non valido.",
         "amountMax": "Puoi chiedere al massimo {{max}}.",
         "unavailable": "I pagamenti online non sono attivi: configurali in Impostazioni › Pagamenti.",
-        "generic": "Non è stato possibile creare il link. Riprova tra poco."
-      }
+        "generic": "Non è stato possibile creare il link. Riprova tra poco.",
+        "notSent": "Il link è pronto ma l'email non è partita: copialo e mandalo tu."
+      },
+      "createAndSend": "Crea e invia all'ospite",
+      "createOnly": "Solo crea link"
     },
     "notes": {
       "add": "Aggiungi una nota",
@@ -44453,7 +44661,13 @@
       "empty": "Ancora nessuna nota.",
       "delete": "Elimina nota",
       "by": "{{name}} · {{date}}",
-      "emptyHint": "Le note scritte qui restano con la prenotazione."
+      "emptyHint": "Le note scritte qui restano con la prenotazione.",
+      "audienceWho": {
+        "Staff": "la vede solo il tuo team.",
+        "Owner": "la vede anche il proprietario nel suo portale.",
+        "Cleaning": "la vede chi fa le pulizie nell'intervento collegato."
+      },
+      "textKept": "Il testo resta nel campo."
     },
     "move": {
       "title": "Spostare la prenotazione?",
@@ -44475,7 +44689,14 @@
       "guest": "Ospite",
       "language": "Lingua",
       "email": "Email",
-      "phone": "Telefono"
+      "phone": "Telefono",
+      "automatic": "Automatico",
+      "channel": "Messaggi {{channel}}",
+      "today": "oggi, {{day}}",
+      "placeholder": "Scrivi a {{name}}",
+      "placeholderLanguage": "Scrivi a {{name}}, risponde in {{language}}",
+      "portal": "Portale ospite",
+      "scheduledAndGuest": "Messaggi programmati e ospite"
     },
     "guestSlots": {
       "title": "Ospiti",
@@ -44515,7 +44736,16 @@
       "completeFor": "Completa i dati di {{name}}",
       "openFor": "Apri i dati di {{name}}",
       "loadError": "Non è stato possibile leggere gli ospiti previsti.",
-      "privacy": "I dati e le immagini dei documenti servono per la schedina Alloggiati e vengono conservati per il tempo previsto. Li vede solo chi ha il permesso sui dati degli ospiti; il portale proprietari non li mostra mai."
+      "privacy": "I dati e le immagini dei documenti servono per la schedina Alloggiati e vengono conservati per il tempo previsto. Li vede solo chi ha il permesso sui dati degli ospiti; il portale proprietari non li mostra mai.",
+      "readDocument": "Leggi documento",
+      "askGuest": "Chiedi all'ospite",
+      "typeBelow": "Oppure inserisci a mano qui sotto.",
+      "save": "Salva ospite",
+      "openBelow": "Aperto sotto",
+      "formOf": "Dati di {{name}}",
+      "formOfSlot": "Completa i dati dell'ospite {{position}}",
+      "minorSlot": "minore",
+      "documentUnder14": "Non richiesto sotto i 14 anni"
     },
     "moveUnit": {
       "stay_one": "{{guest}} · {{from}} → {{to}} · {{count}} notte.",
@@ -44542,15 +44772,75 @@
     "documents": {
       "title": "Documenti",
       "summary": "Riepilogo della prenotazione (PDF)",
-      "summaryHint": "Si genera al momento.",
+      "summaryHint": "si genera al momento",
       "download": "Scarica",
-      "downloadSummary": "Scarica il riepilogo della prenotazione in PDF"
+      "downloadSummary": "Scarica il riepilogo della prenotazione in PDF",
+      "alloggiati": "Ricevuta Alloggiati",
+      "alloggiatiOf": "Ricevuta Alloggiati · schedina {{records}}",
+      "alloggiatiWaiting_one": "{{count}} altra da inviare",
+      "alloggiatiWaiting_other": "le altre {{count}} da inviare",
+      "named": "{{kind}} · {{item}}",
+      "downloadNamed": "Scarica: {{name}}",
+      "failed": "Download non riuscito. Riprova."
     },
     "portal": {
       "configure": "Configura",
-      "configureHint": "Testi, sezioni ed extra del portale si configurano per l'immobile, in Impostazioni.",
-      "toDecide": "Da decidere"
-    }
+      "configureHint": "Testi, sezioni e regole del portale si configurano in <b>Impostazioni › Portale ospiti</b>: solo l'amministratore dell'agenzia, nella cornice di Amministrazione.",
+      "toDecide": "Da decidere",
+      "stayChange": "Modifica del soggiorno",
+      "stayChangeAsked": "Un ospite ha richiesto una modifica al soggiorno.",
+      "dates": "Date",
+      "guests": "Ospiti",
+      "total": "Totale",
+      "nowUntil": "oggi: fino a {{departure}}",
+      "nowDates": "oggi: {{arrival}} → {{departure}}",
+      "extra": "Extra",
+      "when": "Quando",
+      "state": "Stato",
+      "actions": "Azioni",
+      "noOrders": "Nessun ordine per questo soggiorno.",
+      "wholeStay": "tutto il soggiorno",
+      "noExtras": "Nessun extra della casa.",
+      "needsApproval": "approvazione richiesta",
+      "hoursBefore_one": "{{count}} ora di anticipo",
+      "hoursBefore_other": "{{count}} ore di anticipo",
+      "manageCatalog": "Gestisci il catalogo dei servizi"
+    },
+    "charges": {
+      "add": "Aggiungi addebito",
+      "addText": "L'addebito si aggiunge a quello che l'ospite deve pagare. Non parte nessun messaggio.",
+      "namePlaceholder": "Es. late check-out",
+      "nameRequired": "Scrivi cosa addebiti.",
+      "amountInvalid": "Scrivi un importo valido, fino a 10.000.",
+      "addFailed": "Non è stato possibile aggiungere l'addebito. Riprova.",
+      "remove": "Togli {{name}}",
+      "removeTitle": "Togliere {{name}}?",
+      "removeText": "L'ospite non dovrà più pagarlo.",
+      "removeConfirm": "Togli addebito"
+    },
+    "record": {
+      "stay": "Saldo del soggiorno",
+      "tax": "Tassa di soggiorno",
+      "method": "Metodo",
+      "taxHelp": "Segna la tassa come pagata dall'ospite in struttura, con la data di oggi."
+    },
+    "jump": {
+      "label": "Vai a",
+      "owed": "Dovuto",
+      "link": "Link",
+      "deposit": "Deposito",
+      "documents": "Documenti fiscali"
+    },
+    "sdi": {
+      "title": "Invio allo SDI e conservazione",
+      "text": "I documenti fiscali di questa prenotazione si preparano qui. Per trasmetterli allo SDI da CasaZen serve il modulo «SDI e conservazione»; intanto puoi scaricare l'XML e usare il servizio che hai già.",
+      "download": "Scarica XML",
+      "downloadOf": "Scarica XML {{number}}",
+      "noXml": "L'XML si scarica dopo l'emissione della fattura.",
+      "seePlan": "Vedi il tuo piano"
+    },
+    "copy": "Copia",
+    "moreOf": "{{name}} · altre azioni"
   },
   "checkinQueue": {
     "title": "Check-in e identità",

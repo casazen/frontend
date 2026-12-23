@@ -25,7 +25,7 @@ const totalOf = (booking: Booking): number | null => (isFigure(booking.totalPric
  * It draws nothing for a booking without `otaAmounts`: not a channel booking, or the caller may not read payments, who gets the state
  * of the payment without any amount (the API leaves the amounts out for them).
  */
-export function BookingOtaAmounts({ booking }: { booking: Booking }) {
+export function BookingOtaAmounts({ booking, embedded = false }: { booking: Booking; embedded?: boolean }) {
   const { t } = useTranslation();
   const amounts = booking.otaAmounts;
   if (!amounts) return null;
@@ -57,51 +57,55 @@ export function BookingOtaAmounts({ booking }: { booking: Booking }) {
         ? t('booking.otaAmounts.commissionNotIncluded')
         : null;
 
+  const body = (
+    <div className={CONTAINER_COLUMNS}>
+      <dl className="min-w-0 space-y-2">
+        {rows.map((row) =>
+          isFigure(row.value) ? (
+            <Amount key={row.id} label={row.label} source={row.source}>
+              <span data-testid={`booking-ota-${row.id}`}>{money(row.value)}</span>
+            </Amount>
+          ) : (
+            <Amount key={row.id} label={row.label}>
+              <span className="text-foreground/70" data-testid={`booking-ota-${row.id}`} data-missing="true">
+                {notAvailable}
+              </span>
+            </Amount>
+          ),
+        )}
+      </dl>
+
+      <Facts>
+        {booking.paymentState ? (
+          <Fact label={t('booking.detailPage.paymentState')}>
+            <span data-testid="booking-ota-payment-state" data-state={booking.paymentState}>
+              {t(`booking.list.payment.${booking.paymentState}`)}
+            </span>
+          </Fact>
+        ) : null}
+        <Fact label={t('booking.otaAmounts.collector')}>
+          <span className={collector ? undefined : 'text-foreground/70'} data-testid="booking-ota-collector">
+            {collector ?? notAvailable}
+          </span>
+        </Fact>
+        <Fact label={t('booking.otaAmounts.commissionPayments')}>
+          <span className={commissionIncluded ? undefined : 'text-foreground/70'} data-testid="booking-ota-commission-included">
+            {commissionIncluded ?? notAvailable}
+          </span>
+        </Fact>
+      </Facts>
+
+      {someMissing ? (
+        <p className="text-sm text-foreground/70 @4xl:col-span-2" data-testid="booking-ota-some-missing">
+          {t('booking.otaAmounts.someMissing')}
+        </p>
+      ) : null}
+    </div>
+  );
+  if (embedded) return <div className="@container" data-testid="booking-ota-amounts">{body}</div>;
   return (
     <InfoCard divided icon={Network} title={t('booking.otaAmounts.title')} className="@container" data-testid="booking-ota-amounts">
-      <div className={CONTAINER_COLUMNS}>
-        <dl className="min-w-0 space-y-2">
-          {rows.map((row) =>
-            isFigure(row.value) ? (
-              <Amount key={row.id} label={row.label} source={row.source}>
-                <span data-testid={`booking-ota-${row.id}`}>{money(row.value)}</span>
-              </Amount>
-            ) : (
-              <Amount key={row.id} label={row.label}>
-                <span className="text-foreground/70" data-testid={`booking-ota-${row.id}`} data-missing="true">
-                  {notAvailable}
-                </span>
-              </Amount>
-            ),
-          )}
-        </dl>
-
-        <Facts>
-          {booking.paymentState ? (
-            <Fact label={t('booking.detailPage.paymentState')}>
-              <span data-testid="booking-ota-payment-state" data-state={booking.paymentState}>
-                {t(`booking.list.payment.${booking.paymentState}`)}
-              </span>
-            </Fact>
-          ) : null}
-          <Fact label={t('booking.otaAmounts.collector')}>
-            <span className={collector ? undefined : 'text-foreground/70'} data-testid="booking-ota-collector">
-              {collector ?? notAvailable}
-            </span>
-          </Fact>
-          <Fact label={t('booking.otaAmounts.commissionPayments')}>
-            <span className={commissionIncluded ? undefined : 'text-foreground/70'} data-testid="booking-ota-commission-included">
-              {commissionIncluded ?? notAvailable}
-            </span>
-          </Fact>
-        </Facts>
-
-        {someMissing ? (
-          <p className="text-sm text-foreground/70 @4xl:col-span-2" data-testid="booking-ota-some-missing">
-            {t('booking.otaAmounts.someMissing')}
-          </p>
-        ) : null}
-      </div>
+      {body}
     </InfoCard>
   );
 }

@@ -168,6 +168,8 @@ export interface BookingFiscalDocument {
   paymentState: string;
   issueDate: string | null;
   creditedDocumentId?: string | null;
+  /** Absent on an API that does not send it yet: the document is then named, with no file to download. */
+  source?: string;
 }
 
 /**

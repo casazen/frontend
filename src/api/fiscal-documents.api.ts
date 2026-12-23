@@ -260,7 +260,8 @@ function bookingDocumentOf(value: unknown): BookingFiscalDocument | null {
     typeof value.paymentState !== 'string' ||
     !isOptionalText(value.number) ||
     !isOptionalText(value.issueDate) ||
-    !isOptionalText(value.creditedDocumentId)
+    !isOptionalText(value.creditedDocumentId) ||
+    !isOptionalText(value.source)
   ) {
     return null;
   }
@@ -268,6 +269,7 @@ function bookingDocumentOf(value: unknown): BookingFiscalDocument | null {
     id: value.id,
     kind: value.kind,
     status: value.status,
+    source: textOf(value.source) ?? undefined,
     number: textOf(value.number),
     total: value.total,
     currency: value.currency,

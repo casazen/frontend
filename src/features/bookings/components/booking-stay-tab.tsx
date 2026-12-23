@@ -5,7 +5,7 @@ import { useRoutines } from '@/queries/routines';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BedDouble, Brush, History, Info, Lock, LogIn, LogOut, Mail, MapPin, Moon, Phone, Tag, Workflow, Wrench, type LucideIcon } from 'lucide-react';
+import { Bed, Brush, ExternalLink, History, Lock, LogIn, LogOut, Mail, MapPin, Moon, Phone, Tag, Workflow, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useTranslation } from 'react-i18next';
@@ -33,13 +33,15 @@ import { cancellationTermsText, guestLanguageText } from '../lib/cancellation-te
 import { BookingScheduledMessages } from './booking-scheduled-messages';
 import { BookingSourceValue, FACT_LINK } from './booking-facts';
 import { clockOf } from '../lib/clock-of';
-import { BookingOtaAmounts } from './booking-ota-amounts';
 import { BookingPaymentGlance } from './booking-payment-glance';
 import { OriginBadgeBesideLogo } from './booking-origin-badge';
 import { BookingReviewsSection } from './booking-reviews-section';
 import { OtaChangeGuidance } from './ota-change-guidance';
 import { BookingChannelNotes } from '../workspace/booking-channel-notes';
-import { bookingGuestsText } from '../lib/booking-guests';
+import { bookingGuestsText, minorAgesOf } from '../lib/booking-guests';
+import { channelExtranetUrl } from '../lib/channel-extranet';
+import { useBookingGuestSlots } from '@/queries/use-booking-workspace';
+import { formatPhone } from '@/lib/phone-format';
 import { DetailRow, DetailRows } from './detail-rows';
 import { NoteBox } from './note-box';
 import { PropertyCode } from '@/features/properties/components/property-code';
@@ -82,7 +84,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
         </Link>
       </Button>}
       <Button asChild size="sm" variant="outline" className="pointer-coarse:min-h-11">
-        <Link to={requestInterventionPath(booking.propertyId, { bookingId: booking.id })}><Wrench aria-hidden="true" className="size-4" />{t('requestWizard.housekeeping.other')}</Link>
+        <Link to={requestInterventionPath(booking.propertyId, { bookingId: booking.id })}>{t('requestWizard.housekeeping.other')}</Link>
       </Button>
     </div>
   ) : undefined;
@@ -93,6 +95,8 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
   const editLock =
     canWrite && !modifyGuidance && booking.canEdit && !booking.canEdit.allowed && booking.canEdit.reason !== 'Cancelled' ? booking.canEdit.reason : null;
 
+  const slots = useBookingGuestSlots(booking.id, flags.bookingWorkspace && flags.bookingGuestSlots && canRead && (booking.numberOfChildren ?? 0) > 0).data;
+  const minorAges = minorAgesOf(booking, slots?.slots);
   const channelText = bookingChannelText(booking, t);
   const guest = booking.guest;
   const timeline = useBookingTimeline(canRead ? booking.id : '');
@@ -136,7 +140,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
         data-testid="booking-stay-overview"
       >
         <div className="min-w-0 space-y-5">
-          <InfoCard divided icon={BedDouble} title={t('booking.detailPage.stayTitle')}
+          <InfoCard divided icon={Bed} title={t('booking.detailPage.stayTitle')}
             action={canWrite && bookingCanEdit(booking) ? { label: t('booking.detailPage.editStay'), href: `/app/short-rent/bookings/${booking.id}/edit`, testId: 'booking-stay-edit' } : undefined}>
             <div className="flex min-w-0 items-start gap-3.5">
               <StayCover photoUrls={property?.photoUrls} />
@@ -153,21 +157,21 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
                     <span className="min-w-0 break-words">{location}</span>
                   </p>
                 ) : null}
-                {nights > 0 ? (
+                {nights > 0 && !flags.bookingWorkspace ? (
                   <p className="mt-1 flex items-center gap-1.5 text-[0.8125rem] text-foreground/70">
                     <Moon aria-hidden="true" className="size-3.5 shrink-0" />{t('booking.list.nights', { count: nights })}
                   </p>
                 ) : null}
               </div>
             </div>
-            <div className="grid min-w-0 grid-cols-1 gap-3 @sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-2 gap-2 md:gap-3">
               <StayDay icon={LogIn} label={t('booking.detail.checkIn')} value={booking.checkInDate} automatic={autoArrival} time={arrivalNote} />
               <StayDay icon={LogOut} label={t('booking.detail.checkOut')} value={booking.checkOutDate} automatic={autoDeparture} time={agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : undefined} />
             </div>
             <DetailRows>
-              <DetailRow label={t('booking.detailPage.guests')}>{bookingGuestsText(booking, t)}</DetailRow>
+              <DetailRow label={t('booking.detailPage.guests')}>{bookingGuestsText(booking, t, minorAges)}</DetailRow>
               {booking.specialRequests ? (
-                <DetailRow label={t('booking.detail.specialRequests')} testId="booking-special-requests" data-guide="special-request" focusRef={requestsRef}>
+                <DetailRow label={t('booking.detailPage.requests')} testId="booking-special-requests" data-guide="special-request" focusRef={requestsRef}>
                   <span className="whitespace-pre-line font-normal">{booking.specialRequests}</span>
                 </DetailRow>
               ) : null}
@@ -187,11 +191,25 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
               </NoteBox>
             ) : null}
             {modifyGuidance || cancelGuidance ? (
-              <NoteBox icon={Info} tone="info">
+              <NoteBox icon={ExternalLink} tone="info">
                 <div className="space-y-1.5" data-testid="booking-channel-guidance">
-                  {modifyGuidance ? <p className="text-sm font-semibold">{t('booking.detailPage.changedOnChannel', { channel: channelName })}</p> : null}
-                  {modifyGuidance ? <OtaChangeGuidance action="modify" channel={modifyGuidance.channel} className="text-inherit" /> : null}
-                  {cancelGuidance ? <OtaChangeGuidance action="cancel" channel={cancelGuidance.channel} className="text-inherit" /> : null}
+                  {modifyGuidance ? (
+                    <p className="text-sm">
+                      {channelExtranetUrl(booking) && flags.bookingWorkspace ? (
+                        <>
+                          <span className="max-md:hidden">{t('booking.detailPage.changeOnChannelHere', { channel: channelName })}</span>
+                          <span className="md:hidden">{t('booking.detailPage.changeOnChannelInMenu', { channel: channelName })}</span>
+                        </>
+                      ) : t('booking.detailPage.changedOnChannel', { channel: channelName })}
+                    </p>
+                  ) : null}
+                  <details>
+                    <summary className="w-fit cursor-pointer rounded-sm text-xs font-semibold focus-visible:outline-2 focus-visible:outline-ring">{t('booking.detailPage.askTheGuest')}</summary>
+                    <div className="mt-1.5 space-y-1.5">
+                      {modifyGuidance ? <OtaChangeGuidance action="modify" channel={modifyGuidance.channel} className="text-inherit" /> : null}
+                      {cancelGuidance ? <OtaChangeGuidance action="cancel" channel={cancelGuidance.channel} className="text-inherit" /> : null}
+                    </div>
+                  </details>
                 </div>
               </NoteBox>
             ) : null}
@@ -233,8 +251,8 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
           <BookingPaymentGlance booking={booking} />
           {guest ? (
             <section className="min-w-0 rounded-lg border bg-card" aria-labelledby="stay-guest-heading">
-              <h2 id="stay-guest-heading" className="border-b border-[var(--stone-100)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-foreground/65 sm:px-5">{t('booking.detailPage.guestInformationTitle')}</h2>
-              <div className="space-y-3 px-4 py-4 sm:px-5">
+              <h2 id="stay-guest-heading" className="px-4 pt-3 text-base font-semibold sm:px-5 md:border-b md:border-[var(--stone-100)] md:py-3 md:text-xs md:uppercase md:tracking-wide md:text-foreground/65">{t('booking.detailPage.guestInformationTitle')}</h2>
+              <div className="space-y-3 px-4 py-4 max-md:pt-2.5 sm:px-5">
                 <div className="flex min-w-0 items-center gap-3">
                   <Monogram name={guestName} className="size-11 rounded-full bg-primary-soft text-sm text-primary-text" />
                   <div className="min-w-0">
@@ -251,7 +269,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
                 {guest.email || guest.phone ? (
                   <ul className="space-y-1 text-sm">
                     {guest.email ? <ContactLine icon={Mail}><a href={`mailto:${guest.email}`} className={FACT_LINK}>{guest.email}</a></ContactLine> : null}
-                    {guest.phone ? <ContactLine icon={Phone}><a href={`tel:${guest.phone}`} className={FACT_LINK}>{guest.phone}</a></ContactLine> : null}
+                    {guest.phone ? <ContactLine icon={Phone}><a href={`tel:${guest.phone}`} className={FACT_LINK}>{formatPhone(guest.phone)}</a></ContactLine> : null}
                   </ul>
                 ) : null}
                 <WhatsAppButton
@@ -264,10 +282,8 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
             </section>
           ) : null}
 
-          {flags.bookingWorkspace && <BookingOtaAmounts booking={booking} />}
-
           <InfoCard divided icon={Tag} title={t('booking.detailPage.referenceDetails')} data-testid="booking-stay-reference">
-            <DetailRows>
+            <DetailRows spread>
               {booking.bookingCode ? <DetailRow mono label={t('booking.detailPage.code')}>{booking.bookingCode}</DetailRow> : null}
               {booking.source ? (
                 <DetailRow label={t('booking.detailPage.source')}>
@@ -300,13 +316,11 @@ function StayDay({ icon: Icon, label, value, time, automatic }: { icon: LucideIc
   const { t, i18n } = useTranslation();
   const day = stayDateOf(value);
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-lg border border-info-border bg-info-soft/60 px-3.5 py-3">
-      <span aria-hidden="true" className="cz-icon-tile rounded-full bg-card text-info-foreground forced-colors:outline-1 [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.25rem]">
-        <Icon strokeWidth={1.75} />
-      </span>
+    <div className="flex min-w-0 items-start gap-3 rounded-md px-3 py-2.5 max-md:border md:bg-info-soft md:px-3.5 md:py-3">
+      <Icon aria-hidden="true" strokeWidth={1.75} className="mt-px size-[18px] shrink-0 text-info-foreground max-md:hidden" />
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-info-foreground">{label}</p>
-        <p className="break-words text-[0.9375rem] font-semibold leading-snug">
+        <p className="text-xs text-foreground/70 md:font-semibold md:uppercase md:tracking-wide md:text-info-foreground">{label}</p>
+        <p className="break-words text-xl font-semibold leading-snug md:text-base">
           <time dateTime={day}>{formatStayDate(day, i18n.language, day.startsWith(todayInRome().slice(0, 4)) ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</time>
         </p>
         {time ? <p className="text-xs text-foreground/70">{time}</p> : null}

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Clock, ExternalLink, FileUp, Landmark, Loader2, Scale, Upload, type LucideIcon } from 'lucide-react';
-import { Figure, Figures, InfoCard } from '@/components/shared/calm';
+import { ClipboardList, ExternalLink, FileUp, Landmark, Loader2, type LucideIcon } from 'lucide-react';
+import { InfoCard } from '@/components/shared/calm';
+import { NoticeBar } from '@/components/shared/notice-bar';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { useGuestRegistration } from '@/queries/guestRegistration';
 import { useSwissDay, useTicinoDay } from '@/queries/swissCompliance';
 import type { Booking } from '@/types';
+import { DetailRow, DetailRows } from './detail-rows';
 import { stayDateOf } from '../lib/booking-price';
 import { owesSwissNotification, swissNoticeOf, ticinoLineOf, ticinoNoticeOf, type SwissStayNotice } from '../lib/swiss-stay-notice';
 
@@ -90,7 +92,7 @@ function TicinoStay({ booking }: { booking: SwissStay }) {
       ) : null}
       {mayReadGuests ? (
         <div className="flex flex-wrap items-center gap-2">
-          <LayerLink kind={TICINO_LAYER_KIND} id={layerIdOf(booking.propertyId, day)} to={ticinoLayerPath(booking.propertyId, day)} icon={FileUp} testId="booking-ticino-open">
+          <LayerLink kind={TICINO_LAYER_KIND} id={layerIdOf(booking.propertyId, day)} to={ticinoLayerPath(booking.propertyId, day)} icon={FileUp} testId="booking-ticino-open" main>
             {t('booking.swissNotification.open')}
           </LayerLink>
         </div>
@@ -126,18 +128,16 @@ function RegimeStay({ booking }: { booking: SwissStay }) {
 
   return (
     <>
-      <Figures className="grid-cols-1 @md:grid-cols-3" data-testid="booking-swiss-regime">
-        <Figure icon={Scale} label={t('guestRegistration.facts.obligation')} size="sm">
-          {facts.obligation}
-        </Figure>
-        <Figure icon={Clock} label={t('guestRegistration.facts.deadline')} size="sm">
-          {facts.deadline}
-          {facts.deadlineNote ? <span className="sr-only">. {facts.deadlineNote}</span> : null}
-        </Figure>
-        <Figure icon={Upload} label={t('guestRegistration.facts.channel')} size="sm">
-          {facts.channel}
-        </Figure>
-      </Figures>
+      <div data-testid="booking-swiss-regime">
+        <DetailRows>
+          <DetailRow label={t('guestRegistration.facts.obligation')}>{facts.obligation}</DetailRow>
+          <DetailRow label={t('guestRegistration.facts.deadline')}>
+            {facts.deadline}
+            {facts.deadlineNote ? <span className="sr-only">. {facts.deadlineNote}</span> : null}
+          </DetailRow>
+          <DetailRow label={t('guestRegistration.facts.channel')}>{facts.channel}</DetailRow>
+        </DetailRows>
+      </div>
 
       {data.effectiveDuty === 'NotRequired' ? (
         <p className="text-sm" data-testid="booking-swiss-not-required">
@@ -158,7 +158,7 @@ function RegimeStay({ booking }: { booking: SwissStay }) {
 
       <div className="flex flex-wrap items-center gap-2">
         {assisted && mayReadGuests ? (
-          <LayerLink kind={SWISS_LAYER_KIND} id={layerIdOf(booking.propertyId, day)} to={swissLayerPath(booking.propertyId, day)} icon={FileUp} testId="booking-swiss-open">
+          <LayerLink kind={SWISS_LAYER_KIND} id={layerIdOf(booking.propertyId, day)} to={swissLayerPath(booking.propertyId, day)} icon={FileUp} testId="booking-swiss-open" main>
             {t('booking.swissNotification.open')}
           </LayerLink>
         ) : null}
@@ -234,9 +234,9 @@ function DayStatus<T>({ query, problemKeys, render }: { query: DayQuery<T>; prob
       </div>
       <p className="text-sm text-muted-foreground">{view.line}</p>
       {view.structureMissing ? (
-        <p className="text-sm text-destructive" data-testid="booking-ticino-structure-missing">
-          {t('booking.swissNotification.structureMissing')}
-        </p>
+        <div data-testid="booking-ticino-structure-missing">
+          <NoticeBar tone="warning">{t('booking.swissNotification.structureMissing')}</NoticeBar>
+        </div>
       ) : null}
     </div>
   );
@@ -258,13 +258,14 @@ interface LayerLinkProps {
   to: string;
   icon: LucideIcon;
   testId: string;
+  main?: boolean;
   children: ReactNode;
 }
 
-function LayerLink({ kind, id, to, icon: Icon, testId, children }: LayerLinkProps) {
+function LayerLink({ kind, id, to, icon: Icon, testId, main = false, children }: LayerLinkProps) {
   const drawer = useDetailDrawer();
   return (
-    <Button asChild variant="outline" size="sm" className="min-h-11">
+    <Button asChild variant={main ? 'ink' : 'outline'} size="sm">
       <Link
         to={to}
         onClick={(event) => {

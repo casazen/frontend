@@ -38,6 +38,7 @@ export type StatusIconName =
   | "alert-triangle"
   | "badge-check"
   | "ban"
+  | "calendar"
   | "calendar-check"
   | "check"
   | "check-circle"
@@ -83,7 +84,7 @@ export type RentStatus = RentInstallmentStatus | "Overdue";
 export const STATUS_DICTIONARY = {
   booking: defineKind<BookingStatus>({
     Pending: { tone: "warning", icon: "hourglass", next: "Confirmed", need: true },
-    Confirmed: { tone: "success", icon: "check-circle", next: "CheckedIn", need: true },
+    Confirmed: { tone: "success", icon: "calendar", next: "CheckedIn", need: true },
     CheckedIn: { tone: "info", icon: "key", next: "CheckedOut", need: true },
     CheckedOut: { tone: "neutral", icon: "check" },
     Cancelled: { tone: "danger", icon: "x-circle" },

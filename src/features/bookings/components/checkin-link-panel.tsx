@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Check, Clock, Copy, Link2, Loader2, Send, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Ban, Check, Clock, Copy, Link2, Loader2, Mail, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { NoticeBar } from '@/components/shared/notice-bar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ import type { CheckInLinkResponse, CheckInSessionStatusDto, GuestCheckInSessionS
 import { describeDelivery, linkToCopy, type DeliveryLine, type DeliveryTone } from '../lib/checkin-link-delivery';
 import { isSwissNotification } from '../lib/swiss-stay-notice';
 
+import { DetailRow, DetailRows } from './detail-rows';
 import { GuestPortalLinkPanel } from './guest-portal-link-panel';
 
 const STATUS_VARIANT: Record<GuestCheckInSessionStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
@@ -58,26 +60,26 @@ function EmailState({ session }: { session: CheckInSessionStatusDto }) {
   switch (session.emailStatus) {
     case 'Sent':
       return (
-        <p className="text-sm text-muted-foreground" data-testid="checkin-link-email">
+        <p data-testid="checkin-link-email">
           {session.sentAt ? t('checkin.link.email.sentAt', { date: formatDateTime(session.sentAt) }) : t('checkin.link.email.sent')}
         </p>
       );
     case 'Queued':
       return (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="checkin-link-email">
+        <p className="flex items-center gap-2" data-testid="checkin-link-email">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           {t('checkin.link.email.queued')}
         </p>
       );
     case 'Failed':
       return (
-        <p className="text-sm text-destructive" role="alert" data-testid="checkin-link-email">
-          {t('checkin.link.email.failed', { reason: checkInEmailErrorLabel(session.emailError, t) })}
-        </p>
+        <div data-testid="checkin-link-email">
+          <NoticeBar tone="danger">{t('checkin.link.email.failed', { reason: checkInEmailErrorLabel(session.emailError, t) })}</NoticeBar>
+        </div>
       );
     case 'NotRequested':
       return (
-        <p className="text-sm text-muted-foreground" data-testid="checkin-link-email">
+        <p data-testid="checkin-link-email">
           {t('checkin.link.email.notRequested')}
         </p>
       );
@@ -200,6 +202,16 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
   const emailWasHandedOver = deliveryData?.channel === 'Email' && deliveryData.state === 'Sent';
   const showEmailState = hasLink && status !== 'Scaduto' && !delivery.isLoading && (deliveryLine === null || emailWasHandedOver);
 
+  const reminded = Boolean(session.reminderSentAt && session.sentAt && session.emailStatus === 'Sent');
+  const mentionEmail = !reminded && showEmailState && session.emailStatus !== undefined && session.emailStatus !== null
+    && (!useGuestPortal || Boolean(session.reminderSentAt) || (session.showCheckInFollowUp && session.emailStatus === 'Failed') || session.emailStatus === 'Sent');
+  const emailFailed = mentionEmail && session.emailStatus === 'Failed';
+  const emailRow = mentionEmail && !emailFailed;
+  const reminderRow = reminded;
+  const nextRow = flags.checkInFollowUp && arrivalDay && !completed && session.emailStatus === 'Sent'
+    && romeDateOf(session.reminderSentAt) === addDays(arrivalDay, -2) && todayInRome() < addDays(arrivalDay, -1) ? addDays(arrivalDay, -1) : null;
+  const expiryRow = !arrivalActions && hasLink && Boolean(session.expiresAt) && status !== 'Scaduto';
+
   const copy = async (link: string, which: Exclude<CopiedLink, null>) => {
     try {
       await copyTextToClipboard(link);
@@ -226,12 +238,6 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
         ) : (
           <span className="text-sm text-muted-foreground" data-testid="checkin-session-none">
             {t('checkin.link.none')}
-          </span>
-        )}
-        {hasLink && session.expiresAt && status !== 'Scaduto' && (
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground" data-testid="checkin-link-expiry">
-            <Clock className="size-4" aria-hidden="true" />
-            {t('checkin.link.expiresAt', { date: formatDateTime(session.expiresAt) })}
           </span>
         )}
       </div>}
@@ -267,31 +273,31 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
           </Button>
         </div>
       ) : null}
-      {session.reminderSentAt && session.sentAt && session.emailStatus === 'Sent' ? (
-        <p className="text-sm text-muted-foreground">{t('checkInFollowUp.reminder', { date: formatDateTime(session.sentAt) })}</p>
-      ) : (!useGuestPortal || session.reminderSentAt || (session.showCheckInFollowUp && session.emailStatus === 'Failed'))
-        && showEmailState && <EmailState session={session} />}
-      {status === 'Scaduto' && <p className="text-sm text-muted-foreground">{t('checkin.link.expired')}</p>}
-      {flags.checkInFollowUp && arrivalDay && !completed && session.emailStatus === 'Sent' &&
-        romeDateOf(session.reminderSentAt) === addDays(arrivalDay, -2) && todayInRome() < addDays(arrivalDay, -1) && (
-          <p className="text-sm text-muted-foreground">
-            {t('checkInFollowUp.next', { date: formatStayDate(addDays(arrivalDay, -1), i18n.language) })}
-          </p>
-        )}
+      {emailFailed ? <EmailState session={session} /> : null}
+      {emailRow || reminderRow || nextRow || expiryRow ? (
+        <DetailRows>
+          {emailRow ? <DetailRow label={t('checkin.link.rows.email')}><EmailState session={session} /></DetailRow> : null}
+          {reminderRow ? <DetailRow label={t('checkin.link.rows.reminder')}>{t('checkInFollowUp.reminder', { date: formatDateTime(session.sentAt!) })}</DetailRow> : null}
+          {nextRow ? <DetailRow label={t('checkin.link.rows.next')}>{t('checkInFollowUp.next', { date: formatStayDate(nextRow, i18n.language) })}</DetailRow> : null}
+          {expiryRow ? <DetailRow label={t('checkin.link.rows.expiry')} testId="checkin-link-expiry">{t('checkin.link.expiresAt', { date: formatDateTime(session.expiresAt!) })}</DetailRow> : null}
+        </DetailRows>
+      ) : null}
+      {status === 'Scaduto' && <NoticeBar tone="warning" icon={Clock}>{t('checkin.link.expired')}</NoticeBar>}
       {!completed && !session.canIssueLink && (
-        <p className="text-sm text-muted-foreground" data-testid="checkin-link-not-eligible">
-          {t('checkin.link.notEligible')}
-        </p>
+        <div data-testid="checkin-link-not-eligible">
+          <NoticeBar tone="neutral" icon={Ban}>{t('checkin.link.notEligible')}</NoticeBar>
+        </div>
       )}
 
       {!useGuestPortal && issued && canWrite && session.canIssueLink && !completed && status !== 'Scaduto' && (
-        <div className="space-y-1" data-testid="checkin-link-issued">
-          <p className="text-sm font-medium">{t('checkin.link.copyTitle')}</p>
+        <div className="space-y-2.5 rounded-md border bg-[var(--stone-50)] p-3.5" data-testid="checkin-link-issued">
+          <p className="text-sm font-semibold">{t('checkin.link.issuedTitle')}</p>
+          <p className="text-[0.8125rem]">{t('checkin.link.copyHint', { date: formatDateTime(issued.expiresAt) })}</p>
           <div className="flex items-center gap-2">
             <Input value={issued.checkInLink} readOnly className="font-mono text-xs" aria-label={t('checkin.link.copyTitle')} />
             <Button
               variant="outline"
-              size="icon"
+              size="sm"
               disabled={busy}
               onClick={() => void copy(issued.checkInLink, 'issued')}
               aria-label={t('checkin.copyLink')}
@@ -299,11 +305,9 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
               data-guide-step
             >
               {copied === 'issued' ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+              {t('checkin.copyLink')}
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t('checkin.link.copyHint', { date: formatDateTime(issued.expiresAt) })}
-          </p>
         </div>
       )}
 
@@ -318,12 +322,13 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
               data-testid="checkin-resend-button"
               data-guide-step
             >
-              {resend.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+              {resend.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
               {session.showCheckInFollowUp ? t('checkInFollowUp.sendReminder') : t(status ? 'checkin.resendLink' : 'checkin.link.sendByEmail')}
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
+              className="ml-auto"
               disabled={busy}
               onClick={() => create.mutate(undefined, { onSuccess: onIssued })}
               data-testid="checkin-generate-button"
@@ -333,7 +338,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
             </Button>
           </div>
           {hasLink && status !== 'Scaduto' && (
-            <p className="text-xs text-muted-foreground">{t('checkin.link.replaceWarning')}</p>
+            <NoticeBar tone="warning">{t('checkin.link.replaceWarning')}</NoticeBar>
           )}
         </div>
       )}

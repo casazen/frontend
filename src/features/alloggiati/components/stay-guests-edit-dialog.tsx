@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FormProvider, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -41,6 +41,7 @@ import {
   type SwissStayRules,
 } from '@/features/checkin/schemas/checkin.schema';
 import { StayGuestDocumentFields, StayGuestPersonalFields, VehiclePlateField } from '@/features/checkin/components/stay-guest-fields';
+import { DocumentPhotoReader } from '@/features/checkin/components/document-photo-reader';
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
 import { toGuestsSave } from '@/features/checkin/wizard/lib/checkin-wizard-model';
 
@@ -112,21 +113,6 @@ interface StayGuestsEditDialogProps {
 
 export function StayGuestsEditDialog({ bookingId, summary, open, onOpenChange }: StayGuestsEditDialogProps) {
   const { t } = useTranslation();
-  const withDocuments = summary.guests.some((g) => g.requiresDocument && g.documentNumberMasked);
-  const numbers = useQuery({
-    queryKey: ['alloggiati', 'document-numbers', bookingId],
-    queryFn: () => alloggiatiApi.getDocumentNumbers(bookingId),
-    enabled: open && withDocuments,
-    gcTime: 0,
-    staleTime: 0,
-    retry: false,
-  });
-  const numbersForbidden = numbers.isError && getHttpStatus(numbers.error) === 403;
-  const saved = useCheckInWizardState(bookingId, open);
-  const requiredGuestFields = saved.data?.requiredGuestFields;
-  const statisticalFields = useMemo(() => requiredStatisticalFields(requiredGuestFields), [requiredGuestFields]);
-  const swiss = useMemo(() => swissRulesOf(requiredGuestFields, summary.arrivalDate), [requiredGuestFields, summary.arrivalDate]);
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto" data-testid="stay-guests-edit-dialog">
@@ -134,44 +120,81 @@ export function StayGuestsEditDialog({ bookingId, summary, open, onOpenChange }:
           <DialogTitle>{t('alloggiati.editGuests.title')}</DialogTitle>
           <DialogDescription>{t('alloggiati.editGuests.description')}</DialogDescription>
         </DialogHeader>
-        {(withDocuments && numbers.isLoading) || saved.isLoading ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="stay-guests-edit-loading">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            {t('alloggiati.editGuests.loadingDocuments')}
-          </div>
-        ) : saved.isError && !saved.data ? (
-          <div className="space-y-2" data-testid="stay-guests-edit-load-error">
-            <p className="text-sm text-destructive">
-              {getProblemMessage(saved.error, t) ?? t('alloggiati.editGuests.guestsLoadFailed')}
-            </p>
-            <Button type="button" variant="outline" size="sm" onClick={() => void saved.refetch()}>
-              {t('alloggiati.guestSummary.retry')}
-            </Button>
-          </div>
-        ) : withDocuments && numbers.isError && !numbers.data && !numbersForbidden ? (
-          <div className="space-y-2" data-testid="stay-guests-edit-load-error">
-            <p className="text-sm text-destructive">
-              {getProblemMessage(numbers.error, t) ?? t('alloggiati.editGuests.documentsLoadFailed')}
-            </p>
-            <Button type="button" variant="outline" size="sm" onClick={() => void numbers.refetch()}>
-              {t('alloggiati.guestSummary.retry')}
-            </Button>
-          </div>
-        ) : (
-          <StayGuestsEditForm
-            bookingId={bookingId}
-            summary={summary}
-            documentNumbers={numbers.data}
-            savedGuests={saved.data?.guests}
-            statisticalFields={statisticalFields}
-            swiss={swiss}
-            vehiclePlate={saved.data?.askVehiclePlate === true ? (saved.data.booking.vehiclePlate ?? '') : undefined}
-            onDone={() => onOpenChange(false)}
-          />
-        )}
+        <StayGuestsEdit bookingId={bookingId} summary={summary} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );
+}
+
+/** One guest of the stay in the foreground: the others are saved with it (the server takes the list as a whole) and show only when they need a correction. */
+export interface GuestInFocus {
+  /** From 1; past the guests on file it is a guest still to add. */
+  position: number;
+  heading: string;
+  actions?: ReactNode;
+}
+
+interface StayGuestsEditProps {
+  bookingId: string;
+  summary: AlloggiatiGuestSummaryDto;
+  onDone: () => void;
+  focus?: GuestInFocus;
+}
+
+export function StayGuestsEdit({ bookingId, summary, onDone, focus }: StayGuestsEditProps) {
+  const { t } = useTranslation();
+  const withDocuments = summary.guests.some((g) => g.requiresDocument && g.documentNumberMasked);
+  const numbers = useQuery({
+    queryKey: ['alloggiati', 'document-numbers', bookingId],
+    queryFn: () => alloggiatiApi.getDocumentNumbers(bookingId),
+    enabled: withDocuments,
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
+  });
+  const numbersForbidden = numbers.isError && getHttpStatus(numbers.error) === 403;
+  const saved = useCheckInWizardState(bookingId, true);
+  const requiredGuestFields = saved.data?.requiredGuestFields;
+  const statisticalFields = useMemo(() => requiredStatisticalFields(requiredGuestFields), [requiredGuestFields]);
+  const swiss = useMemo(() => swissRulesOf(requiredGuestFields, summary.arrivalDate), [requiredGuestFields, summary.arrivalDate]);
+
+  return (withDocuments && numbers.isLoading) || saved.isLoading ? (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="stay-guests-edit-loading">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        {t('alloggiati.editGuests.loadingDocuments')}
+      </div>
+    ) : saved.isError && !saved.data ? (
+      <div className="space-y-2" data-testid="stay-guests-edit-load-error">
+        <p className="text-sm text-destructive">
+          {getProblemMessage(saved.error, t) ?? t('alloggiati.editGuests.guestsLoadFailed')}
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={() => void saved.refetch()}>
+          {t('alloggiati.guestSummary.retry')}
+        </Button>
+      </div>
+    ) : withDocuments && numbers.isError && !numbers.data && !numbersForbidden ? (
+      <div className="space-y-2" data-testid="stay-guests-edit-load-error">
+        <p className="text-sm text-destructive">
+          {getProblemMessage(numbers.error, t) ?? t('alloggiati.editGuests.documentsLoadFailed')}
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={() => void numbers.refetch()}>
+          {t('alloggiati.guestSummary.retry')}
+        </Button>
+      </div>
+    ) : (
+      <StayGuestsEditForm
+        bookingId={bookingId}
+        summary={summary}
+        documentNumbers={numbers.data}
+        savedGuests={saved.data?.guests}
+        statisticalFields={statisticalFields}
+        swiss={swiss}
+        vehiclePlate={saved.data?.askVehiclePlate === true ? (saved.data.booking.vehiclePlate ?? '') : undefined}
+        readsDocuments={saved.data?.capabilities?.documentReading === true}
+        onDone={onDone}
+        focus={focus}
+      />
+    );
 }
 
 interface StayGuestsEditFormProps {
@@ -182,10 +205,12 @@ interface StayGuestsEditFormProps {
   statisticalFields: readonly StatisticalGuestField[];
   swiss: SwissStayRules;
   vehiclePlate: string | undefined;
+  readsDocuments: boolean;
   onDone: () => void;
+  focus?: GuestInFocus;
 }
 
-function StayGuestsEditForm({ bookingId, summary, documentNumbers, savedGuests, statisticalFields, swiss, vehiclePlate, onDone }: StayGuestsEditFormProps) {
+function StayGuestsEditForm({ bookingId, summary, documentNumbers, savedGuests, statisticalFields, swiss, vehiclePlate, readsDocuments, onDone, focus }: StayGuestsEditFormProps) {
   const { t } = useTranslation();
   const replace = useReplaceStayGuests(bookingId);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -194,9 +219,11 @@ function StayGuestsEditForm({ bookingId, summary, documentNumbers, savedGuests, 
     const byPosition = new Map((documentNumbers ?? []).map((n) => [n.position, n.documentNumber]));
     const savedByPosition = new Map((savedGuests ?? []).filter((g) => g.saved).map((g) => [g.position, g]));
     const guests = summary.guests.map((row) => stayGuestValuesFromRow(row, byPosition.get(row.position), savedByPosition.get(row.position)));
-    if (guests.length === 0) guests.push(stayGuestDefaults('SingleGuest'));
+    if (guests.length === 0) guests.push(stayGuestDefaults((focus?.position ?? 1) > 1 ? 'HeadOfFamily' : 'SingleGuest'));
+    if (focus && focus.position > guests.length) guests.push(stayGuestDefaults(followerTypeOf(guests[0].type)));
     return vehiclePlate === undefined ? { guests } : { guests, vehiclePlate };
-  }, [summary.guests, documentNumbers, savedGuests, vehiclePlate]);
+  }, [summary.guests, documentNumbers, savedGuests, vehiclePlate, focus]);
+  const focused = focus ? Math.min(focus.position, initial.guests.length) - 1 : null;
 
   const schema = useMemo(() => createStayGuestsFormSchema(statisticalFields, swiss), [statisticalFields, swiss]);
   const form = useForm<StayGuestsFormValues>({ resolver: zodResolver(schema), defaultValues: initial });
@@ -242,25 +269,35 @@ function StayGuestsEditForm({ bookingId, summary, documentNumbers, savedGuests, 
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={onSubmit} className="space-y-4" data-testid="stay-guests-edit-form">
+      <form onSubmit={onSubmit} className="@container space-y-4" data-testid="stay-guests-edit-form">
+        {focus && focused !== null && (
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="min-w-0 grow break-words text-sm font-semibold">{focus.heading}</h3>
+            {readsDocuments && <DocumentPhotoReader bookingId={bookingId} form={form} index={focused} inline />}
+            {focus.actions}
+          </div>
+        )}
         {fields.map((field, index) => {
           const level = documentLevels[index] ?? null;
+          if (focused !== null && index !== focused && !form.formState.errors.guests?.[index]) return null;
+          const layout = index === focused ? 'plain' : 'card';
           return (
             <div key={field.id} className="space-y-3">
               <StayGuestPersonalFields
                 index={index}
+                layout={layout}
                 arrivalDate={summary.arrivalDate}
                 source={source}
                 requiredFields={statisticalFields}
                 swiss={swiss}
                 onLeaderTypeChange={index === 0 ? changeLeaderType : undefined}
-                onRemove={index > 0 ? () => remove(index) : undefined}
+                onRemove={index > 0 && (focused === null || index < summary.guests.length) ? () => remove(index) : undefined}
               />
-              {level !== null && <StayGuestDocumentFields index={index} source={source} level={level} />}
+              {level !== null && <StayGuestDocumentFields index={index} source={source} level={level} layout={layout} />}
             </div>
           );
         })}
-        {fields.length < MAX_STAY_GUESTS && (
+        {focused === null && fields.length < MAX_STAY_GUESTS && (
           <Button
             type="button"
             variant="outline"
@@ -283,7 +320,7 @@ function StayGuestsEditForm({ bookingId, summary, documentNumbers, savedGuests, 
           </Button>
           <Button type="submit" disabled={replace.isPending} data-testid="stay-guests-save">
             {replace.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {t('alloggiati.editGuests.save')}
+            {t(focus ? 'bookingWorkspace.guestSlots.save' : 'alloggiati.editGuests.save')}
           </Button>
         </DialogFooter>
       </form>

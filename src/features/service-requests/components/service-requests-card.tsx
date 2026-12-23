@@ -70,7 +70,7 @@ export function ServiceRequestsCard({
       {emptyText}
     </p>
   ) : (
-    <ServiceRequestTimeline requests={items} context={context} showStay={showStay} canManage={canManage} compact={compact} />
+    <ServiceRequestTimeline requests={items} context={context} showStay={showStay} canManage={canManage} compact={compact} inStay={divided} />
   );
 
   if (icon) {

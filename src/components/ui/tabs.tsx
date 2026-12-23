@@ -138,7 +138,7 @@ export function Tabs<T extends string>({
           >
             {items.map((item) => (
               <option key={item.value} value={item.value}>
-                {(item.count && item.count > 0 ? `${item.label} (${item.count})` : item.label) + (item.note ? ` · ${item.note}` : '') + stateSuffix(item.state)}
+                {(item.count && item.count > 0 ? `${item.label} · ${item.count}` : item.label) + (item.note ? ` · ${item.note}` : '') + stateSuffix(item.state)}
               </option>
             ))}
           </select>

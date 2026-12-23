@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Archive, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { InfoCard } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -68,12 +68,12 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
   const canUploadReceipt = arrivalDay !== undefined && arrivalDay <= todayInRome() && !receiptArchived && hasPermission('short-rent', 'alloggiati.submit');
 
   return (
-    <InfoCard divided icon={Archive} title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
-      {available ? <p className="text-sm text-foreground/70">{t('compliance.drawer.section.body')}</p> : null}
+    <InfoCard divided title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
+      {available ? <p className="text-[0.8125rem]">{t('compliance.drawer.section.body')}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         {available ? <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: booking.propertyId, bookingId: booking.id }} testId="booking-compliance-drawer-trigger" /> : null}
         {canUploadReceipt ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setOpened(true)} data-testid="booking-receipt-upload-open" data-guide="receipt">
+          <Button type="button" size="sm" onClick={() => setOpened(true)} data-testid="booking-receipt-upload-open" data-guide="receipt">
             <Upload className="size-4" aria-hidden="true" />
             {t('compliance.drawer.section.uploadReceipt')}
           </Button>

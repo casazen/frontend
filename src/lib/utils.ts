@@ -13,6 +13,7 @@ export function formatCurrency(amount: number, currency: string = 'EUR', locale:
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
+    useGrouping: 'always',
   }).format(amount);
 }
 

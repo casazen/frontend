@@ -189,7 +189,7 @@ describe('the timeline', () => {
     expect(first.getByTestId('scheduled-message-time')).toHaveTextContent('08:00');
     expect(first.getByTestId('scheduled-message-time')).toHaveTextContent('24');
     expect(first.getByTestId('scheduled-message-status')).toHaveTextContent('Programmato');
-    expect(first.getByTestId('scheduled-message-routine')).toHaveTextContent('Routine: Messaggio di arrivo');
+    expect(first.getByTestId('scheduled-message-routine')).toHaveTextContent('Messaggio di arrivo');
     expect(first.getByTestId('scheduled-message-channel')).toHaveTextContent('Canale: chat del portale');
     const second = within(cards[1]);
     expect(second.getByTestId('scheduled-message-time')).toHaveTextContent('10:00');
@@ -299,7 +299,7 @@ describe('the timeline', () => {
     renderSection();
 
     const card = await cardOf('m-1');
-    expect(card.getByTestId('scheduled-message-status')).toHaveTextContent('Bloccato');
+    expect(card.getByTestId('scheduled-message-status')).toHaveTextContent('In attesa');
     const missing = card.getByTestId('scheduled-message-missing');
     expect(missing).toHaveTextContent('Manca:');
     expect(missing).toHaveTextContent("il codice d'accesso dell'immobile");
@@ -343,26 +343,25 @@ describe('the timeline', () => {
 });
 
 describe('nothing scheduled', () => {
-  it('empty_OffersTheRoutinesShortcutWithoutAnEmptySection', async () => {
+  it('empty_SaysThereIsNothingScheduledAndLeadsToTheRoutines', async () => {
     state.granted = new Set(['booking.read', 'property.write', 'org.billing.admin']);
     list.mockResolvedValue([]);
     renderSection({ flags: { routines: true } });
 
     expect(await screen.findByTestId('scheduled-messages-routines-link')).toHaveAttribute('href', '/app/short-rent/automations');
-    expect(screen.queryByTestId('booking-scheduled-messages')).not.toBeInTheDocument();
+    expect(screen.getByTestId('scheduled-messages-empty')).toBeInTheDocument();
     expect(screen.queryByTestId('scheduled-messages-list')).not.toBeInTheDocument();
   });
 
   it.each([
     ['the routines are closed (flag off)', ['booking.read', 'property.write'], false],
     ['the person cannot change the properties', ['booking.read'], true],
-  ])('empty_WhenOnly_%s_HidesTheEmptySection', async (_why, permissions, routines) => {
+  ])('empty_When_%s_HasNoLinkToTheRoutines', async (_why, permissions, routines) => {
     state.granted = new Set(permissions);
     list.mockResolvedValue([]);
     renderSection({ flags: { routines } });
 
-    await waitFor(() => expect(list).toHaveBeenCalled());
-    await waitFor(() => expect(screen.queryByTestId('booking-scheduled-messages')).not.toBeInTheDocument());
+    expect(await screen.findByTestId('scheduled-messages-empty')).toBeInTheDocument();
     expect(screen.queryByTestId('scheduled-messages-routines-link')).not.toBeInTheDocument();
   });
 });
@@ -385,7 +384,7 @@ describe('a read that fails', () => {
 
     // The retry reads again, and the list comes back only when the read has worked.
     list.mockResolvedValueOnce([msg({ id: 'm-after' })]);
-    fireEvent.click(screen.getByTestId('scheduled-messages-retry'));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('shared.errorState.retry') }));
     await cardOf('m-after');
     expect(screen.queryByTestId('scheduled-messages-error')).not.toBeInTheDocument();
   });
@@ -396,7 +395,7 @@ describe('a read that fails', () => {
 
     const problem = await screen.findByTestId('scheduled-messages-error');
     expect(problem).toHaveTextContent("Questa prenotazione non c'è più o non puoi vederla");
-    expect(screen.queryByTestId('scheduled-messages-retry')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: i18n.t('shared.errorState.retry') })).not.toBeInTheDocument();
     expect(screen.queryByTestId('scheduled-messages-empty')).not.toBeInTheDocument();
   });
 });
@@ -825,13 +824,13 @@ describe('the text the host is writing when a read fails', () => {
       await client.invalidateQueries({ queryKey: [SCHEDULED_MESSAGES_KEY, BOOKING_ID] });
     });
 
-    const problem = await screen.findByTestId('scheduled-messages-error');
+    await screen.findByTestId('scheduled-messages-error');
     expect(screen.queryByTestId('scheduled-message')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(problem).getByTestId('scheduled-messages-draft-kept')).toHaveTextContent('non è perso');
+    expect(screen.getByTestId('scheduled-messages-draft-kept')).toHaveTextContent('non è perso');
 
     list.mockResolvedValue([msg()]);
-    fireEvent.click(screen.getByTestId('scheduled-messages-retry'));
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('shared.errorState.retry') }));
     const second = await screen.findByRole('dialog');
     expect(within(second).getByTestId('scheduled-message-edit-text')).toHaveValue(written);
     expect(screen.queryByTestId('scheduled-messages-error')).not.toBeInTheDocument();

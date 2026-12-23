@@ -74,6 +74,17 @@ export interface VerificationCase {
   prefill: VerificationDocument;
   evidence: IdentityEvidenceItem[];
   methods: IdentityVerificationMethod[];
+  comparison?: DocumentComparison | null;
+}
+
+/** How the document compared with what the guest entered: the values read on it are never stored. */
+export interface DocumentComparison {
+  read: boolean;
+  names?: boolean | null;
+  birthDate?: boolean | null;
+  documentNumber?: boolean | null;
+  nationality?: boolean | null;
+  expired?: boolean | null;
 }
 
 export interface WorkbenchDecisionRequest {

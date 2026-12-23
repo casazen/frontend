@@ -1,10 +1,14 @@
-import { CalendarClock, Clock } from 'lucide-react';
+import { Calendar, Clock } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
+import { NoticeBar } from '@/components/shared/notice-bar';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiClient } from '@/api/client';
 import { Button } from '@/components/ui/button';
+import { formatStayDate, nightsBetween, parseStayDate } from '@/lib/stay-dates';
+import { formatCurrency } from '@/lib/utils';
+import type { Booking } from '@/types';
 
 interface StayChange {
   id: string;
@@ -17,7 +21,8 @@ interface StayChange {
   currency: string;
 }
 
-export function GuestStayChangePanel({ bookingId, onApproved }: { bookingId: string; onApproved: () => void }) {
+export function GuestStayChangePanel({ booking, onApproved }: { booking: Pick<Booking, 'id' | 'checkInDate' | 'checkOutDate'>; onApproved: () => void }) {
+  const bookingId = booking.id;
   const { t, i18n } = useTranslation();
   const endpoint = `/bookings/${bookingId}/guest-stay-change`;
   const query = useQuery({
@@ -35,19 +40,41 @@ export function GuestStayChangePanel({ bookingId, onApproved }: { bookingId: str
   });
   const change = query.data?.pending;
   if (!change) return decision.isSuccess && decision.variables === 'approve' ? <p role="status">{t('guestPortal.host.stayChangeApproved')}</p> : null;
-  const money = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: change.currency });
-  const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' })
-    .formatRange(new Date(change.arrival), new Date(change.departure));
+  const day = (value: string, withMonth = true) =>
+    formatStayDate(parseStayDate(value), i18n.language, { weekday: 'short', day: 'numeric', ...(withMonth && { month: 'short' }) });
+  const [arrival, departure] = [parseStayDate(change.arrival), parseStayDate(change.departure)];
+  const [arrivalWas, departureWas] = [parseStayDate(booking.checkInDate), parseStayDate(booking.checkOutDate)];
+  const today = arrival !== arrivalWas
+    ? t('bookingWorkspace.portal.nowDates', { arrival: day(arrivalWas, false), departure: day(departureWas, false) })
+    : departure !== departureWas ? t('bookingWorkspace.portal.nowUntil', { departure: day(departureWas, false) }) : null;
+  const rows = [
+    {
+      label: t('bookingWorkspace.portal.dates'),
+      value: <>{day(arrival, arrival.slice(0, 7) !== departure.slice(0, 7))} → {day(departure)} · {t('booking.list.nights', { count: nightsBetween(arrival, departure) })}{today && <span className="text-xs font-normal text-muted-foreground"> ({today})</span>}</>,
+    },
+    { label: t('bookingWorkspace.portal.guests'), value: t('guestPortal.host.stayChangeGuests', { adults: change.adults, children: change.children }) },
+    {
+      label: t('bookingWorkspace.portal.total'),
+      value: t('guestPortal.host.stayChangeTotals', { previous: formatCurrency(change.previousTotal, change.currency), proposed: formatCurrency(change.newTotal, change.currency) }),
+    },
+  ];
   return (
-    <InfoCard divided icon={CalendarClock} title={t('notifications.types.guestStayChange')}
+    <InfoCard divided title={t('bookingWorkspace.portal.stayChange')} data-testid="booking-stay-change"
       status={<StatusPill tone="warning" icon={Clock}>{t('bookingWorkspace.portal.toDecide')}</StatusPill>}>
-      <p className="text-sm">{dates} · {t('guestPortal.host.stayChangeGuests', { adults: change.adults, children: change.children })}</p>
-      <p className="text-sm">{t('guestPortal.host.stayChangeTotals', { previous: money.format(change.previousTotal), proposed: money.format(change.newTotal) })}</p>
+      <NoticeBar tone="info" icon={Calendar}>{t('bookingWorkspace.portal.stayChangeAsked')}</NoticeBar>
+      <dl className="grid gap-y-2.5 text-sm">
+        {rows.map((row) => (
+          <div key={row.label} className="grid gap-x-4 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd className="font-medium">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" disabled={decision.isPending} onClick={() => decision.mutate('decline')}>{t('guestPortal.host.stayChangeDecline')}</Button>
-        <Button disabled={decision.isPending} onClick={() => decision.mutate('approve')}>{t('guestPortal.host.stayChangeApprove')}</Button>
+        <Button size="sm" className="pointer-coarse:min-h-11" variant="outline" disabled={decision.isPending} onClick={() => decision.mutate('decline')}>{t('guestPortal.host.stayChangeDecline')}</Button>
+        <Button size="sm" className="pointer-coarse:min-h-11" disabled={decision.isPending} onClick={() => decision.mutate('approve')}>{t('guestPortal.host.stayChangeApprove')}</Button>
       </div>
-      {decision.isError && <p role="alert">{t('guestPortal.host.stayChangeError')}</p>}
+      {decision.isError && <NoticeBar tone="danger">{t('guestPortal.host.stayChangeError')}</NoticeBar>}
     </InfoCard>
   );
 }

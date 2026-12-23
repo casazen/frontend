@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { I18nextProvider } from 'react-i18next';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
-import { HostExtrasEditor } from '../host-extras-editor';
+import type { BookingStatus } from '@/types';
+import { StayOrdersCard } from '../stay-orders-card';
+
+const stay = (status: BookingStatus = 'Confirmed') => ({ id: 'b1', status, checkInDate: '2027-10-01T00:00:00Z', checkOutDate: '2027-10-05T00:00:00Z' });
 
 describe('host extra agreed time', () => {
   it.each([
@@ -17,7 +20,7 @@ describe('host extra agreed time', () => {
     const put = vi.spyOn(ApiClient, 'put').mockResolvedValue({});
     vi.spyOn(ApiClient, 'get').mockResolvedValue([order]);
     render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
-      <HostExtrasEditor propertyId="p1" bookingId="b1" bookingStatus="Confirmed" />
+      <StayOrdersCard booking={stay()} />
     </QueryClientProvider></I18nextProvider>);
     const submit = screen.getByRole('button', { name: i18n.t(status === 'Requested' ? 'portalSetupDialog.approve' : 'common.save') });
     expect(submit).toBeDisabled();
@@ -36,7 +39,7 @@ describe('host extra agreed time', () => {
     } });
     vi.spyOn(ApiClient, 'get').mockResolvedValue([{ ...order, agreedCalendar: 'EarlyCheckIn' }]);
     render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
-      <HostExtrasEditor propertyId="p1" bookingId="b1" bookingStatus="Confirmed" />
+      <StayOrdersCard booking={stay()} />
     </QueryClientProvider></I18nextProvider>);
     const approve = screen.getByRole('button', { name: i18n.t('portalSetupDialog.approve') });
     fireEvent.click(approve);
@@ -52,7 +55,7 @@ describe('host extra agreed time', () => {
     client.setQueryData(['booking-extras', 'b1'], [{ id: 'o1', name: 'Extra', amount: 25, currency: 'EUR', quantity: 1,
       status, agreedCalendar: 'EarlyCheckIn', agreedTime: '11:30' }]);
     render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
-      <HostExtrasEditor propertyId="p1" bookingId="b1" bookingStatus="Confirmed" />
+      <StayOrdersCard booking={stay()} />
     </QueryClientProvider></I18nextProvider>);
     expect(screen.getByText('11:30')).toBeVisible();
     expect(screen.queryByLabelText(i18n.t('portalSetupDialog.agreedTime'))).toBeNull();
@@ -71,7 +74,7 @@ describe('host extra agreed time', () => {
     const put = vi.spyOn(ApiClient, 'put').mockResolvedValue({});
     vi.spyOn(ApiClient, 'get').mockResolvedValue([order]);
     render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
-      <HostExtrasEditor propertyId="p1" bookingId="b1" bookingStatus={bookingStatus} />
+      <StayOrdersCard booking={stay(bookingStatus)} />
     </QueryClientProvider></I18nextProvider>);
     const input = screen.queryByLabelText(i18n.t('portalSetupDialog.agreedTime'));
     expect(Boolean(input)).toBe(canSchedule);

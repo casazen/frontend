@@ -1,16 +1,22 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Loader2 } from 'lucide-react';
+import { Check, ChevronDown, Clock, Lock, Pencil, Send, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
+import { ErrorState } from '@/components/shared/error-state';
+import { NoticeBar } from '@/components/shared/notice-bar';
+import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { SkeletonLine } from '@/components/ui/skeleton';
 import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled } from '@/config/route-manifest';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
+import type { StatusTone } from '@/lib/status-dictionary';
+import { cn } from '@/lib/utils';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import {
   useEditScheduledMessage,
@@ -19,7 +25,7 @@ import {
   useSendScheduledMessageNow,
   useSkipScheduledMessage,
 } from '@/queries/use-scheduled-messages';
-import type { Booking, ScheduledMessage } from '@/types';
+import type { Booking, ScheduledMessage, ScheduledMessageStatus } from '@/types';
 import { describeScheduledMessageError } from '../lib/scheduled-message-errors';
 import {
   FIX_LABEL_KEYS,
@@ -39,8 +45,7 @@ import { ScheduledMessageText } from './scheduled-message-text';
 
 type FixLinks = Record<FixPlace, string | null>;
 
-const LINK_CLASS =
-  'inline-flex min-h-11 items-center rounded-sm text-sm font-medium underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const LINK_CLASS = 'rounded-sm font-medium text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * The pages a message that waits can be completed on, built from the routes of the app (`ROUTE_MANIFEST`) and opened only for who can open them: the same test the menu uses (the permissions of the page,
@@ -104,37 +109,39 @@ export function BookingScheduledMessages({ booking, canWrite }: BookingScheduled
   if (query.isError) {
     const gone = getHttpStatus(query.error) === 404;
     body = (
-      <div role="alert" className="space-y-2" data-testid="scheduled-messages-error">
-        <p className="text-sm text-destructive">{t(gone ? 'booking.scheduledMessages.loadErrorGone' : 'booking.scheduledMessages.loadError')}</p>
+      <div>
+        <ErrorState bare testId="scheduled-messages-error" title={t(gone ? 'booking.scheduledMessages.loadErrorGone' : 'booking.scheduledMessages.loadError')}
+          onRetry={gone ? undefined : () => void query.refetch()} />
         {draftKept ? (
-          <p className="text-sm" data-testid="scheduled-messages-draft-kept">
+          <p className="text-xs text-muted-foreground" data-testid="scheduled-messages-draft-kept">
             {t('booking.scheduledMessages.draftKept')}
           </p>
         ) : null}
-        {gone ? null : (
-          <Button variant="outline" size="sm" className="min-h-11" loading={query.isFetching} onClick={() => void query.refetch()} data-testid="scheduled-messages-retry">
-            {t('booking.scheduledMessages.retry')}
-          </Button>
-        )}
       </div>
     );
   } else if (query.data === undefined) {
     body = (
-      <p role="status" className="flex items-center gap-2 text-sm text-foreground/70" data-testid="scheduled-messages-loading">
-        <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-        {t('booking.scheduledMessages.loading')}
-      </p>
+      <div role="status" aria-busy="true" data-testid="scheduled-messages-loading">
+        <span className="sr-only">{t('booking.scheduledMessages.loading')}</span>
+        <SkeletonLine lines={3} />
+      </div>
     );
   } else if (query.data.length === 0) {
-    return links.routines ? (
-      <Link to={links.routines} className={LINK_CLASS} data-testid="scheduled-messages-routines-link">
-        <CalendarClock aria-hidden="true" className="mr-2 size-4" />
-        {t('booking.scheduledMessages.emptyLink')}
-      </Link>
-    ) : null;
+    body = (
+      <div className="flex flex-col items-center gap-1.5 px-6 py-4 text-center" data-testid="scheduled-messages-empty">
+        <span aria-hidden="true" className="mb-1.5 flex size-10 items-center justify-center rounded-md bg-muted text-foreground/70"><Clock className="size-4" /></span>
+        <p className="text-[0.9375rem] font-semibold">{t('booking.scheduledMessages.emptyTitle')}</p>
+        <p className="max-w-60 text-[0.8125rem] text-muted-foreground">{t('booking.scheduledMessages.emptyHint')}</p>
+        {links.routines ? (
+          <Button asChild size="sm" variant="outline" className="mt-1 pointer-coarse:min-h-11">
+            <Link to={links.routines} data-testid="scheduled-messages-routines-link">{t('booking.scheduledMessages.emptyLink')}</Link>
+          </Button>
+        ) : null}
+      </div>
+    );
   } else {
     body = (
-      <ol role="list" aria-label={t('booking.scheduledMessages.listLabel')} className="divide-y divide-border" data-testid="scheduled-messages-list">
+      <ol role="list" aria-label={t('booking.scheduledMessages.listLabel')} className="-my-1.5" data-testid="scheduled-messages-list">
         {sortedInTimeOrder(query.data).map((message) => (
           <ScheduledMessageItem
             key={message.id}
@@ -153,11 +160,26 @@ export function BookingScheduledMessages({ booking, canWrite }: BookingScheduled
   }
 
   return (
-    <InfoCard divided icon={CalendarClock} tone="info" title={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-messages">
+    <InfoCard divided icon={Clock} title={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-messages">
       {body}
+      {query.data?.length && links.routines ? (
+        <Link to={links.routines} className="w-fit text-[0.8125rem] font-semibold text-primary-text underline underline-offset-2 hover:no-underline" data-testid="scheduled-messages-manage">
+          {t('booking.scheduledMessages.manage')}
+        </Link>
+      ) : null}
     </InfoCard>
   );
 }
+
+const LOOK: Readonly<Record<ScheduledMessageStatus, { tone: StatusTone; icon: LucideIcon }>> = {
+  Sent: { tone: 'success', icon: Check },
+  Scheduled: { tone: 'info', icon: Clock },
+  Blocked: { tone: 'neutral', icon: Lock },
+  Failed: { tone: 'danger', icon: TriangleAlert },
+  Skipped: { tone: 'neutral', icon: X },
+  Expired: { tone: 'neutral', icon: X },
+  Cancelled: { tone: 'neutral', icon: X },
+};
 
 type ConfirmKind = 'skip' | 'send';
 
@@ -185,6 +207,7 @@ function ScheduledMessageItem({ message, canWrite, links, editing, draft, onEdit
   const busy = useScheduledMessageIdsBeingWritten().has(message.id);
 
   const view = statusViewOf(message.status);
+  const look = Object.hasOwn(LOOK, message.status) ? LOOK[message.status] : LOOK.Failed;
   const planned = formatOnPropertyClock(message.plannedAtUtc, message.timeZone, i18n.language);
   const sentAt = formatOnPropertyClock(message.sentAt, message.timeZone, i18n.language, false);
   const name = message.routineName.trim() || t('booking.scheduledMessages.routineUnnamed');
@@ -279,148 +302,143 @@ function ScheduledMessageItem({ message, canWrite, links, editing, draft, onEdit
   ) : null;
 
   return (
-    <li className="space-y-3 py-4 first:pt-0 last:pb-0" data-testid="scheduled-message" data-status={message.status} data-message-id={message.id}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <time dateTime={message.plannedAtUtc} className="text-sm font-semibold" data-testid="scheduled-message-time">
-          {planned}
-        </time>
-        <Badge variant={view.badge} className="gap-1.5" data-testid="scheduled-message-status">
-          <view.Icon className="size-3.5" aria-hidden="true" />
-          {t(view.labelKey)}
-        </Badge>
-        {message.edited ? (
-          <Badge variant="outline" data-testid="scheduled-message-edited">
-            {t('booking.scheduledMessages.edited')}
-          </Badge>
-        ) : null}
-        {message.outsideHours ? (
-          <Badge variant="outline" data-testid="scheduled-message-outside-hours">
-            {t('booking.scheduledMessages.outsideHours')}
-          </Badge>
-        ) : null}
-      </div>
-      <p className="break-words text-sm text-foreground/70" data-testid="scheduled-message-routine">
-        {t('booking.scheduledMessages.routine', { name })}
-      </p>
-
-      {message.status === 'Sent' ? (
-        <p className="text-sm" data-testid="scheduled-message-sent">
-          {sentAt ? t('booking.scheduledMessages.sent.at', { when: sentAt }) : t('booking.scheduledMessages.sent.done')}
-          {message.sentThreadKey ? (
-            <>
-              {' '}
-              <Link to={messageThreadPath(message.sentThreadKey)} className={LINK_CLASS} data-testid="scheduled-message-conversation">
-                {t('booking.scheduledMessages.sent.openConversation')}
-              </Link>
-            </>
+    <li data-testid="scheduled-message" data-status={message.status} data-message-id={message.id}>
+      <details className="group" open={message.status === 'Failed' || undefined}>
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-md py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-md', STATUS_TONE_CLASSES[look.tone])}><look.icon className="size-4" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block break-words text-sm font-semibold leading-snug" data-testid="scheduled-message-routine">{name}</span>
+            <time dateTime={message.plannedAtUtc} className="block text-xs text-muted-foreground" data-testid="scheduled-message-time">
+              {message.status === 'Blocked' && missing.includes('id_not_verified') ? t('booking.scheduledMessages.afterIdentity') : planned}
+            </time>
+          </span>
+          <StatusPill tone={look.tone} className="shrink-0 whitespace-nowrap" data-testid="scheduled-message-status">{t(view.labelKey)}</StatusPill>
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
+        <div className="space-y-2.5 border-b border-[var(--stone-100)] pb-4 pt-1 text-[0.8125rem]">
+          {message.edited || message.outsideHours ? (
+            <div className="flex flex-wrap gap-1.5">
+              {message.edited ? <StatusPill tone="info" icon={Pencil} data-testid="scheduled-message-edited">{t('booking.scheduledMessages.edited')}</StatusPill> : null}
+              {message.outsideHours ? <StatusPill tone="neutral" icon={Clock} data-testid="scheduled-message-outside-hours">{t('booking.scheduledMessages.outsideHours')}</StatusPill> : null}
+            </div>
           ) : null}
-        </p>
-      ) : null}
+          {channel ? (
+            <p className="text-xs text-muted-foreground" data-testid="scheduled-message-channel">
+              {[
+                message.status === 'Blocked' ? planned : null,
+                channel.reasonKey
+                  ? t('booking.scheduledMessages.channel.lineNone', { reason: t(channel.reasonKey) })
+                  : t('booking.scheduledMessages.channel.line', { channel: t(channel.channelKey) }),
+              ].filter(Boolean).join(' · ')}
+            </p>
+          ) : null}
 
-      {ended ? (
-        <div className="space-y-1 text-sm" data-testid="scheduled-message-ended">
-          {message.status === 'Skipped' && !ended.byPerson ? <p className="font-medium">{t('booking.scheduledMessages.reason.bySystem')}</p> : null}
-          <p>{t(ended.reasonKey)}</p>
-          {message.status === 'Skipped' && sentAt ? <p>{t('booking.scheduledMessages.sent.skippedAfterSend', { when: sentAt })}</p> : null}
-        </div>
-      ) : null}
+          {message.status === 'Sent' ? (
+            <p data-testid="scheduled-message-sent">
+              {sentAt ? t('booking.scheduledMessages.sent.at', { when: sentAt }) : t('booking.scheduledMessages.sent.done')}
+              {message.sentThreadKey ? (
+                <>
+                  {' '}
+                  <Link to={messageThreadPath(message.sentThreadKey)} className={LINK_CLASS} data-testid="scheduled-message-conversation">
+                    {t('booking.scheduledMessages.sent.openConversation')}
+                  </Link>
+                </>
+              ) : null}
+            </p>
+          ) : null}
 
-      {failure ? (
-        <p className="text-sm" data-testid="scheduled-message-failure">
-          {t(failure.reasonKey)}
-        </p>
-      ) : null}
+          {ended ? (
+            <div className="space-y-1" data-testid="scheduled-message-ended">
+              {message.status === 'Skipped' && !ended.byPerson ? <p className="font-medium">{t('booking.scheduledMessages.reason.bySystem')}</p> : null}
+              <p>{t(ended.reasonKey)}</p>
+              {message.status === 'Skipped' && sentAt ? <p>{t('booking.scheduledMessages.sent.skippedAfterSend', { when: sentAt })}</p> : null}
+            </div>
+          ) : null}
 
-      {missing.length > 0 ? (
-        <div className="space-y-1" data-testid="scheduled-message-missing">
-          <p className="text-sm font-medium">{t('booking.scheduledMessages.blocked.heading')}</p>
-          <ul className="list-disc space-y-0.5 pl-5 text-sm">
-            {missing.map((code) => {
-              const item = missingItemOf(code);
-              const href = item.fix ? links[item.fix] : null;
-              return (
-                <li key={code} data-code={code}>
-                  {t(item.itemKey)}
-                  {item.fix && href ? (
-                    <>
-                      {' '}
-                      <Link to={href} className={LINK_CLASS} data-testid={`scheduled-message-fix-${item.fix}`}>
-                        {t(FIX_LABEL_KEYS[item.fix])}
-                      </Link>
-                    </>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-          {message.status !== 'Blocked' ? (
-            <p className="text-sm text-foreground/70" data-testid="scheduled-message-missing-note">
-              {t('booking.scheduledMessages.blocked.willHold')}
+          {failure ? <p data-testid="scheduled-message-failure">{t(failure.reasonKey)}</p> : null}
+
+          {missing.length > 0 ? (
+            <NoticeBar tone="warning" className="items-start text-[0.8125rem]">
+              <div data-testid="scheduled-message-missing">
+                <p className="font-semibold">{t('booking.scheduledMessages.blocked.heading')}</p>
+                <ul className="space-y-0.5">
+                  {missing.map((code) => {
+                    const item = missingItemOf(code);
+                    const href = item.fix ? links[item.fix] : null;
+                    return (
+                      <li key={code} data-code={code}>
+                        {t(item.itemKey)}
+                        {item.fix && href ? (
+                          <>
+                            {' '}
+                            <Link to={href} className={LINK_CLASS} data-testid={`scheduled-message-fix-${item.fix}`}>
+                              {t(FIX_LABEL_KEYS[item.fix])}
+                            </Link>
+                          </>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {message.status !== 'Blocked' ? <p className="mt-1" data-testid="scheduled-message-missing-note">{t('booking.scheduledMessages.blocked.willHold')}</p> : null}
+              </div>
+            </NoticeBar>
+          ) : null}
+
+          {message.text ? (
+            <details>
+              <summary className="cursor-pointer rounded-sm text-[0.8125rem] outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('booking.scheduledMessages.textLabel')}</summary>
+              <ScheduledMessageText text={message.text} className="mt-2 text-[0.8125rem]" />
+            </details>
+          ) : isOpenWithoutText(message) ? (
+            <p className="text-muted-foreground" data-testid="scheduled-message-no-text">
+              {t('booking.scheduledMessages.textMissing')}
+            </p>
+          ) : null}
+
+          {may.edit || may.skip || may.send ? (
+            <div className="flex flex-wrap gap-2" data-testid="scheduled-message-actions">
+              {may.edit ? (
+                <Button variant="outline" size="sm" className="pointer-coarse:min-h-11" disabled={busy} aria-label={editLabel} onClick={openEdit} data-testid="scheduled-message-edit">
+                  <Pencil aria-hidden="true" className="size-4" />{t('booking.scheduledMessages.edit.action')}
+                </Button>
+              ) : null}
+              {may.skip ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="pointer-coarse:min-h-11"
+                  disabled={busy}
+                  aria-label={skipLabel}
+                  onClick={() => openConfirm('skip')}
+                  data-testid="scheduled-message-skip"
+                >
+                  {t('booking.scheduledMessages.skip.action')}
+                </Button>
+              ) : null}
+              {may.send ? (
+                <Button
+                  variant="ink"
+                  size="sm"
+                  className="pointer-coarse:min-h-11"
+                  disabled={busy}
+                  aria-label={sendLabel}
+                  onClick={() => openConfirm('send')}
+                  data-testid="scheduled-message-send-now"
+                >
+                  <Send aria-hidden="true" className="size-4" />{t('booking.scheduledMessages.sendNow.action')}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {problem && !dialogOpen ? (
+            <p role="alert" className="text-sm text-destructive" data-testid="scheduled-message-problem">
+              {problem}
             </p>
           ) : null}
         </div>
-      ) : null}
-
-      {channel ? (
-        <p className="text-sm text-foreground/70" data-testid="scheduled-message-channel">
-          {channel.reasonKey
-            ? t('booking.scheduledMessages.channel.lineNone', { reason: t(channel.reasonKey) })
-            : t('booking.scheduledMessages.channel.line', { channel: t(channel.channelKey) })}
-        </p>
-      ) : null}
-
-      {message.text ? (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-foreground/70">{t('booking.scheduledMessages.textLabel')}</p>
-          <ScheduledMessageText text={message.text} />
-        </div>
-      ) : isOpenWithoutText(message) ? (
-        <p className="text-sm text-foreground/70" data-testid="scheduled-message-no-text">
-          {t('booking.scheduledMessages.textMissing')}
-        </p>
-      ) : null}
-
-      {may.edit || may.skip || may.send ? (
-        <div className="flex flex-wrap gap-2" data-testid="scheduled-message-actions">
-          {may.edit ? (
-            <Button variant="outline" size="sm" className="min-h-11" disabled={busy} aria-label={editLabel} onClick={openEdit} data-testid="scheduled-message-edit">
-              {t('booking.scheduledMessages.edit.action')}
-            </Button>
-          ) : null}
-          {may.skip ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-11"
-              disabled={busy}
-              aria-label={skipLabel}
-              onClick={() => openConfirm('skip')}
-              data-testid="scheduled-message-skip"
-            >
-              {t('booking.scheduledMessages.skip.action')}
-            </Button>
-          ) : null}
-          {may.send ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-11"
-              disabled={busy}
-              aria-label={sendLabel}
-              onClick={() => openConfirm('send')}
-              data-testid="scheduled-message-send-now"
-            >
-              {t('booking.scheduledMessages.sendNow.action')}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {problem && !dialogOpen ? (
-        <p role="alert" className="text-sm text-destructive" data-testid="scheduled-message-problem">
-          {problem}
-        </p>
-      ) : null}
+      </details>
 
       {may.edit ? (
         <ScheduledMessageEditDialog

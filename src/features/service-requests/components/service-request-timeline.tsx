@@ -17,6 +17,7 @@ interface ServiceRequestTimelineProps {
   /** The caller may pay and re-request (`property.write` of the context): the buttons are hidden otherwise. */
   canManage?: boolean;
   compact?: boolean;
+  inStay?: boolean;
 }
 
 const LIST = 'divide-y divide-border border-y border-border';
@@ -31,6 +32,7 @@ export function ServiceRequestTimeline({
   showProperty = false,
   canManage = true,
   compact = false,
+  inStay = false,
 }: ServiceRequestTimelineProps) {
   const { t } = useTranslation();
   const drawer = useDetailDrawer();
@@ -53,6 +55,7 @@ export function ServiceRequestTimeline({
       showProperty={showProperty}
       canManage={canManage}
       compact={compact}
+      inStay={inStay}
       onOpenDetail={openDetail}
     />
   );
@@ -65,7 +68,7 @@ export function ServiceRequestTimeline({
   return (
     <div className="space-y-3" data-testid="service-request-timeline">
       {toFollow.length > 0 ? (
-        <ul role="list" className={compact ? COMPACT_LIST : LIST} data-testid="service-requests-to-follow">
+        <ul role="list" className={compact || inStay ? COMPACT_LIST : LIST} data-testid="service-requests-to-follow">
           {toFollow.map(row)}
         </ul>
       ) : (

@@ -19,6 +19,41 @@ export function useBookingMoney(bookingId: string, enabled = true) {
   });
 }
 
+function useMoneyMutation<TInput, TOutput>(bookingId: string, mutationFn: (input: TInput) => Promise<TOutput>) {
+  const client = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn,
+    onSettled: () => Promise.all([
+      client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] }),
+      client.invalidateQueries({ queryKey: [BOOKINGS_KEY] }),
+      client.invalidateQueries({ queryKey: ['booking-timeline', bookingId] }),
+      client.invalidateQueries({ queryKey: PAYMENT_RECEIVABLES_KEY }),
+    ]),
+  });
+}
+
+export function useAddBookingCharge(bookingId: string) {
+  return useMoneyMutation(bookingId, (body: { name: string; amount: number }) => bookingWorkspaceApi.addCharge(bookingId, body));
+}
+
+export function useRemoveBookingCharge(bookingId: string) {
+  return useMoneyMutation(bookingId, (chargeId: string) => bookingWorkspaceApi.removeCharge(bookingId, chargeId));
+}
+
+export function useCollectBookingCharge(bookingId: string) {
+  return useMoneyMutation(bookingId, ({ chargeId, ...body }: { chargeId: string; method: 'CashOnArrival' | 'BankTransfer'; receivedOn: string }) =>
+    bookingWorkspaceApi.collectCharge(bookingId, chargeId, body));
+}
+
+export function useShareBookingCharge(bookingId: string) {
+  return useMoneyMutation(bookingId, ({ chargeId, send }: { chargeId: string; send: boolean }) => bookingWorkspaceApi.shareCharge(bookingId, chargeId, send));
+}
+
+export function useBookingTaxLink(bookingId: string) {
+  return useMutation({ gcTime: 0, mutationFn: (send: boolean) => bookingWorkspaceApi.taxLink(bookingId, send) });
+}
+
 export function useBookingNotes(bookingId: string, enabled = true) {
   return useQuery({
     queryKey: [NOTES_KEY, bookingId],
@@ -96,7 +131,7 @@ export function useBookingPaymentLink(bookingId: string) {
   const client = useQueryClient();
   return useMutation({
     gcTime: 0,
-    mutationFn: (body: { amount: number | null; description: string | null }) => bookingWorkspaceApi.paymentLink(bookingId, body),
+    mutationFn: (body: { amount: number | null; description: string | null; send?: boolean }) => bookingWorkspaceApi.paymentLink(bookingId, body),
     onSettled: () => Promise.all([
       client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] }),
       client.invalidateQueries({ queryKey: ['payments'] }),

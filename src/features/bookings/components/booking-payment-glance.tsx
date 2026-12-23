@@ -45,11 +45,11 @@ export function BookingPaymentGlance({ booking }: { booking: Booking }) {
       {state && look ? (
         <div className="min-w-0 space-y-2.5">
           {share !== null ? (
-            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
+            <div aria-hidden="true" className={cn('h-2 overflow-hidden rounded-full bg-muted', workspaceMoney && 'max-md:hidden')}>
               <div className={cn('h-full rounded-full', look.bar)} style={{ width: `${Math.round(share * 100)}%` }} />
             </div>
           ) : null}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className={cn('flex flex-wrap items-center justify-between gap-2', workspaceMoney && state !== 'Refunded' && 'sr-only')}>
             <StatusPill tone={look.tone} icon={look.icon}>
               {state === 'Paid' ? t('booking.detailPage.stayPaid') : t(`booking.list.payment.${state}`)}
             </StatusPill>
@@ -72,26 +72,27 @@ export function BookingPaymentGlance({ booking }: { booking: Booking }) {
 function MoneyRows({ money }: { money: BookingMoney }) {
   const { t } = useTranslation();
   const amount = (value: number) => formatCurrency(value, money.currency);
+  const due = money.toCollect > 0;
   return (
-    <dl className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 text-sm" data-testid="booking-payment-glance-money">
-      <dt className="text-foreground/75">{t('booking.detailPage.total')}</dt>
-      <dd className="text-end font-semibold tabular-nums">{amount(money.total)}</dd>
-      <dt className="text-foreground/75">{t('bookingWorkspace.payments.collected')}</dt>
-      <dd className="text-end tabular-nums">{amount(money.collected)}</dd>
-      <dt className="font-semibold">{t('bookingWorkspace.toCollect')}</dt>
-      <dd className="text-end font-bold tabular-nums">{amount(money.toCollect)}</dd>
-      {money.toCollect > 0 && money.toCollectFromGuest > 0 ? (
-        <>
-          <dt className="ps-3 text-foreground/70">{t('bookingWorkspace.split.fromGuest')}</dt>
-          <dd className="text-end tabular-nums text-foreground/70">{amount(money.toCollectFromGuest)}</dd>
-        </>
-      ) : null}
-      {money.toCollect > 0 && money.toCollectFromChannel > 0 ? (
-        <>
-          <dt className="ps-3 text-foreground/70">{t('bookingWorkspace.split.fromChannel')}</dt>
-          <dd className="text-end tabular-nums text-foreground/70">{amount(money.toCollectFromChannel)}</dd>
-        </>
-      ) : null}
-    </dl>
+    <div className="min-w-0 space-y-2 text-sm" data-testid="booking-payment-glance-money">
+      <dl className="space-y-2">
+        <MoneyRow label={t('booking.detailPage.total')}>{amount(money.total)}</MoneyRow>
+        <MoneyRow label={t('bookingWorkspace.payments.collected')}>{amount(money.collected)}</MoneyRow>
+      </dl>
+      <dl className={cn('space-y-2 max-md:space-y-1.5', due && 'max-md:rounded-md max-md:border max-md:border-warning-border max-md:bg-warning-soft max-md:px-2.5 max-md:py-2')}>
+        <MoneyRow strong label={t('bookingWorkspace.toCollect')}>{amount(money.toCollect)}</MoneyRow>
+        {due && money.toCollectFromGuest > 0 ? <MoneyRow part label={t('bookingWorkspace.split.fromGuest')}>{amount(money.toCollectFromGuest)}</MoneyRow> : null}
+        {due && money.toCollectFromChannel > 0 ? <MoneyRow part label={t('bookingWorkspace.split.fromChannel')}>{amount(money.toCollectFromChannel)}</MoneyRow> : null}
+      </dl>
+    </div>
+  );
+}
+
+function MoneyRow({ label, strong, part, children }: { label: string; strong?: boolean; part?: boolean; children: string }) {
+  return (
+    <div className={cn('flex min-w-0 items-baseline justify-between gap-3', part && 'max-md:text-[0.8125rem]')}>
+      <dt className={cn('min-w-0 break-words', strong ? 'font-semibold' : 'text-foreground/75', part && 'md:ps-3')}>{label}</dt>
+      <dd className={cn('shrink-0 text-end tabular-nums', strong && 'font-bold')}>{children}</dd>
+    </div>
   );
 }

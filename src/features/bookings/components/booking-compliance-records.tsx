@@ -24,18 +24,16 @@ function SendLogRow({ line }: { line: ComplianceSendLogLine }) {
   const when = formatRomeDateTime(line.sentAt, i18n.language, line.sender === 'Manual' ? LONG_DATE : LONG_DATE_TIME);
 
   return (
-    <li className="min-w-0 space-y-0.5 p-4" data-testid={`send-log-row-${line.id}`}>
-      <p className="break-words font-medium">{t(`complianceArchive.booking.log.kind.${kind}`)}</p>
-      <p className="break-words text-sm">
+    <li className="min-w-0 space-y-0.5 py-3 first:pt-1 last:pb-0" data-testid={`send-log-row-${line.id}`}>
+      <p className="break-words text-sm font-semibold">{t(`complianceArchive.booking.log.kind.${kind}`)}</p>
+      <p className="break-words text-[0.8125rem] text-foreground/70">
         {kind === 'DocumentsDeleted'
           ? t('complianceArchive.booking.log.doneByCasaZen')
           : sender === 'Manual' && line.sentBy
             ? t('complianceArchive.booking.log.sender.ManualBy', { name: line.sentBy })
             : t(`complianceArchive.booking.log.sender.${sender}`)}
-      </p>
-      <p className="break-words text-sm text-foreground/70">
-        {when}
         {line.reference ? ` · ${t('complianceArchive.booking.log.reference', { reference: line.reference })}` : ''}
+        {` · ${when}`}
       </p>
     </li>
   );
@@ -90,7 +88,7 @@ export function BookingComplianceRecords({ bookingId, enabled }: BookingComplian
   const log = newestFirst(archive.data.sendLog ?? [], (line) => line.sentAt);
 
   return (
-    <div className="space-y-6" data-testid="booking-compliance-records">
+    <div className="space-y-5" data-testid="booking-compliance-records">
       {archive.isError ? (
         <div className="flex flex-wrap items-center gap-2" role="status" data-testid="booking-records-stale">
           <p className="text-sm text-foreground/70">{t('complianceArchive.booking.stale')}</p>
@@ -101,7 +99,7 @@ export function BookingComplianceRecords({ bookingId, enabled }: BookingComplian
       ) : null}
 
       <section aria-labelledby={proofsTitleId} className="min-w-0 space-y-2">
-        <h3 id={proofsTitleId} className="text-base font-semibold">
+        <h3 id={proofsTitleId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t('complianceArchive.booking.proofsTitle')}
         </h3>
         {proofs.length > 0 ? (
@@ -114,11 +112,11 @@ export function BookingComplianceRecords({ bookingId, enabled }: BookingComplian
       </section>
 
       <section aria-labelledby={logTitleId} className="min-w-0 space-y-2">
-        <h3 id={logTitleId} className="text-base font-semibold">
+        <h3 id={logTitleId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t('complianceArchive.booking.logTitle')}
         </h3>
         {log.length > 0 ? (
-          <ul className="divide-y divide-border rounded-xl border border-border" aria-label={t('complianceArchive.booking.logLabel')} data-testid="booking-send-log">
+          <ul className="divide-y divide-[var(--stone-100)]" aria-label={t('complianceArchive.booking.logLabel')} data-testid="booking-send-log">
             {log.map((line) => (
               <SendLogRow key={line.id} line={line} />
             ))}

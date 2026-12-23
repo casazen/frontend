@@ -189,7 +189,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     }));
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
     expect(await screen.findByTestId('booking-cancellation-terms', undefined, WAIT)).toHaveTextContent('Cancellazione Non più rimborsabile (dal 11 dic)');
-    expect(screen.getByTestId('booking-guest-language')).toHaveTextContent('Parla inglese');
+    expect(screen.getByTestId('booking-guest-language')).toHaveTextContent('parla inglese');
   });
 
   it('puts the special request a to-do is about under the focus', async () => {
@@ -1092,11 +1092,11 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(rows[0]).toHaveTextContent('da Ospite');
     expect(rows[1]).toHaveTextContent('da Host');
     expect(rows[2]).toHaveTextContent('Check-out posticipato · Pagato · 12:30');
-    expect(rows[3]).toHaveTextContent('da CasaZen');
-    expect(rows[4]).toHaveTextContent('Routine AI «Pulizia finale»');
+    expect(rows[3]).toHaveTextContent('da Sistema');
+    expect(rows[4]).toHaveTextContent('Routine «Pulizia finale»');
     expect(rows[4]).toHaveTextContent('Crea la pulizia · Eseguita');
     expect(rows[4]).toHaveTextContent('Notifica proprietario · Saltata');
-    expect(rows[5]).toHaveTextContent('Routine AI «Pulizia finale»');
+    expect(rows[5]).toHaveTextContent('Routine «Pulizia finale»');
     expect(within(rows[5]).getByRole('link')).toHaveAttribute('href', '/app/short-rent/interventions/job1');
     expect(rows[5]).toHaveTextContent('Pulizia richiesta');
     expect(rows[6]).toHaveTextContent('Pulizia accettata');
@@ -1133,7 +1133,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     });
     renderPage();
     const link = await screen.findByTestId('service-request-open-job1', undefined, WAIT);
-    expect(link).toHaveTextContent('Richiesta inviata dalla routine AI');
+    expect(link).toHaveTextContent(i18n.t('workQueue.fromRoutine'));
     expect(link).toHaveTextContent('Pulizie Express');
     expect(link).toHaveAttribute('href', '/app/short-rent/interventions/job1');
     expect(screen.queryByTestId('booking-request-cleaning')).toBeNull();
@@ -1223,8 +1223,7 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
       collection: { status: 'PaidAtProperty', currency: 'CHF', collectedAt: '2026-12-21T11:00:00Z', toCollect: 0 },
     } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment`, undefined, { bookingWorkspace: true });
-    const details = await screen.findByTestId('booking-tax-details', undefined, WAIT);
-    await waitFor(() => expect(details).toHaveTextContent(/Pagata in struttura.*12,00.*CHF.*2026/));
+    await waitFor(() => expect(screen.getByTestId('booking-tax-details')).toHaveTextContent(/Pagata in struttura.*12,00.*CHF.*2026/));
     fireEvent.click(screen.getByTestId('booking-tab-history'));
     expect(await screen.findByText('Imposta di soggiorno · Pagata in struttura', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId('booking-tax-reminder')).toBeNull();
@@ -1250,7 +1249,7 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     renderPage(undefined, undefined, { bookingWorkspace: true });
     const latest = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getAllByRole('listitem');
     expect(latest).toHaveLength(3);
-    expect(latest[0]).toHaveTextContent(i18n.t('booking.timeline.kind.GuestDocumentsReceived'));
+    expect(latest[0]).toHaveTextContent('Mario Rossi ha inviato i documenti');
     expect(screen.getByTestId('booking-open-history')).toHaveAttribute('href', expect.stringContaining('tab=history'));
   });
 
@@ -1270,8 +1269,8 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=notes`, undefined, { bookingWorkspace: true });
     fireEvent.click(await screen.findByTestId('booking-documents-summary', undefined, WAIT));
     await waitFor(() => expect(pdf).toHaveBeenCalledWith(BOOKING_ID, 'it'));
-    expect(screen.getByTestId('booking-channel-notes')).toHaveTextContent('Culla richiesta');
-    expect(screen.getByText('Arrivo in auto')).toBeInTheDocument();
+    expect(screen.getByTestId('booking-received-notes')).toHaveTextContent('Culla richiesta');
+    expect(screen.getByTestId('booking-received-notes')).toHaveTextContent('Arrivo in auto');
   });
 
   it('counts the guests still to complete beside the tab', async () => {
@@ -1302,11 +1301,13 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
 
     renderPage(undefined, undefined, { bookingWorkspace: true });
 
-    expect(await screen.findByTestId('booking-ota-amounts', undefined, WAIT)).toBeInTheDocument();
     const glance = await screen.findByTestId('booking-payment-glance-money', undefined, WAIT);
     expect(glance).toHaveTextContent(/Incassato\s*200,00\s*€/);
     expect(glance).toHaveTextContent(/Da incassare\s*262,00\s*€/);
     expect(glance).toHaveTextContent(/dall'ospite\s*262,00\s*€/);
+
+    fireEvent.click(screen.getByTestId('booking-tab-payment'));
+    expect(await screen.findByTestId('booking-ota-amounts', undefined, WAIT)).toHaveTextContent(/432,00/);
   });
 
   it('BookingDetailPage_WorkspaceWithoutPaymentRead_ShowsNoAmountsInTheHeader', async () => {
@@ -1338,11 +1339,15 @@ describe('BookingDetailPage with StayJourney', { timeout: 20000 }, () => {
 
     const strip = await screen.findByTestId('stay-path-strip', undefined, WAIT);
     expect(strip).toHaveTextContent('Arrivo bloccato');
-    expect(strip).toHaveTextContent("Tocca a te: Decidi sull'identità prima delle 17:30");
+    expect(strip).toHaveTextContent("tocca a te: Decidi sull'identità prima delle 17:30");
     expect(within(strip).getByTestId('stay-step-accessCode')).toHaveAccessibleName("Codice d'accesso: in attesa. Dopo l'identità");
     fireEvent.click(within(strip).getByTestId('stay-path-pending'));
     const panel = await screen.findByTestId('stay-task-panel');
     expect(panel).toHaveAttribute('data-task', 'identity');
-    expect(within(panel).getByTestId('stay-task-position')).toHaveTextContent('Attività 2 di 2');
+    expect(panel).toHaveTextContent('Tappa 2 di 3 · Identità');
+
+    fireEvent.click(within(panel).getByTestId('stay-task-next'));
+    await waitFor(() => expect(screen.getByTestId('stay-task-panel')).toHaveTextContent("Tappa 3 di 3 · Codice d'accesso"));
+    expect(screen.getByTestId('stay-task-next')).toBeDisabled();
   });
 });

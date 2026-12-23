@@ -416,7 +416,8 @@
     "earlyTime": "Early check-in",
     "lateTime": "Late check-out",
     "timeRequired": "Enter the agreed time before approving the request.",
-    "paymentDueBy": "Waiting for the guest to pay by {{date}}"
+    "paymentDueBy": "Waiting for the guest to pay by {{date}}",
+    "extraScope": "It goes in the house catalogue. Guests see it only if you publish it."
   },
   "serviceCatalog": {
     "public": "Public",
@@ -490,7 +491,8 @@
     "chat": "CasaZen chat",
     "call": "Call",
     "reminder": "Reminder sent on {{date}}",
-    "openVerification": "Open the verification"
+    "openVerification": "Open the verification",
+    "codeLabel": "Entry code"
   },
   "preparationChoice": {
     "openStructures": "Review matching properties",
@@ -5773,7 +5775,8 @@
       "situation": "Situation",
       "title": "Assistant draft",
       "sourcesConflict": "The assistant’s sources disagree on this question: the draft does not choose and asks for your confirmation. Check the answer before sending it.",
-      "sourcesConflictLink": "Choose the right information"
+      "sourcesConflictLink": "Choose the right information",
+      "suggest": "Suggest a reply"
     },
     "error": {
       "concurrentChange": "Someone changed the assistant’s instructions while you were editing them: nothing was saved. The updated values are shown here: check them and make your change again.",
@@ -7304,7 +7307,6 @@
       "guestLink": "Guest’s personal link",
       "checkInAccessDescription": "Share the private link to open the Check-in section of the guest portal.",
       "prepareCheckIn": "Enable check-in in the portal",
-      "accessSection": "Guest access",
       "accessDescription": "Share the private link for this stay or open the portal as your guest sees it.",
       "preview": "Open guest portal",
       "ordersSection": "Services and orders",
@@ -7321,7 +7323,7 @@
       "stayChangeApproved": "Stay change approved.",
       "stayChangeError": "Could not update the request. Verify the dates, price and permissions, or try again.",
       "revoke": "Revoke link",
-      "confirmRevoke": "Confirm revocation",
+      "confirmRevoke": "Revoke link",
       "resend": "Send email",
       "resent": "Email queued.",
       "title": "Guest portal",
@@ -7330,12 +7332,14 @@
       "generate": "Generate link",
       "copy": "Copy link",
       "rotate": "Replace link",
-      "rotateNotice": "The link you shared will stop working.",
-      "confirm": "Confirm replacement",
+      "confirm": "Replace link",
       "cancel": "Cancel",
       "copied": "Link copied.",
       "copyError": "Select and copy the link address.",
-      "changeError": "Could not update the link. Try again."
+      "changeError": "Could not update the link. Try again.",
+      "linkTitle": "Portal link",
+      "rotateWarning": "<b>Replace link</b>: the link you shared will stop working.",
+      "revokeWarning": "<b>Revoke link</b>: the link you shared will stop working."
     }
   },
   "booking": {
@@ -8331,7 +8335,7 @@
       },
       "tabsLabel": "Booking sections",
       "created": "Created on",
-      "lastUpdated": "Last Updated",
+      "lastUpdated": "Updated",
       "guestInformationTitle": "Guest information",
       "balanceDue": "Still to collect",
       "paidAmount": "Amount collected",
@@ -8357,10 +8361,10 @@
       "cleaningFee": "Cleaning",
       "touristTax": "Tourist tax",
       "noPriceBreakdown": "Price breakdown not available for this booking.",
-      "referenceDetails": "Booking references",
+      "referenceDetails": "References",
       "openCheckInWizard": "Open guided check-in",
       "checkInOnline": "Online check-in",
-      "code": "Booking code",
+      "code": "Code",
       "fallbackTitle": "Booking",
       "openProperty": "Open the property",
       "property": "Property",
@@ -8380,8 +8384,8 @@
         "channelTerms": "the channel's terms apply"
       },
       "guestLanguage": {
-        "speaks": "Speaks {{language}}",
-        "likely": "Likely language: {{language}}"
+        "speaks": "speaks {{language}}",
+        "likely": "probably speaks {{language}}"
       },
       "editStay": "Edit",
       "expectedArrival": "expected arrival {{time}}",
@@ -8390,7 +8394,11 @@
       "servicesTitle": "Housekeeping and services",
       "latestActivity": "Latest activity",
       "openHistory": "Open history",
-      "channelCode": "Channel code"
+      "channelCode": "OTA code",
+      "requests": "Requests",
+      "askTheGuest": "What to tell the guest",
+      "changeOnChannelHere": "Dates, guests and price are changed on {{channel}}: use “Edit on {{channel}}” in the bar above. CasaZen receives the change from your channel manager.",
+      "changeOnChannelInMenu": "Dates, guests and price are changed on {{channel}}: use “Edit on {{channel}}” in the “…” menu. CasaZen receives the change from your channel manager."
     },
     "next": {
       "allInOrder": {
@@ -8744,7 +8752,8 @@
         "ServiceCancelled": "Service cancelled",
         "ServicePaid": "Service paid",
         "PropertyReady": "Property ready for a new booking",
-        "NoShowMarked": "No-show recorded"
+        "NoShowMarked": "No-show recorded",
+        "ChargeAdded": "Charge added"
       },
       "label": "Booking history",
       "guidedCheckoutHelp": "If automatic departure is enabled, CasaZen registers departure even while guided check-out is open.",
@@ -8768,16 +8777,44 @@
         "ServiceAccepted": "Cleaning accepted",
         "ServiceCompleted": "Cleaning completed"
       },
-      "namedRoutine": "AI routine “{{name}}”",
+      "namedRoutine": "Routine “{{name}}”",
       "routineAction": "Routine action",
       "actor": {
         "Host": "Host",
         "Guest": "Guest",
         "Supplier": "Supplier",
-        "System": "CasaZen",
-        "Routine": "AI routine",
-        "Octorate": "Your channel manager",
-        "Customer": "Customer"
+        "System": "System",
+        "Routine": "Automatic",
+        "Octorate": "Channel manager",
+        "Customer": "Customer",
+        "Stripe": "System (Stripe)"
+      },
+      "openIntervention": "Open the job",
+      "propertyReadyHelp": "Declared after the cleaning",
+      "noShowHelp": "If they arrive later, record the arrival from the booking.",
+      "withPaymentLink": "{{amount}} with a payment link",
+      "emailTo": "Email to {{email}}",
+      "change": {
+        "checkIn": "Arrival {{day}} instead of {{was}}",
+        "checkOut": "Departure {{day}} instead of {{was}}",
+        "guests": "Guests from {{was}} to {{guests}}",
+        "property": "Property changed"
+      },
+      "document": {
+        "Passport": "passport",
+        "IdentityCard": "identity card",
+        "DriversLicense": "driving licence",
+        "Other": "document",
+        "selfie": "selfie",
+        "and": "and"
+      },
+      "headline": {
+        "paymentLink": "{{amount}} collected with a payment link",
+        "paymentMethod": "{{amount}} collected · {{method}}",
+        "payment": "{{amount}} collected",
+        "checkIn": "Online check-in: {{name}} sent the documents",
+        "received": "Booking received from {{channel}}",
+        "charge": "Charge {{name}} · {{amount}}"
       }
     },
     "messages": {
@@ -8988,7 +9025,7 @@
         "title": "Skip this message?"
       },
       "status": {
-        "Blocked": "Blocked",
+        "Blocked": "Waiting",
         "Cancelled": "Cancelled",
         "Expired": "Expired",
         "Failed": "Send failed",
@@ -8999,7 +9036,11 @@
       },
       "textLabel": "Message text",
       "textMissing": "The text is not available: the template of the message is gone.",
-      "title": "Scheduled messages"
+      "title": "Scheduled messages",
+      "afterIdentity": "goes out once the identity is verified",
+      "manage": "Manage the automatic messages of the property",
+      "emptyTitle": "No scheduled messages",
+      "emptyHint": "The routines decide which messages go out and when."
     },
     "hero": {
       "label": "Stay summary",
@@ -9828,7 +9869,14 @@
       },
       "submitted": "The guest has submitted the online check-in form.",
       "completedSwiss": "The guest has submitted the online check-in form. The guest details are used for the notification to the cantonal police.",
-      "showGuestNotification": "Go to the guest notification"
+      "showGuestNotification": "Go to the guest notification",
+      "issuedTitle": "Generated link to copy",
+      "rows": {
+        "email": "Email",
+        "reminder": "Reminder",
+        "next": "Next",
+        "expiry": "Expiry"
+      }
     },
     "choose": "Select",
     "documentExpiresOn": {
@@ -15682,7 +15730,8 @@
       "readOnly": "Only people who manage payments can change them.",
       "requested": "The guest asked for an invoice at check-in.",
       "requestedNoData": "The guest asked for an invoice at check-in but did not write their data.",
-      "title": "Invoice data"
+      "title": "Invoice data",
+      "dialogIntro": "They are used to address the tax document of this stay."
     },
     "source": {
       "CheckIn": "Data written by the guest at check-in.",
@@ -20833,7 +20882,9 @@
       "placeholder": "Write your answer…",
       "send": "Send",
       "templates": "Templates",
-      "translate": "Translate"
+      "translate": "Translate",
+      "sendWith": "Send with",
+      "useTemplate": "Use a template"
     },
     "contact": {
       "directFirst": "You can write first: the guest receives the message on the page of their booking.",
@@ -20928,7 +20979,9 @@
       "needsVerificationHint": "We cannot tell whether the channel received it. Check before writing it again.",
       "retry": "Try again",
       "sending": "Sending",
-      "sent": "Sent"
+      "sent": "Sent",
+      "read": "Read",
+      "unread": "Unread"
     },
     "template": {
       "channel": "Channel templates",
@@ -20970,7 +21023,8 @@
       "sentBy": {
         "assistant": "Sent with AI",
         "automation": "Sent automatically"
-      }
+      },
+      "templateNamed": "Template: {{name}}"
     },
     "translate": {
       "error": "I cannot translate right now. Try again.",
@@ -32717,7 +32771,8 @@
       "showClosed_one": "Show the closed request",
       "showClosed_other": "Show the {{count}} closed requests",
       "showMore_one": "Show one more",
-      "showMore_other": "Show {{count}} more"
+      "showMore_other": "Show {{count}} more",
+      "cleaningAssigned": "Assigned"
     },
     "timeline": {
       "rejectionReason": "Reason for the rejection: {{reason}}",
@@ -40915,8 +40970,7 @@
       "pick": "Choose a verification from the list.",
       "loadingCase": "Loading the verification…",
       "caseFailed": "Could not load the verification",
-      "stay": "{{property}} · {{arrival}} – {{departure}}",
-      "why": "Reason:",
+      "why": "Why it is here:",
       "approvedTitle": "Identity verified",
       "approvedHint": "The decision is in the register. From here you can send the access code again or show it to the guest.",
       "rejectedTitle": "Verification rejected: no access code is sent.",
@@ -40946,17 +41000,56 @@
         "missing": "No photo of this kind",
         "all": "All the photos of the verification",
         "compare": "Compare {{label}}",
-        "retention": "The photos stay visible while the verification is open and are deleted at the decision. The register keeps their SHA-256 fingerprint."
+        "retention": "Photos are visible while the verification is open. They are deleted on the decision; the register keeps their fingerprint.",
+        "view": {
+          "face": "Face: document and selfie",
+          "document": "Document: front and back"
+        },
+        "side": {
+          "document": "Document photo",
+          "face": "Selfie",
+          "front": "Document (front)",
+          "back": "Document (back)"
+        },
+        "fullScreen": "Full screen"
       },
       "data": {
         "title": "Check-in data",
-        "none": "The guest entered no data in the online check-in: fill it in at the decision."
+        "none": "The guest entered no data in the online check-in: fill it in at the decision.",
+        "field": "Detail",
+        "readColumn": "Read from the document",
+        "enteredColumn": "Entered by the guest",
+        "result": "Result",
+        "readLine": "read: {{value}}",
+        "enteredLine": "entered: {{value}}",
+        "row": {
+          "name": "First and last name",
+          "birth": "Birth date",
+          "document": "Document",
+          "expiry": "Expiry",
+          "nationality": "Nationality",
+          "issued": "Issued"
+        },
+        "read": {
+          "same": "As entered",
+          "different": "Different",
+          "notRead": "Not read",
+          "notExpired": "Not expired",
+          "expired": "Expired"
+        },
+        "outcome": {
+          "same": "Same",
+          "different": "Different",
+          "valid": "Valid",
+          "expired": "Expired",
+          "toCheck": "To check"
+        }
       },
       "checks": {
-        "title": "Operator checks",
-        "face": "The face matches the photo on the document",
-        "document": "The document is genuine, readable and not expired",
-        "data": "The data matches the document",
+        "title": "Your checks",
+        "face": "It is the same person",
+        "document": "Document intact, not expired",
+        "data": "Data consistent (correct it when approving)",
         "hint": "Confirm the three checks to approve."
       },
       "newPhoto": {
@@ -40966,7 +41059,8 @@
         "noChannel": "The guest has no email or chat: send them the link yourself, for example on WhatsApp.",
         "link": "Link for the new photo",
         "linkHint": "The link is personal: send it only to the guest of this booking.",
-        "again": "Send the link again"
+        "again": "Send the link again",
+        "ask": "Ask for a new photo"
       },
       "reject": {
         "open": "Reject…",
@@ -41035,8 +41129,8 @@
         "other": "Other photo"
       },
       "source": {
-        "checkin": "Online check-in",
-        "operator": "Uploaded by the operator",
+        "checkin": "check-in",
+        "operator": "operator",
         "whatsapp": "WhatsApp"
       },
       "channel": {
@@ -41061,7 +41155,9 @@
         "send": "Send the code",
         "open": "Access code",
         "sendFailed": "Could not send the access code",
-        "revealFailed": "Could not show the access code"
+        "revealFailed": "Could not show the access code",
+        "ready": "Ready",
+        "cardHint": "Send it by email or in the portal chat. Showing it leaves a record in the register."
       },
       "evidence": {
         "added": "Photo added to the verification",
@@ -41143,6 +41239,28 @@
         "sentBy": "Message sent: {{channels}}.",
         "noChannel": "Message not sent",
         "noChannelHint": "The guest has no open chat, and WhatsApp only allows writing within 24 hours of the guest's last message. Copy the text and send it another way, for example from the property's phone."
+      },
+      "openWorkbench": "Open in the verification desk",
+      "head": "lead guest",
+      "reason": "{{check}}: {{result}}",
+      "validUntil": "Document valid until {{date}}",
+      "readsAsEntered": "Data read = data entered",
+      "arrivalBlocked": "arrival blocked",
+      "arrivesToday": "Arrives today {{time}}",
+      "arrivesOn": "Arrives {{day}} {{time}}",
+      "uploaded": {
+        "today": "today",
+        "both": "document and selfie uploaded {{day}} at {{time}} from online check-in",
+        "document": "document uploaded {{day}} at {{time}} from online check-in",
+        "selfie": "selfie uploaded {{day}} at {{time}} from online check-in"
+      },
+      "afterApproval": {
+        "title": "After approval: Access code",
+        "text": "You can send it right away by email or portal chat. If the guest has no channel, you show it and the register keeps a record."
+      },
+      "similarity": {
+        "uncertain": "Face similarity below the threshold",
+        "different": "Face different from the one on the document"
       }
     }
   },
@@ -44213,7 +44331,17 @@
       "pending_one": "{{count}} to decide",
       "pending_other": "{{count}} to decide",
       "stepLabel": "{{step}}: {{state}}. {{text}}",
-      "guestThen": "Then it is the guest's turn: {{text}}"
+      "guestThen": "Then it is the guest's turn: {{text}}",
+      "dueToday": "by {{when}}",
+      "scroll_one": "{{count}} step",
+      "scroll_other": "{{count}} steps · scroll",
+      "blockedBy": {
+        "identity": "Arrival blocked: identity to verify",
+        "checkin": "Arrival blocked: check-in to complete",
+        "other": "Arrival blocked"
+      },
+      "doNow": "What to do now",
+      "arrivesToday": ", arriving today"
     },
     "panel": {
       "position": "Task {{index}} of {{total}}",
@@ -44237,7 +44365,12 @@
         "remindFailed": "The reminder could not be sent. Try again.",
         "remindedAt": "Last reminder {{when}}.",
         "remindedWait": "Reminded {{when}}: you can remind again from {{next}}."
-      }
+      },
+      "stepPosition": "Step {{index}} of {{total}} · {{step}}",
+      "previousStep": "Previous step",
+      "nextStep": "Next step",
+      "identityApproved": "Identity approved.",
+      "codeUnlocked": "The Access code step is unlocked."
     },
     "todo": {
       "title": "To do and alerts",
@@ -44339,21 +44472,37 @@
       "adults_other": "{{count}} adults",
       "minors_one": "{{count}} minor",
       "minors_other": "{{count}} minors",
-      "from": "Received from {{channel}}",
-      "holder": "Booking holder",
+      "from": "From {{channel}}.",
       "toComplete_one": "{{count}} to complete",
       "toComplete_other": "{{count}} to complete",
       "checkInDone": "{{complete}} of {{count}} completed",
       "openCheckInLink": "Link and reminders",
-      "alloggiatiDue": "Due by {{date}}",
-      "openAlloggiati": "Go to the report"
+      "openAlloggiati": "Open the records",
+      "years_one": "{{count}} year old",
+      "years_other": "{{count}} years old",
+      "remind": "Send reminder",
+      "alloggiatiToSend": "To send by {{date}}",
+      "recordsReady_one": "{{count}} record ready",
+      "recordsReady_other": "{{count}} records ready",
+      "recordsWaiting_one": "{{count}} waiting for data",
+      "recordsWaiting_other": "{{count}} waiting for data",
+      "recordsAllWaiting_one": "{{count}} record waiting for data",
+      "recordsAllWaiting_other": "{{count}} records waiting for data",
+      "alloggiatiAutomatic": "Automatic sending is on: it leaves as soon as they are complete.",
+      "slotsFollow": "If the number of guests changes, the places are updated.",
+      "toSend": "To send",
+      "sendBy": "By {{date}}."
     },
     "channelNotes": {
       "title": "Channel notes",
       "readOnly": "Read only",
-      "from": "Received from {{channel}}: they can only be changed there.",
+      "from": "Received from {{channel}} on {{date}}.",
       "fromGuest": "From the guest",
-      "teamNotes": "Notes for staff, the owner and housekeeping are in <notes>Notes and documents</notes>."
+      "teamNotes": "Notes for staff, the owner and housekeeping are in <notes>Notes and documents</notes>.",
+      "receivedTitle": "Notes from the channel",
+      "receivedHint": "Read only: they come from the channel and cannot be changed here. They are in Details too.",
+      "guestHint": "Read only: the guest wrote them with the booking. They are in Details too.",
+      "by": "From {{channel}}"
     },
     "payments": {
       "owedTitle": "What is owed",
@@ -44365,29 +44514,71 @@
         "Guest": "Guest",
         "Channel": "Channel"
       },
-      "total": "Stay total",
-      "split": "Channel collects {{channel}} · you collect {{guest}}",
+      "total": "Total",
+      "split": "Channel {{channel}} · Guest {{guest}}",
       "commissionTitle": "Channel commission",
-      "commission": "Commission",
-      "payout": "Expected payout from the channel",
-      "payoutOn": "Expected on {{date}}",
+      "payoutOn": "expected on {{date}}",
       "collectedTitle": "What came in",
       "balance": "Balance",
       "collected": "Collected",
-      "fromGuest": "To collect from the guest",
-      "fromChannel": "To receive from the channel",
+      "fromGuest": "from the guest",
+      "fromChannel": "from the channel",
       "ledger": "Recorded payments",
       "deposit": "Security deposit",
-      "noDeposit": "No deposit requested for this booking.",
-      "dueDates": "Payment due dates",
-      "noDueDates": "No due dates scheduled.",
+      "noDeposit": "No deposit",
+      "dueDates": "Due dates",
+      "noDueDates": "No due date",
       "fiscal": {
         "title": "Tax document",
         "Issued": "Issued",
         "ToIssue": "To issue",
         "NotRequired": "Not required",
         "number": "no. {{number}}"
-      }
+      },
+      "splitGuest": "Guest {{guest}}",
+      "splitNames": "Channel · Guest",
+      "base": "Base",
+      "onBase": "on {{base}}",
+      "commissionOf": "{{channel}} commission",
+      "paymentFee": "Payment fee",
+      "payoutFrom": "Payout expected from {{channel}}",
+      "taxOnArrival": "tourist tax on arrival",
+      "netExpected": "net payout expected {{amount}}",
+      "line": {
+        "Stay": "Stay",
+        "Cleaning": "Final cleaning",
+        "TouristTax": "Tourist tax"
+      },
+      "flatRate": "Flat rate",
+      "extra": "Extra",
+      "extraUntil": "Extra · until {{time}}",
+      "extraFrom": "Extra · from {{time}}",
+      "taxedGuests_one": "{{count}} guest",
+      "taxedGuests_other": "{{count}} guests",
+      "exemptGuests_one": "{{count}} exempt",
+      "exemptGuests_other": "{{count}} exempt",
+      "municipalRate": "municipal rate",
+      "payerDetail": {
+        "channel": "Channel · {{channel}}",
+        "paid": "Guest · already paid",
+        "onArrival": "Guest · on arrival",
+        "toPay": "Guest · to pay"
+      },
+      "date": "Date",
+      "sourceTitle": "Source",
+      "totalCollected": "Total collected",
+      "source": {
+        "Card": "Payment link (Stripe)",
+        "Cash": "Cash",
+        "BankTransfer": "Bank transfer",
+        "AtProperty": "At the property"
+      },
+      "fee": "fee {{amount}}",
+      "net": "net {{amount}}",
+      "creditedOn": "credited on {{date}}",
+      "exemptMinors_one": "minor exempt",
+      "exemptMinors_other": "{{count}} minors exempt",
+      "channelAmounts": "What the channel reported"
     },
     "ownerNet": {
       "loadError": "The owner net could not be calculated.",
@@ -44396,8 +44587,7 @@
         "Estimate": "Estimate",
         "Final": "Final"
       },
-      "period": "Statement for {{month}}",
-      "owner": "{{name}} · share {{share}}%",
+      "period": "{{month}} statement",
       "issues": {
         "owner_mandate_missing": "The owner mandate is missing: the net stays an estimate.",
         "ownership_missing": "The property has no linked owners.",
@@ -44408,19 +44598,34 @@
         "Estimate": "This is an estimate: it becomes final when you issue the monthly statement.",
         "Final": "Final: included in the issued statement."
       },
-      "manual": "Edited by hand",
-      "manualList": "Costs charged by hand",
       "manualBy": "Edited by hand · {{name}}, {{date}}",
       "manualOn": "Edited by hand on {{date}}",
-      "pending": "awaiting approval, not in the net"
+      "pending": "awaiting approval, not in the net",
+      "ownerName": "Owner: {{name}}",
+      "share": "{{share}}% share",
+      "step": "Step",
+      "inStatement": "in the statement",
+      "withholding": "{{percent}}% withholding (flat tax): applied in the monthly statement, not on the single booking",
+      "withheldByPortal": "already withheld by the portal",
+      "rule": {
+        "net": "rule “{{percent}}% on the net of the channel”",
+        "gross": "rule “{{percent}}% on the gross”"
+      },
+      "line": {
+        "Stay": "Nights",
+        "ChannelCommission": "Channel commission on the stay",
+        "Base": "Calculation base",
+        "AgencyCommission": "Agency commission",
+        "Costs": "Costs charged",
+        "Net": "Owner net"
+      }
     },
     "paymentLink": {
       "title": "Payment link",
       "notIncluded": "Payment links are part of direct bookings, not included in your plan.",
-      "help": "Create a link to collect what is still due from the guest, even just part of it.",
+      "help": "Create a link for what the guest still has to pay. The guest pays by card and the payment is recorded automatically.",
       "amount": "Amount",
       "description": "Reference",
-      "create": "Create link",
       "sent": "Link sent to the guest",
       "created": "Link created",
       "copy": "Copy link",
@@ -44429,8 +44634,11 @@
         "amount": "Invalid amount.",
         "amountMax": "You can request at most {{max}}.",
         "unavailable": "Online payments are not active: set them up in Settings › Payments.",
-        "generic": "The link could not be created. Try again shortly."
-      }
+        "generic": "The link could not be created. Try again shortly.",
+        "notSent": "The link is ready but the email was not sent: copy it and send it yourself."
+      },
+      "createAndSend": "Create and send to the guest",
+      "createOnly": "Create link only"
     },
     "notes": {
       "add": "Add a note",
@@ -44453,7 +44661,13 @@
       "empty": "No notes yet.",
       "delete": "Delete note",
       "by": "{{name}} · {{date}}",
-      "emptyHint": "Notes written here stay with the booking."
+      "emptyHint": "Notes written here stay with the booking.",
+      "audienceWho": {
+        "Staff": "only your team sees it.",
+        "Owner": "the owner sees it too, in their portal.",
+        "Cleaning": "whoever cleans sees it in the linked job."
+      },
+      "textKept": "Your text stays in the field."
     },
     "move": {
       "title": "Move the booking?",
@@ -44475,7 +44689,14 @@
       "guest": "Guest",
       "language": "Language",
       "email": "Email",
-      "phone": "Phone"
+      "phone": "Phone",
+      "automatic": "Automatic",
+      "channel": "{{channel}} messages",
+      "today": "today, {{day}}",
+      "placeholder": "Write to {{name}}",
+      "placeholderLanguage": "Write to {{name}}, who answers in {{language}}",
+      "portal": "Guest portal",
+      "scheduledAndGuest": "Scheduled messages and guest"
     },
     "guestSlots": {
       "title": "Guests",
@@ -44515,7 +44736,16 @@
       "completeFor": "Complete the details of {{name}}",
       "openFor": "Open the details of {{name}}",
       "loadError": "The expected guests could not be read.",
-      "privacy": "Document details and images are used for the Alloggiati record and kept for the required time. Only people with permission on guest data see them; the owner portal never shows them."
+      "privacy": "The data and images of the documents are used for the Alloggiati record and kept for the required time. Only people with permission on guest data see them; the owner portal never shows them.",
+      "readDocument": "Read document",
+      "askGuest": "Ask the guest",
+      "typeBelow": "Or type the details below.",
+      "save": "Save guest",
+      "openBelow": "Open below",
+      "formOf": "Details of {{name}}",
+      "formOfSlot": "Complete the details of guest {{position}}",
+      "minorSlot": "minor",
+      "documentUnder14": "Not required under 14"
     },
     "moveUnit": {
       "stay_one": "{{guest}} · {{from}} → {{to}} · {{count}} night.",
@@ -44542,15 +44772,75 @@
     "documents": {
       "title": "Documents",
       "summary": "Booking summary (PDF)",
-      "summaryHint": "Created on the spot.",
+      "summaryHint": "created on the spot",
       "download": "Download",
-      "downloadSummary": "Download the booking summary as PDF"
+      "downloadSummary": "Download the booking summary as PDF",
+      "alloggiati": "Alloggiati receipt",
+      "alloggiatiOf": "Alloggiati receipt · record {{records}}",
+      "alloggiatiWaiting_one": "{{count}} more to send",
+      "alloggiatiWaiting_other": "the other {{count}} still to send",
+      "named": "{{kind}} · {{item}}",
+      "downloadNamed": "Download: {{name}}",
+      "failed": "Download failed. Try again."
     },
     "portal": {
       "configure": "Configure",
-      "configureHint": "Portal texts, sections and extras are set up for the property, in Settings.",
-      "toDecide": "To decide"
-    }
+      "configureHint": "Portal texts, sections and rules are set up in <b>Settings › Guest portal</b>: only the agency administrator, inside Administration.",
+      "toDecide": "To decide",
+      "stayChange": "Stay change",
+      "stayChangeAsked": "A guest asked to change the stay.",
+      "dates": "Dates",
+      "guests": "Guests",
+      "total": "Total",
+      "nowUntil": "now: until {{departure}}",
+      "nowDates": "now: {{arrival}} → {{departure}}",
+      "extra": "Extra",
+      "when": "When",
+      "state": "Status",
+      "actions": "Actions",
+      "noOrders": "No orders for this stay.",
+      "wholeStay": "whole stay",
+      "noExtras": "No house extras.",
+      "needsApproval": "approval required",
+      "hoursBefore_one": "{{count}} hour ahead",
+      "hoursBefore_other": "{{count}} hours ahead",
+      "manageCatalog": "Manage the service catalogue"
+    },
+    "charges": {
+      "add": "Add charge",
+      "addText": "The charge is added to what the guest has to pay. No message is sent.",
+      "namePlaceholder": "E.g. late check-out",
+      "nameRequired": "Write what you are charging for.",
+      "amountInvalid": "Enter a valid amount, up to 10,000.",
+      "addFailed": "The charge could not be added. Try again.",
+      "remove": "Remove {{name}}",
+      "removeTitle": "Remove {{name}}?",
+      "removeText": "The guest will no longer have to pay it.",
+      "removeConfirm": "Remove charge"
+    },
+    "record": {
+      "stay": "Balance of the stay",
+      "tax": "Tourist tax",
+      "method": "Method",
+      "taxHelp": "Marks the tax as paid by the guest at the property, with today's date."
+    },
+    "jump": {
+      "label": "Go to",
+      "owed": "Owed",
+      "link": "Link",
+      "deposit": "Deposit",
+      "documents": "Fiscal documents"
+    },
+    "sdi": {
+      "title": "SDI transmission and storage",
+      "text": "The fiscal documents of this booking are prepared here. To send them to the SDI from CasaZen you need the «SDI and storage» module; meanwhile you can download the XML and use the service you already have.",
+      "download": "Download XML",
+      "downloadOf": "Download XML {{number}}",
+      "noXml": "The XML can be downloaded once the invoice is issued.",
+      "seePlan": "See your plan"
+    },
+    "copy": "Copy",
+    "moreOf": "{{name}} · more actions"
   },
   "checkinQueue": {
     "title": "Check-in and identity",

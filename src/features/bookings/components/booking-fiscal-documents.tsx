@@ -10,22 +10,10 @@ export function BookingFiscalDocuments({ booking }: { booking: Booking }) {
   const documentsOn = useFiscalDocumentsOn();
   const [editingRecipient, setEditingRecipient] = useState(false);
   const guestName = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
-  const recipient = (
-    <BookingInvoiceDataSection
-      bookingId={booking.id}
-      variant={documentsOn ? 'panel' : 'card'}
-      editing={editingRecipient}
-      onEditingChange={setEditingRecipient}
-    />
-  );
-  if (!documentsOn) return recipient;
   return (
-    <BookingFiscalDocumentCard
-      key={booking.id}
-      bookingId={booking.id}
-      bookingLabel={guestName}
-      onEditRecipient={() => setEditingRecipient(true)}
-      aside={recipient}
-    />
+    <div className="space-y-5">
+      <BookingInvoiceDataSection bookingId={booking.id} editing={editingRecipient} onEditingChange={setEditingRecipient} />
+      {documentsOn && <BookingFiscalDocumentCard key={booking.id} bookingId={booking.id} bookingLabel={guestName} onEditRecipient={() => setEditingRecipient(true)} />}
+    </div>
   );
 }

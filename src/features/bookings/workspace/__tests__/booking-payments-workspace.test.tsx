@@ -1,18 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { Booking } from '@/types';
 import type { BookingMoney, BookingOwnerNet } from '@/types/booking-workspace.types';
-import { BookingPaymentsWorkspace, OwnerNetCascade } from '../booking-payments-workspace';
+import { ChargesPanel } from '../payments/charges-panel';
+import { OwnerNetCascade } from '../payments/owner-net-panel';
 
-vi.mock('../../components/booking-fiscal-documents', () => ({ BookingFiscalDocuments: () => null }));
-vi.mock('../../components/booking-ledger-section', () => ({ BookingLedgerSection: () => null }));
-vi.mock('../../lib/fiscal-documents-on', () => ({ useFiscalDocumentsOn: () => false }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => false }) }));
-vi.mock('@/hooks/use-commercial-profile', () => ({ useCommercialModule: () => true }));
-vi.mock('@/features/settings-center/use-see-plan-path', () => ({ useSeePlanPath: () => '/plan' }));
-vi.mock('@/queries/use-booking-workspace', () => ({ useBookingOwnerNet: () => ({}), useBookingPaymentLink: () => ({}) }));
+vi.mock('@/queries/use-booking-workspace', () => ({ useBookingOwnerNet: () => ({}), useRemoveBookingCharge: () => ({ mutate: remove, isPending: false }), useAddBookingCharge: () => ({}) }));
+
+const remove = vi.hoisted(() => vi.fn());
 
 const BOOKING = { id: 'b-1', status: 'Confirmed', source: 'BookingCom' } as unknown as Booking;
 
@@ -30,7 +28,7 @@ describe('Addebiti of the booking', () => {
   afterEach(cleanup);
 
   it('says for each line whether its tax document was issued', () => {
-    render(<MemoryRouter><BookingPaymentsWorkspace booking={BOOKING} money={money([
+    render(<MemoryRouter><ChargesPanel canWrite booking={BOOKING} money={money([
       { kind: 'Stay', label: 'Soggiorno', amount: 870, payer: 'Channel', fiscalDocument: 'Issued', fiscalDocumentNumber: 'TEST-12' },
       { kind: 'TouristTax', label: 'Tassa di soggiorno', amount: 15, payer: 'Guest', fiscalDocument: 'NotRequired', fiscalDocumentNumber: null },
       { kind: 'Extra', label: 'Late check-out', amount: 30, payer: 'Guest', fiscalDocument: 'ToIssue', fiscalDocumentNumber: null },
@@ -44,8 +42,24 @@ describe('Addebiti of the booking', () => {
   });
 
   it('has no tax document column when the server does not say', () => {
-    render(<MemoryRouter><BookingPaymentsWorkspace booking={BOOKING} money={money([{ kind: 'Stay', label: 'Soggiorno', amount: 870, payer: 'Channel' }])} /></MemoryRouter>);
+    render(<MemoryRouter><ChargesPanel canWrite booking={BOOKING} money={money([{ kind: 'Stay', label: 'Soggiorno', amount: 870, payer: 'Channel' }])} /></MemoryRouter>);
     expect(screen.queryByRole('columnheader', { name: 'Documento fiscale' })).toBeNull();
+  });
+
+  it('removes only an unpaid charge added by the host, after a confirmation', () => {
+    const charge = { inPrice: false, settledAt: null, settledWith: null, agreedTime: null, agreedCalendar: null, creditedOn: null };
+    render(<MemoryRouter><ChargesPanel canWrite booking={BOOKING} money={money([
+      { kind: 'Extra', label: 'Culla', amount: 20, payer: 'Guest', charge: { ...charge, id: 'c-1', name: 'Culla', amount: 20, addedByHost: true, settled: false } },
+      { kind: 'Extra', label: 'Transfer', amount: 40, payer: 'Guest', charge: { ...charge, id: 'c-2', name: 'Transfer', amount: 40, addedByHost: true, settled: true } },
+      { kind: 'Extra', label: 'Colazione', amount: 10, payer: 'Guest', charge: { ...charge, id: 'c-3', name: 'Colazione', amount: 10, addedByHost: false, settled: false } },
+    ])} /></MemoryRouter>);
+    const name = (item: string) => i18n.t('bookingWorkspace.charges.remove', { name: item });
+    expect(screen.queryByRole('button', { name: name('Transfer') })).toBeNull();
+    expect(screen.queryByRole('button', { name: name('Colazione') })).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: name('Culla') })[0]);
+    expect(remove).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: i18n.t('bookingWorkspace.charges.removeConfirm') }));
+    expect(remove).toHaveBeenCalledWith('c-1', expect.anything());
   });
 
   it('marks the costs charged by hand to the owner, with who and when', () => {
@@ -64,10 +78,9 @@ describe('Addebiti of the booking', () => {
         ],
       }],
     };
-    const { container } = render(<OwnerNetCascade net={net} />);
-    expect(container.querySelector('[data-manual]')).toHaveTextContent('CostiModificato a mano');
-    const list = screen.getByTestId('owner-net-adjustments');
-    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Sostituzione lampadineModificato a mano · Marta R., 15/12/2026');
-    expect(within(list).getAllByRole('listitem')[1]).toHaveTextContent('in attesa di approvazione, fuori dal netto');
+    render(<OwnerNetCascade net={net} />);
+    const [approved, pending] = screen.getAllByTestId('owner-net-adjustment');
+    expect(approved).toHaveTextContent(/Sostituzione lampadine.*Marta R\..*15\/12/);
+    expect(pending).toHaveTextContent('in attesa di approvazione, fuori dal netto');
   });
 });

@@ -32,11 +32,15 @@ export function BookingTimelineSection({ booking, timeline, currency, canOpenInt
   const { data, isError, error, refetch } = timeline;
 
   if (isError) {
-    return <ErrorState testId="booking-timeline-error" title={t('booking.timeline.loadError')} error={error} onRetry={() => void refetch()} />;
+    return <ErrorState bare testId="booking-timeline-error" title={t('booking.timeline.loadError')} error={error} onRetry={() => void refetch()} />;
   }
   if (!data) return <SkeletonLine lines={4} />;
 
-  const events = timelineEventsOf(data.events, t, i18n, currency, canOpenInterventions);
+  const stay = {
+    channel: bookingSourceName(booking, t),
+    guest: { name: `${booking.guest.firstName} ${booking.guest.lastName}`.trim(), email: booking.guest.email },
+  };
+  const events = timelineEventsOf(data.events, stay, t, i18n, currency, canOpenInterventions, view === 'latest');
   const entry = readTax && tax.isSuccess && taxRecord(tax.data, t, i18n.language, bookingSourceName(booking, t)).event;
   if (entry) {
     // Preserve the server's order for scheduled and undated events.

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, MessageCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -15,10 +15,9 @@ interface GuestMessageProps {
   bookingId: string;
   guestName: string;
   propertyName: string;
-  busy: boolean;
 }
 
-function GuestMessageForm({ bookingId, guestName, propertyName, onClose }: Omit<GuestMessageProps, 'busy'> & { onClose: () => void }) {
+function GuestMessageForm({ bookingId, guestName, propertyName, onClose }: GuestMessageProps & { onClose: () => void }) {
   const { t } = useTranslation();
   const send = useMessageGuest();
   const [text, setText] = useState(() => t('verification.workbench.message.template', { name: guestName, property: propertyName }));
@@ -104,23 +103,14 @@ function GuestMessageForm({ bookingId, guestName, propertyName, onClose }: Omit<
 }
 
 // The operator reaches the guest where the guest already talks to the host: the CasaZen chat of the booking and its WhatsApp conversations.
-export function GuestMessageAction({ bookingId, guestName, propertyName, busy }: GuestMessageProps) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-
+export function GuestMessageDialog({ bookingId, guestName, propertyName, open, onOpenChange }: GuestMessageProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
-    <>
-      <Button type="button" variant="outline" disabled={busy} onClick={() => setOpen(true)} data-testid="workbench-message-guest">
-        <MessageCircle aria-hidden="true" className="size-4" />
-        {t('verification.workbench.message.open')}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
-          {open ? (
-            <GuestMessageForm bookingId={bookingId} guestName={guestName} propertyName={propertyName} onClose={() => setOpen(false)} />
-          ) : null}
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        {open ? (
+          <GuestMessageForm bookingId={bookingId} guestName={guestName} propertyName={propertyName} onClose={() => onOpenChange(false)} />
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }

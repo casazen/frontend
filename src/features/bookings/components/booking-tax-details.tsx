@@ -11,8 +11,8 @@ export function BookingTaxDetails({ booking }: { booking: Booking }) {
   const query = useStayTouristTax(booking.id);
   const record = query.data && taxRecord(query.data, t, i18n.language, bookingSourceName(booking, t));
   return (
-    <section className="space-y-1 rounded-lg border p-4 text-sm" data-testid="booking-tax-details">
-      <h3 className="font-semibold">{t('checkin.wizard.steps.tax.label')}</h3>
+    <section className="space-y-1 rounded-lg border bg-card px-4 py-4 text-sm sm:px-5" data-testid="booking-tax-details">
+      <h3 className="text-base font-semibold">{t('checkin.wizard.steps.tax.label')}</h3>
       {query.isError ? (
         <p role="alert">{t('checkin.wizard.tax.loadFailed')} <Button variant="outline" size="sm" onClick={() => void query.refetch()}>{t('checkin.wizard.retry')}</Button></p>
       ) : record ? (

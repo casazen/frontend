@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -14,7 +15,7 @@ vi.mock('@/hooks/use-media-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-media-query')>()),
   useMediaQuery: () => media.desktop,
 }));
-vi.mock('../components/booking-messages-section', () => ({ BookingMessagesSection: () => <div data-testid="conversation" /> }));
+vi.mock('../workspace/booking-conversation', () => ({ BookingConversation: ({ aside }: { aside?: ReactNode }) => <div data-testid="conversation">{aside}</div> }));
 vi.mock('../components/booking-scheduled-messages', () => ({ BookingScheduledMessages: () => <div data-testid="scheduled-list" /> }));
 
 const BOOKING = { id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' } as Booking;
@@ -24,7 +25,7 @@ function renderWorkspace(search = '') {
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/${search}`]}>
-        <BookingMessagesWorkspace booking={BOOKING} canWrite />
+        <BookingMessagesWorkspace booking={BOOKING} canWrite withScheduled />
       </MemoryRouter>
     </QueryClientProvider>,
   );

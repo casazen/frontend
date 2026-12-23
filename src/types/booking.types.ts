@@ -1,3 +1,4 @@
+import type { DocumentType } from './guest.types';
 import type { AlloggiatiWebStatus } from './alloggiati.types';
 import type { PaymentMethod, PaymentRefund, PaymentRefundStatus } from './payment.types';
 import type { HostExtraOrder } from '@/features/guest-portal/guest-host-extra-model';
@@ -481,7 +482,8 @@ export type BookingTimelineKind =
   | 'BookingModified'
   | 'GuestChangeRequested'
   | 'GuestChangeAccepted'
-  | 'GuestChangeDeclined';
+  | 'GuestChangeDeclined'
+  | 'ChargeAdded';
 
 type BookingTimelineState = 'Done' | 'Current';
 
@@ -496,8 +498,26 @@ type BookingCancellationReason =
 
 type BookingCheckInLinkState = 'Sent' | 'InProgress' | 'Expired' | 'Completed';
 
+export interface BookingTimelineChange {
+  checkInWas?: string | null;
+  checkIn?: string | null;
+  checkOutWas?: string | null;
+  checkOut?: string | null;
+  guestsWere?: number | null;
+  guests?: number | null;
+  propertyChanged: boolean;
+}
+
 interface BookingTimelineData {
   actor?: 'Host' | 'Guest' | 'Supplier' | 'Routine' | 'System' | 'Octorate' | 'Customer' | null;
+  /** The short name of the team member; never the guest's. */
+  actorName?: string | null;
+  externalCode?: string | null;
+  throughStripe?: boolean | null;
+  withPaymentLink?: boolean | null;
+  documentType?: DocumentType | null;
+  withSelfie?: boolean | null;
+  change?: BookingTimelineChange | null;
   serviceRequestId?: string | null;
   serviceName?: string | null;
   serviceCategory?: string | null;
