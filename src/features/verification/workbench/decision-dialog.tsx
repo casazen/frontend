@@ -10,12 +10,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Alert } from '@/components/ui/alert';
 import type { IdentityVerificationMethod, VerificationDocument, WorkbenchDecision } from '@/types/verification.types';
 import { useWorkbenchDecision } from '@/queries/verification';
-import { todayInRome, parseStayDate } from '@/lib/stay-dates';
+import { todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import {
   cleanDocument,
   DATE_FIELDS,
   DOCUMENT_FIELDS,
+  initialDocument,
   isExpired,
   MANUAL_METHODS,
   missingDocumentFields,
@@ -24,15 +25,6 @@ import {
   REQUIRED_DOCUMENT_FIELDS,
   type DocumentField,
 } from './workbench-model';
-
-function initialDocument(prefill: VerificationDocument): VerificationDocument {
-  const document: VerificationDocument = {};
-  for (const field of DOCUMENT_FIELDS) {
-    const value = prefill[field];
-    if (value) document[field] = DATE_FIELDS.includes(field) ? parseStayDate(value) : value;
-  }
-  return document;
-}
 
 export function DecisionDialog({
   bookingId,
