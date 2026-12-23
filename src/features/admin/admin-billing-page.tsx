@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { AdminBillingApi, PLATFORM_INVOICE_ORIGINS, SDI_STATUSES, type PlatformInvoice, type SdiStatus } from '@/api/admin-billing.api';
+import { AdminBillingApi, PLATFORM_INVOICE_ORIGINS, type PlatformInvoice } from '@/api/admin-billing.api';
 import { PlatformIssuanceApi } from '@/api/platform-issuance.api';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { ListView } from '@/components/shared/list-view/list-view';
@@ -12,8 +12,6 @@ import { Alert } from '@/components/ui/alert';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
-import { useAdminOverview } from '@/queries/use-admin';
-import type { AdminOverview } from '@/types';
 import { useStaffAccess } from './use-staff-access';
 import { PlatformBillingHeader } from './components/platform-billing-header';
 import { PlatformChannelSummary } from './components/platform-channel-summary';
@@ -21,20 +19,7 @@ import { PlatformDraftDialog } from './components/platform-draft-dialog';
 import { PlatformInvoiceDetail } from './components/platform-invoice-detail';
 import { PlatformInvoiceStatus } from './components/platform-invoice-status';
 import { PlatformPanelFooter } from './components/platform-panel-actions';
-import { awaitingTotals, canPrepare, invoiceMoney, invoiceNumber, invoiceOrigin, invoiceStatus, invoiceStep } from './lib/platform-invoice';
-
-const COUNT_OF: Record<SdiStatus, keyof AdminOverview> = {
-  rejected: 'sdiRejected',
-  failed: 'sdiFailed',
-  review: 'sdiReview',
-  manual_required: 'sdiManualRequired',
-  pending: 'sdiPending',
-  queued: 'sdiQueued',
-  ready: 'sdiReady',
-  submitted: 'sdiSubmitted',
-  delivered: 'sdiDelivered',
-  manual_issued: 'sdiManualIssued',
-};
+import { awaitingTotals, canPrepare, invoiceKindText, invoiceMoney, invoiceNumber, invoiceOrigin, invoiceStatus, invoiceStep, STATE_FILTERS, stateCount, stateQuery } from './lib/platform-invoice';
 
 export function AdminBillingPage() {
   const { t, i18n } = useTranslation();
@@ -44,7 +29,6 @@ export function AdminBillingPage() {
   const [draft, setDraft] = useState<{ invoiceId?: string } | null>(null);
   const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const overview = useAdminOverview();
   const channel = useQuery({
     queryKey: ['platform-issuance', 'settings'],
     queryFn: PlatformIssuanceApi.setup,
@@ -58,7 +42,7 @@ export function AdminBillingPage() {
   });
   const configured = provider.data?.configured === true && !provider.isError;
   const list = useMemo(() => {
-    const kind = (row: PlatformInvoice) => t(`platformFiscal.${invoiceOrigin(row.origin, row.automationKind)}`);
+    const kind = (row: PlatformInvoice) => invoiceKindText(row, t, i18n.language);
     const reference = (row: PlatformInvoice) => row.fiscalNumber || row.stripeInvoiceNumber || row.stripeInvoiceId;
     const title = (row: PlatformInvoice) => reference(row) || kind(row);
     const caption = (row: PlatformInvoice) => row.fiscalNumber ? t('admin.billing.fiscalNumber')
@@ -114,7 +98,7 @@ export function AdminBillingPage() {
       search: { label: t('admin.billing.search'), placeholder: t('admin.billing.search') },
       chips: [
         { id: 'all', label: t('admin.billing.all') },
-        ...SDI_STATUSES.map((status) => ({
+        ...STATE_FILTERS.map((status) => ({
           id: status, label: issuing && status === 'review' ? t('admin.billing.draftFilter') : t(`admin.billing.status.${status}`),
         })),
       ],
@@ -164,7 +148,7 @@ export function AdminBillingPage() {
     pageSize: 20,
     orgId: state.filters.orgId || undefined,
     search: state.q.trim() || undefined,
-    sdiStatus: SDI_STATUSES.find((status) => status === state.chip),
+    ...stateQuery(state.chip),
     taxReview: state.filters.taxReview === 'true' || undefined,
     origin: PLATFORM_INVOICE_ORIGINS.find((origin) => origin === state.filters.origin),
   };
@@ -175,12 +159,18 @@ export function AdminBillingPage() {
     refetchInterval: flags.platformFiscalAutomation ? 15_000 : false,
   });
   const { data } = invoices;
-  // The totals are of the whole register: next to a narrowed list they would not be its numbers.
-  const narrowed = Boolean(query.search || query.orgId || query.taxReview || query.origin);
-  const totals = narrowed ? undefined : overview.data;
+  const narrowing = { orgId: query.orgId, search: query.search, taxReview: query.taxReview, origin: query.origin };
+  const counts = useQuery({
+    queryKey: ['admin', 'platform-invoices', 'counts', narrowing],
+    queryFn: ({ signal }) => AdminBillingApi.counts(narrowing, signal),
+    enabled: flags.staffConsole,
+    gcTime: 0,
+    refetchInterval: issuing ? 15_000 : false,
+  });
+  const totals = counts.data;
   const chipCounts = totals && {
-    all: totals.totalInvoices,
-    ...Object.fromEntries(SDI_STATUSES.map((status) => [status, totals[COUNT_OF[status]]])),
+    all: totals.all,
+    ...Object.fromEntries(STATE_FILTERS.map((state) => [state, stateCount(totals, state)])),
   };
   const channelNotice = issuing ? (
     <PlatformChannelSummary setup={channel.data} error={channel.isError} />
@@ -200,7 +190,7 @@ export function AdminBillingPage() {
         refreshing={invoices.isRefetching || provider.isRefetching}
         onRefresh={() => {
           void invoices.refetch();
-          void overview.refetch();
+          if (flags.staffConsole) void counts.refetch();
           if (!issuing) void provider.refetch();
         }}
       />

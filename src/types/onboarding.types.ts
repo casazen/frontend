@@ -539,6 +539,8 @@ export interface AdminAssistRequest {
   updatedAt: Instant;
   completedAt: Instant | null;
   assignedToUserId: string | null;
+  orgName?: string | null;
+  assignedToName?: string | null;
   staffNote: string | null;
   draftWizardType: WizardType | null;
   draftEntityId: string | null;

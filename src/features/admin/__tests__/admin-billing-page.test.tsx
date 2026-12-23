@@ -32,12 +32,12 @@ const invoice: PlatformInvoice = {
   createdAt: '2026-07-14T00:00:00Z',
 };
 
-function setup(row = invoice, configured = true, search = '', automation = false) {
+function setup(row = invoice, configured = true, search = '', automation = false, staffConsole = false) {
   client.get.mockImplementation(async (url: string) => {
     if (url === '/admin/platform-issuance/settings') return {
       settings: { enabled: configured }, sandbox: true, issuerReady: configured, channelReady: configured, hasToken: configured,
     };
-    if (url === '/admin/overview') return { totalInvoices: 96, sdiRejected: 2, sdiFailed: 1 };
+    if (url === base + '/counts') return { all: 96, states: { rejected: 2, review: 3, draft: 4, uncertain: 1 } };
     if (url === base + '/sdi-config') return { configured, providerName: configured ? 'Test SDI' : null };
     if (url === '/admin/platform-issuance/' + row.id + '/storage') return {
       state: row.approvedSandbox ? 'ready' : 'external', sandbox: row.approvedSandbox,
@@ -59,7 +59,7 @@ function setup(row = invoice, configured = true, search = '', automation = false
   render(
     <MemoryRouter initialEntries={['/app/admin/billing' + search]}>
       <QueryClientProvider client={queryClient}>
-        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, platformFiscalAutomation: automation }, isLoading: false }}>
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, platformFiscalAutomation: automation, staffConsole }, isLoading: false }}>
           <AdminBillingPage />
         </FeatureFlagsContext.Provider>
       </QueryClientProvider>
@@ -98,13 +98,13 @@ describe('AdminBillingPage', () => {
     setup(invoice, true, '?chip=failed&orgId=workspace-1&f_taxReview=true&page=2&q=Rossi');
     await screen.findByRole('table');
     expect(client.get).toHaveBeenCalledWith(base, {
-      orgId: 'workspace-1', taxReview: true, sdiStatus: 'failed', page: 2, pageSize: 20, search: 'Rossi',
+      orgId: 'workspace-1', taxReview: true, state: 'failed', page: 2, pageSize: 20, search: 'Rossi',
     }, { signal: expect.anything() });
     fireEvent.click(screen.getByTestId('list-filters-button'));
     fireEvent.change(await screen.findByLabelText('Workspace'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: /^Mostra/ }));
     await waitFor(() => expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({
-      orgId: undefined, taxReview: true, sdiStatus: 'failed', page: 1, search: 'Rossi',
+      orgId: undefined, taxReview: true, state: 'failed', page: 1, search: 'Rossi',
     }), expect.anything()));
   });
 
@@ -115,13 +115,20 @@ describe('AdminBillingPage', () => {
     expect(within(table).getByText(/Ricarica AI/)).toBeVisible();
   });
 
-  it('counts every SDI state of the register, but not next to a narrowed list', async () => {
-    setup();
+  it('counts every state of the narrowed register, with the drafts among what is to check', async () => {
+    setup(invoice, true, '?chip=review&orgId=workspace-1', false, true);
     await waitFor(() => expect(screen.getByTestId('list-chip-rejected')).toHaveTextContent('Scartata2'));
-    cleanup();
-    setup(invoice, true, '?orgId=workspace-1');
-    await screen.findByRole('table');
-    expect(screen.getByTestId('list-chip-rejected')).toHaveTextContent(/^Scartata$/);
+    expect(screen.getByTestId('list-chip-review')).toHaveTextContent(/7$/);
+    expect(screen.getByTestId('list-chip-uncertain')).toHaveTextContent('Esito incerto1');
+    expect(client.get).toHaveBeenCalledWith(base + '/counts', expect.objectContaining({ orgId: 'workspace-1' }), expect.anything());
+    expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({ sdiStatus: 'review' }), expect.anything());
+  });
+
+  it('names a commission after its month and says who approved it', async () => {
+    setup({ ...invoice, automationKind: 'manual', origin: 'commission', commissionPeriod: '2026-11', stripeInvoiceId: null, stripeInvoiceNumber: null,
+      events: [{ action: 'approved', at: invoice.createdAt, actorName: 'Sara T.' }] });
+    const detail = await openInvoice('Commissioni novembre 2026');
+    expect(detail.getByText(/da Sara T\./)).toBeInTheDocument();
   });
 
   it('ignores an origin the API does not know', async () => {
@@ -137,7 +144,7 @@ describe('AdminBillingPage', () => {
     expect(screen.getByTestId('list-chip-failed')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByTestId('list-chip-pending'));
     await waitFor(() => expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({
-      orgId: 'workspace-1', taxReview: true, sdiStatus: 'pending', page: 1, search: 'Rossi',
+      orgId: 'workspace-1', taxReview: true, state: 'pending', page: 1, search: 'Rossi',
     }), expect.anything()));
   });
 
@@ -182,7 +189,7 @@ describe('AdminBillingPage', () => {
     }, true, '?chip=rejected', true);
     expect(screen.getByRole('link', { name: i18n.t('admin.billing.openRegister') })).toHaveAttribute('href', '/app/admin/platform-invoices');
     const detail = await openInvoice('CZ/2026/42');
-    expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({ sdiStatus: 'rejected' }), expect.anything());
+    expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({ state: 'rejected' }), expect.anything());
     await detail.findAllByRole('button', { name: 'Correggi scarto' });
     press(detail, 'Correggi scarto');
     expect(screen.getByTestId('draft')).toHaveAttribute('data-id', 'invoice-1');
@@ -311,7 +318,7 @@ describe('AdminBillingPage', () => {
     setup({ ...invoice, sdiStatus: 'submitted', sdiTransmissionId: 'REF-123' });
     const detail = await openInvoice();
     const check = detail.getByRole('button', { name: 'Verifica esito SDI' });
-    expect(client.get).toHaveBeenCalledTimes(3);
+    expect(client.get).toHaveBeenCalledTimes(2);
     client.get.mockResolvedValueOnce({ status: 'rejected', errorCode: '00404' });
     fireEvent.click(check);
     expect(await detail.findByText('Codice di scarto 00404')).toBeInTheDocument();

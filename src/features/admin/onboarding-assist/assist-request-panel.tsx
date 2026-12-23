@@ -22,6 +22,8 @@ import { AssistChecklist } from './assist-checklist';
 
 const NOTE_MAX_LENGTH = 500;
 
+const named = (name: string | null | undefined, id: ReactNode) => (name ? <>{name}<span className="block">{id}</span></> : id);
+
 interface AssistRequestPanelProps {
   request: AdminAssistRequest;
   onUpdate: (id: string, status: AssistUpdateStatus, note?: string) => Promise<unknown>;
@@ -106,14 +108,14 @@ export function AssistRequestPanel({ request, onUpdate, onPrevious, onNext, onCl
         <PanelFacts
           items={[
             [t('onboardingPlan.assist.ids.request'), <CopyId key="request" id={shown.id} label={t('onboardingPlan.assist.ids.request')} />],
-            [t('onboardingPlan.assist.ids.org'), <CopyId key="org" id={shown.orgId} label={t('onboardingPlan.assist.ids.org')} />],
+            [t('onboardingPlan.assist.ids.org'), named(shown.orgName, <CopyId key="org" id={shown.orgId} label={t('onboardingPlan.assist.ids.org')} />)],
             ...(shown.draftEntityId
               ? [[
                   shown.draftWizardType ? t('onboardingPlan.assist.ids.draftOf', { type: shown.draftWizardType }) : t('onboardingPlan.assist.ids.draft'),
                   <CopyId key="draft" id={shown.draftEntityId} label={t('onboardingPlan.assist.ids.draft')} />,
                 ] as const]
               : []),
-            [t('onboardingPlan.assist.ids.assigned'), shown.assignedToUserId ? <CopyId key="assigned" id={shown.assignedToUserId} label={t('onboardingPlan.assist.ids.assigned')} /> : '—'],
+            [t('onboardingPlan.assist.ids.assigned'), shown.assignedToUserId ? named(shown.assignedToName, <CopyId key="assigned" id={shown.assignedToUserId} label={t('onboardingPlan.assist.ids.assigned')} />) : '—'],
           ]}
         />
       </PanelSection>

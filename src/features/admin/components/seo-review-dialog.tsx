@@ -85,7 +85,7 @@ export function SeoReviewDialog({ pageId, onClose, onConfigureAi, onWithdraw, on
     if (!page || !pending) return;
     const note = review.note.trim();
     approveMutation.mutate(
-      { pageId: page.id, body: { revisionId: pending.id, counselApproved: review.confirmed, ...(note ? { note } : {}) } },
+      { pageId: page.id, body: { revisionId: pending.id, counselApproved: page.counselRequired && review.legal, readConfirmed: review.confirmed, ...(note ? { note } : {}) } },
       { onSuccess: close },
     );
   }
@@ -265,7 +265,7 @@ function ReviewHistory({ events }: { events: SeoReviewEvent[] }) {
               <li key={`${event.action}-${event.occurredAt}`} className="flex items-baseline gap-3">
                 <span aria-hidden="true" className={cn('size-2 shrink-0 self-center rounded-full', approved ? 'bg-success-foreground' : 'bg-input')} />
                 <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  {t(approved ? 'admin.seo.review.historyApproved' : 'admin.seo.review.historyWithdrawn', { actor: event.actorUserId })}
+                  {t(approved ? 'admin.seo.review.historyApproved' : 'admin.seo.review.historyWithdrawn', { actor: event.actorName || event.actorUserId })}
                   {event.note ? ` · ${t('admin.seo.review.historyNote', { note: event.note })}` : null}
                 </span>
                 <time dateTime={event.occurredAt} className="shrink-0 text-xs text-muted-foreground">{formatDate(event.occurredAt)}</time>

@@ -31,6 +31,8 @@ export interface PlatformSetup {
   problems: string[]
   /** When the token in force was saved; null for a token saved before the date was recorded. */
   tokenSetAt?: string | null
+  updatedAt?: string | null
+  updatedByName?: string | null
 }
 
 export interface PlatformSettingsUpdate {

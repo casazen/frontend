@@ -63,6 +63,12 @@ describe('staff invoicing service', () => {
     expect(client.getMutationCache().getAll()).toHaveLength(0);
   });
 
+  it('says when the token was set and who changed the settings last', async () => {
+    renderPage({ ...config, tokenSetAt: '2026-12-05T09:00:00Z', updatedAt: '2026-12-12T09:00:00Z', updatedByName: 'Sara T.' });
+    expect(await screen.findByTestId('admin-sdi-token-set')).toHaveTextContent('Impostato il 05/12/2026');
+    expect(screen.getByTestId('settings-save-bar')).toHaveTextContent('Ultima modifica: Sara T., 12/12/2026');
+  });
+
   it('keeps supplier prices, quotas and recurring price IDs independent from the workspace subscription', async () => {
     renderPage();
     await screen.findByRole('switch');
