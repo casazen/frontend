@@ -21,6 +21,7 @@ import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
 import { complianceActionRoute } from '@/lib/compliance-routes';
+import { cn } from '@/lib/utils';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useMessageHubThreads } from '@/queries/use-message-hub';
 import { useDashboardIcalFeeds, useDashboardOverview, useDashboardToday } from '@/queries/use-dashboard';
@@ -29,6 +30,7 @@ import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { useCurrentUser } from '@/queries/use-users';
 import { planResumeHref } from '@/features/onboarding/plan-resume';
 import { usePlanResume } from '@/features/onboarding/use-plan-resume';
+import { useSectionPages } from './use-dashboard-section';
 import { HomeFilterBar } from './components/home-filter-bar';
 import { HomeKpis } from './components/home-kpis';
 import { HomeNumbersPanel } from './components/home-numbers-panel';
@@ -141,6 +143,7 @@ export function DashboardPage() {
   const incomplete = threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError);
   const noActivePropertyYet = canReadBookings && overview.data?.propertyCount === 0 && !propertyId && canWriteProperty;
   const workHere = flags.dashboardPlanner && canReadBookings && !noActivePropertyYet && !analytics && today.data !== undefined && !today.isError;
+  const sectionPages = useSectionPages(workHere);
   const loading = threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading);
   // The card of the stay tasks has its own «Tutto in ordine»: with the tiles it stays, so the blocked arrival can open its panel.
   const sections = onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete && !queueTiles
@@ -168,7 +171,6 @@ export function DashboardPage() {
   const agenda = today.data && !today.isError ? (
     <TodayCard
       key="today"
-      compact={workHere}
       rows={day.rows}
       today={today.data}
       propertyId={propertyId}
@@ -179,21 +181,25 @@ export function DashboardPage() {
 
   return (
     <AppShell>
-      <div className="space-y-3 md:space-y-6" data-testid="sr-home">
+      <div className={cn('space-y-3 md:space-y-6', workHere && 'max-w-4xl')} data-testid="sr-home">
         <div className="space-y-4">
           <PageHeader
             title={queuesLook ? t('nav.dashboard') : firstName ? t('dashboard.title', { name: firstName }) : t('dashboard.titleNoName')}
             description={queuesLook ? dayLine : canReadBookings && today.data && !today.isError && !noActiveProperty && !flags.checkInFollowUp ? formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
-            action={queuesLook && canReadBookings ? (
+            action={queuesLook && canReadBookings && !workHere ? (
               <Button asChild variant="outline" className="max-md:min-h-11">
                 <Link to="/app/short-rent/bookings/calendar" data-testid="home-open-planner"><CalendarRange aria-hidden="true" />{t('dashboard.queues.openPlanner')}</Link>
               </Button>
             ) : undefined}
-            primary={phone && !queuesLook ? undefined : createBooking}
+            primary={workHere || (phone && !queuesLook) ? undefined : createBooking}
+            sectionTabs={!workHere}
             secondary={[
+              ...(workHere && createBooking ? [createBooking] : []),
+              ...(workHere ? [{ label: t('dashboard.queues.openPlanner'), icon: CalendarRange, to: '/app/short-rent/bookings/calendar', testId: 'home-open-planner' }] : []),
+              ...sectionPages,
               ...(canReadBookings && moneyHere ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
               ...(!moneyHere && canOpenReports ? [{ label: t('dashboard.kpi.openReport'), icon: ChartNoAxesColumn, to: '/app/short-rent/reports', testId: 'home-open-report' }] : []),
-              ...(phone && createBooking && !queuesLook ? [createBooking] : []),
+              ...(!workHere && phone && createBooking && !queuesLook ? [createBooking] : []),
               ...(canWriteProperty ? [{ label: t('dashboard.actions.addProperty'), icon: Building2, to: '/app/short-rent/properties/create' }] : []),
               ...(canRequestService
                 ? [{ label: t('dashboard.actions.requestService'), icon: Wrench, to: requestInterventionPath(propertyId || undefined), testId: 'home-request-service' }]
@@ -212,7 +218,7 @@ export function DashboardPage() {
           {flags.octorateOnboarding && <ResumeOnboardingLink userId={user?.id} orgId={user?.org?.id} />}
         </div>
 
-        {canReadBookings && !noActiveProperty && (propertyList.length > 1 || propertyId) ? (
+        {canReadBookings && !noActiveProperty && (propertyId || (!workHere && propertyList.length > 1)) ? (
           <HomeFilterBar
             properties={propertyList}
             propertyId={propertyId}
@@ -221,7 +227,7 @@ export function DashboardPage() {
           />
         ) : null}
 
-        {queueTiles && canReadBookings && !noActiveProperty && !analytics && today.data ? <HomeQueues today={today.data.today} /> : null}
+        {queueTiles && !workHere && canReadBookings && !noActiveProperty && !analytics && today.data ? <HomeQueues today={today.data.today} /> : null}
 
         {workHere && today.data ? (
           <HomeWork
@@ -229,16 +235,13 @@ export function DashboardPage() {
             rows={todoRows}
             propertyId={propertyId}
             phone={phone}
-            allHref={flags.stayJourney ? '/app/short-rent/activities' : undefined}
             stayJourney={flags.stayJourney}
-            canRecordPayment={hasPermission('short-rent', 'payment.write')}
+            properties={propertyList}
+            hasPermission={hasPermission}
             assignCleaning={flags.dashboardCleaningAssign}
-            onlyCheckIn={onlyCheckIn}
-            onClearCheckIn={() => setQuery({ todo: null })}
-            canReadProperties={canReadProperties}
-          >
-            {agenda}
-          </HomeWork>
+            loading={loading}
+            incomplete={incomplete}
+          />
         ) : noActiveProperty ? (
           <FocusBlock
             kicker={t('dashboard.first.kicker')}
@@ -291,7 +294,7 @@ export function DashboardPage() {
           </div>
         ) : null}
 
-        {moneyHere && canReadBookings && !noActiveProperty && dailyKpis ? (
+        {moneyHere && !workHere && canReadBookings && !noActiveProperty && dailyKpis ? (
           overview.data && !overview.isError && !overview.isPlaceholderData ? (
             <HomeKpis overview={overview.data} period={period} canOpenReports={canOpenReports} />
           ) : overview.isError ? (
@@ -301,7 +304,7 @@ export function DashboardPage() {
           )
         ) : null}
 
-        {moneyHere && canReadBookings && !noActiveProperty && !dailyKpis && (
+        {moneyHere && !workHere && canReadBookings && !noActiveProperty && !dailyKpis && (
           <Accordion type="single" collapsible key={analytics || flags.checkInFollowUp ? 'expanded' : 'daily'} defaultValue={analytics || flags.checkInFollowUp ? 'performance' : undefined}
             className="border-y" data-testid="home-performance">
             <AccordionItem value="performance">

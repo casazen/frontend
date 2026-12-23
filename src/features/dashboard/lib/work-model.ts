@@ -8,7 +8,7 @@ import type { StayTask, StayTaskType } from '@/types/stay-journey.types';
 import type { HomeRow, RowAction } from './home-model';
 
 export type WorkGroup = 'now' | 'today' | 'later' | 'undated';
-export const WORK_GROUPS: readonly WorkGroup[] = ['now', 'today', 'later', 'undated'];
+const WORK_GROUPS: readonly WorkGroup[] = ['now', 'today', 'later', 'undated'];
 
 type CalendarBooking = Extract<HostCalendarItem, { type: 'Booking' }>;
 
@@ -42,8 +42,8 @@ const REASONS = new Set([
   'CheckOut', 'RespondToServiceRequest', 'ConfirmFinalAmount', 'PayServiceRequest', 'ResolveCalendarConflict', 'CollectBalance',
 ]);
 
-export function workReason(row: Pick<HomeRow, 'taskType' | 'note'>, t: TFunction): string {
-  const reason = row.taskType && REASONS.has(row.taskType) ? t(`dashboard.work.reason.${row.taskType}`) : '';
+export function workReason(row: Pick<HomeRow, 'taskType' | 'note' | 'reason'>, t: TFunction): string {
+  const reason = row.reason ?? (row.taskType && REASONS.has(row.taskType) ? t(`dashboard.work.reason.${row.taskType}`) : '');
   return [reason, row.note?.text].filter(Boolean).join(' ');
 }
 
@@ -98,6 +98,7 @@ export function groupOf(row: HomeRow, stay: WorkStay | undefined, today: string,
   const arrival = stay?.checkIn ?? row.checkInArrival ?? row.day;
   const blocking = row.identityPending === true || row.arrivalBlocked === true;
   if (overdue || (blocking && (!arrival || arrival <= today))) return 'now';
+  if (row.dueToday) return 'today';
   if (!day) return 'undated';
   if (day <= today) return 'today';
   return 'later';
@@ -132,8 +133,9 @@ export function buildWorkItems(rows: readonly HomeRow[], today: DashboardToday, 
       || a.index - b.index);
 }
 
-export function groupWork(items: readonly WorkItem[]): { group: WorkGroup; items: WorkItem[] }[] {
-  return WORK_GROUPS.map((group) => ({ group, items: items.filter((item) => item.group === group) })).filter((entry) => entry.items.length > 0);
+/** What the Cruscotto shows first: overdue or blocking, due today, or a guest who waits for an answer. */
+export function isDueToday(item: Pick<WorkItem, 'group'>): boolean {
+  return item.group === 'now' || item.group === 'today';
 }
 
 export function stayMoment(stay: WorkStay, today: string, t: TFunction, locale: string): string {
@@ -159,7 +161,6 @@ export function workSubject(item: WorkItem, today: string, calendar: HostCalenda
   return [
     propertyLabel(item.propertyId, calendar?.properties, row.property?.name),
     stay?.guestName ?? row.subject,
-    stay?.bookingCode,
     stay ? stayMoment(stay, today, t, locale) : row.sub,
   ].filter((part, index, parts) => part && parts.indexOf(part) === index).join(' · ');
 }
@@ -257,10 +258,4 @@ export function workRows(
   const paying = new Set(stayTasks.filter((row) => row.stayTask === 'payment').map((row) => row.bookingId));
   const kept = todo.filter((row) => !(row.taskType && SAME_AS_STAY[row.taskType] && tasks.has(`${SAME_AS_STAY[row.taskType]}:${row.bookingId}`)));
   return [...kept, ...stayTasks, ...balances.filter((row) => !paying.has(row.bookingId))];
-}
-
-const CHECK_IN_TODO = new Set(['CompleteGuestCheckIn', 'IdentityVerification']);
-
-export function isCheckInWork(item: Pick<WorkItem, 'row'>): boolean {
-  return CHECK_IN_TODO.has(item.row.taskType ?? '') || item.row.stayTask === 'checkin' || item.row.stayTask === 'identity';
 }

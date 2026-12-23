@@ -60,9 +60,14 @@ export interface HomeRow {
   bookingId?: string;
   checkInArrival?: string;
   unread?: number;
+  /** Work of today although no deadline says so: a guest who waits for an answer, or an item the server marks as urgent. */
+  dueToday?: boolean;
+  /** Why it has to be done, when the row brings its own words. */
+  reason?: string;
+  conflictPropertyId?: string;
   channel?: MessageHubChannel;
   action?: RowAction;
-  /** When the work is due and how the server ranks it (lower first), for «Su cosa lavorare». */
+  /** When the work is due and how the server ranks it (lower first), for the list of the Cruscotto. */
   dueAt?: string | null;
   priority?: number;
   /** The day the work belongs to when it has no deadline: the arrival or the departure of the stay. */
@@ -346,6 +351,7 @@ function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
     to,
     bookingId,
     unread: thread.unreadCount,
+    dueToday: true,
     channel: hub ? thread.channel : undefined,
     action: { kind: 'link', label: t('dashboard.todo.RespondToGuest.cta'), to },
   };
@@ -407,6 +413,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         note: conflict ? conflictNote(item, context, now) : urgencyOf(item.dueAt, context, now),
         to,
         bookingId: conflict ? undefined : (item.bookingId ?? undefined),
+        ...(conflict && item.propertyId ? { conflictPropertyId: item.propertyId } : {}),
         dueAt: approval?.respondBy ?? item.dueAt,
         priority: item.priority,
         action: respond ? { kind: 'respond', label: cta, bookingId: item.bookingId! } : { kind: 'link', label: linkLabel, to },

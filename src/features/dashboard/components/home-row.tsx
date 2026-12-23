@@ -21,7 +21,9 @@ import { NoteLine } from './note-line';
 const OPEN =
   'group/open flex min-h-11 min-w-0 flex-col justify-center rounded-md text-left outline-hidden ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
-function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: 'respond' }>; name: string }) {
+type ActionVariant = 'default' | 'outline';
+
+function RespondButtons({ action, name, variant }: { action: Extract<RowAction, { kind: 'respond' }>; name: string; variant: ActionVariant }) {
   const { t } = useTranslation();
   const approve = useApproveBookingRequest();
   const decline = useDeclineBookingRequest();
@@ -30,7 +32,7 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
   return (
     <>
       <Button
-        variant="outline"
+        variant={variant}
         size="sm"
         className={HOME_ACTION}
         loading={approve.isPending}
@@ -62,34 +64,34 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
   );
 }
 
-function TaskButton({ action, ariaLabel }: { action: Extract<RowAction, { kind: 'task' }>; ariaLabel: string }) {
+function TaskButton({ action, ariaLabel, variant }: { action: Extract<RowAction, { kind: 'task' }>; ariaLabel: string; variant: ActionVariant }) {
   const { openTask } = useTaskPanelParams();
   return (
-    <Button type="button" variant="outline" size="sm" className={HOME_ACTION} aria-label={ariaLabel} onClick={() => openTask(action.type, action.bookingId)}
+    <Button type="button" variant={variant} size="sm" className={HOME_ACTION} aria-label={ariaLabel} onClick={() => openTask(action.type, action.bookingId)}
       data-testid="home-work-task-action">
       {action.label}
     </Button>
   );
 }
 
-export function RowActionControl({ action, name }: { action: RowAction; name: string }) {
+export function RowActionControl({ action, name, variant = 'outline' }: { action: RowAction; name: string; variant?: ActionVariant }) {
   const { t } = useTranslation();
   const ariaLabel = t('dashboard.row.actionFor', { action: action.label, name });
   switch (action.kind) {
     case 'link':
       return (
-        <Button asChild variant="outline" size="sm" className={HOME_ACTION}>
+        <Button asChild variant={variant} size="sm" className={HOME_ACTION}>
           <Link to={action.to} aria-label={ariaLabel}>
             {action.label}
           </Link>
         </Button>
       );
     case 'respond':
-      return <RespondButtons action={action} name={name} />;
+      return <RespondButtons action={action} name={name} variant={variant} />;
     case 'task':
-      return <TaskButton action={action} ariaLabel={ariaLabel} />;
+      return <TaskButton action={action} ariaLabel={ariaLabel} variant={variant} />;
     case 'cleaning':
-      return <CleaningAssignButton action={action} name={name} className={HOME_ACTION} />;
+      return <CleaningAssignButton action={action} name={name} className={HOME_ACTION} variant={variant} />;
   }
 }
 

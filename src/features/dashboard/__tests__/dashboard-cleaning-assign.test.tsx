@@ -20,6 +20,8 @@ vi.mock('@/api/dashboard.api', () => ({
   dashboardApi: { getToday: vi.fn(), getOverview: vi.fn(), getIcalFeeds: vi.fn().mockResolvedValue([]) },
 }));
 vi.mock('@/api/stay-journey.api', () => ({ stayJourneyApi: { tasks: vi.fn(), journey: vi.fn(), remindCheckIn: vi.fn() } }));
+vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: () => ({}) }));
+vi.mock('@/queries/internalActivities', () => ({ useActivities: () => ({ data: [], isLoading: false, isError: false }) }));
 vi.mock('@/api/booking-cleaning.api', () => ({ bookingCleaningApi: { options: vi.fn(), assign: vi.fn() } }));
 vi.mock('@/features/stay-journey/task-panel/task-bodies', () => ({
   TaskBody: ({ type }: { type: string }) => createElement('p', { 'data-testid': 'task-body' }, `body ${type}`),

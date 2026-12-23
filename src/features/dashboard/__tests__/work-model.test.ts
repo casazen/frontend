@@ -7,7 +7,7 @@ import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import type { StayTask } from '@/types/stay-journey.types';
 import { buildTodoRows, type HomeRow } from '../lib/home-model';
 import {
-  balanceRows, buildWorkItems, isCheckInWork, groupWork, nextArrivalOf, plannerHrefOf, stayMoment, stayOf, stayTaskRows, workReason, workRows, workSubject,
+  balanceRows, buildWorkItems, isDueToday, nextArrivalOf, plannerHrefOf, stayMoment, stayOf, stayTaskRows, workReason, workRows, workSubject,
 } from '../lib/work-model';
 
 const TODAY = '2026-12-18';
@@ -53,28 +53,27 @@ const calendar = {
 
 let rows: HomeRow[];
 
-describe('«Su cosa lavorare»', () => {
+describe('the work of the Cruscotto', () => {
   beforeAll(async () => {
     await i18n.changeLanguage('it');
     rows = buildTodoRows(today, [], { propertyId: '', canWrite: true, hasPermission: () => true }, { t: i18n.t, locale: 'it' }, NOW);
   });
 
   it('buildWorkItems_GroupsByUrgencyAndOrdersByDeadlineThenPriority', () => {
-    const groups = groupWork(buildWorkItems(rows, today, calendar, NOW));
+    const items = buildWorkItems(rows, today, calendar, NOW);
 
-    expect(groups.map(({ group, items }) => [group, items.map((item) => item.bookingId ?? item.row.taskType)])).toEqual([
-      ['now', ['old']],
-      ['today', ['arr', 'ActivateProperty']],
-      ['later', ['req', 'later']],
+    expect(items.map((item) => [item.group, item.bookingId ?? item.row.taskType])).toEqual([
+      ['now', 'old'], ['today', 'arr'], ['today', 'ActivateProperty'], ['later', 'req'], ['later', 'later'],
     ]);
+    expect(items.filter(isDueToday)).toHaveLength(3);
   });
 
-  it('keeps undated messages and supplier payments separate even on arrival day', () => {
+  it('counts a guest who waits for an answer as work of today and leaves an undated supplier payment for later', () => {
     const undated = [
-      { id: 'message-arr', bookingId: 'arr', title: 'Rispondi', to: '/' },
       { id: 'pay', taskType: 'PayServiceRequest', title: 'Paga', to: '/' },
+      { id: 'message-other', dueToday: true, title: 'Rispondi', to: '/' },
     ];
-    expect(buildWorkItems(undated, today, calendar, NOW).map(item => item.group)).toEqual(['undated', 'undated']);
+    expect(buildWorkItems(undated, today, calendar, NOW).map(item => [item.row.id, item.group])).toEqual([['message-other', 'today'], ['pay', 'undated']]);
   });
 
   it('skips completed data collection without hiding pending identity checks or Alloggiati', () => {
@@ -98,8 +97,8 @@ describe('«Su cosa lavorare»', () => {
 
     expect(arrival?.stay).toMatchObject({ bookingCode: 'TEST-arr', channel: 'Airbnb', paymentState: 'Paid', checkIn: TODAY });
     expect(request?.propertyId).toBe('p2');
-    expect(workSubject(arrival!, TODAY, calendar, i18n.t, 'it')).toBe('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi');
-    expect(workSubject(request!, TODAY, calendar, i18n.t, 'it')).toBe('CTS Chalet Test · Ferri Test · TEST-REQ · arriva domani');
+    expect(workSubject(arrival!, TODAY, calendar, i18n.t, 'it')).toBe('VTS Villa Test · Ospite arr · arriva oggi');
+    expect(workSubject(request!, TODAY, calendar, i18n.t, 'it')).toBe('CTS Chalet Test · Ferri Test · arriva domani');
   });
 
   it('workReason_SaysTheFactOfTheActionAndItsDeadline', () => {
@@ -188,14 +187,6 @@ describe('everything the old cards listed', () => {
     expect(workRows(todo, tasks, balances).map((row) => row.id)).toEqual(['todo-2', 'todo-3', 'stay-checkin:arr', 'stay-payment:dep', 'balance-arr']);
   });
 
-  it('knows the check-in work, from the server and from the stay journey', () => {
-    const row = (extra: Partial<HomeRow>): HomeRow => ({ id: 'x', title: 'x', to: '/', ...extra });
-    expect([
-      row({ taskType: 'CompleteGuestCheckIn' }), row({ taskType: 'IdentityVerification' }), row({ stayTask: 'checkin' }), row({ stayTask: 'identity' }),
-      row({ taskType: 'SendAlloggiati' }), row({ stayTask: 'cleaning' }),
-    ].map((candidate) => isCheckInWork({ row: candidate }))).toEqual([true, true, true, true, false, false]);
-  });
-
   it('says the time of the arrival when the booking has one, and only the day otherwise', () => {
     const arriving = stayOf('arr', today, {
       ...calendar,
@@ -209,8 +200,8 @@ describe('everything the old cards listed', () => {
 });
 
 describe('texts of the work', () => {
-  it.each(['work', 'week'] as const)('dashboard.%s has the same keys in Italian and English', (part) => {
-    expect(keysOf(en.dashboard[part])).toEqual(keysOf(itLocale.dashboard[part]));
+  it('dashboard.work has the same keys in Italian and English', () => {
+    expect(keysOf(en.dashboard.work)).toEqual(keysOf(itLocale.dashboard.work));
   });
 
   it('every action with a reason has its sentence in both languages', () => {

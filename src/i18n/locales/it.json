@@ -3907,10 +3907,10 @@
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
           "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
           "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
-          "dashboardPlanner": "Cruscotto: «Su cosa lavorare» in cima, con due voci in anteprima e i gruppi Adesso, Oggi, Prossimi giorni e Senza scadenza, con l'immobile, l'ospite, la prenotazione, il perché e la scadenza di ogni attività; scegliendone una si apre «Di cosa si tratta» con il soggiorno, cosa viene dopo e lo stato, e sotto «La settimana nel planner», in sola lettura, evidenzia la riga e la barra. Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Nell'elenco ci sono anche i saldi da incassare di chi arriva o parte oggi (con «Registra incasso») e, con il percorso del soggiorno, le sue attività: il pulsante apre il pannello dell'attività come prima, e «Assegna» porta l'intervento di pulizia nella pagina Interventi. Quando la prenotazione ha l'orario d'arrivo previsto, la voce lo dice («arriva oggi alle 15:30»). Spento: tutto come prima.",
+          "dashboardPlanner": "Cruscotto: un solo elenco, «Da fare oggi», con ciò che la persona deve fare oggi: scaduto, bloccante, in scadenza oggi o un ospite che aspetta una risposta. Raccoglie il lavoro di tutte le pagine (soggiorni, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture) e ogni pulsante porta dove si fa. Sotto, le attività più avanti e «In attesa nelle altre pagine», con ogni voce di menu che ha qualcosa in attesa. Toccando una voce si apre il dettaglio con il soggiorno, cosa viene dopo e lo stato. Tessere, filtro immobile, numeri e planner non sono più nella pagina: le altre azioni sono nel menu «⋯». Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima.",
           "demoBookingSite": "Sito di prova con ospite fittizio e conferma senza pagamento.",
           "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
-          "dashboardCleaningAssign": "Cruscotto: in «Su cosa lavorare», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la pagina Interventi come prima.",
+          "dashboardCleaningAssign": "Cruscotto: in «Da fare oggi», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la pagina Interventi come prima.",
           "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima."
         }
       },
@@ -12669,16 +12669,8 @@
       "ofWhichOverdue": "di cui scaduto {{amount}}"
     },
     "work": {
-      "title": "Su cosa lavorare",
-      "openTodo": "Apri Da fare",
-      "groups": {
-        "now": "Adesso",
-        "today": "Oggi",
-        "later": "Prossimi giorni",
-        "undated": "Senza scadenza"
-      },
-      "empty": "Niente da fare: tutto in ordine.",
-      "emptyBooking": "Nessuna attività da fare per questa prenotazione.",
+      "title": "Da fare oggi",
+      "empty": "Per oggi non hai niente da fare.",
       "arrives": "arriva {{when}}",
       "leaves": "parte {{when}}",
       "day": {
@@ -12704,8 +12696,6 @@
       },
       "context": {
         "title": "Di cosa si tratta",
-        "close": "Chiudi il dettaglio",
-        "hint": "Scegli un'attività per vedere di cosa si tratta: immobile, prenotazione, ospite, cosa viene dopo e lo stato.",
         "activity": "Attività",
         "why": "Perché adesso",
         "detail": "Dettagli",
@@ -12713,7 +12703,6 @@
         "booking": "Prenotazione",
         "guest": "Ospite",
         "stay": "Soggiorno",
-        "when": "Quando",
         "next": "Dopo",
         "nothingNext": "Nessun arrivo nella settimana",
         "status": "Stato",
@@ -12723,17 +12712,10 @@
       "arrivesAt": "arriva {{when}} alle {{time}}",
       "balance": "Saldo da incassare",
       "toCollect": "Da incassare: {{amount}}.",
-      "onlyCheckIn": "Solo i check-in da completare",
-      "showAllWork": "Mostra tutto il lavoro",
-      "emptyCheckIn": "Nessun check-in da completare."
-    },
-    "week": {
-      "title": "La settimana nel planner",
-      "showAll": "Mostra tutti gli immobili",
-      "selected": "Selezionata: {{label}}",
-      "clear": "Togli la selezione",
-      "empty": "Nessun immobile ha soggiorni o attività questa settimana.",
-      "legendNote": "Le icone sono solo le attività che chiedono il tuo intervento; quelle già fatte non compaiono."
+      "incomplete": "Una parte delle attività non si è caricata: potrebbe mancare qualcosa. Ricarica la pagina.",
+      "later_one": "Un'altra attività più avanti",
+      "later_other": "Altre {{count}} attività più avanti",
+      "elsewhere": "In attesa nelle altre pagine"
     },
     "cleaningAssign": {
       "title": "Chi pulisce dopo la partenza",
@@ -27276,7 +27258,7 @@
           "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
           "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
           "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo.",
-          "Se «Su cosa lavorare» è attivo, il Cruscotto mostra sotto le tessere fino a due attività. «Vedi tutte» espande l’elenco e «Mostra meno» lo richiude. «Adesso» raccoglie le scadenze superate e i passaggi urgenti per il soggiorno. Seguono «Oggi», «Prossimi giorni» e «Senza scadenza». Ogni voce dice immobile, ospite, codice della prenotazione e quando arriva o parte, perché va fatta e entro quando, con il suo pulsante. Scegli una voce: accanto (su telefono in un foglio dal basso) «Di cosa si tratta» mostra soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner», che apre il Planner su quel giorno con la prenotazione aperta. Sotto, «La settimana nel planner» mostra oggi e i sei giorni dopo con le barre del Planner, solo da leggere, per gli immobili con un soggiorno o un'attività («Mostra tutti gli immobili» per gli altri): evidenzia la riga e la barra della voce scelta, e scegliendo una barra l'elenco mostra solo le attività di quella prenotazione finché non togli la selezione. Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione anche nel Planner. «Oggi» precede la settimana, e l'elenco completo è in Da fare. Nell'elenco ci sono anche i saldi da incassare di chi arriva o parte oggi e, con il percorso del soggiorno, le sue attività con il loro pannello; per la pulizia «Assegna» apre la pagina Interventi. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi. Se la prenotazione ha l'orario d'arrivo previsto, la voce lo mostra. «Vedi check-in e identità da verificare» in «Oggi» lascia nell'elenco solo i check-in, con «Solo i check-in da completare»: la × torna a tutto il lavoro."
+          "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Il pulsante di ogni voce apre la pagina o il pannello dove si fa. Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la pagina Interventi. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi."
         ]
       },
       "ical": {
