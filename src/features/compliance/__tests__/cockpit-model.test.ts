@@ -385,7 +385,7 @@ describe('buildCockpit and the traffic light (NF-52)', () => {
     );
 
     const [red, yellow] = model.fine.rows;
-    expect(yellow.reason).toBe('Se ne occupa il tuo channel manager: aspettiamo la ricevuta.');
+    expect(yellow.reason).toBe('Se ne occupa il tuo channel manager.');
     expect(red.reason).toBe("C'è qualcosa da fare.");
     expect(JSON.stringify(model)).not.toContain('a_code_of_a_newer_server');
   });
@@ -402,6 +402,20 @@ describe('buildCockpit and the traffic light (NF-52)', () => {
     expect(row.quiet).toBeUndefined();
     expect(row.title).toBe('Carica la ricevuta di Alloggiati Web: Mario Rossi');
     expect(focusToneOf(row)).toBe('info');
+  });
+
+  it('buildCockpit_AutomaticItem_IsToldApartWithoutCountingOrAsking', () => {
+    const waiting = { ...lit(booking('UploadAlloggiatiReceipt', 'b1', 'Mario Rossi'), 'Yellow', 'entrusted_to_channel_manager'), automatic: true };
+    const model = build(summaryOf({ receiptsToUpload: { count: 0, items: [waiting] } }));
+
+    expect(model.total).toBe(0);
+    expect(model.focus).toBeNull();
+    expect(model.fine.rows).toEqual([]);
+    expect(model.lights).toMatchObject({ lightsOn: true, needs: 0, yellow: 0 });
+    const [row] = model.automatic;
+    expect(row).toMatchObject({ quiet: true, reason: 'Se ne occupa il tuo channel manager.' });
+    expect(row.title).not.toContain('Carica');
+    expect(row.drawer).toBeUndefined();
   });
 
   it('buildCockpit_SectionsOfTheLight_AreInTheirLevels', () => {

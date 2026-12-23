@@ -232,7 +232,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
       case 'compliance': {
         const line = step.line;
         if (!line) return { title: t('booking.next.compliance.waiting.title'), primary: toBookings };
-        const route = complianceActionRoute(line.item, hasPermission);
+        const route = line.item.automatic ? null : complianceActionRoute(line.item, hasPermission);
         const mayAct = hasPermission('short-rent', COMPLIANCE_ACTION_TARGETS[line.action].write);
         const action: CalmAction = route
           ? { label: mayAct ? t(`dashboard.todo.${line.action}.cta`) : t('dashboard.todo.open'), href: route, testId: 'booking-next-compliance' }

@@ -3957,7 +3957,8 @@
           "demoBookingSite": "Test site with a fictional guest and confirmation without payment.",
           "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
           "dashboardCleaningAssign": "Dashboard: in «To do today», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the cleaning request already filled in with the stay.",
-          "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before."
+          "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before.",
+          "hostTaskAutomation": "Automatic tasks: what CasaZen can do by itself is no longer asked. Every morning it looks on Alloggiati Web for the receipts of the arrival days with the saved credentials, whoever sent the guests (production only). Communications entrusted to the channel manager, and the ISTAT it sends, do not ask for the receipt. The cleaning goes to the supplier chosen on the property 7 days before departure, if the organization has no cleaning routine. An iCal calendar that does not update shows after 2 hours. Still to do: refusals, failed sends, refused credentials, an inactive connection. Off: every item is asked as before."
         }
       },
       "operations": {
@@ -10610,6 +10611,11 @@
         "notConfirmed": "Final confirmation",
         "composition": "Guest composition",
         "guestData": "Guest details"
+      },
+      "automatic": {
+        "toggle_one": "CasaZen takes care of it: {{count}} communication in progress",
+        "toggle_other": "CasaZen takes care of it: {{count}} communications in progress",
+        "body": "You have nothing to do. If something goes wrong, we tell you here and on the Dashboard."
       }
     },
     "item": {
@@ -10661,7 +10667,7 @@
       "alloggiati_incomplete": "Alloggiati Web took only some of the guests: the stay is not complete.",
       "alloggiati_not_sent": "Alloggiati Web has not been sent yet.",
       "alloggiati_sending": "The communication to Alloggiati Web is in progress.",
-      "awaiting_receipt": "It was sent: the receipt still has to be archived.",
+      "awaiting_receipt": "It was sent: we are waiting for the receipt.",
       "checkout_due": "The departure has to be closed.",
       "cin_invalid": "The CIN is not in the right format.",
       "cin_missing": "The CIN is missing.",
@@ -10670,7 +10676,7 @@
       "connection_unverified": "We cannot tell whether the automatic send is active: confirm it yourself.",
       "credentials_refused": "The Questura refused the credentials: enter them again.",
       "deadline_overdue": "The deadline has passed and there is no proof.",
-      "entrusted_to_channel_manager": "Your channel manager takes care of it: we are waiting for the receipt.",
+      "entrusted_to_channel_manager": "Your channel manager takes care of it.",
       "evidence_missing": "The archived proof is missing.",
       "external_verification_required": "The result is only in your channel manager: CasaZen cannot see it, check it there.",
       "guest_data_missing": "Some guest details needed for Alloggiati Web are missing.",
@@ -10684,7 +10690,8 @@
       "receipt_archived": "The receipt is archived.",
       "receipt_missing": "It was sent, but the receipt is not archived: upload it.",
       "selfie_awaited": "We are waiting for the guest's selfie before the arrival.",
-      "short_stay_at_risk": "Short stay (6 hours to send): the guests are not entrusted to your channel manager. Send Alloggiati Web yourself."
+      "short_stay_at_risk": "Short stay (6 hours to send): the guests are not entrusted to your channel manager. Send Alloggiati Web yourself.",
+      "receipt_of_day_archived": "The receipt of the day is archived. It does not list the guests, so by itself it does not prove this stay."
     },
     "row": {
       "named": "{{what}}: {{label}}"
@@ -11720,7 +11727,8 @@
       "period_open": "The period is still open: the deadline has not passed.",
       "receipt_archived": "The receipt is archived.",
       "receipt_missing": "The communication shows as sent but the receipt is not in the archive.",
-      "short_stay_at_risk": "Short stay (6-hour term): the guests were not handed to your channel manager."
+      "short_stay_at_risk": "Short stay (6-hour term): the guests were not handed to your channel manager.",
+      "receipt_of_day_archived": "The receipt of the day is archived, but it does not list the guests: by itself it does not prove this stay."
     },
     "source": {
       "casazen_receipt": "Downloaded by CasaZen",
@@ -11793,7 +11801,8 @@
         "stays_one": "{{count}} stay is now in order.",
         "stays_other": "{{count}} stays are now in order.",
         "staysNone": "No stay is in order with this receipt.",
-        "title": "Receipt saved"
+        "title": "Receipt saved",
+        "another": "Upload another receipt"
       },
       "portalBody": "Sign in to the portal with your account and look for the receipt: it is ready the day after the send and can be downloaded for 30 days. Download it as a PDF.",
       "portalLink": "Open the Alloggiati Web portal",
@@ -27349,7 +27358,7 @@
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
-          "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page."
+          "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page. If automatic tasks are on, what CasaZen can do by itself does not appear: receipts of automatic sends, ISTAT entrusted to your channel manager, the cleaning with the supplier already set and iCal calendars stuck for less than 2 hours. If something fails, the item comes back here."
         ]
       },
       "ical": {
@@ -27407,7 +27416,7 @@
           "When several statuses appear in Compliance, select a count to show just those rows. Open Tourist tax to see municipalities with a balance due first and download available receipts.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
-          "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
+          "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there. If automatic tasks are on, save the Alloggiati Web credentials once in the police and ISTAT sending settings of the property: every morning CasaZen looks for the receipts of the arrival days and archives them, whoever sent the guests. Communications sent by your channel manager or by CasaZen are under «CasaZen takes care of it» and ask for nothing. We tell you if the credentials are refused, if a send fails or if the receipt cannot be found after 5 days. The receipt of the day does not list the guests and by itself does not prove a single stay.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
@@ -27536,7 +27545,7 @@
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When the marketplace supplier accepts, pay with Stripe in CasaZen. For a €200 supplier fee the commission is €20 and you pay €220. The supplier provides evidence after the service. You have the time shown in the summary (usually 24 hours) to report a problem. Funds are released automatically if there is no dispute. Unlink the stay to book outside it.",
           "With your trusted suppliers (the ones you invited yourself) you can also write on WhatsApp: use Message on WhatsApp in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list or in the contacts of their page. With CasaZen marketplace suppliers you communicate only inside CasaZen, so they have no such button. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
-          "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange».",
+          "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange». If automatic tasks are on and you have no cleaning routine, CasaZen sends the request to the supplier set on the property 7 days before each departure; if you have a routine, even a paused one, the routine decides.",
           "Open Invoices in the supplier menu or Settings at the bottom. Save your tax details in Settings › Invoicing. Open a paid request to check its invoice and download the XML when available. With submission enabled, you can correct eligible details and confirm resubmission after a rejection. Use New invoice in Invoices for sales without an order. Without the module, submit XML files through your own provider. Always check legal preservation.",
           "If the feature is on, from the agency settings → Trusted suppliers you can manage a supplier’s portal on its behalf. Tick the option in the invite or turn it on with Edit, then use «Open supplier portal». You can create services, manage the schedule and accept only your agency’s requests. The supplier’s other jobs show as busy time without the customer’s name, and the profile and billing stay out of reach. Leave with «Leave the portal».",
           "In Interventions, for short and long rentals, the “Problem reported” label next to the status marks an open report, “Dispute closed” one decided or withdrawn. While the report is open, the request page refreshes on its own every minute, for you, for the supplier and for whoever booked from the supplier’s site.",
@@ -28333,11 +28342,12 @@
       "selectNone": "Select none",
       "someFailed": "Properties saved: {{saved}}. Not saved: {{failed}}. Below you find the reason for each.",
       "title": "Who cleans, for many properties",
-      "unknownProperty": "Property"
+      "unknownProperty": "Property",
+      "automaticHint": "The cleaning starts by itself 7 days before each departure. To decide when yourself, use the routine «Cleaning at check-out»."
     },
     "cancel": "Cancel",
     "chooseSupplier": "Choose a supplier",
-    "description": "Who cleans when the guests leave, at what price and at what time. The routine «Cleaning at check-out» makes the cleaning by itself for every stay.",
+    "description": "Who cleans when the guests leave, at what price and at what time.",
     "edit": "Edit",
     "fields": {
       "active": "Automatic cleaning on",
@@ -28356,7 +28366,9 @@
       "price": "What the cleaner asks for each cleaning, in {{currency}} (the currency of the property).",
       "time": "If you leave it empty, the cleaning starts at the check-out time of the property or, if the property has none, at a default time.",
       "timeDefault": "If you leave it empty, the cleaning starts at {{time}}: the property has no check-out time.",
-      "timeProperty": "If you leave it empty, the cleaning starts at the check-out time of the property ({{time}})."
+      "timeProperty": "If you leave it empty, the cleaning starts at the check-out time of the property ({{time}}).",
+      "activeOnAutomatic": "On: CasaZen uses it for every stay, 7 days before departure. If you have a cleaning routine, the routine decides.",
+      "activeOffAutomatic": "Off: the setting stays saved, but no cleaning starts by itself."
     },
     "legacyStaff": "A member of the staff was chosen for this property, which is no longer supported: whoever cleans must be a supplier. Until you choose one, no cleaning starts by itself.",
     "loadError": "We cannot read who cleans this property: we do not know how it is set.",

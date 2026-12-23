@@ -149,6 +149,15 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
     setFileProblem(chosen !== null && chosen.type !== '' && !ACCEPTED_TYPES.includes(chosen.type));
   };
 
+  // The next receipt is of another day of the same account: the properties stay chosen.
+  const uploadAnother = () => {
+    upload.reset();
+    setFile(null);
+    setFileProblem(false);
+    setDay('');
+    setConfirmedFor(null);
+  };
+
   const toggleFlat = (id: string, covers: boolean) => {
     upload.reset();
     setOthers((current) => (covers ? [...current.filter((other) => other !== id), id] : current.filter((other) => other !== id)));
@@ -194,6 +203,11 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
         </div>
 
         <DialogFooter>
+          {isReceipt ? (
+            <Button type="button" variant="outline" onClick={uploadAnother} data-testid="proof-upload-outcome-another">
+              {t('complianceArchive.upload.outcome.another')}
+            </Button>
+          ) : null}
           <Button type="button" onClick={onClose} data-testid="proof-upload-outcome-close">
             {t('complianceArchive.upload.outcome.close')}
           </Button>

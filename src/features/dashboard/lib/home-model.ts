@@ -442,6 +442,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
 
   const failing = feeds
     .filter((feed) => feed.lastImportStatus === 'Failure' || feed.lastImportStatus === 'PartialFailure')
+    .filter((feed) => !feed.retryingAutomatically)
     .filter((feed) => inScope(feed.propertyId))
     .map(
       (feed): HomeRow => ({

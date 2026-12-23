@@ -210,7 +210,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
     const block = await screen.findByTestId('booking-next-step');
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
     expect(block).toHaveTextContent('Un adempimento è in corso');
-    expect(block).toHaveTextContent('Se ne occupa il tuo channel manager: aspettiamo la ricevuta.');
+    expect(block).toHaveTextContent('Se ne occupa il tuo channel manager.');
     expect(block).toHaveAttribute('data-tone', 'info');
     expect(block).not.toHaveTextContent('Tocca a te');
   });
