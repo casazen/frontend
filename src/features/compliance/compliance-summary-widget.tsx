@@ -110,6 +110,7 @@ export function ComplianceSummaryWidget() {
   const [showAllChore, setShowAllChore] = useState(false);
   const [selection, select] = useState<LightState>();
   const [showGreen, setShowGreen] = useState(false);
+  const [showAutomatic, setShowAutomatic] = useState(false);
   const [showActive, setShowActive] = useState(false);
 
   if (!model || summary.isError) {
@@ -196,6 +197,21 @@ export function ComplianceSummaryWidget() {
         >
           <RowList rows={shown(chore.rows, showAllChore)} solidId={solidId} />
         </PlainSection>
+      ) : null}
+
+      {!filter && model.automatic.length > 0 ? (
+        <Disclosure
+          id="compliance-automatic-rows"
+          testId="compliance-summary-automatic"
+          label={t('compliance.cockpit.automatic.toggle', { count: model.automatic.length })}
+          open={showAutomatic}
+          onToggle={() => setShowAutomatic((value) => !value)}
+        >
+          <div data-testid="compliance-summary-automatic-section" className="space-y-2">
+            <p className="text-sm text-foreground/70">{t('compliance.cockpit.automatic.body')}</p>
+            <RowList rows={model.automatic} solidId={solidId} />
+          </div>
+        </Disclosure>
       ) : null}
 
       {!filter && model.green.length > 0 ? (

@@ -481,7 +481,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
 
   return (
     <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", wide && WIDE_COLUMNS, className)}>
-      <div className="min-w-0 rounded-lg border bg-card text-card-foreground">
+      <div data-guide="wizard" className="min-w-0 rounded-lg border bg-card text-card-foreground">
         {showResume && draft.restored && (
           <Alert
             variant="info"

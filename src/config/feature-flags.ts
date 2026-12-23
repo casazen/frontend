@@ -123,6 +123,7 @@ export type FeatureFlagKey =
   | 'paymentReceivables'
   | 'dashboardPlanner'
   | 'dashboardCleaningAssign'
+  | 'hostTaskAutomation'
   | 'ownerMonthlyStatement';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
@@ -577,6 +578,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
   // Off, it opens the Interventions page as before.
   dashboardCleaningAssign: false,
+  // What CasaZen can do alone is no longer asked: receipts looked for on Alloggiati Web, months entrusted to the channel manager, cleaning by the
+  // usual supplier, short iCal failures (backend `HostTaskAutomation`). Off, each one is a task as before.
+  hostTaskAutomation: false,
   // One statement per owner and month across its properties, the calendar of the transfers and the balance per property (backend `OwnerMonthlyStatement`).
   ownerMonthlyStatement: false,
 };

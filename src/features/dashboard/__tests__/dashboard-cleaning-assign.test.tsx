@@ -130,7 +130,7 @@ describe('«Assegna» of a cleaning on the Cruscotto', () => {
 
     const list = await screen.findByTestId('home-work');
     const link = await within(list).findByRole('link', { name: /^Assegna:/ });
-    expect(link).toHaveAttribute('href', '/app/short-rent/interventions/request?propertyId=p1&bookingId=dep&type=cleaning');
+    expect(link).toHaveAttribute('href', '/app/short-rent/interventions/request?propertyId=p1&bookingId=dep&type=cleaning&guide=cleaningAssign');
     expect(bookingCleaningApi.options).not.toHaveBeenCalled();
   });
 
@@ -199,7 +199,7 @@ describe('«Assegna» of a cleaning on the Cruscotto', () => {
     fireEvent.click(await assignButton());
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByTestId('cleaning-assign-empty')).toHaveTextContent('Nessun fornitore di pulizia per questo immobile.');
-    expect(within(dialog).getByRole('link', { name: /Apri Interventi/ })).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=dep');
+    expect(within(dialog).getByRole('link', { name: /Apri Interventi/ })).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=dep&guide=cleaningAssign');
   });
 
   it('closes with Esc and gives the focus back to «Assegna»', async () => {

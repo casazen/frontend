@@ -1,1 +1,289 @@
-{"v": 3, "attachments": {}, "boards": {"Main.dc.html": {"h": 1260, "page": "indice", "title": "Seguito del mockup principale", "w": 1440, "x": 0, "y": 0, "expand": "fill"}, "CruscottoPlanner.dc.html": {"h": 3520, "page": "operativita", "title": "S8 · Cruscotto › Da fare oggi", "w": 1440, "x": 0, "y": 0, "expand": "fill"}, "CruscottoPlanner390.dc.html": {"h": 2400, "page": "operativita", "title": "S8 · Cruscotto › Da fare oggi · 390 px", "w": 3010, "x": 1520, "y": 0}, "ReportIlMese.dc.html": {"h": 2300, "page": "contabilita", "title": "S1 · Contabilità › Report › Il mese: i numeri del Cruscotto", "w": 1440, "x": 0, "y": 0, "expand": "fill"}, "ReportIlMese390.dc.html": {"h": 1359, "page": "contabilita", "title": "S1 · Report › Il mese · 390 px", "w": 900, "x": 1520, "y": 0}, "BonificiCalendario.dc.html": {"h": 1900, "page": "contabilita", "title": "S2 · Chiusura mensile › Calendario dei bonifici", "w": 1440, "x": 0, "y": 2420, "expand": "fill"}, "BonificiCalendario390.dc.html": {"h": 1341, "page": "contabilita", "title": "S2 · Calendario dei bonifici · 390 px", "w": 900, "x": 1520, "y": 2420}, "SaldoImmobile.dc.html": {"h": 2335, "page": "contabilita", "title": "S3 · Saldo per immobile", "w": 1440, "x": 0, "y": 4440, "expand": "fill"}, "SaldoImmobile390.dc.html": {"h": 1240, "page": "contabilita", "title": "S3 · Saldo per immobile · 390 px", "w": 900, "x": 1520, "y": 4440}, "EstrattoProprietario.dc.html": {"h": 5460, "page": "contabilita", "title": "S7 · Chiusura mensile › Estratto del proprietario", "w": 1440, "x": 0, "y": 6860, "expand": "fill"}, "EstrattoProprietario390.dc.html": {"h": 2100, "page": "contabilita", "title": "S7 · Estratto del proprietario · 390 px", "w": 1340, "x": 1520, "y": 6860}, "OspitiConsensi.dc.html": {"h": 2160, "page": "ospiti", "title": "S4 · CRM e marketing › Ospiti › Consensi", "w": 1440, "x": 0, "y": 0, "expand": "fill"}, "OspitiConsensi390.dc.html": {"h": 1240, "page": "ospiti", "title": "S4 · Consensi · 390 px", "w": 900, "x": 1520, "y": 0}, "VisteSalvate.dc.html": {"h": 2269, "page": "ospiti", "title": "S5 · Viste salvate negli elenchi", "w": 1440, "x": 0, "y": 2280, "expand": "fill"}, "VisteSalvate390.dc.html": {"h": 1240, "page": "ospiti", "title": "S5 · Viste salvate · 390 px", "w": 900, "x": 1520, "y": 2280}, "DistintaRigaIntervento.dc.html": {"h": 1720, "page": "distinte", "title": "S6 · Distinta › riga «Intervento»: pannello della riga", "w": 1440, "x": 0, "y": 0, "expand": "fill"}, "DistintaRigaIntervento390.dc.html": {"h": 1240, "page": "distinte", "title": "S6 · Riga «Intervento» e avviso al fornitore · 390 px", "w": 900, "x": 1520, "y": 0}, "CzSidebar.dc.html": {"h": 1100, "page": "componenti", "title": "Componente · Sidebar", "w": 256, "x": 0, "y": 0}, "CzHeader.dc.html": {"h": 64, "page": "componenti", "title": "Componente · Intestazione", "w": 1184, "x": 336, "y": 0}, "GiroSoldi.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1850, "title": "S9 · Il giro dei soldi e gli ID Stripe", "page": "richieste", "expand": "fill"}, "GiroSoldi390.dc.html": {"x": 1520, "y": 0, "w": 1370, "h": 1580, "title": "S9 · Il giro dei soldi · 390 px", "page": "richieste", "expand": "fill"}, "HostEsiti.dc.html": {"x": 0, "y": 1970, "w": 1440, "h": 5640, "title": "S10 · Interventi › Dalla richiesta al rimborso (host)", "page": "richieste", "expand": "fill"}, "HostEsiti390.dc.html": {"x": 1520, "y": 1970, "w": 4240, "h": 1390, "title": "S10 · Interventi › Dalla richiesta al rimborso · 390 px", "page": "richieste", "expand": "fill"}, "FornitoreEsiti.dc.html": {"x": 0, "y": 7730, "w": 1440, "h": 6240, "title": "S11 · Portale fornitori › Dalla richiesta all'incasso, Contestazioni", "page": "richieste", "expand": "fill"}, "FornitoreEsiti390.dc.html": {"x": 1520, "y": 7730, "w": 4662, "h": 1360, "title": "S11 · Portale fornitori › Dalla richiesta all'incasso · 390 px", "page": "richieste", "expand": "fill"}}, "createdOnFiles": {"at": "2026-12-21T09:00:00Z", "v": 1}, "designSystems": [], "launch": {"page": "indice", "view": "canvas"}, "notes": {}, "order": ["Main.dc.html", "CruscottoPlanner.dc.html", "CruscottoPlanner390.dc.html", "ReportIlMese.dc.html", "ReportIlMese390.dc.html", "BonificiCalendario.dc.html", "BonificiCalendario390.dc.html", "SaldoImmobile.dc.html", "SaldoImmobile390.dc.html", "EstrattoProprietario.dc.html", "EstrattoProprietario390.dc.html", "OspitiConsensi.dc.html", "OspitiConsensi390.dc.html", "VisteSalvate.dc.html", "VisteSalvate390.dc.html", "DistintaRigaIntervento.dc.html", "DistintaRigaIntervento390.dc.html", "CzSidebar.dc.html", "CzHeader.dc.html", "GiroSoldi.dc.html", "GiroSoldi390.dc.html", "HostEsiti.dc.html", "HostEsiti390.dc.html", "FornitoreEsiti.dc.html", "FornitoreEsiti390.dc.html"], "pages": [{"id": "indice", "name": "Indice del seguito"}, {"id": "operativita", "name": "Operatività · Cruscotto e planner"}, {"id": "contabilita", "name": "Contabilità · Report, bonifici e saldi"}, {"id": "ospiti", "name": "Ospiti e liste · Consensi e viste salvate"}, {"id": "distinte", "name": "Distinte e fornitori · Riga «Intervento»"}, {"id": "richieste", "name": "Richieste ai fornitori · Soldi, contestazioni, rimborsi"}, {"id": "componenti", "name": "Componenti condivisi"}], "title": "CasaZen · Mockup (seguito)"}
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Main.dc.html": {
+   "h": 1260,
+   "page": "indice",
+   "title": "Seguito del mockup principale",
+   "w": 1440,
+   "x": 0,
+   "y": 0,
+   "expand": "fill"
+  },
+  "CruscottoPlanner.dc.html": {
+   "h": 3520,
+   "page": "operativita",
+   "title": "S8 · Cruscotto › Da fare oggi",
+   "w": 1440,
+   "x": 0,
+   "y": 0,
+   "expand": "fill"
+  },
+  "CruscottoPlanner390.dc.html": {
+   "h": 2400,
+   "page": "operativita",
+   "title": "S8 · Cruscotto › Da fare oggi · 390 px",
+   "w": 3010,
+   "x": 1520,
+   "y": 0
+  },
+  "ReportIlMese.dc.html": {
+   "h": 2300,
+   "page": "contabilita",
+   "title": "S1 · Contabilità › Report › Il mese: i numeri del Cruscotto",
+   "w": 1440,
+   "x": 0,
+   "y": 0,
+   "expand": "fill"
+  },
+  "ReportIlMese390.dc.html": {
+   "h": 1359,
+   "page": "contabilita",
+   "title": "S1 · Report › Il mese · 390 px",
+   "w": 900,
+   "x": 1520,
+   "y": 0
+  },
+  "BonificiCalendario.dc.html": {
+   "h": 1900,
+   "page": "contabilita",
+   "title": "S2 · Chiusura mensile › Calendario dei bonifici",
+   "w": 1440,
+   "x": 0,
+   "y": 2420,
+   "expand": "fill"
+  },
+  "BonificiCalendario390.dc.html": {
+   "h": 1341,
+   "page": "contabilita",
+   "title": "S2 · Calendario dei bonifici · 390 px",
+   "w": 900,
+   "x": 1520,
+   "y": 2420
+  },
+  "SaldoImmobile.dc.html": {
+   "h": 2335,
+   "page": "contabilita",
+   "title": "S3 · Saldo per immobile",
+   "w": 1440,
+   "x": 0,
+   "y": 4440,
+   "expand": "fill"
+  },
+  "SaldoImmobile390.dc.html": {
+   "h": 1240,
+   "page": "contabilita",
+   "title": "S3 · Saldo per immobile · 390 px",
+   "w": 900,
+   "x": 1520,
+   "y": 4440
+  },
+  "EstrattoProprietario.dc.html": {
+   "h": 5460,
+   "page": "contabilita",
+   "title": "S7 · Chiusura mensile › Estratto del proprietario",
+   "w": 1440,
+   "x": 0,
+   "y": 6860,
+   "expand": "fill"
+  },
+  "EstrattoProprietario390.dc.html": {
+   "h": 2100,
+   "page": "contabilita",
+   "title": "S7 · Estratto del proprietario · 390 px",
+   "w": 1340,
+   "x": 1520,
+   "y": 6860
+  },
+  "OspitiConsensi.dc.html": {
+   "h": 2160,
+   "page": "ospiti",
+   "title": "S4 · CRM e marketing › Ospiti › Consensi",
+   "w": 1440,
+   "x": 0,
+   "y": 0,
+   "expand": "fill"
+  },
+  "OspitiConsensi390.dc.html": {
+   "h": 1240,
+   "page": "ospiti",
+   "title": "S4 · Consensi · 390 px",
+   "w": 900,
+   "x": 1520,
+   "y": 0
+  },
+  "VisteSalvate.dc.html": {
+   "h": 2269,
+   "page": "ospiti",
+   "title": "S5 · Viste salvate negli elenchi",
+   "w": 1440,
+   "x": 0,
+   "y": 2280,
+   "expand": "fill"
+  },
+  "VisteSalvate390.dc.html": {
+   "h": 1240,
+   "page": "ospiti",
+   "title": "S5 · Viste salvate · 390 px",
+   "w": 900,
+   "x": 1520,
+   "y": 2280
+  },
+  "DistintaRigaIntervento.dc.html": {
+   "h": 1720,
+   "page": "distinte",
+   "title": "S6 · Distinta › riga «Intervento»: pannello della riga",
+   "w": 1440,
+   "x": 0,
+   "y": 0,
+   "expand": "fill"
+  },
+  "DistintaRigaIntervento390.dc.html": {
+   "h": 1240,
+   "page": "distinte",
+   "title": "S6 · Riga «Intervento» e avviso al fornitore · 390 px",
+   "w": 900,
+   "x": 1520,
+   "y": 0
+  },
+  "CzSidebar.dc.html": {
+   "h": 1100,
+   "page": "componenti",
+   "title": "Componente · Sidebar",
+   "w": 256,
+   "x": 0,
+   "y": 0
+  },
+  "CzHeader.dc.html": {
+   "h": 64,
+   "page": "componenti",
+   "title": "Componente · Intestazione",
+   "w": 1184,
+   "x": 336,
+   "y": 0
+  },
+  "GiroSoldi.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1850,
+   "title": "S9 · Il giro dei soldi e gli ID Stripe",
+   "page": "richieste",
+   "expand": "fill"
+  },
+  "GiroSoldi390.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1370,
+   "h": 1580,
+   "title": "S9 · Il giro dei soldi · 390 px",
+   "page": "richieste",
+   "expand": "fill"
+  },
+  "HostEsiti.dc.html": {
+   "x": 0,
+   "y": 1970,
+   "w": 1440,
+   "h": 5640,
+   "title": "S10 · Interventi › Dalla richiesta al rimborso (host)",
+   "page": "richieste",
+   "expand": "fill"
+  },
+  "HostEsiti390.dc.html": {
+   "x": 1520,
+   "y": 1970,
+   "w": 4240,
+   "h": 1390,
+   "title": "S10 · Interventi › Dalla richiesta al rimborso · 390 px",
+   "page": "richieste",
+   "expand": "fill"
+  },
+  "FornitoreEsiti.dc.html": {
+   "x": 0,
+   "y": 7730,
+   "w": 1440,
+   "h": 6240,
+   "title": "S11 · Portale fornitori › Dalla richiesta all'incasso, Contestazioni",
+   "page": "richieste",
+   "expand": "fill"
+  },
+  "FornitoreEsiti390.dc.html": {
+   "x": 1520,
+   "y": 7730,
+   "w": 4662,
+   "h": 1360,
+   "title": "S11 · Portale fornitori › Dalla richiesta all'incasso · 390 px",
+   "page": "richieste",
+   "expand": "fill"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-21T09:00:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "page": "indice",
+  "view": "canvas"
+ },
+ "notes": {},
+ "order": [
+  "Main.dc.html",
+  "CruscottoPlanner.dc.html",
+  "CruscottoPlanner390.dc.html",
+  "ReportIlMese.dc.html",
+  "ReportIlMese390.dc.html",
+  "BonificiCalendario.dc.html",
+  "BonificiCalendario390.dc.html",
+  "SaldoImmobile.dc.html",
+  "SaldoImmobile390.dc.html",
+  "EstrattoProprietario.dc.html",
+  "EstrattoProprietario390.dc.html",
+  "OspitiConsensi.dc.html",
+  "OspitiConsensi390.dc.html",
+  "VisteSalvate.dc.html",
+  "VisteSalvate390.dc.html",
+  "DistintaRigaIntervento.dc.html",
+  "DistintaRigaIntervento390.dc.html",
+  "CzSidebar.dc.html",
+  "CzHeader.dc.html",
+  "GiroSoldi.dc.html",
+  "GiroSoldi390.dc.html",
+  "HostEsiti.dc.html",
+  "HostEsiti390.dc.html",
+  "FornitoreEsiti.dc.html",
+  "FornitoreEsiti390.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "indice",
+   "name": "Indice del seguito"
+  },
+  {
+   "id": "operativita",
+   "name": "Operatività · Cruscotto e planner"
+  },
+  {
+   "id": "contabilita",
+   "name": "Contabilità · Report, bonifici e saldi"
+  },
+  {
+   "id": "ospiti",
+   "name": "Ospiti e liste · Consensi e viste salvate"
+  },
+  {
+   "id": "distinte",
+   "name": "Distinte e fornitori · Riga «Intervento»"
+  },
+  {
+   "id": "richieste",
+   "name": "Richieste ai fornitori · Soldi, contestazioni, rimborsi"
+  },
+  {
+   "id": "componenti",
+   "name": "Componenti condivisi"
+  }
+ ],
+ "title": "CasaZen · Mockup (seguito)"
+}

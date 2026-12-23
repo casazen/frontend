@@ -76,6 +76,8 @@ export interface CockpitModel {
   start: CockpitTierModel;
   chore: CockpitTierModel;
   green: CockpitRow[];
+  /** In progress with nothing to do for the host (`automatic`): told apart, never counted. */
+  automatic: CockpitRow[];
   activeProperties: CockpitRow[];
   total: number;
   lights: LightSummary;
@@ -212,11 +214,12 @@ function rowOf(item: ComplianceSummaryItem, section: Section, tier: CockpitTier,
 
   const light = lightStateOf(item.light);
   const done = light === 'green';
+  const automatic = item.automatic === true;
   const period = periodName(item.period, locale) || t('compliance.item.noPeriod');
   // An item the API says is in order is not asked of the host ("Invia Alloggiati Web: ..."): the row names what is done.
   const title = !known
     ? item.label
-    : done
+    : done || automatic
       ? t('compliance.row.named', { what: t(`compliance.item.${item.action}`, { period }), label: item.label })
       : t(`dashboard.todo.${item.action}.title`, { label: item.label, period });
 
@@ -232,7 +235,7 @@ function rowOf(item: ComplianceSummaryItem, section: Section, tier: CockpitTier,
     detail: done ? undefined : missingDetail(item, context),
     light,
     reason: reasonText(item.reason, light, context),
-    note: tier === 'fine' && !done ? (deadlineNote(facts.dueAt, context, now) ?? unknownDeadlineNote(item, facts.dueAt, context)) : undefined,
+    note: tier === 'fine' && !done && !automatic ? (deadlineNote(facts.dueAt, context, now) ?? unknownDeadlineNote(item, facts.dueAt, context)) : undefined,
     // The state of the Alloggiati Web communication is what the reason says once the API sends the light: one pill, not two.
     badge:
       section.group === 'property'
@@ -242,8 +245,8 @@ function rowOf(item: ComplianceSummaryItem, section: Section, tier: CockpitTier,
           : undefined,
     to,
     cta: canWrite ? cta : t('dashboard.todo.open'),
-    quiet: done ? true : undefined,
-    drawer: done ? undefined : drawerTargetOf(item),
+    quiet: done || automatic ? true : undefined,
+    drawer: done || automatic ? undefined : drawerTargetOf(item),
   };
 }
 
@@ -310,6 +313,7 @@ export function buildCockpit(summary: ComplianceSummaryResult, extras: CockpitEx
     chore: { ranked: [], total: 0, hidden: 0 },
   };
   const greens: Ranked[] = [];
+  const inHand: Ranked[] = [];
   const attentionPropertyIds = new Set<string>();
   const seen = new Set<string>();
 
@@ -317,7 +321,7 @@ export function buildCockpit(summary: ComplianceSummaryResult, extras: CockpitEx
     const tier = TIER_OF_FIELD[section.field];
     const level = tiers[tier];
     const items = sectionItems(summary, section.field);
-    const listedNeeding = items.filter((item) => lightStateOf(item.light) !== 'green').length;
+    const listedNeeding = items.filter((item) => lightStateOf(item.light) !== 'green' && !item.automatic).length;
     level.total += Math.max(sectionCount(summary, section.field), listedNeeding);
     level.hidden += Math.max(0, sectionCount(summary, section.field) - listedNeeding);
 
@@ -331,6 +335,10 @@ export function buildCockpit(summary: ComplianceSummaryResult, extras: CockpitEx
       const ranked: Ranked = { row, due: dueTime(dueAt), order, index, suspended: row.badge?.kind === 'property' && row.badge.status === 'Suspended' };
       if (row.light === 'green') {
         greens.push(ranked);
+        return;
+      }
+      if (item.automatic) {
+        inHand.push(ranked);
         return;
       }
       level.ranked.push(ranked);
@@ -379,6 +387,7 @@ export function buildCockpit(summary: ComplianceSummaryResult, extras: CockpitEx
     start,
     chore,
     green: greens.sort((a, b) => a.order - b.order || a.index - b.index).map(({ row }) => row),
+    automatic: inHand.sort((a, b) => a.order - b.order || a.index - b.index).map(({ row }) => row),
     activeProperties,
     total: fine.total + start.total + chore.total,
     lights: summarizeLights(summary),

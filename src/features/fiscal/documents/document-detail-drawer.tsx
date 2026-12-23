@@ -57,7 +57,7 @@ function DrawerBody({ documentId, flags, canWrite, canReadBookings, intent, onCl
 
   if (correcting !== null && canCorrect) {
     return (
-      <div className="space-y-5 pb-6" data-testid="fiscal-document-detail" data-correcting={correcting}>
+      <div className="space-y-5 pb-6" data-testid="fiscal-document-detail" data-guide="fiscal-document" data-correcting={correcting}>
         <SheetHeader>
           <SheetTitle>{detail ? documentNameOf(t, detail) : t('fiscalDocuments.detail.title')}</SheetTitle>
           <SheetDescription>{t('fiscalDocuments.correction.description')}</SheetDescription>
@@ -78,7 +78,7 @@ function DrawerBody({ documentId, flags, canWrite, canReadBookings, intent, onCl
   }
 
   return (
-    <div className="space-y-5 pb-6" data-testid="fiscal-document-detail">
+    <div className="space-y-5 pb-6" data-testid="fiscal-document-detail" data-guide="fiscal-document">
       <SheetHeader>
         <SheetTitle>{detail ? documentNameOf(t, detail) : t('fiscalDocuments.detail.title')}</SheetTitle>
         <SheetDescription>

@@ -90,7 +90,7 @@ function SelfBillingBody() {
     );
   } else {
     content = (
-      <PlainSection title={t('selfBilling.page.listTitle')} count={list.data.length} data-testid="self-billing-list">
+      <PlainSection title={t('selfBilling.page.listTitle')} count={list.data.length} data-testid="self-billing-list" data-guide="self-billing">
         {list.data.some((item) => !hasCurrencyCode(item.currency)) ? <CurrencyMissing /> : null}
         <ul role="list" className="divide-y divide-border">
           {list.data.map((item) => (

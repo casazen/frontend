@@ -271,7 +271,7 @@ export function TimelineSection({
         </p>
       ) : null}
       {dayLayerFailed && onRetryDayLayer ? <DayLayerNotice onRetry={onRetryDayLayer} /> : null}
-      <div ref={gridRef}>
+      <div ref={gridRef} data-guide="planner">
         <HostTimeline
           planner={planner}
           rows={rows}

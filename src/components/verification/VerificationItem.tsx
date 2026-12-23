@@ -145,7 +145,7 @@ export function VerificationItem({ verification }: VerificationItemProps) {
 
   return (
     <>
-      <Card data-testid="verification-item">
+      <Card data-testid="verification-item" data-guide="identity">
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="space-y-1.5">

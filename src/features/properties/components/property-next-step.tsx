@@ -148,7 +148,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
       case 'compliance': {
         const line = complianceLineOf(lines);
         if (!line) return { title: t('property.next.compliance.waiting.title'), primary: toProperties };
-        const route = complianceActionRoute(line.item, hasPermission);
+        const route = line.item.automatic ? null : complianceActionRoute(line.item, hasPermission);
         const mayAct = hasPermission('short-rent', COMPLIANCE_ACTION_TARGETS[line.action].write);
         const opens = route !== null && !isCurrentAddress(route, location);
         const action: CalmAction =

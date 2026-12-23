@@ -220,6 +220,7 @@ export const COMPLIANCE_REASON_CODES = [
   'evidence_missing',
   'deadline_overdue',
   'receipt_missing',
+  'receipt_of_day_archived',
   'alloggiati_not_sent',
   'alloggiati_failed',
   'alloggiati_incomplete',
@@ -268,6 +269,8 @@ export interface ComplianceSummaryItem {
    * was never sent, a failure CasaZen knows, a month the host sends by hand): no action is offered. A server that does not send it offers none.
    */
   handoffTopic?: ComplianceHandoffTopic | null;
+  /** In progress with nothing to do for the host: it is told, not asked, and does not count. Absent on an API that does not send it. */
+  automatic?: boolean;
 }
 
 export interface ComplianceSummarySection {

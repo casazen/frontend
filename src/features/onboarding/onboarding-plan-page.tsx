@@ -221,7 +221,7 @@ export function OnboardingPlanPage() {
     </div>
   );
   const currentPanel = planReady && (
-    <section key="next" ref={nextPanel} className={cn(panel, mainTask, 'space-y-4 border-l-4 border-l-(--ink-700) p-4 sm:p-5')} data-testid="onboarding-plan-current">
+    <section key="next" ref={nextPanel} className={cn(panel, mainTask, 'space-y-4 border-l-4 border-l-(--ink-700) p-4 sm:p-5')} data-testid="onboarding-plan-current" data-guide="resume">
       <h2 tabIndex={-1} className="text-sm font-semibold text-muted-foreground">{t('onboardingPlan.workspace.upNext')}</h2>
       {featured ? <ol role="list">{partRow(featured, true)}</ol> :
         <p className="text-lg font-semibold">{t(available.length > 0 && complete === available.length ? 'onboardingPlan.workspace.finished' : 'onboardingPlan.workspace.waiting')}</p>}

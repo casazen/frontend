@@ -412,7 +412,7 @@ describe('ComplianceSummaryWidget traffic light', () => {
     expect(within(red).getByRole('img', { name: 'Da fare: È stato inviato, ma la ricevuta non è archiviata: caricala.' })).toBeInTheDocument();
     expect(within(yellow).getByTestId('compliance-light')).toHaveAttribute('data-light', 'yellow');
     expect(within(yellow).getByTestId('compliance-light')).toHaveTextContent('In corso');
-    expect(within(yellow).getByTestId('compliance-reason')).toHaveTextContent('Se ne occupa il tuo channel manager: aspettiamo la ricevuta.');
+    expect(within(yellow).getByTestId('compliance-reason')).toHaveTextContent('Se ne occupa il tuo channel manager.');
     expect(within(yellow).getByTestId('compliance-summary-receipts-link')).toHaveTextContent('Carica la ricevuta');
   });
 

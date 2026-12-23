@@ -223,7 +223,7 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
   };
 
   return (
-    <article className="space-y-6" data-testid="verification-case" aria-labelledby="workbench-case-title">
+    <article className="space-y-6" data-testid="verification-case" data-guide="identity" aria-labelledby="workbench-case-title">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="workbench-case-title" className="text-lg font-semibold">{item.guestName}</h2>

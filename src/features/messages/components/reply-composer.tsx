@@ -77,6 +77,7 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
       }}
       className="space-y-2 rounded-2xl border bg-card p-3 shadow-sm focus-within:ring-2 focus-within:ring-ring sm:p-4"
       data-testid="reply-composer"
+      data-guide="reply"
     >
       <label htmlFor={fieldId} className="block text-sm font-semibold text-foreground">
         {t(isWhatsApp ? 'messages.whatsApp.reply' : 'messages.composer.label')}

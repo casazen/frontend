@@ -41,12 +41,12 @@ export function BookingMessagesWorkspace({ booking, canWrite }: BookingMessagesW
         </PlainSection>
       )}
       {desktop ? (
-        <aside className="min-w-0 lg:w-[24rem] lg:shrink-0 lg:overflow-y-auto" aria-label={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-aside">
+        <aside className="min-w-0 lg:w-[24rem] lg:shrink-0 lg:overflow-y-auto" aria-label={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-aside" data-guide="scheduled-messages">
           <BookingScheduledMessages booking={booking} canWrite={canWrite} />
         </aside>
       ) : (
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto" data-testid="booking-scheduled-sheet">
+          <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto" data-testid="booking-scheduled-sheet" data-guide="scheduled-messages">
             <SheetTitle className="sr-only">{t('booking.scheduledMessages.title')}</SheetTitle>
             <SheetDescription className="sr-only">{t('bookingWorkspace.messages.scheduledHint')}</SheetDescription>
             <BookingScheduledMessages booking={booking} canWrite={canWrite} />

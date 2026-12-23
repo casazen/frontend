@@ -33,7 +33,7 @@ const R6_ACTIONS = [
 
 type R6Action = (typeof R6_ACTIONS)[number];
 
-const ACTIONS_OF_THE_ACCOUNT_AREA: readonly string[] = ['ReviewOwnerStatement', 'ReviewSelfBilling'];
+const ACTIONS_OF_THE_ACCOUNT_AREA: readonly string[] = ['ReviewOwnerStatement', 'ReviewSelfBilling', 'ReviewOwnerStay'];
 
 function itemFor(action: string, overrides: Partial<{ entityType: string; entityId: string; propertyId: string | null }> = {}) {
   const onProperty = action === 'FixListingError' || action === 'ResumeWizard';
@@ -564,7 +564,7 @@ const BACKEND_ACTIONS = [
   'ReviewImportedProperty',
 ] as const;
 
-const ACTIONS_WITHOUT_A_PAGE_YET: readonly string[] = ['ReviewOwnerStay', 'RenewOwnerDocument', 'EnterMunicipalityTaxRate'];
+const ACTIONS_WITHOUT_A_PAGE_YET: readonly string[] = ['RenewOwnerDocument'];
 
 describe('ACTION_ROUTE_MAP and the actions of the backend', () => {
   it.each(BACKEND_ACTIONS)('actionRouteMap_BackendAction_%s_HasAnEntryOrIsInTheListOfThoseWithoutAPageYet', (action) => {
@@ -601,6 +601,21 @@ describe('todoActionLink: the exact place and the words of the button', () => {
     expect(new URL(link!.to, 'https://app.test').pathname).toBe(new URL(address, 'https://app.test').pathname);
     expect(Object.fromEntries(new URL(link!.to, 'https://app.test').searchParams)).toEqual(Object.fromEntries(new URL(address, 'https://app.test').searchParams));
     expect(link!.labelKey).toBe(`activity.todo.cta.${activityType}`);
+  });
+
+  it.each([
+    ['ReceiptToRetrieve', 'UploadAlloggiatiProof', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`, 'activity.todo.cta.ReceiptToRetrieve', 'receipt'],
+    ['AlloggiatiDeadline', 'UploadAlloggiatiProof', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`, 'activity.todo.cta.UploadAlloggiatiProof', 'alloggiati'],
+    ['IntegrationError', 'ReviewBooking', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`, 'activity.todo.cta.IntegrationError', 'channelStay'],
+    ['GuestDataCopyRequested', 'ReviewBooking', `/app/short-rent/bookings/${BOOKING_ID}?focus=privacy`, 'activity.todo.cta.GuestDataCopyRequested', 'privacyCopy'],
+    ['MunicipalityTaxRateMissing', 'EnterMunicipalityTaxRate', `/app/short-rent/properties/${PROPERTY_ID}?taxRate=1`, 'activity.todo.cta.EnterMunicipalityTaxRate', 'taxRate'],
+  ])('todoActionLink_%s_OpensTheControlAndSaysWhatToDoThere', (activityType, action, to, labelKey, guide) => {
+    expect(todoActionLink({ ...booking, action, activityType })).toEqual({ to, labelKey, guide });
+  });
+
+  it('todoActionLink_ReviewOwnerStay_OpensTheDecision', () => {
+    const link = todoActionLink({ ...booking, entityType: 'OwnerStay', action: 'ReviewOwnerStay', activityType: 'OwnerStayToReview' });
+    expect(link).toEqual({ to: `/app/account/owners?stay=${BOOKING_ID}`, labelKey: 'activity.todo.cta.ReviewOwnerStay', guide: 'ownerStay' });
   });
 
   it('todoActionLink_UploadIstatProof_NamesTheMonthAndIsOnlyOpenForWhoMayNotUpload', () => {
