@@ -52,6 +52,7 @@ const at = (offset: number) => addDays(MOCKUP_START, offset);
 const uuid = (n: number) => `cf000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 export const GRETA_ID = uuid(100);
+export const TOM_ID = uuid(101);
 
 function build() {
   const properties: HostCalendarProperty[] = [];
@@ -62,11 +63,11 @@ function build() {
   GROUPS.forEach((group, g) => group.units.forEach(([code, name, city, price, stays], u) => {
     const propertyId = uuid((g + 1) * 200 + u);
     properties.push({
-      id: propertyId, name, city, rentalMode: 'Short', status: 'Active', minNights: 2, baseRateCents: price * 100, weekendSurchargePercent: 15,
+      id: propertyId, name, city, country: g === 0 ? 'CH' : 'IT', rentalMode: 'Short', status: 'Active', minNights: 2, baseRateCents: price * 100, weekendSurchargePercent: 15,
       cleaningFeeCents: 0, shortCode: code, plannerName: null, groupId: `TEST-G${g}`, currency: group.currency,
     });
     for (const [title, kind, channel, guests, pay, unreadCount, from, to] of stays) {
-      const id = title === 'Greta Lindqvist' ? GRETA_ID : uuid(++n);
+      const id = title === 'Greta Lindqvist' ? GRETA_ID : title === 'Tom Becker' ? TOM_ID : uuid(++n);
       const base = { id, propertyId, from: at(from), to: at(to) };
       if (kind === 'man' || kind === 'own') {
         items.push({ ...base, type: 'Block', reason: kind === 'own' ? 'Owner' : 'Maintenance', note: title });
@@ -112,13 +113,13 @@ function tasks(): StayTaskList {
   };
 }
 
-export async function mockMockupPlanner(page: Page) {
+export async function mockMockupPlanner(page: Page, { channelAlert = false } = {}) {
   const { properties, items, requests, unread } = build();
   await page.clock.setFixedTime(new Date(`${MOCKUP_TODAY}T10:00:00+01:00`));
   await mockArrivalJourney(page);
-  await mockPropertiesApi(page, properties.map((p) => buildCreatedProperty({ id: p.id, name: p.name, city: p.city })));
+  await mockPropertiesApi(page, properties.map((p) => buildCreatedProperty({ id: p.id, name: p.name, city: p.city, shortCode: p.shortCode })));
   await mockNewScreens(page);
-  await mockFeatureFlags(page, { ...NEW_SCREENS, dashboardQueues: true, plannerDragMove: true });
+  await mockFeatureFlags(page, { ...NEW_SCREENS, dashboardQueues: true, plannerDragMove: true, octorateConnector: channelAlert });
   await page.route(/\/api\/stay-tasks(\?|$)/, (route) => route.fulfill({ json: tasks() }));
   await page.route(/\/api\/calendar(\?|$)/, (route) => {
     const query = new URL(route.request().url()).searchParams;
@@ -139,17 +140,33 @@ export async function mockMockupPlanner(page: Page) {
       })),
     })) } });
   });
+  const pontile = properties.find((p) => p.shortCode === 'PT5')!;
+  await page.route(/\/api\/calendar\/changes(\?|$)/, (route) => route.fulfill({ json: channelAlert ? [{
+    id: uuid(900), kind: 'DayRules', state: 'Queued', requestedAt: `${MOCKUP_TODAY}T09:00:00Z`, nextAttemptAt: `${MOCKUP_TODAY}T09:10:00Z`, propertyCount: 1, dayCount: 1,
+    quotaUnitsEstimated: 1, properties: [{ propertyId: pontile.id, state: 'Pending', chunkCount: 1, from: '2026-12-20', to: '2026-12-20' }],
+  }] : [] }));
+  await page.route(/\/api\/bookings\/[^/]+\/move-targets/, (route) => route.fulfill({ json: {
+    movable: true, refusal: null, targets: properties.filter((p) => ['MSA', 'TOR'].includes(p.shortCode ?? '')).map((p) => ({ propertyId: p.id, name: p.name, available: p.shortCode === 'MSA', refusal: null })),
+  } }));
   await page.route(/\/api\/service-requests(\?|$)/, (route) => route.fulfill({ json: { items: requests, total: requests.length, page: 1, pageSize: 100 } }));
   await page.route(/\/api\/messages\/unread(\?|$)/, (route) => route.fulfill({ json: { items: unread, total: unread.length } }));
+  const isola = properties.find((p) => p.shortCode === 'SIS')!;
+  await page.route(`**/api/bookings/${TOM_ID}`, (route) => route.fulfill({ json: {
+    id: TOM_ID, bookingCode: 'TEST-24121', propertyId: isola.id, propertyName: isola.name, propertyShortCode: 'SIS', userId: 'demo-host',
+    checkInDate: '2026-12-19', checkOutDate: '2026-12-22', numberOfGuests: 1, numberOfAdults: 1, numberOfChildren: 0, basePrice: 330, touristTax: 0, cleaningFee: 0,
+    totalPrice: 330, currency: 'EUR', status: 'Confirmed', source: 'Direct', canEdit: { allowed: true }, changeOptions: { canChangeDates: true, canMoveUnit: true },
+    guest: { firstName: 'Tom', lastName: 'Becker', email: 'tom.becker@example.com', country: 'DE' }, createdAt: '2026-11-01', updatedAt: '2026-11-01',
+  } }));
   await page.route(`**/api/bookings/${GRETA_ID}`, (route) => route.fulfill({ json: {
     id: GRETA_ID, bookingCode: 'TEST-24117', externalCode: 'BK-TEST-4471902', propertyId: uuid(400), propertyName: 'Villa Ulivo', propertyShortCode: 'VUL', userId: 'demo-host',
     checkInDate: MOCKUP_TODAY, checkOutDate: '2026-12-21', numberOfGuests: 3, numberOfAdults: 3, numberOfChildren: 0, basePrice: 960, touristTax: 15, cleaningFee: 30,
     totalPrice: 1005, currency: 'EUR', status: 'Confirmed', source: 'BookingCom', expectedArrivalTime: '17:30',
-    guest: { firstName: 'Greta', lastName: 'Lindqvist', email: 'greta.lindqvist@example.com', phone: '+46 70 000 00 00', country: 'SE' }, createdAt: '2026-11-01', updatedAt: '2026-11-01',
+    guest: { firstName: 'Greta', lastName: 'Lindqvist', email: 'greta.lindqvist@example.com', phone: '+46 70 000 00 00', country: 'SE' }, guestLanguage: { language: 'en', source: 'CheckIn' }, createdAt: '2026-11-01', updatedAt: '2026-11-01',
   } }));
   await page.route(`**/api/bookings/${GRETA_ID}/money`, (route) => route.fulfill({ json: {
     currency: 'EUR', total: 1005, collected: 30, toCollect: 975, toCollectFromGuest: 15, toCollectFromChannel: 960, collector: 'Channel', channelCommission: 157.44,
-    expectedPayout: { amount: 802.56, source: 'Channel' }, lines: [],
+    expectedPayout: { amount: 802.56, expectedOn: '2026-12-22', source: 'Channel' },
+    lines: [{ kind: 'TouristTax', label: 'Tassa di soggiorno', amount: 15, payer: 'Guest' }],
   } }));
   await page.route(`**/api/bookings/${GRETA_ID}/stay-journey`, (route) => route.fulfill({ json: {
     bookingId: GRETA_ID, arrivalBlocked: true, blockedReason: 'identity', blockedThresholdHours: 48, pendingDecisions: 1,

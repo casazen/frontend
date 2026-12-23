@@ -244,6 +244,12 @@ main:has(.planner-page[data-density='compact']) {
   color: var(--color-danger-foreground);
 }
 
+.planner-alert-tone[data-tone='info'] {
+  border-color: color-mix(in oklab, var(--color-info) 35%, transparent);
+  background: var(--color-info-soft);
+  color: var(--color-info-foreground);
+}
+
 .planner-alert-tone[data-tone='warning'] {
   border-color: color-mix(in oklab, var(--color-warning) 45%, transparent);
   background: var(--color-warning-soft);
@@ -1486,6 +1492,23 @@ li + li > .planner-agenda-row {
 }
 
 @media (width < 48rem) {
+  .planner-bulk > button:last-child {
+    display: none;
+  }
+
+  .planner-bulk .planner-panel__head {
+    min-height: 3.5rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 0.375rem;
+  }
+
+  .planner-bulk .planner-panel__head h2 {
+    font-size: 1.0625rem;
+    font-weight: 650;
+  }
+
   .planner-panel:not(.planner-bulk) .planner-panel__head h2 {
     color: var(--color-muted-foreground);
     font-size: 0.75rem;

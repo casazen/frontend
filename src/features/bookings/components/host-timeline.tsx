@@ -393,7 +393,7 @@ export function HostTimeline({ planner, rows, photosByProperty, days, today, foc
             </div>
           </div>
 
-          {(planner ? plannerSections(rows, planner.groups) : [{ group: null, rows: [...rows], currencies: [], place: '' }]).map((section) => {
+          {(planner ? plannerSections(rows, planner.groups, i18n.language) : [{ group: null, rows: [...rows], currencies: [], place: '' }]).map((section) => {
             const group = section.group;
             const collapsed = group !== null && planner !== undefined && planner.collapsed.has(group.id);
             return [

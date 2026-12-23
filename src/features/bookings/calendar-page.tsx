@@ -22,7 +22,7 @@ import { useBooking, useBookingCalendar } from '@/queries/use-bookings';
 import { useUnreadMessagesByBooking } from '@/queries/use-booking-messages';
 import { UnreadMessagesContext } from './lib/unread-messages-context';
 import { useProperties } from '@/queries/use-properties';
-import { CalendarDays, CalendarOff, CalendarRange, Info, List, Loader2, Plus } from 'lucide-react';
+import { CalendarDays, CalendarOff, CalendarRange, ChevronLeft, Info, List, Loader2, Plus } from 'lucide-react';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -455,6 +455,9 @@ export function CalendarPage() {
         <Sheet open={bulkOpen} onOpenChange={(open) => { if (!open) closeBulk(); }}>
           <SheetContent side="right" aria-describedby={undefined} className="planner-panel planner-bulk w-full max-w-none gap-0 sm:max-w-[45rem]" data-testid="calendar-bulk-panel">
             <SheetHeader className="planner-panel__head">
+              <Button type="button" variant="ghost" size="icon" className="planner-bulk__back size-11 md:hidden" aria-label={t('planner.bulk.back')} onClick={closeBulk} data-testid="calendar-bulk-back">
+                <ChevronLeft className="size-5.5" aria-hidden="true" />
+              </Button>
               <p className="planner-label max-md:hidden" aria-hidden="true">{t('planner.bulk.crumb')}</p>
               <SheetTitle>{t('booking.calendar.bulk.title')}</SheetTitle>
               <p className="text-[0.8125rem] text-muted-foreground max-md:hidden">{t('planner.bulk.description')}</p>

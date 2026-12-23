@@ -82,7 +82,7 @@ function NightResult(props: Props) {
   const data = query.data;
   const incomplete = !data || query.isError || data.state === 'invalid' || data.channelManagerChecked === false ||
     (mirrored && data.channelManagerChecked !== true) || (data.state !== 'ok' && data.state !== 'belowMinimum' && !data.conflicts.length);
-  const restrictions = info?.closedToArrival || info?.closedToDeparture || info?.taken || (info?.minNights ?? 1) > 1;
+  const restrictions = info?.closedToSale || info?.closedToArrival || info?.closedToDeparture || info?.taken || (info?.minNights ?? 1) > 1;
   return (
     <div className="space-y-2 pb-2" data-testid="night-result">
       {query.isFetching ? <p role="status">{t('nightCheck.loading')}</p> : <>
