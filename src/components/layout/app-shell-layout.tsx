@@ -23,6 +23,7 @@ import { GuideBanner } from '@/features/guided-path/guide-banner';
 import { GuideButton } from '@/features/guide/guide-panel';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { AskProvider } from '@/features/assistant/ask/ask-provider';
+import { AutomationHost } from '@/features/automation/automation-host';
 import { AskCasaZenButton } from '@/features/assistant/ask/ask-trigger';
 import { Header } from './header';
 import { LegalConsentsNotice } from './legal-consents-notice';
@@ -117,6 +118,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
           <DetailDrawerHost kinds={staff ? STAFF_DRAWER_KINDS : undefined} />
           {!staff && <AlertPopup />}
           {navigationContext === 'short-rent' ? <FirstRunWizard /> : null}
+          {navigationContext === 'short-rent' ? <AutomationHost /> : null}
         </CommandPaletteProvider>
       </AskProvider>
     </AppShellContext.Provider>
