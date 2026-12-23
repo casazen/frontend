@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronRight, ListFilter, Lock, Maximize, Minimize2, X } from 'lucide-react';
+import { AlertTriangle, ChevronRight, ListFilter, Lock, Maximize, Minimize2, RefreshCw, X } from 'lucide-react';
 import { FilterPill, FilterRow, FiltersItem, FiltersMenu } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -16,6 +16,8 @@ import { PlannerPhoneSheet, type PlannerPhoneSheetName } from './planner-phone-s
 import { CalendarLegendList } from '../components/calendar-legend';
 import { PLANNER_KINDS, PLANNER_PHONE_MARKS } from './planner-legend';
 import { PlannerSearch } from './planner-search';
+import { formatStayDate } from '@/lib/stay-dates';
+import type { ChannelAlert } from './channel-alerts';
 
 const ACTIVITIES_PATH = '/app/short-rent/activities';
 
@@ -29,6 +31,8 @@ interface PlannerBarProps {
   onQuickChange: (quick: PlannerQuick | null) => void;
   alerts: number | null;
   alertTasks?: readonly StayTask[];
+  channelAlerts?: readonly ChannelAlert[];
+  onOpenChannelAlerts?: () => void;
   period: { from: string; to: string };
   density: PlannerDensity;
   onDensityChange: (density: PlannerDensity) => void;
@@ -158,10 +162,10 @@ function GroupSelect({ groups, groupId, onGroupChange, propertyCount }: Pick<Pla
   );
 }
 
-function AlertsControl({ alerts, alertTasks, period, allHref }: Pick<PlannerBarProps, 'alerts' | 'alertTasks' | 'period'> & { allHref: string }) {
+function AlertsControl({ alerts, alertTasks, channelAlerts, onOpenChannelAlerts, period, allHref }: Pick<PlannerBarProps, 'alerts' | 'alertTasks' | 'channelAlerts' | 'onOpenChannelAlerts' | 'period'> & { allHref: string }) {
   const { t } = useTranslation();
   if (alerts === null) return null;
-  if (alerts > 0 && alertTasks?.length) return <PlannerAlerts count={alerts} tasks={alertTasks} period={period} allHref={allHref} />;
+  if (alerts > 0 && (alertTasks?.length || channelAlerts?.length)) return <PlannerAlerts count={alerts} tasks={alertTasks ?? []} channel={channelAlerts ?? []} onOpenChannel={onOpenChannelAlerts} period={period} allHref={allHref} />;
   return (
     <Link to={allHref} className="planner-alerts-link" data-tone={alerts > 0 ? 'warning' : undefined} data-testid="planner-alerts">
       <AlertTriangle className="size-3.5" aria-hidden="true" />
@@ -182,6 +186,14 @@ function PlannerPhoneBar(props: PlannerPhoneBarProps) {
   const phoneSheet = props.onPhoneSheetChange ? (props.phoneSheet ?? null) : ownSheet;
   const openSheet = props.onPhoneSheetChange ?? setOwnSheet;
   const close = () => openSheet(null);
+  const opensChannel = useRef(false);
+  // The sheet gives the focus back to its button when it closes: the list takes it only then, or it would lose it.
+  const focusChannel = (event: Event) => {
+    if (!opensChannel.current) return;
+    opensChannel.current = false;
+    event.preventDefault();
+    props.onOpenChannelAlerts?.();
+  };
   const count = (props.groupId ? 1 : 0) + (propertyChoice?.propertyId ? 1 : 0);
   return (
     <>
@@ -240,14 +252,16 @@ function PlannerPhoneBar(props: PlannerPhoneBarProps) {
         onClose={close}
         title={t('planner.alertsLegend')}
         testId="planner-legend-sheet"
+        onCloseAutoFocus={focusChannel}
         footer={<Button type="button" variant="outline" onClick={close}>{t('planner.filters.close')}</Button>}
       >
         {props.alerts === null ? null : (
           <section className="flex flex-col gap-3">
             <h3 className="text-base font-semibold">{t('planner.alertsPanel.title', { count: props.alerts })}</h3>
-            {props.alertTasks?.length ? (
+            {props.alertTasks?.length || props.channelAlerts?.length ? (
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-                {props.alertTasks.slice(0, ALERTS_SHOWN).map((task) => <AlertItem key={task.id} task={task} href={taskHref(task, props.period, alertsHref)} onOpen={close} />)}
+                {props.alertTasks?.slice(0, ALERTS_SHOWN).map((task) => <AlertItem key={task.id} task={task} href={taskHref(task, props.period, alertsHref)} onOpen={close} />)}
+                {props.channelAlerts?.map((alert) => <ChannelAlertItem key={alert.kind} alert={alert} onOpen={() => { opensChannel.current = true; close(); }} />)}
               </ul>
             ) : null}
             <Link to={alertsHref} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-(--terra-800)" data-testid="planner-alerts-all">
@@ -290,9 +304,33 @@ function AlertItem({ task, href, onOpen }: { task: StayTask; href: string; onOpe
   );
 }
 
+function ChannelAlertItem({ alert, onOpen }: { alert: ChannelAlert; onOpen: () => void }) {
+  const { t, i18n } = useTranslation();
+  const day = (value: string) => formatStayDate(value, i18n.language, { day: 'numeric', month: 'short' });
+  const { from, to } = alert;
+  const days = !from ? '' : !to || to === from ? t('planner.alertsPanel.channel.day', { day: day(from) }) : t('planner.alertsPanel.channel.days', { from: day(from), to: day(to) });
+  const what = [t(`planner.alertsPanel.channel.what.${alert.change}`), days].filter(Boolean).join(' ');
+  return (
+    <li>
+      <button type="button" onClick={onOpen} className="flex min-h-11 w-full items-start gap-2.5 px-3.5 py-2.5 text-start text-[0.8125rem] leading-[1.4] hover:bg-muted focus-visible:bg-muted focus-visible:outline-none" data-testid="planner-channel-alert">
+        <span className="planner-alert-tone" data-tone={alert.kind === 'failed' ? 'danger' : 'info'}>
+          <RefreshCw className="size-3" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{t(`planner.alertsPanel.channel.${alert.kind}`, { count: alert.count })}</span>
+          <span className="block break-words text-muted-foreground">
+            {[alert.propertyName, t(`planner.alertsPanel.channel.${alert.kind}Detail`, { what })].filter(Boolean).join(': ')}
+          </span>
+        </span>
+        <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
 const ALERTS_SHOWN = 8;
 
-function PlannerAlerts({ count, tasks, period, allHref }: { count: number; tasks: readonly StayTask[]; period: { from: string; to: string }; allHref: string }) {
+function PlannerAlerts({ count, tasks, channel, onOpenChannel, period, allHref }: { count: number; tasks: readonly StayTask[]; channel: readonly ChannelAlert[]; onOpenChannel?: () => void; period: { from: string; to: string }; allHref: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -311,6 +349,7 @@ function PlannerAlerts({ count, tasks, period, allHref }: { count: number; tasks
         </div>
         <ul className="max-h-[26rem] divide-y overflow-y-auto">
           {tasks.slice(0, ALERTS_SHOWN).map((task) => <AlertItem key={task.id} task={task} href={taskHref(task, period, allHref)} onOpen={() => setOpen(false)} />)}
+          {channel.map((alert) => <ChannelAlertItem key={alert.kind} alert={alert} onOpen={() => { setOpen(false); onOpenChannel?.(); }} />)}
         </ul>
         <div className="border-t px-3.5 py-2.5">
           <Link to={allHref} onClick={() => setOpen(false)} className="text-sm font-semibold text-(--terra-800) underline-offset-4 hover:underline" data-testid="planner-alerts-all">

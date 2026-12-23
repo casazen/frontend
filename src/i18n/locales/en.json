@@ -7175,6 +7175,7 @@
         "fields": {
           "closedToArrival": "Arrivals",
           "closedToDeparture": "Departures",
+          "closedToSale": "Sale",
           "maxAdvanceDays": "Maximum advance",
           "maxNights": "Maximum stay",
           "minAdvanceDays": "Minimum advance",
@@ -7254,6 +7255,7 @@
           "what": {
             "closedToArrival": "the arrivals",
             "closedToDeparture": "the departures",
+            "closedToSale": "the sale",
             "maxAdvanceDays": "the maximum advance",
             "maxNights": "the maximum stay",
             "minAdvanceDays": "the minimum advance",
@@ -7325,6 +7327,8 @@
         "closedToArrivalShort": "no arrivals",
         "closedToDeparture": "departures closed",
         "closedToDepartureShort": "no departures",
+        "closedToSale": "closed to sale",
+        "closedToSaleShort": "not for sale",
         "gridLabel": "Days of {{property}}",
         "hasRule": "own rule",
         "loadError": "We cannot read the prices and rules of the days: the calendar goes on without them.",
@@ -7347,6 +7351,7 @@
         "clear": "Clear the rule",
         "closedToArrival": "Arrivals closed",
         "closedToDeparture": "Departures closed",
+        "closedToSale": "Closed to sale",
         "current": {
           "closed": "closed",
           "days_one": "{{count}} day",
@@ -7358,6 +7363,8 @@
           "nights_other": "{{count}} nights",
           "now": "Now: {{value}}",
           "open": "open",
+          "saleClosed": "closed",
+          "saleOpen": "open",
           "price": "Current price: {{price}} ({{source}})"
         },
         "errors": {
@@ -27348,9 +27355,9 @@
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
           "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts, with how many bookings are waiting for the balance and how many are overdue; each revenue card says how much of it is still to collect and «of which overdue», in its own currency: currencies are never summed. In Today a departure with an open balance shows «Balance to collect» and, if you may record payments, «Record payment». Only people who may read payments see the amounts. A stay is a single row in «Today»: the cleaning of the stay shows its time, supplier and status under the departure. «To do today» lists only what needs you: no cleanings created by a routine or already with the supplier, check-in links sent automatically, automatic access codes or messages the assistant already answered.",
-          "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Above the calendar there is a single row: period, search by name or code, Arrivals today, Departures today, Alerts and, at the end, «Filters» with Days shown, Group, Property, Density and Full screen (F key). Month, Week and Day show every property, with the unit code beside the name; to see the prices and pick days choose a «Property» in «Filters». «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts and country and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, arrivals, departures, alerts and «Filters» are in one row, the search opens from the magnifier, the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
+          "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Above the calendar there is a single row: period, search by name or code, Arrivals today, Departures today, Alerts and, at the end, «Filters» with Days shown, Group, Property, Density and Full screen (F key). Month, Week and Day show every property, with the unit code beside the name; to see the prices and pick days choose a «Property» in «Filters». «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. When a change of prices or rules has not reached your channel manager, «Alerts» says so and takes you to the latest changes. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. With «Closed to sale» the chosen nights can no longer be booked from the site or the channels, but you can still enter a booking by hand. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts, country and language and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, arrivals, departures, alerts and «Filters» are in one row, the search opens from the magnifier, the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
           "If guest places are on, the Guests tab of the booking shows one row per expected guest, even without details, with type, birth, citizenship, masked document and status (Complete, To complete, Document to verify). «Complete» and «Add guest» open the guest details without leaving the page.",
-          "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
+          "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a phone «Move» opens from the bottom: choose the unit in «To» and confirm. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
           "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page. If automatic tasks are on, what CasaZen can do by itself does not appear: receipts of automatic sends, ISTAT entrusted to your channel manager, the cleaning with the supplier already set and iCal calendars stuck for less than 2 hours. If something fails, the item comes back here."
@@ -44069,7 +44076,17 @@
       "done": "Booking moved to {{unit}}.",
       "openRequests_one": "{{count}} open intervention stays on {{unit}}: move or cancel it from Interventions.",
       "openRequests_other": "{{count}} open interventions stay on {{unit}}: move or cancel them from Interventions.",
-      "failed": "The booking could not be moved. Try again."
+      "failed": "The booking could not be moved. Try again.",
+      "phone": {
+        "from": "From",
+        "to": "To",
+        "title": "Move the booking",
+        "choose": "Choose the unit",
+        "free": "{{unit}} · free on the same dates",
+        "notFree": "{{unit}} · {{reason}}",
+        "checkIn": "Arrival",
+        "checkOut": "Departure"
+      }
     }
   },
   "checkinQueue": {
@@ -44223,7 +44240,11 @@
       "more": "More actions",
       "copyCode": "Copy the OTA code",
       "arrival": "Arrival",
-      "departure": "Departure"
+      "departure": "Departure",
+      "fromGuestTaxOnArrival": "from the guest · tourist tax on arrival",
+      "fromGuestTax": "from the guest · tourist tax",
+      "fromChannelAfterStay": "from the channel · {{channel}} after check-out",
+      "guestLanguage": "language {{language}}"
     },
     "legend": {
       "confirmed": "Confirmed",
@@ -44258,7 +44279,23 @@
       "title_other": "Alerts · {{count}} to handle",
       "close": "Close alerts",
       "openAll": "Open To do and alerts for the visible period",
-      "itemTitle": "{{type}} · {{guest}}"
+      "itemTitle": "{{type}} · {{guest}}",
+      "channel": {
+        "day": "of {{day}}",
+        "days": "from {{from}} to {{to}}",
+        "waiting_one": "Channel manager · {{count}} change not received",
+        "waiting_other": "Channel manager · {{count}} changes not received",
+        "waitingDetail": "{{what}} awaiting confirmation",
+        "failed_one": "Channel manager · {{count}} change not sent",
+        "failed_other": "Channel manager · {{count}} changes not sent",
+        "failedDetail": "{{what}} to be sent again",
+        "what": {
+          "Block": "block",
+          "Bulk": "prices and rules",
+          "DayRules": "price and rules",
+          "Publication": "initial calendar"
+        }
+      }
     },
     "daysShown": "Days shown",
     "daysShownView": "(By unit view)",
@@ -44275,7 +44312,9 @@
       "day": "Day",
       "property": "Property",
       "before": "Before",
-      "after": "After"
+      "after": "After",
+      "back": "Back to Planner",
+      "next": "Next"
     },
     "views": {
       "connect": "Connect the calendar",

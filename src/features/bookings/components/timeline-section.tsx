@@ -8,6 +8,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { PROPERTIES_PATH, propertyTabPath } from '@/features/properties/properties-paths';
 import { todayInRome } from '@/lib/stay-dates';
+import { useCalendarChanges } from '@/queries/use-calendar-changes';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useHostCalendar } from '@/queries/use-host-calendar';
@@ -26,6 +27,7 @@ import { HostTimeline } from './host-timeline';
 import { stayDateOf } from '../lib/booking-price';
 import { plannerBookingOrder, quickCounts, quickOf, type PlannerQuick, type PlannerView } from '../planner/planner-model';
 import { setPlannerOrder } from '../planner/planner-order';
+import { channelAlertsOf } from '../planner/channel-alerts';
 import { PlannerBar } from '../planner/planner-bar';
 import { PLANNER_KINDS, PLANNER_MARKS } from '../planner/planner-legend';
 import type { PlannerPeriodState, PlannerPropertyChoice } from '../planner/planner-period';
@@ -66,6 +68,12 @@ interface TimelineSectionProps {
  * has them), and opens the drawer of whatever is pressed. A failed read is an error with "Riprova", never an empty calendar; moving the window keeps the last one on screen
  * until the next arrives.
  */
+const showChannelChanges = () => {
+  const list = document.querySelector<HTMLElement>('[data-testid="calendar-change-status-toggle"]');
+  list?.scrollIntoView?.({ block: 'center' });
+  list?.focus();
+};
+
 export function TimelineSection({
   start,
   zoom,
@@ -113,6 +121,14 @@ export function TimelineSection({
   const period = useMemo(() => ({ from: start, to: days[days.length - 1] ?? start }), [start, days]);
   const alertsRead = useStayTasks({ from: period.from, to: period.to, who: 'all', propertyId: propertyId || undefined }, plannerOn && flags.stayJourney);
   const alertTasks = useMemo(() => (alertsRead.data?.days ? flattenTasks(alertsRead.data) : []), [alertsRead.data]);
+  const workspace = useContext(WorkspaceContext);
+  const readsChanges = plannerOn && flags.octorateConnector && (workspace?.hasPermission('short-rent', 'property.read') ?? false);
+  const changesRead = useCalendarChanges({ enabled: readsChanges });
+  const properties = data?.properties;
+  const channelAlerts = useMemo(
+    () => (readsChanges ? channelAlertsOf(changesRead.data ?? [], (id) => properties?.find((property) => property.id === id)?.name ?? '') : []),
+    [readsChanges, changesRead.data, properties],
+  );
   const setPlannerQuery = useCallback(
     (changes: Record<string, string | null>) =>
       setSearchParams(
@@ -128,7 +144,6 @@ export function TimelineSection({
       ),
     [setSearchParams],
   );
-  const workspace = useContext(WorkspaceContext);
   const canMove = plannerOn && flags.plannerDragMove && wideScreen && (workspace?.hasPermission('short-rent', 'booking.write') ?? false);
   const [moving, setMoving] = useState<{ stay: MovingStay; targetId: string } | null>(null);
   const move = useMemo(() => (canMove ? {
@@ -206,8 +221,10 @@ export function TimelineSection({
       quick={quick}
       quickCounts={quickCounts(data?.items ?? [], today)}
       onQuickChange={(next: PlannerQuick | null) => setPlannerQuery({ quick: next })}
-      alerts={flags.stayJourney ? (alertsRead.data?.counts.all ?? null) : null}
+      alerts={flags.stayJourney ? (alertsRead.data ? alertsRead.data.counts.all + channelAlerts.length : null) : null}
       alertTasks={alertTasks}
+      channelAlerts={channelAlerts}
+      onOpenChannelAlerts={showChannelChanges}
       period={period}
       density={density}
       onDensityChange={setDensity}

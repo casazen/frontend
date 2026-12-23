@@ -27,15 +27,22 @@ export interface PlannerSection {
   group: HostCalendarGroup | null;
   rows: TimelineRow[];
   currencies: string[];
-  /** The city of the group when all its units share one. */
+  /** The city the units of the group share, or their country when the cities differ. */
   place: string;
 }
 
 const distinct = (values: readonly (string | null | undefined)[]): string[] => [...new Set(values.filter((value): value is string => !!value))];
 const onlyOne = (values: readonly string[]): string => (values.length === 1 ? values[0] : '');
 
+function placeOf(rows: readonly TimelineRow[], language: string): string {
+  const city = onlyOne(distinct(rows.map((row) => row.property.city)));
+  if (city) return city;
+  const country = onlyOne(distinct(rows.map((row) => row.property.country?.toUpperCase())));
+  return /^[A-Z]{2}$/.test(country) ? new Intl.DisplayNames([language], { type: 'region' }).of(country) ?? '' : '';
+}
+
 /** Groups in their order, then the properties without a group; a group with no property in the window is not drawn. */
-export function plannerSections(rows: readonly TimelineRow[], groups: readonly HostCalendarGroup[]): PlannerSection[] {
+export function plannerSections(rows: readonly TimelineRow[], groups: readonly HostCalendarGroup[], language = 'it'): PlannerSection[] {
   const sorted = [...groups].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
   const sections: PlannerSection[] = sorted.map((group) => ({ group, rows: rows.filter((row) => row.property.groupId === group.id), currencies: [], place: '' }));
   const known = new Set(sorted.map((group) => group.id));
@@ -43,7 +50,7 @@ export function plannerSections(rows: readonly TimelineRow[], groups: readonly H
   if (loose.length > 0) sections.push({ group: null, rows: loose, currencies: [], place: '' });
   return sections
     .filter((section) => section.rows.length > 0)
-    .map((section) => ({ ...section, currencies: distinct(section.rows.map((row) => row.property.currency)), place: onlyOne(distinct(section.rows.map((row) => row.property.city))) }));
+    .map((section) => ({ ...section, currencies: distinct(section.rows.map((row) => row.property.currency)), place: placeOf(section.rows, language) }));
 }
 
 /** The bookings as the planner draws them: by section, then by unit, then by arrival; a collapsed group shows none. */

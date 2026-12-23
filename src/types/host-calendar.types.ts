@@ -12,6 +12,7 @@ export interface HostCalendarProperty {
   id: string;
   name: string;
   city: string;
+  country?: string | null;
   rentalMode: string;
   status: 'Active' | 'Paused';
   minNights: number | null;

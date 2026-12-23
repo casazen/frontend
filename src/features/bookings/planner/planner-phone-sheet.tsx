@@ -10,12 +10,13 @@ interface PlannerPhoneSheetProps {
   testId: string;
   footer: ReactNode;
   children: ReactNode;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
-export function PlannerPhoneSheet({ open, onClose, title, testId, footer, children }: PlannerPhoneSheetProps) {
+export function PlannerPhoneSheet({ open, onClose, title, testId, footer, children, onCloseAutoFocus }: PlannerPhoneSheetProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <SheetContent side="bottom" aria-describedby={undefined} className="planner-sheet" data-testid={testId}>
+      <SheetContent side="bottom" aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus} className="planner-sheet" data-testid={testId}>
         <SheetHeader className="planner-sheet__head">
           <SheetTitle className="planner-sheet__title">{title}</SheetTitle>
         </SheetHeader>

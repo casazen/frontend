@@ -250,6 +250,11 @@ function BalanceCard({ booking, money, paymentsHref, boxed }: { booking: Booking
   const { t } = useTranslation();
   const amount = (value: number) => formatAmount(value, money.currency);
   const channel = booking.source && booking.source !== 'Direct' && booking.source !== 'Manual' ? bookingSourceName(booking, t) : null;
+  const guestTax = money.lines.filter((line) => line.kind === 'TouristTax' && line.payer === 'Guest').reduce((sum, line) => sum + line.amount, 0);
+  const onlyTaxLeft = guestTax > 0 && Math.abs(guestTax - money.toCollectFromGuest) < 0.005;
+  const guestPart = !onlyTaxLeft ? t('bookingWorkspace.split.fromGuest')
+    : t(stayDateOf(booking.checkInDate) >= todayInRome() ? 'planner.drawer.fromGuestTaxOnArrival' : 'planner.drawer.fromGuestTax');
+  const afterStay = money.expectedPayout?.source === 'Channel' && !!money.expectedPayout.expectedOn && stayDateOf(money.expectedPayout.expectedOn) >= stayDateOf(booking.checkOutDate);
   const part = boxed ? 'text-xs text-foreground/80' : 'ps-3.5 text-muted-foreground';
   const share = money.total > 0 ? Math.min(1, Math.max(0, money.collected / money.total)) : null;
   const payout = money.expectedPayout;
@@ -280,13 +285,13 @@ function BalanceCard({ booking, money, paymentsHref, boxed }: { booking: Booking
         <dd className="text-end font-bold tabular-nums">{amount(money.toCollect)}</dd>
         {money.toCollectFromGuest > 0 ? (
           <>
-            <dt className={part}>{t('bookingWorkspace.split.fromGuest')}</dt>
+            <dt className={part}>{guestPart}</dt>
             <dd className="text-end font-medium tabular-nums">{amount(money.toCollectFromGuest)}</dd>
           </>
         ) : null}
         {money.toCollectFromChannel > 0 ? (
           <>
-            <dt className={part}>{channel ? t('planner.drawer.fromChannelNamed', { channel }) : t('bookingWorkspace.split.fromChannel')}</dt>
+            <dt className={part}>{channel ? t(afterStay ? 'planner.drawer.fromChannelAfterStay' : 'planner.drawer.fromChannelNamed', { channel }) : t('bookingWorkspace.split.fromChannel')}</dt>
             <dd className="text-end font-medium tabular-nums">{amount(money.toCollectFromChannel)}</dd>
           </>
         ) : null}
@@ -300,9 +305,11 @@ function GuestCard({ booking }: { booking: Booking }) {
   const { t, i18n } = useTranslation();
   const { email, phone, country: code } = booking.guest;
   const country = code && /^[a-z]{2}$/i.test(code) ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(code.toUpperCase()) : code;
+  const language = booking.guestLanguage?.language.slice(0, 2).toUpperCase();
   const facts = [
     phone ? <a key="phone" href={`tel:${phone}`} className="inline-flex min-h-8 items-center hover:underline">{phone}</a> : null,
     country ? <span key="country"><span className="sr-only">{t('booking.detail.guestCountry')} </span>{country}</span> : null,
+    language ? <span key="language">{t('planner.drawer.guestLanguage', { language })}</span> : null,
   ].filter((fact) => fact !== null);
   if (!email && facts.length === 0) return null;
   return (

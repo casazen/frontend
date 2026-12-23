@@ -32,6 +32,7 @@ const FIELD_KEYS: Record<DayRuleField, { name: string; what: string }> = {
   maxNights: { name: 'booking.calendar.bulk.fields.maxNights', what: 'booking.calendar.bulk.summary.what.maxNights' },
   closedToArrival: { name: 'booking.calendar.bulk.fields.closedToArrival', what: 'booking.calendar.bulk.summary.what.closedToArrival' },
   closedToDeparture: { name: 'booking.calendar.bulk.fields.closedToDeparture', what: 'booking.calendar.bulk.summary.what.closedToDeparture' },
+  closedToSale: { name: 'booking.calendar.bulk.fields.closedToSale', what: 'booking.calendar.bulk.summary.what.closedToSale' },
   minAdvanceDays: { name: 'booking.calendar.bulk.fields.minAdvanceDays', what: 'booking.calendar.bulk.summary.what.minAdvanceDays' },
   maxAdvanceDays: { name: 'booking.calendar.bulk.fields.maxAdvanceDays', what: 'booking.calendar.bulk.summary.what.maxAdvanceDays' },
 };
@@ -44,9 +45,9 @@ const NUMBER_UNIT: Record<NumberRuleField, 'currency' | 'nights' | 'days'> = {
   maxAdvanceDays: 'days',
 };
 
-const FLAG_FIELDS: readonly DayRuleField[] = ['closedToArrival', 'closedToDeparture'];
+const FLAG_FIELDS: readonly DayRuleField[] = ['closedToArrival', 'closedToDeparture', 'closedToSale'];
 const FIELD_ORDER: readonly DayRuleField[] = ['price', 'minNights', 'maxNights', 'closedToArrival', 'closedToDeparture', 'minAdvanceDays', 'maxAdvanceDays'];
-const PANEL_FIELD_ORDER: readonly DayRuleField[] = ['price', 'minNights', 'maxNights', 'minAdvanceDays', 'maxAdvanceDays', 'closedToArrival', 'closedToDeparture'];
+const PANEL_FIELD_ORDER: readonly DayRuleField[] = ['price', 'minNights', 'maxNights', 'minAdvanceDays', 'maxAdvanceDays', 'closedToArrival', 'closedToDeparture', 'closedToSale'];
 
 function useErrorText() {
   const { t, i18n } = useTranslation();
@@ -276,6 +277,8 @@ function valueText(field: DayRuleField, values: CalendarChangeValues, currency: 
       return t(values.closedToArrival ? 'booking.calendar.dayRules.current.closed' : 'booking.calendar.dayRules.current.open');
     case 'closedToDeparture':
       return t(values.closedToDeparture ? 'booking.calendar.dayRules.current.closed' : 'booking.calendar.dayRules.current.open');
+    case 'closedToSale':
+      return t(values.closedToSale ? 'booking.calendar.dayRules.current.saleClosed' : 'booking.calendar.dayRules.current.saleOpen');
     case 'minAdvanceDays':
       return values.minAdvanceDays === undefined ? t('booking.calendar.dayRules.current.none') : t('booking.calendar.dayRules.current.days', { count: values.minAdvanceDays });
     default:
@@ -434,7 +437,7 @@ function PanelPreview({ preview, values, names, currencyOf, connectorOn, what, r
         }) : null}
       </ul>
       {connectorOn && preview.estimatedQuotaUnits > 0 ? <p className="text-muted-foreground" data-testid="bulk-summary-quota">{t('booking.calendar.bulk.summary.quota', { count: preview.estimatedQuotaUnits })}</p> : null}
-      <p className="text-muted-foreground">{t(fields.length < FIELD_ORDER.length ? 'priceReview.unchanged' : 'priceReview.existing')}{connectorOn ? ` ${t('priceReview.notSent')}` : ''}</p>
+      <p className="text-muted-foreground">{t(fields.length < PANEL_FIELD_ORDER.length ? 'priceReview.unchanged' : 'priceReview.existing')}{connectorOn ? ` ${t('priceReview.notSent')}` : ''}</p>
       {samples.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="planner-bulk__table">

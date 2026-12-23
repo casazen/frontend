@@ -46,10 +46,10 @@ vi.mock('@/queries/use-properties', () => ({
   useProperties: () => ({ data: [] }),
   useProperty: () => ({ data: { id: 'p1', checkInFrom: '15:00:00', checkOutBy: '10:00:00' } }),
 }));
+const MONEY = vi.hoisted(() => ({ currency: 'EUR', total: 500, collected: 200, toCollect: 300, toCollectFromGuest: 100, toCollectFromChannel: 200, collector: 'Host', channelCommission: null, expectedPayout: { amount: 450, expectedOn: null, source: 'Channel' }, lines: [] }));
+const MONEY_OVERRIDE = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock('@/queries/use-booking-workspace', () => ({
-  useBookingMoney: () => ({
-    data: { currency: 'EUR', total: 500, collected: 200, toCollect: 300, toCollectFromGuest: 100, toCollectFromChannel: 200, collector: 'Host', channelCommission: null, expectedPayout: { amount: 450, expectedOn: null, source: 'Channel' }, lines: [] },
-  }),
+  useBookingMoney: () => ({ data: { ...MONEY, ...MONEY_OVERRIDE.value } }),
 }));
 vi.mock('@/queries/use-booking-messages', () => ({ useUnreadMessagesByBooking: () => ({ data: new Map([['b-1', 2]]) }) }));
 vi.mock('../../workspace/move-booking-dialog', () => ({ MoveBookingDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="move-dialog" /> : null) }));
@@ -83,6 +83,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   BOOKING_OVERRIDE.value = {};
+  MONEY_OVERRIDE.value = {};
   JOURNEY.value = undefined;
 });
 
@@ -182,6 +183,19 @@ describe('Booking drawer with PlannerCompact', () => {
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-drawer-move'));
     expect(screen.getByTestId('move-dialog')).toBeInTheDocument();
+    restore();
+  });
+
+  it('says what is left to collect: the tourist tax on arrival and the channel after check-out, and the language of the guest', () => {
+    const restore = wideScreen();
+    BOOKING_OVERRIDE.value = { checkInDate: '2099-09-12', checkOutDate: '2099-09-14', guestLanguage: { language: 'en', source: 'CheckIn' }, guest: { firstName: 'Giulia', lastName: 'Test', country: 'SE' } };
+    MONEY_OVERRIDE.value = {
+      toCollectFromGuest: 15, lines: [{ kind: 'TouristTax', label: 'Tassa', amount: 15, payer: 'Guest' }], expectedPayout: { amount: 450, expectedOn: '2099-09-15', source: 'Channel' },
+    };
+    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    expect(screen.getByTestId('planner-drawer-money')).toHaveTextContent(/dall'ospite · tassa di soggiorno all'arrivo\s*15,00\s€/);
+    expect(screen.getByTestId('planner-drawer-money')).toHaveTextContent(/dal canale · Airbnb dopo il check-out\s*200,00\s€/);
+    expect(screen.getByTestId('planner-drawer-guest')).toHaveTextContent('Svezia·lingua EN');
     restore();
   });
 

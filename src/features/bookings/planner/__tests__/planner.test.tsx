@@ -71,6 +71,19 @@ describe('planner model', () => {
     expect(sections[0].currencies).toEqual(['CHF']);
   });
 
+  it('names the city a group shares, or its country when the cities differ', () => {
+    const data = calendar();
+    const [first] = data.properties;
+    const alps = (cities: string[], country = 'CH') => ({
+      ...data, items: [], properties: cities.map((city, index) => ({ ...first, id: `alp-${index}`, city, country, groupId: 'g-city' })),
+    });
+    const placeOf = (response: typeof data, language?: string) => plannerSections(buildTimelineRows(response, START, 7, TODAY), GROUPS, language)[0].place;
+    expect(placeOf(alps(['Zuoz', 'Zuoz']))).toBe('Zuoz');
+    expect(placeOf(alps(['Zuoz', 'Sils']))).toBe('Svizzera');
+    expect(placeOf(alps(['Zuoz', 'Sils']), 'en')).toBe('Switzerland');
+    expect(placeOf(alps(['Zuoz', 'Sils'], ''))).toBe('');
+  });
+
   it('counts the arrivals and departures of today and dims the rest', () => {
     const items = calendar().items;
     expect(quickCounts(items, TODAY)).toEqual({ arrivals: 1, departures: 1 });
@@ -178,6 +191,20 @@ describe('PlannerBar', () => {
     expect(within(panel).getByTestId('planner-alerts-all')).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
     fireEvent.click(within(panel).getByRole('button', { name: 'Chiudi avvisi' }));
     expect(screen.queryByTestId('planner-alerts-panel')).not.toBeInTheDocument();
+  });
+
+  it('tells the changes the channel manager has not received and opens their list', async () => {
+    const onOpenChannelAlerts = vi.fn();
+    renderBar({
+      onOpenChannelAlerts,
+      channelAlerts: [{ kind: 'waiting', count: 1, change: 'DayRules', propertyName: 'Pontile 5', from: '2026-12-20', to: '2026-12-20' }],
+    });
+    fireEvent.click(screen.getByTestId('planner-alerts'));
+    const alert = await screen.findByTestId('planner-channel-alert');
+    expect(alert).toHaveTextContent('Channel manager · 1 modifica non ricevuta');
+    expect(alert).toHaveTextContent('Pontile 5: prezzo e regole del 20 dic in attesa di conferma');
+    fireEvent.click(alert);
+    expect(onOpenChannelAlerts).toHaveBeenCalledOnce();
   });
 
   it('searches a booking with the planner wording', () => {
