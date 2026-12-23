@@ -126,7 +126,10 @@ export type FeatureFlagKey =
   | 'dashboardTodayCards'
   | 'dashboardCleaningAssign'
   | 'hostTaskAutomation'
-  | 'ownerMonthlyStatement';
+  | 'ownerMonthlyStatement'
+  | 'propertyStartingValues'
+  | 'bookingLabels'
+  | 'ownerPortalVisibility';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -589,6 +592,13 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   hostTaskAutomation: false,
   // One statement per owner and month across its properties, the calendar of the transfers and the balance per property (backend `OwnerMonthlyStatement`).
   ownerMonthlyStatement: false,
+  // The values and the prices a new property starts from and «Configura in blocco» in Impostazioni (backend `PropertyStartingValues`).
+  // Off, «Valori predefiniti» keeps the late arrival only.
+  propertyStartingValues: false,
+  // The labels of the bookings: Impostazioni, the sheet of a booking and the filter of the list (backend `BookingLabels`).
+  bookingLabels: false,
+  // What the owners see in their portal, chosen by the agency (backend `OwnerPortalVisibility`). Off, they see everything as before.
+  ownerPortalVisibility: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

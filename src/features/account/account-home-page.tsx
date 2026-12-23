@@ -1,11 +1,14 @@
 import { manageInvitesPath } from '../team/team-paths';
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Building2, ChevronRight, CreditCard, MailPlus, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Building2, ChevronRight, CircleCheck, CreditCard, Lock, MailPlus, Plug, ShieldCheck, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { ActivityList, FocusBlock, PlainSection, StatStrip, StatTile, type CalmAction } from '@/components/shared/calm';
+import type { CalmAction, CalmTone } from '@/components/shared/calm';
+import { CalmActionButton } from '@/components/shared/calm/calm-action';
+import { CardIcon } from '@/components/shared/card-icon';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { getArea } from '@/config/areas';
@@ -18,6 +21,8 @@ import { getNavLabel } from '@/lib/nav-labels';
 import { useCurrentUser } from '@/queries/use-users';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { useOpenBillingPortal } from '@/queries/use-billing';
+import { PersonAvatar } from '@/features/team/person-avatar';
+import { cn } from '@/lib/utils';
 import { useOrgMembers, useOrgOverview } from '@/queries/use-org-team';
 import type { OrgActivityEntry, OrgOverview, OrgOverviewDetails } from '@/types/org-team.types';
 import {
@@ -112,63 +117,70 @@ function onwardAction(reach: Reach, getDefaultRoute: (area: AppContextKey) => st
 const ITEM_ICONS: Record<HomeItemKind, LucideIcon> = { billing: CreditCard, invitations: MailPlus, properties: Building2, alloggiati: ShieldCheck };
 
 /** A thing that waits for a look: a link to the page that solves it when there is one, otherwise only the sentence. */
-function AttentionRow({ item, href, details }: { item: HomeItem; href: string | undefined; details?: OrgOverviewDetails }) {
+function AttentionRow({ item, action, details }: { item: HomeItem; action: CalmAction | null; details?: OrgOverviewDetails }) {
   const { t, i18n } = useTranslation();
   const { title, body, lines } = describeItem(item, t, details, i18n.language, useFeatureFlags().flags.subscriptionInAppPayments);
-  const Icon = ITEM_ICONS[item.kind];
-  const text = (
-    <span className="flex min-w-0 items-start gap-3">
-      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground/70">
-        <Icon className="size-[18px]" />
-      </span>
-      <span className="min-w-0">
-        <span className="block break-words font-medium">{title}</span>
-        {body ? <span className="mt-0.5 block break-words text-sm text-foreground/70">{body}</span> : null}
+  const content = (
+    <>
+      <CardIcon icon={ITEM_ICONS[item.kind]} />
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-sm font-semibold">{title}</span>
+        {body ? <span className="block break-words text-xs text-muted-foreground">{body}</span> : null}
         {lines?.map((line) => (
-          <span key={line} className="mt-0.5 block break-words text-sm text-foreground/70" data-testid={`home-item-${item.kind}-line`}>
-            {line}
-          </span>
+          <span key={line} className="block break-words text-xs text-muted-foreground" data-testid={`home-item-${item.kind}-line`}>{line}</span>
         ))}
       </span>
-    </span>
+      {action?.href !== undefined && <RowAction label={action.label} />}
+    </>
   );
+  return <li>{action?.href !== undefined ? <Link to={action.href} className={ROW_LINK}>{content}</Link> : <div className={ROW}>{content}</div>}</li>;
+}
 
+const ROW = 'flex min-h-14 min-w-0 items-center gap-3 px-4 py-2.5 sm:px-5';
+const ROW_LINK = `${ROW} outline-hidden hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`;
+
+function RowAction({ label }: { label: string }) {
   return (
-    <li className="min-w-0">
-      {href !== undefined ? (
-        <Link
-          to={href}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-lg p-3 outline-hidden hover:bg-primary-soft hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {text}
-          <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
-        </Link>
-      ) : (
-        <div className="p-3">{text}</div>
-      )}
-    </li>
+    <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold text-primary-text">
+      {label}<ChevronRight aria-hidden="true" className="size-3.5" />
+    </span>
   );
 }
 
-function Shortcut({ to, title, body, action }: { to: string; title: string; body: string; action: string }) {
+function Shortcut({ to, icon, title, body, action }: { to: string; icon: LucideIcon; title: string; body: string; action: string }) {
   return (
-    <li className="min-w-0">
-      <Link to={to} className="flex min-h-11 items-center justify-between gap-3 p-3 outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="min-w-0">
-          <strong className="block break-words">{title}</strong>
-          <span className="block break-words text-sm text-muted-foreground">{body}</span>
+    <li>
+      <Link to={to} className={ROW_LINK}>
+        <CardIcon icon={icon} />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-sm font-semibold">{title}</span>
+          <span className="block break-words text-xs text-muted-foreground">{body}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
-          {action}
-          <ChevronRight aria-hidden="true" className="size-4" />
-        </span>
+        <RowAction label={action} />
       </Link>
     </li>
   );
 }
 
+function CountCard({ icon, value, label, detail, href }: { icon: LucideIcon; value: number; label: string; detail: string; href?: string }) {
+  const content = (
+    <>
+      <CardIcon icon={icon} />
+      <span className="min-w-0">
+        <span className="block text-xl font-bold leading-tight tabular-nums">{value}</span>
+        <span className="block break-words text-sm font-medium">{label}</span>
+        <span className="block break-words text-xs text-muted-foreground">{detail}</span>
+      </span>
+    </>
+  );
+  const box = 'flex min-w-0 items-start gap-3 rounded-lg border bg-card p-4';
+  return href ? <Link to={href} className={cn(box, 'outline-hidden hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-ring')}>{content}</Link> : <div className={box}>{content}</div>;
+}
+
+const ACTIVITY_TIME = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } as const;
+
 function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach: Reach }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const members = useOrgMembers(entries.length > 0);
 
   const names = useMemo(() => {
@@ -193,22 +205,36 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
     ) : members.isPending ? (
       <SkeletonLine lines={3} label={t('account.home.loading')} />
     ) : (
-      <ActivityList
-        items={entries.map((entry) => ({
-          id: entry.id,
-          at: asInstant(entry.when),
-          text: activityPhrase(entry, { t, memberName }),
-          actor: activityActor(entry, { t, memberName }),
-        }))}
-      />
+      <ol className="-mx-4 -my-4 divide-y sm:-mx-5">
+        {entries.map((entry) => {
+          const actor = activityActor(entry, { t, memberName });
+          const at = asInstant(entry.when);
+          return (
+            <li key={entry.id} className={ROW}>
+              <PersonAvatar name={actor} />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-semibold">{activityPhrase(entry, { t, memberName })}</span>
+                <span className="block break-words text-xs text-muted-foreground">
+                  {actor}{Number.isNaN(Date.parse(at)) ? null : <> · <time dateTime={at}>{formatRomeDateTime(at, i18n.language, ACTIVITY_TIME)}</time></>}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     );
 
-  return logHref ? (
-    <PlainSection title={t('account.home.activity.title')} actionLabel={t('account.home.activity.seeAll')} href={logHref}>
+  return (
+    <SettingsCard
+      title={t('account.home.activity.title')}
+      action={logHref && (
+        <Link to={logHref} className="inline-flex items-center gap-0.5 text-xs font-semibold text-primary-text underline-offset-4 hover:underline">
+          {t('account.home.activity.seeAll')}<ChevronRight aria-hidden="true" className="size-3.5" />
+        </Link>
+      )}
+    >
       {list}
-    </PlainSection>
-  ) : (
-    <PlainSection title={t('account.home.activity.title')}>{list}</PlainSection>
+    </SettingsCard>
   );
 }
 
@@ -246,79 +272,101 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
   const propertiesHref = reachableEntry([ACCOUNT_PROPERTIES_PATH], reach)?.path;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {now && nowText ? (
-        <FocusBlock tone={now.item.tone} kicker={t('account.home.now')} title={nowText.title} body={nowText.body} primary={now.action} />
+        <NowBlock tone={now.item.tone} title={nowText.title} body={nowText.body} action={now.action} />
       ) : (
-        <FocusBlock
-          tone="success"
-          kicker={t('account.home.now')}
-          title={t('account.home.noUrgent.title')}
-          body={t('account.home.noUrgent.body')}
-          primary={onwardAction(reach, getDefaultRoute, t)}
-        />
+        <NowBlock tone="success" title={t('account.home.noUrgent.title')} body={t('account.home.noUrgent.body')} action={onwardAction(reach, getDefaultRoute, t)} />
       )}
 
-      {later.length > 0 ? (
-        <PlainSection title={t('account.home.attention')} count={later.length}>
-          <ul role="list" className="divide-y border-y">
-            {later.map(({ item, action }) => (
-              <AttentionRow key={item.kind} item={item} href={action?.href} details={details} />
-            ))}
-          </ul>
-        </PlainSection>
-      ) : null}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4 empty:hidden">
+          {later.length > 0 ? (
+            <SettingsCard title={t('account.home.attention')} bodyClassName="p-0 sm:p-0">
+              <ul role="list" className="divide-y">
+                {later.map(({ item, action }) => <AttentionRow key={item.kind} item={item} action={action} details={details} />)}
+              </ul>
+            </SettingsCard>
+          ) : null}
+          {details?.recentActivity || overview.recentActivity ? (
+            <RecentActivity entries={details?.recentActivity ?? overview.recentActivity ?? []} reach={reach} />
+          ) : null}
+        </div>
 
-      <PlainSection title={t('account.home.shortcuts.title')}>
-        <nav aria-label={t('account.home.shortcuts.title')}>
-          <ul role="list" className="grid divide-y border-y sm:grid-cols-2">
-            {canEditOrganization ? (
-              <Shortcut to="/app/account/settings?section=company" title={t('nav.organization')} body={t('teamView.company')} action={t('account.home.shortcuts.open')} />
-            ) : null}
-            <Shortcut to={ACCOUNT_PROFILE_PATH} title={t('nav.profile')} body={t('teamView.personal')} action={t('account.home.shortcuts.open')} />
-            {canEditOrganization ? (
-              <Shortcut
-                to={ACCOUNT_CHANNELS_SETTINGS_PATH}
-                title={t('account.home.shortcuts.integrations')}
-                body={t('account.home.shortcuts.integrationsBody')}
-                action={t('account.home.shortcuts.toSettings')}
+        <div className="min-w-0 space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2 empty:hidden">
+            {overview.seats && people !== null ? (
+              <CountCard
+                icon={Users}
+                value={people}
+                label={t('account.home.numbers.people')}
+                detail={overview.seats.unlimited ? t('account.home.numbers.seatsUnlimited') : t('teamView.reserved', overview.seats)}
+                href={peopleHref}
               />
             ) : null}
-            <Shortcut
-              to={ACCOUNT_PROFILE_PATH}
-              title={t('account.home.shortcuts.security')}
-              body={t('account.home.shortcuts.securityBody')}
-              action={t('account.home.shortcuts.toProfile')}
-            />
-          </ul>
-        </nav>
-      </PlainSection>
-
-      <StatStrip>
-        {overview.seats && people !== null ? (
-          <StatTile
-            label={t('account.home.numbers.people')}
-            icon={Users}
-            value={people}
-            delta={overview.seats.unlimited ? t('account.home.numbers.seatsUnlimited') : t('teamView.reserved', overview.seats)}
-            href={peopleHref}
-          />
-        ) : null}
-        {overview.properties ? (
-          <StatTile
-            label={t('account.home.numbers.properties')}
-            icon={Building2}
-            value={overview.properties.total}
-            delta={t('account.home.numbers.byMode', { short: overview.properties.short, long: overview.properties.long })}
-            href={propertiesHref}
-          />
-        ) : null}
-      </StatStrip>
-
-      {details?.recentActivity || overview.recentActivity ? (
-        <RecentActivity entries={details?.recentActivity ?? overview.recentActivity ?? []} reach={reach} />
-      ) : null}
+            {overview.properties ? (
+              <CountCard
+                icon={Building2}
+                value={overview.properties.total}
+                label={t('account.home.numbers.properties')}
+                detail={t('account.home.numbers.byMode', { short: overview.properties.short, long: overview.properties.long })}
+                href={propertiesHref}
+              />
+            ) : null}
+          </div>
+          <SettingsCard title={t('account.home.shortcuts.title')} bodyClassName="p-0 sm:p-0">
+            <nav aria-label={t('account.home.shortcuts.title')}>
+              <ul role="list" className="divide-y">
+                {canEditOrganization ? (
+                  <Shortcut icon={Building2} to="/app/account/settings?section=company" title={t('nav.organization')} body={t('teamView.company')} action={t('account.home.shortcuts.open')} />
+                ) : null}
+                <Shortcut icon={UserRound} to={ACCOUNT_PROFILE_PATH} title={t('nav.profile')} body={t('teamView.personal')} action={t('account.home.shortcuts.open')} />
+                {canEditOrganization ? (
+                  <Shortcut
+                    icon={Plug}
+                    to={ACCOUNT_CHANNELS_SETTINGS_PATH}
+                    title={t('account.home.shortcuts.integrations')}
+                    body={t('account.home.shortcuts.integrationsBody')}
+                    action={t('account.home.shortcuts.toSettings')}
+                  />
+                ) : null}
+                <Shortcut
+                  icon={Lock}
+                  to={ACCOUNT_PROFILE_PATH}
+                  title={t('account.home.shortcuts.security')}
+                  body={t('account.home.shortcuts.securityBody')}
+                  action={t('account.home.shortcuts.toProfile')}
+                />
+              </ul>
+            </nav>
+          </SettingsCard>
+        </div>
+      </div>
     </div>
+  );
+}
+
+const NOW_TONE: Partial<Record<CalmTone, { box: string; accent: string; icon: LucideIcon }>> = {
+  success: { box: 'border-success-border bg-success-soft', accent: 'text-success-foreground', icon: CircleCheck },
+  danger: { box: 'border-danger-border bg-danger-soft', accent: 'text-danger-foreground', icon: AlertTriangle },
+};
+const NOW_WARNING = { box: 'border-warning-border bg-warning-soft', accent: 'text-warning-foreground', icon: AlertTriangle };
+
+/** The one thing to do now, with the button that solves it at its side. */
+function NowBlock({ tone, title, body, action }: { tone: CalmTone; title: string; body?: string; action: CalmAction }) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const { box, accent, icon: Icon } = NOW_TONE[tone] ?? NOW_WARNING;
+  return (
+    <section aria-labelledby={titleId} data-tone={tone} className={cn('flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border p-4 sm:px-5', box)}>
+      <span aria-hidden="true" className={cn('grid size-8 shrink-0 place-items-center rounded-md border bg-card', accent)}><Icon className="size-4" /></span>
+      <div className="min-w-0 flex-1 basis-56">
+        <p className={cn('text-xs font-semibold uppercase tracking-wide', accent)}>{t('account.home.now')}</p>
+        <h2 id={titleId} className="break-words text-base font-semibold">{title}</h2>
+        {body ? <p className="break-words text-sm text-foreground/80">{body}</p> : null}
+      </div>
+      <CalmActionButton action={action} className="max-sm:w-full" />
+    </section>
   );
 }
 

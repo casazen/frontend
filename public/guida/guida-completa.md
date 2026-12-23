@@ -1219,6 +1219,21 @@ Serve il permesso di modifica degli immobili.
 3. Premi «Aggiorna immobile». Per tornare indietro senza salvare premi «Annulla».
 4. Per cambiare un solo passo della procedura (per esempio le foto) puoi anche usare «Completa» o «Riprendi configurazione».
 
+#### Scegliere i valori da cui parte un immobile nuovo
+
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri Impostazioni › Immobili e annunci › Valori predefiniti.
+2. Compila i valori comuni, per esempio orari di arrivo e partenza, deposito, costo delle pulizie e politica di cancellazione. Un campo vuoto non propone niente.
+3. Premi «Salva».
+I valori si applicano agli immobili che crei da quel momento. Quelli che hai già non cambiano: per loro usa «Configura in blocco».
+
+#### Dare lo stesso valore a più immobili
+
+1. Apri Impostazioni › Immobili e annunci › Configura in blocco.
+2. Immobili: scegli quelli da cambiare, anche per gruppo.
+3. Campo e valore: scegli il campo e scrivi il nuovo valore.
+4. Anteprima: per ogni immobile leggi il valore di oggi e quello nuovo, oppure che ha già quel valore. Niente viene salvato finché non confermi.
+
 #### Completare l'attivazione di un immobile
 
 Ti serve: il permesso di modifica degli immobili, il prezzo base, il CIN (se la casa è in Italia), i documenti richiesti dalla tua regione e la scelta di chi invia i dati degli ospiti.
@@ -1811,6 +1826,14 @@ Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambi
 Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come bozza.
 Attenzione: cambiare un valore non modifica le prenotazioni già fatte. «Togli la regola» riporta il valore a quello consueto della casa.
 
+#### Scegliere le regole di prezzo comuni
+
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri Impostazioni › Prenotazioni e prezzi › Prezzi e regole.
+2. Compila weekend, sconto da 7 notti, sconto da 28 notti, soggiorno minimo, supplemento animale e ospite in più. Un campo vuoto non applica niente.
+3. Premi «Salva».
+Un immobile nuovo parte da queste regole. Ogni immobile può averne di proprie nella sua scheda e gli immobili che hai già non cambiano.
+
 #### Impostare la politica di cancellazione
 
 Ti serve: il permesso di modifica degli immobili. Fallo prima di condividere il sito: senza una politica l'ospite che annulla non riceve indietro il prezzo del soggiorno.
@@ -2052,6 +2075,14 @@ Se l’ospite non arriva, apri Check-in online › Apri il check-in guidato il g
 5. Sempre in «Filtri» trovi le viste per ciò che cerchi spesso: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+
+#### Usare le etichette
+
+Le etichette servono a raggruppare le prenotazioni a modo tuo, per esempio «Ospite abituale». Compaiono quando la funzione è attiva per la tua organizzazione.
+1. Titolare e amministratori le creano in Impostazioni › Prenotazioni e prezzi › Stati ed etichette, con nome e colore.
+2. Nella scheda della prenotazione apri «Etichette» e spunta quelle che servono.
+3. Nell'elenco delle prenotazioni usa il filtro per etichetta.
+Se elimini un'etichetta, sparisce dalle prenotazioni che la usavano; le prenotazioni restano.
 
 #### Creare una prenotazione manuale
 
@@ -3910,6 +3941,7 @@ Nota: la tariffa registrata in CasaZen è un aiuto, non la fonte ufficiale. Nell
 - La tariffa del comune. Le tariffe ufficiali le mantiene CasaZen. Se il comune del tuo immobile non ne ha una, il passo «Imposta di soggiorno» dell'attivazione dice «Il comune di {città} non ha ancora una tariffa in CasaZen» e ti invita a verificare con il comune se l'imposta è dovuta e con quale tariffa. Quel passo è solo un avviso: puoi attivare comunque l'immobile. In Adempimenti la voce «Inserisci l'imposta di soggiorno del comune» resta finché la tariffa manca (non vale mai zero) e non ha nessun pulsante, perché la scheda dell'immobile non ha un campo per la tariffa: il motivo che la accompagna ti dice di inserirla nel check-in guidato di un soggiorno, al passo «Imposta di soggiorno». Dove la inserisci: nel check-in guidato di una prenotazione, passo «Imposta di soggiorno», con «Inserisci l'imposta del tuo comune» (vedi «Inserire la tariffa del tuo comune»). Se per il tuo comune esiste già una tariffa ufficiale vale quella e non puoi inserirne un'altra.
 - Il comune dell'immobile si sceglie dall'elenco ufficiale dei comuni nei dati dell'immobile. Senza comune scelto dall'elenco non si applicano le regole della tua regione, l'imposta per codice e il controllo del CIN.
 - Esenzioni e come è stata riscossa si indicano per soggiorno (check-in e check-out guidati).
+In Impostazioni › Adempimenti › Imposta di soggiorno titolare e amministratori vedono le aliquote in uso per ogni comune dei loro immobili, con esenzioni, numero massimo di notti e fonte. Le aliquote si aggiornano con la delibera del comune e non si modificano da lì: se ne manca una puoi segnalarla all'assistenza. Nella stessa pagina leggi chi incassa su ogni canale; dove non è certo, CasaZen lo chiede su ogni prenotazione.
 
 #### Come viene incassata
 
@@ -6321,6 +6353,7 @@ Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
 - La pagina di un immobile mostra le notti occupate del mese, i tuoi soggiorni del mese e le prenotazioni recenti in una tabella con solo date, canale e stato. Nel calendario c'è anche la griglia del mese, con una parola per ogni notte; sul telefono «Chiedi un soggiorno» si apre dal basso.
 Cosa fa CasaZen da sola: quando l'agenzia pubblica un rendiconto, il proprietario riceve un'e-mail senza importi; il PDF del rendiconto compare anche tra i suoi documenti. Le e-mail di avviso dei messaggi dicono solo che c'è un messaggio e non contengono mai le parole del messaggio.
 Quello che il proprietario non può fare: modificare un rendiconto, vedere i dati di altri proprietari o degli ospiti, o aprire pagine dell'agenzia.
+Cosa vede il proprietario. Se la funzione è attiva, in Impostazioni › Proprietari e rendicontazione › Portale proprietari titolare e amministratori accendono o spengono quattro voci: prenotazioni, rendiconti e distinte, documenti dell'immobile, messaggi con l'agenzia. Una voce spenta sparisce subito dal portale di tutti i proprietari e dei loro contatti; i documenti restano in archivio. Lì scegli anche la lingua del portale per chi inviti.
 
 #### Il lato dell'agenzia di messaggi, documenti e soggiorni dei proprietari
 
@@ -10506,7 +10539,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 
 #### Persone
 
-La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha Persona (con le iniziali), Ruolo (con la sua icona), Aree e immobili e Stato. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
+La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha Persona (con le iniziali), Ruolo, Aree e immobili e Stato. Stati: attiva, invitata (con la data in cui scade l'invito), invito scaduto e disattivata (con la data). In alto leggi i posti occupati; «Ruoli e permessi» è accanto a «Invita». In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
 Aprendo una persona vedi chi è (email, data di ingresso, chi l'ha invitata, scadenza del link), il ruolo e gli immobili. Le azioni dipendono dal caso:
 Azione: «Cambia ruolo»; Quando c'è: Persona attiva, non titolare, non te stesso
 Azione: «Aree e immobili»; Quando c'è: Persona attiva con ruolo diverso da Amministratore
@@ -10583,7 +10616,7 @@ In Impostazioni › Consiglia CasaZen (voce in fondo al menu) puoi invitare un a
 
 #### Profilo e preferenze di notifica
 
-Il Profilo mostra il tuo nome, l'email, il tuo ruolo, il tuo tipo di operatore («Modifica tipo») e il collegamento «Gestisci le notifiche». Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
+Il Profilo mostra il tuo nome, l'email, il tuo ruolo e l'ID utente. Per il titolare c'è il tipo di operatore («Modifica tipo»). «Apri le notifiche» porta alle tue preferenze. Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
 Le Notifiche sono una tabella: per ogni evento scegli i canali. Le scelte valgono solo per te e si salvano da sole.
 - Eventi: Nuova prenotazione, Prenotazione annullata, Nuovo messaggio di un ospite, Messaggio urgente, Risposta da approvare, Scadenza di legge, Errore di sincronizzazione, Problema con un messaggio programmato. Se le richieste degli ospiti sono attive sul tuo account compaiono anche «Richieste extra degli ospiti» (nuova richiesta da approvare, promemoria dopo 12 ore) ed «Extra pagati o annullati» (l'ospite ha pagato, oppure non ha pagato in tempo).
 - Canali: Campanella, Email, Notifica sul telefono, Notifica nel browser. Un canale che ancora non può consegnare è segnato «Non ancora disponibile».
@@ -10593,11 +10626,11 @@ Le Notifiche sono una tabella: per ogni evento scegli i canali. Le scelte valgon
 
 #### Immobili dell'account
 
-La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile, Modalità, Responsabile, Accesso e Stato. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
-- Due viste dello stesso elenco (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): sopra l'elenco scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
-- Stato: se manca qualcosa vedi «Manca: …» (per esempio CIN, foto, prezzo, calendario, sicurezza, documenti, dati di base o conferma dell'attivazione).
-- Responsabile: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Senza responsabile viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
-- Configura e Guida della casa (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): nel menu della riga aprono la scheda dell'immobile in Impostazioni e la sua guida della casa.
+La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile (con il codice breve), Modalità, Stato, Completezza, Responsabile e Accesso. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
+- Due viste dello stesso elenco (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): accanto ai filtri scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
+- Completezza: per gli affitti brevi una barra con la percentuale e quello che manca (per esempio «67% · manca foto, calendario»). Contano dati di base, CIN, documenti, sicurezza, foto e calendario.
+- Responsabile: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Se manca premi «Assegna»: finché non c'è viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
+- Configura e Guida della casa (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): «Configura» è il pulsante della riga e apre la scheda dell'immobile in Impostazioni; la guida della casa è nel menu della riga. Se l'immobile non può ancora ricevere prenotazioni il pulsante è «Completa».
 - Passa ad affitto breve/lungo: cambia la modalità dell'immobile; l'anteprima ti dice cosa va sistemato prima.
 - Elimina l'immobile: per confermare scrivi ELIMINA. Non si può ripristinare da qui. Non compare più negli elenchi, nel calendario e sul sito; libera un posto nel piano; documenti e dati fiscali restano archiviati per obbligo di conservazione. Non puoi eliminarlo se ha prenotazioni in corso o future o un contratto attivo: prima vanno spostate, annullate o concluse.
 

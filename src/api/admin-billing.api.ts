@@ -8,6 +8,14 @@ export const SDI_STATUSES = [
 ] as const;
 export type SdiStatus = (typeof SDI_STATUSES)[number];
 
+/** What staff reads on an invoice: its SDI status, or what the transmission, the trial channel or a saved draft make of it. */
+export const INVOICE_STATES = [...SDI_STATUSES, 'draft', 'uncertain', 'non_delivery', 'sending', 'simulated'] as const;
+export type InvoiceState = (typeof INVOICE_STATES)[number];
+export interface PlatformInvoiceCounts {
+  all: number;
+  states: Partial<Record<InvoiceState, number>>;
+}
+
 export const PLATFORM_INVOICE_ORIGINS = [
   'subscription', 'ai_credit', 'sdi_credit', 'sdi_module', 'concordato', 'lease_registration', 'commission', 'manual', 'credit', 'charge',
 ] as const;
@@ -26,7 +34,10 @@ export interface PlatformInvoice {
   hasReceipt?: boolean;
   sdiPreservationReceipt?: string | null;
   sdiPreservedAt?: string | null;
-  events?: { action: string; at: string }[];
+  events?: { action: string; at: string; actorName?: string | null }[];
+  /** `yyyy-MM`, only on an invoice of commissions. */
+  commissionPeriod?: string | null;
+  commissionGuarantee?: boolean;
   fiscalNumber: string | null;
   fiscalDate: string | null;
   commissionAmount: number | null;
@@ -61,6 +72,7 @@ export interface PlatformInvoiceQuery {
   orgId?: string;
   search?: string;
   sdiStatus?: SdiStatus;
+  state?: InvoiceState;
   taxReview?: boolean;
   origin?: PlatformInvoiceOrigin;
 }
@@ -68,6 +80,9 @@ export interface PlatformInvoiceQuery {
 export const AdminBillingApi = {
   list: (params: PlatformInvoiceQuery, signal: AbortSignal) =>
     ApiClient.get<PagedResult<PlatformInvoice>>(URL, params, { signal }),
+
+  counts: (params: Pick<PlatformInvoiceQuery, 'orgId' | 'search' | 'taxReview' | 'origin'>, signal?: AbortSignal) =>
+    ApiClient.get<PlatformInvoiceCounts>(`${URL}/counts`, params, { signal }),
 
   configuration: () =>
     ApiClient.get<{ configured: boolean; providerName: string | null }>(`${URL}/sdi-config`),

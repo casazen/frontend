@@ -23,6 +23,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      data-ui-card-header=""
       className={cn("flex flex-col space-y-1.5 p-6", unless(className, OWN_PADDING, "v2:px-5 v2:py-4"), className)}
       {...props}
     />

@@ -17,11 +17,11 @@ const feedRow = (feed: Partial<CalendarOverviewFeed> = {}): CalendarRow => ({
   feed: { feedId: 'feed-1', channel: 'Airbnb', lastImportAt: '2026-10-01T09:30:00Z', lastImportStatus: 'Success', syncing: false, ...feed },
 });
 
-function renderRow(row: CalendarRow, photoUrls?: readonly string[]) {
+function renderRow(row: CalendarRow) {
   return render(
     <MemoryRouter>
       <ul>
-        <CalendarRowItem row={row} photoUrls={photoUrls} staleAfterMinutes={180} now={NOW} canWrite requested={false} onSync={vi.fn()} />
+        <CalendarRowItem row={row} staleAfterMinutes={180} now={NOW} canWrite requested={false} onSync={vi.fn()} />
       </ul>
     </MemoryRouter>,
   );
@@ -74,18 +74,10 @@ describe('a row of the calendars page', () => {
     expect(screen.getByTestId('channels-row')).not.toHaveTextContent('private.test');
   });
 
-  it('CalendarRow_PropertyWithAPhoto_ShowsItsCover', () => {
-    renderRow(feedRow(), ['https://cdn.example.com/casa-mare.jpg']);
-
-    expect(screen.getByTestId('channels-row').querySelector('img[src="https://cdn.example.com/casa-mare.jpg"]')).toHaveAttribute('alt', '');
-  });
-
-  it('CalendarRow_PropertyWithNoCalendarAndNoPhoto_ShowsTheHouseIcon', () => {
+  it('CalendarRow_PropertyWithNoCalendar_OffersToConnectOneOfThatProperty', () => {
     renderRow({ kind: 'none', key: 'none:p-1', propertyId: 'p-1', propertyName: 'Casa Mare' });
 
-    const row = screen.getByTestId('channels-row');
-    expect(row.querySelector('img')).toBeNull();
-    expect(row.querySelector('svg')).not.toBeNull();
-    expect(row).toHaveTextContent('Casa Mare');
+    expect(screen.getByTestId('channels-row')).toHaveTextContent(i18n.t('channels.none'));
+    expect(screen.getByTestId('channels-connect')).toHaveAccessibleName(expect.stringContaining('Casa Mare'));
   });
 });

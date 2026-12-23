@@ -6,12 +6,13 @@ import { Info, ShieldAlert } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FIELD_COLUMNS, FOCUS_COLUMN } from '@/components/layout/page-columns';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Segmented } from '@/components/ui/segmented';
+import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -276,15 +277,18 @@ export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar =
 
   return (
     <div className="@container min-w-0">
-      <form onSubmit={handleSave} noValidate className="min-w-0 space-y-5" data-testid="org-settings-form">
-        {org?.planTier ? (
-          <div className="flex items-center gap-2" data-testid="org-tier-badge">
-            <span className="text-sm text-foreground/70">{t('org.tier.badge')}:</span>
-            <Badge variant="secondary">{org.planTier}</Badge>
-          </div>
-        ) : null}
-        <fieldset disabled={updateSettings.isPending} className={FIELD_COLUMNS}>
-          <div className="min-w-0 space-y-5">
+      <form onSubmit={handleSave} noValidate className="min-w-0 space-y-4" data-testid="org-settings-form">
+        <fieldset disabled={updateSettings.isPending} className="min-w-0 space-y-4">
+          <SettingsCard
+            title={t('orgSettings.identityTitle')}
+            action={org?.planTier ? (
+              <span className="flex items-center gap-2" data-testid="org-tier-badge">
+                <span className="text-sm text-foreground/70">{t('org.tier.badge')}:</span>
+                <Badge variant="secondary">{org.planTier}</Badge>
+              </span>
+            ) : undefined}
+          >
+            <div className="grid items-start gap-4 sm:grid-cols-2">
             <Field label={t('orgSettings.nameLabel')} error={fieldErrors.name}>
               <Input
                 id={ORG_NAME_FIELD_ID}
@@ -295,7 +299,6 @@ export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar =
                 onChange={(event) => editForm((current) => ({ ...current, name: event.target.value }))}
               />
             </Field>
-
             <div className="space-y-1.5">
               <Field id="org-slug" label={t('orgSettings.slugLabel')} hint={t('orgSettings.slugHelp')} error={fieldErrors.slug}>
                 {(control) => (
@@ -328,7 +331,6 @@ export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar =
                 </p>
               ) : null}
             </div>
-
             <Field label={t('orgSettings.contactEmailLabel')} hint={t('orgSettings.contactEmailHelp')} error={fieldErrors.contactEmail}>
               <Input
                 id="org-contact-email"
@@ -340,8 +342,19 @@ export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar =
                 onChange={(event) => editForm((current) => ({ ...current, contactEmail: event.target.value }))}
               />
             </Field>
-
-            <div className="flex items-start justify-between gap-4">
+            <Field label={t('orgSettings.contactPhoneLabel')} hint={t('orgSettings.contactPhoneHelp')}>
+              <Input
+                id="org-contact-phone"
+                data-testid="org-contact-phone-input"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                value={form.contactPhone}
+                maxLength={CONTACT_PHONE_MAX_LENGTH}
+                onChange={(event) => editForm((current) => ({ ...current, contactPhone: event.target.value }))}
+              />
+            </Field>
+            <div className="flex items-center justify-between gap-4 border-t pt-4 sm:col-span-2">
               <div className="min-w-0 space-y-1">
                 <Label htmlFor="org-contact-email-public">{t('orgSettings.contactEmailPublicLabel')}</Label>
                 <p id="org-contact-email-public-help" className="break-words text-sm text-foreground/70">
@@ -356,28 +369,14 @@ export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar =
                 onCheckedChange={(checked) => editForm((current) => ({ ...current, contactEmailPublic: checked }))}
               />
             </div>
-
-            {/* The phone of the account (AM-08b-b): to be reached by CasaZen and the team; unlike the email it has no switch because it is never published. */}
-            <Field label={t('orgSettings.contactPhoneLabel')} hint={t('orgSettings.contactPhoneHelp')}>
-              <Input
-                id="org-contact-phone"
-                data-testid="org-contact-phone-input"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                value={form.contactPhone}
-                maxLength={CONTACT_PHONE_MAX_LENGTH}
-                onChange={(event) => editForm((current) => ({ ...current, contactPhone: event.target.value }))}
-              />
-            </Field>
-          </div>
-
-          <div className="min-w-0 space-y-5">
-            {/* Who runs the site (DB-03b-a): shown in the footer of the booking site with the VAT number of the fiscal profile. */}
-            <div className="space-y-4" data-testid="org-operator-section">
-              <p id="org-operator-help" className="break-words text-sm text-foreground/70" data-testid="org-operator-help">
-                {t('orgSettings.operatorHelp')}
-              </p>
+            </div>
+          </SettingsCard>
+          <SettingsCard title={t('orgSettings.legalTitle')} testId="org-operator-section">
+            {/* Who runs the site: shown in the footer of the booking site with the VAT number of the fiscal profile. */}
+            <p id="org-operator-help" className="break-words text-sm text-muted-foreground" data-testid="org-operator-help">
+              {t('orgSettings.operatorHelp')}
+            </p>
+            <div className="grid items-start gap-4 sm:grid-cols-2">
               <Field label={t('orgSettings.legalNameLabel')}>
                 <Input
                   id="org-legal-name"
@@ -401,29 +400,31 @@ export function OrganizationSettings({ showSiteAppearanceLink = false, saveBar =
                 />
               </Field>
             </div>
-
-            <div className="space-y-3" data-testid="org-language-section">
-              <div className="space-y-1.5">
-                <p className="text-sm font-medium leading-snug">{t('orgSettings.languageLabel')}</p>
-                <Segmented<OrgLanguage>
-                  label={t('orgSettings.languageLabel')}
+          </SettingsCard>
+          <SettingsCard title={t('orgSettings.formatsTitle')} testId="org-language-section">
+            <div className="grid items-start gap-4 sm:grid-cols-3">
+              <Field label={t('orgSettings.languageLabel')} hint={t('orgSettings.languageHelp')}>
+                <Select
                   value={form.defaultLanguage}
-                  onValueChange={(language) => editForm((current) => ({ ...current, defaultLanguage: language }))}
-                  options={[
-                    { value: 'it', label: t('orgSettings.languageIt'), testId: 'org-language-it' },
-                    { value: 'en', label: t('orgSettings.languageEn'), testId: 'org-language-en' },
-                  ]}
-                />
-                <p className="break-words text-sm text-foreground/70">{t('orgSettings.languageHelp')}</p>
-              </div>
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-lg bg-muted p-3 text-sm" data-testid="org-regional-info">
-                <dt className="text-foreground/70">{t('orgSettings.currencyLabel')}</dt>
-                <dd>{t('orgSettings.currencyValue')}</dd>
-                <dt className="text-foreground/70">{t('orgSettings.timezoneLabel')}</dt>
-                <dd>{t('orgSettings.timezoneValue')}</dd>
+                  onChange={(event) => editForm((current) => ({ ...current, defaultLanguage: event.target.value as OrgLanguage }))}
+                  data-testid="org-language"
+                >
+                  <option value="it">{t('orgSettings.languageIt')}</option>
+                  <option value="en">{t('orgSettings.languageEn')}</option>
+                </Select>
+              </Field>
+              <dl className="contents text-sm" data-testid="org-regional-info">
+                <div>
+                  <dt className="font-medium">{t('orgSettings.currencyLabel')}</dt>
+                  <dd className="mt-2 rounded-md border bg-muted px-3 py-2">{t('orgSettings.currencyValue')}</dd>
+                </div>
+                <div>
+                  <dt className="font-medium">{t('orgSettings.timezoneLabel')}</dt>
+                  <dd className="mt-2 rounded-md border bg-muted px-3 py-2">{t('orgSettings.timezoneValue')}</dd>
+                </div>
               </dl>
             </div>
-          </div>
+          </SettingsCard>
         </fieldset>
 
         {saveBar ? (

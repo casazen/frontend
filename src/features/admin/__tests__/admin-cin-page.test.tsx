@@ -23,6 +23,8 @@ const validItem: CinComplianceItem = {
   propertyName: 'Casa Verdi',
   ownerId: 'auth0|owner-1',
   ownerEmail: 'owner1@example.com',
+  ownerName: 'Marco Test',
+  orgName: 'Agenzia Lago Test',
   cinCode: 'IT058091C27G5FFZDZ',
   cinStatus: 'valid',
   city: 'Roma',
@@ -57,6 +59,13 @@ describe('AdminCinPage', () => {
       page: 1,
       pageSize: 20,
     });
+  });
+
+  it('names the workspace and the owner of each home', async () => {
+    renderPage();
+    const rows = await table();
+    expect(await rows.findByText('Agenzia Lago Test')).toBeInTheDocument();
+    expect(rows.getByText('Marco Test')).toBeInTheDocument();
   });
 
   it('render_Items_ShowsTableRowsWithOwnerAndCin', async () => {

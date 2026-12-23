@@ -13,9 +13,12 @@ import { CHECKOUT_CONFIRM_POLL_MS, CHECKOUT_CONFIRM_TIMEOUT_MS, redirectToStripe
 import { baseCost } from '@/site/site-estimate';
 import { EXTRA_HOME, formatEuro, SITE_PLANS } from '@/site/site-pricing';
 import type { BillingSubscription } from '@/types';
+import type { PlanUsage } from './account-billing-model';
+import { PlanFigures } from './plan-figures';
 
-export function BasePlan({ subscription, editable, onReactivate }: {
+export function BasePlan({ subscription, usage, editable, onReactivate }: {
   subscription: BillingSubscription;
+  usage: PlanUsage;
   editable: boolean;
   onReactivate?: () => void;
 }) {
@@ -56,11 +59,12 @@ export function BasePlan({ subscription, editable, onReactivate }: {
   const estimate = valid ? baseCost(plan, count) : null;
   const difference = estimate !== null && total !== null ? estimate - total : null;
   return (
-    <PlainSection title={t(`site.pricing.${plan}`)}>
+    <PlainSection title={`${t(`site.pricing.${plan}`)} · ${t('accountBilling.plan.kicker')}`} data-testid="account-billing-base-plan">
+      <PlanFigures subscription={subscription} usage={usage} fee={total === null ? undefined : t('accountBilling.plan.feeMonthly', { price: euro(total) })} />
       <BaseRate agency={agency} />
       {onReactivate ? <Button onClick={onReactivate}>{t('commercial.resumePayment')}</Button> : <>
         {total != null && <p className="font-medium">{t('commercial.currentBase', { count: current, price: euro(total) })}</p>}
-        {editable && <div className="mt-4 space-y-3">
+        {editable && <div className="space-y-3 border-t pt-3.5">
           <label className="block text-sm font-medium">
             {t('commercial.propertySlots')}
             <Input type="number" inputMode="numeric" min={min} max={10000} step={1} required className="mt-1 max-w-48"

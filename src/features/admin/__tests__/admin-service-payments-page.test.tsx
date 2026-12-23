@@ -83,6 +83,13 @@ describe('«Pagamenti» of the staff console', () => {
     expect(panel).toHaveTextContent('service-request-TEST1');
   });
 
+  it('says by when the bank wants an answer', async () => {
+    row = { ...base, cardDisputeId: 'dp_TEST1', cardDisputeStatus: 'needs_response', cardDisputeAt: '2026-12-21T08:05:00Z', cardDisputeDueBy: '2026-12-30T22:00:00Z', stripeTestMode: true };
+    const panel = await openPayment();
+    expect(await within(panel).findByText(/Rispondi entro mer 30 dic.*23:00/)).toBeInTheDocument();
+    expect(document.querySelector('a[href="https://dashboard.stripe.com/test/payments/pi_TEST1"]')).not.toBeNull();
+  });
+
   it('refunds only after the amount is confirmed, and never says it is done while Stripe is working', async () => {
     vi.mocked(ApiClient.post).mockResolvedValue({ ...refund, status: 'Pending' });
     await openPayment();

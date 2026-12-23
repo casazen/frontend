@@ -1,40 +1,6 @@
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
-import { cn } from '@/lib/utils';
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react';
 
-interface SettingsCardProps {
-  title: ReactNode;
-  action?: ReactNode;
-  description?: ReactNode;
-  className?: string;
-  bodyClassName?: string;
-  id?: string;
-  testId?: string;
-  titleRef?: Ref<HTMLHeadingElement>;
-  'data-domain'?: string;
-  children: ReactNode;
-}
-
-export function SettingsCard({ title, action, description, className, bodyClassName, id, testId, titleRef, children, ...data }: SettingsCardProps) {
-  const titleId = useId();
-  return (
-    <section
-      id={id}
-      aria-labelledby={titleId}
-      className={cn('min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground', className)}
-      data-testid={testId}
-      {...data}
-    >
-      <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-4 py-3 sm:px-5">
-        <div className="min-w-0 flex-1 basis-40">
-          <h2 id={titleId} ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="text-base font-semibold wrap-anywhere focus:outline-none">{title}</h2>
-          {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
-        </div>
-        {action}
-      </header>
-      <div className={cn('min-w-0 space-y-4 px-4 py-4 sm:px-5', bodyClassName)}>{children}</div>
-    </section>
-  );
-}
+export { SettingsCard } from '@/components/shared/settings-card';
 
 interface RadioOptionProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'title' | 'className'> {
   title: ReactNode;

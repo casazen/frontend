@@ -178,7 +178,7 @@ function ServiceForm({ settings, refresh, issuers }: { settings: WorkspaceSdiSet
           {settings.hasToken && !replacing && !clearToken ? (
             <div className="space-y-1.5">
               <p className="text-sm font-medium">{t('admin.sdiService.token')}</p>
-              <SecretSetAt label="token" onReplace={() => setReplacing(true)} testId="admin-sdi-token-set" />
+              <SecretSetAt label="token" setAt={settings.tokenSetAt} onReplace={() => setReplacing(true)} testId="admin-sdi-token-set" />
             </div>
           ) : (
             <Field label={t('admin.sdiService.token')} error={errors.token} hint={t(settings.hasToken ? 'admin.fiscalSettings.hasToken' : 'admin.fiscalSettings.tokenHint')}>
@@ -238,6 +238,7 @@ function ServiceForm({ settings, refresh, issuers }: { settings: WorkspaceSdiSet
         )}>{t(`admin.fiscalSettings.${notice}`)}</SettingsNotice>
       )}
       <SettingsSaveBar dirty={isDirty} blocked={busy || needsReload} saving={isSubmitting} saveLabel={t('common.save')}
+        lastChange={{ at: settings.updatedAt, by: settings.updatedByName }}
         onCancel={() => { form.reset(initialValues(settings, locale)); setReplacing(false); setNotice(null); }} />
     </form>
   );

@@ -192,12 +192,13 @@ export function InvoiceTimeline({ events, problem }: { events: NonNullable<Platf
   return (
     <PanelSection title={t('admin.billing.events.title')}>
       <ol className="space-y-2.5 text-sm">
-        {events.map(({ action, at }, index) => (
+        {events.map(({ action, at, actorName }, index) => (
           <li key={index} className="flex items-baseline gap-3">
             <span className={cn('size-2 shrink-0 self-center rounded-full', EVENT_DOT[action] ?? 'bg-(--stone-400)')} aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <strong className="font-semibold">{t([`admin.billing.events.${action}`, `admin.billing.outcome.storage.events.${action}`], { defaultValue: action })}</strong>
               {index === lastRejection && problem ? ` · ${problem}` : ''}
+              {actorName ? ` · ${t('admin.staff.by', { name: actorName })}` : ''}
             </span>
             <time dateTime={at} className="shrink-0 text-xs tabular-nums text-muted-foreground">{eventTime(at, i18n.language)}</time>
           </li>

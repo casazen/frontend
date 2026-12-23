@@ -86,7 +86,7 @@ describe('the house guide among the settings of the properties', () => {
     const steps = await screen.findByRole('list', { name: 'Passaggi di configurazione' });
     expect(within(steps).queryByRole('button', { name: /Guida della casa/ })).not.toBeInTheDocument();
     expect(within(steps).getByRole('button', { name: /Extra dell’host/ })).toBeInTheDocument();
-    expect(screen.getByTestId('guest-portal-guide-moved')).toHaveTextContent('non è ancora completa');
+    expect(screen.getByTestId('guest-portal-guide-moved')).toHaveTextContent('Da fare');
     expect(screen.getByRole('link', { name: 'Apri la guida della casa' })).toHaveAttribute('href', '/app/short-rent/settings/house-guide?propertyId=p1');
   });
 

@@ -50,6 +50,8 @@ describe('refunds', () => {
 
 it('links to Stripe only for a payment on the account of CasaZen', () => {
   expect(stripePaymentUrl(payment())).toMatch(/^https:\/\/dashboard\.stripe\.com\/(test\/)?payments\/pi_TEST1$/);
+  expect(stripePaymentUrl(payment({ stripeTestMode: true }))).toBe('https://dashboard.stripe.com/test/payments/pi_TEST1');
+  expect(stripePaymentUrl(payment({ stripeTestMode: false }))).toBe('https://dashboard.stripe.com/payments/pi_TEST1');
   expect(stripePaymentUrl(payment({ fundsModel: 'DirectCharge' }))).toBeNull();
   expect(stripePaymentUrl(payment({ stripePaymentIntentId: null }))).toBeNull();
 });

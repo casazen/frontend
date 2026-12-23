@@ -1,3 +1,4 @@
+import type { InvoiceState, PlatformInvoiceOrigin, SdiStatus } from './admin-billing.api';
 import { ApiClient } from './client';
 
 const STAFF = '/admin/platform-fiscal';
@@ -17,6 +18,8 @@ export interface PlatformBill {
   pilotListAmount?: number | null;
   party: string;
   origin: string | null;
+  /** What the invoice is for; `origin` is the reference of the movement. */
+  source?: PlatformInvoiceOrigin | null;
   number: string | null;
   issueDate: string | null;
   createdAt: string;
@@ -36,6 +39,12 @@ export interface PlatformBill {
   approvedSandbox?: boolean | null;
   sdiPreservedAt?: string | null;
   sdiPreservationReceipt?: string | null;
+}
+
+export interface RegisterQuery {
+  origin?: PlatformInvoiceOrigin;
+  state?: InvoiceState;
+  status?: SdiStatus;
 }
 
 interface Attempt {
@@ -67,11 +76,10 @@ interface Detail {
 export const platformFiscalApi = {
   address: () => ApiClient.get<CommissionAddress>(SUPPLIER + '/address'),
   saveAddress: (data: CommissionAddress) => ApiClient.put<void>(SUPPLIER + '/address', data),
-  list(scope: PlatformScope, page: number, kind: string, status: string) {
+  list(scope: PlatformScope, page: number, query: RegisterQuery = {}) {
     return ApiClient.get<{ items: PlatformBill[]; total: number }>(registries[scope], {
       page,
-      ...(kind && { kind }),
-      ...(status && { status }),
+      ...query,
     });
   },
   detail: (id: string) => ApiClient.get<Detail>(STAFF + '/' + encodeURIComponent(id)),
