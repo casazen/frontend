@@ -205,6 +205,17 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
 );
 FiltersMenu.displayName = 'FiltersMenu';
 
+/** What a page of numbers shows now, at the start of its row: the choices themselves are in «Filtri». */
+export function FilterSummary({ items, testId }: { items: ReadonlyArray<string | null | undefined>; testId?: string }) {
+  const [first, ...others] = items.filter(Boolean);
+  return (
+    <p className="min-w-0 break-words text-sm text-muted-foreground" data-testid={testId}>
+      <strong className="font-semibold text-foreground">{first}</strong>
+      {others.length > 0 ? ` · ${others.join(' · ')}` : null}
+    </p>
+  );
+}
+
 export function FiltersFields({ children, testId }: { children: ReactNode; testId?: string }) {
   return <div className="space-y-3" data-testid={testId}>{children}</div>;
 }

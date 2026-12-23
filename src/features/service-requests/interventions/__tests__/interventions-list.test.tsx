@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, renderHook } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
+import { todayInRome } from '@/lib/stay-dates';
 import { LIST_MAX_DEFAULT_COLUMNS, type ListMenuEntry } from '@/components/shared/list-view/list-types';
 import type { ServiceRequest } from '@/types/service-request';
+import { todayInRome } from '@/lib/stay-dates';
 import { INTERVENTION_CHIPS, type HostPermissions } from '../intervention-model';
 import { useInterventionsList } from '../interventions-list';
 import type { InterventionSteps } from '../use-intervention-actions';
@@ -135,7 +137,7 @@ describe('useInterventionsList (SR-08)', () => {
   it('useInterventionsList_ArrivalOnTheDayOfTheJob_IsUnderTheDay', () => {
     const when = listFor(MANAGER).columns.find((candidate) => candidate.id === 'when');
     const cell = { open: (children: ReactNode) => children };
-    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
+    const today = todayInRome();
     const row = request({ scheduledStart: `${today}T11:00:00Z`, scheduledEnd: `${today}T12:00:00Z`, stay: { bookingId: 'b1', guestName: 'Ada Verdi', checkIn: today, checkOut: '2099-12-19', arrivalTime: '17:30' } });
     expect(render(<>{when?.render(row, cell)}</>).container).toHaveTextContent("prima dell'arrivo delle 17:30");
   });

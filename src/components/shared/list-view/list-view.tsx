@@ -52,6 +52,7 @@ export interface ListViewProps<Row> {
   /** In `client` mode it splits the rows in pages; what is selected is of all the pages. */
   pageSize?: number;
   filterStart?: ReactNode;
+  filterEnd?: ReactNode;
   filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   viewsScope?: ListViewsScope | null;
@@ -104,6 +105,7 @@ export function ListView<Row>({
   totalCount,
   pageSize,
   filterStart,
+  filterEnd,
   filterPills,
   chipCounts,
   viewsScope,
@@ -432,6 +434,7 @@ export function ListView<Row>({
           rows={rows}
           chipRows={chipRows}
           filterStart={filterStart}
+          filterEnd={filterEnd}
           filterPills={filterPills}
           chipCounts={chipCounts}
           mode={mode}

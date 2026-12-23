@@ -28,6 +28,8 @@ export interface ListToolbarProps<Row> {
   chipRows: readonly Row[];
   filterStart?: ReactNode;
   filterPills?: ReactNode;
+  /** An action of the list that is not a filter, before «Filtri». */
+  filterEnd?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   mode: ListMode;
   savedViews: UseSavedViews;
@@ -49,6 +51,7 @@ function SharedFilterRow<Row>({
   chipRows,
   filterStart,
   filterPills,
+  filterEnd,
   chipCounts,
   mode,
   savedViews,
@@ -168,6 +171,7 @@ function SharedFilterRow<Row>({
         }
         end={
           <>
+            {filterEnd}
             {list.board ? (
               <Segmented
                 label={t('listView.layout.label')}
