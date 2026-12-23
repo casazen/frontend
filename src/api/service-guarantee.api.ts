@@ -5,7 +5,28 @@ import type { ServiceRequest } from '@/types/service-request';
 
 export type ServiceRentalContext = 'short-rent' | 'long-rent';
 
+export interface HostServiceDocument {
+  reference: string;
+  number?: string | null;
+  issuedAt?: string | null;
+}
+
+export interface HostStripeHistory {
+  paidAt: string;
+  paymentIntentId?: string | null;
+  chargeId?: string | null;
+  invoice?: HostServiceDocument | null;
+  refunds: {
+    refundId?: string | null;
+    amountCents: number;
+    status: string;
+    at: string;
+    creditNote?: HostServiceDocument | null;
+  }[];
+}
+
 export interface HostServicePayment {
+  stripeHistory?: HostStripeHistory | null;
   status: string;
   heldByCasaZen: boolean;
   guaranteed: boolean;
@@ -64,6 +85,13 @@ async function readOrNull<T>(url: string): Promise<T | null> {
     if (getHttpStatus(error) === 404) return null;
     throw error;
   }
+}
+
+export async function fetchServiceDocumentUrl(context: ServiceRentalContext, id: string, reference: string) {
+  const { data } = await axios.get<{ url: string }>(`${basePath(context, id)}/payment/documents/${encodeURIComponent(reference)}`);
+  const url = new URL(data.url);
+  if (url.protocol !== 'https:' || !url.hostname.endsWith('.stripe.com')) throw new Error('Invalid Stripe URL');
+  return url.href;
 }
 
 export const fetchHostServicePayment = (context: ServiceRentalContext, id: string) =>
