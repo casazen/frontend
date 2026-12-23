@@ -13,8 +13,10 @@ export interface StepperProps {
   current: number;
   onStepSelect?: (index: number) => void;
   label?: string;
-  /** `line`: the steps on one line, joined by a dash; on a phone a bar for each step with its name under it. */
-  /** `inline` is for a panel: the marks on one line joined by a dash, with only the current name written on a phone. */
+  /**
+   * `line`: the steps on one line, joined by a dash; on a phone a bar for each step with its name under it.
+   * `inline` is for a panel: the marks on one line joined by a dash, with only the current name written on a phone.
+   */
   orientation?: "horizontal" | "vertical" | "line" | "inline";
   className?: string;
 }

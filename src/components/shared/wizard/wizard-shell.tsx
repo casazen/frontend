@@ -605,7 +605,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </WizardContext.Provider>
         </FormProvider>
 
-        <div className={cn(FOOTER, desk && "max-md:-mx-4 max-md:px-4 md:border-t-0 md:px-5 md:pb-4 md:pt-0")} data-wizard-footer="">
+        <div data-wizard-footer="" className={cn(FOOTER, desk && "max-md:-mx-4 max-md:px-4 md:border-t-0 md:px-5 md:pb-4 md:pt-0")}>
           <div className={cn("flex flex-wrap items-center gap-2", panel && "[&>:last-child]:md:ml-0 [&>:last-child]:md:flex-initial")}>
             {footerStart}
             {panel ? <span className="max-md:hidden md:flex-1" /> : null}
