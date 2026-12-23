@@ -255,6 +255,10 @@
     "preview": "Direct price with 0% CasaZen commission. Marketplace sales add 10%."
   },
   "platformFiscal": {
+    "pilotTitle": "Agency pilot · Non-tax statement",
+    "pilotDiscount": "Subscription {{amount}} · 100% discount (−{{amount}})",
+    "pilotTotal": "Amount due {{amount}}",
+    "pilotNote": "No charge. The promotion does not expire automatically.",
     "supplierInvoices": "CasaZen commission invoices",
     "supplierHint": "Download XML files issued by CasaZen for your commissions. Upload guest documents in the service request.",
     "address": "Billing address and SDI delivery",
@@ -17612,7 +17616,7 @@
       "receiptOk": "Receipt downloaded",
       "receiptError": "Unable to download the receipt.",
       "delegaTitle": "Delega and attestation",
-      "delegaIntro": "Confirm you are the landlord or an authorized intermediary. Draft wording pending counsel.",
+      "delegaIntro": "Confirm you are the landlord or an authorized intermediary.",
       "tosVersionLabel": "ToS version",
       "attestationCheckbox": "I have read and accept the filing-responsibility attestation",
       "confirmSubmit": "Authorize and submit",
