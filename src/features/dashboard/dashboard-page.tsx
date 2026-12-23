@@ -3,7 +3,7 @@ import { useUiStore } from '@/store/ui-store';
 import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, CalendarRange, ChartNoAxesColumn, Plus, Workflow, Wrench } from 'lucide-react';
+import { Building2, CalendarRange, ChartNoAxesColumn, ListChecks, Plus, Workflow, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -38,6 +38,8 @@ import { HomeQueues } from './components/home-queues';
 import { HomeWork } from './components/home-work';
 import { OtaStatusCard } from './components/ota-status-card';
 import { TodayCard } from './components/today-card';
+import type { TodayHeader } from './components/today-cards';
+import { TODO_LIST_PATH } from '@/features/todo/lib/todo-model';
 import { TodoSection } from './components/todo-section';
 import { StayTodayCard } from '@/features/stay-journey/stay-today-card';
 import { buildTodayRows, buildTodoRows, daySummary, organizeDay } from './lib/home-model';
@@ -179,42 +181,48 @@ export function DashboardPage() {
     />
   ) : null;
 
+  const cardsHere = workHere && flags.dashboardTodayCards && today.data !== undefined && !today.isError;
+  const pageHeader = (content?: TodayHeader) => (
+    <PageHeader
+      title={content ? content.title : queuesLook ? t('nav.dashboard') : firstName ? t('dashboard.title', { name: firstName }) : t('dashboard.titleNoName')}
+      description={content ? content.description : queuesLook ? dayLine : canReadBookings && today.data && !today.isError && !noActiveProperty && !flags.checkInFollowUp ? formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
+      action={content ? content.action : queuesLook && canReadBookings && !workHere ? (
+        <Button asChild variant="outline" className="max-md:min-h-11">
+          <Link to="/app/short-rent/bookings/calendar" data-testid="home-open-planner"><CalendarRange aria-hidden="true" />{t('dashboard.queues.openPlanner')}</Link>
+        </Button>
+      ) : undefined}
+      primary={workHere || (phone && !queuesLook) ? undefined : createBooking}
+      sectionTabs={!workHere}
+      secondary={[
+        ...(workHere && createBooking ? [createBooking] : []),
+        ...(workHere ? [{ label: t('dashboard.queues.openPlanner'), icon: CalendarRange, to: '/app/short-rent/bookings/calendar', testId: 'home-open-planner' }] : []),
+        ...sectionPages,
+        ...(content && !sectionPages.some((page) => page.to === TODO_LIST_PATH) ? [{ label: t('todayCards.allActivities'), icon: ListChecks, to: TODO_LIST_PATH }] : []),
+        ...(canReadBookings && moneyHere ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
+        ...(!moneyHere && canOpenReports ? [{ label: t('dashboard.kpi.openReport'), icon: ChartNoAxesColumn, to: '/app/short-rent/reports', testId: 'home-open-report' }] : []),
+        ...(!workHere && phone && createBooking && !queuesLook ? [createBooking] : []),
+        ...(canWriteProperty ? [{ label: t('dashboard.actions.addProperty'), icon: Building2, to: '/app/short-rent/properties/create' }] : []),
+        ...(canRequestService
+          ? [{ label: t('dashboard.actions.requestService'), icon: Wrench, to: requestInterventionPath(propertyId || undefined), testId: 'home-request-service' }]
+          : []),
+        ...(showRoutineStatus && routines.isSuccess
+          ? [{
+              label: activeRoutineCount > 0 ? t('routines.dashboardActive', { count: activeRoutineCount }) : t(routines.data.length ? 'nav.routines' : 'aiSettings.firstRoutine'),
+              icon: Workflow,
+              to: routines.data.length ? '/app/short-rent/automations' : '/app/short-rent/automations?view=library',
+              testId: 'home-routines',
+            }]
+          : []),
+      ]}
+      mobilePrimary="none"
+    />
+  );
+
   return (
     <AppShell>
-      <div className={cn('space-y-3 md:space-y-6', workHere && 'max-w-4xl')} data-testid="sr-home">
+      <div className={cn('space-y-3 md:space-y-6', workHere && !flags.dashboardTodayCards && 'max-w-4xl')} data-testid="sr-home">
         <div className="space-y-4">
-          <PageHeader
-            title={queuesLook ? t('nav.dashboard') : firstName ? t('dashboard.title', { name: firstName }) : t('dashboard.titleNoName')}
-            description={queuesLook ? dayLine : canReadBookings && today.data && !today.isError && !noActiveProperty && !flags.checkInFollowUp ? formatStayDate(today.data.today, locale, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined}
-            action={queuesLook && canReadBookings && !workHere ? (
-              <Button asChild variant="outline" className="max-md:min-h-11">
-                <Link to="/app/short-rent/bookings/calendar" data-testid="home-open-planner"><CalendarRange aria-hidden="true" />{t('dashboard.queues.openPlanner')}</Link>
-              </Button>
-            ) : undefined}
-            primary={workHere || (phone && !queuesLook) ? undefined : createBooking}
-            sectionTabs={!workHere}
-            secondary={[
-              ...(workHere && createBooking ? [createBooking] : []),
-              ...(workHere ? [{ label: t('dashboard.queues.openPlanner'), icon: CalendarRange, to: '/app/short-rent/bookings/calendar', testId: 'home-open-planner' }] : []),
-              ...sectionPages,
-              ...(canReadBookings && moneyHere ? [{ label: t(analytics ? 'nav.dashboard' : 'dashboard.numbers.label'), icon: ChartNoAxesColumn, onClick: () => setQuery({ view: analytics ? null : 'analytics', period: null }) }] : []),
-              ...(!moneyHere && canOpenReports ? [{ label: t('dashboard.kpi.openReport'), icon: ChartNoAxesColumn, to: '/app/short-rent/reports', testId: 'home-open-report' }] : []),
-              ...(!workHere && phone && createBooking && !queuesLook ? [createBooking] : []),
-              ...(canWriteProperty ? [{ label: t('dashboard.actions.addProperty'), icon: Building2, to: '/app/short-rent/properties/create' }] : []),
-              ...(canRequestService
-                ? [{ label: t('dashboard.actions.requestService'), icon: Wrench, to: requestInterventionPath(propertyId || undefined), testId: 'home-request-service' }]
-                : []),
-              ...(showRoutineStatus && routines.isSuccess
-                ? [{
-                    label: activeRoutineCount > 0 ? t('routines.dashboardActive', { count: activeRoutineCount }) : t(routines.data.length ? 'nav.routines' : 'aiSettings.firstRoutine'),
-                    icon: Workflow,
-                    to: routines.data.length ? '/app/short-rent/automations' : '/app/short-rent/automations?view=library',
-                    testId: 'home-routines',
-                  }]
-                : []),
-            ]}
-            mobilePrimary="none"
-          />
+          {cardsHere ? null : pageHeader()}
           {flags.octorateOnboarding && <ResumeOnboardingLink userId={user?.id} orgId={user?.org?.id} />}
         </div>
 
@@ -242,6 +250,7 @@ export function DashboardPage() {
             loading={loading}
             incomplete={incomplete}
             cut={(threads.data?.totalCount ?? 0) > threadList.length}
+            cardsHeader={cardsHere ? pageHeader : undefined}
             onRetry={() => {
               if (threads.isError) void threads.refetch();
               if (reviews.isError) void reviews.refetch();

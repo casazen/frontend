@@ -1,10 +1,12 @@
+import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { PlatformConnection, PlatformSetup } from '@/api/platform-issuance.api';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { isStayDate } from '@/lib/stay-dates';
 import { formatDate } from '@/lib/utils';
+import { SettingsNotice } from './settings-notice';
 
+const stepButton = 'h-auto min-h-9 whitespace-normal max-md:min-h-12 pointer-coarse:min-h-11';
 const activatable = ['storage_issuer_missing', 'storage_disabled', 'storage_credit'];
 
 interface Props {
@@ -35,28 +37,28 @@ export function OpenapiStoragePanel({ setup, result, dirty, canTest, testing, on
     : 'admin.fiscalSettings.storage.ready';
 
   return (
-    <div className="space-y-3 text-sm leading-relaxed">
+    <div className="space-y-3 text-[13px] leading-relaxed">
       <p>{t('admin.fiscalSettings.storage.token')}</p>
       <p className="text-muted-foreground">{t('admin.fiscalSettings.storage.deposit')}</p>
       {dirty || !canTest ? (
-        <Alert variant={pausesSending ? 'warning' : 'info'}>{t(prerequisite)}</Alert>
+        <SettingsNotice tone={pausesSending ? 'warning' : 'info'}>{t(prerequisite)}</SettingsNotice>
       ) : !testing && (
-        <Alert variant={ready ? 'success' : problem ? 'warning' : 'info'}>
+        <SettingsNotice tone={ready ? 'success' : problem ? 'warning' : 'info'}>
           {problem
             ? t([`admin.fiscalSettings.results.${code}`, 'admin.fiscalSettings.results.storage_unavailable'])
             : t(status)}
           {paidUntil && isStayDate(paidUntil) && (
-            <p className="mt-1 font-medium">{t('admin.fiscalSettings.storage.paidUntil', { date: formatDate(paidUntil) })}</p>
+            <p className="font-medium">{t('admin.fiscalSettings.storage.paidUntil', { date: formatDate(paidUntil) })}</p>
           )}
-        </Alert>
+        </SettingsNotice>
       )}
-      <div className="grid gap-2">
-        <Button type="button" className="h-auto min-h-11 whitespace-normal" variant="outline"
+      <div className="flex flex-wrap gap-2 max-md:flex-col">
+        <Button type="button" size="sm" className={stepButton} variant="outline"
           disabled={!canTest || testing} loading={testing} onClick={onTest}>
-          {t('admin.fiscalSettings.storage.test')}
+          <RefreshCw className="size-4" aria-hidden="true" />{t('admin.fiscalSettings.storage.test')}
         </Button>
         {canActivate && (
-          <Button type="button" className="h-auto min-h-11 whitespace-normal" onClick={onActivate}>
+          <Button type="button" size="sm" className={stepButton} variant="outline" aria-haspopup="dialog" onClick={onActivate}>
             {t('admin.fiscalSettings.storage.activate')}
           </Button>
         )}

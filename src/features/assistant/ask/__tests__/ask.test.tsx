@@ -13,6 +13,7 @@ import { addDays, todayInRome } from '@/lib/stay-dates';
 import { usePropertyTextUpdates } from '@/features/properties/lib/property-text-updates';
 import { propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
+import { useAutomationStore } from '@/features/automation/automation-store';
 import { AskProvider } from '../ask-provider';
 import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
 import { asksForIncompleteArrivals, disambiguatingBookingReference, summarizeArrivals } from '../arrivals-capability';
@@ -486,5 +487,48 @@ describe('TopicAnswer', () => {
     expect(where).not.toContain(i18n.t('common.save'));
     expect(link).toBe('/read-only');
     expect(screen.getByText(i18n.t('ask.topics.prices.readAnswer'))).toBeVisible();
+  });
+});
+
+describe('work handed over from Ask', () => {
+  const CARDS: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS, routines: true, messageAssistant: true, assistantAutoSend: true, dashboardPlanner: true, dashboardTodayCards: true };
+  beforeEach(async () => {
+    useAutomationStore.setState({ request: null });
+    vi.mocked(ApiClient.get).mockResolvedValue([]);
+    vi.mocked(ApiClient.post).mockClear();
+    await i18n.changeLanguage('it');
+  });
+  afterEach(cleanup);
+  const write = async (text: string) => {
+    fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
+    fireEvent.change(await screen.findByLabelText('La tua domanda'), { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Chiedi' }));
+  };
+
+  it('opens the wizard for a clear request, without asking the model', async () => {
+    view('/app/short-rent', 'A', DRAFTER, CARDS);
+    await write('Automatizza le pulizie');
+    await waitFor(() => expect(useAutomationStore.getState().request).toMatchObject({ kind: 'cleaning' }));
+    expect(ApiClient.post).not.toHaveBeenCalled();
+  });
+
+  it('asks which one when the request names two, with a routine of their own as last choice', async () => {
+    view('/app/short-rent', 'A', DRAFTER, CARDS);
+    await write('Automatizza pulizie e risposte');
+    expect(await screen.findByText('Quale di questi?')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('ask-automate-custom'));
+    expect(useAutomationStore.getState().request).toMatchObject({ kind: 'custom', text: 'Automatizza pulizie e risposte' });
+  });
+
+  it('turns «crea una routine» into the same wizard', async () => {
+    view('/app/short-rent', 'A', DRAFTER, CARDS);
+    await write('Crea una routine per avvisare il team');
+    await waitFor(() => expect(useAutomationStore.getState().request).toMatchObject({ kind: 'custom', text: 'Crea una routine per avvisare il team' }));
+  });
+
+  it('says it is not available to who may not automate', async () => {
+    view('/app/short-rent', 'A', HOST, CARDS);
+    await write('Automatizza le pulizie');
+    expect(useAutomationStore.getState().request).toBeNull();
   });
 });

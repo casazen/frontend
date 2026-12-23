@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
@@ -58,12 +58,12 @@ function page<T>(items: T[], totalCount = items.length, pageNumber = 1): PagedRe
   return { items, totalCount, page: pageNumber, pageSize: 20 };
 }
 
-function renderPage() {
+function renderPage(address = '/app/admin/suppliers') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[address]}>
           <AdminSuppliersPage />
         </MemoryRouter>
       </QueryClientProvider>
@@ -71,6 +71,12 @@ function renderPage() {
   );
 }
 
+const findRow = async (id: string) => (await screen.findAllByTestId(`list-row-${id}`)).find((row) => row.tagName === 'TR') as HTMLElement;
+const setStatus = async (value: string) => {
+  fireEvent.click(await screen.findByTestId('list-filters-button'));
+  fireEvent.change(await screen.findByLabelText(i18n.t('admin.suppliers.filter.status')), { target: { value } });
+  fireEvent.click(screen.getByTestId('list-filters-apply'));
+};
 const lastSupplierParams = () => api.fetchAdminSuppliers.mock.calls.at(-1)?.[0] as AdminSuppliersParams;
 
 function problem(status: number, code: string, detail: string) {
@@ -106,17 +112,17 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
   it('AdminSuppliersPage_Suppliers_ShowsStatusOpenRequestsAndSuspensionNote', async () => {
     renderPage();
 
-    const active = await screen.findByTestId('admin-supplier-s-active');
+    const active = await findRow('s-active');
     expect(lastSupplierParams()).toEqual({ search: undefined, status: undefined, page: 1, pageSize: 20 });
     expect(within(active).getByText('Pulizie Rossi Srl')).toBeInTheDocument();
-    expect(within(active).getByTestId('admin-supplier-status-s-active')).toHaveTextContent('Attivo');
+    expect(within(active).getByText('Attivo')).toBeInTheDocument();
     expect(within(active).getByText('Pulizie')).toBeInTheDocument();
     expect(within(active).getByRole('cell', { name: '2' })).toBeInTheDocument();
     expect(within(active).getByTestId('admin-supplier-suspend-s-active')).toBeEnabled();
     expect(within(active).queryByTestId('admin-supplier-reactivate-s-active')).not.toBeInTheDocument();
 
-    const suspended = screen.getByTestId('admin-supplier-s-suspended');
-    expect(within(suspended).getByTestId('admin-supplier-status-s-suspended')).toHaveTextContent('Sospeso');
+    const suspended = await findRow('s-suspended');
+    expect(within(suspended).getByText('Sospeso')).toBeInTheDocument();
     expect(within(suspended).getByTestId('admin-supplier-suspension-s-suspended')).toHaveTextContent(
       'Due segnalazioni di lavori non eseguiti',
     );
@@ -128,47 +134,47 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     api.fetchAdminSuppliers.mockReturnValue(new Promise(() => {}));
     renderPage();
 
-    expect(await screen.findByTestId('admin-suppliers-loading')).toBeInTheDocument();
-    expect(screen.queryByTestId('admin-suppliers-empty')).not.toBeInTheDocument();
+    await waitFor(() => expect(api.fetchAdminSuppliers).toHaveBeenCalled());
+    expect(screen.queryByText('Non ci sono ancora fornitori.')).not.toBeInTheDocument();
   });
 
   it('AdminSuppliersPage_LoadFails_ShowsAnErrorWithRetryAndNotAnEmptyList', async () => {
     api.fetchAdminSuppliers.mockRejectedValueOnce(new Error('boom')).mockResolvedValue(page([ACTIVE]));
     renderPage();
 
-    expect(await screen.findByTestId('admin-suppliers-error')).toHaveTextContent('Impossibile caricare i fornitori.');
-    expect(screen.queryByTestId('admin-suppliers-empty')).not.toBeInTheDocument();
+    expect(await screen.findByText('Impossibile caricare i fornitori.')).toBeInTheDocument();
+    expect(screen.queryByText('Non ci sono ancora fornitori.')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Riprova' }));
 
-    expect(await screen.findByTestId('admin-supplier-s-active')).toBeInTheDocument();
-    expect(screen.queryByTestId('admin-suppliers-error')).not.toBeInTheDocument();
+    expect(await findRow('s-active')).toBeInTheDocument();
+    expect(screen.queryByText('Impossibile caricare i fornitori.')).not.toBeInTheDocument();
   });
 
   it('AdminSuppliersPage_NoSuppliers_ShowsTheEmptyStateAndAFilteredOneWhenFiltering', async () => {
     api.fetchAdminSuppliers.mockResolvedValue(page([]));
     renderPage();
 
-    expect(await screen.findByTestId('admin-suppliers-empty')).toHaveTextContent('Non ci sono ancora fornitori.');
+    expect(await screen.findByText('Non ci sono ancora fornitori.')).toBeInTheDocument();
+    cleanup();
+    renderPage('/app/admin/suppliers?f_status=Suspended');
 
-    fireEvent.change(screen.getByTestId('admin-suppliers-status'), { target: { value: 'Suspended' } });
-
-    await waitFor(() => expect(screen.getByTestId('admin-suppliers-empty')).toHaveTextContent('Nessun fornitore corrisponde ai filtri.'));
+    expect(await screen.findByText('Nessun fornitore corrisponde ai filtri.')).toBeInTheDocument();
   });
 
   it('AdminSuppliersPage_SearchAndStatus_AreSentToTheServerAndSearchIsDebounced', async () => {
     renderPage();
-    await screen.findByTestId('admin-supplier-s-active');
+    await findRow('s-active');
     const calls = api.fetchAdminSuppliers.mock.calls.length;
 
-    fireEvent.change(screen.getByTestId('admin-suppliers-search'), { target: { value: 'r' } });
-    fireEvent.change(screen.getByTestId('admin-suppliers-search'), { target: { value: 'ro' } });
-    fireEvent.change(screen.getByTestId('admin-suppliers-search'), { target: { value: 'rossi' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: i18n.t('admin.suppliers.searchPlaceholder') }), { target: { value: 'r' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: i18n.t('admin.suppliers.searchPlaceholder') }), { target: { value: 'ro' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: i18n.t('admin.suppliers.searchPlaceholder') }), { target: { value: 'rossi' } });
     expect(api.fetchAdminSuppliers.mock.calls.length).toBe(calls);
     await waitFor(() => expect(lastSupplierParams()).toMatchObject({ search: 'rossi', page: 1 }));
     expect(api.fetchAdminSuppliers.mock.calls.length).toBeLessThanOrEqual(calls + 1);
 
-    fireEvent.change(screen.getByTestId('admin-suppliers-status'), { target: { value: 'Suspended' } });
+    await setStatus('Suspended');
 
     await waitFor(() => expect(lastSupplierParams()).toMatchObject({ search: 'rossi', status: 'Suspended', page: 1 }));
   });
@@ -179,8 +185,8 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     );
     renderPage();
 
-    expect(await screen.findByTestId('admin-suppliers-pagination')).toHaveTextContent('Pagina 1 di 3 · 45 risultati');
-    fireEvent.click(screen.getByTestId('admin-suppliers-next'));
+    expect(await screen.findByTestId('list-pagination')).toHaveTextContent('Pagina 1 di 3');
+    fireEvent.click(within(screen.getByTestId('list-pagination')).getByRole('button', { name: i18n.t('listView.pagination.next') }));
 
     await waitFor(() => expect(lastSupplierParams()).toMatchObject({ page: 2 }));
     expect(await screen.findByText(/Pagina 2 di 3/)).toBeInTheDocument();
@@ -312,7 +318,7 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
 
   it('AdminSuppliersPage_InviteButton_LinksToTheInvitePage', async () => {
     renderPage();
-    await screen.findByTestId('admin-supplier-s-active');
+    await findRow('s-active');
 
     expect(screen.queryByTestId('admin-suppliers-invite')).not.toBeInTheDocument();
   });
@@ -321,8 +327,8 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     await i18n.changeLanguage('en');
     renderPage();
 
-    const suspended = await screen.findByTestId('admin-supplier-s-suspended');
-    expect(within(suspended).getByTestId('admin-supplier-status-s-suspended')).toHaveTextContent('Suspended');
+    const suspended = await findRow('s-suspended');
+    expect(within(suspended).getByText('Suspended')).toBeInTheDocument();
     expect(within(suspended).getByTestId('admin-supplier-reactivate-s-suspended')).toHaveTextContent('Reactivate');
     expect(screen.getByRole('heading', { name: 'Suppliers' })).toBeInTheDocument();
     expect(screen.queryByTestId('admin-suppliers-invite')).not.toBeInTheDocument();

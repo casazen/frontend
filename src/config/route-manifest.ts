@@ -87,6 +87,7 @@ export type NavCountKey =
   | 'guestRequests'
   | 'staffInvoices'
   | 'staffDisputes'
+  | 'staffPayments'
   | 'staffAssist'
   | 'staffJobs'
   | 'staffWorkspaces'
@@ -1935,6 +1936,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 5,
     icon: 'Store',
     component: async () => ({ default: (await import('@/features/admin/admin-suppliers-page')).AdminSuppliersPage }),
+  },
+  // The payments of the suppliers' services: the endpoints are AdminOnly, with no flag.
+  {
+    path: '/app/admin/suppliers/payments',
+    context: 'admin',
+    requiredPermissions: ['admin.users.manage'],
+    navKey: 'nav.adminServicePayments',
+    navParent: '/app/admin/suppliers',
+    navOrder: 1,
+    navCount: 'staffPayments',
+    icon: 'HandCoins',
+    component: async () => ({ default: (await import('@/features/admin/admin-service-payments-page')).AdminServicePaymentsPage }),
   },
   {
     path: '/app/admin/suppliers/invite',

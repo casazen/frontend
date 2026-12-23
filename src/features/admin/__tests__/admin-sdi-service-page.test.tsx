@@ -32,7 +32,7 @@ function renderPage(settings = config) {
   return client;
 }
 
-const save = () => fireEvent.click(screen.getByRole('button', { name: 'Salva impostazioni' }));
+const save = () => fireEvent.click(screen.getByRole('button', { name: 'Salva' }));
 const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('staff invoicing service', () => {
@@ -45,7 +45,8 @@ describe('staff invoicing service', () => {
   it('clears the write-only token and pauses submissions on rotation without caching credentials', async () => {
     const client = renderPage({ ...config, checked: true, enabled: true });
     vi.mocked(api.saveSettings).mockResolvedValue({ ...config, version: 'v2' });
-    const input = await screen.findByLabelText('Token Openapi per i clienti');
+    fireEvent.click(await screen.findByTestId('admin-sdi-token-set-replace'));
+    const input = screen.getByLabelText('Token Openapi per i clienti');
     expect(input).toHaveAttribute('type', 'password');
     expect(input).toHaveValue('');
     expect(screen.getByRole('switch')).toBeChecked();
@@ -57,7 +58,7 @@ describe('staff invoicing service', () => {
     save();
     await screen.findByText('Impostazioni salvate.');
     expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ token, version: 'v1', enabled: false, operationCost: 0.1255 }));
-    expect(input).toHaveValue('');
+    expect(screen.queryByDisplayValue(token)).not.toBeInTheDocument();
     expect(JSON.stringify(client.getQueriesData({}))).not.toContain(token);
     expect(client.getMutationCache().getAll()).toHaveLength(0);
   });
@@ -126,7 +127,7 @@ describe('staff invoicing service', () => {
     vi.mocked(api.saveSettings).mockRejectedValue({ isAxiosError: true, response: { status: 409 } });
     save();
     const reload = await screen.findByRole('button', { name: 'Ricarica dati' });
-    expect(screen.getByRole('button', { name: 'Salva impostazioni' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Salva' })).toBeDisabled();
     fireEvent.click(reload);
     await waitFor(() => expect(screen.getByLabelText('Documenti inclusi al mese')).toHaveValue('50'));
   });

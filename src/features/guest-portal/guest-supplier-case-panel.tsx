@@ -52,7 +52,7 @@ export function GuestSupplierCasePanel({ endpoint, role, language, order }: {
   const canUpload = participant && (!!own && !own.finding || order.state === 'Disputed' && !order.decision);
   const reviewed = ['Released', 'Resolved'].includes(order.state) && !!order.decision;
   return <section className="grid gap-2">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{t('open')}</button>
+    <button type="button" className="min-h-11 justify-self-start text-sm font-medium text-primary-text underline underline-offset-2" aria-expanded={open} onClick={() => setOpen(!open)}>{t('open')}</button>
     {open && <div className="grid gap-3 rounded border p-3">
       {details.isLoading && <p role="status">{t('loading')}</p>}
       {details.isError && <p role="alert"><button type="button" onClick={() => void details.refetch()}>{t('error')}</button></p>}

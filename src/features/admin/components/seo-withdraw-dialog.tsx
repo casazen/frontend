@@ -52,12 +52,12 @@ export function SeoWithdrawDialog({ page, onClose }: SeoWithdrawDialogProps) {
             onChange={(event) => setNote(event.target.value)}
           />
         </div>
-        <DialogFooter>
+        <DialogFooter className="gap-2 sm:space-x-0">
           <Button variant="outline" onClick={onClose}>
             {t('admin.seo.withdrawDialog.cancel')}
           </Button>
           <Button
-            variant="destructive"
+            variant="danger-outline"
             onClick={handleWithdraw}
             disabled={withdrawMutation.isPending}
             data-testid="seo-withdraw-confirm"

@@ -1,0 +1,80 @@
+import type { AutomationKind } from '@/features/automation/automation-model';
+import type { WorkItem } from './work-model';
+
+export type WorkFamily = 'guests' | 'law' | 'messages' | 'homes' | 'money' | 'listings' | 'owners';
+
+/** The groups of the work of today, in the suggested order. The first two never move: a guest at the door and the law do not wait. */
+export const WORK_LEVELS = ['arrivals', 'law', 'answers', 'homes', 'money', 'rest'] as const;
+export type WorkLevel = (typeof WORK_LEVELS)[number];
+export const FIXED_LEVELS = 2;
+
+const FAMILY_OF_TASK: Readonly<Record<string, WorkFamily>> = {
+  identity: 'guests', checkin: 'guests', accessCode: 'guests', extraRequest: 'messages', alloggiati: 'law', payment: 'money', cleaning: 'homes', conflict: 'guests',
+  IdentityVerification: 'guests', CompleteGuestCheckIn: 'guests', CheckOut: 'guests', SendAlloggiati: 'law', ResolveAlloggiatiFailure: 'law', RespondToRequest: 'messages',
+  RespondToServiceRequest: 'homes', ConfirmFinalAmount: 'homes', PayServiceRequest: 'money', ConfirmPropertyReady: 'homes', ResolveCalendarConflict: 'guests',
+  ReviewFailedPayment: 'money', CollectBalance: 'money',
+};
+
+const FAMILY_OF_ACTIVITY: Readonly<Record<string, WorkFamily>> = {
+  CheckInPending: 'guests', CheckInArrivalFollowUp: 'guests', CheckInLinkToSend: 'guests', CheckOutPending: 'guests', IdentityVerification: 'guests',
+  BookingOverlap: 'guests', BookingSyncConflict: 'guests', BookingSpecialRequest: 'messages',
+  AlloggiatiDeadline: 'law', IstatDeadline: 'law', ReceiptToRetrieve: 'law', TouristTaxDeadline: 'law', MunicipalityTaxRateMissing: 'law', TouristTaxRefundDue: 'money',
+  MessageToApprove: 'messages', MessageToReply: 'messages', ScheduledMessageIssue: 'messages',
+  CleaningDue: 'homes', CleaningDateChanged: 'homes',
+  FiscalDocument: 'money', SelfBillingRejected: 'money', SelfBillingDraftsToReview: 'money', CleaningVatToState: 'money',
+  OwnerStayToReview: 'owners', OwnerStaySyncFailed: 'owners', OwnerDocumentExpiring: 'owners', OwnerStatementNoticeFailed: 'owners', CompanyTenantDecision: 'owners',
+};
+
+export function familyOf({ row }: Pick<WorkItem, 'row'>): WorkFamily {
+  if (row.id.startsWith('message-')) return 'messages';
+  const task = row.stayTask ?? row.taskType;
+  return (task ? FAMILY_OF_TASK[task] : undefined) ?? (row.activityType ? FAMILY_OF_ACTIVITY[row.activityType] : undefined) ?? 'listings';
+}
+
+const LEVEL_OF_FAMILY: Readonly<Record<WorkFamily, WorkLevel>> = {
+  guests: 'homes', law: 'law', messages: 'answers', homes: 'homes', money: 'money', listings: 'rest', owners: 'rest',
+};
+
+/** Work climbs by itself: whatever can leave a guest of today at the door is in the first group, whichever kind of work it is. */
+export function levelOf(item: WorkItem, today: string): WorkLevel {
+  const family = familyOf(item);
+  if (family === 'law') return 'law';
+  const arrival = item.stay?.checkIn ?? item.row.checkInArrival;
+  const atTheDoor = arrival === today && item.stay?.status !== 'CheckedIn' && (family === 'guests' || family === 'homes');
+  return item.row.arrivalBlocked || atTheDoor ? 'arrivals' : LEVEL_OF_FAMILY[family];
+}
+
+/** The order the person chose, always whole: a group that is unknown is dropped and one that is missing takes its suggested place at the end. */
+export function levelOrder(chosen: readonly string[] | undefined): WorkLevel[] {
+  const free = WORK_LEVELS.slice(FIXED_LEVELS);
+  const kept = free.filter((level) => chosen?.includes(level)).sort((a, b) => chosen!.indexOf(a) - chosen!.indexOf(b));
+  return [...WORK_LEVELS.slice(0, FIXED_LEVELS), ...kept, ...free.filter((level) => !kept.includes(level))];
+}
+
+/** The items arrive in the order of their deadline, which stays the order inside a group. */
+export function inOrder(items: readonly WorkItem[], order: readonly WorkLevel[], today: string): WorkItem[] {
+  return items
+    .map((item, index) => ({ item, index, level: order.indexOf(levelOf(item, today)) }))
+    .sort((a, b) => a.level - b.level || a.index - b.index)
+    .map(({ item }) => item);
+}
+
+/** How many of the twelve columns each card takes: the first the whole row, the others so that no row is left with a hole. */
+export function cardSpans(count: number): number[] {
+  const rest = count - 1;
+  if (rest < 1) return count === 1 ? [12] : [];
+  if (rest === 1) return [12, 12];
+  if (rest === 2) return [12, 6, 6];
+  if (rest === 5) return [12, 4, 4, 4, 6, 6];
+  const rowsOfThree = [0, 1, 2, 3].find((rows) => rest >= rows * 3 && (rest - rows * 3) % 4 === 0) ?? 0;
+  const small = rest - rowsOfThree * 3;
+  return [12, ...Array<number>(rowsOfThree * 3).fill(4), ...Array<number>(small).fill(3)];
+}
+
+/** The automation that would take this very work off the list. */
+export function automationOf({ row }: Pick<WorkItem, 'row'>): AutomationKind | null {
+  if (row.stayTask === 'cleaning' || row.activityType === 'CleaningDue') return 'cleaning';
+  if (row.id.startsWith('message-') || row.activityType === 'MessageToReply' || row.activityType === 'MessageToApprove') return 'replies';
+  if (row.stayTask === 'alloggiati' || row.taskType === 'SendAlloggiati' || row.activityType === 'AlloggiatiDeadline') return 'alloggiati';
+  return null;
+}

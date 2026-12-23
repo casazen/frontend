@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { platformFiscalApi as api, type PlatformBill } from '@/api/platform-fiscal.api';
@@ -29,10 +29,10 @@ afterEach(cleanup);
 it('filters the rejection queue and reserves correction for the operator who claimed the invoice', async () => {
   vi.mocked(api.detail).mockResolvedValue({ invoice: bill, attempts: [], movements: [], assignedToMe: false });
   show();
-  fireEvent.click(screen.getByText(i18n.t('platformFiscal.rejections')));
+  fireEvent.click(screen.getAllByText(i18n.t('platformFiscal.rejections'))[0]);
   await waitFor(() => expect(api.list).toHaveBeenCalledWith('staff', 1, '', 'rejected'));
-  fireEvent.click(await screen.findByText(i18n.t('platformFiscal.open')));
-  const claim = await screen.findByText(i18n.t('platformFiscal.claim'));
+  fireEvent.click((await screen.findAllByRole('button', { name: bill.number! }))[0]);
+  const [claim] = await screen.findAllByRole('button', { name: i18n.t('platformFiscal.claim') });
   expect(screen.queryByLabelText(i18n.t('platformFiscal.code'))).toBeNull();
   vi.mocked(api.detail).mockResolvedValue({ invoice: { ...bill, assigned: true }, attempts: [], movements: [], assignedToMe: true });
   fireEvent.click(claim);
@@ -45,11 +45,11 @@ it('filters the rejection queue and reserves correction for the operator who cla
 it('closes the selected completed month and shows the number of invoices created', async () => {
   vi.mocked(api.closeMonth).mockResolvedValue({ created: 2 });
   show();
-  fireEvent.click(screen.getByText(i18n.t('platformFiscal.monthly')));
   fireEvent.change(screen.getByLabelText(i18n.t('platformFiscal.period')), { target: { value: '2025-11' } });
   fireEvent.click(screen.getByText(i18n.t('platformFiscal.runClose')));
   expect(api.closeMonth).not.toHaveBeenCalled();
-  fireEvent.click(await screen.findByTestId('admin-confirm-submit'));
+  const confirmation = within(await screen.findByRole('dialog', { name: 'Elabori novembre 2025?' }));
+  fireEvent.click(confirmation.getByRole('button', { name: i18n.t('platformFiscal.runClose') }));
   expect(await screen.findByText(i18n.t('platformFiscal.created', { count: 2 }))).toBeInTheDocument();
   expect(api.closeMonth).toHaveBeenCalledWith('2025-11');
 });
@@ -59,6 +59,6 @@ it('shows confirmed preservation in the staff registry', async () => {
   vi.mocked(api.list).mockResolvedValue({ items: [invoice], total: 1 });
   vi.mocked(api.detail).mockResolvedValue({ invoice, attempts: [], movements: [], assignedToMe: false });
   show();
-  fireEvent.click(await screen.findByText(i18n.t('platformFiscal.open')));
+  fireEvent.click((await screen.findAllByRole('button', { name: bill.number! }))[0]);
   expect(await screen.findByText(/test-receipt/)).toBeInTheDocument();
 });

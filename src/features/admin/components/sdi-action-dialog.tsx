@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus, getProblemMessage, isTransientRequestError } from '@/lib/api-errors';
 
 export type SdiAction = 'submit' | 'manual';
@@ -34,7 +33,6 @@ async function readXml(file: File | null) {
 export function SdiActionDialog({ invoiceId, description, action, onClose }: Props) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const { flags } = useFeatureFlags();
   const [confirmed, setConfirmed] = useState(false);
   const [reference, setReference] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -78,7 +76,7 @@ export function SdiActionDialog({ invoiceId, description, action, onClose }: Pro
     <Dialog open onOpenChange={(open) => { if (!open && !mutation.isPending) onClose(); }}>
       <DialogContent className="sm:max-h-[90dvh] sm:overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t(manual ? (flags.platformFiscalAutomation ? 'admin.billing.reconcile' : 'admin.billing.manual') : 'admin.billing.submit')}</DialogTitle>
+          <DialogTitle>{t(manual ? 'admin.billing.manual' : 'admin.billing.submit')}</DialogTitle>
           <DialogDescription className="[overflow-wrap:anywhere]">
             {description}
           </DialogDescription>
@@ -127,8 +125,8 @@ export function SdiActionDialog({ invoiceId, description, action, onClose }: Pro
             <Button type="button" variant="outline" onClick={onClose} disabled={mutation.isPending}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={!canConfirm} loading={mutation.isPending}>
-              {t(manual ? 'admin.billing.register' : 'admin.billing.confirmSend')}
+            <Button type="submit" variant="ink" disabled={!canConfirm} loading={mutation.isPending}>
+              {t(manual ? 'admin.billing.manual' : 'admin.billing.confirmSend')}
             </Button>
           </DialogFooter>
         </form>

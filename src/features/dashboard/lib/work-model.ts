@@ -185,7 +185,7 @@ export function propertyLabel(propertyId: string | null, properties: readonly Ho
 }
 
 /** «18–21 dic»: the days of the stay, short. */
-function stayDates(stay: Pick<WorkStay, 'checkIn' | 'checkOut'>, locale: string): string {
+export function stayDates(stay: Pick<WorkStay, 'checkIn' | 'checkOut'>, locale: string): string {
   const days = [stay.checkIn, stay.checkOut].map((day) => new Date(`${day}T12:00:00Z`));
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatRange(days[0], days[1]);
 }

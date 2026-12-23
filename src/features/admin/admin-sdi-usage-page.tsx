@@ -1,16 +1,17 @@
 import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Inbox, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Building2 } from 'lucide-react';
-import { CasaZenMark } from '@/components/brand/casazen-mark';
+import { Link } from 'react-router-dom';
+import type { SdiOrgUsage } from '@/api/admin.api';
 import { PageHeader } from '@/components/layout/page-header';
-import { Monogram } from '@/components/shared/monogram';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ErrorState } from '@/components/shared/error-state';
+import { Badge } from '@/components/ui/badge';
+import { SkeletonList } from '@/components/ui/skeleton';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { todayInRome } from '@/lib/stay-dates';
 import { useSdiUsage } from '@/queries/use-admin';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { Link } from 'react-router-dom';
+import { PlatformBillingHeader } from './components/platform-billing-header';
 import { useStaffAccess } from './use-staff-access';
 
 interface Month {
@@ -43,117 +44,110 @@ export function AdminSdiUsagePage() {
   const servicePath = '/app/admin/settings/e-invoicing-service';
   const isCurrent = shown.year === current.year && shown.month === current.month;
   const label = new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(shown.year, shown.month - 1, 1)));
+  const rows = usage.data?.organizations ?? [];
+  const refused = rows.reduce((sum, row) => sum + row.refused, 0);
+  const step = 'inline-flex min-h-9 items-center gap-2 bg-card px-3 text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 pointer-coarse:min-h-11 max-md:size-11 max-md:justify-center max-md:rounded-md max-md:border max-md:border-input';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {flags.staffConsole
-        ? <PageHeader title={t('admin.billing.title')} description={t('admin.billing.description')} />
+        ? <PlatformBillingHeader refreshing={usage.isRefetching} onRefresh={() => void usage.refetch()} />
         : <PageHeader title={t('admin.sdiUsage.title')} description={t('admin.sdiUsage.description')} />}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm" onClick={() => setShown(shiftMonth(shown, -1))} data-testid="sdi-usage-previous">
-          {t('admin.sdiUsage.previous')}
-        </Button>
-        <span className="min-w-40 text-center font-medium capitalize" aria-live="polite" data-testid="sdi-usage-month">
-          {label}
-        </span>
-        <Button variant="outline" size="sm" disabled={isCurrent} onClick={() => setShown(shiftMonth(shown, 1))} data-testid="sdi-usage-next">
-          {t('admin.sdiUsage.next')}
-        </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <div role="group" aria-label={t('admin.sdiUsage.month')} className="inline-flex items-stretch overflow-hidden rounded-md border border-input max-md:w-full max-md:items-center max-md:justify-between max-md:border-0">
+          <button type="button" className={step} onClick={() => setShown(shiftMonth(shown, -1))} data-testid="sdi-usage-previous">
+            <ChevronLeft className="size-4" aria-hidden="true" /><span className="max-md:sr-only">{t('admin.sdiUsage.previous')}</span>
+          </button>
+          <span className="inline-flex items-center bg-(--ink-700) px-3 text-sm font-semibold text-white max-md:bg-transparent max-md:text-[15px] max-md:text-foreground" aria-live="polite" data-testid="sdi-usage-month">
+            {label}
+          </span>
+          <button type="button" className={step} disabled={isCurrent} onClick={() => setShown(shiftMonth(shown, 1))} data-testid="sdi-usage-next">
+            <ChevronRight className="size-4" aria-hidden="true" /><span className="max-md:sr-only">{t('admin.sdiUsage.next')}</span>
+          </button>
+        </div>
+        <span className="text-sm text-muted-foreground max-md:hidden">{t('admin.sdiUsage.romeTime')}</span>
       </div>
 
-      <Card>
-        <CardContent className="pt-6">
+      <section aria-labelledby="sdi-usage-title" className="min-w-0 overflow-clip rounded-lg border bg-card max-md:overflow-visible max-md:border-0 max-md:bg-transparent">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 max-md:px-0 max-md:pb-3 max-md:pt-0">
+          <h2 id="sdi-usage-title" className="text-base font-semibold max-md:sr-only">{t('admin.sdiUsage.title')}</h2>
+          {usage.data ? (
+            <p className="text-[13px] tabular-nums text-muted-foreground max-md:text-sm max-md:text-foreground" data-testid="sdi-usage-total">
+              {t('admin.sdiUsage.total', { attempts: usage.data.attempts, accepted: usage.data.accepted, refused })}
+            </p>
+          ) : null}
+        </div>
+        <div className="border-t max-md:rounded-lg max-md:border max-md:bg-card">
           {usage.isPending ? (
-            <div className="space-y-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full" />
-              ))}
-            </div>
+            <SkeletonList label={t('dataView.loading')} className="p-4" />
           ) : usage.isError || !usage.data ? (
-            <div className="space-y-3 py-8 text-center">
-              <p role="alert" className="text-destructive">
-                {t('admin.sdiUsage.loadError')}
-              </p>
-              <Button variant="outline" size="sm" onClick={() => void usage.refetch()}>
-                {t('admin.sdiUsage.retry')}
-              </Button>
-            </div>
+            <ErrorState title={t('admin.sdiUsage.loadError')} onRetry={() => void usage.refetch()} />
+          ) : rows.length === 0 ? (
+            <EmptyState icon={Inbox} title={t('admin.sdiUsage.empty')} description={t('admin.sdiUsage.emptyDescription')} />
           ) : (
-            <div className="space-y-4">
-              {flags.staffConsole && <div className="space-y-1">
-                <h2 className="text-lg font-semibold">{t('admin.sdiUsage.title')}</h2>
-                <p className="text-sm text-muted-foreground">{t('admin.sdiUsage.description')}</p>
-              </div>}
-              <p className="text-sm text-muted-foreground" data-testid="sdi-usage-total">
-                {t('admin.sdiUsage.total', { attempts: usage.data.attempts, accepted: usage.data.accepted })}
-              </p>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm" data-testid="sdi-usage-table">
-                  <thead>
-                    <tr className="border-b text-left text-muted-foreground">
-                      <th className="pb-2 pr-4 font-medium">{t('admin.sdiUsage.table.organization')}</th>
-                      <th className="pb-2 pr-4 font-medium">{t('admin.sdiUsage.table.channel')}</th>
-                      <th className="pb-2 pr-4 text-right font-medium">{t('admin.sdiUsage.table.attempts')}</th>
-                      <th className="pb-2 pr-4 text-right font-medium">{t('admin.sdiUsage.table.accepted')}</th>
-                      <th className="pb-2 text-right font-medium">{t('admin.sdiUsage.table.refused')}</th>
+            <>
+              <table className="w-full table-fixed text-sm max-md:hidden" data-testid="sdi-usage-table">
+                <thead>
+                  <tr className="border-b bg-surface-2 text-xs text-muted-foreground [&_th]:px-3 [&_th]:py-2.5 [&_th]:font-semibold">
+                    <th scope="col" className="w-2/5 text-left">{t('admin.sdiUsage.table.organization')}</th>
+                    <th scope="col" className="text-left">{t('admin.sdiUsage.table.channel')}</th>
+                    <th scope="col" className="text-right">{t('admin.sdiUsage.table.attempts')}</th>
+                    <th scope="col" className="text-right">{t('admin.sdiUsage.table.accepted')}</th>
+                    <th scope="col" className="text-right">{t('admin.sdiUsage.table.refused')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.orgId} className="border-b [&_td]:px-3 [&_td]:py-2" data-testid="sdi-usage-row">
+                      <th scope="row" className="break-words px-3 py-2 text-left font-semibold">{row.orgName}</th>
+                      <td><Badge variant="outline" className="rounded-full bg-muted font-semibold">{channelName(row)}</Badge></td>
+                      <td className="text-right tabular-nums">{row.attempts}</td>
+                      <td className="text-right tabular-nums">{row.accepted}</td>
+                      <td className="text-right tabular-nums">{row.refused}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {usage.data.organizations.map((row) => (
-                      <tr key={row.orgId} className="border-b last:border-0" data-testid="sdi-usage-row">
-                        <td className="py-3 pr-4 font-medium">
-                          <span className="flex items-center gap-2">
-                            <Monogram name={row.orgName} className="size-8 rounded-lg text-xs" />
-                            <span className="min-w-0 break-words">{row.orgName}</span>
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4 text-muted-foreground">
-                          <SdiChannel channel={row.channel} />
-                        </td>
-                        <td className="py-3 pr-4 text-right tabular-nums">{row.attempts}</td>
-                        <td className="py-3 pr-4 text-right tabular-nums">{row.accepted}</td>
-                        <td className="py-3 text-right tabular-nums">{row.refused}</td>
-                      </tr>
-                    ))}
-                    {usage.data.organizations.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                          {t('admin.sdiUsage.empty')}
-                        </td>
-                      </tr>
-                    ) : null}
-                  </tbody>
-                  {usage.data.organizations.length > 0 && (
-                    <tfoot>
-                      <tr className="border-t-2 font-semibold" data-testid="sdi-usage-total-row">
-                        <th scope="row" colSpan={2} className="py-3 pr-4 text-left">{t('admin.sdiUsage.monthTotal')}</th>
-                        <td className="py-3 pr-4 text-right tabular-nums">{usage.data.attempts}</td>
-                        <td className="py-3 pr-4 text-right tabular-nums">{usage.data.accepted}</td>
-                        <td className="py-3 text-right tabular-nums">{usage.data.organizations.reduce((sum, row) => sum + row.refused, 0)}</td>
-                      </tr>
-                    </tfoot>
-                  )}
-                </table>
-              </div>
-            </div>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t bg-surface-2 font-semibold [&_td]:px-3 [&_td]:py-2.5" data-testid="sdi-usage-total-row">
+                    <th scope="row" colSpan={2} className="px-3 py-2.5 text-left">{t('admin.sdiUsage.monthTotal')}</th>
+                    <td className="text-right tabular-nums">{usage.data.attempts}</td>
+                    <td className="text-right tabular-nums">{usage.data.accepted}</td>
+                    <td className="text-right tabular-nums">{refused}</td>
+                  </tr>
+                </tfoot>
+              </table>
+              <ul role="list" className="divide-y md:hidden">
+                {rows.map((row) => (
+                  <li key={row.orgId} className="flex items-center gap-3 px-3.5 py-3">
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="block text-[15px] font-semibold">{row.orgName}</span>
+                      <span className="text-[13px] text-muted-foreground">
+                        {row.attempts ? t('admin.sdiUsage.phoneRow', { channel: channelName(row), attempts: row.attempts, accepted: row.accepted }) : `${channelName(row)} · 0`}
+                      </span>
+                    </span>
+                    <strong className="shrink-0 text-sm tabular-nums">{row.refused ? t('admin.sdiUsage.refusedCount', { count: row.refused }) : <>0<span className="sr-only"> {t('admin.sdiUsage.table.refused')}</span></>}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
-        </CardContent>
-      </Card>
-      {flags.staffConsole && allowed(servicePath) && (
-        <Link to={servicePath} className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline">{t('nav.adminSdiService')}</Link>
+        </div>
+      </section>
+      {flags.staffConsole && (
+        <div className="flex flex-wrap items-center gap-x-3 text-[13px] text-muted-foreground">
+          {allowed(servicePath) && (
+            <Link to={servicePath} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary-text hover:underline">
+              <Settings className="size-4" aria-hidden="true" />{t('nav.adminSdiService')}
+            </Link>
+          )}
+          <span>{t('admin.sdiUsage.billed')}</span>
+        </div>
       )}
     </div>
   );
-}
 
-function SdiChannel({ channel }: { channel: string }) {
-  const { t } = useTranslation();
-  if (channel !== 'CasaZen' && channel !== 'Own') return <>{channel}</>;
-  return (
-    <span className="inline-flex items-center gap-1.5" data-sdi-channel={channel}>
-      {channel === 'CasaZen' ? <CasaZenMark size={16} /> : <Building2 aria-hidden="true" className="size-4 shrink-0" />}
-      {t(`admin.sdiUsage.channel.${channel}`)}
-    </span>
-  );
+  function channelName(row: SdiOrgUsage) {
+    return row.channel === 'CasaZen' || row.channel === 'Own' ? t(`admin.sdiUsage.channel.${row.channel}`) : row.channel;
+  }
 }

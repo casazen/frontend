@@ -231,7 +231,7 @@ export function RevealSecretDialog({ requestId, kind, subject, onClose }: Reveal
               <Button type="button" variant="outline" className={TOUCH_TARGET} disabled={pending} onClick={close} data-testid="assist-reveal-cancel">
                 {t('onboardingPlan.assist.reveal.cancel')}
               </Button>
-              <Button type="submit" className={TOUCH_TARGET} loading={pending} data-testid="assist-reveal-confirm">
+              <Button type="submit" variant="ink" className={TOUCH_TARGET} loading={pending} data-testid="assist-reveal-confirm">
                 {t('onboardingPlan.assist.reveal.confirm')}
               </Button>
             </DialogFooter>
