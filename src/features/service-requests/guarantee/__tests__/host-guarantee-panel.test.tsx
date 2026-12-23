@@ -325,9 +325,14 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
         guaranteeCorrection: status ? { status, amountCents: 2000, chargeId: status === 'paid' ? 'ch_correction' : null, invoice: { reference: 'in_guarantee', number: 'G-01' } } : null,
       },
     });
+    vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'ResolvedForCustomer', settled: true, refundCents: refundedCents });
     renderPanel(request);
     expect(await screen.findByTestId('stripe-net')).toHaveTextContent(new RegExp(`^${net}$`));
-    if (status === 'paid') expect(screen.getByTestId('stripe-history')).toHaveTextContent('ch_correction');
+    if (status === 'paid') {
+      expect(screen.getByTestId('stripe-history')).toHaveTextContent('ch_correction');
+      expect(screen.getByTestId('host-guarantee-panel')).toHaveTextContent(/Rimborso netto\s*200 €/);
+      expect(await screen.findByTestId('host-guarantee-problem-refund')).toHaveTextContent('Rimborso netto ricevuto di 200 €');
+    }
     expect(screen.getByTestId('stripe-history')).toHaveTextContent(status ? 'G-01' : 'riepilogo mensile');
   });
 

@@ -11,7 +11,7 @@ import type { SupplierInboxCounts, SupplierInboxParams, SupplierInboxSource, Sup
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { isInquiry } from '../inquiry/inquiry-model';
 import { PriceCell, RequestWho, SourceCell, WhenCell, WhereCell } from './request-cells';
-import { allowsManualPayment, awaitingAuthorization, hasNoPrice, isBackup, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
+import { allowsManualPayment, awaitingAuthorization, hasNoPrice, isBackup, listedPrice, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
 import { DisputeListBadge } from '@/features/service-requests/guarantee/dispute-list-badge';
 import { RequestStateBadge } from './request-parts';
 import { requestStateText } from './request-state';
@@ -186,7 +186,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           priority: 4,
           render: (request) => <PriceCell request={request} />,
           csv: (request) => {
-            const cents = phaseOf(request) === 'quotePending' && request.quote ? request.quote.totalCents : request.price?.amountCents;
+            const cents = listedPrice(request);
             return cents === null || cents === undefined ? '' : cents / 100;
           },
         },

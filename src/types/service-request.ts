@@ -286,6 +286,7 @@ export interface SendServiceRequestQuoteDto {
 }
 
 interface SupplierRequestPayment {
+  serviceRefundedCents?: number | null;
   hostDocuments?: {
     grossCents: number;
     refundedCents: number;

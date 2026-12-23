@@ -70,6 +70,10 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
   if (!payment || (!payment.guaranteed && !problem && !payment.canReportProblem && !payment.stripeHistory)) return invoice;
 
   const money = (cents: number) => formatMoney(cents, i18n.language, payment.currency ?? problem?.currency ?? request.price?.currency);
+  const correction = payment.stripeHistory?.guaranteeCorrection;
+  const recovered = correction?.status === 'paid' ? correction.amountCents : 0;
+  const netRefund = payment.refundedCents - recovered;
+  const servicePrice = payment.guaranteed ? payment.amountCents - payment.guaranteeCents : null;
   const until = payment.releaseAt ? formatRomeDateTime(payment.releaseAt, i18n.language) : null;
   const mayAct = canAct && (payment.canConfirmOk || payment.canReportProblem);
   const busy = confirm.isPending || report.isPending || withdraw.isPending || review.isPending || redo.isPending || sending;
@@ -111,9 +115,10 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
     >
       <div className="space-y-4">
         <Facts>
+          {servicePrice != null && <Fact label={t('serviceGuarantee.servicePrice')}>{money(servicePrice)}</Fact>}
           <Fact label={t('serviceGuarantee.total')}>{money(payment.amountCents)}</Fact>
           {payment.guaranteed ? <Fact label={t('serviceGuarantee.guarantee')}>{money(payment.guaranteeCents)}</Fact> : null}
-          {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.refunded')}>{money(payment.refundedCents)}</Fact> : null}
+          {payment.refundedCents > 0 ? <Fact label={t('serviceGuarantee.netRefund')}>{money(netRefund)}</Fact> : null}
         </Facts>
         {invoice}
         {payment.stripeHistory && (
@@ -123,6 +128,7 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
         {problem ? (
           <HostProblemCard
             problem={problem}
+            netRefundCents={recovered > 0 && problem.refundCents === payment.refundedCents ? netRefund : undefined}
             request={request}
             money={money}
             canAct={canAct}

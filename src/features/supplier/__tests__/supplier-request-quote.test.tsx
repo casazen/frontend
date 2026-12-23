@@ -225,10 +225,11 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     expect(within(sheet).getByTestId('quote-total')).toHaveTextContent('CHF');
   });
 
-  it('focuses the resolved dispute after loading the request from the email', async () => {
-    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...COMPLETED_ONLINE, payment: { status: 'Refunded', amountCents: 22000, netCents: 20000 }, status: 'Annullato', phase: 'cancelled', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
+  it.each([['Refunded', 22000], ['PartiallyRefunded', 20000]] as const)('focuses the resolved dispute and shows the service share (%s)', async (status, refundCents) => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...COMPLETED_ONLINE, payment: { status, amountCents: 22000, netCents: 20000, commissionCents: 2000, serviceRefundedCents: 20000,
+      hostDocuments: { grossCents: 22000, refundedCents: refundCents, commissionCents: 2000, commissionRefundedCents: 2000 } }, status: 'Annullato', phase: 'cancelled', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
     fetchDispute.mockResolvedValueOnce({
-      status: 'ResolvedForCustomer', reason: 'not_done', openedBy: 'system', noShow: true, refundCents: 22000, canReply: false,
+      status: 'ResolvedForCustomer', reason: 'not_done', openedBy: 'system', noShow: true, refundCents, canReply: false,
     });
     renderPage({ onlinePayments: true, search: '?section=dispute' });
 
@@ -236,7 +237,12 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     expect(fetchDispute).toHaveBeenCalledWith(ID);
     expect(document.activeElement).toContainElement(dispute);
     expect(screen.getByTestId('supplier-request-now')).toHaveTextContent('Chiusa con rimborso');
-    expect(screen.getByTestId('supplier-dispute-money')).toHaveTextContent('Rimborsato: 220 €');
+    expect(screen.getByTestId('supplier-dispute-money')).toHaveTextContent('Servizio rimborsato al cliente per 200 €');
+    expect(screen.getByTestId('supplier-request-price')).toHaveTextContent('Prezzo del servizio200 €');
+    expect(screen.getByTestId('supplier-request-payment-amount')).toHaveTextContent('200 €');
+    expect(screen.getByTestId('supplier-request-payment-state')).toHaveTextContent(/^Rimborsato$/);
+    expect(screen.getByTestId('supplier-request-payment')).not.toHaveTextContent('220 €');
+    expect(screen.queryByTestId('supplier-request-payment-commission')).not.toBeInTheDocument();
     expect(screen.getByTestId('supplier-request-payment-net')).toHaveTextContent(/^0 €$/);
     expect(screen.queryByTestId('supplier-dispute-form')).not.toBeInTheDocument();
   });
