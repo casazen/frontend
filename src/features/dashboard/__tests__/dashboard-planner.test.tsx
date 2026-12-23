@@ -9,7 +9,10 @@ import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags
 import { calendarApi } from '@/api/calendar.api';
 import { dashboardApi } from '@/api/dashboard.api';
 import { stayJourneyApi } from '@/api/stay-journey.api';
+import { AppShellContext } from '@/components/layout/app-shell-context';
+import { useAutomationStore } from '@/features/automation/automation-store';
 import i18n from '@/i18n/config';
+import { useUiStore } from '@/store/ui-store';
 import type { DashboardOverview, DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import type { StayTask, StayTaskList } from '@/types/stay-journey.types';
@@ -108,7 +111,9 @@ function renderHome(flags: Partial<FeatureFlags>) {
     <QueryClientProvider client={queryClient}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
         <MemoryRouter initialEntries={['/app/short-rent']}>
-          <DashboardPage />
+          {flags.dashboardTodayCards
+            ? <AppShellContext.Provider value={{ contextKey: 'short-rent', viewKey: 'test' }}><DashboardPage /></AppShellContext.Provider>
+            : <DashboardPage />}
         </MemoryRouter>
       </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
@@ -318,5 +323,65 @@ describe('Cruscotto with dashboardPlanner', () => {
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
     expect(await screen.findByText('VTS Villa Test · 2 ospiti · TEST-arr, Airbnb · 18–21 dic · arriva oggi alle 15:30')).toBeInTheDocument();
+  });
+
+  describe('as cards', () => {
+    const CARDS = { ...PLANNER, stayJourney: true, dashboardCleaningAssign: true, dashboardTodayCards: true, routines: true } as const;
+    const twoTasks: StayTaskList = {
+      ...stayTasks,
+      days: [{ day: TODAY, tasks: [
+        stayTask({ id: 'payment:tor', type: 'payment', bookingId: 'tor', guestName: 'Moreau Test', propertyId: 'p2', arrival: '2026-12-20', dueAt: '2026-12-18T09:00:00Z', text: 'Manca il saldo' }),
+        stayTask({ id: 'cleaning:arr', type: 'cleaning', dueAt: '2026-12-18T20:00:00Z', text: 'Nessuno pulisce prima di questo arrivo' }),
+      ] }],
+    };
+    beforeEach(() => {
+      vi.mocked(stayJourneyApi.tasks).mockResolvedValue(twoTasks);
+      useUiStore.setState({ workspaceViews: {} });
+      useAutomationStore.setState({ request: null });
+    });
+    const titles = () => screen.getAllByTestId('home-work-item').map((card) => within(card).getByRole('heading').textContent);
+
+    it('counts the work in the title and starts from who is at the door, before what is due earlier', async () => {
+      renderHome(CARDS);
+      expect(await screen.findByRole('heading', { level: 1, name: /Oggi hai \d+ cose da fare/ })).toBeInTheDocument();
+      await waitFor(() => expect(titles().length).toBeGreaterThan(1));
+      const cards = screen.getAllByTestId('home-work-item');
+      expect(cards[0]).toHaveAttribute('data-first');
+      expect(cards[0]).toHaveTextContent('Ospite arr');
+      expect(cards.at(-1)).toHaveTextContent('Moreau Test');
+    });
+
+    it('moves a group with the buttons and remembers it on this device', async () => {
+      renderHome(CARDS);
+      fireEvent.click(await screen.findByTestId('home-order'));
+      expect(within(screen.getByTestId('work-order-law')).queryByRole('button')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Sposta su: Soldi' }));
+      expect(useUiStore.getState().workspaceViews.test.workOrder).toEqual(['arrivals', 'law', 'answers', 'money', 'homes', 'rest']);
+      fireEvent.click(screen.getByRole('button', { name: 'Ordine consigliato' }));
+      expect(useUiStore.getState().workspaceViews.test).toBeUndefined();
+    });
+
+    it('opens the automation of the card already filled in, and the details of the work', async () => {
+      renderHome(CARDS);
+      const cleaning = await waitFor(() => {
+        const card = screen.getAllByTestId('home-work-item').find((candidate) => candidate.textContent?.includes('Nessuno pulisce'));
+        expect(card).toBeDefined();
+        return card!;
+      });
+      expect(within(cleaning).getByTestId('home-work-cleaning-assign')).toBeInTheDocument();
+      fireEvent.click(within(cleaning).getByTestId('card-automate'));
+      expect(useAutomationStore.getState().request).toMatchObject({ kind: 'cleaning', propertyId: 'p1' });
+      fireEvent.click(within(cleaning).getByTestId('home-work-details'));
+      expect(await screen.findByTestId('home-work-context')).toBeInTheDocument();
+    });
+
+    it('says the day is done and offers what comes next', async () => {
+      vi.mocked(stayJourneyApi.tasks).mockResolvedValue({ ...stayTasks, days: [] });
+      vi.mocked(dashboardApi.getToday).mockResolvedValue({ ...today, todo: { count: 1, items: [today.todo.items[1]] } });
+      renderHome(CARDS);
+      expect(await screen.findByRole('heading', { level: 1, name: 'Oggi hai finito.' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Vedi le prossime' }));
+      expect(screen.getByTestId('home-work-later')).toHaveTextContent('Moreau Test');
+    });
   });
 });

@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react';
+import { Send, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { StaffCard } from '@/components/shared/staff-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useCreateHostInvite } from '@/queries/use-host-invites';
 import type { HostInviteScope } from '@/api/host-invites.api';
-import { InviteQrCard } from '@/features/admin/invite-qr-card';
+import { InviteQr } from '@/features/admin/invite-qr';
 import { HOST_INVITE_LOCALES, type HostInviteLocale, type HostInviteResult } from '@/types/host-invites';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
@@ -53,74 +57,99 @@ export function HostInviteForm({ scope, blocked = false }: { scope: HostInviteSc
   };
 
   const disabled = create.isPending || blocked;
+  const staff = scope === 'admin';
+  const localeOptions = (
+    <>
+      <option value="">{t('hostInvites.form.localeDefault')}</option>
+      {HOST_INVITE_LOCALES.map((value) => <option key={value} value={value}>{t(`hostInvites.form.localeOption.${value}`)}</option>)}
+    </>
+  );
+
+  const form = (
+    <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
+      <div className="space-y-2">
+        <Label htmlFor="host-invite-email">{t(staff ? 'admin.staffInvite.email' : 'hostInvites.form.emailFriend')}</Label>
+        <Input
+          id="host-invite-email"
+          type="email"
+          autoComplete="off"
+          maxLength={255}
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); setQrInvite(null); }}
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailError ? 'host-invite-email-error' : undefined}
+          data-testid="host-invite-email"
+        />
+        {emailError && (
+          <p id="host-invite-email-error" role="alert" className="text-sm text-destructive">
+            {emailError}
+          </p>
+        )}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="host-invite-message">{t('hostInvites.form.message')}</Label>
+        {staff ? (
+          <Textarea id="host-invite-message" rows={3} maxLength={MAX_MESSAGE_LENGTH} value={message} onChange={(e) => setMessage(e.target.value)} data-testid="host-invite-message" />
+        ) : (
+          <Input
+            id="host-invite-message"
+            maxLength={MAX_MESSAGE_LENGTH}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            data-testid="host-invite-message"
+          />
+        )}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="host-invite-locale">{t('hostInvites.form.locale')}</Label>
+        {staff ? (
+          <Select id="host-invite-locale" value={locale} onChange={(e) => setLocale(e.target.value as HostInviteLocale | '')} data-testid="host-invite-locale">{localeOptions}</Select>
+        ) : (
+          <select
+            id="host-invite-locale"
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as HostInviteLocale | '')}
+            data-testid="host-invite-locale"
+          >
+            {localeOptions}
+          </select>
+        )}
+      </div>
+      <Button type="submit" className={staff ? 'w-full' : undefined} disabled={disabled} data-testid="host-invite-submit">
+        {staff ? <Send className="size-4" aria-hidden="true" /> : null}
+        {create.isPending ? t('hostInvites.form.sending') : t(staff ? 'admin.staffInvite.create' : 'hostInvites.form.send')}
+      </Button>
+    </form>
+  );
+
+  if (staff) {
+    return (
+      <StaffCard icon={UserPlus} title={t('admin.staffInvite.formTitle')} testId="host-invite-form-card">
+        {form}
+        {qrInvite?.url ? (
+          <div className="border-t pt-4">
+            <InviteQr testId="qr-agency" small addressShown title={t('admin.staffInvite.qrTitle')} printSubtitle={t('admin.staffInvite.qrTitle')} url={qrInvite.url}>
+              <p className="font-semibold">{t('admin.staffInvite.qrTitle')}</p>
+              <p role="status">{t('admin.staffInvite.expires', { date: new Date(qrInvite.expiresAt).toLocaleDateString(i18n.language) })}</p>
+              <p className="text-xs text-muted-foreground">{t('admin.staffInvite.personalQr')}</p>
+            </InviteQr>
+          </div>
+        ) : null}
+      </StaffCard>
+    );
+  }
 
   return (
     <div className="grid gap-6">
       <Card data-testid="host-invite-form-card">
         <CardHeader>
-          <CardTitle>{t(scope === 'admin' ? 'admin.staffInvite.formTitle' : 'hostInvites.form.title')}</CardTitle>
-          {scope === 'host' && <p className="text-sm text-muted-foreground">{t('teamView.referral')}</p>}
+          <CardTitle>{t('hostInvites.form.title')}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t('teamView.referral')}</p>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
-            <div className="space-y-2">
-              <Label htmlFor="host-invite-email">{t(scope === 'host' ? 'hostInvites.form.emailFriend' : 'hostInvites.form.email')}</Label>
-              <Input
-                id="host-invite-email"
-                type="email"
-                autoComplete="off"
-                maxLength={255}
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); setQrInvite(null); }}
-                aria-invalid={emailError ? true : undefined}
-                aria-describedby={emailError ? 'host-invite-email-error' : undefined}
-                data-testid="host-invite-email"
-              />
-              {emailError && (
-                <p id="host-invite-email-error" role="alert" className="text-sm text-destructive">
-                  {emailError}
-                </p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="host-invite-message">{t('hostInvites.form.message')}</Label>
-              <Input
-                id="host-invite-message"
-                maxLength={MAX_MESSAGE_LENGTH}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                data-testid="host-invite-message"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="host-invite-locale">{t('hostInvites.form.locale')}</Label>
-              <select
-                id="host-invite-locale"
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                value={locale}
-                onChange={(e) => setLocale(e.target.value as HostInviteLocale | '')}
-                data-testid="host-invite-locale"
-              >
-                <option value="">{t('hostInvites.form.localeDefault')}</option>
-                {HOST_INVITE_LOCALES.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`hostInvites.form.localeOption.${value}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Button type="submit" disabled={disabled} data-testid="host-invite-submit">
-              {create.isPending ? t('hostInvites.form.sending') : t(scope === 'admin' ? 'admin.staffInvite.create' : 'hostInvites.form.send')}
-            </Button>
-          </form>
-        </CardContent>
+        <CardContent>{form}</CardContent>
       </Card>
-      {scope === 'host' && qrInvite?.url && <output className="select-all break-all rounded border p-3 text-sm">{qrInvite.url}</output>}
-      {scope === 'admin' && qrInvite?.url && <div className="grid gap-3">
-        <p role="status" className="text-sm">{t('admin.staffInvite.expires', { date: new Date(qrInvite.expiresAt).toLocaleDateString(i18n.language) })}</p>
-        <InviteQrCard testId="qr-agency" title={t('admin.staffInvite.qrTitle')} description={t('admin.staffInvite.personalQr')}
-          printSubtitle={t('admin.staffInvite.qrTitle')} url={qrInvite.url} />
-      </div>}
+      {qrInvite?.url && <output className="select-all break-all rounded border p-3 text-sm">{qrInvite.url}</output>}
     </div>
   );
 }

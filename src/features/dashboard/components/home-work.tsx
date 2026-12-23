@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { timelineQuery } from '@/features/bookings/lib/host-timeline';
@@ -17,7 +17,8 @@ import type { DashboardToday } from '@/types/dashboard.types';
 import type { HomeRow } from '../lib/home-model';
 import { useWaitingPages } from '../use-dashboard-section';
 import { activityRows, withoutReadyTwice } from '../lib/activity-rows';
-import { balanceRows, buildWorkItems, stayOf, stayTaskRows, workRows } from '../lib/work-model';
+import { balanceRows, buildWorkItems, stayOf, stayTaskRows, workRows, type WorkItem } from '../lib/work-model';
+import { TodayCards, type TodayHeader } from './today-cards';
 import { WorkContext } from './work-context';
 import { WorkList } from './work-list';
 
@@ -40,10 +41,12 @@ interface HomeWorkProps {
   /** Some of the work read by the page did not fit in its first page. */
   cut: boolean;
   onRetry: () => void;
+  /** `DashboardTodayCards`: the work as cards, under a header that counts it. */
+  cardsHeader?: (content: TodayHeader) => ReactNode;
 }
 
 /** The Cruscotto as one list: what the person has to do today. Picking a line opens what it is about. */
-export function HomeWork({ today, rows, propertyId, phone, stayJourney, properties, hasPermission, assignCleaning, loading, incomplete, cut, onRetry }: HomeWorkProps) {
+export function HomeWork({ today, rows, propertyId, phone, stayJourney, properties, hasPermission, assignCleaning, loading, incomplete, cut, onRetry, cardsHeader }: HomeWorkProps) {
   const { t, i18n } = useTranslation();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const waitingPages = useWaitingPages();
@@ -82,23 +85,25 @@ export function HomeWork({ today, rows, propertyId, phone, stayJourney, properti
   const items = buildWorkItems(all, today, calendar.data, new Date(), bookings);
   const picked = items.find((item) => item.row.id === pickedId) ?? null;
 
+  const list = {
+    items,
+    today: today.today,
+    calendar: calendar.data,
+    pickedId: picked?.row.id,
+    onPick: (item: WorkItem) => setPickedId(item.row.id),
+    loading: loading || mine.isLoading || everyone.isLoading || activities.isLoading,
+    incomplete: incomplete || mine.isError || everyone.isError || activities.isError,
+    onRetry: () => {
+      onRetry();
+      for (const query of [mine, everyone, activities]) if (query.isError) void query.refetch();
+    },
+    cut: cut || today.todo.count > today.todo.items.length || isTruncatedList(activityList.length),
+    links: waitingPages,
+  };
+
   return (
     <>
-      <WorkList
-        items={items}
-        today={today.today}
-        calendar={calendar.data}
-        pickedId={picked?.row.id}
-        onPick={(item) => setPickedId(item.row.id)}
-        loading={loading || mine.isLoading || everyone.isLoading || activities.isLoading}
-        incomplete={incomplete || mine.isError || everyone.isError || activities.isError}
-        onRetry={() => {
-          onRetry();
-          for (const query of [mine, everyone, activities]) if (query.isError) void query.refetch();
-        }}
-        cut={cut || today.todo.count > today.todo.items.length || isTruncatedList(activityList.length)}
-        links={waitingPages}
-      />
+      {cardsHeader ? <TodayCards {...list} phone={phone} header={cardsHeader} /> : <WorkList {...list} />}
       <WorkContext item={picked} today={today} calendar={calendar.data} onClose={() => setPickedId(null)} phone={phone} />
       {stayJourney ? <StayTaskPanel tasks={stayTasks} /> : null}
     </>

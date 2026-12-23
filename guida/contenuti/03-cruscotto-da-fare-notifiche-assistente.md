@@ -26,6 +26,8 @@ Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa
 | Cruscotto | Mostra oggi, cose da fare e numeri | Affitti brevi › Cruscotto | gestore, amministratore | Disponibile | Leggere il Cruscotto ogni giorno |
 | Oggi | Arrivi, partenze, pulizie e interventi del giorno | Cruscotto › «Oggi» | gestore, amministratore | Disponibile | Leggere il Cruscotto ogni giorno |
 | Da fare oggi | Un solo elenco di ciò che devi fare oggi, da tutte le pagine, con scadenza e pulsante | Cruscotto | gestore, amministratore | Su attivazione | Sapere cosa fare oggi |
+| Schede di oggi e ordine | Una scheda per ogni cosa da fare, a tutta pagina, con l'ordine che scegli tu | Cruscotto › «Ordine» | gestore, amministratore | Su attivazione | Sapere cosa fare oggi |
+| Automatizza | Procedure già compilate per affidare un lavoro all'AI o a CasaZen | Cruscotto › «Automatizza» · «Chiedi a CasaZen» | amministratore, gestore | Su attivazione | Far fare un lavoro all'AI o a CasaZen |
 | In attesa nelle altre pagine | Le voci di menu con qualcosa in attesa, con il numero | Cruscotto, sotto «Da fare oggi» | gestore, amministratore | Su attivazione | Sapere cosa fare oggi |
 | I numeri essenziali | Ricavi, occupazione, prenotazioni in arrivo | Cruscotto › «I numeri essenziali» | gestore, amministratore | Disponibile | Cambiare periodo e immobile |
 | Da fare | Elenco delle attività, dalla più urgente | Cruscotto › scheda «Da fare» | gestore, amministratore | Disponibile | Lavorare con «Da fare» |
@@ -65,6 +67,10 @@ Se devi completare i dati, «Apri check-in» porta alle azioni di arrivo. Negli 
 **Il Cruscotto delle code (su attivazione).** Il titolo diventa «Cruscotto», con il riassunto della giornata sotto; le tessere aprono le code già filtrate e i numeri del mese restano aperti in card, una per valuta, con «Apri Report». Se puoi leggere i pagamenti vedi anche «Da incassare»: l'importo, quante prenotazioni aspettano il saldo e quante sono scadute, e «di cui scaduto …» con l'importo degli ospiti già arrivati. Ogni card dei ricavi dice «di cui … da incassare» e, se c'è, «di cui scaduto …» nella sua valuta: euro e franchi non si sommano mai. In «Oggi» una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, il pulsante «Registra incasso», che apre la scheda «Pagamento» della prenotazione. Sul telefono le card stanno in due colonne sotto «Il mese».
 
 **Da fare oggi (su attivazione).** Il Cruscotto diventa un solo elenco: ciò che devi fare oggi, dal più urgente. Ci trovi le cose scadute, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta. Tessere, filtro immobile, «Oggi», numeri e planner non sono più nella pagina. Il lavoro arriva da tutte le pagine: check-in e identità, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare di chi arriva o parte oggi, pulizie, richieste di prenotazione, annunci, canali, documenti fiscali, proprietari. Ogni voce dice cosa fare e per chi («Verifica l'identità di …», «Incassa … da …»), poi immobile, numero di ospiti, codice e canale della prenotazione, date del soggiorno e orario di arrivo quando c'è, il motivo e la scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa: per esempio «Carica la prova» apre il caricamento con immobile e mese già scelti, «Registra incasso» apre l'incasso di quella prenotazione. Se il pulsante dice «Apri» puoi solo consultare; se manca, il motivo dice cosa fare. Oltre le otto voci premi **Vedi tutte**. Se una parte dei dati non si carica la pagina lo dice e puoi premere **Riprova**. Se le attività sono tantissime vedi le più urgenti: completandole compaiono le altre. Se non c'è niente leggi «Per oggi non hai niente da fare».
+
+**Schede di oggi (su attivazione).** L'elenco diventa una pagina di schede. Il titolo dice quante cose hai da fare («Oggi hai 5 cose da fare») e la prima scheda, più grande, è quella da cui partire. Ogni scheda mostra scadenza, cosa fare e perché, casa, ospite e soggiorno; il pulsante apre il punto esatto e **Dettagli** apre tutto sul soggiorno. In cima ci sono sempre chi arriva oggi e le scadenze di legge. Con **Ordine** sposti gli altri gruppi (chi aspetta una risposta, case da preparare, soldi, proprietari e annunci): l'ordine vale per te, su questo dispositivo, e **Ordine consigliato** lo riporta com'era. Le attività dei prossimi giorni si aprono in fondo alla pagina.
+
+**Automatizza (su attivazione).** Sulle schede che si possono affidare trovi una striscia. **Falla fare all'AI** (viola) riguarda le pulizie e le risposte agli ospiti; **Automatizza** (verde) riguarda l'invio degli ospiti alla Questura, che CasaZen fa con regole fisse, senza AI. Dal pulsante **Automatizza** in alto trovi tutte le procedure e «Una routine tua», che scrivi a parole. Niente parte da solo: prima leggi cosa farà, poi la provi sulle ultime prenotazioni senza inviare nulla, infine premi **Attiva**. Se manca l'AI operativa la procedura mostra i passi e il prezzo del modulo. Le routine attive si vedono, si mettono in pausa e si cancellano in **Automazioni**.
 
 **Attività automatiche (su attivazione).** Ciò che CasaZen può fare da sola non compare più nell'elenco: le ricevute degli invii automatici, l'ISTAT affidato al tuo channel manager, la pulizia con il fornitore già impostato e un calendario iCal fermo da meno di 2 ore. Se qualcosa non riesce, la voce torna qui.
 
@@ -169,6 +175,7 @@ Che cosa ti notifica CasaZen, in sintesi:
   - il resto dell'app: Alloggiati e ISTAT, imposta di soggiorno, incassi online con Stripe Connect, contratti degli affitti lunghi, interventi dei fornitori, recensioni.
 
   Ogni risposta dice anche cosa CasaZen non fa (per esempio che non invia da sola le schedine alla Questura, non paga l'imposta di soggiorno e non registra i contratti). Se un argomento riguarda un immobile e non ne stai guardando nessuno, il pulsante diventa «Scegli l'immobile» e apre l'elenco degli immobili. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
+- **Affidare un lavoro (su attivazione)**: scrivi per esempio «automatizza le pulizie» o «fai rispondere l'AI agli ospiti» e si apre la stessa procedura del Cruscotto, già compilata. Se la richiesta riguarda più lavori ti chiede quale. Se descrivi una routine tua, prepara i passi dal tuo testo. Attivi sempre tu, con **Attiva**.
 - **Preparare un testo al posto tuo**: per questi argomenti ti chiede se vuoi che lo prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»):
   - **sezioni della guida della casa**: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona;
   - **risposte automatiche della chat**: prepara insieme i testi «Orari di check-in» e «Orari di check-out» della guida della casa, che la chat usa per rispondere. Partono solo se le risposte automatiche sono attive al passo «Chat» del portale ospiti: Chiedi a CasaZen non le attiva;
@@ -239,6 +246,13 @@ Vale quando «Da fare oggi» è attivo sul Cruscotto.
 2. Premi il suo pulsante: si apre il punto esatto dove si fa. Per le pulizie «Assegna» apre la richiesta di pulizia già compilata con il soggiorno o, se attivo, il riquadro con i fornitori.
 3. Se vuoi capire meglio di cosa si tratta, tocca la voce e leggi il dettaglio.
 4. Quando l'elenco è vuoto, guarda «In attesa nelle altre pagine» e le attività più avanti.
+
+### Far fare un lavoro all'AI o a CasaZen
+Vale quando le schede di oggi sono attive sul Cruscotto.
+1. Premi **Falla fare all'AI** o **Automatizza** su una scheda, il pulsante **Automatizza** in alto, oppure scrivilo a **Chiedi a CasaZen**.
+2. Leggi «Quando», «Che cosa fa» e «Se non riesce». Per una routine tua scrivi cosa deve succedere e premi **Prepara i passi**, poi controllali.
+3. Premi **Provala**: vedi cosa sarebbe successo con le ultime prenotazioni. Non parte nulla.
+4. Scegli se farla lavorare davvero o tenerla in prova e premi **Attiva**.
 
 ### Cambiare periodo e immobile
 1. Per l'immobile usa «Filtri della Home › Immobile» (compare se ne hai più di uno).

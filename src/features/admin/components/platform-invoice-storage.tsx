@@ -9,6 +9,7 @@ import { PlatformInvoiceStorageApi as api } from '@/api/platform-invoice-storage
 import { PlatformIssuanceApi } from '@/api/platform-issuance.api';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
+import { PanelSection } from '@/components/shared/panel-section';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -23,7 +24,16 @@ const buttonStyle = 'h-auto min-h-11 whitespace-normal';
 const receiptDate = { dateStyle: 'medium', timeStyle: 'short' } as const;
 const depositId = z.guid().refine(value => value !== '00000000-0000-0000-0000-000000000000');
 
-export function PlatformInvoiceStorage({ id, number, approvedSandbox }: Props) {
+export function PlatformInvoiceStorage(props: Props) {
+  const { t } = useTranslation();
+  return (
+    <PanelSection title={t('admin.billing.outcome.storage.title')} className="text-sm [overflow-wrap:anywhere]">
+      <StorageStatus {...props} />
+    </PanelSection>
+  );
+}
+
+function StorageStatus({ id, number, approvedSandbox }: Props) {
   const { t, i18n } = useTranslation();
   const cache = useQueryClient();
   const { flags } = useFeatureFlags();
@@ -101,8 +111,8 @@ export function PlatformInvoiceStorage({ id, number, approvedSandbox }: Props) {
   };
 
   return (
-    <section className="space-y-3 border-t pt-4 text-sm [overflow-wrap:anywhere]">
-      <h3 className="font-semibold">{t(sandbox ? 'admin.billing.outcome.storage.sandbox' : external ? 'admin.billing.outcome.storage.external' : 'admin.billing.outcome.storage.title')}</h3>
+    <>
+      {(sandbox || external) && <p className="font-semibold">{t(sandbox ? 'admin.billing.outcome.storage.sandbox' : 'admin.billing.outcome.storage.external')}</p>}
       {mustReload ? (
         <Alert variant="warning" title={t('admin.billing.outcome.storage.reloadHint')}>{error}</Alert>
       ) : (
@@ -147,7 +157,7 @@ export function PlatformInvoiceStorage({ id, number, approvedSandbox }: Props) {
         </>
       )}
       {dialog === operation && showConfirmation && (
-        <ConfirmationDialog open title={title} onOpenChange={open => { if (!open) setDialog(null); }}
+        <ConfirmationDialog open variant="ink" title={title} onOpenChange={open => { if (!open) setDialog(null); }}
           description={t(external ? 'admin.billing.outcome.preserveHint' : sandbox ? 'admin.billing.outcome.storage.testHint' : 'admin.billing.outcome.storage.depositHint', { number })}
           confirmLabel={title}
           confirmDisabled={busy || !confirmed || (external ? !reference.trim() : !flags.sdiSubmission)}
@@ -164,6 +174,6 @@ export function PlatformInvoiceStorage({ id, number, approvedSandbox }: Props) {
           </label>
         </ConfirmationDialog>
       )}
-    </section>
+    </>
   );
 }

@@ -399,8 +399,9 @@ test.describe('Aligned cards', () => {
 
       await page.setViewportSize({ width: 360, height: 780 });
       await expect(directory.getByRole('table')).toHaveCount(0);
-      await expect(directory.getByText(longName).and(directory.locator('span:not(.sr-only)')).filter({ visible: true })).toBeVisible();
-      await actions.last().click();
+      const name = directory.getByRole('button', { name: longName, exact: true });
+      await expect(name).toBeVisible();
+      await name.click();
       const dialog = page.getByRole('dialog');
       await expect(dialog.getByRole('heading', { name: longName })).toBeVisible();
       expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);

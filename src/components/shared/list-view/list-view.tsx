@@ -17,7 +17,7 @@ import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
 import { ListBoardView } from './list-board';
 import { ListBulkBar, type ListBulkBarAction } from './list-bulk-bar';
-import { ListCardBody, SwipeSurface, type BuiltCard } from './list-card';
+import { ListCardBody, ListRowBody, SwipeSurface, type BuiltCard } from './list-card';
 import { csvFileName, csvSeparatorFor, downloadCsv, listToCsv } from './list-csv';
 import { autoCardContent, filterListRows, sortListRows, visibleColumns } from './list-data';
 import { ListPagination } from './list-pagination';
@@ -56,6 +56,8 @@ export interface ListViewProps<Row> {
   viewsScope?: ListViewsScope | null;
   testId?: string;
   className?: string;
+  /** What the page has to say about the whole list, between the filters and the rows. */
+  notice?: ReactNode;
 }
 
 const OPENER =
@@ -105,6 +107,7 @@ export function ListView<Row>({
   viewsScope,
   testId,
   className,
+  notice,
 }: ListViewProps<Row>) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -130,6 +133,8 @@ export function ListView<Row>({
   const drawerDetail = isDrawerDetail(list.detail) ? list.detail : undefined;
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const detailRow = localDetail && detailKey !== null ? rows.find((row) => list.rowKey(row) === detailKey) : undefined;
+  const singleRow = list.singleRow === true;
+  const detailAt = detailRow ? shown.indexOf(detailRow) : -1;
   const flat = list.key === 'bookings' || list.key === 'properties';
   const canOpen = Boolean(list.detail) || Boolean(list.rowHref);
 
@@ -378,7 +383,7 @@ export function ListView<Row>({
         cardSelectable={selectMode}
         rowActions={
           hasRowActions
-            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} compact={list.key === 'properties'} />
+            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} compact={list.key === 'properties'} inline={list.inlineMenu} />
             : undefined
         }
         rowClassName={(row) => {
@@ -397,6 +402,18 @@ export function ListView<Row>({
           const menu = list.cardMenuOnly && first ? [first, ...rest] : rest;
           const hasMenu = menu.some((entry) => entry !== 'separator');
           const actions = <ListRowActions primary={primary} menu={menu} name={list.rowLabel(row)} card />;
+          if (singleRow) {
+            const inMenu = primary && !primary.onPhone && !primary.opensRow ? [primary, ...(hasMenu ? ['separator' as const, ...menu] : [])] : menu;
+            return (
+              <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
+                <ListRowBody
+                  content={built.content}
+                  title={built.title}
+                  actions={primary?.onPhone || inMenu.length > 0 ? <ListRowActions primary={primary?.onPhone ? primary : null} menu={inMenu} name={list.rowLabel(row)} /> : null}
+                />
+              </SwipeSurface>
+            );
+          }
           return (
             <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
               {/* With "⋯" alone the card keeps it at the side of its last line instead of a row of its own. */}
@@ -441,7 +458,7 @@ export function ListView<Row>({
       data-testid={testId}
       className={cn('min-w-0 text-card-foreground', flat
         ? cn('[&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', list.key === 'properties' ? 'max-md:[&_button]:min-h-11 pointer-coarse:[&_button]:min-h-11 md:pointer-fine:[&_button]:min-w-0 md:pointer-fine:[&_[data-no-swipe]_a]:min-h-0' : '[&_button]:min-h-11')
-        : 'overflow-clip rounded-lg border bg-card', className)}
+        : singleRow ? 'space-y-4' : 'overflow-clip rounded-lg border bg-card', className)}
     >
       {nothingAtAll ? null : (
         <ListToolbar
@@ -460,16 +477,23 @@ export function ListView<Row>({
         />
       )}
 
-      {inCard && !isPhone ? null : count}
+      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : inCard && !isPhone ? null : count}
+
+      {notice}
 
       {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
 
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', inCard && cn('rounded-lg border max-md:rounded-[10px]', LOW_ROWS), isRefreshing && 'opacity-60')}>
+      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', inCard && cn('rounded-lg border max-md:rounded-[10px]', LOW_ROWS), singleRow && 'overflow-clip rounded-lg border bg-card [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2', isRefreshing && 'opacity-60')}>
         {inCard && !isPhone ? count : null}
         {content}
+        {singleRow && showCount && shown.length > 0 ? (
+          <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">
+            <ListPagination page={state.page} pageSize={mode === 'server' && pageSize ? pageSize : Math.max(total, 1)} totalCount={total} onPageChange={listState.setPage} total={countText} />
+          </div>
+        ) : null}
       </div>
 
-      {showCount && mode === 'server' && pageSize ? (
+      {!singleRow && showCount && mode === 'server' && pageSize ? (
         <div className="flex justify-end border-t bg-surface-2 px-4 py-3">
           <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} />
         </div>
@@ -484,7 +508,12 @@ export function ListView<Row>({
           onCloseAutoFocus={detailFocus.onCloseAutoFocus}
           testId="list-detail-panel"
           wide
-          footer={
+          eyebrow={localDetail.eyebrow?.(detailRow)}
+          status={localDetail.status?.(detailRow)}
+          nav={Boolean(localDetail.eyebrow)}
+          onPrevious={detailAt > 0 ? () => setDetailKey(list.rowKey(shown[detailAt - 1])) : undefined}
+          onNext={detailAt >= 0 && detailAt < shown.length - 1 ? () => setDetailKey(list.rowKey(shown[detailAt + 1])) : undefined}
+          footer={localDetail.footer ? localDetail.footer(detailRow, { close: () => setDetailKey(null) }) :
             localDetail.pageHref?.(detailRow) ? (
               <Button asChild variant="outline">
                 <Link to={localDetail.pageHref(detailRow) ?? ''}>{t('listView.detail.openPage')}</Link>

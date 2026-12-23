@@ -85,11 +85,13 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
   });
 
   it('filters the server directory by workspace and role and carries the correct workspace link', async () => {
-    await renderTable([{ ...active, orgId: 'org-1', orgName: 'Casa Test' }], undefined, '?orgId=org-1&f_role=Admin&f_isActive=false');
+    await renderTable([{ ...active, orgId: 'org-1', orgName: 'Casa Test' }], undefined, '?orgId=org-1&f_role=Admin&chip=inactive');
     expect(UsersApi.getUsers).toHaveBeenCalledWith(expect.objectContaining({ orgId: 'org-1', role: 'Admin', isActive: false }));
     const table = within(screen.getByRole('table'));
     expect(table.getByRole('link', { name: 'Casa Test' })).toHaveAttribute('href', '/app/admin/workspaces?q=org-1');
-    fireEvent.click(screen.getByRole('button', { name: /Rimuovi filtro workspace/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Filtri · 2' }));
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Workspace' }), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('listView.filters.show') }));
     await waitFor(() => expect(UsersApi.getUsers).toHaveBeenLastCalledWith(expect.objectContaining({ orgId: undefined, role: 'Admin' })));
   });
 

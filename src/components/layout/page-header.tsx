@@ -1,8 +1,9 @@
 import { useContext } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { Plus, type LucideIcon } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '@/components/shared/back-link';
+import { Button } from '@/components/ui/button';
 import { getArea } from '@/config/areas';
 import { getDefaultRoute, getManifestEntry } from '@/config/route-manifest';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
@@ -22,6 +23,8 @@ import {
   type PageHeaderAction,
   type PageHeaderMenuItem,
 } from './page-header-actions';
+import { StaffPhoneBar } from './staff-phone-bar';
+import { useStaffPhoneBar } from './use-staff-phone-bar';
 
 /** «…» as small as the buttons beside it; on a phone it goes up beside the link back, out of the card of the title. */
 const HEAD_CARD_MENU = 'md:h-9! md:w-9! md:bg-card max-md:absolute max-md:right-0 max-md:top-0 max-md:border-0 max-md:bg-transparent';
@@ -41,6 +44,8 @@ interface PageHeaderProps {
   mobilePrimary?: MobilePrimaryMode;
   /** Off where the page itself leads to the other pages of its section. */
   sectionTabs?: boolean;
+  /** On a phone in the staff console the title is in the top bar: the icon buttons that go next to it, instead of `action`. */
+  phoneActions?: React.ReactNode;
   sectionCounts?: Readonly<Record<string, number | undefined>>;
 }
 
@@ -61,7 +66,7 @@ interface PageHeaderProps {
  * section right under its head (`NavSectionTabs`): the page does not have to ask for them, and a page that is in no section is
  * unchanged.
  */
-export function PageHeader({ title, titleAside, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, sectionCounts }: PageHeaderProps) {
+export function PageHeader({ title, titleAside, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, sectionCounts, phoneActions }: PageHeaderProps) {
   usePageTitle(title);
   const shell = useAppShell();
 
@@ -101,18 +106,37 @@ export function PageHeader({ title, titleAside, description, icon, media, status
         primary={primary}
         secondary={secondary}
         mobilePrimary={mobilePrimary}
+        phoneActions={phoneActions}
       />
       {sectionTabs ? <NavSectionTabs pathCounts={sectionCounts} /> : null}
     </>
   );
 }
 
-function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar' }: PageHeaderProps) {
+const STAFF_SETTINGS_PATH = '/app/admin/settings';
+const STAFF_BACK_TO_HOME: ReadonlySet<string> = new Set([STAFF_SETTINGS_PATH, '/app/admin/help']);
+
+function StaffPhonePrimary({ action }: { action: PageHeaderAction }) {
+  const Icon = action.icon ?? Plus;
+  const className = 'size-11 shrink-0';
+  return action.to ? (
+    <Button asChild variant="ghost" size="icon" className={className}>
+      <Link to={action.to} aria-label={action.label}><Icon className="size-5" aria-hidden="true" /></Link>
+    </Button>
+  ) : (
+    <Button type="button" variant="ghost" size="icon" className={className} aria-label={action.label} onClick={action.onClick} disabled={action.disabled}>
+      <Icon className="size-5" aria-hidden="true" />
+    </Button>
+  );
+}
+
+function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar', phoneActions }: PageHeaderProps) {
   const { t } = useTranslation();
   const shell = useAppShell();
   const { pathname } = useLocation();
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
+  const phoneBar = useStaffPhoneBar();
 
   const agencyLayout = useContext(AgencySettingsLayoutContext);
   let trail: PageCrumb[] = [];
@@ -134,11 +158,33 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
   const area: PageCrumb | null = shell
     ? { label: t(getArea(shell.contextKey).nameKey), to: getDefaultRoute(shell.contextKey) }
     : null;
-  const items = agencyLayout || trail.length === 0 ? [] : area ? [area, ...trail] : trail;
+  // The staff boards start the trail from the page above, inside the settings too: the menu already says «Console staff».
+  const staffTrail = shell?.contextKey === 'admin' && Array.isArray(crumbs);
+  const items = staffTrail ? trail : agencyLayout || trail.length === 0 ? [] : area ? [area, ...trail] : trail;
   const back = items
     .slice(0, -1)
     .reverse()
     .find((item) => item.to);
+
+  if (phoneBar) {
+    const parent = Array.isArray(crumbs) ? crumbs.slice(0, -1).reverse().find((item) => item.to)?.to : agencyLayout ? STAFF_SETTINGS_PATH : STAFF_BACK_TO_HOME.has(pathname) ? '/app/admin' : undefined;
+    return (
+      <>
+        <StaffPhoneBar
+          bar={phoneBar}
+          title={title}
+          back={parent}
+          actions={<>{phoneActions}{primary ? <StaffPhonePrimary action={primary} /> : null}{secondary?.length ? <PageHeaderMenu items={secondary} /> : null}</>}
+        />
+        {status || (action && !phoneActions) ? (
+          <div className="flex flex-wrap items-center gap-2" data-testid="page-header">
+            {status}
+            {phoneActions ? null : action}
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   const hasActions = Boolean(action) || Boolean(secondary?.length) || primary !== undefined;
 
@@ -146,7 +192,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
     <div className={cn('workspace-page-heading flex flex-col gap-2', titleAside && 'max-md:relative max-md:gap-1')} data-testid="page-header">
       {items.length > 0 && (
         <div className="hidden items-center gap-2 md:flex">
-          {shell && !Icon && !media && (
+          {shell && !Icon && !media && !staffTrail && (
             <span className="cz-icon-tile workspace-page-icon" aria-hidden="true">
               <NavIcon name={getManifestEntry(pathname)?.icon ?? getArea(shell.contextKey).icon} className="size-4" />
             </span>

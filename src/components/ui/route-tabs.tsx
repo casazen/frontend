@@ -14,7 +14,7 @@ export interface RouteTabItem {
   countLabel?: string;
   /** How the number weighs: `warning` for what needs an answer, `danger` for what failed. Without it, the accent of the app. */
   tone?: TabTone;
-  solid?: boolean;
+  solid?: boolean | 'staff';
   /**
    * Says which tab the page is, instead of the address. By default it is the tab whose path the address is on (or under:
    * `/bookings/7` is in `/bookings`) and whose query the address has; the most specific one wins. When any tab says it, only
@@ -32,6 +32,8 @@ export interface RouteTabsProps {
   selectTestId?: string;
   /** Two or three short names fit a phone: they stay links, in a line that scrolls, instead of a menu. */
   phoneChips?: boolean;
+  /** Words to show above the menu of a phone; without them its name is only for a screen reader. */
+  selectLabel?: string;
 }
 
 const trimmed = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
@@ -69,7 +71,7 @@ function currentTab(items: readonly RouteTabItem[], pathname: string, search: st
  *
  *     <RouteTabs label="Sezioni di Prenotazioni" items={[{ label: 'Prenotazioni', href: '/app/short-rent/bookings' }, …]} />
  */
-export function RouteTabs({ label, items, className, selectTestId, phoneChips = false }: RouteTabsProps) {
+export function RouteTabs({ label, items, className, selectTestId, selectLabel, phoneChips = false }: RouteTabsProps) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -102,8 +104,8 @@ export function RouteTabs({ label, items, className, selectTestId, phoneChips = 
         </ul>
       ) : isPhone ? (
         <div className="mb-4 max-w-sm">
-          <label htmlFor={`${baseId}-select`} className="sr-only">
-            {label}
+          <label htmlFor={`${baseId}-select`} className={selectLabel ? 'mb-1 block text-xs font-semibold text-muted-foreground' : 'sr-only'}>
+            {selectLabel ?? label}
           </label>
           <select
             id={`${baseId}-select`}

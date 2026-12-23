@@ -176,10 +176,10 @@ describe('SeoDashboardPage', () => {
       'Pubblicata · nuova revisione da approvare',
     );
     expect(screen.getByTestId('seo-publication-page-roma')).toHaveTextContent('Non pubblicata');
-    expect(screen.getByTestId('seo-content-status-page-roma')).toHaveTextContent(
+    expect(screen.getByTestId('seo-publication-page-roma').closest('tr')).toHaveTextContent(
       'Contenuto non generato: provider AI non configurato',
     );
-    expect(screen.getAllByText('Guida adempimenti')).toHaveLength(2);
+    expect(within(screen.getByTestId('seo-review-page-como').closest('table')!).getAllByText('Guida adempimenti')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: /approva tutte/i })).not.toBeInTheDocument();
     expect(screen.getByTestId('seo-open-public-page-como')).toHaveAttribute('href', como.publicUrl);
     expect(screen.getByTestId('seo-withdraw-page-como')).toBeInTheDocument();
@@ -192,25 +192,25 @@ describe('SeoDashboardPage', () => {
     renderPage();
 
     expect(await screen.findByTestId('seo-top-comuni-error')).toBeInTheDocument();
-    expect(await screen.findByTestId('seo-pages-table')).toBeInTheDocument();
+    expect(await screen.findByTestId('seo-review-page-como')).toBeInTheDocument();
   });
 
   it('pagination_NextPage_AsksTheServerForTheSecondPage', async () => {
     vi.mocked(AdminSeoApi.listPages).mockResolvedValue(pagesResult([como, roma], 45));
     renderPage();
 
-    expect(await screen.findByTestId('seo-pagination')).toHaveTextContent('Pagina 1 di 3 · 45 pagine');
-    fireEvent.click(screen.getByTestId('seo-page-next'));
+    expect(await screen.findByTestId('list-pagination')).toHaveTextContent('Pagina 1 di 3 · 45 pagine');
+    fireEvent.click(screen.getByRole('button', { name: /Successiva/ }));
 
     await waitFor(() => expect(AdminSeoApi.listPages).toHaveBeenLastCalledWith({ page: 2, pageSize: 20 }));
-    expect(await screen.findByTestId('seo-pagination')).toHaveTextContent('Pagina 2 di 3');
+    expect(await screen.findByTestId('list-pagination')).toHaveTextContent('Pagina 2 di 3');
   });
 
   it('filter_ToReview_AsksDraftPagesFromTheFirstPage', async () => {
     renderPage();
-    await screen.findByTestId('seo-pages-table');
+    await screen.findByTestId('seo-review-page-como');
 
-    fireEvent.change(screen.getByTestId('seo-status-filter'), { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Da revisionare' }));
 
     await waitFor(() =>
       expect(AdminSeoApi.listPages).toHaveBeenLastCalledWith({ page: 1, pageSize: 20, legalReviewStatus: 'Draft' }),
@@ -222,9 +222,9 @@ describe('SeoDashboardPage', () => {
     vi.mocked(AdminSeoApi.getBudget).mockRejectedValue(problemError(500, {}));
     renderPage();
 
-    expect(await screen.findByTestId('seo-pages-error')).toHaveTextContent('Impossibile caricare le pagine SEO');
+    expect(await screen.findByText('Impossibile caricare i contenuti')).toBeInTheDocument();
     expect(await screen.findByTestId('seo-ai-budget-error')).toHaveTextContent('Impossibile caricare il budget AI.');
-    expect(screen.queryByText('Nessuna pagina SEO.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nessun contenuto')).not.toBeInTheDocument();
   });
 
   it('review_PendingRevision_ShowsSanitizedTextsAndApprovesOnlyAfterConfirmation', async () => {
@@ -238,12 +238,14 @@ describe('SeoDashboardPage', () => {
     expect(screen.getByTestId('seo-review-published-body')).toHaveTextContent('Vecchio testo approvato');
     expect(within(screen.getByTestId('seo-review-pending')).getByTestId('ai-content-notice')).toHaveAttribute('data-kind', 'draft');
     expect(within(screen.getByTestId('seo-review-published')).getByTestId('ai-content-notice')).toHaveAttribute('data-kind', 'seo');
-    expect(screen.getByTestId('seo-review-history')).toHaveTextContent('Approvata da auth0|legale');
-    expect(screen.getByTestId('seo-review-history')).toHaveTextContent('Nota: Parere n. 7');
+    expect(screen.getByTestId('seo-review-history')).toHaveTextContent('Approvato da auth0|legale');
+    expect(screen.getByTestId('seo-review-history')).toHaveTextContent('nota: Parere n. 7');
 
     const approve = dialog().getByTestId('seo-review-approve');
     expect(approve).toBeDisabled();
     fireEvent.click(dialog().getByRole('checkbox', { name: 'Confermo che questo testo ha avuto la revisione legale' }));
+    expect(approve).toBeDisabled();
+    fireEvent.click(dialog().getByRole('checkbox', { name: 'Confermo di aver letto e revisionato questo testo' }));
     fireEvent.change(dialog().getByLabelText('Nota per lo storico (facoltativa)'), { target: { value: ' Parere n. 12 ' } });
     expect(approve).toBeEnabled();
     fireEvent.click(approve);
@@ -270,7 +272,7 @@ describe('SeoDashboardPage', () => {
     fireEvent.click(await screen.findByTestId('seo-review-page-como'));
     await screen.findByTestId('seo-review-pending-body');
 
-    fireEvent.click(dialog().getByRole('checkbox'));
+    dialog().getAllByRole('checkbox').forEach((box) => fireEvent.click(box));
     fireEvent.click(dialog().getByTestId('seo-review-approve'));
 
     await waitFor(() =>
@@ -313,7 +315,7 @@ describe('SeoDashboardPage', () => {
 
     expect(dialog().getByText(/torna in bozza/)).toBeInTheDocument();
     expect(AdminSeoApi.withdrawPage).not.toHaveBeenCalled();
-    fireEvent.change(dialog().getByLabelText('Motivo (facoltativo)'), { target: { value: 'Da correggere' } });
+    fireEvent.change(dialog().getByLabelText('Nota (facoltativa)'), { target: { value: 'Da correggere' } });
     fireEvent.click(dialog().getByTestId('seo-withdraw-confirm'));
 
     await waitFor(() => expect(AdminSeoApi.withdrawPage).toHaveBeenCalledWith('page-como', { note: 'Da correggere' }));
@@ -327,7 +329,7 @@ describe('SeoDashboardPage', () => {
       estimatedPages: 24,
     });
     renderPage();
-    await screen.findByTestId('seo-pages-table');
+    await screen.findByTestId('seo-review-page-como');
 
     fireEvent.click(screen.getByTestId('seo-regenerate-button'));
     expect(dialog().getByText(/restano in bozza/)).toBeInTheDocument();
@@ -386,7 +388,7 @@ describe('SeoDashboardPage', () => {
     expect(screen.getByTestId('seo-ai-settings-card')).toBeInTheDocument();
   });
 
-  it('review_StaffConsole_OpensTheReviewInASidePanel', async () => {
+  function renderStaffConsole() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     render(
       createElement(
@@ -395,6 +397,50 @@ describe('SeoDashboardPage', () => {
         createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(SeoDashboardPage))),
       ),
     );
+  }
+
+  it('review_StaffConsole_GoesToTheNextPageAndForgetsWhatWasConfirmed', async () => {
+    vi.mocked(AdminSeoApi.getPage).mockImplementation(async (id) => id === 'page-como' ? comoDetail : {
+      ...comoDetail, page: { ...roma, latestRevision: { ...como.latestRevision!, id: 'rev-roma' } }, pendingRevision: { ...comoDetail.pendingRevision!, id: 'rev-roma' },
+    });
+    renderStaffConsole();
+    fireEvent.click(await screen.findByTestId('seo-review-page-como'));
+
+    const panel = within(await screen.findByTestId('seo-review-dialog'));
+    (await panel.findAllByRole('checkbox')).forEach((box) => fireEvent.click(box));
+    expect(panel.getByTestId('seo-review-approve')).toBeEnabled();
+    expect(panel.getByRole('button', { name: 'Precedente (K)' })).toBeDisabled();
+    fireEvent.click(panel.getByRole('button', { name: 'Successivo (J)' }));
+
+    expect(await panel.findByRole('heading', { name: 'Revisione: Roma · Guida adempimenti' })).toBeInTheDocument();
+    panel.getAllByRole('checkbox').forEach((box) => expect(box).not.toBeChecked());
+    expect(panel.getByTestId('seo-review-approve')).toBeDisabled();
+  });
+
+  it('pills_StaffConsole_ShowTheTotalOfEachStatusFromTheApi', async () => {
+    vi.mocked(AdminSeoApi.listPages).mockImplementation(async (params) =>
+      pagesResult([como], params?.legalReviewStatus === 'Draft' ? 12 : params?.legalReviewStatus === 'Reviewed' ? 116 : 128));
+    renderStaffConsole();
+
+    expect(await screen.findByRole('button', { name: /Da revisionare\s*12/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Revisionate\s*116/ })).toBeInTheDocument();
+  });
+
+  it('publication_WithdrawnPage_IsToReviewOnlyWhenANewerTextExists', async () => {
+    const withdrawn = {
+      ...roma, latestRevision: como.latestRevision,
+      lastReviewEvent: { action: 'Withdrawn' as const, revisionId: 'rev-2', actorUserId: 'staff', occurredAt: '2026-09-21T08:00:00Z', counselApproved: false, note: null },
+    };
+    const newer = { ...withdrawn, id: 'page-newer', latestRevision: { ...como.latestRevision!, generatedAt: '2026-09-22T08:00:00Z' } };
+    vi.mocked(AdminSeoApi.listPages).mockResolvedValue(pagesResult([withdrawn, newer]));
+    renderPage();
+
+    expect(await screen.findByTestId('seo-publication-page-roma')).toHaveTextContent('Ritirata');
+    expect(screen.getByTestId('seo-publication-page-newer')).toHaveTextContent('Da revisionare');
+  });
+
+  it('review_StaffConsole_OpensTheReviewInASidePanel', async () => {
+    renderStaffConsole();
     fireEvent.click(await screen.findByTestId('seo-review-page-como'));
 
     const panel = await screen.findByTestId('seo-review-dialog');

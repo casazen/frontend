@@ -1,13 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { getProblemMessage } from '@/lib/api-errors';
@@ -25,7 +23,7 @@ import {
   type RegionFormValues,
 } from './istat-region-form';
 
-const FIELDS_MODES: readonly FieldsMode[] = ['toVerify', 'none', 'some'];
+const FIELDS_MODES: readonly FieldsMode[] = ['none', 'some', 'toVerify'];
 
 interface IstatRegionDialogProps {
   rule: IstatRegionRule;
@@ -50,6 +48,7 @@ type StaleReason = 'changed' | 'unreadable';
  */
 export function IstatRegionDialog({ rule, live, readFailed, onClose }: IstatRegionDialogProps) {
   const { t } = useTranslation();
+  const formId = useId();
   const today = todayInRome();
   const save = useSaveIstatRegion();
   const reread = useRereadIstatRegions();
@@ -102,142 +101,128 @@ export function IstatRegionDialog({ rule, live, readFailed, onClose }: IstatRegi
   };
 
   return (
-    <Dialog open onOpenChange={(open) => (!open && !busy ? onClose() : undefined)}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-xl" data-testid="istat-region-dialog">
-        <form onSubmit={(event) => void submit(event)} noValidate className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>{t('istatRegions.dialog.title', { region: name })}</DialogTitle>
-            <DialogDescription>{t('istatRegions.dialog.description')}</DialogDescription>
-          </DialogHeader>
+    <ListPanel open onOpenChange={(open) => (!open && !busy ? onClose() : undefined)} testId="istat-region-dialog"
+      eyebrow={t('istatRegions.edit')} title={name} description={t('istatRegions.dialog.description')}
+      footer={<>
+        <Button type="button" size="sm" variant="outline" className="max-md:min-h-12 pointer-coarse:min-h-11" disabled={busy} onClick={onClose} data-testid="istat-region-cancel">{t('istatRegions.cancel')}</Button>
+        <Button type="submit" form={formId} size="sm" variant="ink" className="max-md:min-h-12 pointer-coarse:min-h-11" loading={busy} disabled={busy || stale !== null} data-testid="istat-region-save">{t('istatRegions.save')}</Button>
+      </>}>
+      <form id={formId} onSubmit={(event) => void submit(event)} noValidate className="space-y-3.5 [&_input:not([type=checkbox],[type=radio])]:min-h-11 [&_select]:min-h-11">
+        {stale ? (
+          <Alert variant="warning" data-testid="istat-region-stale" data-reason={stale}>
+            {t(`istatRegions.stale.${stale}`)}
+          </Alert>
+        ) : null}
 
-          {stale ? (
-            <Alert variant="warning" data-testid="istat-region-stale" data-reason={stale}>
-              {t(`istatRegions.stale.${stale}`)}
-            </Alert>
-          ) : null}
+        <Field label={t('istatRegions.form.system')} optional>
+          <Input value={values.system} maxLength={ISTAT_REGION_LIMITS.system} disabled={busy} onChange={(event) => change('system', event.target.value)} data-testid="istat-region-system" />
+        </Field>
 
-          <Field label={t('istatRegions.form.system')} optional>
-            <Input value={values.system} maxLength={ISTAT_REGION_LIMITS.system} disabled={busy} onChange={(event) => change('system', event.target.value)} data-testid="istat-region-system" />
-          </Field>
+        <Field label={t('istatRegions.form.portalUrl')} hint={t('istatRegions.form.portalUrlHint')} error={errors.portalUrl} optional>
+          <Input
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            value={values.portalUrl}
+            maxLength={ISTAT_REGION_LIMITS.url}
+            disabled={busy}
+            onChange={(event) => change('portalUrl', event.target.value)}
+            data-testid="istat-region-portal"
+          />
+        </Field>
 
-          <Field label={t('istatRegions.form.portalUrl')} hint={t('istatRegions.form.portalUrlHint')} error={errors.portalUrl} optional>
-            <Input
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              value={values.portalUrl}
-              maxLength={ISTAT_REGION_LIMITS.url}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('istatRegions.form.deadlineKind')}>
+            <Select
+              value={values.deadlineKind}
               disabled={busy}
-              onChange={(event) => change('portalUrl', event.target.value)}
-              data-testid="istat-region-portal"
-            />
+              onChange={(event) => change('deadlineKind', event.target.value as IstatDeadlineKind)}
+              data-testid="istat-region-deadline-kind"
+            >
+              {ISTAT_DEADLINE_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(`istatRegions.deadlineKinds.${kind}`)}
+                </option>
+              ))}
+            </Select>
           </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('istatRegions.form.deadlineKind')}>
-              <Select
-                value={values.deadlineKind}
+          {values.deadlineKind === 'Monthly' ? (
+            <Field label={t('istatRegions.form.deadlineDay')} hint={t('istatRegions.form.deadlineDayHint')} error={errors.deadlineDay}>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={31}
+                value={values.deadlineDay}
                 disabled={busy}
-                onChange={(event) => change('deadlineKind', event.target.value as IstatDeadlineKind)}
-                data-testid="istat-region-deadline-kind"
-              >
-                {ISTAT_DEADLINE_KINDS.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {t(`istatRegions.deadlineKinds.${kind}`)}
-                  </option>
-                ))}
-              </Select>
+                onChange={(event) => change('deadlineDay', event.target.value)}
+                data-testid="istat-region-deadline-day"
+              />
             </Field>
-            {values.deadlineKind === 'Monthly' ? (
-              <Field label={t('istatRegions.form.deadlineDay')} hint={t('istatRegions.form.deadlineDayHint')} error={errors.deadlineDay}>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={31}
-                  value={values.deadlineDay}
-                  disabled={busy}
-                  onChange={(event) => change('deadlineDay', event.target.value)}
-                  data-testid="istat-region-deadline-day"
-                />
-              </Field>
-            ) : null}
-          </div>
-
-          <Field label={t('istatRegions.form.fieldsMode')} hint={t(`istatRegions.fieldsModeHints.${values.fieldsMode}`)}>
-            <Select value={values.fieldsMode} disabled={busy} onChange={(event) => change('fieldsMode', event.target.value as FieldsMode)} data-testid="istat-region-fields-mode">
-              {FIELDS_MODES.map((mode) => (
-                <option key={mode} value={mode}>
-                  {t(`istatRegions.fieldsModes.${mode}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          {values.fieldsMode === 'some' ? (
-            <fieldset className="space-y-1" disabled={busy} data-testid="istat-region-fields">
-              <legend className="text-sm font-medium">{t('istatRegions.form.fields')}</legend>
-              {ISTAT_GUEST_FIELDS.map((field) => (
-                <div key={field} className="flex items-center gap-3">
-                  <Checkbox
-                    id={`istat-region-field-${field}`}
-                    checked={values.fields.includes(field)}
-                    onCheckedChange={(checked) => change('fields', checked === true ? [...values.fields, field] : values.fields.filter((name) => name !== field))}
-                    data-testid={`istat-region-field-${field}`}
-                  />
-                  <Label htmlFor={`istat-region-field-${field}`} className="flex min-h-11 flex-1 cursor-pointer items-center text-sm leading-snug">
-                    {t(`istatRegions.guestFields.${field}`)}
-                  </Label>
-                </div>
-              ))}
-              {errors.fields ? (
-                <p role="alert" className="text-sm text-danger-foreground" data-testid="istat-region-fields-error">
-                  {t(errors.fields)}
-                </p>
-              ) : null}
-            </fieldset>
           ) : null}
+        </div>
 
-          <Field label={t('istatRegions.form.coverage')} hint={t('istatRegions.form.coverageHint')}>
-            <Select value={values.coverage} disabled={busy} onChange={(event) => change('coverage', event.target.value as IstatCoverage)} data-testid="istat-region-coverage">
-              {ISTAT_COVERAGES.map((coverage) => (
-                <option key={coverage} value={coverage}>
-                  {t(`istatRegions.coverage.${coverage}`)}
-                </option>
+        <fieldset disabled={busy} data-testid="istat-region-fields-mode">
+          <legend className="text-sm font-medium">{t('istatRegions.form.fieldsMode')}</legend>
+          {FIELDS_MODES.map((mode) => (
+            <label key={mode} className="flex min-h-9 cursor-pointer items-center gap-3 text-sm pointer-coarse:min-h-11">
+              <input type="radio" name={`${formId}-mode`} value={mode} className="size-4.5 shrink-0 accent-(--ink-700)" checked={values.fieldsMode === mode} onChange={() => change('fieldsMode', mode)} />
+              {t(`istatRegions.fieldsModes.${mode}`)}
+            </label>
+          ))}
+          <p className="text-sm text-muted-foreground">{t(`istatRegions.fieldsModeHints.${values.fieldsMode}`)}</p>
+        </fieldset>
+        {values.fieldsMode === 'some' ? (
+          <fieldset className="space-y-1" disabled={busy} data-testid="istat-region-fields">
+            <legend className="text-sm font-medium">{t('istatRegions.form.fields')}</legend>
+            <div className="flex flex-wrap gap-x-5">
+              {ISTAT_GUEST_FIELDS.map((field) => (
+                <label key={field} className="flex min-h-9 cursor-pointer items-center gap-3 text-sm pointer-coarse:min-h-11">
+                  <input type="checkbox" className="size-4.5 shrink-0 accent-(--ink-700)" checked={values.fields.includes(field)} data-testid={`istat-region-field-${field}`}
+                    onChange={(event) => change('fields', event.target.checked ? [...values.fields, field] : values.fields.filter((name) => name !== field))} />
+                  {t(`istatRegions.guestFields.${field}`)}
+                </label>
               ))}
-            </Select>
-          </Field>
+            </div>
+            {errors.fields ? (
+              <p role="alert" className="text-sm text-danger-foreground" data-testid="istat-region-fields-error">
+                {t(errors.fields)}
+              </p>
+            ) : null}
+          </fieldset>
+        ) : null}
 
-          <Field label={t('istatRegions.form.sourceUrl')} hint={t('istatRegions.form.sourceUrlHint')} error={errors.sourceUrl}>
-            <Input
-              type="url"
-              inputMode="url"
-              autoComplete="off"
-              value={values.sourceUrl}
-              maxLength={ISTAT_REGION_LIMITS.url}
-              disabled={busy}
-              onChange={(event) => change('sourceUrl', event.target.value)}
-              data-testid="istat-region-source"
-            />
-          </Field>
+        <Field label={t('istatRegions.form.coverage')} hint={t('istatRegions.form.coverageHint')}>
+          <Select value={values.coverage} disabled={busy} onChange={(event) => change('coverage', event.target.value as IstatCoverage)} data-testid="istat-region-coverage">
+            {ISTAT_COVERAGES.map((coverage) => (
+              <option key={coverage} value={coverage}>
+                {t(`istatRegions.coverage.${coverage}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
 
-          <Field label={t('istatRegions.form.verifiedAt')} hint={t('istatRegions.form.verifiedAtHint')} error={errors.verifiedAt}>
-            <Input type="date" max={today} value={values.verifiedAt} disabled={busy} onChange={(event) => change('verifiedAt', event.target.value)} data-testid="istat-region-verified-at" />
-          </Field>
+        <Field label={t('istatRegions.form.sourceUrl')} hint={t('istatRegions.form.sourceUrlHint')} error={errors.sourceUrl}>
+          <Input
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            value={values.sourceUrl}
+            maxLength={ISTAT_REGION_LIMITS.url}
+            disabled={busy}
+            onChange={(event) => change('sourceUrl', event.target.value)}
+            data-testid="istat-region-source"
+          />
+        </Field>
 
-          <Field label={t('istatRegions.form.notes')} optional>
-            <Textarea value={values.notes} maxLength={ISTAT_REGION_LIMITS.notes} disabled={busy} onChange={(event) => change('notes', event.target.value)} data-testid="istat-region-notes" />
-          </Field>
+        <Field label={t('istatRegions.form.verifiedAt')} hint={t('istatRegions.form.verifiedAtHint')} error={errors.verifiedAt}>
+          <Input type="date" max={today} value={values.verifiedAt} disabled={busy} onChange={(event) => change('verifiedAt', event.target.value)} data-testid="istat-region-verified-at" />
+        </Field>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={busy} onClick={onClose} data-testid="istat-region-cancel">
-              {t('istatRegions.cancel')}
-            </Button>
-            <Button type="submit" loading={busy} disabled={busy || stale !== null} data-testid="istat-region-save">
-              {t('istatRegions.save')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <Field label={t('istatRegions.form.notes')} optional>
+          <Textarea value={values.notes} maxLength={ISTAT_REGION_LIMITS.notes} disabled={busy} onChange={(event) => change('notes', event.target.value)} data-testid="istat-region-notes" />
+        </Field>
+      </form>
+    </ListPanel>
   );
 }

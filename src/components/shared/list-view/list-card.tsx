@@ -41,6 +41,30 @@ export function ListCardBody({ content, title }: { content: ListCardContent; tit
   );
 }
 
+/** The row of a `singleRow` list on a phone: who it is on two lines, with the state and «⋯» at its side. */
+export function ListRowBody({ content, title, actions }: { content: ListCardContent; title: ReactNode; actions: ReactNode }) {
+  const { lead, sub, status, meta, foot } = content;
+  return (
+    <div className="flex min-w-0 items-center gap-3 px-4 py-3">
+      {lead ? <div className="shrink-0">{lead}</div> : null}
+      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <div className={cn('text-[15px] font-semibold leading-snug', !foot && 'text-primary-text [&_[data-list-opener]]:text-primary-text')}>{title}</div>
+        {sub ? <div className="mt-0.5 text-[13px] text-muted-foreground">{sub}</div> : null}
+        {meta && meta.length > 0 ? (
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+            {meta.map((item, index) => <span key={index} className="min-w-0">{item.label ? <span className="sr-only">{item.label}: </span> : null}{item.text}</span>)}
+          </div>
+        ) : null}
+        {foot ? <div className="mt-2">{foot}</div> : null}
+      </div>
+      <div className="flex max-w-[45%] shrink-0 flex-col items-end gap-1">
+        {status}
+        {actions}
+      </div>
+    </div>
+  );
+}
+
 const UNDER_TONE: Record<NonNullable<ListSwipeAction['tone']>, string> = {
   accent: 'bg-primary text-primary-foreground',
   success: 'bg-success-soft text-success-foreground',

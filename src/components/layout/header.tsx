@@ -7,6 +7,7 @@ import { OrgBadge } from '@/components/org/org-badge';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useAppShell } from './app-shell-context';
+import { STAFF_PHONE_BAR_ID } from './use-staff-phone-bar';
 
 interface HeaderProps {
   /**
@@ -25,8 +26,11 @@ function StaffPhoneTitle() {
   if (pathname === '/app/admin') return <h1 className="truncate">{t('nav.dashboard')}</h1>;
   return (
     <>
-      <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
-      <span className="truncate">{t('areas.admin.name')}</span>
+      <div id={STAFF_PHONE_BAR_ID} className="flex min-w-0 flex-1 items-center gap-1 empty:hidden [&:not(:empty)+span]:hidden" />
+      <span className="flex min-w-0 items-center gap-2">
+        <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
+        <span className="truncate">{t('areas.admin.name')}</span>
+      </span>
     </>
   );
 }
