@@ -3,24 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Check, Minus, RefreshCw, Sparkles } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatMoney } from '@/lib/money-format';
-import { useAutomationProposals, useRunHostAutomation } from '@/queries/use-host-automations';
-import type { HostAutomationProposal } from '@/types/host-automation.types';
-import { HOST_KIND_OF, isWithoutAi, type HostKind } from './automation-model';
+import { useRunHostAutomation } from '@/queries/use-host-automations';
+import { isWithoutAi, type HostKind } from './automation-model';
 import { isDone, startedText } from './host-automation-model';
+import { useAutomationProposal } from './use-automation-proposal';
 
 const GOOD_REASONS = ['dates_free', 'price_at_list', 'rating_good'];
-
-/** What the automation prepared for this very work, if any: the booking, or the version of the document of the owner. */
-export function useAutomationProposal(kind: HostKind, subjectId: string | null | undefined): HostAutomationProposal | undefined {
-  const { flags } = useFeatureFlags();
-  const { hasPermission } = useWorkspace();
-  const proposals = useAutomationProposals(Boolean(subjectId) && flags.dashboardTodayCards && hasPermission('short-rent', 'property.write'));
-  return (Array.isArray(proposals.data) ? proposals.data : []).find((item) => item.kind === HOST_KIND_OF[kind] && item.subjectId === subjectId);
-}
 
 interface AutomationProposalProps {
   kind: HostKind;
