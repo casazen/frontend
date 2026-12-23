@@ -13,7 +13,6 @@ import { BulkChangeWizard } from './calendar-bulk-page';
 import { BlockDetails } from './components/block-details';
 import { BookingCalendar } from './components/booking-calendar';
 import { CalendarChangeStatus } from './components/calendar-change-status';
-import { CalendarLegendList } from './components/calendar-legend';
 import { CalendarActivityLayer } from './components/calendar-activities';
 import { CalendarToolbar } from './components/calendar-toolbar';
 import { DayLayerNotice } from './components/day-layer-notice';
@@ -29,6 +28,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import type { SlotInfo } from 'react-big-calendar';
 import { toStayDate, todayInRome } from '@/lib/stay-dates';
+import { PlannerViews } from './planner/planner-views';
 import { cn } from '@/lib/utils';
 import { stayDateOf } from './lib/booking-price';
 import { clearSelection, pressDay, selectionOfDays, startSelection, type DaySelection } from './lib/day-selection';
@@ -40,6 +40,8 @@ import {
   type HostCalendarView,
 } from './lib/host-calendar';
 import {
+  plannerQuery,
+  PLANNER_ZOOM,
   parseCalendarView,
   parseTimelineZoom,
   resolveCalendarAnchor,
@@ -48,7 +50,9 @@ import {
   type TimelineZoom,
 } from './lib/host-timeline';
 import { useDayLayer } from './lib/use-day-layer';
-import { PLANNER_KINDS, PLANNER_MARKS } from './planner/planner-legend';
+import { PlannerHeader, PlannerPhoneActions, PlannerPhoneHeader } from './planner/planner-header';
+import { PlannerPhoneViews, PlannerViewsToolbar, type PlannerPeriodState, type PlannerPropertyChoice } from './planner/planner-period';
+import type { PlannerPhoneSheetName } from './planner/planner-phone-sheet';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 const CALENDAR_PATH = '/app/short-rent/bookings/calendar';
@@ -89,9 +93,10 @@ export function CalendarPage() {
   const [focusPanel, setFocusPanel] = useState(false);
 
   const plannerPhone = flags.plannerCompact && !wideScreen;
-  const [legendOpen, setLegendOpen] = useState(false);
+  const plannerWide = flags.plannerCompact && wideScreen;
+  const [phoneSheet, setPhoneSheet] = useState<PlannerPhoneSheetName | null>(null);
   const view = parseCalendarView(searchParams.get('view'), wideScreen || flags.plannerCompact);
-  const zoom = parseTimelineZoom(searchParams.get('zoom'));
+  const zoom = parseTimelineZoom(searchParams.get('zoom'), flags.plannerCompact ? PLANNER_ZOOM : undefined);
   const focusId = searchParams.get('focus') ?? '';
   const askedDay = searchParams.get('from');
   // A link may name only the booking: the calendar opens on its arrival, or its bar would be out of the days on view.
@@ -99,8 +104,8 @@ export function CalendarPage() {
   const anchor = resolveCalendarAnchor(askedDay ?? (focused.data ? stayDateOf(focused.data.checkInDate) : null), view, todayInRome());
   const requestedPropertyId = searchParams.get('propertyId') ?? '';
   const requestedProperty = propertyList.some((property) => property.id === requestedPropertyId) ? requestedPropertyId : '';
-  // The Timeline shows every property unless one is asked for; the month, the week and the day always show one (the first by default).
-  const activePropertyId = requestedProperty || (view === 'timeline' ? '' : (propertyList[0]?.id ?? ''));
+  // The Timeline shows every property unless one is asked for; the month, the week and the day show one (the first by default), or every one with the planner.
+  const activePropertyId = requestedProperty || (view === 'timeline' || flags.plannerCompact ? '' : (propertyList[0]?.id ?? ''));
   const startPropertyId = activePropertyId || propertyList[0]?.id || '';
   const activeProperty = propertyList.find((property) => property.id === activePropertyId);
 
@@ -129,17 +134,19 @@ export function CalendarPage() {
     error,
     refetch,
   } = useBookingCalendar(
-    monthRange && activePropertyId ? { propertyId: activePropertyId, startDate: monthRange.startDate, endDate: monthRange.endDate } : undefined,
+    monthRange && activePropertyId && !flags.plannerCompact ? { propertyId: activePropertyId, startDate: monthRange.startDate, endDate: monthRange.endDate } : undefined,
   );
 
   const daysQuery = useMemo(
     () =>
       view === 'timeline'
         ? timelineQuery(anchor, zoom, activePropertyId)
+        : flags.plannerCompact
+          ? plannerQuery(view, anchor, zoom, activePropertyId)
         : monthRange && activePropertyId
           ? { from: monthRange.startDate, to: monthRange.endDate, propertyId: activePropertyId }
           : undefined,
-    [view, anchor, zoom, activePropertyId, monthRange],
+    [view, anchor, zoom, activePropertyId, monthRange, flags.plannerCompact],
   );
   const dayRead = useDayLayer(daysQuery, canReadProperty);
 
@@ -225,16 +232,27 @@ export function CalendarPage() {
   const bulkItem: PageHeaderMenuItem = bulkInPanel
     ? { label: t('booking.calendar.bulk.open'), icon: CalendarRange, onClick: openBulk, testId: 'calendar-bulk-open' }
     : { label: t('booking.calendar.bulk.open'), icon: CalendarRange, to: BULK_PATH, testId: 'calendar-bulk-open' };
-  const legendItem: PageHeaderMenuItem = { label: t('booking.calendar.legend.summary'), icon: Info, onClick: () => setLegendOpen(true), testId: 'planner-legend-open' };
-  const legendInMenu = plannerPhone && view === 'timeline';
-  // On a phone the two buttons would take a row of their own and push the calendar under the fold, so there they are in "⋯"; the planner keeps
-  // «Blocca date» in sight, as the most frequent of the two.
-  const phoneEditItems: PageHeaderMenuItem[] = !canEditDays ? [] : plannerPhone ? [bulkItem] : [manualBlockItem, bulkItem];
-  const phoneItems = [...phoneEditItems, ...(legendInMenu ? [legendItem] : [])];
-  // The planner puts «Vista elenco» beside the views on a computer, as the last of them; on a phone the views are a select and it stays in «⋯».
+  const legendItem: PageHeaderMenuItem = { label: t('booking.calendar.legend.summary'), icon: Info, onClick: () => setPhoneSheet('alerts'), testId: 'planner-legend-open' };
+  // On a phone the two buttons would take a row of their own and push the calendar under the fold, so there they are in "⋯".
+  const phoneEditItems: PageHeaderMenuItem[] = !canEditDays ? [] : [manualBlockItem, bulkItem];
   const showPeriod = view === 'timeline' || !isError;
-  const listBesideViews = flags.plannerCompact && wideScreen && showPeriod;
-  const headerMenu: PageHeaderMenuItem[] = !wideScreen && phoneItems.length > 0 ? [...phoneItems, { separator: true }, listView] : listBesideViews ? [] : [listView];
+  const headerMenu: PageHeaderMenuItem[] = !wideScreen && phoneEditItems.length > 0 ? [...phoneEditItems, { separator: true }, listView] : [listView];
+  const createHref = canWriteBookings && propertyList.length > 0 ? `${BOOKINGS_PATH}/create` : undefined;
+  const blockDates = canEditDays ? openManualBlock : undefined;
+  const changeProperty = (propertyId: string) => {
+    setSelectedBlockId(null);
+    setSelection(clearSelection());
+    setQuery({ propertyId: propertyId || null });
+  };
+  const periodControls: PlannerPeriodState = {
+    view,
+    zoom,
+    date: anchor,
+    onViewChange: (next) => setQuery({ view: next }),
+    onZoomChange: (next) => setQuery({ zoom: String(next), view: 'timeline' }),
+    onDateChange: handleDateChange,
+  };
+  const propertyChoice: PlannerPropertyChoice = { properties: propertyList, propertyId: activePropertyId, onPropertyChange: changeProperty };
 
   return (
     <UnreadMessagesContext.Provider value={unreadMessages.data ?? NO_UNREAD}>
@@ -242,49 +260,50 @@ export function CalendarPage() {
       {/* The panel of the days is a sheet fixed to the right edge (28 rem, no dark layer): where the screen has the room (from 80 rem) the page leaves that space to it, so that the days of
           the calendar stay in view and in reach for the next click; below that the panel covers the right of the calendar and the days under it are reached with the keyboard or by closing it. */}
       <div
-        className={cn('flex min-h-0 flex-1 flex-col gap-4', selection && canInspect && 'xl:pr-[27.5rem]')}
+        className={cn('flex min-h-0 flex-1 flex-col gap-4', flags.plannerCompact && 'gap-3 md:gap-5 planner-body', selection && canInspect && 'xl:pr-[27.5rem]')}
         data-testid="calendar-page-body"
         data-panel-open={selection && canInspect ? 'true' : undefined}
       >
-        <PageHeader
-          title={flags.plannerCompact || flags.unifiedNavigation ? t('planner.pageTitle') : t('booking.calendar.pageTitle')}
-          crumbs="auto"
-          primary={
-            canWriteBookings && propertyList.length > 0
-              ? { label: t('booking.list.newBooking'), icon: Plus, to: `${BOOKINGS_PATH}/create`, testId: 'calendar-new-booking' }
-              : undefined
-          }
-          secondary={headerMenu}
-          mobilePrimary="none"
-          action={
-            canEditDays && plannerPhone ? (
-              <Button variant="outline" onClick={openManualBlock} data-testid="manual-block-open">
-                <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
-                {t('booking.calendar.manualBlock.action')}
-              </Button>
-            ) : canEditDays && wideScreen ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" onClick={openManualBlock} data-testid="manual-block-open">
-                  <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
-                  {t('booking.calendar.manualBlock.action')}
-                </Button>
-                {bulkInPanel ? (
-                  <Button variant="outline" onClick={openBulk} data-testid="calendar-bulk-open">
-                    <CalendarRange className="mr-2 h-4 w-4" aria-hidden="true" />
-                    {t('booking.calendar.bulk.open')}
+        {plannerWide ? (
+          <PlannerHeader
+            view={view}
+            onViewChange={periodControls.onViewChange}
+            listHref={BOOKINGS_PATH}
+            createHref={createHref}
+            onBlockDates={blockDates}
+            onBulkChange={canEditDays ? openBulk : undefined}
+          />
+        ) : plannerPhone ? (
+          <PlannerPhoneHeader onSearch={() => setPhoneSheet('filters')} />
+        ) : (
+          <PageHeader
+            title={flags.unifiedNavigation ? t('planner.pageTitle') : t('booking.calendar.pageTitle')}
+            crumbs="auto"
+            primary={
+              canWriteBookings && propertyList.length > 0
+                ? { label: t('booking.list.newBooking'), icon: Plus, to: `${BOOKINGS_PATH}/create`, testId: 'calendar-new-booking' }
+                : undefined
+            }
+            secondary={headerMenu}
+            mobilePrimary="none"
+            action={
+              canEditDays && wideScreen ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" onClick={openManualBlock} data-testid="manual-block-open">
+                    <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
+                    {t('booking.calendar.manualBlock.action')}
                   </Button>
-                ) : (
                   <Button asChild variant="outline">
                     <Link to={BULK_PATH} data-testid="calendar-bulk-open">
                       <CalendarRange className="mr-2 h-4 w-4" aria-hidden="true" />
                       {t('booking.calendar.bulk.open')}
                     </Link>
                   </Button>
-                )}
-              </div>
-            ) : undefined
-          }
-        />
+                </div>
+              ) : undefined
+            }
+          />
+        )}
 
         {propertiesLoading ? (
           <div
@@ -309,31 +328,31 @@ export function CalendarPage() {
             {canReadProperty && connectorOn ? (
               <CalendarChangeStatus propertyName={(id) => propertyList.find((property) => property.id === id)?.name ?? ''} canRetry={canWriteProperty} />
             ) : null}
-            <CalendarToolbar
-              properties={propertyList}
-              propertyId={activePropertyId}
-              onPropertyChange={(propertyId) => {
-                setSelectedBlockId(null);
-                setSelection(clearSelection());
-                setQuery({ propertyId: propertyId || null });
-              }}
-              view={view}
-              zoom={zoom}
-              date={anchor}
-              onViewChange={(next: CalendarPageView) => setQuery({ view: next })}
-              onZoomChange={(next: TimelineZoom) => setQuery({ zoom: String(next) })}
-              onDateChange={handleDateChange}
-              showPeriod={showPeriod}
-              viewSelect={plannerPhone}
-              planner={flags.plannerCompact}
-              listHref={listBesideViews ? BOOKINGS_PATH : undefined}
-            />
+            {!flags.plannerCompact ? (
+              <CalendarToolbar
+                properties={propertyList}
+                propertyId={activePropertyId}
+                onPropertyChange={changeProperty}
+                view={view}
+                zoom={zoom}
+                date={anchor}
+                onViewChange={(next: CalendarPageView) => setQuery({ view: next })}
+                onZoomChange={(next: TimelineZoom) => setQuery({ zoom: String(next) })}
+                onDateChange={handleDateChange}
+                showPeriod={showPeriod}
+              />
+            ) : view === 'timeline' ? null : plannerPhone ? (
+              <PlannerPhoneViews state={periodControls} choice={propertyChoice} open={phoneSheet === 'filters'} onOpenChange={(open) => setPhoneSheet(open ? 'filters' : null)} />
+            ) : (
+              <PlannerViewsToolbar state={periodControls} choice={propertyChoice} />
+            )}
 
             <CalendarActivityLayer
               enabled={canReadProperty && (view === 'timeline' || !isError)}
               query={daysQuery}
               properties={propertyList}
               focusId={focusId}
+              inRows={flags.plannerCompact && view === 'timeline'}
             >
             {view === 'timeline' ? (
               <TimelineSection
@@ -348,8 +367,27 @@ export function CalendarPage() {
                 selection={selection}
                 onPressDay={canWriteProperty ? handlePressDay : canReadProperty ? inspectNight : undefined}
                 onClearSelection={handleClearSelection}
-                legendInMenu={legendInMenu}
+                legendInMenu={plannerPhone}
+                periodControls={periodControls}
+                propertyChoice={propertyChoice}
+                phoneSheet={phoneSheet}
+                onPhoneSheetChange={setPhoneSheet}
               />
+            ) : flags.plannerCompact ? (
+              <>
+                {dayRead.failed ? <DayLayerNotice onRetry={dayRead.retry} /> : null}
+                <PlannerViews
+                  view={view}
+                  date={anchor}
+                  phone={plannerPhone}
+                  property={activeProperty}
+                  dayLayer={activePropertyId ? dayRead.layer?.get(activePropertyId) : undefined}
+                  selection={selection}
+                  onPressDay={canWriteProperty ? handlePressDay : canReadProperty ? inspectNight : undefined}
+                  onClearSelection={handleClearSelection}
+                  onOpenDay={(day) => setQuery({ view: 'day', from: day })}
+                />
+              </>
             ) : isError ? (
               <ErrorState title={t('booking.calendar.loadError')} error={error} onRetry={() => void refetch()} />
             ) : (
@@ -390,11 +428,19 @@ export function CalendarPage() {
             </CalendarActivityLayer>
           </>
         )}
+        {plannerPhone && !propertiesLoading ? (
+          <PlannerPhoneActions
+            createHref={createHref}
+            onBlockDates={blockDates}
+            more={[...(canEditDays ? [bulkItem] : []), ...(view === 'timeline' ? [legendItem] : []), listView]}
+          />
+        ) : null}
       </div>
       {selection && canInspect && selectedProperty ? (
         <DayPanel
           showAvailability={canWriteBookings && canReadProperty}
           selection={selection}
+          choice={focusPanel && flags.plannerCompact ? { ...propertyChoice, propertyId: selection.propertyId, onPropertyChange: (propertyId) => setSelection({ ...selection, propertyId }) } : undefined}
           propertyName={selectedProperty?.name ?? ''}
           rates={selectedProperty}
           initialPrice={openPrice === selection.from}
@@ -407,24 +453,15 @@ export function CalendarPage() {
       ) : null}
       {bulkInPanel ? (
         <Sheet open={bulkOpen} onOpenChange={(open) => { if (!open) closeBulk(); }}>
-          <SheetContent side="right" aria-describedby={undefined} className="w-full max-w-none overflow-y-auto sm:max-w-3xl lg:max-w-5xl" data-testid="calendar-bulk-panel">
-            <SheetHeader className="px-5 pb-0 pr-14 pt-5 sm:px-6">
+          <SheetContent side="right" aria-describedby={undefined} className="planner-panel planner-bulk w-full max-w-none gap-0 sm:max-w-[45rem]" data-testid="calendar-bulk-panel">
+            <SheetHeader className="planner-panel__head">
+              <p className="planner-label max-md:hidden" aria-hidden="true">{t('planner.bulk.crumb')}</p>
               <SheetTitle>{t('booking.calendar.bulk.title')}</SheetTitle>
-              <p className="text-sm text-muted-foreground">{t('booking.calendar.bulk.description')}</p>
+              <p className="text-[0.8125rem] text-muted-foreground max-md:hidden">{t('planner.bulk.description')}</p>
             </SheetHeader>
-            <div className="px-3 pb-5 sm:px-6">
+            <div className="min-h-0 flex-1 overflow-y-auto">
               {bulkOpen ? <BulkChangeWizard exitTo={bulkExit} /> : null}
             </div>
-          </SheetContent>
-        </Sheet>
-      ) : null}
-      {legendInMenu ? (
-        <Sheet open={legendOpen} onOpenChange={setLegendOpen}>
-          <SheetContent side="bottom" aria-describedby={undefined} data-testid="planner-legend-sheet">
-            <SheetHeader className="px-5 pb-2 pr-14 pt-0">
-              <SheetTitle>{t('booking.calendar.legend.summary')}</SheetTitle>
-            </SheetHeader>
-            <CalendarLegendList kinds={PLANNER_KINDS} marks={PLANNER_MARKS} className="flex flex-col items-start overflow-y-auto px-5 pb-5" />
           </SheetContent>
         </Sheet>
       ) : null}

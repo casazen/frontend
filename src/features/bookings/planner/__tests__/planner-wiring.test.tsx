@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import type { Booking } from '@/types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import { TimelineSection } from '../../components/timeline-section';
 import { BookingDrawerContent } from '../../booking-drawer';
+import { PlannerDrawerPhoneActions, PlannerDrawerSteps } from '../planner-drawer';
 import { setPlannerOrder, usePlannerOrder } from '../planner-order';
 import { stubViewportWidth } from '@/test/viewport';
 
@@ -108,10 +109,11 @@ describe('TimelineSection with PlannerCompact', () => {
     restore = wideScreen();
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
     expect(screen.getByTestId('host-timeline')).toHaveAttribute('data-planner');
-    expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi (3)');
-    expect(screen.getByTestId('planner-quick-arrivals')).toHaveTextContent('Arrivi oggi (1)');
+    expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi 3');
+    expect(screen.getByTestId('planner-quick-arrivals')).toHaveTextContent('Arrivi oggi1');
     fireEvent.click(screen.getByTestId('planner-quick-arrivals'));
     expect(screen.getByTestId('where')).toHaveTextContent('quick=arrivals');
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
     fireEvent.change(screen.getByTestId('planner-group-filter'), { target: { value: 'g1' } });
     expect(screen.getByTestId('where')).toHaveTextContent('group=g1');
     expect(screen.queryByText('Casa Centro')).not.toBeInTheDocument();
@@ -132,14 +134,14 @@ describe('TimelineSection with PlannerCompact', () => {
     expect(screen.getByTestId('calendar-legend-list')).not.toHaveTextContent('Incassata in parte');
   });
 
-  it('puts search and filters in a sheet from the bottom on a phone', async () => {
+  it('keeps the states in one row on a phone, with the rest in a sheet from the bottom', async () => {
     wrap(<TimelineSection start="2026-09-10" zoom={7} propertyId="" focusId="" />, { plannerCompact: true, stayJourney: true });
-    expect(screen.getByTestId('planner-bar')).toHaveAttribute('data-phone');
-    expect(screen.getByTestId('planner-alerts')).toBeInTheDocument();
-    expect(screen.queryByTestId('planner-quick-arrivals')).not.toBeInTheDocument();
+    const bar = screen.getByTestId('planner-bar');
+    for (const pill of ['planner-quick-arrivals', 'planner-quick-departures', 'planner-alerts', 'planner-filters-open']) expect(within(bar).getByTestId(pill)).toBeInTheDocument();
+    expect(within(bar).queryByTestId('planner-search')).not.toBeInTheDocument();
     expect(screen.queryByTestId('planner-fullscreen')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-filters-open'));
-    fireEvent.click(await screen.findByTestId('planner-quick-arrivals'));
+    fireEvent.click(within(await screen.findByTestId('planner-filters-sheet')).getByTestId('planner-quick-arrivals'));
     expect(screen.getByTestId('where')).toHaveTextContent('quick=arrivals');
     fireEvent.click(screen.getByTestId('planner-filters-reset'));
     expect(screen.getByTestId('where')).not.toHaveTextContent('quick=');
@@ -164,6 +166,7 @@ describe('TimelineSection with PlannerCompact', () => {
 
 describe('Booking drawer with PlannerCompact', () => {
   it('shows one amount to collect split between guest and channel, and moves only after the dialog', () => {
+    const restore = wideScreen();
     wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
     const money = screen.getByTestId('planner-drawer-money');
     expect(money).toHaveTextContent('Da incassare');
@@ -172,18 +175,20 @@ describe('Booking drawer with PlannerCompact', () => {
     expect(money).toHaveTextContent(/dall'ospite\s*100,00\s€/);
     expect(money).toHaveTextContent(/dal canale · Airbnb\s*200,00\s€/);
     expect(screen.getByTestId('planner-drawer-payout')).toHaveTextContent('Accredito atteso dal canale 450,00 €.');
-    expect(screen.getByTestId('booking-workspace-sentence')).toHaveTextContent('HMTEST123');
+    expect(screen.getByText('HMTEST123')).toBeInTheDocument();
+    expect(screen.getByTestId('planner-drawer-copy-code')).toHaveAccessibleName(/codice/i);
     expect(screen.getByTestId('planner-drawer-open')).toHaveAttribute('href', '/app/short-rent/bookings/b-1');
     expect(screen.getByTestId('planner-drawer-open')).toHaveTextContent('Apri scheda');
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-drawer-move'));
     expect(screen.getByTestId('move-dialog')).toBeInTheDocument();
+    restore();
   });
 
   it('puts «Sposta» in the «…» menu on a phone when the stay moves to another unit', () => {
     stubViewportWidth(390);
     try {
-      wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true, plannerDragMove: true });
+      wrap(<PlannerDrawerPhoneActions id="b-1" />, { plannerCompact: true, plannerDragMove: true });
       expect(screen.queryByRole('button', { name: 'Sposta' })).not.toBeInTheDocument();
       expect(screen.getByTestId('planner-drawer-more')).toHaveAccessibleName('Altre azioni');
     } finally {
@@ -192,11 +197,13 @@ describe('Booking drawer with PlannerCompact', () => {
   });
 
   it('keeps the contacts of the guest, the initials and the unread messages', () => {
+    const restore = wideScreen();
     wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
     const drawer = screen.getByTestId('planner-booking-drawer');
     expect(drawer.querySelector('[data-monogram]')).toHaveTextContent('GT');
     expect(screen.getByRole('link', { name: 'giulia@example.com' })).toHaveAttribute('href', 'mailto:giulia@example.com');
     expect(screen.getByTestId('planner-drawer-unread')).toHaveTextContent('2');
+    restore();
   });
 
   it('tells the stay: times of arrival and departure and, with the stay journey, check-in, Alloggiati and cleaning', () => {
@@ -224,27 +231,22 @@ describe('Booking drawer with PlannerCompact', () => {
     expect(screen.getByTestId('booking-drawer-next')).toHaveTextContent('Rispondi alla richiesta');
   });
 
-  it('goes to the booking before or after on a phone, and shows no arrows outside the planner or on a computer', () => {
+  it('goes to the booking before or after, and shows no arrows when the planner has drawn none', () => {
     const open = vi.fn(() => true);
     OPEN_DETAIL.spy = open;
     setPlannerOrder(['b-0', 'b-1', 'b-2']);
-    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
-    fireEvent.click(screen.getByRole('button', { name: 'Successiva' }));
+    wrap(<PlannerDrawerSteps id="b-1" />, { plannerCompact: true });
+    fireEvent.click(screen.getByTestId('planner-drawer-next'));
     expect(open).toHaveBeenLastCalledWith('booking', 'b-2');
-    fireEvent.click(screen.getByRole('button', { name: 'Precedente' }));
+    fireEvent.click(screen.getByTestId('planner-drawer-previous'));
     expect(open).toHaveBeenLastCalledWith('booking', 'b-0');
     cleanup();
     setPlannerOrder(['b-1', 'b-2']);
-    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
-    expect(screen.getByRole('button', { name: 'Precedente' })).toBeDisabled();
-    cleanup();
-    const restore = wideScreen();
-    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
-    expect(screen.queryByTestId('planner-drawer-steps')).not.toBeInTheDocument();
-    restore();
+    wrap(<PlannerDrawerSteps id="b-1" />, { plannerCompact: true });
+    expect(screen.getByTestId('planner-drawer-previous')).toBeDisabled();
     cleanup();
     setPlannerOrder([]);
-    wrap(<BookingDrawerContent id="b-1" />, { plannerCompact: true });
+    wrap(<PlannerDrawerSteps id="b-1" />, { plannerCompact: true });
     expect(screen.queryByTestId('planner-drawer-steps')).not.toBeInTheDocument();
     OPEN_DETAIL.spy = null;
   });

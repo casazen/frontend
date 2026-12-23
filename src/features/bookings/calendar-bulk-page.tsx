@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { cn } from '@/lib/utils';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,12 @@ export function BulkChangeWizard({ exitTo = CALENDAR_PATH }: { exitTo?: string }
   const preview = usePreviewCalendarChange();
   const submitting = useRef(false);
   const [defaults] = useState(() => emptyBulkChange());
+  const inPanel = useFeatureFlags().flags.plannerCompact;
+  const saveAndExit = (
+    <Button type="button" variant="ghost" className={cn('min-h-11', inPanel && 'max-md:hidden')} disabled={apply.isPending} onClick={() => navigate(exitTo)} data-testid="bulk-save-and-exit">
+      {t('booking.calendar.bulk.saveAndExit')}
+    </Button>
+  );
 
   const stepsFor = (values: BulkChangeValues): WizardStep<BulkChangeValues>[] => [
     {
@@ -101,11 +108,7 @@ export function BulkChangeWizard({ exitTo = CALENDAR_PATH }: { exitTo?: string }
       renderDone={({ result, values }) =>
         result ? <BulkChangeDone change={result} values={values} changedDays={preview.data ? changedDaysOf(preview.data) : undefined} exitTo={exitTo} /> : <ReloadedDone exitTo={exitTo} />
       }
-      aboveFooter={
-        <Button type="button" variant="ghost" className="min-h-11" disabled={apply.isPending} onClick={() => navigate(exitTo)} data-testid="bulk-save-and-exit">
-          {t('booking.calendar.bulk.saveAndExit')}
-        </Button>
-      }
+      {...(inPanel ? { footerStart: saveAndExit, panel: true } : { aboveFooter: saveAndExit })}
       testIds={{ root: 'bulk-wizard', next: 'bulk-wizard-next', back: 'bulk-wizard-back', finish: 'bulk-wizard-apply', finishError: 'bulk-wizard-error' }}
     />
   );

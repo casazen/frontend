@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarOff, Loader2 } from 'lucide-react';
@@ -8,11 +8,11 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { PROPERTIES_PATH, propertyTabPath } from '@/features/properties/properties-paths';
 import { todayInRome } from '@/lib/stay-dates';
-import { cn } from '@/lib/utils';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useHostCalendar } from '@/queries/use-host-calendar';
 import { useStayTasks } from '@/queries/use-stay-journey';
+import { useUiStore } from '@/store/ui-store';
 import type { BookingListItem } from '@/types';
 import type { HostCalendarItem } from '@/types/host-calendar.types';
 import { TIMELINE_KINDS } from '../lib/calendar-kinds';
@@ -20,7 +20,7 @@ import type { DayLayer } from '../lib/day-layer';
 import type { DaySelection } from '../lib/day-selection';
 import { buildTimelineRows, drawerKindOf, timelineDays, timelineQuery } from '../lib/host-timeline';
 import { CalendarActivityContext } from '../lib/calendar-activity-context';
-import { CalendarLegend } from './calendar-legend';
+import { CalendarLegend, PlannerLegend } from './calendar-legend';
 import { DayLayerNotice } from './day-layer-notice';
 import { HostTimeline } from './host-timeline';
 import { stayDateOf } from '../lib/booking-price';
@@ -28,6 +28,8 @@ import { plannerBookingOrder, quickCounts, quickOf, type PlannerQuick, type Plan
 import { setPlannerOrder } from '../planner/planner-order';
 import { PlannerBar } from '../planner/planner-bar';
 import { PLANNER_KINDS, PLANNER_MARKS } from '../planner/planner-legend';
+import type { PlannerPeriodState, PlannerPropertyChoice } from '../planner/planner-period';
+import type { PlannerPhoneSheetName } from '../planner/planner-phone-sheet';
 import { useCollapsedGroups, usePlannerDensity } from '../planner/planner-prefs';
 import { flattenTasks } from '@/features/stay-journey/stay-journey-model';
 import { WorkspaceContext } from '@/contexts/workspace-context';
@@ -53,6 +55,10 @@ interface TimelineSectionProps {
   onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
   onClearSelection?: () => void;
   legendInMenu?: boolean;
+  periodControls?: PlannerPeriodState;
+  propertyChoice?: PlannerPropertyChoice;
+  phoneSheet?: PlannerPhoneSheetName | null;
+  onPhoneSheetChange?: (sheet: PlannerPhoneSheetName | null) => void;
 }
 
 /**
@@ -73,12 +79,15 @@ export function TimelineSection({
   onPressDay,
   onClearSelection,
   legendInMenu = false,
+  periodControls,
+  propertyChoice,
+  phoneSheet,
+  onPhoneSheetChange,
 }: TimelineSectionProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const drawer = useDetailDrawer();
   const gridRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLDivElement>(null);
   const openedFocus = useRef('');
   const { flags } = useFeatureFlags();
   const plannerOn = flags.plannerCompact;
@@ -97,9 +106,9 @@ export function TimelineSection({
   const rows = useMemo(() => {
     if (!data) return [];
     const items = data.items.filter(item => item.type !== 'Service' || !agenda?.ids.has(item.id));
-    const built = buildTimelineRows({ ...data, items }, start, zoom, today);
+    const built = buildTimelineRows({ ...data, items }, start, zoom, today, { departures: plannerOn });
     return groupId ? built.filter((row) => row.property.groupId === groupId) : built;
-  }, [data, start, zoom, today, agenda, groupId]);
+  }, [data, start, zoom, today, agenda, groupId, plannerOn]);
 
   const period = useMemo(() => ({ from: start, to: days[days.length - 1] ?? start }), [start, days]);
   const alertsRead = useStayTasks({ from: period.from, to: period.to, who: 'all', propertyId: propertyId || undefined }, plannerOn && flags.stayJourney);
@@ -130,8 +139,8 @@ export function TimelineSection({
     }),
   } : undefined), [canMove]);
   const planner = useMemo<PlannerView | undefined>(
-    () => (plannerOn ? { density, groups: data?.groups ?? [], collapsed, onToggleGroup: toggleGroup, quick, today, move } : undefined),
-    [plannerOn, density, data?.groups, collapsed, toggleGroup, quick, today, move],
+    () => (plannerOn ? { density, groups: data?.groups ?? [], collapsed, onToggleGroup: toggleGroup, quick, today, move, phone: !wideScreen } : undefined),
+    [plannerOn, density, data?.groups, collapsed, toggleGroup, quick, today, move, wideScreen],
   );
 
   useEffect(() => {
@@ -140,18 +149,30 @@ export function TimelineSection({
   }, [plannerOn, rows, data?.groups, collapsed]);
   useEffect(() => (plannerOn ? () => setPlannerOrder([]) : undefined), [plannerOn]);
 
+  const setCompactRail = useUiStore((state) => state.setCompactRail);
+  const compactLayout = plannerOn && density === 'compact';
   useEffect(() => {
-    if (!plannerOn) return;
-    const sync = () => setFullscreen(document.fullscreenElement === sectionRef.current && sectionRef.current !== null);
-    document.addEventListener('fullscreenchange', sync);
-    return () => document.removeEventListener('fullscreenchange', sync);
-  }, [plannerOn]);
+    if (!compactLayout) return;
+    setCompactRail(true);
+    return () => setCompactRail(false);
+  }, [compactLayout, setCompactRail]);
 
+  useEffect(() => {
+    if (!fullscreen) return;
+    const sync = () => { if (!document.fullscreenElement) setFullscreen(false); };
+    document.addEventListener('fullscreenchange', sync);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      if (document.fullscreenElement) void document.exitFullscreen?.();
+    };
+  }, [fullscreen]);
+
+  // The whole page goes full screen, not this section alone: drawers and menus are drawn beside it and would stay behind.
   const toggleFullscreen = useCallback(() => {
-    const element = sectionRef.current;
-    if (!element) return;
-    if (document.fullscreenElement) void document.exitFullscreen?.();
-    else if (element.requestFullscreen) void element.requestFullscreen().catch(() => undefined);
+    setFullscreen((current) => {
+      if (!current) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+      return !current;
+    });
   }, []);
 
   const pickBooking = useCallback(
@@ -176,12 +197,40 @@ export function TimelineSection({
     drawer.open(drawerKindOf(focusItem), focusItem.id, { opener: element });
   }, [focusItem, isPlaceholderData, drawer]);
 
+  const bar = planner ? (
+    <PlannerBar
+      groups={planner.groups}
+      groupId={groupId}
+      onGroupChange={(next) => setPlannerQuery({ group: next || null })}
+      propertyCount={propertyChoice?.properties.length ?? data?.properties.length ?? 0}
+      quick={quick}
+      quickCounts={quickCounts(data?.items ?? [], today)}
+      onQuickChange={(next: PlannerQuick | null) => setPlannerQuery({ quick: next })}
+      alerts={flags.stayJourney ? (alertsRead.data?.counts.all ?? null) : null}
+      alertTasks={alertTasks}
+      period={period}
+      density={density}
+      onDensityChange={setDensity}
+      densityChoice={densityChoice}
+      fullscreen={fullscreen}
+      onToggleFullscreen={toggleFullscreen}
+      onPickBooking={pickBooking}
+      phone={!wideScreen}
+      periodControls={periodControls}
+      propertyChoice={propertyChoice}
+      phoneSheet={phoneSheet}
+      onPhoneSheetChange={onPhoneSheetChange}
+      onResetFilters={() => setPlannerQuery({ group: null, quick: null, propertyId: null })}
+    />
+  ) : null;
+  const withBar = (content: ReactNode) => (bar ? <div className="planner-page">{bar}{content}</div> : content);
+
   if (isError && !data) {
-    return <ErrorState title={t('booking.calendar.loadError')} error={error} onRetry={() => void refetch()} />;
+    return withBar(<ErrorState title={t('booking.calendar.loadError')} error={error} onRetry={() => void refetch()} />);
   }
 
   if (!data) {
-    return (
+    return withBar(
       <div
         role="status"
         aria-busy="true"
@@ -189,12 +238,12 @@ export function TimelineSection({
       >
         <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
         {t('booking.calendar.loading')}
-      </div>
+      </div>,
     );
   }
 
   if (data.properties.length === 0) {
-    return (
+    return withBar(
       <div className="flex min-h-[28rem] flex-1 items-center justify-center rounded-xl border bg-card">
         <EmptyState
           icon={CalendarOff}
@@ -202,7 +251,7 @@ export function TimelineSection({
           description={t('booking.calendar.noPropertiesHint')}
           action={{ label: t('booking.calendar.goToProperties'), href: '/app/short-rent/properties' }}
         />
-      </div>
+      </div>,
     );
   }
 
@@ -210,31 +259,12 @@ export function TimelineSection({
 
   return (
     <div
-      ref={sectionRef}
-      className={cn('flex flex-col gap-3', fullscreen && 'overflow-auto bg-background p-4')}
+      className={planner ? 'planner-page' : 'flex flex-col gap-3'}
+      data-density={planner ? density : undefined}
+      data-fullscreen={fullscreen || undefined}
       data-testid="calendar-timeline"
     >
-      {planner ? (
-        <PlannerBar
-          groups={planner.groups}
-          groupId={groupId}
-          onGroupChange={(next) => setPlannerQuery({ group: next || null })}
-          propertyCount={data.properties.length}
-          quick={quick}
-          quickCounts={quickCounts(data.items, today)}
-          onQuickChange={(next: PlannerQuick | null) => setPlannerQuery({ quick: next })}
-          alerts={flags.stayJourney ? (alertsRead.data?.counts.all ?? null) : null}
-          alertTasks={alertTasks}
-          period={period}
-          density={density}
-          onDensityChange={setDensity}
-          densityChoice={densityChoice}
-          fullscreen={fullscreen}
-          onToggleFullscreen={toggleFullscreen}
-          onPickBooking={pickBooking}
-          phone={!wideScreen}
-        />
-      ) : null}
+      {bar}
       {data.propertiesTotal > data.properties.length ? (
         <p className="text-sm text-foreground/70" data-testid="timeline-cut">
           {t('booking.calendar.timeline.shown', { shown: data.properties.length, total: data.propertiesTotal })}
@@ -269,7 +299,8 @@ export function TimelineSection({
         <MoveToUnitDialog key={`${moving.stay.bookingId}-${moving.targetId}`} stay={moving.stay} targetId={moving.targetId} open
           onOpenChange={(open) => { if (!open) setMoving(null); }} />
       ) : null}
-      {legendInMenu ? null : planner ? <CalendarLegend kinds={PLANNER_KINDS} marks={PLANNER_MARKS} /> : <CalendarLegend kinds={TIMELINE_KINDS} />}
+      {planner && !wideScreen ? <p className="text-xs text-muted-foreground">{t('planner.phoneHint')}</p> : null}
+      {legendInMenu ? null : planner ? <PlannerLegend kinds={PLANNER_KINDS} marks={PLANNER_MARKS} /> : <CalendarLegend kinds={TIMELINE_KINDS} />}
     </div>
   );
 }

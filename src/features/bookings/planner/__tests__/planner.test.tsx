@@ -57,9 +57,12 @@ afterEach(cleanup);
 
 describe('planner model', () => {
   it('starts a stay in the afternoon and ends it in the morning, keeping a cut edge on the border', () => {
-    expect(halfDayPlacement({ index: 2, length: 2, clippedStart: false, clippedEnd: false }, 7)).toEqual({ left: 2.5, width: 2 });
-    expect(halfDayPlacement({ index: 0, length: 2, clippedStart: true, clippedEnd: false }, 7)).toEqual({ left: 0, width: 2.5 });
-    expect(halfDayPlacement({ index: 5, length: 2, clippedStart: false, clippedEnd: true }, 7)).toEqual({ left: 5.5, width: 1.5 });
+    const inside = halfDayPlacement({ index: 2, length: 2, clippedStart: false, clippedEnd: false }, 7);
+    expect(inside.left).toBeGreaterThan(2.5);
+    expect(inside.left + inside.width).toBeLessThan(4.5);
+    expect(halfDayPlacement({ index: 0, length: 2, clippedStart: true, clippedEnd: false }, 7).left).toBe(0);
+    const cut = halfDayPlacement({ index: 5, length: 2, clippedStart: false, clippedEnd: true }, 7);
+    expect(cut.left + cut.width).toBeCloseTo(7);
   });
 
   it('orders the groups, leaves the properties without a group last and lists their currencies', () => {
@@ -148,9 +151,10 @@ describe('PlannerBar', () => {
     const props = renderBar();
     fireEvent.click(screen.getByTestId('planner-quick-arrivals'));
     expect(props.onQuickChange).toHaveBeenCalledWith('arrivals');
-    expect(screen.getByTestId('planner-quick-departures')).toHaveTextContent('Partenze oggi (2)');
-    expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi (4)');
+    expect(screen.getByTestId('planner-quick-departures')).toHaveTextContent('Partenze oggi2');
+    expect(screen.getByTestId('planner-alerts')).toHaveTextContent('Avvisi 4');
     expect(screen.getByTestId('planner-alerts')).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
     expect(screen.getByTestId('planner-group-filter')).toHaveDisplayValue('Tutti i gruppi (3)');
   });
 
@@ -165,10 +169,10 @@ describe('PlannerBar', () => {
     const panel = await screen.findByTestId('planner-alerts-panel');
     expect(panel).toHaveTextContent('Avvisi · 4 da gestire');
     const items = within(panel).getAllByTestId('planner-alert-item');
-    expect(items[0]).toHaveTextContent('Identità · Giulia Test');
+    expect(items[0]).toHaveTextContent('Arrivo bloccato · Giulia Test');
     expect(items[0]).toHaveTextContent('Casa Lago [LG1] · identità da verificare');
     expect(items[0]).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16&task=identity&booking=b-1');
-    expect(items[1]).toHaveTextContent('Conflitto · Marco Prova');
+    expect(items[1]).toHaveTextContent('Conflitto · Casa Lago');
     expect(items[1]).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
     expect(within(panel).getByTestId('planner-alerts-all')).toHaveTextContent('Apri Da fare e avvisi sul periodo visibile');
     expect(within(panel).getByTestId('planner-alerts-all')).toHaveAttribute('href', '/app/short-rent/activities?from=2026-09-10&to=2026-09-16');
@@ -185,6 +189,7 @@ describe('PlannerBar', () => {
     const props = renderBar({ quick: 'departures' });
     fireEvent.click(screen.getByTestId('planner-quick-departures'));
     expect(props.onQuickChange).toHaveBeenCalledWith(null);
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
     fireEvent.change(screen.getByTestId('planner-group-filter'), { target: { value: 'g-city' } });
     expect(props.onGroupChange).toHaveBeenCalledWith('g-city');
   });
@@ -199,10 +204,13 @@ describe('PlannerBar', () => {
 
   it('offers the compact density only with a precise pointer', () => {
     const props = renderBar();
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
     fireEvent.click(screen.getByTestId('planner-density-compact'));
     expect(props.onDensityChange).toHaveBeenCalledWith('compact');
     cleanup();
     renderBar({ densityChoice: false });
+    fireEvent.click(screen.getByTestId('planner-filters-open'));
+    expect(screen.getByTestId('planner-group-filter')).toBeInTheDocument();
     expect(screen.queryByTestId('planner-density')).not.toBeInTheDocument();
   });
 });

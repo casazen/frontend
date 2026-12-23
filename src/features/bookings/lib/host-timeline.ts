@@ -11,7 +11,7 @@ import type {
   HostCalendarStayItem,
 } from '@/types/host-calendar.types';
 import type { CalendarKind } from './calendar-kinds';
-import { HOST_CALENDAR_VIEWS, blockSourceLabel, toHostCalendarBlockEvent } from './host-calendar';
+import { hostCalendarRange, HOST_CALENDAR_VIEWS, blockSourceLabel, toHostCalendarBlockEvent } from './host-calendar';
 import { bookingChannelName } from './ota-stay';
 
 /**
@@ -27,6 +27,7 @@ export const TIMELINE_ZOOMS = [7, 14, 30] as const;
 export type TimelineZoom = (typeof TIMELINE_ZOOMS)[number];
 
 const DEFAULT_ZOOM: TimelineZoom = 14;
+export const PLANNER_ZOOM: TimelineZoom = 7;
 
 /** The Timeline starts two days before the day it is around, so that what has just happened is on the left of what comes. */
 const LEAD_DAYS = 2;
@@ -38,9 +39,9 @@ export function parseCalendarView(value: string | null, wideScreen: boolean): Ca
   return asked ?? (wideScreen ? 'timeline' : 'month');
 }
 
-export function parseTimelineZoom(value: string | null): TimelineZoom {
+export function parseTimelineZoom(value: string | null, fallback: TimelineZoom = DEFAULT_ZOOM): TimelineZoom {
   const asked = Number(value);
-  return TIMELINE_ZOOMS.find((zoom) => zoom === asked) ?? DEFAULT_ZOOM;
+  return TIMELINE_ZOOMS.find((zoom) => zoom === asked) ?? fallback;
 }
 
 export function resolveCalendarAnchor(from: string | null, view: CalendarPageView, today: string): string {
@@ -59,6 +60,13 @@ export function timelineDays(start: string, zoom: number): string[] {
 export function timelineQuery(start: string, zoom: number, propertyId: string): HostCalendarQuery {
   const days = { from: start, to: addDays(start, zoom - 1) };
   return propertyId ? { ...days, propertyId } : days;
+}
+
+/** The read of a view of the planner; the drawers it opens make the same one, so they find the item in the cache. */
+export function plannerQuery(view: CalendarPageView, anchor: string, zoom: number, propertyId: string): HostCalendarQuery {
+  if (view === 'timeline') return timelineQuery(anchor, zoom, propertyId);
+  const { startDate: from, endDate: to } = hostCalendarRange(view, anchor);
+  return propertyId ? { from, to, propertyId } : { from, to };
 }
 
 function timelineStep(zoom: number): number {
@@ -89,7 +97,7 @@ function dayNumber(day: string): number {
   return Date.UTC(year, month - 1, date) / MS_PER_DAY;
 }
 
-function daysBetween(from: string, to: string): number {
+export function daysBetween(from: string, to: string): number {
   return Math.round(dayNumber(to) - dayNumber(from));
 }
 
@@ -187,7 +195,11 @@ export function stayKindOf(item: HostCalendarStayItem): CalendarKind {
   }
 }
 
-export function buildTimelineRows(calendar: HostCalendarResponse, start: string, zoom: number, today: string): TimelineRow[] {
+export function buildTimelineRows(calendar: HostCalendarResponse, start: string, zoom: number, today: string, { departures = false }: { departures?: boolean } = {}): TimelineRow[] {
+  const spanOf = (item: HostCalendarItem): DaySpan | null =>
+    departures && item.to === start && item.from < start
+      ? { index: 0, length: 0, clippedStart: true, clippedEnd: false }
+      : spanInWindow(item.from, item.to, start, zoom);
   const windowEnd = addDays(start, zoom - 1);
   const byProperty = new Map<string, HostCalendarItem[]>();
   for (const item of calendar.items) {
@@ -200,12 +212,12 @@ export function buildTimelineRows(calendar: HostCalendarResponse, start: string,
   return calendar.properties.map((property) => {
     const items = byProperty.get(property.id) ?? [];
     const stays = items.filter(isStay);
-    const inWindow = stays.filter((item) => spanInWindow(item.from, item.to, start, zoom) !== null);
+    const inWindow = stays.filter((item) => spanOf(item) !== null);
     const { lanes, count } = assignLanes(inWindow);
     const conflicts = conflictingIds(stays, today, start, windowEnd);
     const bars = inWindow.map((item): TimelineBar => ({
       item,
-      span: spanInWindow(item.from, item.to, start, zoom)!,
+      span: spanOf(item)!,
       lane: lanes.get(item.id) ?? 0,
       kind: stayKindOf(item),
       conflict: conflicts.has(item.id),

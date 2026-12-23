@@ -8,7 +8,10 @@ import { cn } from '@/lib/utils';
 
 interface FilterRowProps {
   label: string;
+  /** What moves the list in time, before the search. */
+  start?: ReactNode;
   search?: ReactNode;
+  searchClassName?: string;
   pills?: ReactNode;
   pillsLabel?: string;
   pillsTestId?: string;
@@ -18,10 +21,11 @@ interface FilterRowProps {
 }
 
 /** The one line of filters above a list. On a phone the pills go to a second line, which scrolls. */
-export function FilterRow({ label, search, pills, pillsLabel, pillsTestId, end, className, testId }: FilterRowProps) {
+export function FilterRow({ label, start, search, searchClassName, pills, pillsLabel, pillsTestId, end, className, testId }: FilterRowProps) {
   return (
     <div role="group" aria-label={label} data-testid={testId} className={cn('flex min-w-0 items-center gap-2 max-md:flex-wrap', className)}>
-      {search ? <div className="min-w-0 shrink-0 max-md:flex-1 md:w-70">{search}</div> : null}
+      {start}
+      {search ? <div className={cn('min-w-0 shrink-0 max-md:flex-1 md:w-70', searchClassName)}>{search}</div> : null}
       {pills ? (
         <PillLine label={pillsLabel} testId={pillsTestId} after={Boolean(search || end)}>
           {pills}

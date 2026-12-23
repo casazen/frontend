@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { getHttpStatus, getProblemCode, getProblemMessage, translateErrorCode } from '@/lib/api-errors';
 import { formatStayDate, nightsBetween } from '@/lib/stay-dates';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import { useMoveBooking, useBookingMoveTargets } from '@/queries/use-booking-workspace';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingMoveOptions } from '@/types/booking-workspace.types';
+import '../planner/planner.css';
 import { BOOKINGS_PATH } from '../lib/booking-list-query';
 
 export interface MovingStay {
@@ -58,6 +60,8 @@ export function MoveToUnitDialog({ stay, open, onOpenChange, targetId = null }: 
   const targets = options.data?.targets ?? [];
   const chosen = targets.find((target) => target.propertyId === chosenId) ?? null;
   const ready = chosen !== null && chosen.available;
+  const planner = useFeatureFlags().flags.plannerCompact;
+  const dropped = planner && ready && picked === null && chosenId === targetId;
 
   const changeOpen = (next: boolean) => {
     if (!next) {
@@ -92,7 +96,7 @@ export function MoveToUnitDialog({ stay, open, onOpenChange, targetId = null }: 
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent data-testid="move-unit-dialog">
+      <DialogContent className={planner ? 'sm:max-w-[26.25rem]' : undefined} data-testid="move-unit-dialog">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>{t('bookingWorkspace.move.title')}</DialogTitle>
@@ -121,7 +125,7 @@ export function MoveToUnitDialog({ stay, open, onOpenChange, targetId = null }: 
             </p>
           )}
 
-          {options.data?.movable && (
+          {options.data?.movable && !dropped && (
             targets.length === 0 ? (
               <p className="text-sm text-muted-foreground" data-testid="move-unit-none">{t('bookingWorkspace.moveUnit.noUnits')}</p>
             ) : (
@@ -157,7 +161,7 @@ export function MoveToUnitDialog({ stay, open, onOpenChange, targetId = null }: 
               {chosen.refusal ? translateErrorCode(chosen.refusal, t) ?? t('bookingWorkspace.moveUnit.cannot') : t('bookingWorkspace.moveUnit.taken')}
             </p>
           )}
-          {ready && <p className="text-sm text-muted-foreground">{t('bookingWorkspace.moveUnit.notice')}</p>}
+          {ready && <p className={planner ? 'planner-notice' : 'text-sm text-muted-foreground'} data-tone="warning">{planner ? <AlertTriangle aria-hidden="true" /> : null}{t('bookingWorkspace.moveUnit.notice')}</p>}
           {error && <p role="alert" className="text-sm text-destructive" data-testid="move-unit-error">{error}</p>}
 
           <DialogFooter className="gap-2 sm:justify-between">
