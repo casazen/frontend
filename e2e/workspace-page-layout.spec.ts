@@ -82,7 +82,10 @@ for (const width of [390, 1920]) {
       await test.step(path, async () => {
         await page.goto(demoUrl(path, profile), { waitUntil: 'domcontentloaded' });
         await expect(page).toHaveURL(new RegExp(path + '\\?'));
-        await expectShellEdges(page.getByTestId('page-header'));
+        // On a phone the staff dashboard has its title in the top bar (staff board 37): its content is what meets the gutters.
+        const titleInBar = path === '/app/admin' && width < 768;
+        if (titleInBar) await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toBeVisible();
+        await expectShellEdges(page.getByTestId(titleInBar ? 'staff-dashboard-phone' : 'page-header'));
       });
     }
   });

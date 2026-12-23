@@ -1,8 +1,11 @@
-import { ChevronRight } from 'lucide-react';
+import { CircleCheck, Clock, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Monogram } from '@/components/shared/monogram';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useStaffDashboard } from '@/queries/use-admin-console';
 import type { StaffNewWorkspace, StaffPlatformInvoicing } from '@/api/admin-console.api';
@@ -14,10 +17,8 @@ const PLATFORM_INVOICES = '/app/admin/billing';
 const KNOWN_STATES = ['no_property', 'channels_to_connect', 'to_complete', 'active'];
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit' };
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
-
-function activationLabel(state: string, t: TFunction) {
-  return t(`admin.dashboard.newWorkspaces.state.${KNOWN_STATES.includes(state) ? state : 'other'}`);
-}
+const PILL = 'gap-1 whitespace-nowrap rounded-full font-semibold';
+const TEXT_LINK = 'inline-flex min-h-11 items-center gap-1.5 rounded text-sm text-primary-text outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 function lastSentLabel(when: string, language: string, now: Date, t: TFunction) {
   const day = formatRomeDateTime(when, language, DAY);
@@ -27,95 +28,137 @@ function lastSentLabel(when: string, language: string, now: Date, t: TFunction) 
     : t('admin.dashboard.platformInvoicing.onDay', { day, time });
 }
 
-function NewWorkspaces({ rows }: { rows: StaffNewWorkspace[] }) {
-  const { t, i18n } = useTranslation();
+function ActivationPill({ state }: { state: string }) {
+  const { t } = useTranslation();
+  const active = state === 'active';
+  const Icon = active ? CircleCheck : Clock;
   return (
-    <section className="py-3" data-testid="staff-new-workspaces">
-      <h2 className="mb-1 text-base font-semibold">{t('admin.dashboard.newWorkspaces.title')}</h2>
-      {rows.length === 0 ? (
-        <p className="py-2 text-sm text-muted-foreground">{t('admin.dashboard.newWorkspaces.empty')}</p>
-      ) : (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr>
-              <th scope="col" className="py-1 font-medium">{t('admin.dashboard.newWorkspaces.workspace')}</th>
-              <th scope="col" className="py-1 font-medium">{t('admin.dashboard.newWorkspaces.activation')}</th>
-              <th scope="col" className="py-1 text-right font-medium">{t('admin.dashboard.newWorkspaces.created')}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows.map((row) => (
-              <tr key={row.orgId} data-testid="staff-new-workspace">
-                <td className="py-2 font-medium">{row.name}</td>
-                <td className="py-2">
-                  <Badge variant={row.activationState === 'active' ? 'success' : 'secondary'}>{activationLabel(row.activationState, t)}</Badge>
-                </td>
-                <td className="py-2 text-right tabular-nums">{formatRomeDateTime(row.createdAt, i18n.language, DAY)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <Link to={WORKSPACES} className="mt-1 flex min-h-11 items-center justify-between text-sm font-medium text-primary-text hover:underline">
-        {t('admin.dashboard.newWorkspaces.all')} <ChevronRight className="size-4" aria-hidden />
-      </Link>
-    </section>
+    <Badge variant={active ? 'success' : 'warning'} className={PILL}>
+      <Icon className="size-3" aria-hidden />
+      {t(`admin.dashboard.newWorkspaces.state.${KNOWN_STATES.includes(state) ? state : 'other'}`)}
+    </Badge>
   );
 }
 
-function PlatformInvoicing({ state, canConfigure, canOpenInvoices }: { state: StaffPlatformInvoicing; canConfigure: boolean; canOpenInvoices: boolean }) {
+function NewWorkspaces({ rows, phone }: { rows: StaffNewWorkspace[]; phone: boolean }) {
+  const { t, i18n } = useTranslation();
+  const created = (row: StaffNewWorkspace) => formatRomeDateTime(row.createdAt, i18n.language, DAY);
+  return (
+    <Card data-testid="staff-new-workspaces">
+      <CardHeader className={phone ? 'px-3.5 pb-2 pt-3' : 'border-b px-5 py-4'}>
+        <CardTitle className={phone ? 'text-sm' : 'text-base'}>{t('admin.dashboard.newWorkspaces.title')}</CardTitle>
+      </CardHeader>
+      <CardContent className={phone ? 'px-3.5 pb-1' : 'px-5 pb-2 pt-4'}>
+        {rows.length === 0 ? (
+          <p className="py-2 text-sm text-muted-foreground">{t('admin.dashboard.newWorkspaces.empty')}</p>
+        ) : phone ? (
+          <ul className="divide-y overflow-hidden rounded-lg border">
+            {rows.map((row) => (
+              <li key={row.orgId} data-testid="staff-new-workspace" className="flex min-h-15 items-center gap-2.5 px-3 py-2">
+                <Monogram name={row.name} className="size-10 rounded-full text-xs" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{row.name}</span>
+                  <span className="block break-words text-xs text-muted-foreground">{[row.contactEmail, created(row)].filter(Boolean).join(' · ')}</span>
+                </span>
+                <ActivationPill state={row.activationState} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-muted text-left text-xs text-muted-foreground">
+              <tr>
+                <th scope="col" className="px-3 py-2.5 font-semibold">{t('admin.dashboard.newWorkspaces.workspace')}</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">{t('admin.dashboard.newWorkspaces.activation')}</th>
+                <th scope="col" className="px-3 py-2.5 font-semibold">{t('admin.dashboard.newWorkspaces.created')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y border-b">
+              {rows.map((row) => (
+                <tr key={row.orgId} data-testid="staff-new-workspace">
+                  <td className="px-3 py-2.5 [overflow-wrap:anywhere]">
+                    <span className="block font-semibold">{row.name}</span>
+                    {row.contactEmail && <span className="block text-xs text-muted-foreground">{row.contactEmail}</span>}
+                  </td>
+                  <td className="px-3 py-2.5"><ActivationPill state={row.activationState} /></td>
+                  <td className="px-3 py-2.5 tabular-nums">{created(row)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <Link to={WORKSPACES} className={`${TEXT_LINK} underline underline-offset-2`}>
+          {t('admin.dashboard.newWorkspaces.all')}{phone && <span aria-hidden="true">›</span>}
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
+function PlatformInvoicing({ state, canConfigure, canOpenInvoices, phone }: { state: StaffPlatformInvoicing; canConfigure: boolean; canOpenInvoices: boolean; phone: boolean }) {
   const { t, i18n } = useTranslation();
   const rejected = state.rejected.toLocaleString(i18n.language);
+  const lastSent = state.lastSentAt ? lastSentLabel(state.lastSentAt, i18n.language, new Date(), t) : t('admin.dashboard.platformInvoicing.never');
+  const environment = state.sandbox ? t('admin.dashboard.platformInvoicing.sandbox') : t('admin.dashboard.platformInvoicing.live');
+  const stopped = !state.channelReady
+    ? t('admin.dashboard.platformInvoicing.notReady')
+    : state.sendingEnabled ? null : t('admin.dashboard.platformInvoicing.paused');
   return (
-    <section className="py-3" data-testid="staff-platform-invoicing">
-      <h2 className="mb-1 text-base font-semibold">{t('admin.dashboard.platformInvoicing.title')}</h2>
-      <dl className="divide-y text-sm">
-        <div className="flex min-h-10 items-center justify-between gap-3">
-          <dt className="text-muted-foreground">{t('admin.dashboard.platformInvoicing.channel')}</dt>
-          <dd>
-            {state.sandbox ? t('admin.dashboard.platformInvoicing.sandbox') : t('admin.dashboard.platformInvoicing.live')}
-            {!state.channelReady && <> · {t('admin.dashboard.platformInvoicing.notReady')}</>}
-            {state.channelReady && !state.sendingEnabled && <> · {t('admin.dashboard.platformInvoicing.paused')}</>}
+    <Card data-testid="staff-platform-invoicing">
+      <CardHeader className={phone ? 'px-3.5 pb-2 pt-3' : 'border-b px-5 py-4'}>
+        <CardTitle className={phone ? 'text-sm' : 'text-base'}>{t('admin.dashboard.platformInvoicing.title')}</CardTitle>
+      </CardHeader>
+      <CardContent className={phone ? 'px-3.5 pb-1' : 'px-5 pb-2 pt-4'}>
+        {phone ? (
+          <p className="text-[13px]">
+            {[
+              t('admin.dashboard.platformInvoicing.phoneChannel'), environment.toLocaleLowerCase(i18n.language), stopped,
+              state.lastSentAt ? t('admin.dashboard.platformInvoicing.phoneLastSent', { when: lastSent }) : lastSent.toLocaleLowerCase(i18n.language),
+            ].filter(Boolean).join(' · ')}
+          </p>
+        ) : <>
+        <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 text-sm [&>dd]:text-right [&>dd]:font-medium [&>dt]:text-muted-foreground">
+          <dt>{t('admin.dashboard.platformInvoicing.channel')}</dt>
+          <dd className="flex flex-wrap items-center justify-end gap-1">
+            Openapi · <Badge variant={state.sandbox ? 'warning' : 'success'} className={PILL}>{environment}</Badge>
+            {stopped && <Badge variant="warning" className={PILL}>{stopped}</Badge>}
           </dd>
-        </div>
-        <div className="flex min-h-10 items-center justify-between gap-3">
-          <dt className="text-muted-foreground">{t('admin.dashboard.platformInvoicing.lastSent')}</dt>
-          <dd>{state.lastSentAt ? lastSentLabel(state.lastSentAt, i18n.language, new Date(), t) : t('admin.dashboard.platformInvoicing.never')}</dd>
-        </div>
-        <div className="flex min-h-10 items-center justify-between gap-3">
-          <dt className="text-muted-foreground">{t('admin.dashboard.platformInvoicing.rejected')}</dt>
-          <dd className="font-semibold tabular-nums">
+          <dt>{t('admin.dashboard.platformInvoicing.lastSent')}</dt>
+          <dd className="tabular-nums">{lastSent}</dd>
+          <dt>{t('admin.dashboard.platformInvoicing.rejected')}</dt>
+          <dd className="tabular-nums">
             {canOpenInvoices && state.rejected > 0 ? (
-              <Link to={`${PLATFORM_INVOICES}?chip=rejected`} className="text-primary-text hover:underline">{rejected}</Link>
+              <Link to={`${PLATFORM_INVOICES}?chip=rejected`} className="text-primary-text underline underline-offset-2">{rejected}</Link>
             ) : rejected}
           </dd>
-        </div>
-      </dl>
-      <p className="mt-2 text-xs text-muted-foreground">{t('admin.dashboard.platformInvoicing.note')}</p>
-      {canConfigure && (
-        <Link to={INVOICING_SETTINGS} className="mt-1 flex min-h-11 items-center justify-between text-sm font-medium text-primary-text hover:underline">
-          {t('admin.dashboard.platformInvoicing.configure')} <ChevronRight className="size-4" aria-hidden />
-        </Link>
-      )}
-    </section>
+        </dl>
+        <p className="mt-2 text-xs text-muted-foreground">{t('admin.dashboard.platformInvoicing.note')}</p>
+        </>}
+        {canConfigure && (
+          <Link to={INVOICING_SETTINGS} className={`${TEXT_LINK} font-semibold hover:underline`}>
+            {!phone && <Settings className="size-3.5" aria-hidden />}
+            {t('admin.dashboard.platformInvoicing.configure')}{phone && <span aria-hidden="true">›</span>}
+          </Link>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 // Read-only extras of the staff console: a failed read hides them and leaves the overview whole.
 export function StaffDashboardPanels() {
   const allowed = useStaffAccess();
+  const phone = useMediaQuery(PHONE_QUERY);
   const showWorkspaces = allowed(WORKSPACES);
   const { data } = useStaffDashboard(true);
   if (!data) return null;
   const invoicing = data.platformInvoicing;
   if (!showWorkspaces && !invoicing) return null;
   return (
-    <div className="grid gap-x-8 divide-y border-b lg:grid-cols-[1.2fr_1fr] lg:divide-x lg:divide-y-0">
-      {showWorkspaces ? <NewWorkspaces rows={data.newWorkspaces} /> : <div />}
+    <div className="grid grid-cols-1 items-start gap-2.5 md:gap-5 lg:grid-cols-2">
+      {showWorkspaces && <NewWorkspaces rows={data.newWorkspaces} phone={phone} />}
       {invoicing && (
-        <div className="lg:pl-6">
-          <PlatformInvoicing state={invoicing} canConfigure={allowed(INVOICING_SETTINGS)} canOpenInvoices={allowed(PLATFORM_INVOICES)} />
-        </div>
+        <PlatformInvoicing state={invoicing} canConfigure={allowed(INVOICING_SETTINGS)} canOpenInvoices={allowed(PLATFORM_INVOICES)} phone={phone} />
       )}
     </div>
   );
