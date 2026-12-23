@@ -93,6 +93,8 @@ export function RentsPage() {
     setParams(copy, { preventScrollReset: true });
   };
 
+  const monthPicker = <RentMonthPicker month={month} currentMonth={currentMonth} onChange={goToMonth} />;
+
   return (
     <div className="min-w-0 space-y-3" data-testid="rents-page">
       <PageHeader
@@ -120,7 +122,7 @@ export function RentsPage() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-      <RentMonthPicker month={month} currentMonth={currentMonth} onChange={goToMonth} />
+      {noContracts ? monthPicker : null}
 
       {data && !register.isError && !noContracts ? (
         <RentMonthNumbers data={data} month={shownMonth} dimmed={register.isPlaceholderData} />
@@ -155,6 +157,7 @@ export function RentsPage() {
       ) : (
         <ListView<RentRegisterRow>
           list={list}
+          filterStart={monthPicker}
           mode="server"
           rows={rows}
           totalCount={data?.total}

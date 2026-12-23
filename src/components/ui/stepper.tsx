@@ -13,7 +13,11 @@ export interface StepperProps {
   current: number;
   onStepSelect?: (index: number) => void;
   label?: string;
-  orientation?: "horizontal" | "vertical";
+  /**
+   * `line`: the steps on one line, joined by a dash; on a phone a bar for each step with its name under it.
+   * `inline` is for a panel: the marks on one line joined by a dash, with only the current name written on a phone.
+   */
+  orientation?: "horizontal" | "vertical" | "line" | "inline";
   className?: string;
 }
 
@@ -31,9 +35,23 @@ const NUMBER: Record<StepState, string> = {
   todo: "bg-background text-muted-foreground ring-1 ring-inset ring-border",
 };
 
+const INLINE_NUMBER: Record<StepState, string> = { ...NUMBER, done: "bg-(--ink-700) text-white" };
+
 const LABEL: Record<StepState, string> = {
   done: "text-muted-foreground",
   current: "text-foreground",
+  todo: "text-muted-foreground",
+};
+
+const LINE_BAR: Record<StepState, string> = { done: "bg-(--ink-800)", current: "bg-primary", todo: "bg-border" };
+const LINE_NUMBER: Record<StepState, string> = {
+  done: "border-(--ink-800) bg-(--ink-800) text-white",
+  current: "border-primary bg-primary text-primary-foreground",
+  todo: "border-(--stone-400) bg-card text-muted-foreground",
+};
+const LINE_LABEL: Record<StepState, string> = {
+  done: "text-muted-foreground max-md:text-(--ink-800)",
+  current: "font-semibold text-primary-text",
   todo: "text-muted-foreground",
 };
 
@@ -47,9 +65,9 @@ function stateOf(position: number, current: number): StepState {
   return position === current ? "current" : "todo";
 }
 
-function StepMark({ state, position }: { state: StepState; position: number }) {
+function StepMark({ state, position, tones = NUMBER }: { state: StepState; position: number; tones?: Record<StepState, string> }) {
   return (
-    <span aria-hidden="true" className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold", NUMBER[state])}>
+    <span aria-hidden="true" className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold", tones[state])}>
       {state === "done" ? <Check className="size-3.5" /> : position + 1}
     </span>
   );
@@ -108,6 +126,71 @@ export function Stepper({ steps, current, onStepSelect, label, orientation = "ho
             );
           })}
         </ol>
+      </div>
+    );
+  }
+
+  if (orientation === "line") {
+    return (
+      <ol aria-label={label ?? t("ui.stepper.label")} data-orientation="line" className={cn("flex gap-1 md:flex-wrap md:items-center md:gap-2", className)}>
+        {steps.map((step, position) => {
+          const state = stateOf(position, index);
+          const content = (
+            <>
+              <span aria-hidden="true" className={cn("h-0.75 w-full rounded-full md:hidden", LINE_BAR[state])} />
+              <span aria-hidden="true" className={cn("hidden size-6 shrink-0 place-items-center rounded-full border text-xs font-bold md:grid", LINE_NUMBER[state])}>
+                {state === "done" ? <Check className="size-3" strokeWidth={3} /> : position + 1}
+              </span>
+              <span className={cn("max-md:text-[11px] max-md:font-semibold max-md:leading-tight group-hover/step:underline md:whitespace-nowrap", LINE_LABEL[state])}>
+                {step.label}
+                <span className="sr-only">{` (${stateTextOf(state)})`}</span>
+              </span>
+            </>
+          );
+          const item = "flex w-full min-w-0 flex-col gap-1 text-left text-sm md:w-auto md:flex-row md:items-center md:gap-2";
+          return (
+            <li key={step.id} className="flex min-w-0 flex-1 md:flex-none md:items-center md:gap-2">
+              {state === "done" && onStepSelect ? (
+                <button type="button" onClick={() => onStepSelect(position)} className={cn(item, STEP_BUTTON)}>{content}</button>
+              ) : (
+                <div aria-current={state === "current" ? "step" : undefined} className={item}>{content}</div>
+              )}
+              {position < steps.length - 1 ? <span aria-hidden="true" className="hidden h-px w-6 bg-border-strong md:block" /> : null}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
+  if (orientation === "inline") {
+    return (
+      <div className={className} data-orientation="inline">
+        <ol aria-label={label ?? t("ui.stepper.label")} className="flex flex-wrap items-center gap-2">
+          {steps.map((step, position) => {
+            const state = stateOf(position, index);
+            const content = (
+              <>
+                <StepMark state={state} position={position} tones={INLINE_NUMBER} />
+                <span className={cn("text-sm max-md:sr-only", state === "current" ? "font-semibold text-(--terra-800)" : "text-(--stone-700) group-hover/step:underline")}>
+                  {step.label}
+                  <span className="sr-only">{` (${stateTextOf(state)})`}</span>
+                </span>
+              </>
+            );
+            return (
+              <li key={step.id} className="flex items-center gap-2">
+                {position > 0 ? <span aria-hidden="true" className="h-px w-2.5 bg-(--stone-300) md:w-6" /> : null}
+                {state === "done" && onStepSelect ? (
+                  <button type="button" onClick={() => onStepSelect(position)} className={cn("flex items-center gap-2", STEP_BUTTON)}>{content}</button>
+                ) : (
+                  <div aria-current={state === "current" ? "step" : undefined} className="flex items-center gap-2">{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <p aria-hidden="true" className="pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground md:hidden">{stepOf} · {steps[index].label}</p>
       </div>
     );
   }

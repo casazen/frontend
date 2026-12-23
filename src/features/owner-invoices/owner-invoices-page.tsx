@@ -5,7 +5,7 @@ import { Banknote, Files, ReceiptText } from 'lucide-react';
 import { AgencyPayoutRegister } from '@/features/owner-documents/agency-payout-register';
 import { OwnerPdfPreview } from '@/features/owner-documents/pdf-preview';
 import { ownerInvoicesApi } from '@/api/owner-invoices.api';
-import { Segmented } from '@/components/ui/segmented';
+import { FilterPill, FilterRow, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { toast } from 'sonner';
 import { AgencyAccessRefused, AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
@@ -132,14 +132,16 @@ function OwnerInvoicesBody() {
   return (
     <div className="space-y-6" data-testid="owner-invoices-page">
       {header}
-      {slipsEnabled && <Segmented label={t('ownerDocumentDesk.type')} value={view}
-        onValueChange={value => setFilter('view', value === 'slips' ? 'slips' : '')}
-        className="flex-wrap" options={[
-          { value: 'invoices', label: t('ownerDocumentDesk.invoices'), icon: ReceiptText },
-          { value: 'slips', label: t('ownerDocumentDesk.slips'), icon: Banknote },
-        ]} />}
       <FilterBar
-        paymentMonth={view === 'slips'}
+        view={view}
+        slipsEnabled={slipsEnabled}
+        onView={(value) => setFilter('view', value === 'slips' ? 'slips' : '')}
+        onClear={() => {
+          const next = new URLSearchParams(params);
+          next.delete('period');
+          next.delete('owner');
+          setParams(next, { replace: true });
+        }}
         period={period ?? ''}
         ownerId={ownerId ?? ''}
         thisMonth={thisMonth}
@@ -154,7 +156,10 @@ function OwnerInvoicesBody() {
 }
 
 interface FilterBarProps {
-  paymentMonth: boolean;
+  view: 'invoices' | 'slips';
+  slipsEnabled: boolean;
+  onView: (value: 'invoices' | 'slips') => void;
+  onClear: () => void;
   period: string;
   ownerId: string;
   thisMonth: { year: number; month: number };
@@ -163,7 +168,7 @@ interface FilterBarProps {
   onOwner: (value: string) => void;
 }
 
-function FilterBar({ period, paymentMonth, ownerId, thisMonth, owners, onPeriod, onOwner }: FilterBarProps) {
+function FilterBar({ view, slipsEnabled, onView, onClear, period, ownerId, thisMonth, owners, onPeriod, onOwner }: FilterBarProps) {
   const { t } = useTranslation();
   const { month } = useOwnerFormat();
   const months = useMemo(() => Array.from({ length: MONTHS_OFFERED }, (_, index) => periodParam(shiftPeriod(thisMonth, -index))), [thisMonth]);
@@ -172,8 +177,23 @@ function FilterBar({ period, paymentMonth, ownerId, thisMonth, owners, onPeriod,
   if (ownerId !== '' && !ownerOptions.some((option) => option.id === ownerId)) ownerOptions.unshift({ id: ownerId, label: t('ownerAccounting.owner.unnamed', { id: shortId(ownerId) }) });
 
   return (
-    <div className="grid gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-2" data-testid="owner-invoices-filters">
-      <Field label={t(paymentMonth ? 'ownerDocumentDesk.paymentMonth' : 'ownerInvoice.page.filterPeriod')}>
+    <FilterRow
+      testId="owner-invoices-filters"
+      label={t('listView.filters.title')}
+      pillsLabel={t('ownerDocumentDesk.type')}
+      pills={
+        slipsEnabled
+          ? ([['invoices', ReceiptText], ['slips', Banknote]] as const).map(([value, icon]) => (
+              <FilterPill key={value} icon={icon} aria-pressed={view === value} onClick={() => onView(value)} data-testid={`owner-invoices-view-${value}`}>
+                {t(`ownerDocumentDesk.${value}`)}
+              </FilterPill>
+            ))
+          : null
+      }
+      end={
+        <FiltersMenu count={[period, ownerId].filter(Boolean).length} onClear={period || ownerId ? onClear : undefined} triggerTestId="owner-invoices-filters-button" panelTestId="owner-invoices-filters-panel">
+          <FiltersFields>
+      <Field label={t(view === 'slips' ? 'ownerDocumentDesk.paymentMonth' : 'ownerInvoice.page.filterPeriod')}>
         <Select value={period} onChange={(event) => onPeriod(event.target.value)} data-testid="owner-invoices-filter-period">
           <option value="">{t('ownerInvoice.page.allMonths')}</option>
           {monthOptions.map((value) => {
@@ -196,7 +216,10 @@ function FilterBar({ period, paymentMonth, ownerId, thisMonth, owners, onPeriod,
           ))}
         </Select>
       </Field>
-    </div>
+          </FiltersFields>
+        </FiltersMenu>
+      }
+    />
   );
 }
 

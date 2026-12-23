@@ -162,6 +162,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
 
     return defineList<Property>({
       key: 'properties',
+      menusInRow: true,
       title: t('property.page.title'),
       rowKey: (property) => property.id,
       rowLabel: (property) => property.name,

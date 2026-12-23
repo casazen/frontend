@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdminServicePaymentDetail, AdminServicePaymentRefund } from '@/api/admin-service-payments.api';
 import { Badge } from '@/components/ui/badge';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { exactMoney } from '@/lib/exact-money';
 import type { StatusTone } from '@/lib/status-dictionary';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -17,7 +17,7 @@ export function TonePill({ tone, children, testId }: { tone: StatusTone; childre
 /** Who has the money, one line each, over the total: the lines always add up to what was paid. `held` says that CasaZen has it only for now. */
 export function MoneySplitList({ split, currency, held, testId }: { split: MoneySplit; currency: string | undefined; held: boolean; testId?: string }) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language, currency);
+  const money = (cents: number) => exactMoney(cents, i18n.language, currency);
   const lines = [
     { key: 'refunded', cents: split.refunded },
     { key: 'supplier', cents: split.supplier },
@@ -61,11 +61,12 @@ export function PaymentMovements({ detail: { payment, refunds } }: { detail: Adm
   const charged = payment.capturedAt ?? payment.paidAt;
   const movements: Movement[] = [];
 
-  if (payment.status === 'Authorized') {
-    movements.push({ id: 'authorized', title: t('admin.servicePayments.movements.authorized'), cents: payment.amountCents, when: null, tone: 'info', state: t('admin.servicePayments.movements.state.authorized'), ids: [paymentId] });
+  const authorizedAt = payment.authorizedAt ?? (payment.status === 'Authorized' ? payment.createdAt : null);
+  if (authorizedAt) {
+    movements.push({ id: 'authorized', title: t('admin.servicePayments.movements.authorized'), cents: payment.amountCents, when: at(authorizedAt), tone: 'info', state: t('admin.servicePayments.movements.state.authorized'), ids: [paymentId] });
   }
   if (charged) {
-    movements.push({ id: 'charged', title: t(`admin.servicePayments.movements.${payment.paidVia === 'Offline' ? 'offline' : 'charged'}`), cents: payment.amountCents, when: at(charged), tone: 'success', state: t('admin.servicePayments.movements.state.done'), ids: [paymentId] });
+    movements.push({ id: 'charged', title: t(`admin.servicePayments.movements.${payment.paidVia === 'Offline' ? 'offline' : 'charged'}`), cents: payment.amountCents, when: at(charged), tone: 'success', state: t('admin.servicePayments.movements.state.done'), ids: [paymentId, ['chargeId', payment.stripeChargeId]] });
   }
   for (const refund of [...refunds].sort((a, b) => a.sequence - b.sequence)) {
     movements.push({
@@ -100,7 +101,7 @@ export function PaymentMovements({ detail: { payment, refunds } }: { detail: Adm
         <li key={movement.id} className="space-y-0.5 py-3 first:pt-0 last:pb-0" data-movement={movement.id}>
           <div className="flex items-baseline justify-between gap-4 font-semibold">
             <span>{movement.title}</span>
-            <span className="shrink-0 tabular-nums">{formatMoney(movement.cents, i18n.language, payment.currency)}</span>
+            <span className="shrink-0 tabular-nums">{exactMoney(movement.cents, i18n.language, payment.currency)}</span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
             <span>{movement.when ?? ''}</span>

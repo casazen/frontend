@@ -12,22 +12,23 @@ interface GuestAreaContext {
 
 interface GuestAreaSection {
   id: string;
+  place: 'main' | 'side';
   render: (context: GuestAreaContext) => ReactNode;
 }
 
 const guestAreaSections: readonly GuestAreaSection[] = [
-  { id: 'access-code', render: ({ session, booking }) => booking.checkIn.status === 'Completed'
+  { id: 'access-code', place: 'main', render: ({ session, booking }) => booking.checkIn.status === 'Completed'
     ? <GuestAccessCodeSection key={booking.bookingCode} session={session} bookingCode={booking.bookingCode} />
     : null },
-  { id: 'messages', render: ({ session, booking }) => <GuestMessagesSection session={session} booking={booking} /> },
-  { id: 'marketing', render: ({ session, booking }) => <GuestMarketingSection session={session} booking={booking} /> },
-  { id: 'cancellation', render: ({ session, booking }) => <GuestCancellationSection session={session} booking={booking} /> },
+  { id: 'messages', place: 'main', render: ({ session, booking }) => <GuestMessagesSection session={session} booking={booking} /> },
+  { id: 'marketing', place: 'main', render: ({ session, booking }) => <GuestMarketingSection session={session} booking={booking} /> },
+  { id: 'cancellation', place: 'side', render: ({ session, booking }) => <GuestCancellationSection session={session} booking={booking} /> },
 ];
 
-export function GuestAreaSlot({ session, booking }: GuestAreaContext) {
+export function GuestAreaSlot({ session, booking, place }: GuestAreaContext & Pick<GuestAreaSection, 'place'>) {
   return (
     <>
-      {guestAreaSections.map((section) => (
+      {guestAreaSections.filter((section) => section.place === place).map((section) => (
         <Fragment key={section.id}>{section.render({ session, booking })}</Fragment>
       ))}
     </>

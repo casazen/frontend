@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownLeft, ArrowUpRight, FileText } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { fetchServiceDocumentUrl, type HostServiceDocument, type HostServicePayment, type HostStripeHistory, type ServiceRentalContext } from '@/api/service-guarantee.api';
+import { DeskMovements, type DeskMovement } from '@/components/shared/desk/desk';
 import { Button } from '@/components/ui/button';
+import { deskMoment } from '@/lib/desk-when';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { refundState } from './refund-state';
 
 type Props = {
   history: HostStripeHistory;
@@ -34,88 +37,88 @@ function StripeDocument({ doc, label, requestId, context, receipt = false }: Pic
   }
 
   return (
-    <div className="mt-2">
-      <Button type="button" variant="outline" size="sm" className="h-auto max-w-full whitespace-normal py-2 text-left" loading={loading} onClick={openPdf}>
-        <FileText aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 break-words">{label}{!receipt && <> {doc.number} · PDF</>}</span>
+    <div>
+      <Button type="button" variant="link" size="sm" className="h-auto min-h-8 max-w-full justify-start whitespace-normal px-0 py-1 text-start text-[13px] text-primary-text" loading={loading} onClick={openPdf}>
+        <FileText aria-hidden="true" className="size-3.5 shrink-0" />
+        <span className="min-w-0 break-words">
+          {receipt ? label : [label, doc.number, 'PDF', doc.issuedAt ? formatRomeDateTime(doc.issuedAt, i18n.language, { dateStyle: 'medium' }) : null].filter(Boolean).join(' · ')}
+        </span>
       </Button>
-      {!receipt && <p className="mt-1 break-all text-xs text-muted-foreground">
-        {doc.issuedAt && <>{formatRomeDateTime(doc.issuedAt, i18n.language, { dateStyle: 'medium' })} · </>}
-        <code>{doc.reference}</code>
-      </p>}
-      {failed && <p role="alert" className="mt-1 text-sm text-destructive">{t(receipt ? `${key}.receiptError` : `${key}.unavailable`)}</p>}
+      {failed ? (
+        <p role="alert" className="text-[13px] text-destructive">
+          {t(receipt ? `${key}.receiptError` : `${key}.unavailable`)}
+        </p>
+      ) : null}
     </div>
   );
 }
 
+/** Every movement of the money of a request, each with its time, its state and the ids Stripe knows it by; the documents hang from the movement they are about. */
 export function StripeHistory({ history, payment, requestId, context, money }: Props) {
   const { t, i18n } = useTranslation();
-  const when = (value: string) => formatRomeDateTime(value, i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = (value: string) => deskMoment(value, i18n.language);
   const correction = history.guaranteeCorrection;
-  const recovered = correction?.status === 'paid' ? correction.amountCents : 0;
-  const balance = payment.amountCents - payment.refundedCents + recovered;
-  const onlyGuarantee = payment.guaranteed && payment.refundedCents > 0 && balance > 0 && balance === payment.guaranteeCents;
+  const paid = (state: string) => t(`desk.movement.${state}`);
 
-  return (
-    <section className="overflow-hidden rounded-xl border border-border text-sm" data-testid="stripe-history">
-      <h3 className="bg-muted/40 px-4 py-3 font-semibold">{t(`${key}.title`)}</h3>
-      <ol className="divide-y divide-border">
-        <li className="flex gap-3 p-4">
-          <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap justify-between gap-1 font-semibold">
-              <span>{t(payment.heldByCasaZen ? `${key}.charge` : `${key}.direct`)}</span>
-              <span className="whitespace-nowrap tabular-nums">−{money(payment.amountCents)}</span>
-            </div>
-            <p className="text-muted-foreground">{when(history.paidAt)}</p>
-            {history.chargeId && <p className="mt-1 break-all text-xs">{t(`${key}.chargeId`)} · <code>{history.chargeId}</code></p>}
-            {history.paymentIntentId && <p className="break-all text-xs">Payment Intent · <code>{history.paymentIntentId}</code></p>}
-            <div className="flex flex-wrap gap-x-3">
-              {history.chargeId && <StripeDocument doc={{ reference: history.chargeId }} label={t(`${key}.receipt`)} requestId={requestId} context={context} receipt />}
-              {history.invoice && <StripeDocument doc={history.invoice} label={t('supplier.requests.payment.saleInvoice')} requestId={requestId} context={context} />}
-            </div>
-          </div>
-        </li>
-        {history.refunds.map((refund, index) => {
-          const done = refund.status === 'Succeeded';
-          const state = done ? (payment.heldByCasaZen ? 'succeeded' : 'directRefund') : refund.status === 'Failed' ? 'failed' : refund.status === 'Canceled' ? 'canceled' : refund.status === 'RequiresAction' ? 'action' : 'pending';
-          return (
-            <li className="flex gap-3 p-4" key={refund.refundId ?? index}>
-              <ArrowDownLeft aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap justify-between gap-1 font-semibold">
-                  <span>{t(`${key}.${state}`)}</span>
-                  <span className="whitespace-nowrap tabular-nums">{done && '+'}{money(refund.amountCents)}</span>
+  const movements: DeskMovement[] = [
+    ...(history.authorizedAt
+      ? [{ key: 'authorized', title: t(`${key}.authorized`), at: when(history.authorizedAt), amount: money(payment.amountCents), state: paid('authorized'), tone: 'info' as const, ids: [history.paymentIntentId] }]
+      : []),
+    ...(history.paidAt
+      ? [
+          {
+            key: 'charge',
+            title: t(payment.heldByCasaZen ? `${key}.charge` : `${key}.direct`),
+            at: when(history.paidAt),
+            amount: money(payment.amountCents),
+            state: paid('done'),
+            tone: 'success' as const,
+            ids: [history.paymentIntentId, history.chargeId],
+            extra:
+              history.chargeId || history.invoice ? (
+                <div className="flex flex-wrap gap-x-4">
+                  {history.chargeId ? <StripeDocument doc={{ reference: history.chargeId }} label={t(`${key}.receipt`)} requestId={requestId} context={context} receipt /> : null}
+                  {history.invoice ? <StripeDocument doc={history.invoice} label={t('supplier.requests.payment.saleInvoice')} requestId={requestId} context={context} /> : null}
                 </div>
-                <p className="text-muted-foreground">{when(refund.at)}</p>
-                {refund.refundId && <p className="mt-1 break-all text-xs">{t(`${key}.refundId`)} · <code>{refund.refundId}</code></p>}
-                {refund.creditNote ? <StripeDocument doc={refund.creditNote} label={t(`${key}.credit`)} requestId={requestId} context={context} />
-                  : done && history.invoice ? <p className="mt-2 text-xs text-muted-foreground">{t(`${key}.noCredit`)}</p> : null}
-              </div>
-            </li>
-          );
-        })}
-        {correction && (
-          <li className="flex gap-3 p-4">
-            <FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap justify-between gap-1 font-semibold">
-                <span>{t(`${key}.${recovered ? 'recovered' : correction.status === 'open' ? 'outstanding' : 'verify'}`)}</span>
-                <span className="tabular-nums">{recovered > 0 && '−'}{money(correction.amountCents)}</span>
-              </div>
-              {correction.paidAt && <p className="text-muted-foreground">{when(correction.paidAt)}</p>}
-              {correction.chargeId && <p className="mt-1 break-all text-xs">{t(`${key}.chargeId`)} · <code>{correction.chargeId}</code></p>}
-              {correction.paymentIntentId && <p className="break-all text-xs">Payment Intent · <code>{correction.paymentIntentId}</code></p>}
-              <StripeDocument doc={correction.invoice} label={t(`${key}.guaranteeInvoice`)} requestId={requestId} context={context} />
-            </div>
-          </li>
-        )}
-      </ol>
-      {onlyGuarantee && <p className="border-t px-4 py-3">{t(`${key}.${recovered ? 'separate' : 'retained'}`, { amount: money(balance) })}</p>}
-      <div className="flex flex-wrap justify-between gap-2 border-t bg-muted/40 px-4 py-3 font-semibold">
-        <span>{t(`${key}.net`)}</span>
-        <span className="tabular-nums" data-testid="stripe-net">{money(balance)}</span>
-      </div>
-    </section>
-  );
+              ) : undefined,
+          },
+        ]
+      : []),
+    ...history.refunds.map((refund, index) => {
+      const { state, tone } = refundState(refund.status);
+      return {
+        key: refund.refundId ?? `refund-${index}`,
+        title: t(`${key}.refund`),
+        at: when(refund.at),
+        amount: money(refund.amountCents),
+        state: paid(state),
+        tone,
+        ids: [refund.refundId],
+        extra: refund.creditNote ? (
+          <StripeDocument doc={refund.creditNote} label={t(`${key}.credit`)} requestId={requestId} context={context} />
+        ) : state === 'done' && history.invoice ? (
+          <p className="text-xs text-muted-foreground">{t(`${key}.noCredit`)}</p>
+        ) : undefined,
+      };
+    }),
+    ...(history.transfer
+      ? [{ key: 'transfer', title: t(`${key}.transfer`), at: when(history.transfer.at), amount: money(history.transfer.amountCents), state: paid('done'), tone: 'success' as const, ids: [history.transfer.transferId] }]
+      : []),
+    ...(correction
+      ? [
+          {
+            key: 'guarantee',
+            title: t(`${key}.${correction.status === 'paid' ? 'recovered' : correction.status === 'open' ? 'outstanding' : 'verify'}`),
+            at: correction.paidAt ? when(correction.paidAt) : null,
+            amount: money(correction.amountCents),
+            state: paid(correction.status === 'paid' ? 'done' : 'action'),
+            tone: correction.status === 'paid' ? ('success' as const) : ('warning' as const),
+            ids: [correction.paymentIntentId, correction.chargeId],
+            extra: <StripeDocument doc={correction.invoice} label={t(`${key}.guaranteeInvoice`)} requestId={requestId} context={context} />,
+          },
+        ]
+      : []),
+  ];
+
+  return <DeskMovements title={t('desk.movements')} movements={movements} testId="stripe-history" />;
 }

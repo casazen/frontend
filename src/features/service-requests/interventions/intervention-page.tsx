@@ -1,31 +1,27 @@
-import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { awaitingStripe as pendingPayment } from '../prepayment';
 import { useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, Building2, CalendarDays, Phone, Wrench, XCircle } from 'lucide-react';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
-import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
+import { PageHeaderMenu, type PageHeaderMenuItem } from '@/components/layout/page-header-actions';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
-import { StatusBadge } from '@/components/shared/status/status-badge';
-import { StatusPipeline } from '@/components/shared/status/status-pipeline';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CleaningVatQuestionHost } from '@/features/owner-accounting/components/cleaning-vat-dialog';
-import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { propertyPath } from '@/features/properties/properties-paths';
 import { clientStatusFromRedirect } from '@/features/public-booking/checkout-outcome';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useIntervention } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
-import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { whenText } from '../long-rent/long-rent-request-model';
 import { requestPlaceName } from '../lib/place';
-import { InterventionCards } from './intervention-cards';
-import { canDo, phoneHref, stepCaptions } from './intervention-model';
-import { InterventionNow } from './intervention-now';
+import { canDo, phoneHref } from './intervention-model';
+import { useInterventionDesk } from './use-intervention-desk';
+import { InterventionStatusBadge } from './intervention-status-badge';
 import { INTERVENTIONS_PATH } from './paths';
 import { useHostPermissions } from './use-host-permissions';
 import { useInterventionActions } from './use-intervention-actions';
@@ -80,48 +76,49 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
       : []),
   ];
 
+  const desk = useInterventionDesk(request, actions, permissions, { onPage: true });
+
   return (
-    <div className="min-w-0 space-y-6" data-testid="intervention-page">
-      <ServicePageHeader
-        icon={categoryIcon(request.category)}
-        crumbs="auto"
-        title={title}
-        description={[requestPlaceName(request, t), request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}
-        status={<StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} data-testid="intervention-status" />}
-        secondary={menu}
-      />
+    <div className="min-w-0 space-y-5 xl:px-2" data-testid="intervention-page">
+      <div className="space-y-2">
+        <nav aria-label={t('interventions.title')} className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <Link to={INTERVENTIONS_PATH} className="hover:underline">
+            {t('interventions.title')}
+          </Link>
+          <span aria-hidden="true">›</span>
+          <span className="font-medium text-foreground">{title}</span>
+        </nav>
+        <DeskHeader
+          title={title}
+          pill={<InterventionStatusBadge request={request} data-testid="intervention-status" />}
+          description={[request.propertyId ? request.propertyName : requestPlaceName(request, t), when.day, request.supplierName].filter(Boolean).join(' · ') || undefined}
+          action={<PageHeaderMenu items={menu} />}
+        />
+      </div>
 
-      {!closedWithRefund(request) && <StatusPipeline kind="request" status={request.status} variant="steps" captions={stepCaptions(request, i18n.language)} className="max-w-3xl" />}
-
-      {awaitingStripe ? (
-        <Alert variant="info" data-testid="intervention-pay-processing">
-          {t('interventions.pay.processing')}
-        </Alert>
-      ) : null}
       {returned === 'failed' ? (
         <Alert variant="danger" data-testid="intervention-pay-failed">
           {t('interventions.pay.failed')}
         </Alert>
       ) : null}
+      {awaitingStripe ? (
+        <Alert variant="info" data-testid="intervention-pay-processing">
+          {t('interventions.pay.processing')}
+        </Alert>
+      ) : null}
 
-      <div data-guide="intervention" className="rounded-xl">
-        <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
+      <div data-guide="intervention" className="overflow-clip rounded-lg border bg-card">
+        <div className="p-4 md:p-5 lg:columns-2 lg:gap-10 [&>*]:mb-4 [&>*]:break-inside-avoid lg:[&>[data-testid=intervention-next-step]]:[column-span:all]">{desk.body}</div>
+        {desk.footer ? <div className="flex flex-wrap justify-end gap-2 border-t bg-background px-4 py-3.5 max-md:[&>*]:flex-1 md:px-5">{desk.footer}</div> : null}
       </div>
-
-      <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest && !closedWithRefund(request)} />
-
-      <InterventionCards request={request} canEdit={permissions.canRequest && !closedWithRefund(request)} />
-
-      {actions.dialogs}
+      {desk.dialogs}
     </div>
   );
 }
 
 /**
- * `/app/short-rent/interventions/:id`: one intervention of the host (SR-08). The header says what it is and where, with its state and the
- * menu «⋯» (the property, the stay, a call to the supplier and «Annulla intervento» while it can still be cancelled); under it the way
- * it has gone with the date of each step, the one highlighted block «Prossimo passo», then the cards: when and where, the supplier, the
- * price, the job, the photos of the work and the history. A request outside the host's scope is not found, as on the server.
+ * `/app/short-rent/interventions/:id`: one intervention of the host (SR-08), with what its panel says on two columns. A request outside the
+ * host's scope is not found, as on the server.
  *
  * The «Da fare» `StateCleaningVat` of a cleaning recharged to the owner opens this page with the question «La ditta di pulizie ha applicato
  * l'IVA su questa fattura?» over it (`?cleaningVat=<request>`, FIX/FE-CLEANING-VAT-QUESTION), for who may write the properties.

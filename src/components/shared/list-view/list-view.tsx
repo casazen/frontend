@@ -1,10 +1,9 @@
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, Inbox, ListFilter, SearchX } from 'lucide-react';
+import { Inbox, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
@@ -16,7 +15,6 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
 import { ListBoardView } from './list-board';
-import { ListBulkBar, type ListBulkBarAction } from './list-bulk-bar';
 import { ListCardBody, ListRowBody, SwipeSurface, type BuiltCard } from './list-card';
 import { csvFileName, csvSeparatorFor, downloadCsv, listToCsv } from './list-csv';
 import { autoCardContent, filterListRows, sortListRows, visibleColumns } from './list-data';
@@ -27,7 +25,6 @@ import { activeFilterCount, isRefined } from './list-state';
 import { ListToolbar } from './list-toolbar';
 import {
   isDrawerDetail,
-  type ListBulkAction,
   type ListCell,
   type ListDefinition,
   type ListMenuEntry,
@@ -36,6 +33,7 @@ import {
   type ListSwipeAction,
   type ListViewsScope,
 } from './list-types';
+import { useListBulk } from './use-list-bulk';
 import { useListState } from './use-list-state';
 import { useReturnFocus } from './use-return-focus';
 import { useSavedViews } from './use-saved-views';
@@ -52,6 +50,8 @@ export interface ListViewProps<Row> {
   onRetry?: () => void;
   totalCount?: number;
   pageSize?: number;
+  filterStart?: ReactNode;
+  filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   viewsScope?: ListViewsScope | null;
   testId?: string;
@@ -60,11 +60,10 @@ export interface ListViewProps<Row> {
   notice?: ReactNode;
 }
 
-const OPENER =
-  'inline-block max-w-full rounded-sm text-left font-semibold text-foreground [overflow-wrap:anywhere] hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
 const LOW_ROWS = '[&_:is(th,td)]:px-3 [&_tbody_:is(th,td)]:py-2.5 [&_thead_th]:h-[38px] [&_thead_th]:py-0 [&_thead_th]:tracking-normal';
 const LOW_OPENER = 'md:pointer-fine:my-0 md:pointer-fine:min-h-0';
+const OPENER =
+  'inline-block max-w-full rounded-sm text-left font-semibold text-foreground [overflow-wrap:anywhere] hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 const ROW_TONE = {
   urgent: 'shadow-[inset_3px_0_0_0_var(--color-destructive)]',
@@ -103,6 +102,8 @@ export function ListView<Row>({
   onRetry,
   totalCount,
   pageSize,
+  filterStart,
+  filterPills,
   chipCounts,
   viewsScope,
   testId,
@@ -230,18 +231,9 @@ export function ListView<Row>({
   };
   const hasRowActions = Boolean(list.primaryAction || list.menu || list.swipe);
 
-  const bulk = list.bulk ?? [];
-  const hasBulk = bulk.length > 0 && !isBoard;
   const [selectMode, setSelectMode] = useState(false);
-  const selectionScope = JSON.stringify([state.q, state.chip, state.filters, state.page]);
-  const [selection, setSelection] = useState<{ scope: string; keys: string[] }>({ scope: selectionScope, keys: [] });
-  if (selection.scope !== selectionScope) setSelection({ scope: selectionScope, keys: [] });
-  const present = new Set(shown.map(list.rowKey));
-  const selectedKeys = selection.scope === selectionScope ? selection.keys.filter((key) => present.has(key)) : [];
-  const selectedRows = shown.filter((row) => selectedKeys.includes(list.rowKey(row)));
-  const clearSelection = () => setSelection({ scope: selectionScope, keys: [] });
   const toggleSelectMode = () => {
-    if (selectMode) clearSelection();
+    if (selectMode) selection.clear();
     setSelectMode(!selectMode);
   };
 
@@ -249,6 +241,8 @@ export function ListView<Row>({
     downloadCsv(csvFileName(list), listToCsv(columns, toExport, csvSeparatorFor(list, i18n.language)));
     toast.success(t('listView.export.done', { count: toExport.length }));
   };
+  const selection = useListBulk(list, shown, state, exportRows);
+  const hasBulk = selection.enabled && !isBoard;
   const total = mode === 'server' ? (totalCount ?? rows.length) : shown.length;
   const exportLabel =
     list.csv === false || shown.length === 0
@@ -256,41 +250,6 @@ export function ListView<Row>({
       : mode === 'server' && total > shown.length
         ? t('listView.export.menuPage', { count: shown.length })
         : t('listView.export.menu', { count: shown.length });
-
-  const [confirming, setConfirming] = useState<{ action: ListBulkAction<Row>; rows: Row[] } | null>(null);
-
-  const runBulk = async (action: ListBulkAction<Row>, on: Row[]) => {
-    let outcome: Awaited<ReturnType<ListBulkAction<Row>['run']>>;
-    try {
-      outcome = await action.run(on);
-    } catch (failure) {
-      toast.error(getProblemMessage(failure, t) ?? t('listView.bulk.failed'));
-      return;
-    }
-    clearSelection();
-    const undo = action.undo;
-    // An action that knows how it went (some rows through, some not: SP-08b) says so; otherwise the default line.
-    if (outcome) {
-      if (undo) toastUndo(outcome.title, { description: outcome.description, undo: () => undo(on) });
-      else if (outcome.tone === 'warning') toast.warning(outcome.title, { description: outcome.description });
-      else toast.success(outcome.title, { description: outcome.description });
-      return;
-    }
-    const message = action.doneMessage?.(on.length) ?? t('listView.bulk.done', { action: action.label, count: on.length });
-    if (undo) toastUndo(message, { undo: () => undo(on) });
-    else toast.success(message);
-  };
-
-  const bulkBarActions: ListBulkBarAction[] = bulk.map((entry) =>
-    entry === 'export'
-      ? { id: 'export', label: t('listView.bulk.export'), icon: Download, onSelect: () => exportRows(selectedRows) }
-      : {
-          id: entry.id,
-          label: entry.label,
-          icon: entry.icon,
-          onSelect: () => (entry.confirm ? setConfirming({ action: entry, rows: selectedRows }) : void runBulk(entry, selectedRows)),
-        },
-  );
 
   const moveCard = async (row: Row, to: string) => {
     const board = list.board;
@@ -377,8 +336,8 @@ export function ListView<Row>({
         sort={state.sort ? { key: state.sort.id, direction: state.sort.direction } : null}
         onSortChange={(sort) => listState.setSort({ id: sort.key, direction: sort.direction })}
         selectable={hasBulk}
-        selected={selectedKeys}
-        onSelectedChange={(keys) => setSelection({ scope: selectionScope, keys })}
+        selected={selection.selectedKeys}
+        onSelectedChange={selection.setSelectedKeys}
         rowLabel={list.rowLabel}
         cardSelectable={selectMode}
         rowActions={
@@ -443,10 +402,9 @@ export function ListView<Row>({
     <p
       role="status"
       aria-live="polite"
-      className={cn('flex items-center gap-2 border-b text-sm font-semibold tabular-nums', inCard ? 'md:px-5 md:py-4 md:text-base max-md:border-b-0 max-md:pb-2.5 max-md:text-xs max-md:font-normal max-md:text-foreground/70' : 'bg-surface-2 px-4 py-2')}
+      className={cn('tabular-nums', inCard ? 'text-xs text-(--stone-600) max-md:pb-2.5 md:border-b md:px-5 md:py-4 md:text-base md:font-semibold md:text-foreground' : 'text-xs text-(--stone-600)')}
       data-testid="list-count"
     >
-      {inCard ? null : <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />}
       {countText}
     </p>
   ) : null;
@@ -456,16 +414,16 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 text-card-foreground', flat
-        ? cn('[&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', list.key === 'properties' ? 'max-md:[&_button]:min-h-11 pointer-coarse:[&_button]:min-h-11 md:pointer-fine:[&_button]:min-w-0 md:pointer-fine:[&_[data-no-swipe]_a]:min-h-0' : '[&_button]:min-h-11')
-        : singleRow ? 'space-y-4' : 'overflow-clip rounded-lg border bg-card', className)}
+      className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', flat && (inCard ? 'max-md:[&_button]:min-h-11 pointer-coarse:[&_button]:min-h-11 md:pointer-fine:[&_button]:min-w-0 md:pointer-fine:[&_[data-no-swipe]_a]:min-h-0' : '[&_button]:min-h-11'), singleRow && 'space-y-4', className)}
     >
-      {nothingAtAll ? null : (
+      {nothingAtAll && !filterStart && !filterPills ? null : (
         <ListToolbar
           list={list}
           listState={listState}
           rows={rows}
           chipRows={chipRows}
+          filterStart={filterStart}
+          filterPills={filterPills}
           chipCounts={chipCounts}
           mode={mode}
           savedViews={savedViews}
@@ -477,15 +435,14 @@ export function ListView<Row>({
         />
       )}
 
-      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : inCard && !isPhone ? null : count}
+      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : inCard && isPhone ? count : null}
 
       {notice}
 
-      {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
-
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', inCard && cn('rounded-lg border max-md:rounded-[10px]', LOW_ROWS), singleRow && 'overflow-clip rounded-lg border bg-card [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2', isRefreshing && 'opacity-60')}>
+      <div className={cn('min-w-0 overflow-clip rounded-lg border bg-card', inCard && cn('max-md:rounded-[10px]', LOW_ROWS), singleRow && '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2')}>
+        {hasBulk ? selection.bar : null}
         {inCard && !isPhone ? count : null}
-        {content}
+        <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
         {singleRow && showCount && shown.length > 0 ? (
           <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">
             <ListPagination page={state.page} pageSize={mode === 'server' && pageSize ? pageSize : Math.max(total, 1)} totalCount={total} onPageChange={listState.setPage} total={countText} />
@@ -493,9 +450,10 @@ export function ListView<Row>({
         ) : null}
       </div>
 
-      {!singleRow && showCount && mode === 'server' && pageSize ? (
-        <div className="flex justify-end border-t bg-surface-2 px-4 py-3">
-          <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} />
+      {!singleRow && showCount && !(inCard && mode === 'client') ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+          {inCard ? null : count}
+          {mode === 'server' && pageSize ? <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} /> : null}
         </div>
       ) : null}
 
@@ -525,21 +483,7 @@ export function ListView<Row>({
         </ListPanel>
       ) : null}
 
-      {confirming ? (
-        <ConfirmationDialog
-          open
-          onOpenChange={(next) => !next && setConfirming(null)}
-          title={typeof confirming.action.confirm?.title === 'function' ? confirming.action.confirm.title(confirming.rows.length) : (confirming.action.confirm?.title ?? '')}
-          description={
-            typeof confirming.action.confirm?.description === 'function'
-              ? confirming.action.confirm.description(confirming.rows.length)
-              : (confirming.action.confirm?.description ?? '')
-          }
-          confirmLabel={confirming.action.confirm?.confirmLabel}
-          variant={confirming.action.confirm?.destructive ? 'destructive' : 'default'}
-          onConfirm={() => runBulk(confirming.action, confirming.rows)}
-        />
-      ) : null}
+      {selection.dialog}
     </section>
   );
 }

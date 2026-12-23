@@ -9,6 +9,7 @@ export const MAX_WORK_PHOTOS = 12;
 export interface WorkProofDraft {
   status: WorkProofStatus;
   busy: boolean;
+  added: Record<WorkPhotoPhase, number>;
   error: 'toggle' | 'photo' | null;
   canAddPhotos: boolean;
   toggle: (item: ServiceRequestChecklistItem) => void;
@@ -57,6 +58,7 @@ export function useWorkProofDraft(request: SupplierServiceRequest): WorkProofDra
   const photoCount = (request.workPhotos?.length ?? 0) + added.After + added.Before;
   return {
     status,
+    added,
     busy: mark.isPending || upload.isPending,
     error: mark.isError ? 'toggle' : upload.isError ? 'photo' : null,
     canAddPhotos: photoCount < MAX_WORK_PHOTOS,

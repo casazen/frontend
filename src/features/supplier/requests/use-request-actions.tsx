@@ -1,3 +1,5 @@
+import { deskDay, deskMoment, requestCode } from '@/lib/desk-when';
+import { aboutRequest, requestTitle } from './request-model';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
@@ -29,8 +31,8 @@ export interface RequestActions {
   take: (id: string) => void;
   acceptBackup: (id: string) => void;
   complete: (request: SupplierServiceRequest) => void;
-  askReject: (id: string) => void;
-  askCancel: (id: string) => void;
+  askReject: (id: string, request?: SupplierServiceRequest) => void;
+  askCancel: (id: string, request?: SupplierServiceRequest) => void;
   askQuote: (request: SupplierServiceRequest) => void;
   askWithdrawQuote: (id: string) => void;
   remindPayment: (id: string) => void;
@@ -40,8 +42,8 @@ export interface RequestActions {
 
 type Asking =
   | { kind: 'complete'; request: SupplierServiceRequest }
-  | { kind: 'reject'; id: string }
-  | { kind: 'cancel'; id: string }
+  | { kind: 'reject'; id: string; request?: SupplierServiceRequest }
+  | { kind: 'cancel'; id: string; request?: SupplierServiceRequest }
   | { kind: 'withdrawQuote'; id: string }
   | { kind: 'quote'; request: SupplierServiceRequest }
   | { kind: 'recordPayment'; request: SupplierServiceRequest };
@@ -53,7 +55,7 @@ type Asking =
  * so that whoever shows the request reads it again.
  */
 export function useRequestActions(onChanged?: () => void): RequestActions {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const take = useTakeServiceRequest();
   const acceptBackup = useAcceptServiceRequestAsBackup();
   const complete = useCompleteServiceRequest();
@@ -72,8 +74,8 @@ export function useRequestActions(onChanged?: () => void): RequestActions {
   const acceptBackupRequest = useCallback((id: string) => mutateAcceptBackup(id, { onError: onChanged }), [mutateAcceptBackup, onChanged]);
   const completeRequest = useCallback((request: SupplierServiceRequest) => setAsking({ kind: 'complete', request }), []);
   const remindPayment = useCallback((id: string) => mutateRemind(id, { onError: onChanged }), [mutateRemind, onChanged]);
-  const askReject = useCallback((id: string) => setAsking({ kind: 'reject', id }), []);
-  const askCancel = useCallback((id: string) => setAsking({ kind: 'cancel', id }), []);
+  const askReject = useCallback((id: string, request?: SupplierServiceRequest) => setAsking({ kind: 'reject', id, request }), []);
+  const askCancel = useCallback((id: string, request?: SupplierServiceRequest) => setAsking({ kind: 'cancel', id, request }), []);
   const askQuote = useCallback((request: SupplierServiceRequest) => setAsking({ kind: 'quote', request }), []);
   const askWithdrawQuote = useCallback((id: string) => setAsking({ kind: 'withdrawQuote', id }), []);
   const askRecordPayment = useCallback((request: SupplierServiceRequest) => setAsking({ kind: 'recordPayment', request }), []);
@@ -92,23 +94,25 @@ export function useRequestActions(onChanged?: () => void): RequestActions {
       />
     );
   } else if (asking?.kind === 'reject') {
-    const { id } = asking;
+    const { id, request } = asking;
     dialog = (
       <RejectServiceRequestDialog
         key={id}
         open
+        about={request ? `${requestTitle(request, t)} · ${requestCode(request.id)}` : undefined}
         isPending={reject.isPending}
         onCancel={close}
         onConfirm={(reason) => reject.mutate({ id, reason }, { onSuccess: close, onError: onChanged })}
       />
     );
   } else if (asking?.kind === 'cancel') {
-    const { id } = asking;
+    const { id, request } = asking;
     dialog = (
       <RejectServiceRequestDialog
         key={`cancel-${id}`}
         mode="cancel"
         open
+        about={request ? aboutRequest(request, t, i18n.language, deskMoment) : undefined}
         isPending={cancel.isPending}
         onCancel={close}
         onConfirm={(reason) => cancel.mutate({ id, reason }, { onSuccess: close, onError: onChanged })}
@@ -128,7 +132,7 @@ export function useRequestActions(onChanged?: () => void): RequestActions {
   } else if (asking?.kind === 'withdrawQuote') {
     const { id } = asking;
     dialog = (
-      <ConfirmationDialog
+      <ConfirmationDialog look="desk"
         key={`withdraw-${id}`}
         open
         onOpenChange={(open) => {
@@ -148,6 +152,7 @@ export function useRequestActions(onChanged?: () => void): RequestActions {
     dialog = (
       <RecordPaymentDialog
         key={`record-${request.id}`}
+        about={aboutRequest(request, t, i18n.language, deskDay)}
         online={request.paymentMode === 'Online'}
         isPending={recordPayment.isPending}
         onCancel={close}

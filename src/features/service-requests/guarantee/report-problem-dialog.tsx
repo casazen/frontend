@@ -1,15 +1,18 @@
+import { PhotoDropZone } from '@/components/shared/desk/photo-drop-zone';
+import { Send } from 'lucide-react';
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { DISPUTE_PHOTO_MAX, SERVICE_DISPUTE_ASKS, SERVICE_DISPUTE_REASONS, type ServiceDisputeAsk } from '@/types/service-dispute';
+import { DISPUTE_PHOTO_MAX, DISPUTE_PHOTO_TYPES, SERVICE_DISPUTE_ASKS, SERVICE_DISPUTE_REASONS, type ServiceDisputeAsk } from '@/types/service-dispute';
 import type { ServicePaymentTermTexts } from '@/queries/use-service-payment-terms';
 import type { ServiceRequest } from '@/types/service-request';
 import { attachedProof, attachedProofText } from '../lib/work-proof';
 import { sortPickedPhotos, type PhotoFailure } from './dispute-photo-upload';
-import { PhotoFailures, PhotoPickButton, PickedPhotos } from './dispute-photos';
+import { PhotoFailures, PickedPhotos } from './dispute-photos';
 
 const TEXT_MAX = 1000;
 
@@ -62,7 +65,7 @@ export function ReportProblemDialog({ request, deadline, terms, withEvidence, bu
   if (sentWithFailures) {
     return (
       <Dialog open onOpenChange={(open) => !open && onCancel()}>
-        <DialogContent data-testid="host-guarantee-report-dialog" data-phase="sent">
+        <DialogContent className={DESK_DIALOG} data-testid="host-guarantee-report-dialog" data-phase="sent">
           <DialogHeader>
             <DialogTitle>{t('serviceGuarantee.report.sentTitle')}</DialogTitle>
             <DialogDescription>{t('serviceGuarantee.report.sentPhotosFailed')}</DialogDescription>
@@ -80,18 +83,18 @@ export function ReportProblemDialog({ request, deadline, terms, withEvidence, bu
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto" data-testid="host-guarantee-report-dialog">
+      <DialogContent className={cn(DESK_DIALOG, 'max-h-[92vh] overflow-y-auto')} data-testid="host-guarantee-report-dialog">
         <DialogHeader>
           <DialogTitle>{t('serviceGuarantee.report.title')}</DialogTitle>
           <DialogDescription>{t('serviceGuarantee.report.text', { reply: terms.supplierReply, close: terms.close })}</DialogDescription>
         </DialogHeader>
-        {deadline ? <p className="text-sm text-muted-foreground">{t('serviceGuarantee.report.deadline', { when: deadline })}</p> : null}
+        {deadline ? <p className="text-[13px] font-semibold">{t('serviceGuarantee.report.deadline', { when: deadline })}</p> : null}
 
-        <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-medium">{t('serviceGuarantee.report.reasonLegend')}</legend>
+        <fieldset>
+          <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('serviceGuarantee.report.reasonLegend')}</legend>
           {SERVICE_DISPUTE_REASONS.map((code) => (
-            <label key={code} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm has-[:checked]:border-primary">
-              <input type="radio" name="host-problem-reason" value={code} checked={reason === code} onChange={() => setReason(code)} />
+            <label key={code} className="flex min-h-7 items-center gap-3 text-sm pointer-coarse:min-h-11">
+              <input type="radio" className="ms-1 size-4.5 accent-(--ink-800)" name="host-problem-reason" value={code} checked={reason === code} onChange={() => setReason(code)} />
               <span>{t(`serviceDispute.reasons.${code}`)}</span>
             </label>
           ))}
@@ -102,8 +105,20 @@ export function ReportProblemDialog({ request, deadline, terms, withEvidence, bu
           ) : null}
         </fieldset>
 
+        {withEvidence ? (
+          <fieldset data-testid="host-guarantee-report-ask">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('serviceGuarantee.report.askLegend')}</legend>
+            {SERVICE_DISPUTE_ASKS.map((code) => (
+              <label key={code} className="flex min-h-7 items-center gap-3 text-sm pointer-coarse:min-h-11">
+                <input type="radio" className="ms-1 size-4.5 accent-(--ink-800)" name="host-problem-ask" value={code} checked={ask === code} onChange={() => setAsk(code)} />
+                <span>{t(`serviceDispute.asks.${code}`)}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+
         <div className="space-y-1">
-          <label htmlFor={textId} className="text-sm font-medium">
+          <label htmlFor={textId} className="text-sm font-semibold">
             {t('serviceGuarantee.report.textLabel')}
           </label>
           <Textarea
@@ -116,6 +131,7 @@ export function ReportProblemDialog({ request, deadline, terms, withEvidence, bu
             onChange={(event) => setText(event.target.value)}
             data-testid="host-guarantee-report-text"
           />
+          <p aria-hidden="true" className="text-right text-xs font-semibold tabular-nums text-muted-foreground">{text.trim().length}/{TEXT_MAX}</p>
           <p id={hintId} className="text-xs text-muted-foreground">
             {t('serviceGuarantee.report.textHint')}
             {reason === 'other' ? ` ${t('serviceGuarantee.report.textHintOther')}` : ''}
@@ -127,42 +143,26 @@ export function ReportProblemDialog({ request, deadline, terms, withEvidence, bu
           ) : null}
         </div>
 
-        {withEvidence ? (
-          <fieldset className="space-y-2" data-testid="host-guarantee-report-ask">
-            <legend className="mb-1 text-sm font-medium">{t('serviceGuarantee.report.askLegend')}</legend>
-            {SERVICE_DISPUTE_ASKS.map((code) => (
-              <label key={code} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm has-[:checked]:border-primary">
-                <input type="radio" name="host-problem-ask" value={code} checked={ask === code} onChange={() => setAsk(code)} />
-                <span>{t(`serviceDispute.asks.${code}`)}</span>
-              </label>
-            ))}
-          </fieldset>
-        ) : null}
-
         {proof || withEvidence ? (
-          <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-sm" data-testid="host-guarantee-report-proof">
+          <div className="space-y-2" data-testid="host-guarantee-report-proof">
             {proof ? (
               <>
-                <p className="flex items-center gap-2 font-semibold">
-                  <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success-foreground" />
-                  {t('serviceGuarantee.report.proofTitle')}
-                </p>
-                <p data-testid="host-guarantee-report-proof-summary">
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('serviceGuarantee.report.proofTitle')}</h3>
+                <p className="text-xs text-muted-foreground" data-testid="host-guarantee-report-proof-summary">
                   {attachedProofText(proof, t, true)}. {t('serviceGuarantee.report.proofNothingToDo')}
                 </p>
               </>
             ) : null}
             {withEvidence ? (
               <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <PhotoPickButton
-                    label={t('serviceGuarantee.report.addPhoto')}
-                    disabled={busy || photos.length >= DISPUTE_PHOTO_MAX}
-                    onFiles={addPhotos}
-                    testId="host-guarantee-report-photo"
-                  />
-                  <span className="text-xs text-muted-foreground">{t('serviceGuarantee.report.photoHint', { max: DISPUTE_PHOTO_MAX })}</span>
-                </div>
+                <PhotoDropZone
+                  label={t('serviceGuarantee.report.addPhoto')}
+                  hint={t('serviceGuarantee.report.photoHint', { max: DISPUTE_PHOTO_MAX })}
+                  accept={DISPUTE_PHOTO_TYPES.join(',')}
+                  disabled={busy || photos.length >= DISPUTE_PHOTO_MAX}
+                  onFiles={addPhotos}
+                  testId="host-guarantee-report-photo"
+                />
                 <PickedPhotos files={photos} onRemove={(index) => setPhotos(photos.filter((_, at) => at !== index))} testId="host-guarantee-report-photos" />
                 <PhotoFailures failures={rejected} testId="host-guarantee-report-photo-rejected" />
               </div>
@@ -175,6 +175,7 @@ export function ReportProblemDialog({ request, deadline, terms, withEvidence, bu
             {t('serviceGuarantee.report.back')}
           </Button>
           <Button onClick={submit} loading={busy} disabled={busy} data-testid="host-guarantee-report-send">
+            <Send aria-hidden="true" className="size-4" />
             {t('serviceGuarantee.report.send')}
           </Button>
         </DialogFooter>

@@ -61,7 +61,7 @@ Nell’area **Gestionale** trovi le pagine di presentazione di CasaZen. Puoi sce
 | Sito di presentazione, guide per comune, calcolatori, documenti legali | **CasaZen**. Le guide sono riviste da una persona prima della pubblicazione |
 | Il tuo sito di prenotazione e le pagine delle tue case | **Tu**: [[sito-prenotazione]] |
 | Le tue case nella ricerca di CasaZen | **Tu**, con la pubblicazione delle case: una casa che non è «Pubblicata» non compare |
-| Informativa privacy e termini del tuo sito | **Tu**, da «Documenti sito» |
+| Informativa privacy e termini del tuo sito | **Tu**, da «Documenti del sito» |
 | Documenti legali di CasaZen (termini, privacy, accordo sul trattamento dei dati) | **CasaZen** |
 
 Non puoi modificare le guide per comune né i calcolatori: sono contenuti di CasaZen. Sono **informazioni generali, non consulenza legale**: l'host resta responsabile degli adempimenti.
@@ -79,7 +79,7 @@ Come CasaZen usa queste regole dentro l'app: [[imposta-soggiorno-documenti]], [[
 ### I documenti legali di CasaZen
 In fondo alle pagine di CasaZen trovi **«Documenti legali»** (indirizzo `/legale`) con: **Termini di Servizio**, **Informativa Privacy**, **Data Processing Agreement** (accordo sul trattamento dei dati) e **Sub-responsabili del trattamento** (l'elenco dei fornitori che trattano dati personali per CasaZen, con finalità, società e sede, luogo del trattamento ed eventuale trasferimento fuori dallo Spazio economico europeo). Ogni documento mostra la **versione** e la data di entrata in vigore; sono **solo in italiano**. Se un testo non è ancora pronto la pagina dice «Il testo di questo documento è in preparazione e sarà pubblicato qui»; se esiste una copia ufficiale, c'è il pulsante «Apri la copia ufficiale del documento».
 
-Non sono i documenti del tuo sito: quelli (informativa privacy e termini di prenotazione agli ospiti) li scrivi e pubblichi tu da **Impostazioni › Documenti sito** ([[sito-prenotazione]]). Sul dominio di un host i documenti legali di CasaZen rimandano al sito di CasaZen.
+Non sono i documenti del tuo sito: quelli (informativa privacy e termini di prenotazione agli ospiti) li scrivi e pubblichi tu da **Impostazioni › Documenti del sito** ([[sito-prenotazione]]). Sul dominio di un host i documenti legali di CasaZen rimandano al sito di CasaZen.
 
 ### Cosa viene trovato dai motori di ricerca
 - I motori di ricerca possono mostrare le pagine di **Gestionale**, le guide e i calcolatori per comune, il portale **Cerca casa** senza filtri e le pagine pubbliche dei singoli host. Ogni sito di prenotazione con almeno una casa pubblicata compare nelle mappe del sito (sitemap).
@@ -120,7 +120,7 @@ Il risultato è una **stima**: non è un conteggio ufficiale.
 Puoi cercare dal telefono o dal computer, senza creare un account.
 1. Scegli **Cerca casa** (`/search`) in alto. Sul telefono tocca la barra di ricerca per aprire le opzioni.
 2. In **Dove** scegli la destinazione, in **Quando** indica arrivo e partenza e in **Chi** indica il numero di ospiti.
-3. Premi **Cerca** sul computer o **Cerca disponibilità** sul telefono. Usa **Filtri** e l’ordinamento per restringere i risultati. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi **Servizi** o **Dettagli** sotto la foto per confrontarli senza uscire dall’elenco. **Mappa** mostra la zona delle case. **Elenco** chiude la mappa.
+3. Premi **Cerca** sul computer o **Cerca disponibilità** sul telefono. Apri **Filtri** per restringere i risultati e scegliere l’ordine: accanto al nome del pulsante vedi quanti filtri sono attivi. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi **Servizi** o **Dettagli** sotto la foto per confrontarli senza uscire dall’elenco. **Mappa** mostra la zona delle case. **Elenco** chiude la mappa.
 4. **Vedi casa** apre il sito dell’host con le date e il numero di ospiti scelti. **Torna ai risultati** ritrova la ricerca quando hai aperto la scheda nella stessa finestra.
 5. Controlla il preventivo, poi scegli **Vai alla prenotazione** ([[sito-prenotazione#come-prenota-un-ospite-dal-tuo-sito]]). Se è richiesto un soggiorno di più notti, trovi il minimo accanto alle date nel primo passaggio.
 
@@ -171,7 +171,7 @@ Perché non è «Pubblicata»: deve essere in affitto breve, attiva, non in paus
 Significa che CasaZen non ha ancora la tariffa di quel comune: verifica la tariffa e le esenzioni sul sito del Comune.
 
 ### Dove trovo l'informativa privacy del mio sito di prenotazione?
-In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritta tu in **Documenti sito**.
+In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritta tu in **Documenti del sito**.
 
 ### Voglio prenotare una casa vacanza: dove vado?
 Scegli **Cerca casa** in alto. Indica la destinazione, le date e il numero di ospiti. Scegli un alloggio e completa la prenotazione sul sito dell’host ([[pagine-pubbliche#cercare-una-casa-dal-sito-di-casazen]]).

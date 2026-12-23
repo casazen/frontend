@@ -53,7 +53,7 @@ export function ListFilterRow<Row>({ list, listState, rows, chipRows, chipCounts
       <FilterBar
         search={list.search ? (
           <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })}
-            className="md:max-w-70 md:basis-70 md:shrink-0 md:grow-0" />
+            className="min-w-0 flex-1 basis-60 md:max-w-70 md:basis-70 md:shrink-0 md:grow-0" />
         ) : undefined}
         chips={(list.chips ?? []).filter((chip) => !chip.hidden).map((chip) => {
           const count = mode === 'server' ? chipCounts?.[chip.id] : chipCount(chip, chipRows);

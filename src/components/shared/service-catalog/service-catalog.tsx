@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutGrid, Search, SlidersHorizontal, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { ServiceCover } from './service-cover';
 
 const SORT_OPTIONS = ['', 'low', 'high', 'az'] as const;
@@ -50,25 +51,27 @@ export function ServiceCatalog({ items, renderAction, language, search = true, c
     return sort === 'low' ? a.price - b.price : b.price - a.price;
   });
   const selectStyle = 'min-h-11 max-w-full rounded-lg border bg-background px-3 text-sm';
-  const activeFilters = [seller, status, max].filter(Boolean).length;
+  const activeFilters = [seller, status, max, !compact && sort].filter(Boolean).length;
   function reset() { setTerm(''); setCategory(''); setSeller(''); setStatus(''); setMax(''); setSort(''); }
+  const sortSelect = <select className={selectStyle} aria-label={t('sort')} value={sort} onChange={e => setSort(e.target.value)}>
+    {SORT_OPTIONS.map(k => <option key={k} value={k}>{t(k || 'sort')}</option>)}
+  </select>;
   return <section className="grid min-w-0 gap-3">
-    <div className="service-catalog-toolbar flex flex-wrap gap-2">
-      {search && <label className="flex min-h-11 min-w-[min(100%,12rem)] flex-1 items-center gap-2 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
+    <div className={cn('service-catalog-toolbar flex flex-wrap items-center gap-2', !compact && 'md:flex-nowrap')}>
+      {search && <label className={cn('flex min-h-11 flex-1 items-center gap-2 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring', compact ? 'min-w-[min(100%,12rem)]' : 'min-w-0 md:w-70 md:flex-none')}>
         <Search className="size-4 shrink-0" aria-hidden="true" /><input type="search" aria-label={searchLabel ?? t('search')} placeholder={searchLabel ?? t('search')}
           className="min-w-0 flex-1 bg-transparent py-2" value={term} onChange={e => setTerm(e.target.value)} /></label>}
-      <Button variant="outline" type="button" aria-expanded={filters} onClick={() => setFilters(!filters)}><SlidersHorizontal />{t('filters')}{activeFilters > 0 && ` (${activeFilters})`}</Button>
-      <select className={selectStyle} aria-label={t('sort')} value={sort} onChange={e => setSort(e.target.value)}>
-        {SORT_OPTIONS.map(k => <option key={k} value={k}>{t(k || 'sort')}</option>)}
-      </select>
+      {categories.length > (compact ? 1 : 0) && <div className={cn('service-catalog-chips -m-1 flex min-w-0 gap-2 overflow-x-auto p-1', compact ? 'order-last basis-full' : 'max-md:order-last max-md:basis-full md:flex-1')}>{['', ...categories].map(c => <button type="button" key={c} aria-pressed={c === category}
+      className="min-h-11 shrink-0 whitespace-nowrap rounded-full border bg-card px-3 text-sm font-medium aria-pressed:bg-foreground aria-pressed:text-background" onClick={() => setCategory(c)}>{c || <><LayoutGrid className="mr-1 inline size-4" />{t('all')}</>}</button>)}</div>}
+      <Button variant="outline" type="button" className={cn('shrink-0', !compact && 'ms-auto')} aria-expanded={filters} onClick={() => setFilters(!filters)}><SlidersHorizontal />{t('filters')}{activeFilters > 0 && ` (${activeFilters})`}</Button>
+      {compact && sortSelect}
     </div>
-    {filters && <div className="flex flex-wrap gap-3 rounded-xl border bg-card p-3">
+    {filters && <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3">
+      {!compact && sortSelect}
       {sellers.length > 1 && <label className="grid gap-1 text-sm">{t('seller')}<select className={selectStyle} value={seller} onChange={e => setSeller(e.target.value)}><option value="">{t('any')}</option>{sellers.map(s => <option key={s}>{s}</option>)}</select></label>}
       {states.length > 0 && <label className="grid gap-1 text-sm">{t('visibility')}<select className={selectStyle} value={status} onChange={e => setStatus(e.target.value)}><option value="">{t('any')}</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>}
       <label className="grid gap-1 text-sm">{t('max')}<input className={selectStyle} type="number" min="0" step="any" value={max} onChange={e => setMax(e.target.value)} /></label>
     </div>}
-    {categories.length > (compact ? 1 : 0) && <div className="service-catalog-chips flex flex-wrap gap-2">{['', ...categories].map(c => <button type="button" key={c} aria-pressed={c === category}
-      className="min-h-11 rounded-md border bg-card px-3 text-sm font-medium aria-pressed:bg-foreground aria-pressed:text-background" onClick={() => setCategory(c)}>{c || <><LayoutGrid className="mr-1 inline size-4" />{t('all')}</>}</button>)}</div>}
     <div className="flex items-center justify-between text-sm text-muted-foreground"><span role="status">{t('results', { count: rows.length })}</span>
       {(query || category || sort || activeFilters > 0) && <button type="button" className="service-catalog-reset min-h-11 underline" onClick={reset}>{t('reset')}</button>}</div>
     {rows.length === 0 && <p>{empty && items.length === 0 ? empty : t('none')}</p>}

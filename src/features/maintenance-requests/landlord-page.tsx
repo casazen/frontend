@@ -2,9 +2,9 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { leaseSheetPath } from '@/features/leases/lib/lease-next-step';
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CheckCheck, CircleCheck, CircleX, Clock3, SlidersHorizontal, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Camera, CheckCheck, CircleCheck, CircleX, Clock3, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { StatusPill } from '@/components/shared/status/status-pill';
-import { Select } from '@/components/ui/select';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -61,17 +61,15 @@ export function LandlordMaintenanceList({ leaseId, heading = false }: { leaseId:
       ) : null}
       {items.length === 0 ? <p className="text-sm text-foreground/70">{t('maintenanceRequest.landlord.empty')}</p> : null}
       {(items.length > 1 || status !== 'all') && (
-        <label className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3 text-sm font-medium">
-          <SlidersHorizontal className="size-4 text-primary-text" aria-hidden="true" />
-          {t('longRentRequests.list.columns.status')}
-          <Select wrapperClassName="w-auto max-w-full" value={status} onChange={event => {
-            const next = MAINTENANCE_STATUSES.find(value => value === event.target.value);
-            setStatus(next ?? 'all');
-          }}>
-            <option value="all">{t('longRentRequests.list.tabs.all')}</option>
-            {MAINTENANCE_STATUSES.map(value => <option key={value} value={value}>{t(`maintenanceRequest.status.${value}`)}</option>)}
-          </Select>
-        </label>
+        <FilterRow
+          label={t('listView.filters.title')}
+          pillsLabel={t('longRentRequests.list.columns.status')}
+          pills={(['all', ...MAINTENANCE_STATUSES] as const).map((value) => (
+            <FilterPill key={value} aria-pressed={status === value} count={value === 'all' ? items.length : items.filter((item) => item.status === value).length} onClick={() => setStatus(value)} data-testid={`maintenance-filter-${value}`}>
+              {t(value === 'all' ? 'longRentRequests.list.tabs.all' : `maintenanceRequest.status.${value}`)}
+            </FilterPill>
+          ))}
+        />
       )}
       {items.length > 0 && visible.length === 0 && <p role="status">{t('longRentRequests.list.noResults.title')}</p>}
       <ul className="grid min-w-0 gap-4 xl:grid-cols-2">

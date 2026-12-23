@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Inbox, Scale } from 'lucide-react';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterRow } from '@/components/shared/filter-row';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -158,9 +159,7 @@ function PropertyBalancesBody() {
   return (
     <div className="space-y-4" data-testid="property-balances-page">
       <PageHeader title={t('ownerMonthly.balances.title')} description={t('ownerMonthly.balances.description')} icon={Scale} crumbs="auto" />
-      <div className="flex flex-wrap items-end gap-4">
-        <OwnerFilter value={ownerId} onChange={setOwner} allowAll />
-      </div>
+      <FilterRow label={t('listView.filters.title')} start={<OwnerFilter bare value={ownerId} onChange={setOwner} allowAll />} />
       <p className="text-sm text-foreground/70">{t('ownerMonthly.balances.hint')}</p>
       {content}
     </div>

@@ -20,6 +20,13 @@ registerDetail('booking', {
   title: 'detailDrawer.booking.title',
   Content: lazy(() => import('@/features/bookings/booking-drawer').then((module) => ({ default: module.BookingDrawerContent }))),
   pageHref: (id) => `/app/short-rent/bookings/${id}`,
+  panel: {
+    flag: 'plannerCompact',
+    Name: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerUnit }))),
+    Steps: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerSteps }))),
+    Note: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerNote }))),
+    PhoneActions: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerPhoneActions }))),
+  },
 });
 
 registerDetail('ical', {
@@ -33,6 +40,7 @@ registerDetail('block', {
 });
 
 registerDetail('intervention', {
+  look: 'desk',
   title: lazy(() => import('@/features/service-requests/interventions/intervention-drawer').then((module) => ({ default: module.InterventionDrawerTitle }))),
   Content: lazy(() => import('@/features/service-requests/interventions/intervention-drawer').then((module) => ({ default: module.InterventionDrawerContent }))),
   pageHref: (id) => interventionPath(id),

@@ -1,58 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, SlidersHorizontal, ArrowUpDown, Funnel, X } from 'lucide-react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowUpDown, Bookmark, Check, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
+import { FilterPill, FilterRow, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Segmented } from '@/components/ui/segmented';
 import { toastUndo } from '@/lib/toast-undo';
-import { formatStayDate } from '@/lib/stay-dates';
-import { cn } from '@/lib/utils';
-import { chipCount, resolveOptions } from './list-data';
-import { activeFilterCount, isSameView, parseDateRange, parseMultiValue, presetToState, readListState, viewQuery } from './list-state';
+import { chipCount } from './list-data';
+import { activeFilterCount, isRefined, isSameView, presetToState, readListState, viewQuery } from './list-state';
+import { ListColumnsDialog, ListDeleteViewsDialog, ListFilterForm, ListSaveViewDialog, ListSortDialog } from './list-panels';
 import { ListFilterRow } from './list-filter-row';
-import { ListColumnsDialog, ListDeleteViewsDialog, ListFilterPanel, ListSaveViewDialog, ListSortDialog } from './list-panels';
 import { ListSearchBox } from './list-search-box';
 import { useReturnFocus } from './use-return-focus';
-import type { ListDefinition, ListFilter, ListMode } from './list-types';
+import type { ListDefinition, ListMode } from './list-types';
 import type { UseListState } from './use-list-state';
 import type { UseSavedViews } from './use-saved-views';
 
-/** The title of a group in a menu: `foreground/70`, because the `muted-foreground` of the label is 4.36:1 on white and a text needs 4.5:1. */
-const MENU_LABEL = 'text-foreground/70';
+const VIEW_GROUP = 'pt-1 text-xs text-foreground/70';
 
-const ROUND_CONTROL = 'rounded-full h-10! bg-card px-3.5 max-md:h-11! max-md:text-[0.8125rem]';
-
-function filterTagText<Row>(filter: ListFilter<Row>, value: string, rows: readonly Row[], t: TFunction, language: string): string {
-  if (filter.type === 'date') {
-    const { from, to } = parseDateRange(value);
-    const show = (date: string) => formatStayDate(date, language, { day: 'numeric', month: 'short', year: 'numeric' });
-    const text = from && to ? t('listView.filters.rangeBoth', { from: show(from), to: show(to) }) : from ? t('listView.filters.rangeFrom', { date: show(from) }) : t('listView.filters.rangeTo', { date: show(to ?? '') });
-    return `${filter.label}: ${text}`;
-  }
-  const options = resolveOptions(filter.options, rows);
-  const labelOf = (id: string) => options.find((option) => option.value === id)?.label ?? id;
-  const text = filter.type === 'multi' ? parseMultiValue(value).map(labelOf).join(', ') : labelOf(value);
-  return `${filter.label}: ${text}`;
-}
-
-type PanelName = 'filters' | 'columns' | 'sort' | 'save-view' | 'delete-views';
+type MenuName = 'filters' | 'views' | 'actions';
+type PanelName = 'columns' | 'sort' | 'save-view' | 'delete-views';
 
 export interface ListToolbarProps<Row> {
   list: ListDefinition<Row>;
   listState: UseListState;
   rows: readonly Row[];
   chipRows: readonly Row[];
+  filterStart?: ReactNode;
+  filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   mode: ListMode;
   savedViews: UseSavedViews;
@@ -64,14 +39,16 @@ export interface ListToolbarProps<Row> {
 }
 
 export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
-  return props.list.singleRow ? <ListFilterRow {...props} /> : <FullToolbar {...props} />;
+  return props.list.singleRow ? <ListFilterRow {...props} /> : <SharedFilterRow {...props} />;
 }
 
-function FullToolbar<Row>({
+function SharedFilterRow<Row>({
   list,
   listState,
   rows,
   chipRows,
+  filterStart,
+  filterPills,
   chipCounts,
   mode,
   savedViews,
@@ -81,38 +58,18 @@ function FullToolbar<Row>({
   selectMode,
   onToggleSelectMode,
 }: ListToolbarProps<Row>) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { state } = listState;
-  const [panel, setPanel] = useState<PanelName | null>(null);
+  const [panel, setPanel] = useState<MenuName | PanelName | null>(null);
   const { remember, onCloseAutoFocus } = useReturnFocus();
   const filtersButton = useRef<HTMLButtonElement>(null);
   const viewsButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
+  const openingAnother = useRef(false);
 
   const chips = list.chips ?? [];
-  const bookings = list.key === 'bookings';
-  const oneRow = list.key === 'properties';
-  const invoiceStatus = list.key === 'platform-invoices';
-  const statusBar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const bar = statusBar.current;
-    if (!bar) return;
-    const revealStatus = () => {
-      if (bar.scrollWidth <= bar.clientWidth) return;
-      const active = bar.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!active) return;
-      const { left, right } = active.getBoundingClientRect();
-      const bounds = bar.getBoundingClientRect();
-      if (left < bounds.left) bar.scrollLeft += left - bounds.left;
-      if (right > bounds.right) bar.scrollLeft += right - bounds.right;
-    };
-    revealStatus();
-    const observer = new ResizeObserver(revealStatus);
-    observer.observe(bar);
-    return () => observer.disconnect();
-  }, [state.chip, i18n.language]);
-  const compact = oneRow || bookings;
-  const nFilters = activeFilterCount(state);
+  const apart = list.menusInRow === true;
+  const hasFilters = Boolean(list.filters?.length);
   const presets = list.views ?? [];
   const sortable = list.columns.some((column) => column.sort);
   const canChooseColumns = list.columns.some((column) => !column.always);
@@ -121,208 +78,142 @@ function FullToolbar<Row>({
   const savedNow = savedViews.views.find((view) => isSameView(list, readListState(list, new URLSearchParams(view.query)), state));
   const viewNow = presetNow ? `preset:${presetNow.id}` : savedNow ? `saved:${savedNow.id}` : '';
 
-  const open = (name: PanelName, from: HTMLElement | null) => {
-    remember(from);
+  const hasViews = presets.length > 0 || savedViews.enabled;
+  const hasListActions = canChooseColumns || sortable || Boolean(exportLabel) || hasBulk;
+
+  const openFrom = (button: RefObject<HTMLButtonElement | null>, name: PanelName) => {
+    openingAnother.current = true;
+    remember(button.current);
     setPanel(name);
   };
+  const closeFilters = () => setPanel(null);
+  const applyView = (apply: () => void) => {
+    apply();
+    closeFilters();
+  };
 
-  const tags = [
-    ...(state.q.trim() ? [{ id: 'q', text: t('listView.tags.search', { q: state.q.trim() }), remove: () => listState.setQ('') }] : []),
-    ...(list.filters ?? []).flatMap((filter) => {
-      const value = state.filters[filter.id];
-      if (!value) return [];
-      const rest = { ...state.filters };
-      delete rest[filter.id];
-      return [{ id: `f_${filter.id}`, text: filterTagText(filter, value, rows, t, i18n.language), remove: () => listState.setFilters(rest) }];
-    }),
-  ];
+  const menuProps = (name: MenuName, button: RefObject<HTMLButtonElement | null>) => ({
+    open: panel === name,
+    onOpenChange: (next: boolean) => {
+      if (next) remember(button.current);
+      setPanel(next ? name : null);
+    },
+    onCloseAutoFocus: (event: Event) => {
+      if (openingAnother.current) {
+        openingAnother.current = false;
+        event.preventDefault();
+        return;
+      }
+      onCloseAutoFocus(event);
+    },
+  });
+
+  const viewItems = (
+    <>
+      {presets.length > 0 ? <p className={VIEW_GROUP}>{t('listView.views.presets')}</p> : null}
+      {presets.map((view) => (
+        <FiltersItem key={view.id} icon={presetNow?.id === view.id ? Check : undefined} aria-pressed={presetNow?.id === view.id} onClick={() => applyView(() => listState.applyPreset(view.state))}>
+          {view.label}
+        </FiltersItem>
+      ))}
+      {savedViews.views.length > 0 ? <p className={VIEW_GROUP}>{t('listView.views.mine')}</p> : null}
+      {savedViews.views.map((view) => (
+        <FiltersItem key={view.id} icon={viewNow === `saved:${view.id}` ? Check : undefined} aria-pressed={viewNow === `saved:${view.id}`} onClick={() => applyView(() => listState.applyQuery(view.query))}>
+          {view.name}
+        </FiltersItem>
+      ))}
+      {savedViews.enabled ? <FiltersItem icon={Bookmark} onClick={() => openFrom(apart ? viewsButton : filtersButton, 'save-view')}>{t('listView.views.saveItem')}</FiltersItem> : null}
+      {savedViews.enabled && savedViews.views.length > 0 ? <FiltersItem icon={Trash2} onClick={() => openFrom(apart ? viewsButton : filtersButton, 'delete-views')}>{t('listView.views.deleteItem')}</FiltersItem> : null}
+    </>
+  );
+  const actionItems = (
+    <>
+      {canChooseColumns ? <FiltersItem icon={Columns3} onClick={() => openFrom(apart ? moreButton : filtersButton, 'columns')}>{t('listView.more.columns')}</FiltersItem> : null}
+      {sortable ? <FiltersItem icon={ArrowUpDown} onClick={() => openFrom(apart ? moreButton : filtersButton, 'sort')}>{t('listView.more.sort')}</FiltersItem> : null}
+      {exportLabel ? <FiltersItem icon={Download} onClick={() => applyView(onExport)} data-testid="list-export">{exportLabel}</FiltersItem> : null}
+      {hasBulk ? (
+        <FiltersItem icon={ListChecks} className="md:hidden" onClick={() => applyView(onToggleSelectMode)} data-testid="list-select-mode">
+          {selectMode ? t('listView.select.done') : t('listView.select.start')}
+        </FiltersItem>
+      ) : null}
+    </>
+  );
 
   return (
-    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5', oneRow && 'border-b-0 md:pb-5 md:flex-row md:flex-wrap md:items-center')} data-testid="list-toolbar">
-      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28", oneRow && "md:contents md:[&>form]:max-w-[18.75rem] md:[&_input]:h-10 md:[&_input]:min-h-10")}>
-        {list.search ? (
-          <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
-        ) : null}
-
-        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2", oneRow && "md:order-2")}>
-          {list.filters && list.filters.length > 0 ? (
-            <Button
-              ref={filtersButton}
-              type="button"
-              variant={nFilters > 0 ? 'soft' : 'outline'}
-              size="sm"
-              aria-haspopup="dialog"
-              data-testid="list-filters-button"
-              className={oneRow ? cn(ROUND_CONTROL, nFilters > 0 && 'bg-primary-soft') : undefined}
-              onClick={(event) => open('filters', event.currentTarget)}
-            >
-              {oneRow ? <Funnel className="size-3.5" aria-hidden="true" /> : <SlidersHorizontal className="size-4" aria-hidden="true" />}
-              <span className={bookings ? 'max-md:sr-only' : undefined}>{nFilters > 0 ? t('listView.filters.buttonCount', { count: nFilters }) : t('listView.filters.button')}</span>
-              {bookings && nFilters > 0 && <span aria-hidden="true" className="md:hidden">{nFilters}</span>}
-            </Button>
-          ) : null}
-
-          {presets.length > 0 || savedViews.enabled ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button ref={viewsButton} type="button" variant="outline" size="sm" aria-label={t('listView.views.button')} data-testid="list-views-button" className={cn('pointer-coarse:min-w-11', oneRow && ROUND_CONTROL)}>
-                  <Bookmark className="size-4" aria-hidden="true" />
-                  <span className="max-w-48 truncate max-md:sr-only">{presetNow?.label ?? savedNow?.name ?? t('listView.views.button')}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-56">
-                <DropdownMenuRadioGroup
-                  value={viewNow}
-                  onValueChange={(value) => {
-                    const [kind, ...rest] = value.split(':');
-                    const id = rest.join(':');
-                    if (kind === 'preset') {
-                      const preset = presets.find((view) => view.id === id);
-                      if (preset) listState.applyPreset(preset.state);
-                    } else {
-                      const saved = savedViews.views.find((view) => view.id === id);
-                      if (saved) listState.applyQuery(saved.query);
-                    }
-                  }}
-                >
-                  {presets.length > 0 ? <DropdownMenuLabel className={MENU_LABEL}>{t('listView.views.presets')}</DropdownMenuLabel> : null}
-                  {presets.map((view) => (
-                    <DropdownMenuRadioItem key={view.id} value={`preset:${view.id}`} className="pointer-coarse:min-h-11">
-                      {view.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                  {savedViews.views.length > 0 ? <DropdownMenuLabel className={MENU_LABEL}>{t('listView.views.mine')}</DropdownMenuLabel> : null}
-                  {savedViews.views.map((view) => (
-                    <DropdownMenuRadioItem key={view.id} value={`saved:${view.id}`} className="pointer-coarse:min-h-11">
-                      {view.name}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-                {savedViews.enabled ? (
-                  <>
-                    {presets.length > 0 || savedViews.views.length > 0 ? <DropdownMenuSeparator /> : null}
-                    <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11" onSelect={() => open('save-view', viewsButton.current)}>
-                      {t('listView.views.saveItem')}
-                    </DropdownMenuItem>
-                    {savedViews.views.length > 0 ? (
-                      <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11" onSelect={() => open('delete-views', viewsButton.current)}>
-                        {t('listView.views.deleteItem')}
-                      </DropdownMenuItem>
-                    ) : null}
-                  </>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-
-          {canChooseColumns || sortable || exportLabel || hasBulk ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button ref={moreButton} type="button" variant="outline" size="icon" aria-label={t('listView.more.button')} data-testid="list-more-button" className={cn('shrink-0', oneRow && 'rounded-full bg-card md:h-10! md:w-10!')}>
-                  <MoreHorizontal className="size-4" aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-56">
-                {canChooseColumns ? (
-                  <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11" onSelect={() => open('columns', moreButton.current)}>
-                    <Columns3 className="size-4" aria-hidden="true" />
-                    {t('listView.more.columns')}
-                  </DropdownMenuItem>
-                ) : null}
-                {sortable ? (
-                  <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11" onSelect={() => open('sort', moreButton.current)}>
-                    <ArrowUpDown className="size-4" aria-hidden="true" />
-                    {t('listView.more.sort')}
-                  </DropdownMenuItem>
-                ) : null}
-                {exportLabel ? (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11" onSelect={onExport} data-testid="list-export">
-                      <Download className="size-4" aria-hidden="true" />
-                      {exportLabel}
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
-                {hasBulk ? (
-                  <DropdownMenuItem className="gap-2 pointer-coarse:min-h-11 md:hidden" onSelect={onToggleSelectMode} data-testid="list-select-mode">
-                    <ListChecks className="size-4" aria-hidden="true" />
-                    {selectMode ? t('listView.select.done') : t('listView.select.start')}
-                  </DropdownMenuItem>
-                ) : null}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-
-          {list.board ? (
-            <Segmented
-              label={t('listView.layout.label')}
-              value={state.layout}
-              onValueChange={listState.setLayout}
-              className="relative ml-auto md:ml-0"
-              testId="list-layout"
-              options={[
-                { value: 'list', label: <span className="max-md:sr-only">{t('listView.layout.list')}</span>, icon: LayoutList, testId: 'list-layout-list' },
-                { value: 'board', label: <span className="max-md:sr-only">{t('listView.layout.board')}</span>, icon: Columns3, testId: 'list-layout-board' },
-              ]}
-            />
-          ) : null}
-        </div>
-      </div>
-
-      {chips.length > 0 ? (
-        <div ref={invoiceStatus || oneRow ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', oneRow && 'relative gap-2 md:order-1 max-md:-mx-4 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none]', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
-          {chips.map((chip) => {
-            const active = state.chip === chip.id;
-            const alarm = chip.urgent === true;
-            const count = mode === 'server' ? chipCounts?.[chip.id] : chipCount(chip, chipRows);
-            const always = chip.counted === 'always';
-            const Icon = chip.icon;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={active}
-                title={chip.hint}
-                data-testid={`list-chip-${chip.id}`}
-                onClick={() => listState.setChip(chip.id)}
-                className={cn(
-                  'inline-flex min-h-9 min-w-0 max-w-full items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-medium transition-colors pointer-coarse:min-h-11',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                  compact && 'max-md:min-h-11 max-md:gap-1 max-md:px-1.5 max-md:text-[13px]',
-                  bookings && 'max-md:px-1 md:px-3.5',
-                  oneRow && 'px-3.5 font-semibold max-md:shrink-0 max-md:gap-1.5 max-md:px-3.5 md:min-h-10',
-                  invoiceStatus && 'max-md:min-h-11 max-md:shrink-0',
-                  active ? 'border-(--ink-700) bg-(--ink-700) text-white' : oneRow ? 'border-(--stone-400) bg-card text-foreground hover:bg-muted' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
-                )}
+    <div className="flex flex-col gap-3 pb-4" data-testid="list-toolbar">
+      <FilterRow
+        label={t('listView.filters.title')}
+        start={filterStart}
+        searchClassName={apart ? 'max-md:basis-28' : undefined}
+        search={list.search ? <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} /> : null}
+        pillsLabel={t('listView.chips.label')}
+        pillsTestId="list-chips"
+        pills={
+          filterPills ? filterPills : chips.length > 0
+            ? chips.map((chip) => {
+                const count = mode === 'server' ? chipCounts?.[chip.id] : chipCount(chip, chipRows);
+                return (
+                  <FilterPill
+                    key={chip.id}
+                    icon={chip.icon}
+                    aria-pressed={state.chip === chip.id}
+                    title={chip.hint}
+                    count={count}
+                    countLabel={count === undefined ? undefined : t(chip.urgent && count > 0 ? 'listView.chips.needAttention' : 'listView.chips.count', { count })}
+                    data-testid={`list-chip-${chip.id}`}
+                    onClick={() => listState.setChip(chip.id)}
+                  >
+                    {chip.label}
+                  </FilterPill>
+                );
+              })
+            : null
+        }
+        end={
+          <>
+            {list.board ? (
+              <Segmented
+                label={t('listView.layout.label')}
+                value={state.layout}
+                onValueChange={listState.setLayout}
+                testId="list-layout"
+                options={[
+                  { value: 'list', label: <span className="sr-only">{t('listView.layout.list')}</span>, icon: LayoutList, testId: 'list-layout-list' },
+                  { value: 'board', label: <span className="sr-only">{t('listView.layout.board')}</span>, icon: Columns3, testId: 'list-layout-board' },
+                ]}
+              />
+            ) : null}
+            {hasFilters || (!apart && (hasViews || hasListActions)) ? (
+              <FiltersMenu
+                ref={filtersButton}
+                {...menuProps('filters', filtersButton)}
+                count={activeFilterCount(state)}
+                triggerTestId="list-filters-button"
+                panelTestId="list-filters-panel"
               >
-                {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
-                <span className={bookings ? 'break-normal' : 'wrap-anywhere'}>{chip.label}</span>
-                {count !== undefined && (always || count > 0) ? (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-none ring-1 ring-inset',
-                        always && (!alarm || count === 0)
-                          ? cn('min-w-0 bg-transparent px-0 tabular-nums ring-0', oneRow && 'text-[length:inherit]')
-                          : alarm
-                          ? 'bg-danger-soft text-danger-foreground ring-danger-border'
-                          : active
-                            ? 'bg-white/20 text-white ring-white/30'
-                            : 'bg-muted text-foreground ring-border',
-                      )}
-                    >
-                      {count > 99 && !always ? '99+' : count}
-                    </span>
-                    <span className="sr-only">{t(alarm && count > 0 ? 'listView.chips.needAttention' : 'listView.chips.count', { count })}</span>
-                  </>
+                {hasFilters ? <ListFilterForm list={list} rows={rows} state={state} mode={mode} onApply={listState.setFilters} onClose={closeFilters} /> : null}
+                {isRefined(list, hasFilters ? { ...state, filters: {} } : state) ? (
+                  <Button type="button" variant="link" size="sm" className="mt-2 h-auto px-0" onClick={() => applyView(listState.clear)} data-testid="list-clear">
+                    {t('listView.clear')}
+                  </Button>
                 ) : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
+                {hasViews && !apart ? <FiltersSection title={t('listView.views.button')}>{viewItems}</FiltersSection> : null}
+                {hasListActions && !apart ? <FiltersSection title={t('listView.more.button')}>{actionItems}</FiltersSection> : null}
+              </FiltersMenu>
+            ) : null}
+            {apart && hasViews ? (
+              <FiltersMenu ref={viewsButton} {...menuProps('views', viewsButton)} menu={{ title: t('listView.views.button'), icon: Bookmark, label: presetNow?.label ?? savedNow?.name ?? t('listView.views.button') }} triggerTestId="list-views-button">
+                <div className="flex flex-col">{viewItems}</div>
+              </FiltersMenu>
+            ) : null}
+            {apart && hasListActions ? (
+              <FiltersMenu ref={moreButton} {...menuProps('actions', moreButton)} menu={{ title: t('listView.more.button'), icon: MoreHorizontal }} triggerTestId="list-more-button">
+                <div className="flex flex-col">{actionItems}</div>
+              </FiltersMenu>
+            ) : null}
+          </>
+        }
+      />
 
       {selectMode ? (
         <div role="status" className="flex items-center justify-between gap-2 rounded-md bg-muted px-3 py-2 text-sm md:hidden" data-testid="list-select-hint">
@@ -333,36 +224,6 @@ function FullToolbar<Row>({
         </div>
       ) : null}
 
-      {tags.length > 0 ? (
-        <div className={cn('flex flex-wrap items-center gap-1.5 text-sm', oneRow && 'md:order-3 md:w-full')} aria-label={t('listView.tags.label')} role="group" data-testid="list-tags">
-          {tags.map((tag) => (
-            <button
-              key={tag.id}
-              type="button"
-              aria-label={t('listView.tags.remove', { text: tag.text })}
-              onClick={tag.remove}
-              className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-sm bg-muted py-1 pl-3 pr-2 text-sm font-medium hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
-            >
-              <span className="min-w-0 break-words text-left">{tag.text}</span>
-              <X className="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
-            </button>
-          ))}
-          <Button type="button" variant="link" size="sm" className="h-auto px-1" onClick={listState.clear} data-testid="list-clear">
-            {t('listView.clear')}
-          </Button>
-        </div>
-      ) : null}
-
-      <ListFilterPanel
-        list={list}
-        rows={rows}
-        state={state}
-        mode={mode}
-        open={panel === 'filters'}
-        onOpenChange={(next) => !next && setPanel(null)}
-        onApply={listState.setFilters}
-        onCloseAutoFocus={onCloseAutoFocus}
-      />
       <ListColumnsDialog list={list} state={state} open={panel === 'columns'} onOpenChange={(next) => !next && setPanel(null)} onApply={listState.setColumns} onCloseAutoFocus={onCloseAutoFocus} />
       <ListSortDialog list={list} state={state} open={panel === 'sort'} onOpenChange={(next) => !next && setPanel(null)} onApply={listState.setSort} onCloseAutoFocus={onCloseAutoFocus} />
       <ListSaveViewDialog

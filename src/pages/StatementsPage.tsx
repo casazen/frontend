@@ -5,8 +5,8 @@ import { PageHeader } from '@/components/layout/page-header';
 import { AgencyAccessRefused, AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { StaleReadNotice } from '@/components/finance/stale-read-notice';
 import { ErrorState } from '@/components/shared/error-state';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Alert } from '@/components/ui/alert';
-import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { StatementDetail } from '@/components/statements/StatementDetail';
@@ -102,23 +102,22 @@ function StatementsBody() {
       {header}
       {stale && <StaleReadNotice onRetry={() => void refetch()} />}
 
-      <div className="flex flex-wrap items-end gap-4 rounded-2xl border bg-card p-4">
-        <div className="w-full sm:w-64">
-          <label htmlFor="status-filter" className="text-sm font-medium mb-2 block">
-            {t('statement.filter.status')}
-          </label>
-          <Select
-            id="status-filter"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatementStatus | 'all')}
+      <FilterRow
+        label={t('listView.filters.title')}
+        pillsLabel={t('statement.filter.status')}
+        pillsTestId="status-filter"
+        pills={(['all', 'Draft', 'Approved', 'Published'] as const).map((status) => (
+          <FilterPill
+            key={status}
+            aria-pressed={statusFilter === status}
+            count={status === 'all' ? statements?.length ?? 0 : (statements ?? []).filter((statement) => statement.status === status).length}
+            onClick={() => setStatusFilter(status)}
+            data-testid={`status-filter-${status}`}
           >
-            <option value="all">{t('statement.filter.allStatuses')}</option>
-            <option value="Draft">{t('statement.status.draft')}</option>
-            <option value="Approved">{t('statement.status.approved')}</option>
-            <option value="Published">{t('statement.status.published')}</option>
-          </Select>
-        </div>
-      </div>
+            {t(status === 'all' ? 'statement.filter.allStatuses' : `statement.status.${status.toLowerCase()}`)}
+          </FilterPill>
+        ))}
+      />
 
       {filteredStatements.length === 0 ? (
         <Alert variant="info" title={t('statement.emptyTitle')} icon={AlertCircle}>

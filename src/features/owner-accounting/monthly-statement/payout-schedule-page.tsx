@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, CalendarClock, CircleDashed, Inbox } from 'lucide-react';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill, FilterRow, FiltersMenu } from '@/components/shared/filter-row';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { currencyName } from '@/features/payments/receivables/receivables-model';
 import { useMovedPagePath } from '@/hooks/use-moved-page-path';
@@ -246,30 +246,38 @@ function PayoutScheduleBody() {
           </Button>
         }
       />
-      <div className="flex flex-wrap items-end gap-4" data-testid="payout-schedule-filters">
-        <MonthSwitcher period={period} onChange={(next) => update({ period: next })} />
-        <OwnerFilter value={ownerId} onChange={(owner) => update({ owner })} allowAll />
-        <StateFilter value={state} onChange={(next) => update({ state: next })} />
-        {filtered ? <Button type="button" variant="ghost" className="min-h-11 sm:min-h-10" onClick={clear} data-testid="payout-schedule-clear">{t('ownerMonthly.filters.clear')}</Button> : null}
-      </div>
+      <FilterRow
+        testId="payout-schedule-filters"
+        label={t('listView.filters.title')}
+        start={<MonthSwitcher bare period={period} onChange={(next) => update({ period: next })} />}
+        pillsLabel={t('ownerMonthly.filters.state')}
+        pillsTestId="payout-state-filter"
+        pills={(['all', ...OWNER_TRANSFER_STATES] as const).map((value) => (
+          <FilterPill
+            key={value}
+            aria-pressed={state === value}
+            count={data ? data.rows.filter((row) => value === 'all' || transferStateOf(row.state) === value).length : undefined}
+            onClick={() => update({ state: value })}
+            data-testid={`payout-state-${value}`}
+          >
+            {t(value === 'all' ? 'ownerMonthly.filters.allStates' : `ownerMonthly.transferState.${value}`)}
+          </FilterPill>
+        ))}
+        end={
+          <FiltersMenu
+            count={ownerId ? 1 : 0}
+            onClear={filtered ? clear : undefined}
+            clearLabel={t('ownerMonthly.filters.clear')}
+            clearTestId="payout-schedule-clear"
+            triggerTestId="payout-schedule-filters-button"
+            panelTestId="payout-schedule-filters-panel"
+          >
+            <OwnerFilter value={ownerId} onChange={(owner) => update({ owner })} allowAll />
+          </FiltersMenu>
+        }
+      />
       <p className="text-sm text-foreground/70 sm:hidden">{t('ownerMonthly.payouts.phoneNote')}</p>
       {content}
-    </div>
-  );
-}
-
-function StateFilter({ value, onChange }: { value: string; onChange: (state: string) => void }) {
-  const { t } = useTranslation();
-  const id = useId();
-  return (
-    <div className="min-w-48 space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium text-foreground/75">{t('ownerMonthly.filters.state')}</label>
-      <Select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 sm:min-h-10" data-testid="payout-state-filter">
-        <option value="all">{t('ownerMonthly.filters.allStates')}</option>
-        {OWNER_TRANSFER_STATES.map((state) => (
-          <option key={state} value={state}>{t(`ownerMonthly.transferState.${state}`)}</option>
-        ))}
-      </Select>
     </div>
   );
 }
