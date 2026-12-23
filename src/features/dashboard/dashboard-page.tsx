@@ -142,7 +142,7 @@ export function DashboardPage() {
   const priorities = onlyCheckIn ? todoRows : day.tasks;
   const incomplete = threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError);
   const noActivePropertyYet = canReadBookings && overview.data?.propertyCount === 0 && !propertyId && canWriteProperty;
-  const workHere = flags.dashboardPlanner && canReadBookings && !noActivePropertyYet && !analytics && today.data !== undefined && !today.isError;
+  const workHere = flags.dashboardPlanner && canReadBookings && !noActivePropertyYet && !analytics;
   const sectionPages = useSectionPages(workHere);
   const loading = threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading);
   // The card of the stay tasks has its own «Tutto in ordine»: with the tiles it stays, so the blocked arrival can open its panel.
@@ -229,7 +229,7 @@ export function DashboardPage() {
 
         {queueTiles && !workHere && canReadBookings && !noActiveProperty && !analytics && today.data ? <HomeQueues today={today.data.today} /> : null}
 
-        {workHere && today.data ? (
+        {workHere && today.data && !today.isError ? (
           <HomeWork
             today={today.data}
             rows={todoRows}
@@ -241,6 +241,12 @@ export function DashboardPage() {
             assignCleaning={flags.dashboardCleaningAssign}
             loading={loading}
             incomplete={incomplete}
+            cut={(threads.data?.totalCount ?? 0) > threadList.length}
+            onRetry={() => {
+              if (threads.isError) void threads.refetch();
+              if (reviews.isError) void reviews.refetch();
+              if (feeds.isError) void feeds.refetch();
+            }}
           />
         ) : noActiveProperty ? (
           <FocusBlock

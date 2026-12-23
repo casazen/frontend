@@ -44,13 +44,13 @@ function Where() {
   return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
-function renderTab(country: 'IT' | 'CH' = 'IT', canWrite = true, extra: Partial<PropertyDetailDto> = {}, withDrawer = false) {
+function renderTab(country: 'IT' | 'CH' = 'IT', canWrite = true, extra: Partial<PropertyDetailDto> = {}, withDrawer = false, section = 'documents') {
   const property = { id: PROPERTY_ID, country, cinStatus: 'Missing', cinCode: null, documents: [], ...extra } as unknown as PropertyDetailDto;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={['/app/short-rent/properties/p1?section=documents']}>
+        <MemoryRouter initialEntries={[`/app/short-rent/properties/p1?section=${section}`]}>
           <PropertyDocumentsTab property={property} canWrite={canWrite} onEditCin={vi.fn()} />
           {withDrawer ? <DetailDrawerHost /> : null}
           <Where />
@@ -85,6 +85,13 @@ describe('PropertyDocumentsTab, the credentials of the portals under the documen
     expect(cards).toEqual(['questura-credentials-card', 'istat-credentials-card']);
     await waitFor(() => expect(onboardingAssistApi.getIstatCredentialsStatus).toHaveBeenCalledWith(PROPERTY_ID));
     expect(await screen.findByTestId('istat-credentials-form')).toBeInTheDocument();
+  });
+
+  it('PropertyDocumentsTab_CredentialsAskedByTheAddress_TakeTheFocus', async () => {
+    renderTab('IT', true, {}, false, 'police-credentials');
+    const card = await screen.findByTestId('questura-credentials-card');
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toContainElement(card);
   });
 
   it('opens the sender for this property and the municipal portal for Como', () => {

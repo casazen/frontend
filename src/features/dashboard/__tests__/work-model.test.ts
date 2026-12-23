@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import i18n from '@/i18n/config';
 import en from '@/i18n/locales/en.json';
 import itLocale from '@/i18n/locales/it.json';
+import type { Booking } from '@/types';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import type { StayTask } from '@/types/stay-journey.types';
@@ -97,8 +98,8 @@ describe('the work of the Cruscotto', () => {
 
     expect(arrival?.stay).toMatchObject({ bookingCode: 'TEST-arr', channel: 'Airbnb', paymentState: 'Paid', checkIn: TODAY });
     expect(request?.propertyId).toBe('p2');
-    expect(workSubject(arrival!, TODAY, calendar, i18n.t, 'it')).toBe('VTS Villa Test · Ospite arr · arriva oggi');
-    expect(workSubject(request!, TODAY, calendar, i18n.t, 'it')).toBe('CTS Chalet Test · Ferri Test · arriva domani');
+    expect(workSubject(arrival!, TODAY, calendar, i18n.t, 'it')).toBe('VTS Villa Test · 2 ospiti · TEST-arr, Airbnb · 18–21 dic · arriva oggi');
+    expect(workSubject(request!, TODAY, calendar, i18n.t, 'it')).toBe('CTS Chalet Test · TEST-REQ, Booking.com · 19–23 dic · arriva domani');
   });
 
   it('workReason_SaysTheFactOfTheActionAndItsDeadline', () => {
@@ -147,11 +148,14 @@ describe('everything the old cards listed', () => {
     };
     const rows = balanceRows(owing, { propertyId: '', canRecord: true }, i18n.t, 'it');
     expect(rows.map((row) => row.id)).toEqual(['balance-dep', 'balance-arr']);
-    expect(rows[0]).toMatchObject({ title: 'Saldo da incassare', taskType: 'CollectBalance', day: TODAY, note: { tone: 'danger', overdue: true } });
-    expect(rows[0].action).toEqual({ kind: 'link', label: 'Registra incasso', to: '/app/short-rent/bookings/dep?tab=payment' });
-    expect(workReason(rows[1], i18n.t)).toMatch(/^Il soggiorno non è ancora saldato\. Da incassare: 80,00\s€\.$/);
+    expect(rows[0]).toMatchObject({ title: expect.stringMatching(/^Incassa 120,00\s€ da Ospite dep$/), taskType: 'CollectBalance', day: TODAY, note: { tone: 'danger', overdue: true } });
+    expect(rows[0].action).toEqual({ kind: 'link', label: 'Registra incasso', to: '/app/short-rent/bookings/dep?tab=payment&record=1' });
+    expect(workReason(rows[1], i18n.t)).toBe("Il soggiorno non è ancora saldato. All'arrivo di oggi");
     expect(balanceRows(owing, { propertyId: '', canRecord: false }, i18n.t, 'it')[0].action).toBeUndefined();
     expect(balanceRows(owing, { propertyId: 'p9', canRecord: true }, i18n.t, 'it')).toEqual([]);
+
+    const [, portal] = balanceRows(owing, { propertyId: '', canRecord: true, calendar }, i18n.t, 'it');
+    expect(portal.action).toEqual({ kind: 'link', label: 'Apri', to: '/app/short-rent/bookings/arr?tab=payment' });
 
     const [item] = buildWorkItems(rows.slice(0, 1), owing, undefined, NOW);
     expect(item.group).toBe('now');
@@ -159,32 +163,68 @@ describe('everything the old cards listed', () => {
   });
 
   it('gives the stay tasks the action of «Da fare oggi»: their panel, and the assignment flow for the cleaning', () => {
-    const rows = stayTaskRows([stayTask({}), stayTask({ id: 'cleaning:arr', type: 'cleaning' }), stayTask({ id: 'identity:x', bookingId: 'x', propertyId: 'p2', type: 'identity' })], 'p1', i18n.t);
+    const rows = stayTaskRows([stayTask({}), stayTask({ id: 'cleaning:arr', type: 'cleaning' }), stayTask({ id: 'identity:x', bookingId: 'x', propertyId: 'p2', type: 'identity' })], 'p1', i18n.t, 'it', { canRequest: true });
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({ title: 'Check-in online', stayTask: 'checkin', day: TODAY, property: { id: 'p1', name: 'VTS Villa Test' } });
+    expect(rows[0]).toMatchObject({ title: 'Sollecita il check-in di Ospite arr', reason: 'Check-in da compilare', stayTask: 'checkin', day: TODAY, property: { id: 'p1', name: 'VTS Villa Test' } });
     expect(rows[0].action).toEqual({ kind: 'task', label: 'Sollecita', type: 'checkin', bookingId: 'arr' });
-    expect(rows[1].action).toEqual({ kind: 'link', label: 'Assegna', to: '/app/short-rent/interventions?bookingId=arr' });
+    expect(rows[1].action).toEqual({ kind: 'link', label: 'Assegna', to: '/app/short-rent/interventions/request?propertyId=p1&bookingId=arr&type=cleaning' });
 
-    const onTheSpot = stayTaskRows([stayTask({ id: 'cleaning:arr', type: 'cleaning' })], 'p1', i18n.t, true);
+    const onTheSpot = stayTaskRows([stayTask({ id: 'cleaning:arr', type: 'cleaning' })], 'p1', i18n.t, 'it', { assignCleaning: true, canRequest: true });
     expect(onTheSpot[0].action).toEqual({ kind: 'cleaning', label: 'Assegna', bookingId: 'arr', to: '/app/short-rent/interventions?bookingId=arr' });
 
-    const blocked = stayTaskRows([stayTask({ arrival: '2026-12-17', arrivalBlocked: true })], '', i18n.t);
-    expect(blocked[0].note?.tone).toBe('danger');
+    const reader = stayTaskRows([stayTask({ id: 'cleaning:arr', type: 'cleaning' })], 'p1', i18n.t, 'it', { assignCleaning: true });
+    expect(reader[0].action).toEqual({ kind: 'link', label: 'Apri', to: '/app/short-rent/interventions?bookingId=arr' });
+
+    const blocked = stayTaskRows([stayTask({ arrival: '2026-12-17', arrivalBlocked: true })], '', i18n.t, 'it');
+    expect(blocked[0].arrivalBlocked).toBe(true);
     expect(buildWorkItems(blocked, today, undefined, NOW)[0].group).toBe('now');
+  });
+
+  it('opens the planner on two stays of the same nights and names the deadline of a task', () => {
+    const [conflict] = stayTaskRows([stayTask({ id: 'conflict:arr', type: 'conflict', dueAt: '2026-12-18T16:30:00Z' })], '', i18n.t, 'it', {}, NOW);
+    expect(conflict.action).toMatchObject({ kind: 'link', to: '/app/short-rent/bookings/calendar?view=timeline&from=2026-12-18&focus=arr' });
+    expect(conflict.note?.text).toBe('Entro oggi alle 17:30');
+  });
+
+  it('counts as work of today what waits for the host without a deadline', () => {
+    const waiting = ['ReviewFailedPayment', 'ConfirmPropertyReady', 'ConfirmFinalAmount', 'PayServiceRequest'].map((action, index) => ({
+      action, priority: index, dueAt: null, label: 'Test', propertyId: 'p1', propertyName: 'Villa Test', bookingId: `w${index}`, serviceRequestId: null, missing: [],
+    })) as DashboardToday['todo']['items'];
+    const feeds = [{ propertyId: 'p1', propertyName: 'Villa Test', channel: 'Airbnb', lastSyncStatus: 'failed', lastSyncedAt: null }] as unknown as Parameters<typeof buildTodoRows>[1];
+    const built = buildTodoRows({ ...today, todo: { count: 4, items: waiting } }, feeds, { propertyId: '', canWrite: true, hasPermission: () => true }, { t: i18n.t, locale: 'it' }, NOW);
+    expect(built.length).toBeGreaterThanOrEqual(4);
+    expect(buildWorkItems(built, today, calendar, NOW).every(isDueToday)).toBe(true);
+  });
+
+  it('opens the intervention of a request and the CIN step of an activation that lacks it', () => {
+    const base = { priority: 1, dueAt: null, label: 'Test', propertyId: 'p1', propertyName: 'Villa Test', bookingId: null, serviceRequestId: null, missing: [] };
+    const items = [
+      { ...base, action: 'PayServiceRequest', serviceRequestId: 'sr1' },
+      { ...base, action: 'ActivateProperty', missing: [{ code: 'activation_cin_missing' }] },
+    ] as unknown as DashboardToday['todo']['items'];
+    const built = buildTodoRows({ ...today, todo: { count: 2, items } }, [], { propertyId: '', canWrite: true, hasPermission: () => true }, { t: i18n.t, locale: 'it' }, NOW);
+    expect(built.map((row) => row.to)).toEqual(['/app/short-rent/interventions/sr1', '/app/short-rent/properties/p1/activation?step=cin']);
+  });
+
+  it('describes a stay out of the week from its own booking', () => {
+    const booking = { id: 'far', propertyId: 'p1', bookingCode: 'TEST-far', guest: { firstName: 'Lena', lastName: 'Test' }, numberOfGuests: 3, checkInDate: '2027-01-10', checkOutDate: '2027-01-12', status: 'Confirmed' } as unknown as Booking;
+    const [item] = buildWorkItems([{ id: 'x', title: 'Rispondi', to: '/', bookingId: 'far' }], today, calendar, NOW, new Map([['far', booking]]));
+    expect(workSubject(item, TODAY, calendar, i18n.t, 'it')).toBe('VTS Villa Test · Lena Test · 3 ospiti · TEST-far · 10–12 gen · arriva dom 10');
   });
 
   it('lists each piece of work once: the stay task replaces the same to-do and the payment task the balance', () => {
     const todo: HomeRow[] = [
       { id: 'todo-1', title: 'Completa', to: '/', bookingId: 'arr', taskType: 'CompleteGuestCheckIn' },
       { id: 'todo-2', title: 'Alloggiati', to: '/', bookingId: 'other', taskType: 'SendAlloggiati' },
+      { id: 'todo-4', title: 'Date sovrapposte', to: '/', conflictBookingId: 'both', taskType: 'ResolveCalendarConflict' },
       { id: 'todo-3', title: 'Pagamento fallito', to: '/', bookingId: 'arr', taskType: 'ReviewFailedPayment' },
     ];
-    const tasks = stayTaskRows([stayTask({}), stayTask({ id: 'payment:dep', type: 'payment', bookingId: 'dep' })], '', i18n.t);
+    const tasks = stayTaskRows([stayTask({}), stayTask({ id: 'payment:dep', type: 'payment', bookingId: 'dep' }), stayTask({ id: 'conflict:both', type: 'conflict', bookingId: 'both' })], '', i18n.t, 'it');
     const balances: HomeRow[] = [
       { id: 'balance-dep', title: 'Saldo', to: '/', bookingId: 'dep' },
       { id: 'balance-arr', title: 'Saldo', to: '/', bookingId: 'arr' },
     ];
-    expect(workRows(todo, tasks, balances).map((row) => row.id)).toEqual(['todo-2', 'todo-3', 'stay-checkin:arr', 'stay-payment:dep', 'balance-arr']);
+    expect(workRows(todo, tasks, balances).map((row) => row.id)).toEqual(['todo-2', 'todo-3', 'stay-checkin:arr', 'stay-payment:dep', 'stay-conflict:both', 'balance-arr']);
   });
 
   it('says the time of the arrival when the booking has one, and only the day otherwise', () => {

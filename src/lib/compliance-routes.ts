@@ -2,7 +2,7 @@ import { arrivalActionsPath, verificationPath } from './arrival-routes';
 import { generatePath } from 'react-router-dom';
 import { getManifestEntry, type PermissionPredicate } from '@/config/route-manifest';
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
-import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
+import { CONNECTION_HEALTH_SECTION, POLICE_CREDENTIALS_SECTION } from '@/features/compliance/lib/connection-health-model';
 import { SWISS_LAYER_KIND, swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
 import { COMPLIANCE_COCKPIT_PATH, TICINO_LAYER_KIND, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import type { ComplianceCockpitAction, ComplianceSummaryItem } from '@/types/compliance.types';
@@ -22,7 +22,8 @@ interface ComplianceActionQuery {
   kind?: ComplianceArchiveKind;
   property?: boolean;
   period?: boolean;
-  section?: typeof CONNECTION_HEALTH_SECTION;
+  section?: typeof CONNECTION_HEALTH_SECTION | typeof POLICE_CREDENTIALS_SECTION;
+  propertyTab?: 'documents';
   layer?: typeof TICINO_LAYER_KIND | typeof SWISS_LAYER_KIND;
 }
 
@@ -128,11 +129,12 @@ export const COMPLIANCE_ACTION_TARGETS: Record<ComplianceCockpitAction, Complian
     route: { path: '/app/short-rent/alloggiati/reports', query: { kind: 'TouristTaxDeclaration', property: true, period: true } },
     write: 'payment.write',
   },
-  // The credentials of the police portal are those of Alloggiati Web: its dashboard.
+  // The credentials of the police portal are those of Alloggiati Web: where the property keeps them.
   RenewPoliceCredentials: {
     target: 'property',
-    route: { path: '/app/short-rent/alloggiati' },
-    write: 'booking.write',
+    route: { path: '/app/short-rent/properties/:id', query: { propertyTab: 'documents', section: POLICE_CREDENTIALS_SECTION } },
+    fallback: { path: '/app/short-rent/alloggiati' },
+    write: 'property.write',
   },
   // casazen/backend#979: the guided notification of a Ticino property to the cantonal police, on the arrival day of the item. It is a layer over the cockpit (E30/F02/US03/T02:
   // `?detail=ticino:<property>:<day>`), not a page: the cockpit asks what its own route asks (`property.read` and `booking.read`), and whoever may not declare the day
@@ -168,6 +170,7 @@ function buildRoute(
   const path = generatePath(entry.path, { id });
   const params = new URLSearchParams();
   if (route.tab && route.tab !== 'details') params.set('tab', route.tab);
+  if (route.query?.propertyTab) params.set('tab', route.query.propertyTab);
   if (route.query?.kind) params.set('kind', route.query.kind);
   if (route.query?.property && item.propertyId) params.set('property', item.propertyId);
   if (route.query?.period && item.period && PERIOD.test(item.period)) params.set('period', item.period);

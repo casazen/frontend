@@ -19,6 +19,7 @@ for (const width of [1440, 390]) {
       { ...activity, id: 'TEST-A1', activityType: 'IstatDeadline', action: 'UploadIstatProof', dueAt: `${today}T21:00:00Z`, urgency: 'High' },
       { ...activity, id: 'TEST-A2', activityType: 'TouristTaxDeadline', action: 'OpenTouristTax', dueAt: `${addDays(today, 9)}T21:00:00Z`, urgency: 'Low' },
     ] }));
+    await page.route(/\/api\/compliance\/archive(\?|$)/, (route) => route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 25 } }));
     await page.goto(demoUrl('/app/short-rent', 'short-stay'));
 
     const items = page.getByTestId('home-work-item');
@@ -28,7 +29,9 @@ for (const width of [1440, 390]) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: SHOTS ? `${SHOTS}/cruscotto-${width}.png` : test.info().outputPath(`cruscotto-${width}.png`) });
 
-    await items.filter({ hasText: 'ISTAT' }).getByRole('link').click();
-    await expect(page).toHaveURL(/\/app\/short-rent\/compliance/);
+    await items.filter({ hasText: 'ISTAT' }).getByRole('link', { name: /Carica la prova/ }).click();
+    await expect(page).toHaveURL(/\/app\/short-rent\/alloggiati\/reports\?.*period=2026-11/);
+    await expect(page.getByTestId('proof-upload-dialog')).toBeVisible();
+    await expect(page.getByTestId('proof-upload-month')).toHaveValue('2026-11');
   });
 }

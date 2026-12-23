@@ -191,6 +191,13 @@ function entityLabelKeyOf(entityType: string, exists: (key: string) => boolean):
 /** The start of the kind of entity of an item about a property and a month (`PropertyPeriod:yyyy-MM`: ISTAT, the tourist tax), which the feeder of the compliance raises. */
 const PERIOD_ENTITY = /^PropertyPeriod:(\d{4}-(?:0[1-9]|1[0-2]))$/;
 
+const MONTH_ENTITY = /^(?:PropertyPeriod|SelfBillingPeriod):(\d{4}-(?:0[1-9]|1[0-2]))$/;
+
+/** The month (`yyyy-MM`) an item is about, for the address of the page it opens. */
+export function monthOf(entityType: string): string | null {
+  return MONTH_ENTITY.exec(entityType)?.[1] ?? null;
+}
+
 export function todoMonth(entityType: string, locale: string): string | null {
   const month = PERIOD_ENTITY.exec(entityType)?.[1];
   return month ? formatStayDate(`${month}-01`, locale, { month: 'long', year: 'numeric' }) || null : null;

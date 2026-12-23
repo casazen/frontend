@@ -14,6 +14,7 @@ import { addDays, formatRomeDateTime, formatStayDate, romeDateOf, romeWallClock,
 import { COMPLIANCE_COCKPIT_ACTIONS, type ComplianceCockpitAction } from '@/types/compliance.types';
 import type { HostThreadSummary } from '@/types/guest-message.types';
 import type { MessageHubChannel, MessageHubThread } from '@/types/message-hub.types';
+import { interventionPath } from '@/features/service-requests/interventions/paths';
 import { noPropertyLabel } from '@/features/service-requests/lib/place';
 import type {
   DashboardIcalFeed,
@@ -64,7 +65,10 @@ export interface HomeRow {
   dueToday?: boolean;
   /** Why it has to be done, when the row brings its own words. */
   reason?: string;
-  conflictPropertyId?: string;
+  /** What is known of this very item, for the line under it: what is missing, or the words of the guest. */
+  detail?: string;
+  activityType?: string;
+  conflictBookingId?: string;
   channel?: MessageHubChannel;
   action?: RowAction;
   /** When the work is due and how the server ranks it (lower first), for the list of the Cruscotto. */
@@ -279,6 +283,13 @@ function calendarConflictPath(item: DashboardTodoItem): string {
   return `${CALENDAR_PATH}?${params.toString()}`;
 }
 
+const cinMissingOf = (item: DashboardTodoItem) => (item.missing ?? []).some((m) => m.code.startsWith('activation_cin'));
+
+// The server gives these no deadline, but someone is waiting for the host: they are work of today, never of «più avanti».
+const WAITING_WITHOUT_DATE: ReadonlySet<string> = new Set<TodoAction>([
+  'ReviewFailedPayment', 'ConfirmPropertyReady', 'RespondToServiceRequest', 'ConfirmFinalAmount', 'PayServiceRequest', 'ResolveAlloggiatiFailure',
+]);
+
 function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): string {
   if (item.action === 'CompleteGuestCheckIn' && item.bookingId && hasPermission('short-rent', 'booking.read')) {
     return arrivalActionsPath(item.bookingId);
@@ -286,8 +297,9 @@ function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): 
   if (item.action === 'ResolveCalendarConflict') return calendarConflictPath(item);
   if (isCockpitAction(item.action)) {
     const route = complianceActionRoute({ action: item.action, propertyId: item.propertyId, bookingId: item.bookingId }, hasPermission);
-    if (route) return route;
+    if (route) return item.action === 'ActivateProperty' && cinMissingOf(item) ? `${route}?step=cin` : route;
   }
+  if (item.serviceRequestId && hasPermission('short-rent', 'property.read')) return interventionPath(item.serviceRequestId);
   if (item.bookingId) return item.action === 'ReviewFailedPayment' ? `${bookingPath(item.bookingId)}?tab=payment` : bookingPath(item.bookingId);
   return item.propertyId && item.action === 'ActivateProperty' ? `/app/short-rent/properties/${item.propertyId}` : SERVICES_PATH;
 }
@@ -342,6 +354,7 @@ function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
     subject: guest,
     property: thread.propertyName ? { id: thread.propertyId ?? null, name: thread.propertyName } : undefined,
     sub: preview ? `«${preview}»` : undefined,
+    detail: preview ? `«${preview}»` : undefined,
     note: {
       text: t('dashboard.todo.RespondToGuest.waiting', {
         when: formatRomeDateTime(thread.lastMessageAt, locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
@@ -392,7 +405,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       const action = item.action as TodoAction;
       const to = todoPath(item, options.hasPermission);
       const approval = action === 'RespondToRequest' && item.bookingId ? approvals.get(item.bookingId) : undefined;
-      const cinMissing = action === 'ActivateProperty' && (item.missing ?? []).some((m) => m.code.startsWith('activation_cin'));
+      const cinMissing = action === 'ActivateProperty' && cinMissingOf(item);
       const conflict = action === 'ResolveCalendarConflict';
       const sub = approval
         ? `${stayRange(approval.checkInDate, approval.checkOutDate, locale)} · ${t('dashboard.today.guests', { count: approval.numberOfGuests })}`
@@ -410,10 +423,12 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         subject: item.label,
         property: propertyName ? { id: approval?.propertyId ?? item.propertyId, name: propertyName } : undefined,
         sub: sub || undefined,
+        detail: approval ? undefined : missingText(item, t),
+        ...(!item.dueAt && WAITING_WITHOUT_DATE.has(action) ? { dueToday: true } : {}),
         note: conflict ? conflictNote(item, context, now) : urgencyOf(item.dueAt, context, now),
         to,
         bookingId: conflict ? undefined : (item.bookingId ?? undefined),
-        ...(conflict && item.propertyId ? { conflictPropertyId: item.propertyId } : {}),
+        ...(conflict && item.bookingId ? { conflictBookingId: item.bookingId } : {}),
         dueAt: approval?.respondBy ?? item.dueAt,
         priority: item.priority,
         action: respond ? { kind: 'respond', label: cta, bookingId: item.bookingId! } : { kind: 'link', label: linkLabel, to },
@@ -434,6 +449,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         subject: feed.propertyName,
         sub: translateErrorCode(feed.lastErrorCode, t) ?? feed.lastError ?? undefined,
         note: { text: t('dashboard.todo.ical.note'), tone: 'warning' },
+        dueToday: true,
         to: `/app/short-rent/properties/${feed.propertyId}?tab=ical`,
         action: { kind: 'link', label: t('dashboard.todo.ical.cta'), to: `/app/short-rent/properties/${feed.propertyId}?tab=ical` },
       }),

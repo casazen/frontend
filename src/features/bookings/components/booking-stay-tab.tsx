@@ -7,6 +7,7 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Brush, CalendarPlus, CalendarX2, Languages, ClipboardList, Flag, LogIn, LogOut, Mail, MapPin, MessageSquare, Moon, Phone, RefreshCw, Share2, Ticket, UsersRound, Workflow, Wrench, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useTranslation } from 'react-i18next';
 import { useProperty } from '@/queries/use-properties';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
@@ -58,6 +59,8 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
     if (showHistory) historyRef.current?.scrollIntoView?.({ block: 'start' });
   }, [showHistory, booking.id]);
   const canReadProperty = hasPermission('short-rent', 'property.read');
+  const requestsRef = useScrollIntoView(params.get('focus') === 'requests');
+  const scheduledRef = useScrollIntoView(params.get('section') === 'scheduled' || params.get('focus') === 'scheduled');
   const property = useProperty(canReadProperty ? booking.propertyId : '').data;
   const directBooking = useCommercialModule('direct-booking');
   const operations = useCommercialModule('operations');
@@ -158,7 +161,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
             {booking.specialRequests || (booking.status === 'Cancelled' && booking.cancellationNote) || editLock || modifyGuidance || cancelGuidance ? (
               <div className="min-w-0 space-y-3 border-t border-border px-4 py-4 sm:px-5">
                 {booking.specialRequests ? (
-                  <div className="flex min-w-0 items-start gap-3 rounded-xl bg-warning-soft/60 px-3 py-3">
+                  <div ref={requestsRef} tabIndex={-1} data-testid="booking-special-requests" className="flex min-w-0 scroll-mt-20 items-start gap-3 rounded-xl bg-warning-soft/60 px-3 py-3 outline-none">
                     <span aria-hidden="true" className="cz-icon-tile rounded-lg bg-card text-warning-foreground [--cz-icon-size:1rem] [--cz-icon-tile-size:2rem]">
                       <MessageSquare strokeWidth={1.75} />
                     </span>
@@ -290,7 +293,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
 
         <div className="min-w-0 space-y-4 empty:hidden @4xl:col-start-1 @4xl:row-start-2">
           {directBooking && <BookingReviewsSection booking={booking} canWrite={canWrite} />}
-          {scheduled ? <BookingScheduledMessages booking={booking} canWrite={canWrite} /> : null}
+          {scheduled ? <div ref={scheduledRef} tabIndex={-1} className="min-w-0 scroll-mt-20 outline-none"><BookingScheduledMessages booking={booking} canWrite={canWrite} /></div> : null}
         </div>
       </div>
     </div>

@@ -139,7 +139,7 @@ describe('Cruscotto with dashboardPlanner', () => {
     renderHome(PLANNER);
 
     const item = await screen.findByTestId('home-work-item');
-    expect(await within(item).findByText('VTS Villa Test · Ospite arr · arriva oggi')).toBeInTheDocument();
+    expect(await within(item).findByText('VTS Villa Test · 2 ospiti · TEST-arr, Airbnb · 18–21 dic · arriva oggi')).toBeInTheDocument();
     expect(within(item).getByTestId('home-work-note')).toHaveTextContent('Entro oggi alle 17:30');
     expect(screen.getByRole('heading', { name: /Da fare oggi/ })).toBeInTheDocument();
     expect(screen.queryByText(/Moreau Test/)).not.toBeInTheDocument();
@@ -193,8 +193,40 @@ describe('Cruscotto with dashboardPlanner', () => {
     await waitFor(() => expect(screen.getAllByTestId('home-work-item')).toHaveLength(2));
     const istat = screen.getAllByTestId('home-work-item').find((item) => item.textContent?.includes('novembre 2026'))!;
     expect(istat).toHaveAttribute('data-group', 'now');
-    expect(within(istat).getByRole('link', { name: /Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/compliance');
+    expect(within(istat).getByRole('link', { name: /Carica la prova/ })).toHaveAttribute('href', '/app/short-rent/alloggiati/reports?property=p1&period=2026-11&kind=IstatProof&upload=1');
     expect(screen.getByTestId('home-work-later-toggle')).toHaveTextContent('Altre 2 attività più avanti');
+  });
+
+  it('keeps apart the overlaps of two bookings and offers no button for work without a page', async () => {
+    const overlap = (id: string) => ({ id: `overlap-${id}`, activityType: 'BookingOverlap', action: 'ReviewBooking', entityType: 'Booking', entityId: id, propertyId: 'p1', dueAt: '2026-12-18T09:00:00Z', urgency: 'High', reason: null, createdAt: '2026-12-01T00:00:00Z' });
+    vi.mocked(dashboardApi.getToday).mockResolvedValue({
+      ...today,
+      todo: { count: 1, items: [{ action: 'ResolveCalendarConflict', priority: 1, dueAt: '2026-12-18T09:00:00Z', label: 'Ospite arr', propertyId: 'p1', propertyName: 'Villa Test', bookingId: 'arr', serviceRequestId: null, missing: [] }] },
+    });
+    activities.items = [overlap('arr'), overlap('other'), { ...overlap('rate'), id: 'rate', activityType: 'TouristTaxRateMissing', action: 'EnterMunicipalityTaxRate', entityType: 'Property', entityId: 'p1' }];
+    renderHome(PLANNER);
+
+    await screen.findByTestId('home-work');
+    await waitFor(() => expect(screen.getAllByTestId('home-work-item')).toHaveLength(3));
+    const links = screen.getAllByTestId('home-work-item').map((item) => within(item).queryByRole('link')?.getAttribute('href') ?? null);
+    expect(links.filter((href) => href?.includes('focus=other'))).toHaveLength(1);
+    expect(links.filter((href) => href === null)).toHaveLength(1);
+    expect(links.some((href) => href?.startsWith('/app/short-rent/activities'))).toBe(false);
+  });
+
+  it.each([['High', '2026-12-18T14:00:00Z'], ['Low', null], ['Medium', '2026-12-23T14:00:00Z']])('lists the cleaning of an ended stay once, as work of today (urgency %s)', async (urgency, dueAt) => {
+    vi.mocked(dashboardApi.getToday).mockResolvedValue({
+      ...today,
+      todo: { count: 1, items: [{ action: 'ConfirmPropertyReady', priority: 1, dueAt: null, label: 'Ospite arr', propertyId: 'p1', propertyName: 'Villa Test', bookingId: 'arr', serviceRequestId: null, missing: [] }] },
+    });
+    activities.items = [{ id: 'clean', activityType: 'CleaningDue', action: 'CompleteCheckOut', entityType: 'Booking', entityId: 'arr', propertyId: 'p1', dueAt, urgency, reason: null, createdAt: '2026-12-01T00:00:00Z' }];
+    renderHome(PLANNER);
+
+    await screen.findByTestId('home-work');
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /Gestisci la pulizia/ })).toHaveLength(1));
+    const rows = screen.getAllByTestId('home-work-item');
+    expect(rows).toHaveLength(1);
+    expect(['now', 'today']).toContain(rows[0].getAttribute('data-group'));
   });
 
   it('says there is nothing to do today only when everything has loaded', async () => {
@@ -206,6 +238,7 @@ describe('Cruscotto with dashboardPlanner', () => {
     threads.value = { ...threads.value, isError: true };
     renderHome(PLANNER);
     expect(await screen.findByTestId('home-work-incomplete')).toBeInTheDocument();
+    expect(screen.getByTestId('home-work-retry')).toBeInTheDocument();
     expect(screen.queryByTestId('home-work-empty')).not.toBeInTheDocument();
   });
 
@@ -249,10 +282,10 @@ describe('Cruscotto with dashboardPlanner', () => {
     });
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
-    const balance = (await screen.findAllByTestId('home-work-item')).find((item) => item.textContent?.includes('Saldo da incassare'))!;
+    const balance = (await screen.findAllByTestId('home-work-item')).find((item) => item.textContent?.includes('Incassa 120,00'))!;
     expect(balance).toHaveAttribute('data-group', 'now');
-    expect(within(balance).getByTestId('home-work-note')).toHaveTextContent(/Da incassare: 120,00\s€/);
-    expect(within(balance).getByRole('link', { name: /Registra incasso/ })).toHaveAttribute('href', '/app/short-rent/bookings/dep?tab=payment');
+    expect(within(balance).getByTestId('home-work-note')).toHaveTextContent('Scaduto');
+    expect(within(balance).getByRole('link', { name: /Registra incasso/ })).toHaveAttribute('href', '/app/short-rent/bookings/dep?tab=payment&record=1');
   });
 
   it('with the stay journey lists its tasks once, opens their task panel and assigns the cleaning from its details', async () => {
@@ -260,19 +293,19 @@ describe('Cruscotto with dashboardPlanner', () => {
     renderHome({ dashboardQueues: true, dashboardPlanner: true, stayJourney: true });
 
     const dueToday = await screen.findByTestId('home-work');
-    await within(dueToday).findByText('Check-in online');
+    await within(dueToday).findByText('Sollecita il check-in di Ospite arr');
     expect(screen.queryByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ })).not.toBeInTheDocument();
     expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
 
-    fireEvent.click(within(dueToday).getByRole('button', { name: /Pulizie/ }));
+    fireEvent.click(within(dueToday).getByRole('button', { name: /Assegna la pulizia dopo Ospite arr/ }));
     const context = await screen.findByTestId('home-work-context');
     expect(within(context).getByTestId('home-work-why')).toHaveTextContent('Nessuno pulisce dopo la partenza');
-    expect(within(context).getByRole('link', { name: /Assegna/ })).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=arr');
+    expect(within(context).getByRole('link', { name: /Assegna/ })).toHaveAttribute('href', '/app/short-rent/interventions/request?propertyId=p1&bookingId=arr&type=cleaning');
 
     fireEvent.keyDown(context, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByTestId('home-work-context')).not.toBeInTheDocument());
 
-    fireEvent.click(within(dueToday).getByRole('button', { name: /Sollecita/ }));
+    fireEvent.click(within(dueToday).getByRole('button', { name: /^Sollecita:/ }));
     const panel = await screen.findByTestId('stay-task-panel');
     expect(within(panel).getByTestId('task-body')).toHaveTextContent('body checkin');
   });
@@ -284,6 +317,6 @@ describe('Cruscotto with dashboardPlanner', () => {
     });
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
-    expect(await screen.findByText('VTS Villa Test · Ospite arr · arriva oggi alle 15:30')).toBeInTheDocument();
+    expect(await screen.findByText('VTS Villa Test · 2 ospiti · TEST-arr, Airbnb · 18–21 dic · arriva oggi alle 15:30')).toBeInTheDocument();
   });
 });

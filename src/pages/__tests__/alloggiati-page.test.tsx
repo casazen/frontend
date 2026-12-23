@@ -512,6 +512,28 @@ describe('the archive of the proofs: permissions', () => {
     expect(screen.queryByTestId('archive-upload-open')).not.toBeInTheDocument();
   });
 
+  it('AlloggiatiPage_UploadAskedByTheAddress_OpensTheDialogFilledInAndClosingItLeavesTheAddress', async () => {
+    renderPage(`${ARCHIVE}?kind=IstatProof&property=${P1}&period=2026-11&upload=1`);
+
+    const dialog = await screen.findByTestId('proof-upload-dialog');
+    expect(within(dialog).getByTestId('proof-upload-property')).toHaveValue(P1);
+    expect(within(dialog).getByTestId('proof-upload-kind')).toHaveValue('IstatProof');
+    expect(within(dialog).getByTestId('proof-upload-month')).toHaveValue('2026-11');
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByTestId('proof-upload-dialog')).not.toBeInTheDocument());
+    expect(screen.getByTestId('where').textContent).not.toContain('upload');
+    expect(screen.getByTestId('where')).toHaveTextContent('period=2026-11');
+  });
+
+  it('AlloggiatiPage_UploadAskedByTheAddressWithoutThePermission_ShowsOnlyTheArchive', async () => {
+    workspace.permissions = ['booking.read', 'payment.read'];
+    renderPage(`${ARCHIVE}?kind=IstatProof&property=${P1}&upload=1`);
+
+    await screen.findByTestId('proof-archive-table');
+    expect(screen.queryByTestId('proof-upload-dialog')).not.toBeInTheDocument();
+  });
+
   it('AlloggiatiPage_WithoutPaymentWrite_UploadsNoTaxProof', async () => {
     workspace.permissions = ['booking.read', 'alloggiati.submit', 'payment.read'];
     renderPage();

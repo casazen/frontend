@@ -109,7 +109,8 @@ export function BookingDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
-  const [recordOpen, setRecordOpen] = useState(false);
+  // `?tab=payment&record=1`, from the balance to collect of the Cruscotto: the payment of this booking opens ready to be recorded.
+  const [recordOpen, setRecordOpen] = useState(() => searchParams.get('record') === '1');
   const [moveOpen, setMoveOpen] = useState(false);
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -168,6 +169,11 @@ export function BookingDetailPage() {
 
   if (isLoading) {
     return <BookingDetailSkeleton label={t('booking.detailPage.loading')} />;
+  }
+
+  // A to-do about a scheduled message asks for `?tab=messages&focus=scheduled`: where the scheduled messages are not next to the conversation they are in Dettagli.
+  if (booking && flags.scheduledMessages && hasMessages && !scheduledBeside && tabParam === 'messages' && searchParams.get('focus') === 'scheduled') {
+    return <Navigate to={`${BOOKINGS_PATH}/${booking.id}?section=scheduled`} replace />;
   }
 
   // An API error is never shown as "not found" (only a 404 is), and a 404 is "not found" whatever the cache still holds of the booking: the query keeps the old data

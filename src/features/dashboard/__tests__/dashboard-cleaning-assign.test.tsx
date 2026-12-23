@@ -102,8 +102,8 @@ function renderHome(flags: Partial<FeatureFlags>) {
 
 async function assignButton() {
   const list = await screen.findByTestId('home-work');
-  const item = (await within(list).findAllByTestId('home-work-item')).find((row) => row.textContent?.includes('Pulizie'))!;
-  return within(item).getByRole('button', { name: /Assegna/ });
+  const item = (await within(list).findAllByTestId('home-work-item')).find((row) => row.textContent?.includes('Assegna la pulizia dopo Jonas Test'))!;
+  return within(item).getByRole('button', { name: /^Assegna:/ });
 }
 
 describe('«Assegna» of a cleaning on the Cruscotto', () => {
@@ -125,12 +125,12 @@ describe('«Assegna» of a cleaning on the Cruscotto', () => {
     screenSize.phone = false;
   });
 
-  it('with the flag off still opens the interventions page', async () => {
+  it('with the flag off opens the request of the cleaning filled in with the stay', async () => {
     renderHome({ dashboardCleaningAssign: false });
 
     const list = await screen.findByTestId('home-work');
-    const link = await within(list).findByRole('link', { name: /Assegna/ });
-    expect(link).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=dep');
+    const link = await within(list).findByRole('link', { name: /^Assegna:/ });
+    expect(link).toHaveAttribute('href', '/app/short-rent/interventions/request?propertyId=p1&bookingId=dep&type=cleaning');
     expect(bookingCleaningApi.options).not.toHaveBeenCalled();
   });
 

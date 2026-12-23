@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -13,6 +14,7 @@ import type { SelfBillingGeneration, SelfBillingListItem } from '@/types';
 import { SELF_BILLING_PATH, isClosedNotDue } from './self-billing-model';
 
 const MONTHS_OFFERED = 24;
+const MONTH = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
 /**
  * The state of the page «Autofatture (TD17)», moved out of it as it was (same hooks, same order): the month on view, what is open (the drawer and the two confirmations), the report of the last run, the list, the
@@ -23,8 +25,12 @@ export function useSelfBillingState(t: TFunction) {
   const { flags } = useFeatureFlags();
   const [today] = useState(() => todayInRome());
   const thisMonth = useMemo(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }), [today]);
-  const [period, setPeriod] = useState(() => periodParam(defaultPeriod(today)));
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const askedDocument = params.get('document');
+  const askedPeriod = params.get('period');
+  // A to-do names the month of the drafts, or one document without its month: then every month is listed behind the open document.
+  const [period, setPeriod] = useState(() => (askedPeriod && MONTH.test(askedPeriod) ? askedPeriod : askedDocument ? '' : periodParam(defaultPeriod(today))));
+  const [openId, setOpenId] = useState<string | null>(askedDocument);
   // The rejected TD17 whose «Correggi e rimanda» is being confirmed: kept whole (not looked up in the list), so that a refusal told in the dialog stays there while the list is read again behind it.
   const [correcting, setCorrecting] = useState<SelfBillingListItem | null>(null);
   const [closing, setClosing] = useState<SelfBillingListItem | null>(null);

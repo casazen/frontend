@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { PlainSection } from '@/components/shared/calm';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -17,7 +18,8 @@ interface BookingMessagesWorkspaceProps {
 export function BookingMessagesWorkspace({ booking, canWrite }: BookingMessagesWorkspaceProps) {
   const { t } = useTranslation();
   const desktop = useMediaQuery(FROM_DESKTOP_QUERY);
-  const [open, setOpen] = useState(false);
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState(() => params.get('focus') === 'scheduled');
   const scheduled = useScheduledMessages(booking.id, !desktop);
   const count = scheduled.data?.length;
   const conversation = <BookingMessagesSection booking={booking} expanded />;

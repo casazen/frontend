@@ -192,6 +192,14 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(screen.getByTestId('booking-guest-language')).toHaveTextContent('Parla inglese');
   });
 
+  it('puts the special request a to-do is about under the focus', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ specialRequests: 'Culla in camera' }));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?focus=requests`);
+    const request = await screen.findByTestId('booking-special-requests', undefined, WAIT);
+    expect(request).toHaveTextContent('Culla in camera');
+    expect(document.activeElement).toBe(request);
+  });
+
   it('draws no cancellation or language line when the server does not send them', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ cancellationPolicy: null }));
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
@@ -1230,6 +1238,12 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment`, undefined, { bookingWorkspace: true });
     expect(await screen.findByText(/Riscossione tramite Expedia/, undefined, WAIT)).toBeInTheDocument();
     expect(screen.getByText('Data di incasso non disponibile')).toBeInTheDocument();
+  });
+
+  it.each([true, false])('opens the payment of this booking ready to be recorded when the address asks for it (workspace: %s)', async (bookingWorkspace) => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ paymentState: 'Partial', paidAmount: 100 } as Partial<Booking>));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment&record=1`, undefined, { bookingWorkspace });
+    expect(await screen.findByRole('dialog', { name: i18n.t('payment.record.title') }, WAIT)).toBeInTheDocument();
   });
 
   it('BookingDetailPage_WorkspacePayments_KeepsTheInvoiceDataBesideTheTwoColumns', async () => {

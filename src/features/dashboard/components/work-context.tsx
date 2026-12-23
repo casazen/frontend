@@ -13,7 +13,7 @@ import type { DashboardToday } from '@/types/dashboard.types';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import { arrivalNote, type RowNote } from '../lib/home-model';
 import {
-  cleaningOf, nextArrivalOf, plannerHrefOf, propertyLabel, stayMoment, workReason, type WorkItem, type WorkStay,
+  cleaningOf, nextArrivalOf, plannerHrefOf, propertyLabel, stayMoment, workReason, workTitle, type WorkItem, type WorkStay,
 } from '../lib/work-model';
 import { RowActionControl } from './home-row';
 import { NoteLine } from './note-line';
@@ -75,7 +75,7 @@ function WorkContextBody({ item, today, calendar }: Omit<WorkContextProps, 'item
     <div className="space-y-4" data-testid="home-work-context">
       <div>
         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('dashboard.work.context.activity')}</p>
-        <p className="mt-0.5 text-base font-semibold wrap-anywhere">{item.row.title}</p>
+        <p className="mt-0.5 text-base font-semibold wrap-anywhere">{workTitle(item, t)}</p>
       </div>
       {reason ? (
         <p className={`flex items-start gap-2 rounded-md border px-3 py-2 text-sm ${item.group === 'now' ? 'border-warning-border bg-warning-soft' : 'bg-muted'}`} data-testid="home-work-why">
@@ -116,7 +116,7 @@ function WorkContextBody({ item, today, calendar }: Omit<WorkContextProps, 'item
         ) : null}
       </dl>
       <div className="flex flex-wrap items-stretch gap-2 *:flex-[1_1_10rem]">
-        {item.row.action ? <RowActionControl action={item.row.action} name={item.row.subject ?? item.row.title} /> : null}
+        {item.row.action ? <RowActionControl action={item.row.action} name={item.row.subject ?? workTitle(item, t)} /> : null}
         {bookingId ? (
           <Button type="button" variant="outline" size="sm" className={HOME_ACTION} data-testid="home-work-open-booking"
             onClick={(event) => { if (!drawer.open('booking', bookingId, { opener: event.currentTarget })) navigate(`${BOOKINGS_PATH}/${bookingId}`); }}>

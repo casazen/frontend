@@ -9,7 +9,8 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
 import { TASK_ICONS } from '@/features/stay-journey/stay-journey-model';
-import { isDueToday, workSubject, type WorkItem } from '../lib/work-model';
+import { Button } from '@/components/ui/button';
+import { isDueToday, workSubject, workTitle, workWhy, type WorkItem } from '../lib/work-model';
 import { RowActionControl } from './home-row';
 
 const ICONS: Readonly<Record<string, LucideIcon>> = {
@@ -48,6 +49,9 @@ interface WorkListProps {
   onPick: (item: WorkItem) => void;
   loading: boolean;
   incomplete: boolean;
+  onRetry: () => void;
+  /** The server gives only the first ones of a long list. */
+  cut: boolean;
   links: readonly WorkLink[];
 }
 
@@ -64,6 +68,7 @@ function WorkRows({ items, today, calendar, pickedId, onPick, label }: RowsProps
         const Icon = workIconOf(item);
         const picked = pickedId === item.row.id;
         const pressing = item.group === 'now';
+        const why = workWhy(item.row, t);
         return (
           <li key={item.row.id} data-testid="home-work-item" data-group={item.group} data-selected={picked || undefined}
             className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:flex-nowrap sm:px-5', picked && 'bg-primary-soft')}>
@@ -73,8 +78,9 @@ function WorkRows({ items, today, calendar, pickedId, onPick, label }: RowsProps
                 <Icon className="size-3.5" />
               </span>
               <span className="min-w-0 space-y-0.5">
-                <span className="block font-semibold wrap-anywhere">{item.row.title}</span>
-                <span className="block text-sm wrap-anywhere">{workSubject(item, today, calendar, t, i18n.language)}</span>
+                <span className="block font-semibold wrap-anywhere">{workTitle(item, t)}</span>
+                <span className="block text-sm wrap-anywhere" data-testid="home-work-subject">{workSubject(item, today, calendar, t, i18n.language)}</span>
+                {why ? <span className="line-clamp-3 text-sm text-muted-foreground wrap-anywhere" data-testid="home-work-reason">{why}</span> : null}
                 {item.row.note ? (
                   <span className={cn('block text-sm font-medium wrap-anywhere', pressing ? 'text-danger-foreground' : 'text-muted-foreground')} data-testid="home-work-note">
                     {item.row.note.text}
@@ -84,7 +90,7 @@ function WorkRows({ items, today, calendar, pickedId, onPick, label }: RowsProps
             </button>
             {item.row.action ? (
               <div className="flex shrink-0 flex-wrap items-center gap-2 ps-10 sm:ps-0">
-                <RowActionControl action={item.row.action} name={item.row.subject ?? item.row.title} variant={pressing ? 'default' : 'outline'} />
+                <RowActionControl action={item.row.action} name={item.row.subject ?? workTitle(item, t)} variant={pressing ? 'default' : 'outline'} />
               </div>
             ) : null}
           </li>
@@ -94,7 +100,7 @@ function WorkRows({ items, today, calendar, pickedId, onPick, label }: RowsProps
   );
 }
 
-export function WorkList({ items, loading, incomplete, links, ...rows }: WorkListProps) {
+export function WorkList({ items, loading, incomplete, onRetry, cut, links, ...rows }: WorkListProps) {
   const { t } = useTranslation();
   const [allToday, setAllToday] = useState(false);
   const [showLater, setShowLater] = useState(false);
@@ -111,9 +117,12 @@ export function WorkList({ items, loading, incomplete, links, ...rows }: WorkLis
         </button>
       ) : null}
       {incomplete ? (
-        <p role="status" className="flex items-start gap-2 text-sm" data-testid="home-work-incomplete">
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning-foreground" />{t('dashboard.work.incomplete')}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p role="status" className="flex items-start gap-2 text-sm" data-testid="home-work-incomplete">
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning-foreground" />{t('dashboard.work.incomplete')}
+          </p>
+          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={onRetry} data-testid="home-work-retry">{t('dashboard.work.retry')}</Button>
+        </div>
       ) : loading && due.length === 0 ? (
         <SkeletonLine lines={3} />
       ) : due.length === 0 ? (
@@ -121,6 +130,7 @@ export function WorkList({ items, loading, incomplete, links, ...rows }: WorkLis
           <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />{t('dashboard.work.empty')}
         </p>
       ) : null}
+      {cut ? <p className="text-sm text-muted-foreground" data-testid="home-work-cut">{t('dashboard.work.cut')}</p> : null}
       {later.length > 0 ? (
         <button type="button" aria-expanded={showLater} onClick={() => setShowLater(!showLater)} className={FOOTER_LINK} data-testid="home-work-later-toggle">
           {t('dashboard.work.later', { count: later.length })}

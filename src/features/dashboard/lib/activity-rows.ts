@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { TodoActivity } from '@/api/internal-activities.api';
 import type { PermissionPredicate } from '@/config/route-manifest';
-import { todoActionRoute } from '@/features/todo/activity-card';
+import { todoActionLink } from '@/features/todo/activity-card';
 import { describeTodo, todoMonth, TODO_LIST_PATH } from '@/features/todo/lib/todo-model';
 import type { HomeRow } from './home-model';
 
@@ -30,17 +30,16 @@ const THREAD_ENTITIES: Readonly<Record<string, string>> = { OtaMessageThread: 'o
 
 function listedAs(rows: readonly HomeRow[]): Set<string> {
   return new Set(rows.flatMap((row) => {
-    if (row.taskType === 'ResolveCalendarConflict') return row.conflictPropertyId ? [`conflict:${row.conflictPropertyId}`] : [];
+    if (row.taskType === 'ResolveCalendarConflict') return row.conflictBookingId ? [`conflict:${row.conflictBookingId}`] : [];
     const work = row.stayTask ?? (row.taskType ? WORK_OF_TODO[row.taskType] : undefined);
-    return [row.id, ...(work && row.bookingId ? [`${work}:${row.bookingId}`] : []), ...(work === 'conflict' && row.property?.id ? [`conflict:${row.property.id}`] : [])];
+    return [row.id, ...(work && row.bookingId ? [`${work}:${row.bookingId}`] : [])];
   }));
 }
 
 function isListed(activity: TodoActivity, listed: ReadonlySet<string>): boolean {
   if (activity.activityType === 'MessageToReply') return listed.has(`message-${THREAD_ENTITIES[activity.entityType]}:${activity.entityId}`);
   const work = WORK_OF_ACTIVITY[activity.activityType];
-  if (!work) return false;
-  return listed.has(`${work}:${activity.entityId}`) || (work === 'conflict' && listed.has(`conflict:${activity.propertyId}`));
+  return work !== undefined && listed.has(`${work}:${activity.entityId}`);
 }
 
 /** The work of the other pages (ISTAT, tourist tax, listings, fiscal documents, owners, channels…), each with the way to the page where it is done. */
@@ -52,11 +51,12 @@ export function activityRows(activities: readonly TodoActivity[], known: readonl
     .filter((activity) => !isListed(activity, listed))
     .map((activity): HomeRow => {
       const text = describeTodo(activity, ctx);
-      const found = todoActionRoute(activity, ctx.hasPermission);
-      const to = found ? ctx.pathOf(found) : TODO_LIST_PATH;
+      const link = todoActionLink(activity, ctx.hasPermission);
+      const to = link ? ctx.pathOf(link.to) : TODO_LIST_PATH;
       const name = activity.propertyId ? ctx.propertyNames.get(activity.propertyId) : undefined;
       return {
         id: `activity-${activity.id}`,
+        activityType: activity.activityType,
         title: text.title,
         property: activity.propertyId && name ? { id: activity.propertyId, name } : undefined,
         sub: name ? todoMonth(activity.entityType, ctx.locale) ?? undefined : text.object,
@@ -66,7 +66,21 @@ export function activityRows(activities: readonly TodoActivity[], known: readonl
         dueToday: text.urgency === 'High',
         bookingId: activity.entityType === 'Booking' ? activity.entityId : undefined,
         to,
-        action: { kind: 'link', label: ctx.t(found ? 'activity.todo.actions.doNow' : 'dashboard.todo.open'), to },
+        // Without a page where it is done there is no button: the line says what to do, and never sends the person to look for it.
+        ...(link ? { action: { kind: 'link' as const, label: ctx.exists(link.labelKey) ? ctx.t(link.labelKey) : ctx.t('activity.todo.actions.doNow'), to } } : {}),
       };
     });
+}
+
+/** A stay that ended asks both to declare the property ready and to have it cleaned, on the same page: the cleaning stays, and it is work of today as the other one was. */
+export function withoutReadyTwice(known: readonly HomeRow[], others: readonly HomeRow[]): HomeRow[] {
+  const bookingsOf = (rows: readonly HomeRow[], wanted: (row: HomeRow) => boolean) => new Set(rows.flatMap((row) => (row.bookingId && wanted(row) ? [row.bookingId] : [])));
+  const isReady = (row: HomeRow) => row.taskType === 'ConfirmPropertyReady';
+  const isCleaning = (row: HomeRow) => row.activityType === 'CleaningDue';
+  const ready = bookingsOf(known, isReady);
+  const cleaning = bookingsOf(others, isCleaning);
+  return [
+    ...known.filter((row) => !isReady(row) || !row.bookingId || !cleaning.has(row.bookingId)),
+    ...others.map((row) => (isCleaning(row) && row.bookingId && ready.has(row.bookingId) ? { ...row, dueToday: true } : row)),
+  ];
 }

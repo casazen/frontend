@@ -52,7 +52,7 @@ const EXPECTED: Record<Exclude<ComplianceCockpitAction, NoPageAction>, string> =
   SendAlloggiatiManually: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   UploadIstatProof: `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}`,
   DeclareTouristTax: `/app/short-rent/alloggiati/reports?kind=TouristTaxDeclaration&property=${PROPERTY_ID}`,
-  RenewPoliceCredentials: '/app/short-rent/alloggiati',
+  RenewPoliceCredentials: `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`,
   NotifyTicinoPolice: `/app/short-rent/compliance?detail=ticino:${PROPERTY_ID}`,
   NotifyGuestsAuthority: `/app/short-rent/compliance?detail=swiss-notification:${PROPERTY_ID}`,
 };
@@ -67,7 +67,7 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
     expect(entry!.context).toBe('short-rent');
     expect(entry!.path.startsWith('/app/')).toBe(true);
     expect(pathname).not.toContain(':');
-    if (tab !== null) expect(BOOKING_TABS).toContain(tab);
+    if (tab !== null) expect(entry!.path.startsWith('/app/short-rent/properties/') ? ['documents'] : BOOKING_TABS).toContain(tab);
   });
 
   it.each(ACTIONS_WITH_A_PAGE)('complianceActionRoute_%s_OpensTheScreenOfTheAction', (action) => {
@@ -229,7 +229,8 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
     const bookingOnly = permissions(['booking.read', 'booking.write']);
 
     expect(complianceActionRoute(periodItem('UploadIstatProof', '2026-09'), propertyOnly)).toBeNull();
-    expect(complianceActionRoute(itemFor('RenewPoliceCredentials'), propertyOnly)).toBeNull();
+    expect(complianceActionRoute(itemFor('RenewPoliceCredentials'), propertyOnly)).toBe(EXPECTED.RenewPoliceCredentials);
+    expect(complianceActionRoute(itemFor('RenewPoliceCredentials'), bookingOnly)).toBe('/app/short-rent/alloggiati');
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), bookingOnly)).toBeNull();
     expect(complianceActionRoute(periodItem('UploadIstatProof', '2026-09'), bookingOnly)).toBe(
       `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-09`,

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
@@ -49,7 +50,14 @@ export function ApprovalQueuePage() {
   const [decided, setDecided] = useState<ApprovalQueueItem[]>([]);
   const [failures, setFailures] = useState<Record<string, string>>({});
 
-  const filteredItems = useMemo(() => (items ?? []).filter((item) => (aiAccess !== false || isCampaign(item)) && matchesType(item, typeFilter)), [items, typeFilter, aiAccess]);
+  // `?item=<id>`, from a to-do about one item: that item comes first, so it is what the page opens on.
+  const askedId = useSearchParams()[0].get('item');
+  const filteredItems = useMemo(
+    () => (items ?? [])
+      .filter((item) => (aiAccess !== false || isCampaign(item)) && matchesType(item, typeFilter))
+      .sort((a, b) => Number(b.id === askedId) - Number(a.id === askedId)),
+    [items, typeFilter, aiAccess, askedId],
+  );
 
   const busy = approveItem.isPending || editItem.isPending || saveAndApproveItem.isPending || rejectItem.isPending;
   const approvingId = approveItem.isPending ? approveItem.variables : undefined;

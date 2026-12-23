@@ -7,7 +7,9 @@ import { COMPLIANCE_ACTION_TARGETS } from '@/lib/compliance-routes';
 import { ORG_BILLING_ADMIN_PERMISSION, isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { SHORT_RENT_ROLE_KEYS, SHORT_RENT_ROLE_PERMISSIONS, hostContextsOf, workspacePredicateOf } from '@/test/host-roles';
 import { MEMBER_ROLE_KEYS, contextOf } from '@/test/org-contexts';
-import { ACTION_ROUTE_MAP, todoActionRoute } from '../activity-card';
+import en from '@/i18n/locales/en.json';
+import itLocale from '@/i18n/locales/it.json';
+import { ACTION_ROUTE_MAP, todoActionLink, todoActionRoute } from '../activity-card';
 
 const BOOKING_ID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 const PROPERTY_ID = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
@@ -60,13 +62,13 @@ const EXPECTED: Record<R6Action, string> = {
   StartCheckIn: `/app/short-rent/bookings/${BOOKING_ID}/check-in`,
   CompleteCheckOut: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
   VerifyIdentity: `/app/short-rent/verifications?booking=${BOOKING_ID}`,
-  UploadAlloggiatiProof: '/app/short-rent/alloggiati',
-  UploadIstatProof: '/app/short-rent/compliance',
+  UploadAlloggiatiProof: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
+  UploadIstatProof: `/app/short-rent/alloggiati/reports?property=${PROPERTY_ID}&kind=IstatProof&upload=1`,
   FixListingError: `/app/short-rent/properties/create?propertyId=${PROPERTY_ID}&step=channels`,
   ReplyToMessage: `/app/short-rent/messages/direct%3A${BOOKING_ID}`,
   ApproveAiDraft: '/app/short-rent/approval-queue',
   ResumeWizard: `/app/short-rent/properties/${PROPERTY_ID}/activation`,
-  ReconnectChannel: '/app/short-rent/channels',
+  ReconnectChannel: '/app/short-rent/integrations/channel-manager?step=consent',
 };
 
 describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
@@ -111,7 +113,7 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
   });
 
   it('todoActionRoute_WithTheWritePermissions_OpensThePageOfTheAction', () => {
-    const everything = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'verification.decision', 'approval.decide', 'org.billing.admin']);
+    const everything = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'verification.decision', 'approval.decide', 'org.billing.admin', 'alloggiati.submit', 'ota.write']);
 
     for (const action of R6_ACTIONS) {
       expect(todoActionRoute(itemFor(action), everything), action).toBe(EXPECTED[action]);
@@ -201,15 +203,17 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
     expect(todoActionRoute(itemFor('ReplyToMessage', { entityType: 'OtaMessageThread', entityId: NO_ID }))).toBeNull();
     expect(todoActionRoute(itemFor('ReplyToMessage', { entityType: 'OtaMessageThread' }), permissions(['property.read']))).toBeNull();
     const queueItem = itemFor('ApproveAiDraft', { entityType: 'ApprovalQueueItem' });
-    expect(todoActionRoute(queueItem)).toBe('/app/short-rent/approval-queue');
+    expect(todoActionRoute(queueItem)).toBe(`/app/short-rent/approval-queue?item=${BOOKING_ID}`);
     expect(todoActionRoute(queueItem, readOnly)).toBeNull();
     expect(todoActionRoute(itemFor('ApproveAiDraft'), readOnly)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=messages`);
   });
 
-  it('todoActionRoute_ReviewFiscalDocument_OpensTheFiscalPageOfTheHostForWhoMayReadTheProperties', () => {
+  it('todoActionRoute_ReviewFiscalDocument_OpensTheDocumentAndTheFiscalPageForWhoMayNotOpenTheDocuments', () => {
     const item = itemFor('ReviewFiscalDocument', { entityType: 'FiscalDocument', entityId: BOOKING_ID, propertyId: null });
 
-    expect(todoActionRoute(item)).toBe('/app/short-rent/fiscal');
+    expect(todoActionRoute(item)).toBe(`/app/short-rent/fiscal/documents?document=${BOOKING_ID}`);
+    expect(todoActionRoute({ ...item, entityType: 'FiscalDocumentPayment' })).toBe(`/app/short-rent/fiscal/documents?document=${BOOKING_ID}`);
+    expect(todoActionRoute({ ...item, entityType: 'Booking' })).toBe(`/app/short-rent/fiscal/documents?bookingId=${BOOKING_ID}`);
     expect(todoActionRoute(item, permissions(['property.read']))).toBe('/app/short-rent/fiscal');
     expect(todoActionRoute(item, permissions([]))).toBeNull();
   });
@@ -286,13 +290,14 @@ describe('ACTION_ROUTE_MAP: the actions of the traffic light', () => {
     expect(todoActionRoute(ofProperty('ActivateOctorateSend'), readOnly)).toBe(`/app/short-rent/properties/${PROPERTY_ID}?section=connection-health`);
   });
 
-  it('todoActionRoute_RenewPoliceCredentials_OpensTheAlloggiatiDashboard', () => {
-    expect(todoActionRoute(ofProperty('RenewPoliceCredentials'))).toBe('/app/short-rent/alloggiati');
+  it('todoActionRoute_RenewPoliceCredentials_OpensTheCredentialsOfThePropertyAndTheDashboardForWhoMayNotReadIt', () => {
+    expect(todoActionRoute(ofProperty('RenewPoliceCredentials'))).toBe(`/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`);
+    expect(todoActionRoute(ofProperty('RenewPoliceCredentials'), permissions(['booking.read']))).toBe('/app/short-rent/alloggiati');
   });
 
   it('todoActionRoute_DeclareTouristTax_OpensTheArchiveOnTheTaxDeclarationOfTheProperty', () => {
     expect(todoActionRoute(ofProperty('DeclareTouristTax', 'PropertyPeriod:2026-08'))).toBe(
-      `/app/short-rent/alloggiati/reports?property=${PROPERTY_ID}&kind=TouristTaxDeclaration`,
+      `/app/short-rent/alloggiati/reports?property=${PROPERTY_ID}&period=2026-08&kind=TouristTaxDeclaration&upload=1`,
     );
     expect(todoActionRoute({ ...ofProperty('DeclareTouristTax', 'PropertyPeriod:2026-08'), propertyId: null })).toBeNull();
   });
@@ -303,7 +308,7 @@ describe('ACTION_ROUTE_MAP: the actions of the traffic light', () => {
     const propertiesOnly = permissions(['property.read']);
 
     expect(todoActionRoute(ofProperty('ActivateOctorateSend'), bookingsOnly)).toBeNull();
-    expect(todoActionRoute(ofProperty('RenewPoliceCredentials'), propertiesOnly)).toBeNull();
+    expect(todoActionRoute(ofProperty('RenewPoliceCredentials'), permissions([]))).toBeNull();
     expect(todoActionRoute(ofProperty('DeclareTouristTax', 'PropertyPeriod:2026-08'), propertiesOnly)).toBeNull();
     expect(todoActionRoute(stay('SendAlloggiatiManually'), propertiesOnly)).toBeNull();
     expect(todoActionRoute(ofProperty('ActivateOctorateSend'), propertiesOnly)).toBe(`/app/short-rent/properties/${PROPERTY_ID}?section=connection-health`);
@@ -337,7 +342,7 @@ describe('ROUTE_MAP_BY_TYPE: the decision about a company tenant', () => {
 
   it('todoActionRoute_CompanyTenantDecision_OpensTheDialogOfTheDecisionOnThePageOfTheWithholding', () => {
     expect(todoActionRoute(item)).toBe(`/app/account/withholding?decision=${BOOKING_ID}`);
-    expect(todoActionRoute({ ...item, activityType: 'BookingSpecialRequest' })).toBe(`/app/short-rent/bookings/${BOOKING_ID}`);
+    expect(todoActionRoute({ ...item, activityType: 'BookingSpecialRequest' })).toBe(`/app/short-rent/bookings/${BOOKING_ID}?focus=requests`);
   });
 
   it('todoActionRoute_CompanyTenantDecision_NeverOffersTheIdOfSomethingThatIsNotABookingOrNoId', () => {
@@ -361,9 +366,10 @@ describe('ROUTE_MAP_BY_TYPE: the decision about a company tenant', () => {
 describe('ACTION_ROUTE_MAP: a scheduled message that needs a look', () => {
   const item = { action: 'FixScheduledMessage', entityType: 'Booking', entityId: BOOKING_ID, propertyId: PROPERTY_ID as string | null };
 
-  it('todoActionRoute_FixScheduledMessage_OpensThePageOfTheBooking', () => {
-    expect(todoActionRoute(item)).toBe(`/app/short-rent/bookings/${BOOKING_ID}`);
-    expect(todoActionRoute(item, permissions(['booking.read']))).toBe(`/app/short-rent/bookings/${BOOKING_ID}`);
+  it('todoActionRoute_FixScheduledMessage_OpensTheScheduledMessagesOfTheBooking', () => {
+    const expected = `/app/short-rent/bookings/${BOOKING_ID}?tab=messages&focus=scheduled`;
+    expect(todoActionRoute(item)).toBe(expected);
+    expect(todoActionRoute(item, permissions(['booking.read']))).toBe(expected);
   });
 
   it('todoActionRoute_FixScheduledMessage_NeverOffersAPageThePersonCannotOpenOrTheIdOfSomethingThatIsNotABooking', () => {
@@ -391,13 +397,13 @@ describe('ACTION_ROUTE_MAP: the self-billed invoices (TD17)', () => {
   const EVERYTHING_OF_THE_HOST_AREA = ['property.read', 'property.write', 'booking.read', 'booking.write', 'payment.read', 'payment.write'];
 
   it('todoActionRoute_ReviewSelfBilling_TheOwnerAndTheAdministratorsOfTheOrganizationAreSentToThePageOfTheSelfBilledInvoices', () => {
-    expect(todoActionRoute(rejected)).toBe('/app/account/self-billing');
-    expect(todoActionRoute(drafts)).toBe('/app/account/self-billing');
+    expect(todoActionRoute(rejected)).toBe(`/app/account/self-billing?document=${DOCUMENT_ID}`);
+    expect(todoActionRoute(drafts)).toBe('/app/account/self-billing?period=2026-10');
     for (const roleKey of ['org_owner', 'org_admin']) {
       const person = workspaceOf([contextOf('account', roleKey)]);
 
-      expect(todoActionRoute(rejected, person), roleKey).toBe('/app/account/self-billing');
-      expect(todoActionRoute(drafts, person), roleKey).toBe('/app/account/self-billing');
+      expect(todoActionRoute(rejected, person), roleKey).toBe(`/app/account/self-billing?document=${DOCUMENT_ID}`);
+      expect(todoActionRoute(drafts, person), roleKey).toBe('/app/account/self-billing?period=2026-10');
     }
   });
 
@@ -558,7 +564,7 @@ const BACKEND_ACTIONS = [
   'ReviewImportedProperty',
 ] as const;
 
-const ACTIONS_WITHOUT_A_PAGE_YET: readonly string[] = ['ConfirmChannelMapping', 'ReviewOwnerStay', 'RenewOwnerDocument', 'EnterMunicipalityTaxRate'];
+const ACTIONS_WITHOUT_A_PAGE_YET: readonly string[] = ['ReviewOwnerStay', 'RenewOwnerDocument', 'EnterMunicipalityTaxRate'];
 
 describe('ACTION_ROUTE_MAP and the actions of the backend', () => {
   it.each(BACKEND_ACTIONS)('actionRouteMap_BackendAction_%s_HasAnEntryOrIsInTheListOfThoseWithoutAPageYet', (action) => {
@@ -578,5 +584,52 @@ describe('ACTION_ROUTE_MAP and the actions of the backend', () => {
 
   it.each(ACTIONS_WITHOUT_A_PAGE_YET)('todoActionRoute_%s_WithoutAPageYet_OffersNoButtonAndNeverADeadOne', (action) => {
     expect(todoActionRoute(itemFor(action))).toBeNull();
+  });
+});
+
+describe('todoActionLink: the exact place and the words of the button', () => {
+  const booking = { entityType: 'Booking', entityId: BOOKING_ID, propertyId: PROPERTY_ID as string | null };
+
+  it.each([
+    ['BookingOverlap', `/app/short-rent/bookings/calendar?view=timeline&focus=${BOOKING_ID}`],
+    ['BookingSyncConflict', `/app/short-rent/bookings/${BOOKING_ID}/edit`],
+    ['CleaningDateChanged', `/app/short-rent/interventions?bookingId=${BOOKING_ID}`],
+    ['BookingSpecialRequest', `/app/short-rent/bookings/${BOOKING_ID}?focus=requests`],
+  ])('todoActionLink_%s_OpensWhereItIsDoneWithItsOwnWords', (activityType, address) => {
+    const link = todoActionLink({ ...booking, action: 'ReviewBooking', activityType });
+
+    expect(new URL(link!.to, 'https://app.test').pathname).toBe(new URL(address, 'https://app.test').pathname);
+    expect(Object.fromEntries(new URL(link!.to, 'https://app.test').searchParams)).toEqual(Object.fromEntries(new URL(address, 'https://app.test').searchParams));
+    expect(link!.labelKey).toBe(`activity.todo.cta.${activityType}`);
+  });
+
+  it('todoActionLink_UploadIstatProof_NamesTheMonthAndIsOnlyOpenForWhoMayNotUpload', () => {
+    const item = { action: 'UploadIstatProof', entityType: 'PropertyPeriod:2026-11', entityId: PROPERTY_ID, propertyId: PROPERTY_ID as string | null };
+
+    expect(todoActionLink(item)?.to).toBe(`/app/short-rent/alloggiati/reports?property=${PROPERTY_ID}&period=2026-11&kind=IstatProof&upload=1`);
+    expect(todoActionLink(item, permissions(['property.read', 'booking.read']))).toEqual({ to: '/app/short-rent/compliance', labelKey: 'dashboard.todo.open' });
+  });
+
+  it('todoActionLink_WhoMayOnlyRead_IsToldToOpenAndNeverToDoIt', () => {
+    const readOnly = permissions(['property.read', 'booking.read', 'payment.read']);
+    const month = { entityType: 'PropertyPeriod:2026-11', entityId: PROPERTY_ID, propertyId: PROPERTY_ID as string | null };
+    const property = { entityType: 'Property', entityId: PROPERTY_ID, propertyId: PROPERTY_ID as string | null };
+
+    for (const item of [
+      { ...booking, action: 'UploadAlloggiatiProof' }, { ...booking, action: 'SendAlloggiatiManually' }, { ...booking, action: 'FixScheduledMessage' },
+      { ...property, action: 'RenewPoliceCredentials' }, { ...month, action: 'DeclareTouristTax' },
+    ]) {
+      const link = todoActionLink(item, readOnly);
+      expect(link?.labelKey, item.action).toBe('dashboard.todo.open');
+      expect(link?.to, item.action).not.toContain('upload=1');
+      expect(todoActionLink(item)?.labelKey, item.action).toBe(`activity.todo.cta.${item.action}`);
+    }
+  });
+
+  it('todoActionLink_EveryActionAndType_HasItsWordsInBothLanguages', () => {
+    for (const locale of [itLocale, en]) {
+      for (const action of Object.keys(ACTION_ROUTE_MAP)) expect(locale.activity.todo.cta, action).toHaveProperty(action);
+    }
+    expect(Object.keys(en.activity.todo.cta)).toEqual(Object.keys(itLocale.activity.todo.cta));
   });
 });

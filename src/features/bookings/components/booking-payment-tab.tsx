@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { BedDouble, BrushCleaning, CheckCircle2, CircleDashed, Clock, HandCoins, Hourglass, Landmark, Plus, ReceiptText, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { InfoCard, type CalmTone } from '@/components/shared/calm';
 import { RecordPaymentDialog } from '@/features/payments/components/record-payment-dialog';
@@ -52,7 +53,8 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
   const sources: BookingAmountSources = booking.otaAmounts ? {} : (booking.amountSources ?? {});
   const collected = typeof booking.paidAmount === 'number' && Number.isFinite(booking.paidAmount) && booking.paidAmount >= 0 ? booking.paidAmount : null;
   const { hasPermission } = useWorkspace();
-  const [recordOpen, setRecordOpen] = useState(false);
+  const [params] = useSearchParams();
+  const [recordOpen, setRecordOpen] = useState(() => params.get('record') === '1');
   const balance = balanceOf(booking);
   const outstanding = booking.paymentState !== 'Paid' && booking.paymentState !== 'Refunded';
   const displayBalance = outstanding && balance !== null && balance > 0;
