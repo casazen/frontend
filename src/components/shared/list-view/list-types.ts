@@ -63,6 +63,8 @@ export type ListOptions<Row> = readonly ListOption[] | ((rows: readonly Row[]) =
 interface ListFilterBase {
   id: string;
   label: string;
+  /** The name in the address when it is not `f_<id>`: a filter other pages already link to (`?orgId=`). */
+  param?: string;
 }
 
 export interface ListSelectFilter<Row> extends ListFilterBase {
@@ -108,6 +110,8 @@ export interface ListRowAction {
   danger?: boolean;
   disabled?: boolean;
   testId?: string;
+  /** With `singleRow`, on a phone the main action goes in «⋯» unless it says to stay in sight. */
+  onPhone?: boolean;
 }
 
 export type ListMenuEntry = ListRowAction | 'separator';
@@ -164,6 +168,10 @@ export interface ListDetail<Row> {
   description?: (row: Row) => string | undefined;
   render: (row: Row, api: { close: () => void }) => ReactNode;
   pageHref?: (row: Row) => string | undefined;
+  /** With it the panel wears the look of the staff boards, with the arrows to the row before and the row after. */
+  eyebrow?: (row: Row) => string;
+  status?: (row: Row) => ReactNode;
+  footer?: (row: Row, api: { close: () => void }) => ReactNode;
 }
 
 /**
@@ -225,6 +233,8 @@ export interface ListDefinition<Row> {
   columns: readonly ListColumn<Row>[];
   /** Only for a list whose mockup shows six columns at once (the bookings with their payment): every other list keeps five. */
   wideDefaultColumns?: boolean;
+  /** The lists of the staff boards: one row of filters above the table and, on a phone, rows instead of cards. */
+  singleRow?: boolean;
 
   search?: {
     label: string;

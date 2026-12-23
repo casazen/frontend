@@ -103,6 +103,14 @@ of the definition.
 | `rowTone` | `urgent` (a bar at the start of the row) or `done` (quieter) |
 | `csv`, `cardsUntil`, `countLabel`, `empty`, `noResults` | the file name and separator (or `false`), the width under which the table is cards, the words for "12 guests", the empty states |
 
+## The lists of the staff console
+
+`singleRow: true` gives the look of the staff boards: the search, the pills with their counts and «Filtri» in one row, with the
+views, the columns, the order and the CSV inside «Filtri»; on a phone the rows are compact and the main action goes in "⋯" (unless
+it has `onPhone`). `detail.eyebrow` puts the head of those boards on the panel, with the arrows (K and J) to the next row. A page that
+has no list takes the same row with `<FilterBar>`, the same panel with `<ListPanel eyebrow nav>` and its cards with `<PanelSection>`.
+A filter other pages already link to keeps its own name in the address with `param`.
+
 ## The state is in the address
 
 | Part | Parameter | Example |

@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, Search, SlidersHorizontal, ArrowUpDown, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, SlidersHorizontal, ArrowUpDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
@@ -14,14 +14,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import { toastUndo } from '@/lib/toast-undo';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { chipCount, resolveOptions } from './list-data';
 import { activeFilterCount, isSameView, parseDateRange, parseMultiValue, presetToState, readListState, viewQuery } from './list-state';
+import { ListFilterRow } from './list-filter-row';
 import { ListColumnsDialog, ListDeleteViewsDialog, ListFilterPanel, ListSaveViewDialog, ListSortDialog } from './list-panels';
+import { ListSearchBox } from './list-search-box';
 import { useReturnFocus } from './use-return-focus';
 import type { ListDefinition, ListFilter, ListMode } from './list-types';
 import type { UseListState } from './use-list-state';
@@ -29,71 +30,6 @@ import type { UseSavedViews } from './use-saved-views';
 
 /** The title of a group in a menu: `foreground/70`, because the `muted-foreground` of the label is 4.36:1 on white and a text needs 4.5:1. */
 const MENU_LABEL = 'text-foreground/70';
-
-export const SEARCH_DEBOUNCE_MS = 350;
-
-interface SearchBoxProps {
-  label: string;
-  placeholder: string;
-  value: string;
-  onCommit: (q: string) => void;
-}
-
-function SearchBox({ label, placeholder, value, onCommit }: SearchBoxProps) {
-  const inputId = useId();
-  const [draft, setDraft] = useState(value);
-  const [sent, setSent] = useState(value);
-  const [seen, setSeen] = useState(value);
-  if (value !== seen) {
-    setSeen(value);
-    if (value !== sent) {
-      setDraft(value);
-      setSent(value);
-    }
-  }
-
-  const commit = useRef(onCommit);
-  useEffect(() => {
-    commit.current = onCommit;
-  });
-  useEffect(() => {
-    if (draft === sent) return;
-    const timer = setTimeout(() => {
-      setSent(draft);
-      commit.current(draft);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [draft, sent]);
-
-  return (
-    <form
-      role="search"
-      className="relative min-w-0 flex-1 basis-60 md:max-w-md"
-      onSubmit={(event: FormEvent) => {
-        event.preventDefault();
-        if (draft !== sent) {
-          setSent(draft);
-          onCommit(draft);
-        }
-      }}
-    >
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-foreground/60" aria-hidden="true" />
-      <label htmlFor={inputId} className="sr-only">
-        {label}
-      </label>
-      <Input
-        id={inputId}
-        type="search"
-        name="q"
-        value={draft}
-        placeholder={placeholder}
-        autoComplete="off"
-        className="min-h-11 rounded-md bg-card pl-9"
-        onChange={(event) => setDraft(event.target.value)}
-      />
-    </form>
-  );
-}
 
 function filterTagText<Row>(filter: ListFilter<Row>, value: string, rows: readonly Row[], t: TFunction, language: string): string {
   if (filter.type === 'date') {
@@ -125,7 +61,11 @@ export interface ListToolbarProps<Row> {
   onToggleSelectMode: () => void;
 }
 
-export function ListToolbar<Row>({
+export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
+  return props.list.singleRow ? <ListFilterRow {...props} /> : <FullToolbar {...props} />;
+}
+
+function FullToolbar<Row>({
   list,
   listState,
   rows,
@@ -198,7 +138,7 @@ export function ListToolbar<Row>({
     <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5')} data-testid="list-toolbar">
       <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28")}>
         {list.search ? (
-          <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
+          <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
         ) : null}
 
         <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2")}>

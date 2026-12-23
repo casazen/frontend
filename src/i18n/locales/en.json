@@ -2838,9 +2838,9 @@
       },
       "filter": {
         "allRoles": "All roles",
-        "allStatuses": "All statuses",
         "active": "Active",
-        "inactive": "Inactive"
+        "inactive": "Inactive",
+        "allWorkspaces": "All workspaces"
       },
       "table": {
         "name": "User",
@@ -2851,7 +2851,7 @@
         "deactivateAction": "Deactivate",
         "reactivateAction": "Reactivate",
         "removeAction": "Remove",
-        "empty": "No users found."
+        "empty": "No users found"
       },
       "deactivateDialog": {
         "title": "Deactivate user",
@@ -2893,7 +2893,10 @@
         "kind": "Type",
         "deactivate": "Deactivate…",
         "remove": "Remove…"
-      }
+      },
+      "noResults": "Change the search or clear the filters.",
+      "count_one": "{{count}} user",
+      "count_other": "{{count}} users"
     },
     "workspaces": {
       "title": "Workspaces",
@@ -2957,7 +2960,9 @@
         "madeInternal": "Organization made internal.",
         "madeExternal": "Organization removed from the internal ones.",
         "failed": "We could not change the internal organization."
-      }
+      },
+      "count_one": "{{count}} workspace",
+      "count_other": "{{count}} workspaces"
     },
     "ai": {
       "title": "AI configuration",
@@ -18151,7 +18156,9 @@
     "countOf": "{{base}} of {{total}}",
     "detail": {
       "description": "The detail of the row you chose.",
-      "openPage": "Open the full page"
+      "next": "Next (J)",
+      "openPage": "Open the full page",
+      "previous": "Previous (K)"
     },
     "export": {
       "done_one": "Export ready: {{count}} row in the CSV file.",
@@ -18187,6 +18194,7 @@
     "more": {
       "button": "Columns, order and export",
       "columns": "Choose the columns…",
+      "order": "Order",
       "sort": "Sort by…"
     },
     "noResults": {
@@ -18224,6 +18232,7 @@
     },
     "views": {
       "button": "Views",
+      "chooseDescription": "Choose a view: it brings its search, filters, columns and order.",
       "delete": "Delete",
       "deleted": "View “{{name}}” deleted",
       "deleteDescription": "Choose which one to take out of the “Views” menu.",

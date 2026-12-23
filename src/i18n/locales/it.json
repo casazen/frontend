@@ -2838,9 +2838,9 @@
       },
       "filter": {
         "allRoles": "Tutti i ruoli",
-        "allStatuses": "Tutti gli stati",
         "active": "Attivi",
-        "inactive": "Inattivi"
+        "inactive": "Inattivi",
+        "allWorkspaces": "Tutti i workspace"
       },
       "table": {
         "name": "Utente",
@@ -2851,7 +2851,7 @@
         "deactivateAction": "Disattiva",
         "reactivateAction": "Riattiva",
         "removeAction": "Rimuovi",
-        "empty": "Nessun utente trovato."
+        "empty": "Nessun utente trovato"
       },
       "deactivateDialog": {
         "title": "Disattiva utente",
@@ -2893,7 +2893,10 @@
         "kind": "Tipo",
         "deactivate": "Disattiva…",
         "remove": "Rimuovi…"
-      }
+      },
+      "noResults": "Cambia la ricerca o azzera i filtri.",
+      "count_one": "{{count}} utente",
+      "count_other": "{{count}} utenti"
     },
     "workspaces": {
       "title": "Workspace",
@@ -2957,7 +2960,9 @@
         "madeInternal": "Organizzazione resa interna.",
         "madeExternal": "Organizzazione tolta dalle interne.",
         "failed": "Non riusciamo a cambiare l'organizzazione interna."
-      }
+      },
+      "count_one": "{{count}} workspace",
+      "count_other": "{{count}} workspace"
     },
     "ai": {
       "title": "Configurazione AI",
@@ -18151,7 +18156,9 @@
     "countOf": "{{base}} su {{total}}",
     "detail": {
       "description": "Il dettaglio della riga che hai scelto.",
-      "openPage": "Apri la scheda completa"
+      "next": "Successivo (J)",
+      "openPage": "Apri la scheda completa",
+      "previous": "Precedente (K)"
     },
     "export": {
       "done_one": "Esportazione pronta: {{count}} riga nel file CSV.",
@@ -18187,6 +18194,7 @@
     "more": {
       "button": "Colonne, ordine ed esportazione",
       "columns": "Scegli le colonne…",
+      "order": "Ordine",
       "sort": "Ordina per…"
     },
     "noResults": {
@@ -18224,6 +18232,7 @@
     },
     "views": {
       "button": "Viste",
+      "chooseDescription": "Scegli una vista: porta con sé ricerca, filtri, colonne e ordine.",
       "delete": "Elimina",
       "deleted": "Vista «{{name}}» eliminata",
       "deleteDescription": "Scegli quale vuoi togliere dal menu «Viste».",

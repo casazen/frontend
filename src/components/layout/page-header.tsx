@@ -1,8 +1,9 @@
 import { useContext } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { Plus, type LucideIcon } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '@/components/shared/back-link';
+import { Button } from '@/components/ui/button';
 import { getArea } from '@/config/areas';
 import { getDefaultRoute, getManifestEntry } from '@/config/route-manifest';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
@@ -21,6 +22,8 @@ import {
   type PageHeaderAction,
   type PageHeaderMenuItem,
 } from './page-header-actions';
+import { StaffPhoneBar } from './staff-phone-bar';
+import { useStaffPhoneBar } from './use-staff-phone-bar';
 
 interface PageHeaderProps {
   title: string;
@@ -36,6 +39,8 @@ interface PageHeaderProps {
   mobilePrimary?: MobilePrimaryMode;
   /** Off where the page itself leads to the other pages of its section. */
   sectionTabs?: boolean;
+  /** On a phone in the staff console the title is in the top bar: the icon buttons that go next to it, instead of `action`. */
+  phoneActions?: React.ReactNode;
 }
 
 /**
@@ -55,7 +60,7 @@ interface PageHeaderProps {
  * section right under its head (`NavSectionTabs`): the page does not have to ask for them, and a page that is in no section is
  * unchanged.
  */
-export function PageHeader({ title, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true }: PageHeaderProps) {
+export function PageHeader({ title, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, phoneActions }: PageHeaderProps) {
   usePageTitle(title);
   const shell = useAppShell();
 
@@ -94,18 +99,37 @@ export function PageHeader({ title, description, icon, media, status, action, cr
         primary={primary}
         secondary={secondary}
         mobilePrimary={mobilePrimary}
+        phoneActions={phoneActions}
       />
       {sectionTabs ? <NavSectionTabs /> : null}
     </>
   );
 }
 
-function PageHeaderWithTrail({ title, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar' }: PageHeaderProps) {
+const STAFF_SETTINGS_PATH = '/app/admin/settings';
+const STAFF_BACK_TO_HOME: ReadonlySet<string> = new Set([STAFF_SETTINGS_PATH, '/app/admin/help']);
+
+function StaffPhonePrimary({ action }: { action: PageHeaderAction }) {
+  const Icon = action.icon ?? Plus;
+  const className = 'size-11 shrink-0';
+  return action.to ? (
+    <Button asChild variant="ghost" size="icon" className={className}>
+      <Link to={action.to} aria-label={action.label}><Icon className="size-5" aria-hidden="true" /></Link>
+    </Button>
+  ) : (
+    <Button type="button" variant="ghost" size="icon" className={className} aria-label={action.label} onClick={action.onClick} disabled={action.disabled}>
+      <Icon className="size-5" aria-hidden="true" />
+    </Button>
+  );
+}
+
+function PageHeaderWithTrail({ title, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar', phoneActions }: PageHeaderProps) {
   const { t } = useTranslation();
   const shell = useAppShell();
   const { pathname } = useLocation();
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
+  const phoneBar = useStaffPhoneBar();
 
   const agencyLayout = useContext(AgencySettingsLayoutContext);
   let trail: PageCrumb[] = [];
@@ -132,6 +156,26 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
     .slice(0, -1)
     .reverse()
     .find((item) => item.to);
+
+  if (phoneBar) {
+    const parent = Array.isArray(crumbs) ? back?.to : agencyLayout ? STAFF_SETTINGS_PATH : STAFF_BACK_TO_HOME.has(pathname) ? '/app/admin' : undefined;
+    return (
+      <>
+        <StaffPhoneBar
+          bar={phoneBar}
+          title={title}
+          back={parent}
+          actions={<>{phoneActions}{primary ? <StaffPhonePrimary action={primary} /> : null}{secondary?.length ? <PageHeaderMenu items={secondary} /> : null}</>}
+        />
+        {status || (action && !phoneActions) ? (
+          <div className="flex flex-wrap items-center gap-2" data-testid="page-header">
+            {status}
+            {phoneActions ? null : action}
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   const hasActions = Boolean(action) || Boolean(secondary?.length) || primary !== undefined;
 
