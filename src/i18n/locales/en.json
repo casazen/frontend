@@ -1,4 +1,35 @@
 {
+  "supplierCrm": {
+    "chat": "Open WhatsApp",
+    "chatHint": "Edit the draft and confirm sending in WhatsApp. Chats are not logged automatically.",
+    "send": "Invite or write · {{count}}",
+    "list": "CRM directory",
+    "suppliers": "Suppliers",
+    "agencies": "Agencies",
+    "title": "Supplier CRM",
+    "description": "Invite professionals to CasaZen and track registrations.",
+    "new": "New supplier",
+    "count": "Registrations",
+    "category": "Service",
+    "status": "Invitation status",
+    "none": "Not invited",
+    "pending": "Pending",
+    "expired": "Expired",
+    "revoked": "Revoked",
+    "company": "Supplier",
+    "empty": "Create a supplier or import a JSON file.",
+    "city": "Service municipality",
+    "istat": "ISTAT code",
+    "until": "Expires on {{date}}",
+    "write": "Invite or write",
+    "invite": "CasaZen invitation",
+    "hint": "CasaZen emails a personal registration link. Use {{company}} and {{area}} in your note. Maximum 1,000 characters per recipient.",
+    "note": "Personal note",
+    "message": "Hello {{company}}, we would like to invite you to join the CasaZen supplier network for holiday homes in {{area}}. Follow the link in your invitation to create your profile and list your services. The CasaZen team",
+    "active": "Invitation already active or accepted",
+    "incomplete": "Check the placeholders and the 1,000 character limit.",
+    "joined": "Invitation accepted"
+  },
   "workQueue": {
     "resources": "Compliance tools",
     "tax": "Tourist tax",
@@ -20481,6 +20512,7 @@
     "scheduledCode": "Scheduled access code delivery takes a paid, agreed early check-in into account. All access checks still apply."
   },
   "nav": {
+    "staffCrm": "Sales CRM",
     "propertyPreparation": "Prepare properties",
     "propertyActivation": "Activation",
     "settingsGroups": {
