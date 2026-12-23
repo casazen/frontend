@@ -44,7 +44,7 @@ export function BookingSwissNotification({ booking, ticino, propertyLink = true 
   const owed = owesSwissNotification(booking.status);
 
   return (
-    <InfoCard
+    <InfoCard divided
       icon={Landmark}
       tone="success"
       title={t(ticino ? 'swiss.property.title' : 'booking.swissNotification.title')}

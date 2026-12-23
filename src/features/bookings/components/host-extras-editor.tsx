@@ -70,7 +70,7 @@ export function HostExtrasEditor({ propertyId, bookingId, bookingStatus, suggest
       </>}
       {bookingId && (
         <div className="grid gap-2">
-          <h3>{t('portalSetupDialog.stayOrders')}</h3>
+          <h2 className="text-base font-semibold">{t('portalSetupDialog.stayOrders')}</h2>
           {orders.isPending && <p role="status">{t('portalSetupDialog.loading')}</p>}
           {orders.isError && <p role="alert">{t('portalSetupDialog.error')}</p>}
           {orders.data?.map((order) => {

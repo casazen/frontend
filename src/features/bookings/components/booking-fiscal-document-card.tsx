@@ -101,7 +101,7 @@ export function BookingFiscalDocumentCard({ bookingId, bookingLabel, onEditRecip
     : reason === 'document_rule_not_configured' ? `${BILLING_SETUP_PATH}?step=${BILLING_STEPS.vat}` : null;
 
   return (
-    <InfoCard icon={FileCheck2} title={t('fiscalDocuments.bookingCard.title')} data-testid="booking-fiscal-document" action={pageLink}>
+    <InfoCard divided icon={FileCheck2} title={t('fiscalDocuments.bookingCard.title')} data-testid="booking-fiscal-document" action={pageLink}>
       <div className={cn('grid min-w-0 items-start gap-4', aside ? '@3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]' : null)}>
         <div className="min-w-0 space-y-3">
           {read === 'loading' || read === 'idle' ? (

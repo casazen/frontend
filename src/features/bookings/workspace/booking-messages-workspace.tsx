@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { PlainSection } from '@/components/shared/calm';
+import { UserRound } from 'lucide-react';
+import { InfoCard, PlainSection } from '@/components/shared/calm';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useScheduledMessages } from '@/queries/use-scheduled-messages';
 import type { Booking } from '@/types';
+import { guestLanguageText } from '../lib/cancellation-terms';
+import { FACT_LINK } from '../components/booking-facts';
+import { DetailRow, DetailRows } from '../components/detail-rows';
 import { BookingMessagesSection } from '../components/booking-messages-section';
 import { BookingScheduledMessages } from '../components/booking-scheduled-messages';
 
@@ -25,14 +29,14 @@ export function BookingMessagesWorkspace({ booking, canWrite }: BookingMessagesW
   const conversation = <BookingMessagesSection booking={booking} expanded />;
 
   return (
-    <div className="flex min-w-0 flex-col gap-6 lg:min-h-0 lg:flex-1 lg:flex-row">
+    <div className="flex min-w-0 flex-col gap-5 lg:min-h-0 lg:flex-1 lg:flex-row">
       {desktop ? (
-        <PlainSection title={t('booking.messages.title')} className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+        <PlainSection title={t('bookingWorkspace.messages.conversation')} className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:rounded-lg lg:border lg:bg-card lg:p-5">
           {conversation}
         </PlainSection>
       ) : (
         <PlainSection
-          title={t('booking.messages.title')}
+          title={t('bookingWorkspace.messages.conversation')}
           actionLabel={count === undefined ? t('bookingWorkspace.messages.scheduledShort') : t('bookingWorkspace.messages.scheduled', { count })}
           onAction={() => setOpen(true)}
           actionTestId="booking-scheduled-open"
@@ -41,8 +45,9 @@ export function BookingMessagesWorkspace({ booking, canWrite }: BookingMessagesW
         </PlainSection>
       )}
       {desktop ? (
-        <aside className="min-w-0 lg:w-[24rem] lg:shrink-0 lg:overflow-y-auto" aria-label={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-aside" data-guide="scheduled-messages">
+        <aside className="min-w-0 space-y-5 lg:w-[24rem] lg:shrink-0 lg:overflow-y-auto" aria-label={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-aside" data-guide="scheduled-messages">
           <BookingScheduledMessages booking={booking} canWrite={canWrite} />
+          <GuestContactCard booking={booking} />
         </aside>
       ) : (
         <Sheet open={open} onOpenChange={setOpen}>
@@ -54,5 +59,20 @@ export function BookingMessagesWorkspace({ booking, canWrite }: BookingMessagesW
         </Sheet>
       )}
     </div>
+  );
+}
+
+function GuestContactCard({ booking }: { booking: Booking }) {
+  const { t, i18n } = useTranslation();
+  const { guest, guestLanguage } = booking;
+  if (!guest?.email && !guest?.phone && !guestLanguage) return null;
+  return (
+    <InfoCard divided icon={UserRound} title={t('bookingWorkspace.messages.guest')} data-testid="booking-messages-guest">
+      <DetailRows>
+        {guestLanguage ? <DetailRow label={t('bookingWorkspace.messages.language')}>{guestLanguageText(guestLanguage, t, i18n.language)}</DetailRow> : null}
+        {guest?.email ? <DetailRow label={t('bookingWorkspace.messages.email')}><a href={`mailto:${guest.email}`} className={FACT_LINK}>{guest.email}</a></DetailRow> : null}
+        {guest?.phone ? <DetailRow label={t('bookingWorkspace.messages.phone')}><a href={`tel:${guest.phone}`} className={FACT_LINK}>{guest.phone}</a></DetailRow> : null}
+      </DetailRows>
+    </InfoCard>
   );
 }

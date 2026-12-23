@@ -68,7 +68,7 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
   const canUploadReceipt = arrivalDay !== undefined && arrivalDay <= todayInRome() && !receiptArchived && hasPermission('short-rent', 'alloggiati.submit');
 
   return (
-    <InfoCard icon={Archive} title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
+    <InfoCard divided icon={Archive} title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
       {available ? <p className="text-sm text-foreground/70">{t('compliance.drawer.section.body')}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
         {available ? <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: booking.propertyId, bookingId: booking.id }} testId="booking-compliance-drawer-trigger" /> : null}

@@ -24,7 +24,11 @@ export interface TimelineEvent {
   href?: string;
 }
 
+/** `line`: joined by a line; `rows`: a divided list with who and when on the right; `tiles`: a short list of the last events. */
+export type TimelineLayout = 'line' | 'rows' | 'tiles';
+
 export interface TimelineProps {
+  layout?: TimelineLayout;
   events: readonly TimelineEvent[];
   order?: 'desc' | 'asc' | 'given';
   limit?: number;
@@ -74,7 +78,7 @@ function sortEvents(events: readonly TimelineEvent[], order: 'desc' | 'asc' | 'g
  *
  * It tells what the page gives it: the texts come already translated, and no personal data is put in them by the timeline.
  */
-export function Timeline({ events, order = 'desc', limit = DEFAULT_LIMIT, label, emptyText, className, testId }: TimelineProps) {
+export function Timeline({ layout = 'line', events, order = 'desc', limit = DEFAULT_LIMIT, label, emptyText, className, testId }: TimelineProps) {
   const { t, i18n } = useTranslation();
   const now = useNowDate();
   const step = Math.max(1, limit);
@@ -110,14 +114,14 @@ export function Timeline({ events, order = 'desc', limit = DEFAULT_LIMIT, label,
               ref={event.id === focusId ? focusOnMount : undefined}
               tabIndex={event.id === focusId ? -1 : undefined}
               data-tone={tone}
-              className="relative flex gap-3 pb-5 outline-none last:pb-0"
+              className={cn('relative flex gap-3 outline-none', layout === 'line' ? 'pb-5 last:pb-0' : layout === 'rows' ? 'border-b border-[var(--stone-100)] py-3 first:pt-0 last:border-b-0 last:pb-0' : 'pb-3.5 last:pb-0')}
             >
-              {index < visible.length - 1 ? <span aria-hidden="true" className="absolute bottom-0 left-3 top-7 w-px -translate-x-1/2 bg-border" /> : null}
-              <span aria-hidden="true" className={cn('relative flex size-6 shrink-0 items-center justify-center rounded-full ring-1 ring-inset', STATUS_TONE_CLASSES[tone])}>
+              {layout === 'line' && index < visible.length - 1 ? <span aria-hidden="true" className="absolute bottom-0 left-3 top-7 w-px -translate-x-1/2 bg-border" /> : null}
+              <span aria-hidden="true" className={cn('relative flex shrink-0 items-center justify-center', layout === 'line' ? 'size-6 rounded-full ring-1 ring-inset' : layout === 'rows' ? 'size-7 rounded-full' : 'size-7 rounded-md', STATUS_TONE_CLASSES[tone])}>
                 <Icon className="size-3.5" />
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-medium leading-6 text-foreground">
+              <div className={cn('min-w-0 flex-1', layout === 'rows' && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4')}>
+                <p className={cn('break-words text-sm leading-6 text-foreground', layout === 'line' ? 'font-medium' : 'font-semibold')}>
                   {toneWord ? <span className="sr-only">{toneWord}: </span> : null}
                   {href ? (
                     <Link
@@ -132,7 +136,7 @@ export function Timeline({ events, order = 'desc', limit = DEFAULT_LIMIT, label,
                 </p>
                 {event.description ? <p className="mt-0.5 whitespace-pre-line break-words text-sm text-foreground/70">{event.description}</p> : null}
                 {time || event.actor ? (
-                  <p className="mt-0.5 break-words text-xs text-foreground/70">
+                  <p className={cn('mt-0.5 break-words text-xs text-foreground/70', layout === 'rows' && 'sm:col-start-2 sm:row-start-1 sm:max-w-64 sm:text-end sm:leading-5')}>
                     {time ? (
                       <time dateTime={time.toISOString()}>
                         {formatAbsolute(time, now, i18n.language)}

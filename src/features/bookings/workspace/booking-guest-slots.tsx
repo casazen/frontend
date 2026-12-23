@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CircleCheck, Clock, FileSearch, Plus } from 'lucide-react';
+import { AlertTriangle, CircleCheck, Clock, FileSearch, Lock, Plus, UsersRound } from 'lucide-react';
+import { InfoCard } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -11,8 +12,9 @@ import { StayGuestsEditor } from '@/features/alloggiati/components/stay-guests-e
 import { getHttpStatus } from '@/lib/api-errors';
 import { getDocumentTypeLabel } from '@/lib/i18n-labels';
 import type { StatusTone } from '@/lib/status-dictionary';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import { GUEST_SLOTS_KEY, useBookingGuestSlots } from '@/queries/use-booking-workspace';
+import { NoteBox } from '../components/note-box';
 import type { BookingGuestSlot, GuestSlotStatus } from '@/types/booking-workspace.types';
 
 const STATUS_VIEW: Record<GuestSlotStatus, { tone: StatusTone; icon: typeof CircleCheck }> = {
@@ -53,33 +55,40 @@ export function BookingGuestSlotsSection({ bookingId, canEdit }: { bookingId: st
   };
 
   return (
-    <section className="min-w-0 rounded-xl border bg-card p-4" aria-labelledby="booking-guest-slots-title" data-testid="booking-guest-slots">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h2 id="booking-guest-slots-title" className="font-semibold">{t('bookingWorkspace.guestSlots.title')}</h2>
-          <p className="text-sm text-muted-foreground" data-testid="booking-guest-slots-summary">
-            {t('bookingWorkspace.guestSlots.summary', { complete, count: rows.length })}
+    <InfoCard divided icon={UsersRound} title={t('bookingWorkspace.guestSlots.title')} data-testid="booking-guest-slots" bodyClassName="@container gap-0 p-0 sm:p-0"
+      aside={canEdit ? (
+        <Button type="button" size="sm" variant="outline" className="pointer-coarse:min-h-11" onClick={() => setEditing(true)} data-testid="booking-guest-slots-add">
+          <Plus aria-hidden="true" className="size-4" />{t('bookingWorkspace.guestSlots.add')}
+        </Button>
+      ) : undefined}>
+      <div className="px-4 py-3 text-sm sm:px-5">
+        <p className="text-muted-foreground" data-testid="booking-guest-slots-summary">
+          {t('bookingWorkspace.guestSlots.summary', { complete, count: rows.length })}
+        </p>
+        {allComplete && (
+          <p className="mt-1 flex items-center gap-2 text-success-foreground" data-testid="booking-guest-slots-complete">
+            <CircleCheck aria-hidden="true" className="size-4 shrink-0" />{t('bookingWorkspace.guestSlots.allComplete')}
           </p>
-        </div>
-        {canEdit && (
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setEditing(true)} data-testid="booking-guest-slots-add">
-            <Plus aria-hidden="true" />{t('bookingWorkspace.guestSlots.add')}
-          </Button>
         )}
       </div>
-      {allComplete && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-success-foreground" data-testid="booking-guest-slots-complete">
-          <CircleCheck aria-hidden="true" className="size-4 shrink-0" />{t('bookingWorkspace.guestSlots.allComplete')}
-        </p>
-      )}
-      <ul className="mt-3 divide-y">
+      <div aria-hidden="true" className={cn('hidden border-y bg-[var(--stone-50)] px-5 py-2.5 text-xs font-semibold text-foreground/70 @3xl:grid', SLOT_COLUMNS)}>
+        <span>{t('bookingWorkspace.guestSlots.columns.guest')}</span>
+        {FACT_COLUMNS.map((column) => <span key={column}>{t(`bookingWorkspace.guestSlots.columns.${column}`)}</span>)}
+        <span>{t('bookingWorkspace.guestSlots.columns.status')}</span>
+      </div>
+      <ul className="divide-y divide-[var(--stone-100)] @max-3xl:border-t">
         {rows.map((slot) => <SlotRow key={slot.position} slot={slot} canEdit={canEdit} onEdit={() => setEditing(true)} />)}
       </ul>
-      <p className="mt-3 text-xs text-muted-foreground">{t('bookingWorkspace.guestSlots.privacy')}</p>
+      <div className="border-t border-[var(--stone-100)] px-4 py-4 sm:px-5">
+        <NoteBox icon={Lock} tone="info"><p className="text-[0.8125rem]">{t('bookingWorkspace.guestSlots.privacy')}</p></NoteBox>
+      </div>
       {editing && <StayGuestsEditor bookingId={bookingId} onClose={closeEditor} />}
-    </section>
+    </InfoCard>
   );
 }
+
+const FACT_COLUMNS = ['type', 'born', 'citizenship', 'document'] as const;
+const SLOT_COLUMNS = 'grid-cols-[minmax(0,1.5fr)_minmax(0,0.6fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_minmax(0,1.5fr)] @3xl:items-center @3xl:gap-x-4';
 
 function SlotRow({ slot, canEdit, onEdit }: { slot: BookingGuestSlot; canEdit: boolean; onEdit: () => void }) {
   const { t } = useTranslation();
@@ -99,38 +108,38 @@ function SlotRow({ slot, canEdit, onEdit }: { slot: BookingGuestSlot; canEdit: b
   const missing = slot.status === 'ToComplete' && slot.missingFields.length > 0
     ? slot.missingFields.map((field) => t(`alloggiati.recordField.${field}`)).join(', ')
     : '';
-  const facts = [
-    { label: t('bookingWorkspace.guestSlots.columns.type'), value: slot.age === 'Unknown' ? '—' : t(`bookingWorkspace.guestSlots.age.${slot.age}`) },
-    { label: t('bookingWorkspace.guestSlots.columns.born'), value: slot.dateOfBirth ? formatDate(slot.dateOfBirth) : '—' },
-    { label: t('bookingWorkspace.guestSlots.columns.citizenship'), value: slot.citizenship || '—' },
-    { label: t('bookingWorkspace.guestSlots.columns.document'), value: document },
-  ];
+  const facts: Record<(typeof FACT_COLUMNS)[number], string> = {
+    type: slot.age === 'Unknown' ? '—' : t(`bookingWorkspace.guestSlots.age.${slot.age}`),
+    born: slot.dateOfBirth ? formatDate(slot.dateOfBirth) : '—',
+    citizenship: slot.citizenship || '—',
+    document,
+  };
 
   return (
-    <li className="@container py-3" data-testid={`booking-guest-slot-${slot.position}`} data-status={slot.status}>
-      <div className="grid min-w-0 gap-3 @3xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] @3xl:items-center">
+    <li className={cn('px-4 py-3 sm:px-5', slot.status !== 'Complete' && 'bg-warning-soft/30')} data-testid={`booking-guest-slot-${slot.position}`} data-status={slot.status}>
+      <div className={cn('flex min-w-0 flex-col gap-3 @3xl:grid', SLOT_COLUMNS)}>
         <div className="flex min-w-0 items-center gap-3">
-          {name ? <Monogram name={name} className="size-10 rounded-full" />
-            : <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed text-sm text-muted-foreground">{slot.position}</span>}
+          {name ? <Monogram name={name} className="size-9 rounded-full text-xs" />
+            : <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed text-sm text-muted-foreground">{slot.position}</span>}
           <div className="min-w-0">
-            <p className="break-words font-medium">{shown}</p>
+            <p className="break-words text-sm font-semibold">{shown}</p>
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
           </div>
         </div>
-        <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-sm @xl:grid-cols-4">
-          {facts.map((fact) => (
-            <div key={fact.label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-              <dd className="break-words">{fact.value}</dd>
+        <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-sm @xl:grid-cols-4 @3xl:contents">
+          {FACT_COLUMNS.map((column) => (
+            <div key={column} className="min-w-0">
+              <dt className="text-xs text-muted-foreground @3xl:sr-only">{t(`bookingWorkspace.guestSlots.columns.${column}`)}</dt>
+              <dd className="break-words">{facts[column]}</dd>
             </div>
           ))}
         </dl>
-        <div className="flex flex-wrap items-center gap-2 @3xl:justify-end">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusPill tone={view.tone} icon={view.icon} data-testid={`booking-guest-slot-${slot.position}-status`}>
             {t(`bookingWorkspace.guestSlots.status.${slot.status}`)}
           </StatusPill>
           {canEdit && (
-            <Button type="button" size="sm" variant={slot.status === 'Complete' ? 'ghost' : 'outline'} className="min-h-11"
+            <Button type="button" size="sm" variant={slot.status === 'Complete' ? 'ghost' : 'outline'} className="pointer-coarse:min-h-11"
               aria-label={t(slot.status === 'Complete' ? 'bookingWorkspace.guestSlots.openFor' : 'bookingWorkspace.guestSlots.completeFor', { name: shown })}
               onClick={onEdit} data-testid={`booking-guest-slot-${slot.position}-edit`}>
               {t(slot.status === 'Complete' ? 'bookingWorkspace.guestSlots.open' : 'bookingWorkspace.guestSlots.complete')}

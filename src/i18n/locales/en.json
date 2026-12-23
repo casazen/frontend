@@ -8037,7 +8037,15 @@
       "guestLanguage": {
         "speaks": "Speaks {{language}}",
         "likely": "Likely language: {{language}}"
-      }
+      },
+      "editStay": "Edit",
+      "expectedArrival": "expected arrival {{time}}",
+      "guests": "Guests",
+      "changedOnChannel": "Dates, guests and price are changed on {{channel}}, not here.",
+      "servicesTitle": "Housekeeping and services",
+      "latestActivity": "Latest activity",
+      "openHistory": "Open history",
+      "channelCode": "Channel code"
     },
     "next": {
       "allInOrder": {
@@ -27367,7 +27375,7 @@
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
           "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own. The extras guests can request are set up in Settings › Guests and stay › Extras for guests.",
-          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
+          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; the channel amounts are in Details, and the Payment box in Details shows Total, Collected and To collect. Details also shows the Latest activity: «Open history» leads to the full list, newest first. In Guests the boxes at the top sum up the online check-in, the police report and the expected guests. In Notes and documents you download the PDF summary and read the channel notes. On a phone Message, Record payment and More stay fixed at the bottom. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
@@ -43832,6 +43840,7 @@
       "conflict": "Open in planner"
     },
     "strip": {
+      "verifyIdentity": "Verify identity",
       "title": "Stay journey",
       "steps": "Stay steps",
       "blocked": "Arrival blocked",
@@ -43918,6 +43927,16 @@
       "seeAll_one": "See {{count}} task",
       "seeAll_other": "See all {{count}} tasks",
       "empty": "Nothing is your turn right now."
+    },
+    "stepShort": {
+      "payment": "Payment",
+      "checkin": "Check-in",
+      "identity": "Identity",
+      "alloggiati": "Alloggiati",
+      "accessCode": "Code",
+      "arrival": "Arrival",
+      "cleaning": "Cleaning",
+      "departure": "Departure"
     }
   },
   "bookingWorkspace": {
@@ -43938,7 +43957,9 @@
       "guests": "Guests",
       "payment": "Charges and payments",
       "notes": "Notes and documents",
-      "history": "History"
+      "history": "History",
+      "portal": "Guest portal",
+      "section": "Section"
     },
     "menu": {
       "paymentLink": "Payment link",
@@ -43955,16 +43976,23 @@
       "minors_one": "{{count}} minor",
       "minors_other": "{{count}} minors",
       "from": "Received from {{channel}}",
-      "holder": "Booking holder"
+      "holder": "Booking holder",
+      "toComplete_one": "{{count}} to complete",
+      "toComplete_other": "{{count}} to complete",
+      "checkInDone": "{{complete}} of {{count}} completed",
+      "openCheckInLink": "Link and reminders",
+      "alloggiatiDue": "Due by {{date}}",
+      "openAlloggiati": "Go to the report"
     },
     "channelNotes": {
-      "title": "Notes from the channel",
-      "readOnly": "Read only: they come from the channel and cannot be edited here.",
-      "from": "From {{channel}}",
-      "fromGuest": "From the guest"
+      "title": "Channel notes",
+      "readOnly": "Read only",
+      "from": "Received from {{channel}}: they can only be changed there.",
+      "fromGuest": "From the guest",
+      "teamNotes": "Notes for staff, the owner and housekeeping are in <notes>Notes and documents</notes>."
     },
     "payments": {
-      "owedTitle": "What the guest owes",
+      "owedTitle": "What is owed",
       "charges": "Charges",
       "item": "Item",
       "amount": "Amount",
@@ -43979,12 +44007,12 @@
       "commission": "Commission",
       "payout": "Expected payout from the channel",
       "payoutOn": "Expected on {{date}}",
-      "collectedTitle": "Payments",
-      "balance": "Total due",
+      "collectedTitle": "What came in",
+      "balance": "Balance",
       "collected": "Collected",
       "fromGuest": "To collect from the guest",
       "fromChannel": "To receive from the channel",
-      "ledger": "Recorded movements",
+      "ledger": "Recorded payments",
       "deposit": "Security deposit",
       "noDeposit": "No deposit requested for this booking.",
       "dueDates": "Payment due dates",
@@ -43999,7 +44027,7 @@
     },
     "ownerNet": {
       "loadError": "The owner net could not be calculated.",
-      "title": "Owner net",
+      "title": "Owner statement",
       "status": {
         "Estimate": "Estimate",
         "Final": "Final"
@@ -44060,7 +44088,8 @@
       "loadError": "The notes could not be loaded.",
       "empty": "No notes yet.",
       "delete": "Delete note",
-      "by": "{{name}} · {{date}}"
+      "by": "{{name}} · {{date}}",
+      "emptyHint": "Notes written here stay with the booking."
     },
     "move": {
       "title": "Move the booking?",
@@ -44077,7 +44106,12 @@
     "messages": {
       "scheduled": "Scheduled {{count}}",
       "scheduledShort": "Scheduled",
-      "scheduledHint": "The messages the routines will send to the guest of this booking."
+      "conversation": "Conversation",
+      "scheduledHint": "The messages the routines will send to the guest of this booking.",
+      "guest": "Guest",
+      "language": "Language",
+      "email": "Email",
+      "phone": "Phone"
     },
     "guestSlots": {
       "title": "Guests",
@@ -44091,7 +44125,9 @@
         "type": "Type",
         "born": "Born on",
         "citizenship": "Citizenship",
-        "document": "Document"
+        "document": "Document",
+        "guest": "Guest",
+        "status": "Status"
       },
       "age": {
         "Adult": "Adult",
@@ -44138,6 +44174,18 @@
       "openRequests_one": "{{count}} open intervention stays on {{unit}}: move or cancel it from Interventions.",
       "openRequests_other": "{{count}} open interventions stay on {{unit}}: move or cancel them from Interventions.",
       "failed": "The booking could not be moved. Try again."
+    },
+    "documents": {
+      "title": "Documents",
+      "summary": "Booking summary (PDF)",
+      "summaryHint": "Created on the spot.",
+      "download": "Download",
+      "downloadSummary": "Download the booking summary as PDF"
+    },
+    "portal": {
+      "configure": "Configure",
+      "configureHint": "Portal texts, sections and extras are set up for the property, in Settings.",
+      "toDecide": "To decide"
     }
   },
   "checkinQueue": {

@@ -1,3 +1,6 @@
+import { CalendarClock, Clock } from 'lucide-react';
+import { InfoCard } from '@/components/shared/calm';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiClient } from '@/api/client';
@@ -36,15 +39,15 @@ export function GuestStayChangePanel({ bookingId, onApproved }: { bookingId: str
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' })
     .formatRange(new Date(change.arrival), new Date(change.departure));
   return (
-    <section className="grid gap-3 rounded-lg border bg-card p-4">
-      <h2 className="font-medium">{t('notifications.types.guestStayChange')}</h2>
-      <p>{dates} · {t('guestPortal.host.stayChangeGuests', { adults: change.adults, children: change.children })}</p>
-      <p>{t('guestPortal.host.stayChangeTotals', { previous: money.format(change.previousTotal), proposed: money.format(change.newTotal) })}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={decision.isPending} onClick={() => decision.mutate('approve')}>{t('guestPortal.host.stayChangeApprove')}</Button>
+    <InfoCard divided icon={CalendarClock} title={t('notifications.types.guestStayChange')}
+      status={<StatusPill tone="warning" icon={Clock}>{t('bookingWorkspace.portal.toDecide')}</StatusPill>}>
+      <p className="text-sm">{dates} · {t('guestPortal.host.stayChangeGuests', { adults: change.adults, children: change.children })}</p>
+      <p className="text-sm">{t('guestPortal.host.stayChangeTotals', { previous: money.format(change.previousTotal), proposed: money.format(change.newTotal) })}</p>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" disabled={decision.isPending} onClick={() => decision.mutate('decline')}>{t('guestPortal.host.stayChangeDecline')}</Button>
+        <Button disabled={decision.isPending} onClick={() => decision.mutate('approve')}>{t('guestPortal.host.stayChangeApprove')}</Button>
       </div>
       {decision.isError && <p role="alert">{t('guestPortal.host.stayChangeError')}</p>}
-    </section>
+    </InfoCard>
   );
 }

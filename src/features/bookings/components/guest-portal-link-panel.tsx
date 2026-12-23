@@ -49,9 +49,9 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
     }
   }
   return (
-    <section id={checkIn ? "booking-guest-checkin-link" : undefined} tabIndex={checkIn ? -1 : undefined} className="flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-xl border bg-card p-4">
-      <header className="flex items-start gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-foreground"><Link2 className="size-5" aria-hidden="true" /></span>
+    <section id={checkIn ? "booking-guest-checkin-link" : undefined} tabIndex={checkIn ? -1 : undefined} className="flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-lg border bg-card p-4 sm:px-5">
+      <header className="flex items-start gap-3">
+        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-text"><Link2 className="size-4" aria-hidden="true" /></span>
         <div className="space-y-1">
           <Heading className="text-base font-semibold">{t(checkIn ? 'guestPortal.host.guestLink' : 'guestPortal.host.accessSection')}</Heading>
           {!checkIn && <p className="text-sm text-muted-foreground">{t('guestPortal.host.accessDescription')}</p>}

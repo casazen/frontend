@@ -34,7 +34,7 @@ export function BookingGuestNotificationCard({ booking }: { booking: NotifiedSta
   }
 
   return (
-    <InfoCard icon={ShieldCheck} tone="success" title={t('booking.detailPage.alloggiatiWeb')}>
+    <InfoCard divided icon={ShieldCheck} tone="success" title={t('booking.detailPage.alloggiatiWeb')}>
       <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} />
     </InfoCard>
   );

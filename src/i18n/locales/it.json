@@ -8037,7 +8037,15 @@
       "guestLanguage": {
         "speaks": "Parla {{language}}",
         "likely": "Lingua probabile: {{language}}"
-      }
+      },
+      "editStay": "Modifica",
+      "expectedArrival": "arrivo previsto {{time}}",
+      "guests": "Ospiti",
+      "changedOnChannel": "Date, ospiti e prezzo si cambiano su {{channel}}, non da qui.",
+      "servicesTitle": "Pulizie e interventi",
+      "latestActivity": "Ultime attività",
+      "openHistory": "Apri lo Storico",
+      "channelCode": "Codice del canale"
     },
     "next": {
       "allInOrder": {
@@ -27367,7 +27375,7 @@
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
           "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola. Gli extra che gli ospiti possono chiedere si configurano in Impostazioni › Ospiti e soggiorno › Extra per gli ospiti.",
-          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
+          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; gli Importi del canale sono in Dettagli, e il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. Dettagli mostra anche le Ultime attività: «Apri lo Storico» porta all'elenco completo, dal più recente. In Ospiti i riquadri in alto riassumono check-in online, Alloggiati Web e ospiti previsti. In Note e documenti scarichi il riepilogo in PDF e rileggi le note del canale. Sul telefono Messaggio, Registra incasso e Altro restano fissi in basso. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
           "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
@@ -43832,6 +43840,7 @@
       "conflict": "Apri nel planner"
     },
     "strip": {
+      "verifyIdentity": "Verifica l'identità",
       "title": "Percorso del soggiorno",
       "steps": "Tappe del soggiorno",
       "blocked": "Arrivo bloccato",
@@ -43918,6 +43927,16 @@
       "seeAll_one": "Vedi {{count}} attività",
       "seeAll_other": "Vedi tutte le {{count}} attività",
       "empty": "Nessuna attività tocca a te adesso."
+    },
+    "stepShort": {
+      "payment": "Pagamento",
+      "checkin": "Check-in",
+      "identity": "Identità",
+      "alloggiati": "Alloggiati",
+      "accessCode": "Codice",
+      "arrival": "Arrivo",
+      "cleaning": "Pulizie",
+      "departure": "Partenza"
     }
   },
   "bookingWorkspace": {
@@ -43938,7 +43957,9 @@
       "guests": "Ospiti",
       "payment": "Addebiti e pagamenti",
       "notes": "Note e documenti",
-      "history": "Storico"
+      "history": "Storico",
+      "portal": "Portale ospite",
+      "section": "Sezione"
     },
     "menu": {
       "paymentLink": "Link di pagamento",
@@ -43949,22 +43970,29 @@
       "cancel": "Annulla prenotazione…"
     },
     "guests": {
-      "expected": "Ospiti attesi",
+      "expected": "Ospiti previsti",
       "adults_one": "{{count}} adulto",
       "adults_other": "{{count}} adulti",
       "minors_one": "{{count}} minore",
       "minors_other": "{{count}} minori",
       "from": "Dato ricevuto da {{channel}}",
-      "holder": "Intestatario"
+      "holder": "Intestatario",
+      "toComplete_one": "{{count}} da completare",
+      "toComplete_other": "{{count}} da completare",
+      "checkInDone": "{{complete}} di {{count}} completati",
+      "openCheckInLink": "Link e promemoria",
+      "alloggiatiDue": "Entro {{date}}",
+      "openAlloggiati": "Vai alla comunicazione"
     },
     "channelNotes": {
-      "title": "Note dal canale",
-      "readOnly": "Sola lettura: arrivano dal canale e non si modificano qui.",
-      "from": "Da {{channel}}",
-      "fromGuest": "Dall'ospite"
+      "title": "Note del canale",
+      "readOnly": "Sola lettura",
+      "from": "Ricevute da {{channel}}: si modificano solo lì.",
+      "fromGuest": "Dall'ospite",
+      "teamNotes": "Le note per lo staff, il proprietario e le pulizie sono in <notes>Note e documenti</notes>."
     },
     "payments": {
-      "owedTitle": "Cosa deve l'ospite",
+      "owedTitle": "Cosa è dovuto",
       "charges": "Addebiti",
       "item": "Voce",
       "amount": "Importo",
@@ -43975,16 +44003,16 @@
       },
       "total": "Totale soggiorno",
       "split": "Incassa il canale {{channel}} · incassi tu {{guest}}",
-      "commissionTitle": "Commissione del canale",
+      "commissionTitle": "Commissioni del canale",
       "commission": "Commissione",
       "payout": "Bonifico atteso dal canale",
       "payoutOn": "Previsto il {{date}}",
-      "collectedTitle": "Incassi",
-      "balance": "Totale dovuto",
+      "collectedTitle": "Cosa è incassato",
+      "balance": "Saldo",
       "collected": "Incassato",
       "fromGuest": "Da incassare dall'ospite",
       "fromChannel": "Da ricevere dal canale",
-      "ledger": "Movimenti registrati",
+      "ledger": "Incassi registrati",
       "deposit": "Deposito cauzionale",
       "noDeposit": "Nessun deposito richiesto per questa prenotazione.",
       "dueDates": "Scadenze di pagamento",
@@ -43999,7 +44027,7 @@
     },
     "ownerNet": {
       "loadError": "Non è stato possibile calcolare il netto al proprietario.",
-      "title": "Netto al proprietario",
+      "title": "Rendicontazione al proprietario",
       "status": {
         "Estimate": "Stima",
         "Final": "Definitivo"
@@ -44060,7 +44088,8 @@
       "loadError": "Non è stato possibile caricare le note.",
       "empty": "Ancora nessuna nota.",
       "delete": "Elimina nota",
-      "by": "{{name}} · {{date}}"
+      "by": "{{name}} · {{date}}",
+      "emptyHint": "Le note scritte qui restano con la prenotazione."
     },
     "move": {
       "title": "Spostare la prenotazione?",
@@ -44077,7 +44106,12 @@
     "messages": {
       "scheduled": "Programmati {{count}}",
       "scheduledShort": "Programmati",
-      "scheduledHint": "I messaggi che le routine invieranno all'ospite di questa prenotazione."
+      "conversation": "Conversazione",
+      "scheduledHint": "I messaggi che le routine invieranno all'ospite di questa prenotazione.",
+      "guest": "Ospite",
+      "language": "Lingua",
+      "email": "Email",
+      "phone": "Telefono"
     },
     "guestSlots": {
       "title": "Ospiti",
@@ -44091,7 +44125,9 @@
         "type": "Tipo",
         "born": "Nato il",
         "citizenship": "Cittadinanza",
-        "document": "Documento"
+        "document": "Documento",
+        "guest": "Ospite",
+        "status": "Stato"
       },
       "age": {
         "Adult": "Adulto",
@@ -44138,6 +44174,18 @@
       "openRequests_one": "{{count}} intervento aperto resta su {{unit}}: spostalo o annullalo da Interventi.",
       "openRequests_other": "{{count}} interventi aperti restano su {{unit}}: spostali o annullali da Interventi.",
       "failed": "Non è stato possibile spostare la prenotazione. Riprova."
+    },
+    "documents": {
+      "title": "Documenti",
+      "summary": "Riepilogo della prenotazione (PDF)",
+      "summaryHint": "Si genera al momento.",
+      "download": "Scarica",
+      "downloadSummary": "Scarica il riepilogo della prenotazione in PDF"
+    },
+    "portal": {
+      "configure": "Configura",
+      "configureHint": "Testi, sezioni ed extra del portale si configurano per l'immobile, in Impostazioni.",
+      "toDecide": "Da decidere"
     }
   },
   "checkinQueue": {

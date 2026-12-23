@@ -877,13 +877,13 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
 
   it('BookingDetailPage_BookingInTheCacheFromAnEarlierVisit_IsReadAgainWhenThePageOpens', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-    client.setQueryData(['bookings', BOOKING_ID], booking({ numberOfGuests: 5 }));
-    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ numberOfGuests: 2 }));
+    client.setQueryData(['bookings', BOOKING_ID], booking({ numberOfGuests: 5, numberOfAdults: 5 }));
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ numberOfGuests: 2, numberOfAdults: 2 }));
 
     renderPage(undefined, client);
 
     await waitFor(() => expect(bookingsApi.getById).toHaveBeenCalledTimes(1), WAIT);
-    expect(await screen.findByText('2 ospiti', undefined, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText('2 adulti', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByText('5 ospiti')).not.toBeInTheDocument();
   });
 
@@ -1238,6 +1238,48 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment`, undefined, { bookingWorkspace: true });
     expect(await screen.findByText(/Riscossione tramite Expedia/, undefined, WAIT)).toBeInTheDocument();
     expect(screen.getByText('Data di incasso non disponibile')).toBeInTheDocument();
+  });
+
+  const EVENTS = ['Created', 'Confirmed', 'CheckInLinkSent', 'GuestDocumentsReceived'].map((kind, index) => ({
+    kind, state: 'Done', at: `2026-01-0${index + 1}T09:00:00Z`, actor: null, data: {},
+  })) as unknown as Awaited<ReturnType<typeof bookingsApi.getTimeline>>['events'];
+
+  it('shows the last three events in Dettagli, newest first, and leads to the whole history', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({ bookingId: BOOKING_ID, events: EVENTS });
+    renderPage(undefined, undefined, { bookingWorkspace: true });
+    const latest = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getAllByRole('listitem');
+    expect(latest).toHaveLength(3);
+    expect(latest[0]).toHaveTextContent(i18n.t('booking.timeline.kind.GuestDocumentsReceived'));
+    expect(screen.getByTestId('booking-open-history')).toHaveAttribute('href', expect.stringContaining('tab=history'));
+  });
+
+  it('keeps every event in Storico, newest first', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({ bookingId: BOOKING_ID, events: EVENTS });
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=history`, undefined, { bookingWorkspace: true });
+    const rows = within(await screen.findByTestId('booking-timeline', undefined, WAIT)).getAllByRole('listitem');
+    expect(rows).toHaveLength(EVENTS.length);
+    expect(rows[0]).toHaveTextContent(i18n.t('booking.timeline.kind.GuestDocumentsReceived'));
+  });
+
+  it('downloads the summary and reads the notes of the channel next to the notes of the team', async () => {
+    const { bookingWorkspaceApi } = await import('@/api/booking-workspace.api');
+    const pdf = vi.spyOn(bookingWorkspaceApi, 'summaryPdf').mockRejectedValue(new Error('no pdf in the test'));
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ channelNotes: 'Culla richiesta', specialRequests: 'Arrivo in auto' }));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=notes`, undefined, { bookingWorkspace: true });
+    fireEvent.click(await screen.findByTestId('booking-documents-summary', undefined, WAIT));
+    await waitFor(() => expect(pdf).toHaveBeenCalledWith(BOOKING_ID, 'it'));
+    expect(screen.getByTestId('booking-channel-notes')).toHaveTextContent('Culla richiesta');
+    expect(screen.getByText('Arrivo in auto')).toBeInTheDocument();
+  });
+
+  it('counts the guests still to complete beside the tab', async () => {
+    const { bookingWorkspaceApi } = await import('@/api/booking-workspace.api');
+    vi.spyOn(bookingWorkspaceApi, 'guestSlots').mockResolvedValue({ expected: 3, saved: 1, complete: 1, slots: [{}, {}, {}] } as unknown as Awaited<ReturnType<typeof bookingWorkspaceApi.guestSlots>>);
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(undefined, undefined, { bookingWorkspace: true, bookingGuestSlots: true });
+    await waitFor(() => expect(screen.getByTestId('booking-tab-guests')).toHaveTextContent('2 da completare'), WAIT);
   });
 
   it.each([true, false])('opens the payment of this booking ready to be recorded when the address asks for it (workspace: %s)', async (bookingWorkspace) => {

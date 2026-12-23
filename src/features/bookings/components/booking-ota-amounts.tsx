@@ -58,7 +58,7 @@ export function BookingOtaAmounts({ booking }: { booking: Booking }) {
         : null;
 
   return (
-    <InfoCard icon={Network} title={t('booking.otaAmounts.title')} className="@container" data-testid="booking-ota-amounts">
+    <InfoCard divided icon={Network} title={t('booking.otaAmounts.title')} className="@container" data-testid="booking-ota-amounts">
       <div className={CONTAINER_COLUMNS}>
         <dl className="min-w-0 space-y-2">
           {rows.map((row) =>

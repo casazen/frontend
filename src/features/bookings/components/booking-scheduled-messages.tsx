@@ -153,7 +153,7 @@ export function BookingScheduledMessages({ booking, canWrite }: BookingScheduled
   }
 
   return (
-    <InfoCard icon={CalendarClock} tone="info" title={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-messages">
+    <InfoCard divided icon={CalendarClock} tone="info" title={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-messages">
       {body}
     </InfoCard>
   );

@@ -9,20 +9,26 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Timeline } from '@/components/shared/timeline/timeline';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import type { useBookingTimeline } from '@/queries/use-bookings';
+import { useNowDate } from '@/hooks/use-now';
 import { timelineEventsOf } from '../lib/booking-timeline';
+
+const LATEST_COUNT = 3;
 
 interface BookingTimelineSectionProps {
   booking: Booking;
   timeline: ReturnType<typeof useBookingTimeline>;
   currency: string;
   canOpenInterventions: boolean;
+  /** `history`: every event, newest first; `latest`: the last few; without it, every event in the order of the server. */
+  view?: 'history' | 'latest';
 }
 
-export function BookingTimelineSection({ booking, timeline, currency, canOpenInterventions }: BookingTimelineSectionProps) {
+export function BookingTimelineSection({ booking, timeline, currency, canOpenInterventions, view }: BookingTimelineSectionProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const readTax = useCommercialModule('compliance') && hasPermission('short-rent', 'payment.read');
   const tax = useStayTouristTax(booking.id, readTax);
+  const now = useNowDate();
   const { data, isError, error, refetch } = timeline;
 
   if (isError) {
@@ -38,9 +44,12 @@ export function BookingTimelineSection({ booking, timeline, currency, canOpenInt
     const index = events.findIndex((event) => event.at && Date.parse(event.at) > time);
     events.splice(index < 0 ? events.length : index, 0, entry);
   }
+  const newestFirst = [...events].reverse();
+  const latest = newestFirst.filter((event) => event.at && Date.parse(event.at) <= now.getTime());
   return (
     <Timeline
-      events={events}
+      events={view === 'latest' ? latest.slice(0, LATEST_COUNT) : view === 'history' ? newestFirst : events}
+      layout={view === 'latest' ? 'tiles' : view === 'history' ? 'rows' : 'line'}
       order="given"
       limit={Infinity}
       label={t('booking.timeline.label')}

@@ -161,7 +161,7 @@ export function BookingInvoiceDataSection({ bookingId, variant = 'card', editing
   }
 
   return (
-    <InfoCard icon={ReceiptText} title={t('invoiceData.section.title')} data-testid="booking-invoice-data">
+    <InfoCard divided icon={ReceiptText} title={t('invoiceData.section.title')} data-testid="booking-invoice-data">
       {body}
     </InfoCard>
   );

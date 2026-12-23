@@ -2,8 +2,9 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
-import { CircleCheck, Clock, Copy, Lock, Minus, Plus } from 'lucide-react';
+import { CircleCheck, Clock, Copy, Link2, Lock, Minus, Plus, Receipt, Store, TrendingUp, Wallet, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { InfoCard } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
@@ -40,44 +41,44 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
   const fiscalColumn = money.lines.some((line) => line.fiscalDocument !== undefined);
 
   return (
-    <div className="min-w-0 space-y-4" data-testid="booking-payments-workspace" data-guide="payment">
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2">
+    <div className="min-w-0 space-y-5" data-testid="booking-payments-workspace" data-guide="payment">
+      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.owedTitle')}</h2>
-          <Panel title={t('bookingWorkspace.payments.charges')}>
-            <table className="w-full text-sm">
+          <h2 className="font-display text-xl font-medium text-[var(--ink-800)]">{t('bookingWorkspace.payments.owedTitle')}</h2>
+          <Panel flush icon={Receipt} title={t('bookingWorkspace.payments.charges')}>
+            <div className="overflow-x-auto"><table className="w-full text-sm">
               <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th scope="col" className="py-2 font-medium">{t('bookingWorkspace.payments.item')}</th>
-                  <th scope="col" className="py-2 text-right font-medium">{t('bookingWorkspace.payments.amount')}</th>
-                  <th scope="col" className="py-2 ps-3 font-medium">{t('bookingWorkspace.payments.collector')}</th>
-                  {fiscalColumn && <th scope="col" className="py-2 ps-3 font-medium">{t('bookingWorkspace.payments.fiscal.title')}</th>}
+                <tr className="border-b bg-[var(--stone-50)] text-left text-xs text-foreground/70">
+                  <th scope="col" className="px-2 py-2.5 first:ps-4 sm:px-4 font-semibold">{t('bookingWorkspace.payments.item')}</th>
+                  <th scope="col" className="px-2 py-2.5 first:ps-4 sm:px-4 text-right font-semibold">{t('bookingWorkspace.payments.amount')}</th>
+                  <th scope="col" className="px-2 py-2.5 first:ps-4 sm:px-4 font-semibold">{t('bookingWorkspace.payments.collector')}</th>
+                  {fiscalColumn && <th scope="col" className="px-2 py-2.5 first:ps-4 sm:px-4 font-semibold">{t('bookingWorkspace.payments.fiscal.title')}</th>}
                 </tr>
               </thead>
               <tbody>
                 {money.lines.map((line, index) => (
-                  <tr key={`${line.kind}-${index}`} className="border-b last:border-b-0">
-                    <th scope="row" className="py-2 text-left font-normal">{line.label}</th>
-                    <td className="py-2 text-right tabular-nums">{amount(line.amount)}</td>
-                    <td className="py-2 ps-3 text-muted-foreground">{t(`bookingWorkspace.payments.payer.${line.payer}`)}</td>
-                    {fiscalColumn && <td className="py-2 ps-3" data-testid={`booking-money-fiscal-${index}`}><FiscalState line={line} /></td>}
+                  <tr key={`${line.kind}-${index}`} className="border-b border-[var(--stone-100)]">
+                    <th scope="row" className="px-2 py-3 first:ps-4 sm:px-4 text-left font-medium">{line.label}</th>
+                    <td className="px-2 py-3 first:ps-4 sm:px-4 text-right font-semibold tabular-nums">{amount(line.amount)}</td>
+                    <td className="px-2 py-3 first:ps-4 sm:px-4 text-muted-foreground">{t(`bookingWorkspace.payments.payer.${line.payer}`)}</td>
+                    {fiscalColumn && <td className="px-2 py-3 first:ps-4 sm:px-4" data-testid={`booking-money-fiscal-${index}`}><FiscalState line={line} /></td>}
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr>
-                  <th scope="row" className="pt-3 text-left font-semibold">{t('bookingWorkspace.payments.total')}</th>
-                  <td className="pt-3 text-right font-semibold tabular-nums">{amount(money.total)}</td>
-                  <td className="pt-3 ps-3 text-xs text-muted-foreground" colSpan={fiscalColumn ? 2 : undefined}>
+                <tr className="bg-[var(--stone-50)]">
+                  <th scope="row" className="px-2 py-3 first:ps-4 sm:px-4 text-left font-semibold">{t('bookingWorkspace.payments.total')}</th>
+                  <td className="px-2 py-3 first:ps-4 sm:px-4 text-right font-bold tabular-nums">{amount(money.total)}</td>
+                  <td className="px-2 py-3 first:ps-4 sm:px-4 text-xs text-muted-foreground" colSpan={fiscalColumn ? 2 : undefined}>
                     {t('bookingWorkspace.payments.split', { channel: amount(fromChannel), guest: amount(fromGuest) })}
                   </td>
                 </tr>
               </tfoot>
-            </table>
+            </table></div>
           </Panel>
 
           {money.channelCommission !== null && (
-            <Panel title={t('bookingWorkspace.payments.commissionTitle')}>
+            <Panel icon={Store} title={t('bookingWorkspace.payments.commissionTitle')}>
               <dl className="space-y-2 text-sm">
                 <Row label={t('bookingWorkspace.payments.commission')} value={`−${amount(money.channelCommission)}`} />
                 {money.expectedPayout && (
@@ -97,31 +98,42 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
         </div>
 
         <div className="min-w-0 space-y-4">
-          <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.collectedTitle')}</h2>
-          <Panel title={t('bookingWorkspace.payments.balance')}>
+          <h2 className="font-display text-xl font-medium text-[var(--ink-800)]">{t('bookingWorkspace.payments.collectedTitle')}</h2>
+          <Panel icon={Wallet} title={t('bookingWorkspace.payments.balance')}>
+            {money.total > 0 && (
+              <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-success" style={{ width: `${Math.round(Math.min(1, Math.max(0, money.collected / money.total)) * 100)}%` }} />
+              </div>
+            )}
             <dl className="space-y-2 text-sm">
               <Row label={t('bookingWorkspace.payments.total')} value={amount(money.total)} />
               <Row label={t('bookingWorkspace.payments.collected')} value={amount(money.collected)} />
-              <Row strong label={t('bookingWorkspace.toCollect')} value={amount(money.toCollect)} testId="booking-money-to-collect" />
-              {money.toCollect > 0 && (
-                <>
-                  <Row sub label={t('bookingWorkspace.payments.fromGuest')} value={amount(money.toCollectFromGuest)} />
-                  <Row sub label={t('bookingWorkspace.payments.fromChannel')} value={amount(money.toCollectFromChannel)} />
-                </>
-              )}
+              <div className={cn('space-y-1.5 rounded-md border px-3.5 py-3', money.toCollect > 0 ? 'border-warning-border bg-warning-soft' : 'border-success-border bg-success-soft')}>
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <dt className="font-semibold">{t('bookingWorkspace.toCollect')}</dt>
+                  <dd className="text-xl font-bold tabular-nums" data-testid="booking-money-to-collect">{amount(money.toCollect)}</dd>
+                </div>
+                {money.toCollect > 0 && (
+                  <>
+                    <Row label={t('bookingWorkspace.payments.fromGuest')} value={amount(money.toCollectFromGuest)} />
+                    <Row label={t('bookingWorkspace.payments.fromChannel')} value={amount(money.toCollectFromChannel)} />
+                  </>
+                )}
+              </div>
             </dl>
           </Panel>
 
-          <Panel
+          <BookingLedgerSection
+            bookingId={booking.id}
+            channel={booking.source}
+            showDocuments={!documentsOn}
             title={t('bookingWorkspace.payments.ledger')}
             action={onRecordPayment && (
-              <Button type="button" size="sm" variant="outline" onClick={onRecordPayment}>
-                <Plus aria-hidden="true" />{t('bookingWorkspace.recordPayment')}
+              <Button type="button" size="sm" variant="outline" className="pointer-coarse:min-h-11" onClick={onRecordPayment}>
+                <Plus aria-hidden="true" className="size-4" />{t('bookingWorkspace.recordPayment')}
               </Button>
             )}
-          >
-            <BookingLedgerSection bookingId={booking.id} channel={booking.source} showDocuments={!documentsOn} />
-          </Panel>
+          />
 
           <PaymentLinkPanel booking={booking} money={money} />
 
@@ -150,23 +162,19 @@ function FiscalState({ line }: { line: BookingMoneyLine }) {
   );
 }
 
-function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Panel({ icon, title, action, flush = false, children }: { icon: LucideIcon; title: string; action?: ReactNode; flush?: boolean; children: ReactNode }) {
   return (
-    <section className="rounded-xl border bg-card p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{title}</h3>
-        {action}
-      </div>
+    <InfoCard divided icon={icon} title={title} titleAs="h3" aside={action} bodyClassName={flush ? 'p-0 sm:p-0' : undefined}>
       {children}
-    </section>
+    </InfoCard>
   );
 }
 
-function Row({ label, value, strong, sub, testId, manual }: { label: string; value: string; strong?: boolean; sub?: boolean; testId?: string; manual?: string | false }) {
+function Row({ label, value, strong, manual }: { label: string; value: string; strong?: boolean; manual?: string | false }) {
   return (
-    <div className={cn('flex justify-between gap-3', sub && 'ps-4 text-muted-foreground', manual && '-mx-2 rounded-md bg-warning-soft/50 px-2')} data-manual={manual ? '' : undefined}>
+    <div className={cn('flex justify-between gap-3', manual && '-mx-2 rounded-md bg-warning-soft/50 px-2')} data-manual={manual ? '' : undefined}>
       <dt className={strong ? 'font-semibold' : undefined}>{label}{manual ? <span className="ms-2 text-xs font-medium text-warning-foreground">{manual}</span> : null}</dt>
-      <dd className={strong ? 'font-semibold tabular-nums' : 'tabular-nums'} data-testid={testId}>{value}</dd>
+      <dd className={strong ? 'font-semibold tabular-nums' : 'tabular-nums'}>{value}</dd>
     </div>
   );
 }
@@ -174,7 +182,7 @@ function Row({ label, value, strong, sub, testId, manual }: { label: string; val
 /** Deposits and due dates are declared but switched off: when on, the section is shown closed, with no collection flow behind it yet. */
 function ClosedSection({ title, state }: { title: string; state: string }) {
   return (
-    <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4 text-sm">
+    <section className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-5 py-4 text-sm">
       <h3 className="font-semibold">{title}</h3>
       <span className="text-muted-foreground">{state}</span>
     </section>
@@ -196,6 +204,7 @@ export function OwnerNetCascade({ net }: { net: BookingOwnerNet }) {
   const month = new Date(Date.UTC(net.period.year, net.period.month - 1, 1)).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   return (
     <Panel
+      icon={TrendingUp}
       title={t('bookingWorkspace.ownerNet.title')}
       action={<StatusPill tone={net.status === 'Final' ? 'success' : 'neutral'} icon={net.status === 'Final' ? CircleCheck : Clock}>{t(`bookingWorkspace.ownerNet.status.${net.status}`)}</StatusPill>}
     >
@@ -262,7 +271,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
 
   if (!directBooking) {
     return (
-      <Panel title={t('bookingWorkspace.paymentLink.title')} action={<StatusPill tone="neutral" icon={Lock}>{t('settingsCenter.notIncluded.badge')}</StatusPill>}>
+      <Panel icon={Link2} title={t('bookingWorkspace.paymentLink.title')} action={<StatusPill tone="neutral" icon={Lock}>{t('settingsCenter.notIncluded.badge')}</StatusPill>}>
         <p className="text-sm text-muted-foreground">{t('bookingWorkspace.paymentLink.notIncluded')}</p>
         <Link className="mt-2 inline-block text-sm font-medium text-primary-text underline-offset-4 hover:underline" to={seePlan}>
           {t('settingsCenter.notIncluded.seePlan')}
@@ -288,7 +297,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
   };
 
   return (
-    <Panel title={t('bookingWorkspace.paymentLink.title')}>
+    <Panel icon={Link2} title={t('bookingWorkspace.paymentLink.title')}>
       <form onSubmit={submit} className="space-y-3" data-testid="booking-payment-link">
         <p className="text-sm text-muted-foreground">{t('bookingWorkspace.paymentLink.help')}</p>
         <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">

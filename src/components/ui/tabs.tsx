@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { cn } from '@/lib/utils';
 import { TabCount, type TabTone } from './tab-count';
 import { TabState, type TabStateMark } from './tab-state';
@@ -21,6 +22,8 @@ export interface TabItem<T extends string = string> {
   state?: TabStateMark;
   icon?: LucideIcon;
   testId?: string;
+  /** What is waiting in the tab in a few words («2 da completare»), where a bare number would not say it. */
+  note?: string;
 }
 
 export interface TabsProps<T extends string> {
@@ -32,6 +35,9 @@ export interface TabsProps<T extends string> {
   children?: React.ReactNode;
   className?: string;
   layout?: 'row' | 'sidebar';
+  rowClassName?: string;
+  /** The name of the menu that replaces the tabs on a phone, written beside it instead of being only for screen readers. */
+  phoneLabel?: string;
   panelClassName?: string;
   panelTestId?: string;
   selectTestId?: string;
@@ -62,6 +68,8 @@ export function Tabs<T extends string>({
   children,
   className,
   layout = 'row',
+  rowClassName,
+  phoneLabel,
   panelClassName,
   panelTestId,
   selectTestId,
@@ -114,9 +122,9 @@ export function Tabs<T extends string>({
   return (
     <div className={cn('min-w-0', sidebar && 'grid grid-cols-[minmax(10rem,13rem)_minmax(0,1fr)] items-start gap-5 xl:gap-8', className)}>
       {isPhone ? (
-        <div className="mb-4">
-          <label htmlFor={`${baseId}-select`} className="sr-only">
-            {label}
+        <div className={cn('mb-4', phoneLabel && 'flex items-center gap-3')}>
+          <label htmlFor={`${baseId}-select`} className={phoneLabel ? 'shrink-0 text-sm font-semibold' : 'sr-only'}>
+            {phoneLabel ?? label}
           </label>
           <select
             id={`${baseId}-select`}
@@ -130,13 +138,13 @@ export function Tabs<T extends string>({
           >
             {items.map((item) => (
               <option key={item.value} value={item.value}>
-                {(item.count && item.count > 0 ? `${item.label} (${item.count})` : item.label) + stateSuffix(item.state)}
+                {(item.count && item.count > 0 ? `${item.label} (${item.count})` : item.label) + (item.note ? ` · ${item.note}` : '') + stateSuffix(item.state)}
               </option>
             ))}
           </select>
         </div>
       ) : (
-        <div className={sidebar ? 'rounded-lg border bg-card p-2' : 'mb-6 border-b'}>
+        <div className={sidebar ? 'rounded-lg border bg-card p-2' : cn('mb-6 border-b', rowClassName)}>
           <div
             role="tablist"
             aria-label={label}
@@ -164,6 +172,9 @@ export function Tabs<T extends string>({
                   {Icon ? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
                   {item.label}
                   <TabCount count={item.count} label={item.countLabel} tone={item.tone} solid={item.solid} />
+                  {item.note ? (
+                    <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', STATUS_TONE_CLASSES.warning)}>{item.note}</span>
+                  ) : null}
                   <TabState state={item.state} />
                 </Link>
               );
