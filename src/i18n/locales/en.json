@@ -3059,6 +3059,8 @@
           "channels_to_connect": "Channels to connect",
           "to_complete": "To complete",
           "active": "Active",
+          "supplier_to_activate": "To activate",
+          "supplier_suspended": "Suspended",
           "other": "To check"
         }
       },
