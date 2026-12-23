@@ -1,3 +1,4 @@
+import { CASAZEN_PROFILES } from '../site-social';
 import { trackAction } from '@/lib/seo-actions';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +53,19 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
               <CasaZenLogo tone="dark" size={40} />
             </a>
             <p className="mt-4 max-w-xs leading-relaxed">{t('site.footer.tagline')}</p>
+            <nav aria-label={t('site.footer.social')} className="mt-3 flex flex-wrap gap-x-4">
+              {CASAZEN_PROFILES.map(({ name, url }) => (
+                <a
+                  key={name}
+                  href={url}
+                  rel="me noopener noreferrer"
+                  target="_blank"
+                  className={`${FOOTER_LINK} inline-flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`}
+                >
+                  {name}
+                </a>
+              ))}
+            </nav>
           </div>
           <div>
             <p className="font-semibold text-white">{t('site.footer.productTitle')}</p>
