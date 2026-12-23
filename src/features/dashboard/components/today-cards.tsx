@@ -11,15 +11,17 @@ import { isWithoutAi, type AutomationKind } from '@/features/automation/automati
 import { useAutomationStore } from '@/features/automation/automation-store';
 import { isOffered, useAutomationOffers, type AutomationOffers } from '@/features/automation/use-automation-offers';
 import { channelLabel } from '@/features/bookings/lib/host-timeline';
+import { useAutomationFollowing } from '@/queries/use-host-automations';
 import { useSender } from '@/queries/use-property-sender';
 import { cn } from '@/lib/utils';
-import { useUiStore } from '@/store/ui-store';
 import type { HostCalendarResponse } from '@/types/host-calendar.types';
-import { automationOf, cardSpans, familyOf, inOrder, levelOrder, type WorkFamily, type WorkLevel } from '../lib/card-model';
+import { automationOf, automationSubject, cardSpans, familyOf, inOrder, isFollowed, type WorkFamily } from '../lib/card-model';
 import { isDueToday, propertyLabel, stayDates, stayMoment, workTitle, workWhy, type WorkItem } from '../lib/work-model';
 import { RowActionControl } from './home-row';
 import { OrderPanel } from './order-panel';
+import { TodayProgress } from './today-progress';
 import { useCardMoves } from './use-card-moves';
+import { useWorkOrder } from './use-work-order';
 import type { WorkLink } from './work-list';
 
 const FAMILIES: Readonly<Record<WorkFamily, { icon: LucideIcon; tone: string }>> = {
@@ -64,7 +66,7 @@ function StripButton({ kind, item, big }: { kind: AutomationKind; item: WorkItem
   const label = t(withoutAi ? 'automation.giveToCasaZen' : 'automation.giveToAi');
   return (
     <button type="button" data-testid="card-automate" data-kind={kind} aria-haspopup="dialog" aria-label={t('automation.forWork', { action: label, title: workTitle(item, t) })}
-      onClick={() => open({ kind, propertyId: item.propertyId ?? undefined })}
+      onClick={() => open({ kind, propertyId: item.propertyId ?? undefined, ...automationSubject(item) })}
       className={cn('flex min-h-11 items-center gap-2 px-4 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring',
         big ? 'rounded-md border' : '-mx-4 -mb-4 mt-1 rounded-b-[7px] border-t',
         withoutAi ? 'border-(--ink-200) bg-(--ink-50) text-(--ink-700) hover:bg-(--ink-100)' : 'border-(--ametista-200) bg-(--ametista-50) text-(--ametista-700) hover:bg-(--ametista-100)')}>
@@ -152,23 +154,22 @@ function WorkCard({ item, big, span, index, picked, offers, today, calendar, onP
 export function TodayCards({ items, today, calendar, phone, pickedId, onPick, loading, incomplete, onRetry, cut, links, header }: TodayCardsProps) {
   const { t } = useTranslation();
   const viewKey = useAppShell()?.viewKey;
-  const chosen = useUiStore((state) => (viewKey ? state.workspaceViews[viewKey]?.workOrder : undefined));
-  const updateView = useUiStore((state) => state.updateWorkspaceView);
+  const { order, ready: orderReady, failed: orderFailed, save: saveOrder } = useWorkOrder(viewKey);
   const openAutomation = useAutomationStore((state) => state.open);
   const offers = useAutomationOffers();
   const [ordering, setOrdering] = useState(false);
   const [showLater, setShowLater] = useState(false);
   const list = useRef<HTMLUListElement>(null);
-  const order = levelOrder(chosen);
-  const due = inOrder(items.filter(isDueToday), order, today);
-  const later = items.filter((item) => !isDueToday(item));
+  const following = useAutomationFollowing(Object.keys(offers).length > 0);
+  const waits = Array.isArray(following.data) ? following.data : [];
+  const mine = items.filter((item) => !isFollowed(item, waits, today));
+  const followed = items.length - mine.length;
+  const due = inOrder(mine.filter(isDueToday), order, today);
+  const later = mine.filter((item) => !isDueToday(item));
   useCardMoves(list, due.map((item) => item.row.id).join());
   const spans = cardSpans(due.length);
   const settled = !loading && !incomplete;
   const card = { today, calendar, onPick, offers };
-  const saveOrder = (next: WorkLevel[] | undefined) => {
-    if (viewKey) updateView(viewKey, (view) => ({ ...view, workOrder: next }));
-  };
 
   return (
     <div className="space-y-4" data-testid="home-work">
@@ -182,7 +183,7 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
                 <Sparkles aria-hidden="true" className="size-4" />{t('automation.open')}
               </Button>
             ) : null}
-            {viewKey && due.length > 1 ? (
+            {orderReady && due.length > 1 ? (
               <Button type="button" variant="outline" className="min-h-11" aria-haspopup="dialog" aria-label={t('todayCards.order.open')} onClick={() => setOrdering(true)} data-testid="home-order">
                 <ArrowUpDown aria-hidden="true" className="size-4" /><span className="max-sm:hidden">{t('todayCards.order.open')}</span>
               </Button>
@@ -190,6 +191,7 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
           </>
         ),
       })}
+      {settled ? <TodayProgress left={due.length} /> : null}
       {due.length > 0 ? (
         <ul ref={list} role="list" aria-label={t('todayCards.list')} className="grid grid-cols-1 gap-3 md:grid-cols-12">
           {due.map((item, index) => <WorkCard key={item.row.id} item={item} index={index} big={index === 0} span={spans[index]} picked={pickedId === item.row.id} {...card} />)}
@@ -226,13 +228,18 @@ export function TodayCards({ items, today, calendar, phone, pickedId, onPick, lo
           {later.map((item, index) => <WorkCard key={item.row.id} item={item} index={index} big={false} span={4} picked={pickedId === item.row.id} {...card} />)}
         </ul>
       ) : null}
+      {followed > 0 ? (
+        <button type="button" aria-haspopup="dialog" onClick={() => openAutomation()} className={FOOTER_LINK} data-testid="home-work-followed">
+          <RefreshCw aria-hidden="true" className="size-4" />{t('automationMore.followed', { count: followed })}
+        </button>
+      ) : null}
       {links.length > 0 ? (
         <nav aria-label={t('dashboard.work.elsewhere')} className="flex flex-wrap items-center gap-x-5 border-t pt-3" data-testid="home-work-links">
           <h2 className="text-sm text-muted-foreground">{t('dashboard.work.elsewhere')}</h2>
           {links.map((link) => <Link key={link.to} to={link.to} className={FOOTER_LINK}>{link.label}<ChevronRight aria-hidden="true" className="size-4" /></Link>)}
         </nav>
       ) : null}
-      <OrderPanel open={ordering} order={order} phone={phone} onChange={saveOrder} onClose={() => setOrdering(false)} />
+      <OrderPanel open={ordering} order={order} phone={phone} failed={orderFailed} onChange={saveOrder} onClose={() => setOrdering(false)} />
     </div>
   );
 }

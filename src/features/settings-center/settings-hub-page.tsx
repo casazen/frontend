@@ -11,6 +11,7 @@ import { SETTINGS_SECTION_ICONS, type SettingsSectionId } from './settings-catal
 import { searchPropertySheets, searchSettings, useSettingsCenter, type AdministrationLinkView, type SettingsPageView, type SettingsSectionView } from './use-settings-center';
 import { useSeePlanPath } from './use-see-plan-path';
 import { useSettingsTodo } from './use-settings-todo';
+import { WorkOrderLink } from './work-order-link';
 import { WorkspaceViewLink } from './workspace-view-link';
 import { useProperties } from '@/queries/use-properties';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -152,6 +153,7 @@ export function SettingsHubPage() {
               <span className="block text-muted-foreground">{t('settingsCenter.personal.languageHint')}</span>
             </li>
             <li><WorkspaceViewLink /></li>
+            <li><WorkOrderLink /></li>
           </ul>
         </section>
       </div>
