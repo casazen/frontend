@@ -1,34 +1,27 @@
-import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { isAxiosError } from 'axios';
 import { ClipboardList, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { categoryIcon } from '@/features/marketplace/lib/category-icons';
+import { Link, useParams } from 'react-router-dom';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { ErrorState } from '@/components/shared/error-state';
-import { StatusPipeline } from '@/components/shared/status/status-pipeline';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { requestCode } from '@/lib/desk-when';
 import { useSupplierInboxItem } from '@/queries/supplier/use-inbox';
-import { RequestDispute } from './inquiry/dispute-block';
 import { isInquiry } from './inquiry/inquiry-model';
 import { InquiryMessages } from './inquiry/inquiry-messages';
 import { RequestInvoice } from './invoicing/request-invoice';
 import { INBOX_PATH, phaseOf, requestTitle } from './requests/request-model';
-import { RequestChecklistPreview } from './requests/request-checklist-preview';
-import { RequestDetails, RequestFacts, RequestNow } from './requests/request-parts';
-import { useRequestActions } from './requests/use-request-actions';
+import { RequestDetails } from './requests/request-parts';
+import { SupplierStatePill } from './requests/supplier-state-pill';
+import { useRequestActions, type RequestActions } from './requests/use-request-actions';
+import { useSupplierDesk } from './requests/use-supplier-desk';
+import type { SupplierServiceRequestDetail } from '@/types/service-request';
 import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
-/**
- * One request of the supplier (SU-08, UI-16): where it is on its way, what to do now (the one highlighted block, with the buttons of
- * the phase), when, where, who and how much, and, one click away, the job, the address and the contact (after the take), the payment
- * and the history. The guest of the stay is never shown: the API does not send it. Taking, refusing and completing are here as in the
- * drawer of the list. A request that is not the supplier's is "not found".
- */
 export function SupplierRequestDetailPage() {
   const { t } = useTranslation();
-  const [params] = useSearchParams();
   const { id } = useParams<{ id: string }>();
   const { data: request, isLoading, isError, error, refetch } = useSupplierInboxItem(id);
   const actions = useRequestActions(() => void refetch());
@@ -63,28 +56,34 @@ export function SupplierRequestDetailPage() {
     );
   }
 
+  return <RequestPage request={request} actions={actions} />;
+}
+
+function RequestPage({ request, actions }: { request: SupplierServiceRequestDetail; actions: RequestActions }) {
+  const { t } = useTranslation();
+  const desk = useSupplierDesk(request, actions, { onPage: true });
+  const title = requestTitle(request, t);
   return (
-    <div className="min-w-0 space-y-6" data-testid="supplier-request-detail">
-      <ServicePageHeader
-        icon={categoryIcon(request.category)}
-        title={requestTitle(request, t)}
-        description={[request.clientName, supplierPlaceLabel(request, t)].filter(Boolean).join(' · ')}
-        crumbs="auto"
-      />
-      {!closedWithRefund(request) && <StatusPipeline kind="request" status={request.status} perspective="supplier" />}
-      <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] xl:items-start">
-        <div className="min-w-0 space-y-5">
-          <RequestDispute request={request} suspended={actions.suspended} focusOnOpen={params.get('section') === 'dispute'} />
-          <RequestChecklistPreview request={request} />
-          <RequestNow request={request} actions={actions} />
-          {phaseOf(request) === 'paid' && <RequestInvoice key={request.id} request={request} />}
-          {isInquiry(request) ? <InquiryMessages request={request} actions={actions} /> : null}
-        </div>
-        <div className="min-w-0 space-y-4">
-          <RequestFacts request={request} compact withDetails />
-          <RequestDetails request={request} />
-        </div>
+    <div className="min-w-0 space-y-5 xl:px-2" data-testid="supplier-request-detail">
+      <div className="space-y-2">
+        <nav aria-label={t('supplier.requests.title')} className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <Link to={INBOX_PATH} className="hover:underline">{t('supplier.requests.title')}</Link>
+          <span aria-hidden="true">›</span>
+          <span className="font-medium text-foreground">{title}</span>
+        </nav>
+        <DeskHeader
+          title={title}
+          pill={<SupplierStatePill request={request} data-testid="supplier-request-state" />}
+          description={[requestCode(request.id), request.clientName, supplierPlaceLabel(request, t)].filter(Boolean).join(' · ')}
+        />
       </div>
+      <div className="overflow-clip rounded-lg border bg-card">
+        <div className="p-4 md:p-5 lg:columns-2 lg:gap-10 [&>*]:mb-4 [&>*]:break-inside-avoid lg:[&>[data-testid=supplier-request-now]]:[column-span:all]">{desk.body}</div>
+        {desk.footer ? <div className="flex flex-wrap justify-end gap-2 border-t bg-background px-4 py-3.5 max-md:[&>*]:flex-1 md:px-5">{desk.footer}</div> : null}
+      </div>
+      {isInquiry(request) ? <InquiryMessages request={request} actions={actions} /> : null}
+      {phaseOf(request) === 'paid' ? <RequestInvoice key={request.id} request={request} /> : null}
+      <RequestDetails request={request} />
       {actions.dialog}
     </div>
   );

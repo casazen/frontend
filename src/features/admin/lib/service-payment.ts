@@ -1,16 +1,7 @@
+import type { TFunction } from 'i18next';
 import type { AdminServicePayment, AdminServicePaymentDetail, AdminServicePaymentRefund, AdminServicePaymentStatus } from '@/api/admin-service-payments.api';
+import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import type { StatusTone } from '@/lib/status-dictionary';
-
-export type PaymentGroup = 'all' | 'check' | 'held' | 'paid' | 'refunded';
-
-// A refund Stripe refused leaves the payment `Disputed`, and the list does not say it: the whole status is among those to check.
-export const PAYMENT_GROUPS: Readonly<Record<PaymentGroup, readonly AdminServicePaymentStatus[] | null>> = {
-  all: null,
-  check: ['NeedsReview', 'TransferFailed', 'Disputed'],
-  held: ['Held', 'Disputed'],
-  paid: ['Paid', 'Released'],
-  refunded: ['PartiallyRefunded', 'Refunded'],
-};
 
 const NOT_CHARGED: readonly AdminServicePaymentStatus[] = ['Requested', 'Processing', 'Authorized', 'Failed', 'Canceled'];
 
@@ -53,19 +44,16 @@ const OPEN_CARD_DISPUTE = ['warning_needs_response', 'warning_under_review', 'ne
 export const cardDisputeOpen = (payment: AdminServicePayment) => payment.cardDisputeId !== null && OPEN_CARD_DISPUTE.includes(payment.cardDisputeStatus ?? '');
 export const cardDisputeToAnswer = (payment: AdminServicePayment) => payment.cardDisputeId !== null && (payment.cardDisputeStatus ?? '').endsWith('needs_response');
 
-/** What can still be given back, with the rules of the server: money CasaZen holds until the transfer, or a direct charge paid by card. */
-export function refundLimits({ payment, refunds }: AdminServicePaymentDetail): { all: number; keepingCommission: number | null } {
+/** What can still be given back. Of the money CasaZen holds that is at most the supplier's price: the guarantee always stays with CasaZen. */
+export function refundableCents({ payment, refunds }: AdminServicePaymentDetail): number {
   const held = payment.fundsModel === 'PlatformHeld';
   const open = held
     ? ['Held', 'Disputed', 'TransferFailed'].includes(payment.status) && !payment.stripeTransferId
     : ['Paid', 'PartiallyRefunded'].includes(payment.status) && payment.paidVia === 'Stripe' && Boolean(payment.connectedAccountId);
-  if (!open || !payment.stripePaymentIntentId) return { all: 0, keepingCommission: null };
+  if (!open || !payment.stripePaymentIntentId) return 0;
   const sum = (rows: readonly AdminServicePaymentRefund[]) => rows.reduce((total, row) => total + row.amountCents, 0);
   const gone = sum(refunds.filter((refund) => refund.status === 'Succeeded')) + sum(refunds.filter(isInProgress));
-  return {
-    all: Math.max(0, payment.amountCents - gone),
-    keepingCommission: held ? Math.max(0, payment.netCents - gone) : null,
-  };
+  return Math.max(0, (held ? payment.netCents : payment.amountCents) - gone);
 }
 
 export interface PaymentStatusView {
@@ -89,10 +77,10 @@ const STATUS_TONE: Record<AdminServicePaymentStatus, StatusTone> = {
   TransferFailed: 'warning',
 };
 
-/** `refunds` only where the detail was read: the list does not know them. */
-export function paymentStatusView(payment: AdminServicePayment, refunds: readonly AdminServicePaymentRefund[] = []): PaymentStatusView {
+/** `refunds` only where the detail was read: in the list the server says whether the last one was refused. */
+export function paymentStatusView(payment: AdminServicePayment, refunds?: readonly AdminServicePaymentRefund[]): PaymentStatusView {
   if (cardDisputeOpen(payment)) return { key: 'CardDispute', tone: 'danger' };
-  if (failedRefund(refunds)) return { key: 'RefundFailed', tone: 'danger' };
+  if (refunds ? failedRefund(refunds) : payment.refundFailed) return { key: 'RefundFailed', tone: 'danger' };
   if (payment.status === 'Released' && payment.refundedCents > 0) return { key: 'PartiallyRefunded', tone: 'info' };
   // Held money goes to this status only when nothing is left for the supplier: the client had everything but the guarantee.
   if (payment.status === 'PartiallyRefunded' && payment.fundsModel === 'PlatformHeld' && !payment.stripeTransferId) return { key: 'Refunded', tone: 'info' };
@@ -100,10 +88,12 @@ export function paymentStatusView(payment: AdminServicePayment, refunds: readonl
 }
 
 /** Only a payment on CasaZen's own account: a direct charge is on the supplier's and has another address. */
-export function stripePaymentUrl(payment: Pick<AdminServicePayment, 'fundsModel' | 'stripePaymentIntentId'>): string | null {
+export function stripePaymentUrl(payment: Pick<AdminServicePayment, 'fundsModel' | 'stripePaymentIntentId' | 'stripeTestMode'>): string | null {
   if (payment.fundsModel !== 'PlatformHeld' || !/^pi_\w+$/.test(payment.stripePaymentIntentId ?? '')) return null;
-  const test = String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '').startsWith('pk_test_') ? 'test/' : '';
+  const test = (payment.stripeTestMode ?? String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '').startsWith('pk_test_')) ? 'test/' : '';
   return `https://dashboard.stripe.com/${test}payments/${payment.stripePaymentIntentId}`;
 }
 
-export const shortRequestId = (id: string) => id.slice(0, 8).toUpperCase();
+/** The name of the job, or of its category when the supplier gave it none. */
+export const jobName = (item: { serviceName?: string | null; category?: string | null }, t: TFunction): string | null =>
+  item.serviceName?.trim() || (item.category ? getServiceCategoryLabel(item.category, t) : null);

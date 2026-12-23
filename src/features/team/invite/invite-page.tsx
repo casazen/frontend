@@ -1,4 +1,3 @@
-import { UserRoundPlus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +26,7 @@ import {
   toInvitationRequest,
   type InviteValues,
 } from './invite-model';
+import { InviteAnswers } from './invite-answers';
 import { BackToPeople, ReviewStep, RoleStep, WhereStep, WhoStep } from './invite-steps';
 
 function interfaceLanguage(language: string): OrgInvitationLanguage {
@@ -158,6 +158,8 @@ function InviteWizard() {
   return (
     <WizardShell<InviteValues, OrgInvitationSent>
       id={INVITE_WIZARD_ID}
+      layout="cards"
+      aside={(stepId) => <InviteAnswers stepId={stepId} />}
       steps={steps}
       defaultValues={defaults.values}
       finishLabel={t('team.invite.finish')}
@@ -201,11 +203,8 @@ export function InvitePage() {
   const [searchParams] = useSearchParams();
 
   return (
-    <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="invite-page">
-      <div className="grid min-w-0 items-center gap-4 rounded-3xl border border-primary/20 bg-card p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-7">
-        <span aria-hidden="true" className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary-text"><UserRoundPlus className="size-6" /></span>
-        <PageHeader title={t('team.invite.title')} crumbs="auto" />
-      </div>
+    <div className={cn(FOCUS_COLUMN, 'space-y-5')} data-testid="invite-page">
+      <PageHeader title={t('team.invite.title')} description={t('team.invite.description')} crumbs="auto" sectionTabs={false} />
       <InviteWizard key={searchParams.get('n') ?? 'first'} />
     </div>
   );

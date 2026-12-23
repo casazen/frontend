@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Star } from 'lucide-react';
 import { useEmbed } from '@/features/embed/embed-context';
@@ -13,7 +14,7 @@ import '@/features/public-booking/property-page.css';
  * embeddable widget (NF-144) the mark and the place are not links: they lead to sections of the page of the site, which the frame does not show, and an address of
  * its own would be one more entry in the history of a frame that has to know where its guest came from.
  */
-export function PropertyHeader({ property }: { property: PublicPropertyDetailDto }) {
+export function PropertyHeader({ property, actions }: { property: PublicPropertyDetailDto; actions?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const embed = useEmbed();
   const zone = pickText(property.zone, i18n.language);
@@ -30,11 +31,11 @@ export function PropertyHeader({ property }: { property: PublicPropertyDetailDto
   const ratingClass = 'inline-flex min-h-11 items-center gap-1.5 text-[var(--cz-public-text)] no-underline';
 
   return (
-    <header className="space-y-3" data-testid="property-header">
+    <header className="pp-head" data-testid="property-header">
       <h1 id="page-title" tabIndex={-1} className="public-display text-balance break-words text-3xl font-semibold leading-tight outline-none md:text-4xl">
         {property.name}
       </h1>
-      <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1 p-0 text-[var(--cz-public-muted)]">
+      <ul className="pp-head__facts m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1 p-0 text-[var(--cz-public-muted)]">
         {rating ? (
           <li>
             {embed ? (
@@ -67,6 +68,7 @@ export function PropertyHeader({ property }: { property: PublicPropertyDetailDto
           </li>
         ) : null}
       </ul>
+      {actions ? <div className="pp-head__actions">{actions}</div> : null}
     </header>
   );
 }

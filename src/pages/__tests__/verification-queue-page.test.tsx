@@ -287,6 +287,7 @@ describe('VerificationQueuePage (E03/F04/US03/T02)', () => {
     renderPage();
     await screen.findByText('Villa Demo');
 
+    fireEvent.click(screen.getByTestId('verification-filters-button'));
     fireEvent.change(screen.getByLabelText(i18n.t('verification.filter.reason')), { target: { value: 'technical_error' } });
 
     expect(screen.queryByText('Villa Demo')).not.toBeInTheDocument();
@@ -298,7 +299,7 @@ describe('VerificationQueuePage (E03/F04/US03/T02)', () => {
     renderPage();
     await screen.findByText('Villa Demo');
 
-    fireEvent.change(screen.getByLabelText(i18n.t('verification.filter.deadline')), { target: { value: 'past' } });
+    fireEvent.click(screen.getByTestId('deadline-filter-past'));
 
     expect(screen.getByText('Casa Mare')).toBeInTheDocument();
     expect(screen.queryByText('Villa Demo')).not.toBeInTheDocument();

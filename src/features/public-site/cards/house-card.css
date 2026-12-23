@@ -483,3 +483,55 @@
     transform: none;
   }
 }
+
+/* The results of a host's site: the photo on top and the words on the page, as in the home. */
+.sr--site .hcard--row,
+.sr--site .sr-body:not(.sr-body--map) .hcard--row {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cz-public-radius-lg);
+  background: none;
+}
+
+.sr--site .hcard--row .hcard__media {
+  align-self: stretch;
+  border-radius: var(--cz-public-radius-lg);
+}
+
+.sr--site .hcard--row .hcard__body,
+.sr--site .sr-body:not(.sr-body--map) .hcard--row .hcard__body {
+  padding: 12px 2px 0;
+}
+
+.sr--site .hcard--row .hcard__foot {
+  padding-top: 8px;
+  border-top: 0;
+}
+
+.sr--site .hcard--row:hover,
+.sr--site .hcard--row[data-map-active='true'] {
+  box-shadow: none;
+}
+
+.sr--site .hcard--row[data-map-active='true'] .hcard__media,
+.sr--site .hcard--row:hover .hcard__media {
+  box-shadow: 0 0 0 2px var(--cz-public-primary);
+}
+
+html[data-public-tokens='casazen'] .public-site-root:not([data-demo-site]) .hcard__title {
+  font-family: var(--cz-public-font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+html[data-public-tokens='casazen'] .public-site-root:not([data-demo-site]) .hcard__price strong {
+  font-size: 1.0625rem;
+}
+
+html[data-public-tokens='casazen'] .public-site-root:not([data-demo-site]) :is(.hcard__zone, .hcard__facts, .hcard__sub, .hcard__price) {
+  font-size: 0.875rem;
+}

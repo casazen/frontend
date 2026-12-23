@@ -24,6 +24,8 @@ function Seal({ kind }: { kind: SealKind }) {
 
 interface ConfirmationHeroProps {
   seal: SealKind;
+  badge?: ReactNode;
+  reference?: ReactNode;
   title: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
   lead?: ReactNode;
@@ -31,19 +33,20 @@ interface ConfirmationHeroProps {
   aside?: ReactNode;
 }
 
-export function ConfirmationHero({ seal, title, titleRef, lead, actions, aside }: ConfirmationHeroProps) {
+export function ConfirmationHero({ seal, badge, reference, title, titleRef, lead, actions, aside }: ConfirmationHeroProps) {
   return (
     <section className="bc-hero" aria-labelledby="bc-title">
       <div className="bc-hero__in">
         <div className="bc-hero__copy">
-          <Seal kind={seal} />
+          {badge ?? <Seal kind={seal} />}
           <h1 id="bc-title" ref={titleRef} tabIndex={-1} className="public-display">
             {title}
           </h1>
           {lead ? <p className="bc-hero__lead">{lead}</p> : null}
-          {actions ? <div className="bc-hero__cta">{actions}</div> : null}
+          {reference}
         </div>
         {aside ? <div className="bc-hero__side">{aside}</div> : null}
+        {actions ? <div className="bc-hero__cta">{actions}</div> : null}
       </div>
     </section>
   );

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { propertyModePath } from '@/features/properties/mode/paths';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatStayDate } from '@/lib/stay-dates';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import { useDeleteManualBlock } from '@/queries/use-manual-blocks';
 import type { Booking } from '@/types';
@@ -25,6 +26,7 @@ interface ManualBlockActionsProps {
 }
 
 function ManualBlockActions({ block, propertyId, canWriteProperty, onDeleted }: ManualBlockActionsProps) {
+  const planner = useFeatureFlags().flags.plannerCompact;
   const { t } = useTranslation();
   const deleteBlock = useDeleteManualBlock();
   const [confirming, setConfirming] = useState(false);
@@ -56,7 +58,7 @@ function ManualBlockActions({ block, propertyId, canWriteProperty, onDeleted }: 
       {!canWriteProperty ? (
         <p className="text-muted-foreground">{t('booking.calendar.manualBlock.readOnly')}</p>
       ) : confirming ? (
-        <div className="space-y-2 rounded-lg border bg-background px-3 py-2" data-testid="manual-block-delete-confirm">
+        <div className={planner ? 'planner-notice flex-col' : 'space-y-2 rounded-lg border bg-background px-3 py-2'} data-tone="warning" data-testid="manual-block-delete-confirm">
           <p>{t('booking.calendar.manualBlock.deleteConfirm')}</p>
           {deleteBlock.isError && (
             <p className="text-sm text-destructive" role="alert">
@@ -88,7 +90,7 @@ function ManualBlockActions({ block, propertyId, canWriteProperty, onDeleted }: 
           </div>
         </div>
       ) : (
-        <Button variant="outline" size="sm" onClick={() => setConfirming(true)} data-testid="manual-block-delete">
+        <Button variant={planner ? 'danger-outline' : 'outline'} size="sm" onClick={() => setConfirming(true)} data-testid="manual-block-delete">
           <Trash2 className="mr-2 h-4 w-4" />
           {t('booking.calendar.manualBlock.delete')}
         </Button>
@@ -112,6 +114,7 @@ export interface BlockDetailsBodyProps {
  * around this, so that the two never differ.
  */
 export function BlockDetailsBody({ block, propertyId, canWrite, canWriteProperty, onStayCreated, onBlockDeleted }: BlockDetailsBodyProps) {
+  const planner = useFeatureFlags().flags.plannerCompact;
   const { t, i18n } = useTranslation();
   const [creating, setCreating] = useState(false);
   return (
@@ -161,9 +164,9 @@ export function BlockDetailsBody({ block, propertyId, canWrite, canWriteProperty
           />
         </div>
       ) : (
-        <div className="space-y-2">
-          <p className="text-muted-foreground">{t('booking.icalBlock.convertHint')}</p>
-          <Button size="sm" onClick={() => setCreating(true)} data-testid="calendar-block-create-stay">
+        <div className={planner ? 'planner-notice flex-col' : 'space-y-2'} data-tone="info">
+          <p className={planner ? undefined : 'text-muted-foreground'}>{t('booking.icalBlock.convertHint')}</p>
+          <Button size="sm" className={planner ? 'bg-(--ink-700) text-white hover:bg-(--ink-800)' : undefined} onClick={() => setCreating(true)} data-testid="calendar-block-create-stay">
             <CalendarPlus className="mr-2 h-4 w-4" />
             {t('booking.otaStay.action')}
           </Button>

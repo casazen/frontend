@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ExternalLink, Loader2, ShieldAlert } from 'lucide-react';
+import { ChevronDown, ExternalLink, Image as ImageIcon, ShieldAlert, Upload } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
+import { SettingsCard } from '../components/settings-card';
 import { BookingSiteNav } from '../components/booking-site-nav';
-import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 import { Hero } from '@/features/public-site/components/Hero';
 import { resolvePublicColorScheme, usePublicSiteTokens } from '@/features/public-site/public-site-tokens';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
@@ -48,6 +50,8 @@ function formatRatio(ratio: number, language: string): string {
   return (Math.floor(ratio * 10) / 10).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
+const normalizeTagline = (tagline: string) => tagline.trim().replace(/\s+/g, ' ');
+
 interface BrandingForm {
   themeId: PublicSiteThemeId;
   fontId: PublicSiteFontId | null;
@@ -71,7 +75,7 @@ function validate(form: BrandingForm): Partial<Record<'primaryColor' | 'tagline'
   if (form.primaryColor.trim() && !normalizeHexColor(form.primaryColor)) {
     errors.primaryColor = 'siteAppearance.errors.colorInvalid';
   }
-  if (form.tagline.trim().replace(/\s+/g, ' ').length > TAGLINE_MAX_LENGTH) {
+  if (normalizeTagline(form.tagline).length > TAGLINE_MAX_LENGTH) {
     errors.tagline = 'siteAppearance.errors.taglineTooLong';
   }
   return errors;
@@ -129,7 +133,7 @@ export function SiteAppearanceContent() {
           publicThemeId: form.themeId,
           publicFontId: form.fontId,
           ...(casazenTokens ? { publicColorScheme: form.colorScheme } : {}),
-          tagline: form.tagline.trim().replace(/\s+/g, ' ') || null,
+          tagline: normalizeTagline(form.tagline) || null,
         });
       }
       setDraft(undefined);
@@ -139,6 +143,14 @@ export function SiteAppearanceContent() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const discard = () => {
+    setDraft(undefined);
+    logo.select(undefined);
+    hero.select(undefined);
+    setSubmitted(false);
+    setSaveError(undefined);
   };
 
   const renderContent = () => {
@@ -193,39 +205,62 @@ export function SiteAppearanceContent() {
     const colorPickerValue = previewColor ?? PUBLIC_SITE_THEME_PALETTES[form.themeId].primary;
     const colorStyle = publicSiteColorStyle(previewColor, form.themeId);
     const colorAnalysis = previewColor ? analyzePrimaryColor(previewColor, form.themeId) : null;
-    const activeFontId = form.fontId ?? THEME_DEFAULT_FONT[form.themeId];
+    const changes = [
+      ...(logo.changed ? [t('siteAppearance.images.logo.label')] : []),
+      ...(hero.changed ? [t('siteAppearance.images.hero.label')] : []),
+      ...(form.tagline !== saved?.tagline ? [t('siteAppearance.tagline.label')] : []),
+      ...(styleDirty && JSON.stringify({ ...form, tagline: '' }) !== JSON.stringify({ ...saved, tagline: '' })
+        ? [t('siteAppearance.style.title')]
+        : []),
+    ];
 
     return (
-      <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <fieldset disabled={saving} className="min-w-0 space-y-5">
-          <section id="appearance-images" className="space-y-2" data-testid="site-appearance-images">
-            <h2 className="font-semibold">{t('siteAppearance.images.title')}</h2>
-            <div className="divide-y rounded-md border bg-card px-3">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <div className="min-w-0 space-y-5 max-lg:contents">
+          <fieldset disabled={saving} className="min-w-0 space-y-5">
+            <SettingsCard id="appearance-images" title={t('siteAppearance.images.title')} testId="site-appearance-images">
               <BrandingImageField image={logo} url={branding.logoUrl} resetError={() => setSaveError(undefined)} />
               <BrandingImageField image={hero} url={branding.heroImageUrl} resetError={() => setSaveError(undefined)} />
-            </div>
-          </section>
-          <details className="text-xs text-muted-foreground">
-            <summary className="cursor-pointer">{t('siteAppearance.uploadHint')}</summary>
-            <p>{t('siteAppearance.images.logo.hint', imageLimitParams('logo'))}</p>
-            <p>{t('siteAppearance.images.hero.hint', imageLimitParams('hero'))}</p>
-          </details>
-          <section id="appearance-style" data-testid="site-appearance-form" className="min-w-0 space-y-3">
-            <h2 className="font-semibold">{t('siteAppearance.style.title')}</h2>
+              <details className="text-sm text-muted-foreground">
+                <summary className="cursor-pointer">{t('siteAppearance.uploadHint')}</summary>
+                <p className="mt-1">{t('siteAppearance.images.logo.hint', imageLimitParams('logo'))}</p>
+                <p className="mt-1">{t('siteAppearance.images.hero.hint', imageLimitParams('hero'))}</p>
+              </details>
+              <Field
+                label={t('siteAppearance.tagline.label')}
+                hint={t('siteAppearance.tagline.counter', { length: normalizeTagline(form.tagline).length, max: TAGLINE_MAX_LENGTH })}
+              >
+                <Input
+                  id="site-tagline"
+                  value={form.tagline}
+                  placeholder={t('siteAppearance.tagline.placeholder')}
+                  aria-invalid={fieldErrors.tagline ? true : undefined}
+                  onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
+                  data-testid="site-tagline-input"
+                />
+              </Field>
+              {fieldErrors.tagline ? (
+                <p className="text-sm text-destructive" role="alert" data-testid="site-tagline-error">
+                  {t(fieldErrors.tagline, { maxLength: TAGLINE_MAX_LENGTH })}
+                </p>
+              ) : null}
+            </SettingsCard>
+            <SettingsCard id="appearance-style" title={t('siteAppearance.style.title')} testId="site-appearance-form">
+              <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="site-primary-color">{t('siteAppearance.color.label')}</Label>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <input
                   type="color"
                   aria-label={t('siteAppearance.color.picker')}
-                  className="h-9 w-12 cursor-pointer rounded border bg-transparent p-0.5"
+                  className="h-10 w-12 shrink-0 cursor-pointer rounded border bg-transparent p-0.5"
                   value={colorPickerValue}
                   onChange={(e) => setForm((f) => ({ ...f, primaryColor: e.target.value }))}
                   data-testid="site-primary-color-picker"
                 />
                 <Input
                   id="site-primary-color"
-                  className="w-36 font-mono"
+                  className="min-w-0 font-mono"
                   value={form.primaryColor}
                   placeholder={t('siteAppearance.color.placeholder')}
                   maxLength={7}
@@ -233,10 +268,14 @@ export function SiteAppearanceContent() {
                   onChange={(e) => setForm((f) => ({ ...f, primaryColor: e.target.value }))}
                   data-testid="site-primary-color-input"
                 />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {form.primaryColor ? t('siteAppearance.color.help') : t('siteAppearance.color.usingTheme')}
+              </p>
                 {form.primaryColor ? (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setForm((f) => ({ ...f, primaryColor: '' }))}
                     data-testid="site-primary-color-reset"
@@ -244,10 +283,6 @@ export function SiteAppearanceContent() {
                     {t('siteAppearance.color.useTheme')}
                   </Button>
                 ) : null}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {form.primaryColor ? t('siteAppearance.color.help') : t('siteAppearance.color.usingTheme')}
-              </p>
               {fieldErrors.primaryColor ? (
                 <p className="text-sm text-destructive" data-testid="site-primary-color-error">
                   {t(fieldErrors.primaryColor)}
@@ -283,13 +318,13 @@ export function SiteAppearanceContent() {
               ) : null}
             </div>
 
+            <div className="min-w-0 space-y-4">
             {casazenTokens ? (
               <div className="space-y-2" data-testid="site-color-scheme-section">
                 <Label htmlFor="site-color-scheme">{t('siteAppearance.colorScheme.label')}</Label>
                 <Select
                   id="site-color-scheme"
-                  wrapperClassName="w-48"
-                  value={form.colorScheme}
+                                    value={form.colorScheme}
                   onChange={(e) => setForm((f) => ({ ...f, colorScheme: resolvePublicColorScheme(e.target.value) }))}
                   data-testid="site-color-scheme"
                 >
@@ -302,30 +337,45 @@ export function SiteAppearanceContent() {
               </div>
             ) : null}
 
-            <details className="group min-w-0 rounded-md border bg-card px-3">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-sm">
-                <span>
-                  <strong className="block font-semibold">{t('siteAppearance.styleEdit')}</strong>
-                  {t(`siteAppearance.theme.options.${form.themeId}.name`)} ·{' '}
-                  {t(`siteAppearance.font.options.${activeFontId}.name`)}
-                </span>
-                <ChevronDown size={16} aria-hidden className="group-open:rotate-180" />
-              </summary>
-              <div className="min-w-0 space-y-4 border-t py-3">
+                <Field
+                  label={t('siteAppearance.font.label')}
+                  hint={form.fontId ? t(`siteAppearance.font.options.${form.fontId}.description`) : t('siteAppearance.font.usingTheme')}
+                >
+                  <Select
+                    value={form.fontId ?? ''}
+                    onChange={(e) => {
+                      const fontId = resolvePublicSiteFont(e.target.value);
+                      setForm((f) => ({ ...f, fontId }));
+                    }}
+                    data-testid="site-font-select"
+                  >
+                    <option value="">
+                      {t('siteAppearance.font.ofTheme', { name: t(`siteAppearance.font.options.${THEME_DEFAULT_FONT[form.themeId]}.name`) })}
+                    </option>
+                    {PUBLIC_SITE_FONTS.map((fontId) => (
+                      <option key={fontId} value={fontId}>
+                        {t(`siteAppearance.font.options.${fontId}.name`)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+            </div>
+              </div>
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-medium">{t('siteAppearance.theme.label')}</legend>
-                  <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1 2xl:grid-cols-3">
+                  <div className="grid gap-2 min-[26rem]:grid-cols-3">
                     {PUBLIC_SITE_THEMES.map((themeId) => (
                       <label
                         key={themeId}
                         className={cn(
-                          'flex min-w-0 cursor-pointer flex-col gap-1 rounded-md border p-3 text-sm',
-                          form.themeId === themeId && 'border-primary ring-1 ring-primary',
+                          'flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-lg border p-2.5 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                          form.themeId === themeId && 'border-foreground ring-1 ring-inset ring-foreground',
                         )}
                       >
                         <span className="flex items-center gap-2 font-medium">
                           <input
                             type="radio"
+                            className="accent-[color:var(--ink-700,currentColor)] outline-none"
                             name="public-theme"
                             value={themeId}
                             checked={form.themeId === themeId}
@@ -335,73 +385,25 @@ export function SiteAppearanceContent() {
                           {t(`siteAppearance.theme.options.${themeId}.name`)}
                         </span>
                         <ThemeSample themeId={themeId} fontId={form.fontId} style={colorStyle} />
-                        <span className="text-muted-foreground">{t(`siteAppearance.theme.options.${themeId}.description`)}</span>
+                        <span className="text-xs text-muted-foreground">{t(`siteAppearance.theme.options.${themeId}.description`)}</span>
                       </label>
                     ))}
                   </div>
                 </fieldset>
 
-                <div className="space-y-2" data-testid="site-font-section">
-                  <ChoiceGroup legend={t('siteAppearance.font.label')} legendVisible minCardWidth={12}>
-                    {PUBLIC_SITE_FONTS.map((fontId) => (
-                      <ChoiceCard
-                        key={fontId}
-                        name="public-font"
-                        value={fontId}
-                        checked={activeFontId === fontId}
-                        onChange={() => setForm((f) => ({ ...f, fontId }))}
-                        data-testid={`site-font-${fontId}`}
-                        title={
-                          <span className="flex items-center gap-3">
-                            <FontSample themeId={form.themeId} fontId={fontId} style={colorStyle} />
-                            {t(`siteAppearance.font.options.${fontId}.name`)}
-                          </span>
-                        }
-                        description={t(`siteAppearance.font.options.${fontId}.description`)}
-                      />
-                    ))}
-                  </ChoiceGroup>
-                  {form.fontId ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setForm((f) => ({ ...f, fontId: null }))}
-                      data-testid="site-font-reset"
-                    >
-                      {t('siteAppearance.font.useTheme')}
-                    </Button>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t('siteAppearance.font.usingTheme')}</p>
-                  )}
-                </div>
-              </div>
-            </details>
-            <div className="space-y-2">
-              <Label htmlFor="site-tagline">{t('siteAppearance.tagline.label')}</Label>
-              <Textarea
-                id="site-tagline"
-                rows={2}
-                value={form.tagline}
-                placeholder={t('siteAppearance.tagline.placeholder')}
-                aria-invalid={fieldErrors.tagline ? true : undefined}
-                onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
-                data-testid="site-tagline-input"
-              />
-              <p className="text-sm text-muted-foreground">
-                {t('siteAppearance.tagline.counter', {
-                  length: form.tagline.trim().replace(/\s+/g, ' ').length,
-                  max: TAGLINE_MAX_LENGTH,
-                })}
-              </p>
-              {fieldErrors.tagline ? (
-                <p className="text-sm text-destructive" data-testid="site-tagline-error">
-                  {t(fieldErrors.tagline, { maxLength: TAGLINE_MAX_LENGTH })}
-                </p>
-              ) : null}
-            </div>
-          </section>
-        </fieldset>
+            </SettingsCard>
+          </fieldset>
+          <div className="max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:order-last max-md:bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+0.5rem)]">
+            <SheetSaveBar
+              changes={changes}
+              saving={saving}
+              error={saveError ? t(saveError) : null}
+              onCancel={discard}
+              onSave={() => void handleSave()}
+              saveTestId="save-site-appearance"
+            />
+          </div>
+        </div>
         <SitePreview
           branding={branding}
           themeId={form.themeId}
@@ -415,31 +417,13 @@ export function SiteAppearanceContent() {
   };
 
   return (
-    <div className="space-y-6" data-testid="site-appearance-page">
+    <div className="max-w-[60rem] space-y-5" data-testid="site-appearance-page">
       <div>
         <PageHeader
           title={t('siteAppearance.title')}
-          description={brandingQuery.data?.displayName}
-          action={
-            isAdmin && brandingQuery.isSuccess ? (
-              <div className="flex items-center gap-3">
-                <span role="status" className="text-sm text-muted-foreground">
-                  {t(dirty ? 'siteAppearance.pending' : 'siteAppearance.clean')}
-                </span>
-                <Button type="button" onClick={handleSave} disabled={saving || !dirty} data-testid="save-site-appearance">
-                  {saving && <Loader2 size={16} className="animate-spin" aria-hidden />}
-                  {t('siteAppearance.saveChanges')}
-                </Button>
-              </div>
-            ) : undefined
-          }
+          description={t('siteAppearance.description')}
         />
         <BookingSiteNav />
-        {saveError && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {t(saveError)}
-          </p>
-        )}
       </div>
       {renderContent()}
     </div>
@@ -494,23 +478,27 @@ function BrandingImageField({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 py-2 text-sm" data-testid={`branding-image-${kind}`}>
-      {url && (
-        <img
-          src={url}
-          alt={t(`siteAppearance.images.${kind}.currentAlt`)}
-          className={cn('size-11 rounded', kind === 'logo' ? 'object-contain' : 'object-cover')}
-          data-testid={`branding-image-${kind}-current`}
-        />
-      )}
-      <div className="min-w-28 flex-1 wrap-anywhere">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-testid={`branding-image-${kind}`}>
+      <span className={cn('grid h-16 shrink-0 place-items-center overflow-hidden rounded-lg border bg-muted/60 text-muted-foreground', kind === 'logo' ? 'w-16' : 'w-24 sm:w-[7.5rem]')}>
+        {url ? (
+          <img
+            src={url}
+            alt={t(`siteAppearance.images.${kind}.currentAlt`)}
+            className={cn('size-full', kind === 'logo' ? 'object-contain p-1' : 'object-cover')}
+            data-testid={`branding-image-${kind}-current`}
+          />
+        ) : (
+          <ImageIcon className="size-5" aria-hidden />
+        )}
+      </span>
+      <div className="min-w-36 flex-1 space-y-1">
         <Label htmlFor={`branding-${kind}-file`}>{t(`siteAppearance.images.${kind}.label`)}</Label>
-        <p className="text-xs text-muted-foreground">
-          {draft === null
-            ? t('siteAppearance.stagedRemoval')
-            : (draft?.file.name ?? (!url && t(`siteAppearance.images.${kind}.empty`)))}
-        </p>
-      </div>
+        {draft === null || draft || !url ? (
+          <p className="text-xs text-muted-foreground wrap-anywhere">
+            {draft === null ? t('siteAppearance.stagedRemoval') : (draft?.file.name ?? t(`siteAppearance.images.${kind}.empty`))}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-1">
       <input
         ref={inputRef}
         id={`branding-${kind}-file`}
@@ -525,21 +513,20 @@ function BrandingImageField({
       />
       <Button
         type="button"
-        variant="link"
+        variant="outline"
         size="sm"
-        className="min-h-11 px-1"
         onClick={() => inputRef.current?.click()}
         data-testid={`branding-image-${kind}-upload`}
       >
+        <Upload className="size-4" aria-hidden />
         {url ? t('siteAppearance.images.replace') : t('siteAppearance.images.upload')}
         <span className="sr-only"> {t(`siteAppearance.images.${kind}.label`)}</span>
       </Button>
       {(url || changed) && (
         <Button
           type="button"
-          variant="link"
+          variant="ghost"
           size="sm"
-          className="min-h-11 px-1"
           onClick={() => change(changed ? undefined : null)}
           data-testid={`branding-image-${kind}-${changed ? 'undo' : 'remove'}`}
         >
@@ -547,6 +534,8 @@ function BrandingImageField({
           <span className="sr-only"> {t(`siteAppearance.images.${kind}.label`)}</span>
         </Button>
       )}
+        </div>
+      </div>
       {fileError && (
         <p className="w-full text-destructive" role="alert" data-testid={`branding-image-${kind}-error`}>
           {t(fileError, limits)}
@@ -572,7 +561,7 @@ function ThemeSample({
 }) {
   return (
     <span
-      className="public-site-root pointer-events-none flex items-center justify-between gap-2 rounded border px-3 py-2"
+      className="public-site-root pointer-events-none flex items-center justify-between gap-2 rounded border px-2 py-2"
       data-theme={themeId}
       data-font={fontId ?? undefined}
       style={style}
@@ -580,30 +569,7 @@ function ThemeSample({
       data-testid={`site-theme-sample-${themeId}`}
     >
       <span className="public-display text-xl leading-none">{FONT_SAMPLE}</span>
-      <span className="public-site-cta h-5 w-10" />
-    </span>
-  );
-}
-
-function FontSample({
-  themeId,
-  fontId,
-  style,
-}: {
-  themeId: PublicSiteThemeId;
-  fontId: PublicSiteFontId;
-  style: CSSProperties | undefined;
-}) {
-  return (
-    <span
-      className="public-site-root pointer-events-none grid h-10 w-12 shrink-0 place-items-center rounded border"
-      data-theme={themeId}
-      data-font={fontId}
-      style={style}
-      aria-hidden
-      data-testid={`site-font-sample-${fontId}`}
-    >
-      <span className="public-display text-xl leading-none">{FONT_SAMPLE}</span>
+      <span className="public-site-cta h-5 w-8" />
     </span>
   );
 }
@@ -619,6 +585,7 @@ interface SitePreviewProps {
 
 function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagline }: SitePreviewProps) {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const publicPath = `${PUBLIC_PATH_PREFIX}${encodeURIComponent(branding.slug)}`;
   // On the dark scheme the public site keeps only the fill of the host's color (see PublicSiteShell); the preview shows the same.
   const previewStyle =
@@ -627,23 +594,16 @@ function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagli
   return (
     <section
       id="appearance-preview"
-      className="order-first min-w-0 lg:order-last lg:sticky lg:top-[calc(var(--header-height)+1rem)]"
+      aria-label={t('siteAppearance.preview.title')}
+      className="min-w-0 overflow-hidden rounded-lg border bg-card lg:sticky lg:top-[calc(var(--header-height)+1rem)]"
       data-testid="site-appearance-preview"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t('siteAppearance.preview.title')}</h2>
-        <a
-          href={publicPath}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
-          data-testid="site-appearance-open-site"
-        >
-          {t('siteAppearance.preview.openSite')}
-          <ExternalLink className="h-4 w-4" aria-hidden />
-        </a>
-      </div>
-      <div className="space-y-3">
+      <details open={!isPhone} className="group">
+      <summary className="flex min-h-14 list-none items-center gap-3 border-border/60 px-4 py-3 text-base font-semibold group-open:border-b max-md:cursor-pointer sm:px-5 md:pointer-events-none">
+        <span className="flex-1">{t('siteAppearance.preview.title')}</span>
+        <ChevronDown className="size-4 transition-transform group-open:rotate-180 md:hidden" aria-hidden />
+      </summary>
+      <div className="space-y-3 px-4 py-4 sm:px-5">
         <div
           className="public-site-root min-h-0 overflow-hidden rounded-md border wrap-anywhere"
           inert
@@ -682,7 +642,18 @@ function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagli
             {t('siteAppearance.preview.identityLink')}
           </Link>
         </p>
+        <a
+          href={publicPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
+          data-testid="site-appearance-open-site"
+        >
+          {t('siteAppearance.preview.openSite')}
+          <ExternalLink className="h-4 w-4" aria-hidden />
+        </a>
       </div>
+      </details>
     </section>
   );
 }

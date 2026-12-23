@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, renderHook, within } from '@testing-library/react';
+import { render, renderHook } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
 import { LIST_MAX_DEFAULT_COLUMNS, type ListMenuEntry } from '@/components/shared/list-view/list-types';
@@ -124,63 +124,19 @@ describe('useInterventionsList (SR-08)', () => {
     expect(idsOf(listFor(COLLABORATOR).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'whatsapp']);
   });
 
-  it('shows the linked guest and stay dates in the main column and mobile card only for linked requests', () => {
-    const list = listFor(MANAGER);
-    const column = list.columns.find((candidate) => candidate.id === 'request');
+  it('useInterventionsList_State_ShowsAReportedProblemInPlaceOfTheStatusOfTheRequest', () => {
+    const state = listFor(MANAGER).columns.find((candidate) => candidate.id === 'state');
     const cell = { open: (children: ReactNode) => children };
-    const row = request({ stay: { bookingId: 'b1', guestName: 'Ada Verdi', checkIn: '2026-12-17', checkOut: '2026-12-19' } });
-    const view = render(<>{column?.render(row, cell)}</>);
-    expect(view.container).toHaveTextContent(/Soggiorno.*Ada Verdi.*17 dic.*19 dic/);
-    expect(list.card?.(row).meta).toContainEqual(expect.objectContaining({ label: 'Soggiorno', text: expect.stringMatching(/Ada Verdi.*17 dic.*19 dic/) }));
-    view.rerender(<>{column?.render(request({}), cell)}</>);
-    expect(view.container).not.toHaveTextContent('Soggiorno');
-    expect(list.card?.(request({})).meta).not.toContainEqual(expect.objectContaining({ label: 'Soggiorno' }));
-  });
-
-  it('useInterventionsList_Rows_ShowThePictureOfTheWorkAndTheInitialsOfTheSupplier', () => {
-    const list = listFor(MANAGER);
-    const row = request({});
-    const cell = { open: (children: ReactNode) => children };
-    const column = (id: string) => list.columns.find((candidate) => candidate.id === id);
-
-    const what = render(<>{column('request')?.render(row, cell)}</>);
-    expect(what.container.querySelector('[data-category-mark="plumbing"]')).toHaveAttribute('aria-hidden', 'true');
-    expect(what.container.querySelector('[data-category-mark="plumbing"] svg')).toHaveClass('lucide-droplets');
-    const who = render(<>{column('supplier')?.render(row, cell)}</>);
-    expect(who.container.querySelector('[data-monogram]')).toHaveTextContent('IR');
-    expect(who.container).toHaveTextContent('Idraulica Rossi');
-    const nobody = render(<>{column('supplier')?.render(request({ supplierName: null }), cell)}</>);
-    expect(nobody.container.querySelector('[data-monogram]')).toBeNull();
-  });
-
-  it('useInterventionsList_Card_LeadsWithTheCoverOfThePropertyOrElseThePictureOfTheWork', () => {
-    const properties = [{ id: 'prop-1', name: 'Casa del Lago', photoUrls: ['https://cdn.example.com/lago.jpg'] }];
-    const list = renderHook(() => useInterventionsList({ steps, busy: false, permissions: MANAGER, properties, suppliers: [], categories: [] }), { wrapper }).result.current;
-
-    const withCover = render(<>{list.card?.(request({})).lead}</>);
-    expect(withCover.container.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/lago.jpg');
-    const withoutCover = render(<>{list.card?.(request({ propertyId: 'prop-2', category: 'cleaning' })).lead}</>);
-    expect(withoutCover.container.querySelector('img')).toBeNull();
-    expect(withoutCover.container.querySelector('[data-category-mark="cleaning"] svg')).toHaveClass('lucide-sparkles');
-  });
-
-  it('useInterventionsList_State_ShowsAReportedProblemNextToTheStatusOfTheRequest', () => {
-    const list = listFor(MANAGER);
-    const cell = { open: (children: ReactNode) => children };
-    const state = list.columns.find((candidate) => candidate.id === 'state');
 
     const disputed = render(<>{state?.render(request({ status: 'Completato', dispute: { status: 'AwaitingSupplier', replyDueAt: '2026-10-22T12:00:00Z', redoAnswer: 'none', aiAppliesAt: null } }), cell)}</>);
-    expect(within(disputed.container).getByTestId('dispute-list-badge')).toHaveTextContent(i18n.t('serviceDispute.badge.payerOpen'));
-    const plain = render(<>{state?.render(request({ status: 'Completato', dispute: null }), cell)}</>);
-    expect(within(plain.container).queryByTestId('dispute-list-badge')).toBeNull();
+    expect(disputed.container).toHaveTextContent('Problema segnalato');
   });
-  it('useInterventionsList_QuoteRequest_SaysItIsAQuoteNextToTheTitle', () => {
-    const list = listFor(MANAGER);
+
+  it('useInterventionsList_ArrivalOnTheDayOfTheJob_IsUnderTheDay', () => {
+    const when = listFor(MANAGER).columns.find((candidate) => candidate.id === 'when');
     const cell = { open: (children: ReactNode) => children };
-    const column = list.columns.find((candidate) => candidate.id === 'request');
-    const quote = render(<>{column?.render(request({ kind: 'Quote' }), cell)}</>);
-    expect(within(quote.container).getByTestId('intervention-kind-quote')).toHaveTextContent(i18n.t('interventions.kind.Quote'));
-    const standard = render(<>{column?.render(request({ kind: 'Standard' }), cell)}</>);
-    expect(within(standard.container).queryByTestId('intervention-kind-quote')).toBeNull();
+    const today = new Date().toISOString().slice(0, 10);
+    const row = request({ scheduledStart: `${today}T11:00:00Z`, scheduledEnd: `${today}T12:00:00Z`, stay: { bookingId: 'b1', guestName: 'Ada Verdi', checkIn: today, checkOut: '2099-12-19', arrivalTime: '17:30' } });
+    expect(render(<>{when?.render(row, cell)}</>).container).toHaveTextContent("prima dell'arrivo delle 17:30");
   });
 });

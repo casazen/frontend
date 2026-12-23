@@ -54,6 +54,7 @@ export function NightReview({ selection, day, currency, rates, canEdit }: NightR
         {day.maxNights != null && <div><dt>{t('booking.calendar.dayRules.maxNights')}</dt><dd>{day.maxNights}</dd></div>}
         <div><dt>{t('booking.calendar.bulk.fields.closedToArrival')}</dt><dd>{restriction(day.closedToArrival)}</dd></div>
         <div><dt>{t('booking.calendar.bulk.fields.closedToDeparture')}</dt><dd>{restriction(day.closedToDeparture)}</dd></div>
+        {day.closedToSale && <div><dt>{t('booking.calendar.bulk.fields.closedToSale')}</dt><dd>{t('booking.calendar.dayRules.current.saleClosed')}</dd></div>}
         {day.minAdvanceDays != null && <div><dt>{t('booking.calendar.dayRules.minAdvanceDays')}</dt><dd>{day.minAdvanceDays}</dd></div>}
         {day.maxAdvanceDays != null && <div><dt>{t('booking.calendar.dayRules.maxAdvanceDays')}</dt><dd>{day.maxAdvanceDays}</dd></div>}
       </dl>

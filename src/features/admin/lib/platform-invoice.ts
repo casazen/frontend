@@ -1,4 +1,5 @@
-import type { PlatformInvoice, PlatformInvoiceOrigin } from '@/api/admin-billing.api';
+import type { TFunction } from 'i18next';
+import { INVOICE_STATES, SDI_STATUSES, type InvoiceState, type PlatformInvoice, type PlatformInvoiceCounts, type PlatformInvoiceOrigin } from '@/api/admin-billing.api';
 import type { PlatformBill } from '@/api/platform-fiscal.api';
 import { formatCurrency } from '@/lib/utils';
 
@@ -75,6 +76,26 @@ export function invoiceStep(invoice: PlatformInvoice) {
   if (invoice.hasDraft) return 'resume';
   if (!invoice.customerCountry || (!invoice.vatId && !invoice.fiscalCode)) return 'complete';
   return 'prepare';
+}
+
+/** The pills of the register: a draft is with what is to check, as both wait for the same person. */
+export const STATE_FILTERS = INVOICE_STATES.filter((state) => state !== 'draft');
+
+export function stateQuery(filter: string | undefined) {
+  if (filter === 'review') return { sdiStatus: SDI_STATUSES.find((status) => status === filter) };
+  return { state: STATE_FILTERS.find((state) => state === filter) };
+}
+
+export function stateCount({ states }: PlatformInvoiceCounts, filter: InvoiceState) {
+  return (states[filter] ?? 0) + (filter === 'review' ? states.draft ?? 0 : 0);
+}
+
+/** «Commissioni novembre 2026»: a month of commissions has no reference of its own. */
+export function invoiceKindText(invoice: PlatformInvoice, t: TFunction, locale: string) {
+  const kind = t(`platformFiscal.${invoiceOrigin(invoice.origin, invoice.automationKind)}`);
+  if (!/^\d{4}-\d{2}$/.test(invoice.commissionPeriod ?? '')) return kind;
+  const month = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${invoice.commissionPeriod}-01T00:00:00Z`));
+  return t(invoice.commissionGuarantee ? 'admin.billing.commissionGuaranteeOf' : 'admin.billing.commissionOf', { month });
 }
 
 export function invoiceStatus(invoice: PlatformInvoice | PlatformBill) {

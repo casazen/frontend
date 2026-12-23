@@ -14,7 +14,7 @@ interface DirectBookingConsentPayload {
   consentVersion: string;
 }
 
-export type PaymentOption = 'Immediate' | 'OnCancellationDeadline' | 'OnSite';
+export type PaymentOption = 'Immediate' | 'OnCancellationDeadline' | 'OnSite' | 'Deposit';
 
 /**
  * Where the guest of a checkout came from (`attribution` of `POST /api/public/bookings`, E27/F01/US01/T01, NF-123): the `utm_*` of the link they followed and the
@@ -89,6 +89,7 @@ interface DirectBookingPaymentOptions {
   onSiteCardRequired?: boolean;
   deferredPaymentAvailable: boolean;
   deferredChargeDate: string | null;
+  depositPercent?: number | null;
   freeCancellationUntil: string | null;
 }
 
@@ -276,6 +277,7 @@ export interface CheckoutOutcome {
   expiresAt: string | null;
   deferredChargeDate: string | null;
   bookingCode: string;
+  depositAmount?: number | null;
 }
 
 export interface CheckoutPaymentSession {

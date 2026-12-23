@@ -63,7 +63,6 @@
 }
 
 .rental-portal .sr-bar__stay { margin-inline: var(--rental-gap); }
-.rental-portal .sr-sort { max-width: 100%; }
 
 .rental-portal .sr-head h2 {
   margin: 0;
@@ -101,7 +100,7 @@
 .sr--compact .sr-bar__stay { margin: 0; }
 .sr--compact .sr-bar__tools { gap: .5rem; }
 .sr--compact .sr-cats:empty { display: none; }
-.sr--compact :is(.sr-sort, .sr-filter, .stay-search, .stay-search-m) {
+.sr--compact :is(.sr-filter, .stay-search, .stay-search-m) {
   border-radius: var(--cz-public-radius);
   box-shadow: none;
 }
@@ -201,9 +200,7 @@
 }
 
 @media (max-width: 47.999rem) {
-  .sr--compact .sr-sort { flex: 1; min-width: 6rem; padding-inline: .6rem 1.7rem; background-position: right .45rem center; }
-  .sr--compact :is(.sr-sort, .sr-filter) { padding-inline-start: .6rem; font-size: .84rem; }
-  .sr--compact .sr-filter { padding-inline-end: .6rem; gap: .25rem; }
+  .sr--compact .sr-filter { padding-inline: .6rem; font-size: .84rem; gap: .25rem; }
   .sr--compact :is(.sr-head__sub, .hcard__zone, .hcard__host, .hcard__facts, .hcard__sub) { font-size: .82rem; }
   .sr--compact .hcard__facts { margin-top: 0; }
   .sr--compact .hcard__top { flex-wrap: wrap; gap: .25rem; }

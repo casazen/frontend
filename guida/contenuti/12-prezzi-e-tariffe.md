@@ -148,14 +148,15 @@ Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): dipende da
 Il prezzo manuale di una data continua a prevalere anche se confermi una nuova tariffa stagionale. Apri «Prezzo manuale» per rivederlo nel calendario. Per modificare il prezzo base usa «Rivedi stima» e salvalo a parte nella procedura dell’immobile.
 
 ### Cambiare prezzo e regole di più giorni e immobili
-Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto.
+Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto. Sul telefono il pannello è a schermo intero: la freccia in alto torna al Planner, in basso trovi «Indietro» e «Avanti», e «Applica» nell'ultimo passo.
 1. **Immobili.** Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al tuo channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
 2. **Periodo.** Scegli «Dal giorno» e «Al giorno» (al massimo 366 giorni; non solo giorni già passati) e i «Giorni della settimana» da toccare. Di solito sono tutti.
-3. **Cosa cambia.** Per ciascuno di questi sette valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
+3. **Cosa cambia.** Per ciascuno di questi valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
    - **Prezzo** a notte (da € 0,01 a € 100.000, al massimo due decimali);
    - **Soggiorno minimo** e **Soggiorno massimo** (da 1 a 365 notti; il massimo non può essere sotto il minimo);
    - **Arrivi** e **Partenze** (si chiudono con «Chiudi» e si riaprono con «Riapri»);
-   - **Anticipo minimo** e **Anticipo massimo** (giorni di preavviso, da 0 a 730).
+   - **Anticipo minimo** e **Anticipo massimo** (giorni di preavviso, da 0 a 730);
+   - **Vendita chiusa**, se il Planner è attivo: le notti non si prenotano più dal tuo sito e dai canali. Puoi comunque inserirvi una prenotazione a mano. Con «Togli» tornano in vendita.
 4. **Riepilogo.** Controlla il periodo e i giorni della settimana. Ogni riga riporta la casa e i soli valori da cambiare. Con «Indietro» puoi correggere le regole conservando la selezione. L’anteprima indica quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano).
 5. Verifica il numero di notti e premi «Conferma». Se l’anteprima è incompleta o nessuna notte cambierebbe, il comando resta disattivato. Il salvataggio è unico per tutte le case e se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
 6. Vedi «Modifica salvata in CasaZen». Nel calendario i nuovi prezzi e le nuove restrizioni sono sui giorni.
@@ -164,6 +165,14 @@ Serve il permesso di modifica degli immobili. Si apre dal **Calendario** con «C
 Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come bozza.
 
 > **Attenzione:** cambiare un valore non modifica le prenotazioni già fatte. «Togli la regola» riporta il valore a quello consueto della casa.
+
+### Scegliere le regole di prezzo comuni
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri **Impostazioni › Prenotazioni e prezzi › Prezzi e regole**.
+2. Compila weekend, sconto da 7 notti, sconto da 28 notti, soggiorno minimo, supplemento animale e ospite in più. Un campo vuoto non applica niente.
+3. Premi «Salva».
+
+Un immobile nuovo parte da queste regole. Ogni immobile può averne di proprie nella sua scheda e gli immobili che hai già non cambiano.
 
 ### Impostare la politica di cancellazione
 **Ti serve:** il permesso di modifica degli immobili. Fallo prima di condividere il sito: senza una politica l'ospite che annulla non riceve indietro il prezzo del soggiorno.

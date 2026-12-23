@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { CommercialSignupApi } from '@/api/commercial-signup.api';
@@ -127,8 +127,9 @@ describe('workspace add-ons', () => {
     expect(ApiClient.post).toHaveBeenCalledWith('/billing/addons/revenue', { planTier: 'Pro', unitPriceMonthly: 9, quantity: 1, perUnitUsage: false });
     expect(screen.getByRole('button', { name: i18n.t('commercial.activateAddon') })).toBeDisabled();
     expect(screen.getByText(i18n.t('commercial.includedInSubscription'))).toBeVisible();
+    expect(screen.getAllByText(i18n.t('commercial.moduleActive'))).toHaveLength(1);
     updatePlan({ ...subscription, enabledAddons: ['operations', 'revenue'] });
-    expect(await screen.findByText(i18n.t('commercial.moduleActive'))).toBeVisible();
+    await waitFor(() => expect(screen.getAllByText(i18n.t('commercial.moduleActive'))).toHaveLength(2));
     updatePlan(subscription);
     expect(screen.queryByText(i18n.t('commercial.addonProcessing'))).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: i18n.t('commercial.activateAddon') })).toBeEnabled();
@@ -145,7 +146,7 @@ describe('workspace add-ons', () => {
     client.setQueryData(delegationKey(false), {});
     const updatePlan = start(starter, client);
     const buy = { name: i18n.t('commercial.activateAddon') };
-    const row = (code: string) => within(screen.getByText(i18n.t(`commercial.addons.${code}.title`)).closest('li')!);
+    const row = (code: string) => within(screen.getByText(i18n.t(`commercial.addons.${code}.title`)).closest('tr')!);
     await screen.findByRole('button', buy);
     expect(row('fiscal').getByRole('button', buy)).toBeEnabled();
     expect(row('sdi').queryByRole('button')).toBeNull();
@@ -171,7 +172,7 @@ describe('workspace add-ons', () => {
     start({ ...subscription, billablePropertyCount: 3 });
     const buyButton = await screen.findByRole('button', { name: i18n.t('commercial.activateAddon') });
     expect(CommercialSignupApi.getSubscriptionCatalog).toHaveBeenCalledWith(2);
-    expect(screen.getByText(i18n.t('commercial.moduleInactive'))).toBeVisible();
+    expect(screen.getAllByText(i18n.t('commercial.moduleInactive'))).toHaveLength(2);
     fireEvent.click(buyButton);
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('27');

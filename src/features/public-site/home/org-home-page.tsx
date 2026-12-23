@@ -107,9 +107,11 @@ export function OrgHomePage() {
       <HousesSection demo={coastalSite(org)} orgSlug={slug} result={result} stay={stay} searchPath={searchPath} />
       {coastalSite(org) && <CategoryChips cards={cards} searchPath={searchPath} />}
       <WhyDirect org={org} slug={slug} cards={cards} searchPath={searchPath} />
-      {rating ? <HomeReviews slug={slug} cards={cards} rating={rating} /> : null}
       {hasZones ? <ZonesSection zones={zones} searchPath={searchPath} /> : null}
-      <FaqSection org={org} slug={slug} cards={cards} />
+      <div className={rating ? 'hm-voices' : undefined}>
+        {rating ? <HomeReviews slug={slug} cards={cards} rating={rating} /> : null}
+        <FaqSection org={org} slug={slug} cards={cards} />
+      </div>
     </div>
   );
 }

@@ -2,14 +2,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { PlainSection } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { SkeletonLine } from '@/components/ui/skeleton';
-import { Disclosure } from '@/features/leases/guide/disclosure';
 import { useOrgMembers, useOrgRoles } from '@/queries/use-org-team';
-import { RoleName } from './team-names';
+import { orgRoleLabel } from '../account/account-roles';
 import { ACCOUNT_PEOPLE_PATH } from '../account/account-home-model';
-import { RoleMatrix } from './role-matrix';
+import { RoleMatrix, RoleMatrixLegend } from './role-matrix';
 import { countPeopleByRole } from './roles-matrix-model';
 import { orgRoleDescription } from './team-labels';
 import { ACCOUNT_INVITE_PATH } from './team-paths';
@@ -24,7 +23,7 @@ export function RolesPage() {
   const counts = members ? countPeopleByRole(members) : null;
 
   return (
-    <div className="min-w-0 space-y-8" data-testid="roles-page">
+    <div className="min-w-0 space-y-5" data-testid="roles-page">
       <PageHeader
         title={t('team.roles.title')}
         description={t('team.roles.description')}
@@ -38,33 +37,35 @@ export function RolesPage() {
         <ErrorState title={t('team.roles.loadError')} error={rolesQuery.error} onRetry={() => void rolesQuery.refetch()} />
       ) : (
         <>
-          <PlainSection title={t('team.roles.listTitle')}>
-            <ul role="list" className="divide-y divide-border" data-testid="roles-list">
-              {roles.map((info) => (
-                <li key={info.role} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3" data-testid={`roles-item-${info.role}`}>
-                  <div className="min-w-0 flex-1 basis-64">
-                    <p className="font-medium"><RoleName role={info.role} /></p>
-                    <p className="break-words text-sm text-foreground/70">{orgRoleDescription(info.role, t)}</p>
-                  </div>
-                  {counts ? <p className="text-sm tabular-nums text-foreground/70">{t('team.roles.people', { count: counts[info.role] ?? 0 })}</p> : null}
-                </li>
-              ))}
-            </ul>
-          </PlainSection>
+          <ul role="list" aria-label={t('team.roles.listTitle')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="roles-list">
+            {roles.map((info) => (
+              <li key={info.role} className="min-w-0 rounded-lg border bg-card p-4" data-testid={`roles-item-${info.role}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="min-w-0 break-words text-base font-semibold">{orgRoleLabel(info.role, t)}</h2>
+                  {counts ? (
+                    <span className="shrink-0 rounded-full border bg-background px-2 py-0.5 text-xs font-medium tabular-nums">
+                      {t('team.roles.people', { count: counts[info.role] ?? 0 })}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-2 break-words text-sm text-muted-foreground">{orgRoleDescription(info.role, t)}</p>
+              </li>
+            ))}
+          </ul>
 
-          <PlainSection title={t('team.roles.matrixTitle')}>
+          <SettingsCard title={t('team.roles.matrixTitle')} action={<RoleMatrixLegend />}>
             <RoleMatrix roles={roles} />
-            <p className="break-words text-sm text-foreground/70">
+            <p className="break-words text-sm text-muted-foreground">
               {t('team.roles.narrowing')}{' '}
               <Link to={ACCOUNT_PEOPLE_PATH} className="font-medium text-primary-text underline underline-offset-2">
                 {t('team.roles.openPeople')}
               </Link>
             </p>
-          </PlainSection>
+          </SettingsCard>
 
-          <Disclosure summary={t('team.roles.notYetTitle')} testId="roles-not-yet">
-            <p className="break-words text-foreground/80">{t('team.roles.notYetBody')}</p>
-          </Disclosure>
+          <SettingsCard title={t('team.roles.notYetTitle')} testId="roles-not-yet">
+            <p className="break-words text-sm">{t('team.roles.notYetBody')}</p>
+          </SettingsCard>
         </>
       )}
     </div>

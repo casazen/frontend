@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { FilterPill, FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 
 interface ComplianceQueueProps<Row> {
   rows: readonly Row[];
@@ -27,26 +26,27 @@ export function ComplianceQueue<Row>({ rows, textOf, needsAction, children, test
   };
 
   return (
-    <div className="min-w-0 border-y bg-card">
+    <div className="min-w-0 space-y-3">
       {(rows.length > 1 || filtering) && (
-        <div className="flex flex-wrap items-center gap-3 border-b py-2">
-          <label className="relative min-w-0 grow basis-52">
-            <span className="sr-only">{t('commandPalette.title')}</span>
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input type="search" value={query} placeholder={t('commandPalette.title')} onChange={event => setQuery(event.target.value)} className="h-11 pl-9" />
-          </label>
-          <Button type="button" variant={actionOnly ? 'default' : 'outline'} className="min-h-11 max-w-full whitespace-normal rounded-md" aria-pressed={actionOnly} onClick={() => setActionOnly(!actionOnly)}>
-            {t('listView.chips.needAttention', { count: pending.length })}
-          </Button>
-        </div>
+        <FilterRow
+          label={t('listView.filters.title')}
+          search={<FilterSearchInput label={t('commandPalette.title')} placeholder={t('commandPalette.title')} value={query} onChange={(event) => setQuery(event.target.value)} />}
+          pillsLabel={t('listView.chips.label')}
+          pills={
+            <>
+              <FilterPill aria-pressed={!actionOnly} count={rows.length} onClick={() => setActionOnly(false)}>{t('listView.filters.all')}</FilterPill>
+              <FilterPill aria-pressed={actionOnly} onClick={() => setActionOnly(true)}>{t('listView.chips.needAttention', { count: pending.length })}</FilterPill>
+            </>
+          }
+        />
       )}
+      <ul role="list" className="divide-y divide-border border-y bg-card" data-testid={testId}>{visible.map(children)}</ul>
       {filtering && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p role="status" className="text-sm text-muted-foreground">{t('listView.count', { count: visible.length })}</p>
           <Button type="button" variant="link" className="min-h-11" onClick={clear}>{t('listView.clear')}</Button>
         </div>
       )}
-      <ul role="list" className="divide-y divide-border" data-testid={testId}>{visible.map(children)}</ul>
     </div>
   );
 }

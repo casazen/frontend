@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { expectNoAxeViolations } from '@/test/axe';
+import { SectionCardsContext } from '@/contexts/section-cards-context';
 import { PlainSection, type PlainSectionProps } from '../plain-section';
 
 function renderSection(props: Partial<PlainSectionProps> = {}, content: React.ReactNode = <p>Il contenuto</p>) {
@@ -27,6 +28,19 @@ describe('PlainSection (UI-16)', () => {
     expect(heading.tagName).toBe('H2');
     expect(within(region).getAllByRole('heading')).toHaveLength(1);
     expect(within(region).getByText('Il contenuto')).toBeInTheDocument();
+  });
+
+  it('PlainSection_WhereSectionsAreCards_KeepsItsNameAndItsAction', () => {
+    render(
+      <MemoryRouter>
+        <SectionCardsContext.Provider value>
+          <PlainSection title="Scadenze e rinnovi" actionLabel="Vedi tutto" href="/tutto"><p>Il contenuto</p></PlainSection>
+        </SectionCardsContext.Provider>
+      </MemoryRouter>,
+    );
+    const region = screen.getByRole('region', { name: 'Scadenze e rinnovi' });
+    expect(region).toHaveClass('bg-card');
+    expect(within(region).getByRole('link', { name: /Vedi tutto/ })).toHaveAttribute('href', '/tutto');
   });
 
   it('PlainSection_WithoutAnAction_ShowsOnlyTheTitleAndTheContent', () => {

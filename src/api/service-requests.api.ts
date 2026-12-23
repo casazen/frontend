@@ -119,6 +119,13 @@ export async function uploadServiceRequestPhoto(id: string, photo: File | File[]
   });
 }
 
+export async function addRequestPhoto(id: string, side: 'host' | 'supplier', file: File, caption?: string | null): Promise<void> {
+  const form = new FormData();
+  form.append('file', file);
+  if (caption) form.append('caption', caption);
+  await axios.post(`/service-requests/${encodeURIComponent(id)}/${side === 'host' ? 'request-photos' : 'quote-photos'}`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+}
+
 export async function markServiceRequestChecklistItem(id: string, itemId: string, done: boolean): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/checklist`, { itemId, done });
   return data;

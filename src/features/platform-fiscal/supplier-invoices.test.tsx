@@ -29,7 +29,7 @@ it('reads and downloads commission invoices from the linked supplier without sen
   expect(ApiClient.get).toHaveBeenCalledWith('/supplier/commission-invoices', { page: 1 });
   await waitFor(() => expect(saveBlobAs).toHaveBeenCalledWith(file, 'fattura-invoice-1.xml'));
   expect(ApiClient.getBlob).toHaveBeenCalledWith('/supplier/commission-invoices/invoice-1/xml');
-  expect(screen.queryByText(i18n.t('platformFiscal.open'))).toBeNull();
+  expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([i18n.t('platformFiscal.xml')]);
 });
 
 it('saves the supplier tax address separately from the subscription profile and payout account', async () => {

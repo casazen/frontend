@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -36,19 +37,17 @@ export function FixedRevenueSection({ propertyId }: { propertyId: string }) {
   const [creating, setCreating] = useState(false);
 
   return (
-    <section aria-labelledby="fixed-revenue-title" className="min-w-0 space-y-3" data-testid="settlement-fixed-revenue">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-[1_1_16rem] space-y-1">
-          <h2 id="fixed-revenue-title" className="break-words text-lg font-semibold">
-            {t('ownerSettlement.fixedRevenue.title')}
-          </h2>
-          <p className="break-words text-sm text-foreground/70">{t('ownerSettlement.fixedRevenue.description')}</p>
-        </div>
+    <SettingsCard
+      title={t('ownerSettlement.fixedRevenue.title')}
+      description={t('ownerSettlement.fixedRevenue.description')}
+      action={
         <Button type="button" variant="outline" size="sm" onClick={() => setCreating(true)} data-testid="fixed-revenue-new">
           <Plus aria-hidden="true" className="size-4" />
           {t('ownerSettlement.fixedRevenue.new')}
         </Button>
-      </div>
+      }
+      testId="settlement-fixed-revenue"
+    >
       {charges.isPending ? (
         <p role="status" className="text-sm text-foreground/70">
           {t('ownerSettlement.fixedRevenue.loading')}
@@ -58,14 +57,14 @@ export function FixedRevenueSection({ propertyId }: { propertyId: string }) {
       ) : charges.data.length === 0 ? (
         <p className="text-sm text-foreground/60">{t('ownerSettlement.fixedRevenue.empty')}</p>
       ) : (
-        <ul role="list" className="divide-y divide-border rounded-xl border border-border bg-card">
+        <ul role="list" className="divide-y rounded-lg border">
           {charges.data.map((charge) => (
             <ChargeRow key={charge.id} charge={charge} />
           ))}
         </ul>
       )}
       {creating ? <ChargeDialog propertyId={propertyId} onClose={() => setCreating(false)} /> : null}
-    </section>
+    </SettingsCard>
   );
 }
 

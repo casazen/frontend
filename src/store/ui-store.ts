@@ -45,8 +45,14 @@ interface UiState {
   sidebarCollapsed: boolean;
   toggleSidebarCollapsed: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  /** A page that needs the width asks for the rail while it is open. The choice of the person is not touched, so it is not persisted. */
+  compactRail: boolean;
+  setCompactRail: (compact: boolean) => void;
   bottomBarVisible: boolean;
   setBottomBarVisible: (visible: boolean) => void;
+  /** The title of the page in the bar of a phone, in place of the name of the area; `null` for a page that shows its own. */
+  phoneTitle: string | null;
+  setPhoneTitle: (title: string | null) => void;
   mobilePrimaryVisible: boolean;
   setMobilePrimaryVisible: (visible: boolean) => void;
   /**
@@ -76,10 +82,14 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: false,
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
       sidebarCollapsed: false,
-      toggleSidebarCollapsed: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+      toggleSidebarCollapsed: () => set((state) => state.compactRail ? { compactRail: false, sidebarCollapsed: false } : { sidebarCollapsed: !state.sidebarCollapsed }),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+      compactRail: false,
+      setCompactRail: (compact) => set({ compactRail: compact }),
       bottomBarVisible: false,
       setBottomBarVisible: (visible) => set({ bottomBarVisible: visible }),
+      phoneTitle: null,
+      setPhoneTitle: (title) => set({ phoneTitle: title }),
       mobilePrimaryVisible: false,
       setMobilePrimaryVisible: (visible) => set({ mobilePrimaryVisible: visible }),
       openWizards: 0,

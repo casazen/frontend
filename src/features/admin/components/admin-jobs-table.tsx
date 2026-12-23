@@ -24,6 +24,7 @@ export function AdminJobsTable({ jobs, isLoading, isError, error, onRetry }: Adm
     const when = (value: string | null) => value ? formatRomeDateTime(value, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
     const short = (value: string | null) => value
       ? formatRomeDateTime(value, i18n.language, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') : '—';
+    const nameOf = (job: JobStatus) => t(`admin.jobs.names.${job.jobName}`, { defaultValue: '' });
     const mono = (value: string) => <span className="font-mono text-[13px]">{value}</span>;
     return defineList<JobStatus>({
       key: 'admin-jobs',
@@ -32,7 +33,7 @@ export function AdminJobsTable({ jobs, isLoading, isError, error, onRetry }: Adm
       rowLabel: (job) => job.jobName,
       singleRow: true,
       csv: false,
-      search: { label: t('admin.jobs.search'), placeholder: t('admin.jobs.search'), text: (job) => job.jobName },
+      search: { label: t('admin.jobs.search'), placeholder: t('admin.jobs.search'), text: (job) => `${job.jobName} ${nameOf(job)}` },
       chipParam: 'result',
       chips: [
         { id: 'all', label: t('listView.filters.all'), hidden: true },
@@ -40,7 +41,7 @@ export function AdminJobsTable({ jobs, isLoading, isError, error, onRetry }: Adm
       ],
       filterNote: t('admin.jobs.refreshInterval'),
       columns: [
-        { id: 'job', label: t('admin.jobs.table.job'), always: true, rowHeader: true, className: '[overflow-wrap:anywhere]', render: (job) => job.jobName },
+        { id: 'job', label: t('admin.jobs.table.job'), always: true, rowHeader: true, className: '[overflow-wrap:anywhere]', render: (job) => <>{job.jobName}{nameOf(job) ? <span className="block text-xs font-normal text-muted-foreground">{nameOf(job)}</span> : null}</> },
         { id: 'cron', label: t('admin.jobs.table.cron'), always: true, render: (job) => mono(job.cronExpression) },
         { id: 'lastRun', label: t('admin.jobs.table.lastRun'), always: true, render: (job) => when(job.lastRun) },
         { id: 'nextRun', label: t('admin.jobs.table.nextRun'), always: true, render: (job) => when(job.nextRun) },
@@ -48,7 +49,7 @@ export function AdminJobsTable({ jobs, isLoading, isError, error, onRetry }: Adm
       ],
       card: (job) => ({
         title: job.jobName,
-        sub: <>{mono(job.cronExpression)} · {t('admin.jobs.runs', { last: short(job.lastRun), next: short(job.nextRun) })}</>,
+        sub: <>{nameOf(job) ? <span className="block">{nameOf(job)}</span> : null}{mono(job.cronExpression)} · {t('admin.jobs.runs', { last: short(job.lastRun), next: short(job.nextRun) })}</>,
         status: <JobStatusBadge status={job.lastStatus} />,
       }),
       countLabel: (count) => t('admin.jobs.count', { count }),

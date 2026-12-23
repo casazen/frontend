@@ -1,10 +1,12 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Network, PenLine } from 'lucide-react';
 import { CasaZenMark } from '@/components/brand/casazen-mark';
+import { ChoiceRow } from '@/components/shared/choice-row';
 import { BrandLogo } from '@/components/shared/brand-logo';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { delegationTextKey } from '@/features/compliance/sender-wizard/sender-wizard-model';
@@ -25,20 +27,17 @@ export function InstitutionalSenderSettings({ canWrite }: { canWrite: boolean })
   const properties = useProperties({ mode: 'short' });
   const [selectedId, setSelectedId] = useState('');
   const homes = properties.data?.filter(p => p.country === 'IT') ?? [];
-  const selected = homes.find(p => p.id === selectedId) ?? (homes.length === 1 ? homes[0] : undefined);
-  const titleId = useId();
+  const selected = homes.find(p => p.id === selectedId) ?? homes[0];
   const changing = useIsMutating({ mutationKey: senderSwitchKey(selected?.id ?? '') }) > 0;
   return (
-    <section aria-labelledby={titleId} className="my-5 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
-      <h2 id={titleId} className="text-lg font-semibold">{t('senderSettings.title')}</h2>
+    <section aria-label={t('senderSettings.title')} className="space-y-4">
       {properties.isPending ? <p role="status">{t('senderSettings.loading')}</p> : properties.isError ? (
         <p role="alert">{t('senderSettings.listError')} <Button variant="ghost" onClick={() => void properties.refetch()}>{t('questuraCredentials.retry')}</Button></p>
       ) : homes.length === 0 ? <p>{t('senderSettings.empty')}</p> : (
         <label className="block space-y-1 text-sm font-medium">
           <span>{t('senderSettings.property')}</span>
           <Select disabled={changing} value={selected?.id ?? ''} onChange={event => setSelectedId(event.target.value)}>
-            <option value="" disabled>{t('senderSettings.pickProperty')}</option>
-            {homes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {homes.map(p => <option key={p.id} value={p.id}>{p.shortCode ? `${p.shortCode} · ${p.name}` : p.name}</option>)}
           </Select>
         </label>
       )}
@@ -70,15 +69,16 @@ function PropertyRouting({ propertyId, propertyName, canWrite, changing }: { pro
   const read = sender.data;
   return (
     <>
-      <h3 className="font-medium">{t('senderSettings.current')}</h3>
+      <SettingsCard title={t('senderSettings.current')}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" aria-live="polite">
         <dt>{t('connectionHealth.topic.Alloggiati')}</dt><dd><SenderName sender={read.sender} /></dd>
         <dt>{t('connectionHealth.topic.Istat')}</dt><dd><SenderName sender={read.istatSender} /></dd>
       </dl>
+      <Link to={propertyTabPath(propertyId, 'documents')} className="inline-block text-sm font-medium text-primary-text underline">{t('senderSettings.credentials')}</Link>
+      </SettingsCard>
       {canWrite && <SenderForm key={[read.sender, read.istatSender, read.lastChangedAt, read.delegationTextVersion,
         routes.data.effectiveFrom.alloggiati, routes.data.effectiveFrom.istat].join('/')}
         read={read} routes={routes.data} propertyName={propertyName} changing={changing} onRefresh={() => { void sender.refetch(); void routes.refetch(); }} />}
-      <Link to={propertyTabPath(propertyId, 'documents')} className="inline-block text-sm underline">{t('senderSettings.credentials')}</Link>
     </>
   );
 }
@@ -106,16 +106,15 @@ function SenderForm({ read, routes, propertyName, changing, onRefresh }: {
     istat: service === 'istat' || routes.effectiveFrom.istat ? 'CasaZen' : 'Manual',
   };
   return (
+    <SettingsCard title={t('senderSettings.change')}>
     <fieldset className="space-y-3" disabled={changing || save.isPending}>
-      <legend className="mb-1 text-sm font-medium">{t('senderSettings.change')}</legend>
-      <div className="flex flex-wrap gap-3">
-        {options.map(mode => <label key={mode} className="flex min-h-11 items-center gap-2">
-          <input type="radio" name={`sender-${read.propertyId}`} checked={choice === mode} onChange={event => {
+      <legend className="sr-only">{t('senderSettings.change')}</legend>
+      <div className="grid gap-2">
+        {options.map(mode => <ChoiceRow key={mode} name={`sender-${read.propertyId}`} checked={choice === mode}
+          title={t(`senderSettings.${mode}`)} description={t(`senderSettings.hint.${mode}`)} onChange={event => {
             modeControl.current = event.currentTarget;
             setChoice(mode); setService(null); setConfirmed(false); setConsent(false); save.reset();
-          }} />
-          {t(`senderSettings.${mode}`)}
-        </label>)}
+          }} />)}
       </div>
       {choice === 'CasaZen' && (
         <fieldset className="space-y-3 rounded-md border p-3">
@@ -167,6 +166,7 @@ function SenderForm({ read, routes, propertyName, changing, onRefresh }: {
           </>
       )}
     </fieldset>
+    </SettingsCard>
   );
 }
 

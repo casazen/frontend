@@ -64,7 +64,8 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
   const isTablet = useMediaQuery(TABLET_QUERY);
   const reducedByUser = useUiStore((state) => state.sidebarCollapsed);
   const toggleCollapsed = useUiStore((state) => state.toggleSidebarCollapsed);
-  const collapsed = reducedByUser || isTablet;
+  const compactRail = useUiStore((state) => state.compactRail);
+  const collapsed = reducedByUser || isTablet || compactRail;
 
   const area = getArea(contextKey);
   const permissionCheck = (ctx: AppContextKey, permission: string) => hasPermission(ctx, permission);

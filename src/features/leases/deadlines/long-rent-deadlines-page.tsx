@@ -6,11 +6,11 @@ import { PageHeader } from '@/components/layout/page-header';
 import { DayList } from '@/components/shared/calm';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { EmptyState } from '@/components/shared/empty-state';
+import { FilterPill, FilterRow, FiltersItem, FiltersMenu } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { downloadCsv } from '@/components/shared/list-view/list-csv';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Segmented } from '@/components/ui/segmented';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
@@ -63,6 +63,7 @@ export function LongRentDeadlinesPage() {
   const { hasPermission } = useWorkspace();
   const [params, setParams] = useSearchParams();
   const filter = deadlineFilterOf(params.get(FILTER_PARAM));
+  const [menuOpen, setMenuOpen] = useState(false);
   const [days, setDays] = useState<number>(FIRST_WINDOW_DAYS);
 
   const today = todayInRome();
@@ -118,19 +119,32 @@ export function LongRentDeadlinesPage() {
           </div>
         ) : (
           <div className="space-y-4" aria-busy={agenda.isPlaceholderData}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Segmented
-                label={t('longRentDeadlines.filters.label')}
-                options={DEADLINE_FILTER_OPTIONS.map((option) => ({ value: option.id, label: `${t(option.labelKey)} · ${filterDeadlines(data.items, option.id).length}`, testId: `long-rent-deadlines-filter-${option.id}` }))}
-                value={filter}
-                onValueChange={chooseFilter}
-                testId="long-rent-deadlines-filters"
-              />
-              <Button type="button" variant="outline" className="min-h-11" onClick={exportCsv} disabled={shown.length === 0} data-testid="long-rent-deadlines-csv">
-                <Download aria-hidden="true" />
-                {t('longRentDeadlines.csv.button')}
-              </Button>
-            </div>
+            <FilterRow
+              label={t('listView.filters.title')}
+              pillsLabel={t('longRentDeadlines.filters.label')}
+              pillsTestId="long-rent-deadlines-filters"
+              pills={DEADLINE_FILTER_OPTIONS.map((option) => (
+                <FilterPill key={option.id} aria-pressed={filter === option.id} count={filterDeadlines(data.items, option.id).length} onClick={() => chooseFilter(option.id)} data-testid={`long-rent-deadlines-filter-${option.id}`}>
+                  {t(option.labelKey)}
+                </FilterPill>
+              ))}
+              end={
+                <FiltersMenu open={menuOpen} onOpenChange={setMenuOpen} triggerTestId="long-rent-deadlines-filters-button" panelTestId="long-rent-deadlines-filters-panel">
+                  <FiltersItem
+                    icon={Download}
+                    className="w-full disabled:opacity-50"
+                    disabled={shown.length === 0}
+                    onClick={() => {
+                      exportCsv();
+                      setMenuOpen(false);
+                    }}
+                    data-testid="long-rent-deadlines-csv"
+                  >
+                    {t('longRentDeadlines.csv.button')}
+                  </FiltersItem>
+                </FiltersMenu>
+              }
+            />
 
             <div className={cn('grid min-w-0 grid-cols-1 items-start gap-4 transition-opacity', agenda.isPlaceholderData && 'opacity-60')}>
               {late.length > 0 ? (

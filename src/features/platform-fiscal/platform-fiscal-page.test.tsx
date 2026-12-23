@@ -30,7 +30,7 @@ it('filters the rejection queue and reserves correction for the operator who cla
   vi.mocked(api.detail).mockResolvedValue({ invoice: bill, attempts: [], movements: [], assignedToMe: false });
   show();
   fireEvent.click(screen.getAllByText(i18n.t('platformFiscal.rejections'))[0]);
-  await waitFor(() => expect(api.list).toHaveBeenCalledWith('staff', 1, '', 'rejected'));
+  await waitFor(() => expect(api.list).toHaveBeenCalledWith('staff', 1, { origin: undefined, state: 'rejected' }));
   fireEvent.click((await screen.findAllByRole('button', { name: bill.number! }))[0]);
   const [claim] = await screen.findAllByRole('button', { name: i18n.t('platformFiscal.claim') });
   expect(screen.queryByLabelText(i18n.t('platformFiscal.code'))).toBeNull();

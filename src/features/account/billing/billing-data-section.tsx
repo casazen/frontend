@@ -39,7 +39,7 @@ export function BillingDataSection({ subscription, reveal = false }: { subscript
   const filled = eInvoice.filter((row) => !!row.value);
 
   return (
-    <BillingDisclosure id="subscription-billing-data" detailsRef={detailsRef} testId="account-billing-data" title={t('accountBilling.data.title')} summary={summary}>
+    <BillingDisclosure id="subscription-billing-data" detailsRef={detailsRef} testId="account-billing-data" defaultOpen title={t('accountBilling.data.title')} summary={summary}>
       <p className="text-sm text-foreground/70">{t('billing.profile.description')}</p>
       <BillingProfileForm
         key={`${subscription.billingCountry ?? ''}|${subscription.vatId ?? ''}`}

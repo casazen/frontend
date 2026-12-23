@@ -170,7 +170,7 @@ describe('SiteAppearancePage', () => {
 
     expect(await screen.findByTestId('site-primary-color-input')).toHaveValue('#1a6b8f');
     expect(screen.getByTestId('site-theme-citta')).toBeChecked();
-    expect(screen.getByTestId('site-font-classico')).toBeChecked();
+    expect(screen.getByTestId('site-font-select')).toHaveValue('classico');
     expect(screen.getByTestId('site-tagline-input')).toHaveValue('Baite in quota');
     const preview = screen.getByTestId('site-preview-root');
     expect(preview).toHaveAttribute('data-theme', 'citta');
@@ -305,8 +305,10 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     await screen.findByTestId('site-appearance-form');
-    expect(screen.getByTestId('site-font-editoriale')).toBeChecked();
-    fireEvent.click(screen.getByTestId('site-font-classico'));
+    const font = screen.getByTestId('site-font-select');
+    expect(font).toHaveValue('');
+    expect(within(font).getAllByRole('option').map((option) => option.textContent)).toEqual(['Del tema (Editoriale)', 'Editoriale', 'Moderno', 'Classico']);
+    fireEvent.change(font, { target: { value: 'classico' } });
     expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-font', 'classico');
     fireEvent.click(screen.getByTestId('save-site-appearance'));
     await waitFor(() =>
@@ -318,7 +320,7 @@ describe('SiteAppearancePage', () => {
       }),
     );
 
-    fireEvent.click(screen.getByTestId('site-font-reset'));
+    fireEvent.change(screen.getByTestId('site-font-select'), { target: { value: '' } });
     expect(screen.getByTestId('site-preview-root')).not.toHaveAttribute('data-font');
     fireEvent.click(screen.getByTestId('save-site-appearance'));
     await waitFor(() =>
@@ -386,6 +388,22 @@ describe('SiteAppearancePage', () => {
     fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('siteAppearance.errors.themeInvalid')));
+  });
+
+  it('SiteAppearancePage_Cancel_PutsBackEverythingThatWasNotSaved', async () => {
+    vi.mocked(OrgsApi.getBranding).mockResolvedValue(branding({ tagline: 'Sul lago' }));
+    renderPage();
+
+    fireEvent.change(await screen.findByTestId('site-tagline-input'), { target: { value: 'Altro' } });
+    pickFile('logo', new File(['draft'], 'draft.png', { type: 'image/png' }));
+    expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Logo, Frase sotto il nome');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common.cancel') }));
+
+    expect(screen.getByTestId('site-tagline-input')).toHaveValue('Sul lago');
+    expect(screen.queryByTestId('site-preview-logo')).not.toBeInTheDocument();
+    expect(screen.getByTestId('save-site-appearance')).toBeDisabled();
+    expect(OrgsApi.updateBranding).not.toHaveBeenCalled();
+    expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
   });
 
   it('discards local image previews without a request and releases the blob URL', async () => {

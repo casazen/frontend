@@ -58,7 +58,7 @@ describe('BookingLinkDialog', () => {
     fireEvent.change(screen.getByTestId('booking-link-check-in'), { target: { value: '2026-12-01' } });
     fireEvent.change(screen.getByTestId('booking-link-check-out'), { target: { value: '2026-12-05' } });
     fireEvent.click(within(screen.getByTestId('booking-link-guests')).getAllByRole('button')[1]);
-    fireEvent.click(screen.getByTestId('booking-link-language-en'));
+    fireEvent.change(screen.getByTestId('booking-link-language'), { target: { value: 'en' } });
     fireEvent.change(screen.getByTestId('booking-link-campaign'), { target: { value: 'Estate 2026' } });
 
     expect(link()).toBe(
@@ -135,6 +135,20 @@ describe('BookingLinkDialog', () => {
     await waitFor(() => expect(QRCode.toDataURL).toHaveBeenLastCalledWith(expect.stringContaining('utm_campaign=volantino'), expect.anything()));
   });
 
+  it('BookingLinkDialog_DownloadQr_SavesThePngOfTheCodeOnScreen', async () => {
+    const saved: { href: string; download: string }[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push({ href: this.href, download: this.download });
+    });
+    renderDialog();
+
+    await waitFor(() => expect(screen.getByTestId('booking-link-download')).toBeEnabled());
+    fireEvent.click(screen.getByTestId('booking-link-download'));
+
+    expect(saved).toEqual([{ href: 'data:image/png;base64,QRCODE', download: expect.stringMatching(/^qr-.+\.png$/) }]);
+    click.mockRestore();
+  });
+
   it('BookingLinkDialog_SettingsOfTheDomainNotRead_SaysTheLinkIsOnTheAddressOfCasaZenAndOffersToTryAgain', () => {
     const retry = vi.fn();
     renderDialog({ status: 'failed', site: PLATFORM, retry });
@@ -169,7 +183,7 @@ describe('BookingLinkDialog', () => {
     await i18n.changeLanguage('en');
     renderDialog();
 
-    expect(screen.getByRole('dialog', { name: "Link for your agency's website" })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: i18n.t('directBooking.bookingLink.open', { name: 'Casa Mare' }) })).toBeInTheDocument();
     expect(screen.getByTestId('booking-link-copy')).toHaveTextContent('Copy link');
     expect(query().get('lang')).toBe('en');
   });

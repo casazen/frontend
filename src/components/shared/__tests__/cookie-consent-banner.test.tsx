@@ -34,7 +34,7 @@ describe('CookieConsentBanner', () => {
   it('persists "accepted" and hides banner when accept button is clicked', () => {
     render(<CookieConsentBanner />);
 
-    const acceptBtn = screen.getByRole('button', { name: 'Accetta' });
+    const acceptBtn = screen.getByRole('button', { name: 'Accetta tutti' });
     fireEvent.click(acceptBtn);
 
     expect(screen.queryByTestId('cookie-consent-banner')).not.toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('CookieConsentBanner', () => {
   it('persists "rejected" and hides banner when reject button is clicked', () => {
     render(<CookieConsentBanner />);
 
-    const rejectBtn = screen.getByRole('button', { name: 'Rifiuta' });
+    const rejectBtn = screen.getByRole('button', { name: 'Solo necessari' });
     fireEvent.click(rejectBtn);
 
     expect(screen.queryByTestId('cookie-consent-banner')).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('CookieConsentBanner, "Scegli tu" (DB-02b)', () => {
     expect(screen.getByTestId('cookie-preferences')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Necessari' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Statistiche anonime' })).not.toBeChecked();
-    fireEvent.click(screen.getByRole('button', { name: 'Solo i necessari' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Solo necessari' }));
 
     expect(localStorage.getItem(STORAGE_KEY)).toBe('rejected');
     expect(screen.queryByTestId('cookie-preferences')).not.toBeInTheDocument();

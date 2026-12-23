@@ -154,7 +154,7 @@ export function PropertyRules({ property }: { property: PublicPropertyDetailDto 
   return (
     <section id="regole" aria-labelledby="property-know-title" className="scroll-mt-20 space-y-6" data-testid="property-rules">
       <h2 id="property-know-title" className="public-display text-2xl font-semibold">
-        {t('publicProperty.know.title')}
+        {t('publicProperty.sections.rules')}
       </h2>
 
       {hasColumns ? (

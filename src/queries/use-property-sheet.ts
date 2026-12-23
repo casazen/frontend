@@ -96,3 +96,18 @@ export function useDeleteAccessField(propertyId: string) {
     ]),
   });
 }
+
+export function useSavePlannerIdentities() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (changes: { id: string; body: PropertyPlannerIdentity }[]) => {
+      for (const { id, body } of changes) await propertySheetApi.savePlannerIdentity(id, body);
+    },
+    onSettled: () => Promise.all([
+      client.invalidateQueries({ queryKey: [PROPERTIES_KEY] }),
+      client.invalidateQueries({ queryKey: [COMPLETENESS_KEY] }),
+      client.invalidateQueries({ queryKey: GROUPS_KEY }),
+      client.invalidateQueries({ queryKey: ['bookings', 'calendar'] }),
+    ]),
+  });
+}

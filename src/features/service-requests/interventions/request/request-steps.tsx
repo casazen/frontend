@@ -1,6 +1,7 @@
+import { DeskCard } from '@/components/shared/desk/desk-card';
+import { cn } from '@/lib/utils';
 import { serviceEnd } from '../../components/service-end';
 import { ServiceSchedule } from '../../components/service-schedule';
-import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import type { Booking } from '@/types';
 import { grossCents } from '@/lib/supplier-pricing';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -8,10 +9,9 @@ import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Info, Lock } from 'lucide-react';
-import { PlainSection } from '@/components/shared/calm';
+import { CalendarClock, Info, CreditCard } from 'lucide-react';
 import { FormFieldError } from '@/components/shared/form-field-error';
-import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
+import { type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
@@ -37,6 +37,7 @@ import type { HostSupplierService } from '@/types/host-supplier-catalog';
 import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
 import { PayerChoices } from '../intervention-payer';
 import { statementMonth } from '../intervention-payer-model';
+import { RequestPhotosField } from '../../lib/request-photos-field';
 import { ChecklistSection } from './request-checklist';
 import { assign, NO_SERVICE, useTurnoverWindow, useUpcomingStays } from './request-form';
 import { paidInApp, priceLine } from './request-price';
@@ -66,6 +67,8 @@ import {
   type RequestValues,
   type TurnoverWindow,
 } from './request-model';
+
+const PART_TITLE = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground';
 
 export function CatalogProblem({ error }: { error: unknown }) {
   const { t } = useTranslation();
@@ -147,7 +150,6 @@ function ServiceChoices({ window, trusted }: { window: TurnoverWindow | null; tr
             value={service.id}
             checked={serviceId === service.id}
             onChange={() => (serviceId === service.id ? undefined : applyService(service))}
-            media={<ServiceCover name={service.name} category={service.category} photo={service.photoUrl} />}
             title={service.name}
             description={serviceDescription(service, t, i18n.language, trusted)}
             data-testid={`request-service-${service.id}`}
@@ -223,7 +225,7 @@ function SlotChoices({ window, stay }: { window: TurnoverWindow | null; stay?: B
 
   return (
     <div className="space-y-3" data-testid="request-slots">
-      <h3 className="text-sm font-semibold">{t('requestWizard.who.slotsTitle', { day: dayText })}</h3>
+      <h3 className={PART_TITLE}>{t('requestWizard.who.slotsTitle', { day: dayText })}</h3>
       <p role="status" className="sr-only">
         {t('requestWizard.who.slotsCount', { count: shown.length, day: dayText })}
       </p>
@@ -245,7 +247,7 @@ function SlotChoices({ window, stay }: { window: TurnoverWindow | null; stay?: B
       {window !== null && advised.length === 0 && free.length > 0 ? <p className="text-sm text-foreground/70">{t('requestWizard.who.advised.none')}</p> : null}
 
       {shown.length > 0 ? (
-        <div role="group" aria-label={t('requestWizard.who.slotsLabel', { day: dayText })} className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+        <div role="group" aria-label={t('requestWizard.who.slotsLabel', { day: dayText })} className="flex flex-wrap gap-2">
           {shown.map((slot) => (
             <button
               key={slot.startUtc}
@@ -256,17 +258,14 @@ function SlotChoices({ window, stay }: { window: TurnoverWindow | null; stay?: B
               ].filter(Boolean).join(', ')}
               onClick={() => pick(slot.time)}
               data-testid={`request-slot-${slot.time}`}
-              className={
-                startTime === slot.time
-                  ? 'min-h-11 rounded-md border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-                  : 'min-h-11 rounded-md border bg-background px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
-              }
-            >
-              <span className="block tabular-nums">{t('requestWizard.who.start')} {slot.time}</span>
-              <span className="block text-xs font-normal tabular-nums">{t('requestWizard.who.end')} {slot.endTime}</span>
-              {slot.remainingCapacity != null && (
-                <span className="block text-xs">{t('supplier.agenda.hours.remaining', { count: slot.remainingCapacity })}</span>
+              className={cn(
+                'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 pointer-coarse:min-h-11',
+                startTime === slot.time ? 'border-(--ink-800) bg-(--ink-800) text-white' : 'border-(--stone-400) bg-card hover:bg-surface-2',
               )}
+            >
+              <span className="max-md:hidden">{t('requestWizard.who.slot', { from: slot.time, to: slot.endTime })}</span>
+              <span className="md:hidden">{slot.time}–{slot.endTime}</span>
+              {slot.remainingCapacity != null && <span className="text-xs font-normal">{t('supplier.agenda.hours.remaining', { count: slot.remainingCapacity })}</span>}
             </button>
           ))}
         </div>
@@ -427,6 +426,15 @@ export function WhenFields({ window, stays }: { window: TurnoverWindow | null; s
   );
 }
 
+export function PhotosField() {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const { control, setValue } = useFormContext<RequestValues>();
+  const photos = useWatch({ control, name: 'photos' }) ?? [];
+  if (!isFeatureEnabled(flags, 'serviceRequestPhotos')) return null;
+  return <RequestPhotosField photos={photos} onChange={(next) => setValue('photos', next, { shouldDirty: true })} hint={t('requestPhotos.hint.host')} />;
+}
+
 export function NotesField() {
   const { t } = useTranslation();
   const { register, control, formState } = useFormContext<RequestValues>();
@@ -464,7 +472,7 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
   }, [supplierOrgId, supplierName, suppliers.data, setValue]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="request-chosen-supplier">
         <span className="text-foreground/70">{t('requestWizard.details.supplier')}</span>
         <span className="font-medium">{supplierName}</span>
@@ -479,42 +487,37 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
         </Alert>
       ) : null}
 
-      <PlainSection title={t('requestWizard.details.service')}>
+      <div>
         <ServiceChoices window={window} trusted={suppliers.data?.items.find(s => s.orgId === supplierOrgId)?.hostOrigin === true} />
-      </PlainSection>
+      </div>
+
+      {supplierOrgId !== '' && serviceId !== '' ? <WhenFields window={window} stays={stays} /> : null}
 
       <ChecklistSection />
 
-      {none ? <LocationField /> : <StayField stays={stays} />}
-
-      {supplierOrgId !== '' && serviceId !== '' ? (
-        <PlainSection title={t('requestWizard.details.when')}>
-          <WhenFields window={window} stays={stays} />
-        </PlainSection>
-      ) : null}
-
-      <PlainSection title={t('requestWizard.what.urgency')}>
-        <ChoiceGroup legend={t('requestWizard.what.urgency')} minCardWidth={12}>
-          {URGENCIES.map((urgency) => (
-            <ChoiceCard
-              key={urgency}
-              value={urgency}
-              title={t(`requestWizard.what.urgencies.${urgency}.title`)}
-              description={t(`requestWizard.what.urgencies.${urgency}.text`)}
-              data-testid={`request-urgency-${urgency}`}
-              {...register('urgency')}
-            />
+      <fieldset className="min-w-0 space-y-3">
+        <legend className={cn(PART_TITLE, 'mb-2')}>{t('requestWizard.what.urgency')}</legend>
+        <div className="inline-flex overflow-hidden rounded-md border border-(--stone-400) bg-card max-md:flex">
+          {[...URGENCIES].reverse().map((option) => (
+            <label
+              key={option}
+              className="relative inline-flex min-h-9 cursor-pointer items-center justify-center border-border-strong px-3 text-[13px] font-medium not-first:border-l has-checked:bg-(--ink-800) has-checked:font-semibold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring max-md:flex-1 max-md:text-sm pointer-coarse:min-h-11"
+            >
+              <input type="radio" value={option} className="absolute inset-0 cursor-pointer opacity-0" data-testid={`request-urgency-${option}`} {...register('urgency')} />
+              {t(`requestWizard.what.urgencies.${option}.title`)}
+            </label>
           ))}
-        </ChoiceGroup>
+        </div>
         <FormFieldError error={formState.errors.urgency} />
-        {urgency === 'Emergency' ? (
-          <p className="text-sm text-foreground/70" data-testid="request-emergency-notice">
-            {t('shared.emergencyNotice')}
-          </p>
+        {urgency === 'Emergency' || urgency === 'High' ? (
+          <Alert variant="warning" data-testid="request-emergency-notice">{t('shared.emergencyNotice')}</Alert>
         ) : null}
-      </PlainSection>
+      </fieldset>
 
       <NotesField />
+      <PhotosField />
+
+      {none ? <LocationField /> : <StayField stays={stays} />}
     </div>
   );
 }
@@ -531,17 +534,14 @@ function BackupChoice() {
   if (!isFeatureEnabled(flags, 'supplierRequestBackups')) return null;
 
   return (
-    <div data-testid="request-backups">
-      <ChoiceGroup legend={t('requestWizard.review.backups.legend')} legendVisible minCardWidth={16}>
-        <ChoiceCard
-          type="checkbox"
-          title={t('requestWizard.review.backups.title')}
-          description={t('requestWizard.review.backups.description')}
-          data-testid="request-use-backups"
-          {...register('useBackups')}
-        />
-      </ChoiceGroup>
-    </div>
+    <fieldset className="min-w-0" data-testid="request-backups">
+      <legend className={cn(PART_TITLE, 'mb-1')}>{t('requestWizard.review.backups.legend')}</legend>
+      <label className="flex min-h-9 cursor-pointer items-center gap-3 text-sm pointer-coarse:min-h-11">
+        <input type="checkbox" className="size-4.5 shrink-0 accent-(--ink-800)" aria-describedby="request-backups-hint" data-testid="request-use-backups" {...register('useBackups')} />
+        {t('requestWizard.review.backups.title')}
+      </label>
+      <p id="request-backups-hint" className="text-xs leading-normal text-muted-foreground">{t('requestWizard.review.backups.description')}</p>
+    </fieldset>
   );
 }
 
@@ -566,19 +566,36 @@ export function PayerChoice() {
 
 const PAYMENT_STEPS = ['authorize', 'accept', 'guarantee', 'problem'] as const;
 
+/** How a payment in the app works, in full: on a wide screen it stays beside the form. */
+export function PaymentCard() {
+  const { t } = useTranslation();
+  const terms = useServicePaymentTerms();
+  return (
+    <DeskCard title={t('requestWizard.review.payment.title')} testId="request-payment-notice">
+      <p className="text-[13px]">{t('requestWizard.review.payment.lead')}</p>
+      <ol className="list-decimal space-y-1.5 pl-4.5 text-[13px]">
+        {PAYMENT_STEPS.map((step) => (
+          <li key={step}>{t(`requestWizard.review.payment.steps.${step}`, { window: terms.guarantee, validity: terms.authorization })}</li>
+        ))}
+      </ol>
+    </DeskCard>
+  );
+}
+
 export function PaymentNotice() {
   const { t } = useTranslation();
   const terms = useServicePaymentTerms();
   return (
-    <Alert variant="warning" icon={Lock} title={t('requestWizard.review.payment.title')} data-testid="request-payment-notice">
-      <div className="space-y-2">
-        <p>{t('requestWizard.review.payment.lead')}</p>
-        <ol className="list-decimal space-y-1 pl-5">
+    <Alert variant="info" icon={CreditCard} data-testid="request-payment-notice">
+      <p><strong className="font-semibold">{t('requestWizard.review.payment.title')}.</strong> {t('requestWizard.review.payment.lead')}</p>
+      <details className="mt-1">
+        <summary className="cursor-pointer text-[13px] font-semibold pointer-coarse:min-h-11 pointer-coarse:content-center">{t('requestWizard.review.payment.how')}</summary>
+        <ol className="mt-1 list-decimal space-y-1 pl-5">
           {PAYMENT_STEPS.map((step) => (
             <li key={step}>{t(`requestWizard.review.payment.steps.${step}`, { window: terms.guarantee, validity: terms.authorization })}</li>
           ))}
         </ol>
-      </div>
+      </details>
     </Alert>
   );
 }
@@ -640,6 +657,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
         }]
       : []),
     { id: 'notes', label: t('requestWizard.review.notes'), value: values.notes.trim() ? <span className="whitespace-pre-wrap">{values.notes.trim()}</span> : '', stepId: 'details' },
+    ...(values.photos?.length ? [{ id: 'photos', label: t('requestPhotos.title'), value: t('requestPhotos.chosen', { count: values.photos.length }), stepId: 'details' as const }] : []),
     ...(none ? [] : [{
       id: 'stay',
       label: t('requestWizard.review.stay'),
@@ -649,16 +667,29 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
     { id: 'price', label: t('requestWizard.review.price'), value: priceLine(values, t, i18n.language, supplier?.hostOrigin === true) },
   ];
 
+  const order = ['what', 'where', 'when', 'who', 'stay', 'checklist', 'notes', 'photos', 'price'];
+  const summary = [...items].sort((left, right) => order.indexOf(left.id) - order.indexOf(right.id));
+
   return (
-    <div className="space-y-6">
-      <WizardSummary items={items} />
+    <div className="space-y-4">
+      <dl className="grid grid-cols-[minmax(7.5rem,auto)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm max-md:grid-cols-1 max-md:gap-y-0" data-testid="request-summary">
+        {summary.map((item) => (
+          <div key={item.id} className="contents">
+            <dt className="text-muted-foreground max-md:font-semibold max-md:text-foreground">{item.label}</dt>
+            <dd className="min-w-0 wrap-break-word font-medium max-md:mb-2 max-md:font-normal">{item.value || t('wizard.summary.empty')}</dd>
+          </div>
+        ))}
+      </dl>
 
       {none ? null : <BackupChoice />}
 
       <PayerChoice />
 
-      <PlainSection title={t('requestWizard.review.sees.title')} data-testid="request-supplier-sees">
-        <div className="space-y-4 text-sm">
+      {inApp ? <PaymentNotice /> : null}
+
+      <details data-testid="request-supplier-sees">
+        <summary className="cursor-pointer text-[13px] font-semibold pointer-coarse:min-h-11 pointer-coarse:content-center">{t('requestWizard.review.sees.title')}</summary>
+        <div className="mt-2 space-y-4 text-sm">
           <div className="space-y-1">
             <p className="font-medium">{t('requestWizard.review.sees.beforeTitle')}</p>
             <ul className="list-disc space-y-1 pl-5">
@@ -681,9 +712,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
             <span className="min-w-0 break-words">{t(SUPPLIER_SEES.never)}</span>
           </p>
         </div>
-      </PlainSection>
-
-      {inApp ? <PaymentNotice /> : null}
+      </details>
     </div>
   );
 }

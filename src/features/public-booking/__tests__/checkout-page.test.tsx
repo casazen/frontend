@@ -214,6 +214,50 @@ describe('CheckoutPage', () => {
     expect(publicBookingApi.createDirectBooking).not.toHaveBeenCalled();
   });
 
+  describe('with the deposit offered by the quote', () => {
+    beforeEach(() => {
+      vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+        ...quote,
+        paymentOptions: { deferredPaymentAvailable: true, deferredChargeDate: '2026-10-14', freeCancellationUntil: '2026-10-14', depositPercent: 30 },
+      });
+    });
+
+    async function openPayment() {
+      renderCheckout();
+      await goToDetails();
+      await fillDetailsAndGoToPayment();
+    }
+
+    it('shows what is due today and the balance, and books with the deposit', async () => {
+      await openPayment();
+
+      expect(screen.getByTestId('checkout-pay-choice-deposit')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('checkout-pay-split')).toHaveTextContent('150,75');
+      expect(screen.getByTestId('checkout-pay-split')).toHaveTextContent('351,75');
+      expect(screen.getByTestId('checkout-pay-split')).toHaveTextContent('mercoledì 14 ottobre');
+      expect(screen.getByTestId('checkout-submit')).toHaveTextContent('150,75');
+
+      fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+      fireEvent.click(screen.getByTestId('checkout-submit'));
+      await screen.findByTestId('checkout-payment');
+      expect(vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0].paymentOption).toBe('Deposit');
+    });
+
+    it.each([
+      ['now', 'Immediate', '502,50'],
+      ['deadline', 'OnCancellationDeadline', null],
+    ] as const)('still lets the guest choose %s', async (choice, option, amount) => {
+      await openPayment();
+      fireEvent.click(screen.getByTestId(`checkout-pay-choice-${choice}`));
+      if (amount) expect(screen.getByTestId('checkout-submit')).toHaveTextContent(amount);
+
+      fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+      fireEvent.click(screen.getByTestId('checkout-submit'));
+      await screen.findByTestId('checkout-payment');
+      expect(vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0].paymentOption).toBe(option);
+    });
+  });
+
   it('adds selected units to the payment once and leaves approval-only extras out of the charge', async () => {
     vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, extraOffers: [
       { id: 'kit', name: 'Kit', description: '', byQuantity: true, unitPrice: 15, requiresApproval: false },

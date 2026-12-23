@@ -300,10 +300,9 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
     vi.mocked(fetchServiceDocumentUrl).mockRejectedValue(new Error('offline'));
     renderPanel({ ...request, status: 'Annullato', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
     const history = await screen.findByTestId('stripe-history');
-    for (const text of ['Cliente → CasaZen', '−220 €', '+220 €', 'pi_example', 'ch_example', 're_example', 'INV-01', 'INV-01-CN-01']) {
+    for (const text of ['220 €', 'pi_example', 'ch_example', 're_example', 'INV-01', 'INV-01-CN-01']) {
       expect(history).toHaveTextContent(text);
     }
-    expect(screen.getByTestId('stripe-net')).toHaveTextContent(/^0 €/);
     fireEvent.click(within(history).getByRole('button', { name: /Ricevuta Stripe/ }));
     expect(fetchServiceDocumentUrl).toHaveBeenCalledWith('short-rent', 'sr-1', 'ch_example');
     expect(await screen.findByText(/Ricevuta non disponibile/)).toBeInTheDocument();
@@ -313,9 +312,9 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
   });
 
   it.each([
-    [20000, null, '20 €'],
-    [22000, 'open', '0 €'],
-    [22000, 'paid', '20 €'],
+    [20000, null, '200 €'],
+    [22000, 'open', '220 €'],
+    [22000, 'paid', '200 €'],
   ] as const)('accounts for the guarantee after refund %s and correction %s', async (refundedCents, status, net) => {
     vi.mocked(fetchHostServicePayment).mockResolvedValue({
       ...held, amountCents: 22000, guaranteeCents: 2000, refundedCents, canConfirmOk: false, canReportProblem: false,
@@ -327,13 +326,14 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
     });
     vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'ResolvedForCustomer', settled: true, refundCents: refundedCents });
     renderPanel(request);
-    expect(await screen.findByTestId('stripe-net')).toHaveTextContent(new RegExp(`^${net}$`));
+    expect(await screen.findByTestId('stripe-history')).toBeInTheDocument();
+    expect(screen.getByTestId('host-guarantee-panel')).toHaveTextContent(new RegExp(`Rimborso netto\\s*${net}`));
     if (status === 'paid') {
       expect(screen.getByTestId('stripe-history')).toHaveTextContent('ch_correction');
       expect(screen.getByTestId('host-guarantee-panel')).toHaveTextContent(/Rimborso netto\s*200 €/);
       expect(await screen.findByTestId('host-guarantee-problem-refund')).toHaveTextContent('Rimborso netto ricevuto di 200 €');
     }
-    expect(screen.getByTestId('stripe-history')).toHaveTextContent(status ? 'G-01' : 'riepilogo mensile');
+    if (status) expect(screen.getByTestId('stripe-history')).toHaveTextContent('G-01');
   });
 
   it.each(['Pending', 'Failed', 'Canceled'])('does not subtract an unconfirmed refund (%s)', async (status) => {
@@ -342,8 +342,8 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
         refunds: [{ status, amountCents: 11000, at: '2026-12-23T04:00:00Z' }] },
     });
     renderPanel(request);
-    expect(await screen.findByTestId('stripe-net')).toHaveTextContent('110 €');
-    expect(screen.getByTestId('stripe-history')).not.toHaveTextContent('+110 €');
+    expect(await screen.findByTestId('stripe-history')).not.toHaveTextContent(/Rimborso[^€]*€\s*Riuscito/);
+    expect(screen.getByTestId('host-guarantee-panel')).not.toHaveTextContent('Rimborso netto');
   });
 
   it.each([true, false])('shows the actual refund state after closure (settled %s)', async (settled) => {

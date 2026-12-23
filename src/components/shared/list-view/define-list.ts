@@ -42,7 +42,7 @@ export function defineList<Row>(definition: ListDefinition<Row>): ListDefinition
     );
   }
   if (columns.filter((column) => column.rowHeader).length > 1) fail(key, 'only one column can be the `rowHeader`');
-  if (definition.detail || definition.rowHref) {
+  if (definition.detail || definition.rowHref || definition.onRowOpen) {
     const name = columns.find((column) => column.rowHeader);
     if (!name?.always) {
       fail(key, 'a list that opens its rows needs a `rowHeader` column that is `always` there: it holds what the keyboard and a screen reader press to open a row');

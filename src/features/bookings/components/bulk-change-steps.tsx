@@ -2,7 +2,8 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { TFunction } from 'i18next';
-import { Plug, PlugZap } from 'lucide-react';
+import { Check, Plug, PlugZap, RefreshCw, TriangleAlert } from 'lucide-react';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ const FIELD_KEYS: Record<DayRuleField, { name: string; what: string }> = {
   maxNights: { name: 'booking.calendar.bulk.fields.maxNights', what: 'booking.calendar.bulk.summary.what.maxNights' },
   closedToArrival: { name: 'booking.calendar.bulk.fields.closedToArrival', what: 'booking.calendar.bulk.summary.what.closedToArrival' },
   closedToDeparture: { name: 'booking.calendar.bulk.fields.closedToDeparture', what: 'booking.calendar.bulk.summary.what.closedToDeparture' },
+  closedToSale: { name: 'booking.calendar.bulk.fields.closedToSale', what: 'booking.calendar.bulk.summary.what.closedToSale' },
   minAdvanceDays: { name: 'booking.calendar.bulk.fields.minAdvanceDays', what: 'booking.calendar.bulk.summary.what.minAdvanceDays' },
   maxAdvanceDays: { name: 'booking.calendar.bulk.fields.maxAdvanceDays', what: 'booking.calendar.bulk.summary.what.maxAdvanceDays' },
 };
@@ -43,8 +45,9 @@ const NUMBER_UNIT: Record<NumberRuleField, 'currency' | 'nights' | 'days'> = {
   maxAdvanceDays: 'days',
 };
 
-const FLAG_FIELDS: readonly DayRuleField[] = ['closedToArrival', 'closedToDeparture'];
+const FLAG_FIELDS: readonly DayRuleField[] = ['closedToArrival', 'closedToDeparture', 'closedToSale'];
 const FIELD_ORDER: readonly DayRuleField[] = ['price', 'minNights', 'maxNights', 'closedToArrival', 'closedToDeparture', 'minAdvanceDays', 'maxAdvanceDays'];
+const PANEL_FIELD_ORDER: readonly DayRuleField[] = ['price', 'minNights', 'maxNights', 'minAdvanceDays', 'maxAdvanceDays', 'closedToArrival', 'closedToDeparture', 'closedToSale'];
 
 function useErrorText() {
   const { t, i18n } = useTranslation();
@@ -192,6 +195,11 @@ export function PeriodStep() {
 
 const BULK_WEEKDAYS_FALLBACK = 'booking.calendar.bulk.errors.weekdaysRequired';
 
+function shortActionLabel(action: FieldAction, phone: boolean, t: TFunction): string {
+  if (action === 'Keep') return t(phone ? 'planner.bulk.keep' : 'booking.calendar.bulk.changes.keep');
+  return t(action === 'Set' ? 'booking.calendar.bulk.changes.set' : 'planner.bulk.clear');
+}
+
 function actionLabel(flag: boolean, action: FieldAction, t: TFunction): string {
   if (action === 'Keep') return t('booking.calendar.bulk.changes.keep');
   if (action === 'Set') return t(flag ? 'booking.calendar.bulk.changes.close' : 'booking.calendar.bulk.changes.set');
@@ -201,6 +209,8 @@ function actionLabel(flag: boolean, action: FieldAction, t: TFunction): string {
 export function ChangesStep() {
   const { t } = useTranslation();
   const errorText = useErrorText();
+  const inPanel = useFeatureFlags().flags.plannerCompact;
+  const phone = useMediaQuery(PHONE_QUERY);
   const { control, setValue, formState: { errors } } = useFormContext<BulkChangeValues>();
   const rules = (useWatch({ control }) as BulkChangeValues).rules;
   const ruleErrors = errors.rules as ({ message?: string } & Partial<Record<DayRuleField, { text?: { message?: string } }>>) | undefined;
@@ -208,21 +218,21 @@ export function ChangesStep() {
   const edit = (field: DayRuleField, next: DayRulesValues[DayRuleField]) => setValue(`rules.${field}`, next, { shouldDirty: true });
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="bulk-changes-step">
-      {FIELD_ORDER.map((field) => {
+    <div className={inPanel ? 'planner-bulk__rules' : 'min-w-0 space-y-6'} data-testid="bulk-changes-step">
+      {(inPanel ? PANEL_FIELD_ORDER : FIELD_ORDER).map((field) => {
         const flag = FLAG_FIELDS.includes(field);
         const rule = rules[field];
         const unit = flag ? null : NUMBER_UNIT[field as NumberRuleField];
         return (
-          <div key={field} className="space-y-3 rounded-xl border bg-card p-4" data-testid={`bulk-rule-${field}`}>
-            <p className="font-semibold">{t(FIELD_KEYS[field].name)}</p>
+          <div key={field} className={inPanel ? 'planner-bulk__rule' : 'space-y-3 rounded-xl border bg-card p-4'} data-testid={`bulk-rule-${field}`}>
+            <p className="font-semibold">{t(inPanel && flag ? `booking.calendar.dayRules.${field}` : inPanel && field === 'price' ? 'booking.calendar.bulk.changes.priceLabel' : FIELD_KEYS[field].name)}</p>
             <Segmented<FieldAction>
               label={t(FIELD_KEYS[field].name)}
               value={rule.action}
               onValueChange={(action) => edit(field, action === 'Keep' ? KEEP : { action, text: action === 'Set' ? rule.text : '' })}
               options={(['Keep', 'Set', 'Clear'] as const).map((action) => ({
                 value: action,
-                label: actionLabel(flag, action, t),
+                label: inPanel ? shortActionLabel(action, phone, t) : actionLabel(flag, action, t),
                 testId: `bulk-rule-${field}-${action}`,
               }))}
             />
@@ -267,6 +277,8 @@ function valueText(field: DayRuleField, values: CalendarChangeValues, currency: 
       return t(values.closedToArrival ? 'booking.calendar.dayRules.current.closed' : 'booking.calendar.dayRules.current.open');
     case 'closedToDeparture':
       return t(values.closedToDeparture ? 'booking.calendar.dayRules.current.closed' : 'booking.calendar.dayRules.current.open');
+    case 'closedToSale':
+      return t(values.closedToSale ? 'booking.calendar.dayRules.current.saleClosed' : 'booking.calendar.dayRules.current.saleOpen');
     case 'minAdvanceDays':
       return values.minAdvanceDays === undefined ? t('booking.calendar.dayRules.current.none') : t('booking.calendar.dayRules.current.days', { count: values.minAdvanceDays });
     default:
@@ -387,7 +399,69 @@ interface PreviewBodyProps {
   connectorOn: boolean;
 }
 
+interface PanelPreviewProps extends PreviewBodyProps {
+  what: string;
+  roomMissing: ReadonlySet<string>;
+}
+
+function PanelPreview({ preview, values, names, currencyOf, connectorOn, what, roomMissing }: PanelPreviewProps) {
+  const { t, i18n } = useTranslation();
+  const changedDays = changedDaysOf(preview);
+  const total = (key: 'unchangedDays' | 'skippedPastDays' | 'takenDays') => preview.properties.reduce((sum, property) => sum + property[key], 0);
+  const counts = ([['changed', changedDays], ['unchanged', total('unchangedDays')], ['skippedPast', total('skippedPastDays')], ['taken', total('takenDays')]] as const)
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => t(`booking.calendar.bulk.summary.${key}`, { count }));
+  const nameOf = (id: string, name: string) => name || names(id);
+  const fields = changedFields(values.rules);
+  const samples = preview.properties.flatMap((property) => property.samples.map((sample) => ({ sample, id: property.propertyId, name: nameOf(property.propertyId, property.name) })));
+  const describe = (id: string, side: CalendarChangeValues) => fields.map((field) => valueText(field, side, currencyOf(id), i18n.language, t)).join(' · ');
+  return (
+    <div className="flex flex-col gap-3 text-[0.8125rem]" data-testid="bulk-summary-preview">
+      {changedDays > 0 ? (
+        <p className="font-semibold" data-testid="bulk-summary-headline">
+          {t('booking.calendar.bulk.summary.headline', { what, days: t('booking.calendar.bulk.period.days', { count: changedDays }), count: preview.properties.length })}
+        </p>
+      ) : <p data-testid="bulk-summary-nothing">{t('booking.calendar.bulk.summary.nothingChanges')}</p>}
+      <ul className="planner-bulk__lines" data-testid="bulk-summary-words">
+        {counts.length > 0 ? <li><Check aria-hidden="true" /><span>{counts.join(' · ')}</span></li> : null}
+        {connectorOn ? preview.properties.map((property) => {
+          const name = nameOf(property.propertyId, property.name);
+          const missing = roomMissing.has(property.propertyId);
+          const Icon = property.mirrored && !missing ? RefreshCw : TriangleAlert;
+          return (
+            <li key={property.propertyId}>
+              <Icon aria-hidden="true" />
+              <span>{missing ? t('booking.calendar.bulk.summary.roomNotChosen', { name }) : property.mirrored ? t('booking.calendar.bulk.summary.mirrored', { name, count: property.estimatedQuotaUnits }) : t('booking.calendar.bulk.summary.notMirrored', { name })}</span>
+            </li>
+          );
+        }) : null}
+      </ul>
+      {connectorOn && preview.estimatedQuotaUnits > 0 ? <p className="text-muted-foreground" data-testid="bulk-summary-quota">{t('booking.calendar.bulk.summary.quota', { count: preview.estimatedQuotaUnits })}</p> : null}
+      <p className="text-muted-foreground">{t(fields.length < PANEL_FIELD_ORDER.length ? 'priceReview.unchanged' : 'priceReview.existing')}{connectorOn ? ` ${t('priceReview.notSent')}` : ''}</p>
+      {samples.length > 0 ? (
+        <div className="overflow-x-auto">
+          <table className="planner-bulk__table">
+            <caption className="sr-only">{t('booking.calendar.bulk.summary.samples')}</caption>
+            <thead><tr>{(['day', 'property', 'before', 'after'] as const).map((column) => <th key={column} scope="col">{t(`planner.bulk.${column}`)}</th>)}</tr></thead>
+            <tbody>
+              {samples.map(({ sample, id, name }) => (
+                <tr key={`${id}|${sample.date}`} data-testid="bulk-summary-sample">
+                  <td>{formatStayDate(sample.date, i18n.language, { weekday: 'short', day: '2-digit', month: '2-digit' })}</td>
+                  <td>{name}</td>
+                  <td>{describe(id, sample.before)}</td>
+                  <td><strong>{describe(id, sample.after)}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function PreviewBody({ preview, values, names, currencyOf, connectorOn }: PreviewBodyProps) {
+  const inPanel = useFeatureFlags().flags.plannerCompact;
   const { t, i18n } = useTranslation();
   const what = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' }).format(changedFields(values.rules).map((field) => t(FIELD_KEYS[field].what)));
   const changedDays = changedDaysOf(preview);
@@ -404,6 +478,8 @@ function PreviewBody({ preview, values, names, currencyOf, connectorOn }: Previe
       <li key={property.propertyId}>{t('booking.calendar.bulk.summary.notMirrored', { name })}</li>
     );
   }) : [];
+
+  if (inPanel) return <PanelPreview preview={preview} values={values} names={names} currencyOf={currencyOf} connectorOn={connectorOn} what={what} roomMissing={roomMissing} />;
 
   return (
     <div className="space-y-4" data-testid="bulk-summary-preview">

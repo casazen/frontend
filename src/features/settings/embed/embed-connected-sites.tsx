@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -6,6 +6,7 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { formatDate } from '@/lib/utils';
 import type { SiteConnection } from '@/types/site-connection.types';
+import { SettingsCard } from '../components/settings-card';
 import { useRevokeSiteConnection, useSiteConnections } from './use-site-connections';
 
 interface EmbedConnectedSitesProps {
@@ -19,7 +20,6 @@ interface EmbedConnectedSitesProps {
  */
 export function EmbedConnectedSites({ orgId }: EmbedConnectedSitesProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const revokedRef = useRef(false);
   const sites = useSiteConnections(orgId);
@@ -67,7 +67,7 @@ export function EmbedConnectedSites({ orgId }: EmbedConnectedSitesProps) {
     );
   } else {
     body = (
-      <ul className="divide-y text-sm" data-testid="embed-sites-list">
+      <ul className="-my-1 divide-y divide-border/60 text-sm" data-testid="embed-sites-list">
         {sites.data.map((site) => (
           <li key={site.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3" data-testid="embed-site" data-site-id={site.id}>
             <div className="min-w-0">
@@ -101,10 +101,7 @@ export function EmbedConnectedSites({ orgId }: EmbedConnectedSitesProps) {
   }
 
   return (
-    <section className="space-y-3" aria-labelledby={titleId} data-testid="embed-sites">
-      <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-sm font-semibold focus:outline-none">
-        {t('embed.settings.sites.title')}
-      </h2>
+    <SettingsCard title={t('embed.settings.sites.title')} titleRef={titleRef} testId="embed-sites">
       <p className="text-sm text-muted-foreground">{t('embed.settings.sites.description')}</p>
       {body}
       <ConfirmationDialog
@@ -123,6 +120,6 @@ export function EmbedConnectedSites({ orgId }: EmbedConnectedSitesProps) {
           titleRef.current?.focus();
         }}
       />
-    </section>
+    </SettingsCard>
   );
 }

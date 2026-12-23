@@ -98,7 +98,7 @@ function renderCard({ aiAccess = true, flag = true, selfHosted = false, contexts
 
 const field = (testId: string) => screen.getByTestId(testId) as HTMLInputElement;
 const typeInto = (testId: string, value: string) => fireEvent.change(field(testId), { target: { value } });
-const save = () => fireEvent.click(screen.getByTestId('biometric-save'));
+const save = () => fireEvent.click(screen.getByTestId('sheet-save'));
 const loaded = () => screen.findByTestId('biometric-settings-form');
 
 beforeEach(async () => {
@@ -149,7 +149,7 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
     expect(screen.getByText(/Sotto questa soglia decide l'operatore\./)).toBeInTheDocument();
     expect(screen.getByTestId('biometric-provisional')).toHaveTextContent('Soglie provvisorie');
     expect(screen.getByTestId('biometric-provisional-explain')).toBeInTheDocument();
-    expect(screen.getByTestId('biometric-save')).toBeDisabled();
+    expect(screen.getByTestId('sheet-save')).toBeDisabled();
     expect(screen.queryByTestId('biometric-models')).not.toBeInTheDocument();
     expect(biometricSettingsApi.getModelsStatus).not.toHaveBeenCalled();
   });
@@ -177,7 +177,7 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
       expect(biometricSettingsApi.update).toHaveBeenCalledWith({ enabled: false, acceptThreshold: 0.9, escalateThreshold: 0.75, maxAttempts: 4 }),
     );
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('biometricSettings.saved')));
-    await waitFor(() => expect(screen.getByTestId('biometric-save')).toBeDisabled());
+    await waitFor(() => expect(screen.getByTestId('sheet-save')).toBeDisabled());
     expect(field('biometric-accept').value).toBe('0.9');
   });
 
@@ -209,7 +209,7 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
 
     save();
 
-    expect(await screen.findByTestId('biometric-save-error')).toHaveTextContent(i18n.t('apiErrors.codes.biometricThresholdsOrderInvalid'));
+    expect(await screen.findByTestId('sheet-save-bar')).toHaveTextContent(i18n.t('apiErrors.codes.biometricThresholdsOrderInvalid'));
     expect(field('biometric-attempts').value).toBe('5');
     expect(toast.success).not.toHaveBeenCalled();
   });
@@ -311,22 +311,22 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
     renderCard({ selfHosted: true });
     await loaded();
     typeInto('biometric-attempts', '4');
-    expect(screen.getByTestId('biometric-save')).toBeEnabled();
+    expect(screen.getByTestId('sheet-save')).toBeEnabled();
 
-    fireEvent.click(await screen.findByRole('radio', { name: 'Sospesa' }));
+    fireEvent.change(await screen.findByTestId('identity-segment-mode'), { target: { value: 'suspended' } });
     fireEvent.click(await screen.findByTestId('identity-segment-apply'));
     fireEvent.change(await screen.findByTestId('identity-segment-suspend-reason'), { target: { value: 'Prova' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sospendi il segmento' }));
 
     await waitFor(() => expect(biometricSettingsApi.updateSegment).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByTestId('biometric-save')).toBeDisabled());
+    await waitFor(() => expect(screen.getByTestId('sheet-save')).toBeDisabled());
     expect(field('biometric-attempts')).toBeDisabled();
     expect(screen.getByTestId('biometric-enabled')).toBeDisabled();
 
     await act(async () => {
       answer({ ...segment, mode: 'suspended', suspendedReason: 'Prova' });
     });
-    await waitFor(() => expect(screen.getByTestId('biometric-save')).toBeEnabled());
+    await waitFor(() => expect(screen.getByTestId('sheet-save')).toBeEnabled());
     expect(field('biometric-attempts').value).toBe('4');
   });
 

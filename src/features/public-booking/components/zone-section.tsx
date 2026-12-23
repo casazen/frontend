@@ -71,11 +71,10 @@ export function ZoneSection({ property }: { property: PublicPropertyDetailDto })
   return (
     <section id="zona" aria-labelledby="property-zone-title" className="scroll-mt-20 space-y-6" data-testid="property-zone">
       <div>
-        <p className="pp-eyebrow">{t('publicProperty.zone.eyebrow')}</p>
         <h2 id="property-zone-title" className="public-display text-2xl font-semibold">
-          {t('publicProperty.zone.title')}
+          {t('publicProperty.zone.eyebrow')}
         </h2>
-        {lead ? <p className="mt-2 max-w-[60ch] text-[var(--cz-public-muted)]">{lead}</p> : null}
+        <p className="mt-2 max-w-[60ch] text-[var(--cz-public-muted)]">{lead || t('publicProperty.zone.title')}</p>
       </div>
 
       <PropertyLocation property={property} />

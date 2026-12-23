@@ -1,7 +1,8 @@
-import { CheckCircle2, CircleDashed, Coins, Sparkles, Undo2 } from 'lucide-react';
+import { ChevronRight, CircleCheckBig, CircleEuro, Home, Lock, Sparkles, Undo2, type LucideIcon } from 'lucide-react';
+import { HalfCollected } from './half-collected-icon';
 import { calendarKindInfo, type CalendarKind, type CalendarKindInfo } from '../lib/calendar-kinds';
 
-export const PAYMENT_ICONS = { Paid: CheckCircle2, Partial: CircleDashed, None: Coins, Refunded: Undo2 } as const;
+export const PAYMENT_ICONS = { Paid: CircleCheckBig, Partial: HalfCollected, None: CircleEuro, Refunded: Undo2 } as const;
 
 const PLANNER_LABELS: [CalendarKind, string][] = [
   ['Confirmed', 'planner.legend.confirmed'],
@@ -14,20 +15,26 @@ const PLANNER_LABELS: [CalendarKind, string][] = [
   ['manualBlock', 'planner.legend.manualBlock'],
 ];
 
-export const PLANNER_KINDS: readonly CalendarKindInfo[] = [
-  ...PLANNER_LABELS.map(([kind, labelKey]) => ({ ...calendarKindInfo(kind), labelKey })),
-  { kind: 'service', icon: Sparkles, labelKey: 'planner.legend.cleaning' },
-];
+export const PLANNER_KINDS: readonly CalendarKindInfo[] = PLANNER_LABELS.map(([kind, labelKey]) => ({ ...calendarKindInfo(kind), labelKey }));
 
 export interface LegendMark {
   id: string;
   labelKey: string;
-  icon?: (typeof PAYMENT_ICONS)[keyof typeof PAYMENT_ICONS];
+  icon: LucideIcon;
 }
 
 export const PLANNER_MARKS: readonly LegendMark[] = [
   { id: 'Paid', icon: PAYMENT_ICONS.Paid, labelKey: 'planner.payment.Paid' },
   { id: 'Partial', icon: PAYMENT_ICONS.Partial, labelKey: 'planner.payment.Partial' },
   { id: 'None', icon: PAYMENT_ICONS.None, labelKey: 'planner.payment.None' },
-  { id: 'clipped', labelKey: 'planner.legend.clipped' },
+  { id: 'cleaning', icon: Sparkles, labelKey: 'planner.legend.cleaning' },
+  { id: 'clipped', icon: ChevronRight, labelKey: 'planner.legend.clipped' },
+];
+
+export const PLANNER_PHONE_MARKS: readonly LegendMark[] = [
+  { id: 'cleaning', icon: Sparkles, labelKey: 'planner.legend.cleaningGap' },
+  { id: 'blocked', icon: Lock, labelKey: 'stayJourney.strip.blocked' },
+  { id: 'clipped', icon: ChevronRight, labelKey: 'planner.legend.clipped' },
+  { id: 'owner', icon: Home, labelKey: 'planner.legend.owner' },
+  ...PLANNER_MARKS.slice(0, 3),
 ];

@@ -1,5 +1,5 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
 import { useState, type FormEvent } from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -42,23 +42,14 @@ export function CancelInterventionDialog({ request, onClose }: CancelInterventio
 
   return (
     <Dialog open onOpenChange={(open) => !open && !cancel.isPending && onClose()}>
-      <DialogContent data-testid="intervention-cancel-dialog">
+      <DialogContent className={DESK_DIALOG} data-testid="intervention-cancel-dialog">
         <form onSubmit={submit} className="grid gap-4" noValidate>
           <DialogHeader>
             <DialogTitle>{t('interventions.cancel.title')}</DialogTitle>
             <DialogDescription>{t('interventions.cancel.description')}</DialogDescription>
           </DialogHeader>
 
-          <ul role="list" aria-label={t('interventions.cancel.consequences.label')} className="grid gap-2" data-testid="intervention-cancel-consequences">
-            {consequences.map((consequence) => (
-              <li key={consequence} className="flex items-start gap-2 text-sm">
-                <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                <span className="min-w-0 break-words">{consequence}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="space-y-2">
+          <div className="grid gap-1.5">
             <Label htmlFor="intervention-cancel-reason">{t('interventions.cancel.reason')}</Label>
             <Textarea
               id="intervention-cancel-reason"
@@ -69,16 +60,24 @@ export function CancelInterventionDialog({ request, onClose }: CancelInterventio
               aria-describedby="intervention-cancel-reason-hint"
               data-testid="intervention-cancel-reason"
             />
-            <p id="intervention-cancel-reason-hint" className="text-sm text-foreground/70">
+            <p aria-hidden="true" className="text-right text-xs font-semibold tabular-nums text-muted-foreground">{reason.length}/{CANCEL_REASON_MAX_LENGTH}</p>
+            <p id="intervention-cancel-reason-hint" className="text-xs text-muted-foreground">
               {t('interventions.cancel.reasonHint', { max: CANCEL_REASON_MAX_LENGTH })}
             </p>
+          </div>
+
+          <div className="space-y-1.5" data-testid="intervention-cancel-consequences">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('interventions.cancel.consequences.label')}</h3>
+            <ul className="list-disc space-y-1 pl-4.5 text-[13px]">
+              {consequences.map((consequence) => <li key={consequence} className="wrap-break-word">{consequence}</li>)}
+            </ul>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={cancel.isPending}>
               {t('interventions.cancel.back')}
             </Button>
-            <Button type="submit" variant="destructive" disabled={!trimmed} loading={cancel.isPending} data-testid="intervention-cancel-confirm">
+            <Button type="submit" variant="danger-outline" disabled={!trimmed} loading={cancel.isPending} data-testid="intervention-cancel-confirm">
               {t('interventions.cancel.confirm')}
             </Button>
           </DialogFooter>

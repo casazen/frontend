@@ -12,7 +12,7 @@ import type {
   ServiceRequestStatus,
 } from '@/types/service-request';
 import { requestTitle } from '@/features/supplier/requests/request-model';
-import { PRICE_BASIS_KEYS, whenText } from '../long-rent/long-rent-request-model';
+import { whenText } from '../long-rent/long-rent-request-model';
 import { NO_PROPERTY, requestInterventionPath } from './paths';
 import { isWithoutProperty, noPropertyLabel } from '../lib/place';
 
@@ -100,15 +100,6 @@ export function canDo(request: Pick<ServiceRequest, 'availableActions'>, action:
   return request.availableActions?.includes(action) ?? false;
 }
 
-export function waitsForHost(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>): boolean {
-  const kind = hostActionKind(request);
-  return kind === 'acceptProposal' || kind === 'confirmFinalAmount' || kind === 'pay' || kind === 'markPaid';
-}
-
-export function isOver(status: ServiceRequestStatus): boolean {
-  return status === 'Pagato' || status === 'Rifiutato' || status === 'Annullato';
-}
-
 export interface HostPermissions {
   canManage: boolean;
   canRequest: boolean;
@@ -167,22 +158,6 @@ export function stayLabel(stay: NonNullable<ServiceRequest['stay']>, language: s
   return [stay.guestName.trim(), dates].filter(Boolean).join(' · ');
 }
 
-const PAYMENT_MODE_KEYS: Readonly<Record<string, string>> = {
-  Online: 'longRentRequests.detail.paymentMode.Online',
-  Manual: 'longRentRequests.detail.paymentMode.Manual',
-};
-
-const PAYMENT_MODE_KNOWN: ReadonlySet<string> = new Set(['PresoInCarico', 'InCorso', 'Completato', 'Pagato']);
-
-export function paymentModeKey(request: Pick<ServiceRequest, 'status' | 'paymentMode'>): string | undefined {
-  const mode = request.paymentMode;
-  return PAYMENT_MODE_KNOWN.has(request.status) && mode && Object.prototype.hasOwnProperty.call(PAYMENT_MODE_KEYS, mode) ? PAYMENT_MODE_KEYS[mode] : undefined;
-}
-
-export function priceBasisKey(request: Pick<ServiceRequest, 'price'>): string | null {
-  const basis = request.price?.basis;
-  return basis && Object.prototype.hasOwnProperty.call(PRICE_BASIS_KEYS, basis) ? PRICE_BASIS_KEYS[basis] : null;
-}
 
 const STEP_CAPTION: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 

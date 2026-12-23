@@ -3,21 +3,19 @@ import { useEffect, useMemo, type ChangeEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Globe, Home, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import { Globe, MapPin, Sparkles } from 'lucide-react';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { DeskPill } from '@/components/shared/desk/desk';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { PartnerCard } from '@/features/marketplace/components/partner-card';
 import { countByCategory } from '@/features/marketplace/lib/category-groups';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
-import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyEditPath } from '@/features/properties/properties-paths';
 import { formatStayDate } from '@/lib/stay-dates';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
-import { displayableMediaUrls } from '@/lib/media-url';
 import { usePartnersByServiceCategory } from '@/queries/use-marketplace';
 import { useProperties } from '@/queries/use-properties';
 import { useServiceCategories } from '@/queries/use-service-categories';
@@ -65,8 +63,6 @@ export function PropertyStep() {
         {list.map((property) => (
           <ChoiceCard
             key={property.id}
-            icon={Home}
-            media={displayableMediaUrls(property.photoUrls).length > 0 ? <PropertyThumb photoUrls={property.photoUrls} /> : undefined}
             title={property.name}
             description={[property.city, property.address].filter(Boolean).join(' · ')}
             value={property.id}
@@ -77,8 +73,7 @@ export function PropertyStep() {
         ))}
         {allowWithoutProperty ? (
           <ChoiceCard
-            icon={MapPin}
-            title={t('requestWizard.property.none.title')}
+            title={<span className="inline-flex items-center gap-1"><MapPin aria-hidden="true" className="size-4" />{t('requestWizard.property.none.title')}</span>}
             description={t('requestWizard.property.none.text')}
             value={NO_PROPERTY}
             data-testid="request-property-none"
@@ -130,9 +125,9 @@ export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) 
 
   return (
     <div className="flex flex-col gap-4">
+      {aiAccess !== false && <RequestAssistCard onUse={onChannel} />}
       <ChoiceGroup legend={t('requestWizard.channel.legend')} minCardWidth={16}>
         <ChoiceCard
-          icon={ShieldCheck}
           name="request-channel"
           value="casazen"
           checked={channel === 'casazen'}
@@ -141,7 +136,7 @@ export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) 
           title={
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {t('requestWizard.channel.casazen.title')}
-              {noNetwork ? null : <Badge variant="outline">{t('requestWizard.channel.recommended')}</Badge>}
+              {noNetwork ? null : <DeskPill tone="success">{t('requestWizard.channel.recommended')}</DeskPill>}
             </span>
           }
           description={noNetwork ? t('requestWizard.channel.casazen.none') : t('requestWizard.channel.casazen.text')}
@@ -149,7 +144,6 @@ export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) 
         />
         {offerExternal ? (
           <ChoiceCard
-            icon={Globe}
             name="request-channel"
             value="external"
             checked={channel === 'external'}
@@ -174,7 +168,6 @@ export function ChannelStep({ channel, explicit, onChannel }: ChannelStepProps) 
         </Alert>
       ) : null}
 
-      {aiAccess !== false && <RequestAssistCard onUse={onChannel} />}
     </div>
   );
 }
@@ -206,7 +199,7 @@ export function ServiceStep({ channel }: { channel: RequestChannel }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <ChoiceGroup legend={t('requestWizard.service.legend')} minCardWidth={13}>
+      <ChoiceGroup legend={t('requestWizard.service.legend')} minCardWidth={15} phoneColumns={2}>
         {shown.map((code) => (
           <ChoiceCard
             key={code}
@@ -258,6 +251,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
   const suppliers = useRequestSuppliers(propertyScopeOf(propertyId), category);
   const { partnersFor } = usePartnersByServiceCategory();
   const partners = partnersFor(category);
+  const city = useWizardProperty(propertyId)?.city;
 
   if (suppliers.isPending) return <SkeletonLine lines={4} label={t('requestWizard.who.loadingSuppliers')} />;
   if (suppliers.isError) {
@@ -316,7 +310,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
         </Alert>
       ) : null}
       {items.length > 1 ? <p className="text-sm text-foreground/70">{t('requestWizard.proposals.ranking')}</p> : null}
-      <SupplierChoices items={items} chosen={chosen} onChoose={choose} name="request-supplier" testIdPrefix="request-supplier" />
+      <SupplierChoices items={items} chosen={chosen} onChoose={choose} name="request-supplier" testIdPrefix="request-supplier" city={city} />
       <FormFieldError error={formState.errors.supplierOrgId} />
       {partners.length > 0 ? (
         <p className="text-sm text-foreground/70">
@@ -341,7 +335,7 @@ export function PartnersStep({ goTo }: { goTo: (stepId: string) => void }) {
   return (
     <div className="space-y-4" data-testid="request-partners">
       {aiAccess !== false && <AssistChoiceLine goTo={goTo} />}
-      <Alert variant="info">{t('requestWizard.partners.how')}</Alert>
+      <Alert variant="info" icon={Globe}>{t('requestWizard.partners.how')}</Alert>
       {partners.length > 0 ? (
         <ul role="list" className="grid list-none gap-3 sm:grid-cols-2">
           {partners.map((partner) => (

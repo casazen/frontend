@@ -377,8 +377,6 @@ test.describe('Marketplace suppliers (#340)', () => {
     await expect(page.getByTestId('request-wizard')).toHaveAttribute('data-step', 'channel', { timeout: 15_000 });
 
     await expect(page.getByTestId('request-assist')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('request-assist-text')).toHaveCount(0);
-    await page.getByTestId('request-assist-open').click();
     const words = 'Serve una pulizia profonda della casa per sabato mattina';
     await page.getByTestId('request-assist-text').fill(words);
     await page.getByTestId('request-assist-submit').click();

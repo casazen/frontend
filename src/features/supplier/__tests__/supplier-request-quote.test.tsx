@@ -236,9 +236,8 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     const dispute = await screen.findByTestId('supplier-dispute');
     expect(fetchDispute).toHaveBeenCalledWith(ID);
     expect(document.activeElement).toContainElement(dispute);
-    expect(screen.getByTestId('supplier-request-now')).toHaveTextContent('Chiusa con rimborso');
-    expect(screen.getByTestId('supplier-dispute-money')).toHaveTextContent('Servizio rimborsato al cliente per 200 €');
-    expect(screen.getByTestId('supplier-request-price')).toHaveTextContent('Prezzo del servizio200 €');
+    expect(screen.getByTestId('supplier-request-now')).toHaveTextContent('Per questo lavoro non ricevi un pagamento');
+    expect(screen.getByTestId('supplier-request-now')).toHaveTextContent('gli tornano i 200,00 € del tuo prezzo');
     expect(screen.getByTestId('supplier-request-payment-amount')).toHaveTextContent('200 €');
     expect(screen.getByTestId('supplier-request-payment-state')).toHaveTextContent(/^Rimborsato$/);
     expect(screen.getByTestId('supplier-request-payment')).not.toHaveTextContent('220 €');
@@ -252,8 +251,7 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     renderPage();
 
     const quote = await screen.findByTestId('supplier-request-quote');
-    const focus = screen.getByTestId('supplier-request-now');
-    expect(within(focus).getByTestId('supplier-request-reject')).toBeInTheDocument();
+    expect(screen.getByTestId('supplier-request-reject')).toBeInTheDocument();
     fireEvent.click(quote);
     expect(screen.queryByTestId('supplier-request-take')).not.toBeInTheDocument();
     const sheet = await screen.findByTestId('quote-sheet');
@@ -288,7 +286,7 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     );
     await waitFor(() => expect(screen.getByTestId('supplier-request-now')).toHaveTextContent('Aspetta la risposta del cliente'));
     expect(screen.queryByTestId('quote-sheet')).not.toBeInTheDocument();
-    expect(screen.getByTestId('supplier-request-quote-total')).toHaveTextContent('100,50 €');
+    expect(screen.getByTestId('supplier-request-pay')).toHaveTextContent('100,50 €');
     expect(screen.queryByTestId('supplier-request-take')).not.toBeInTheDocument();
   });
 
@@ -298,9 +296,8 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
 
     const now = await screen.findByTestId('supplier-request-now');
     expect(now).toHaveTextContent('Aspetta la risposta del cliente');
-    expect(screen.getByTestId('supplier-request-quote-deadline')).toHaveTextContent('non c’è un termine');
     expect(screen.getByTestId('supplier-request-history')).toHaveTextContent('Hai inviato un preventivo');
-    expect(screen.getByTestId('supplier-request-price')).toHaveTextContent('100,50 €');
+    expect(screen.getByTestId('supplier-request-pay')).toHaveTextContent('100,50 €');
 
     fireEvent.click(screen.getByTestId('supplier-request-edit-quote'));
     const sheet = await screen.findByTestId('quote-sheet');
@@ -340,7 +337,7 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     renderPage();
     fireEvent.click(await screen.findByTestId('supplier-request-record-payment'));
     const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Registra l’incasso' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Conferma' }));
     await waitFor(() => expect(requestsApi.recordOfflineServiceRequestPayment).toHaveBeenCalledWith(ID, undefined));
   });
 
@@ -393,7 +390,7 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     expect(screen.getByTestId('supplier-request-payment-commission')).toHaveTextContent('20 € (10 %)');
     expect(screen.getByTestId('supplier-request-payment-net')).toHaveTextContent('200 €');
     expect(screen.getByTestId('supplier-request-payment-amount')).toHaveTextContent('220 €');
-    expect(screen.getByTestId('supplier-request-price')).toHaveTextContent('220 €');
+    expect(screen.getByTestId('supplier-request-pay')).toHaveTextContent('220,00 €');
   });
 
   it('SupplierRequestDetailPage_PaymentPanel_ShowsTheFiguresOfTheServerAsTheyCome', async () => {

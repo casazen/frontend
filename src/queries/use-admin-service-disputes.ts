@@ -48,6 +48,7 @@ export function useResolveAdminServiceDispute(id: string) {
     onError: (error) => toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('admin.serviceDisputes.resolve.error')),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: DISPUTES_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'service-payments'] });
     },
   });
 }

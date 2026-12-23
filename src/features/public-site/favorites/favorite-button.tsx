@@ -21,11 +21,13 @@ export function FavoriteButton({
   propertyId,
   propertyName,
   className,
+  labelled = false,
 }: {
   site: string;
   propertyId: string;
   propertyName: string;
   className?: string;
+  labelled?: boolean;
 }) {
   const { t } = useTranslation();
   const embed = useEmbed();
@@ -52,12 +54,13 @@ export function FavoriteButton({
       type="button"
       aria-pressed={saved}
       aria-label={saved ? t('favorites.remove', { name: propertyName }) : t('favorites.add', { name: propertyName })}
-      className={cn('public-heart grid place-items-center', popping && 'is-pop', className)}
+      className={cn(labelled ? 'public-heart-action' : 'public-heart grid place-items-center', popping && 'is-pop', className)}
       onClick={press}
       onAnimationEnd={() => setPopping(false)}
       data-testid="favorite-button"
     >
       <Heart className="h-5 w-5" aria-hidden />
+      {labelled ? <span aria-hidden="true">{t(saved ? 'favorites.inSaved' : 'favorites.save')}</span> : null}
     </button>
   );
 }

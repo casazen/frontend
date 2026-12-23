@@ -26,6 +26,10 @@ export interface AdminServiceDispute {
   decisionDueAt: string | null;
   overdue: boolean;
   resolvedAt: string | null;
+  /** When CasaZen gives the money back by itself, if nobody has decided. */
+  autoRefundAt?: string | null;
+  serviceName?: string | null;
+  category?: string | null;
   amountCents: number;
   netCents: number;
   refundedCents: number;
@@ -63,7 +67,7 @@ export interface AdminServiceDisputeDetail extends AdminServiceDispute {
   supplierReply: string | null;
   adminNote: string | null;
   resolvedByUserId: string | null;
-  category?: string | null;
+  resolvedByName?: string | null;
   supplierOffer?: ServiceDisputeOffer | null;
   redoAnswer?: ServiceDisputeRedoAnswer | null;
   redoAnsweredAt?: string | null;

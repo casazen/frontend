@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { TILE_PRESS_FEEDBACK } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { ChoiceLookContext } from './choice-look';
 
 export interface ChoiceCardProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'title' | 'className'> {
   type?: 'radio' | 'checkbox';
@@ -29,6 +30,27 @@ export const ChoiceCard = React.forwardRef<HTMLInputElement, ChoiceCardProps>(fu
   { type = 'radio', title, description, icon: Icon, media, className, ...input },
   ref,
 ) {
+  const look = React.useContext(ChoiceLookContext);
+  if (look === 'row') {
+    return (
+      <label
+        className={cn(
+          'relative flex min-h-11 min-w-0 cursor-pointer items-start gap-3 rounded-lg border border-border-strong bg-card px-3.5 py-3 text-left hover:bg-surface-2',
+          'has-checked:border-(--ink-800) has-checked:bg-surface-2 has-checked:shadow-[inset_0_0_0_1px_var(--ink-800)]',
+          'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+          'has-disabled:cursor-not-allowed has-disabled:opacity-60',
+          className,
+        )}
+      >
+        <input ref={ref} type={type} className="mt-0.5 size-4.5 shrink-0 accent-(--ink-800) outline-none" {...input} />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          {Icon ? <Icon aria-hidden="true" className="size-4.5 text-foreground/70" strokeWidth={1.75} /> : null}
+          <span className="wrap-break-word text-sm font-bold leading-normal text-foreground/85">{title}</span>
+          {description ? <span className="wrap-break-word text-[13px] leading-normal text-muted-foreground">{description}</span> : null}
+        </span>
+      </label>
+    );
+  }
   return (
     <label
       className={cn(
@@ -73,16 +95,23 @@ export interface ChoiceGroupProps {
   legend: React.ReactNode;
   legendVisible?: boolean;
   minCardWidth?: number;
+  /** Two choices on a line of a phone, where the flow draws them as rows: they show their icon and not the radio. */
+  phoneColumns?: 2;
   children: React.ReactNode;
   className?: string;
 }
 
-export function ChoiceGroup({ legend, legendVisible = false, minCardWidth = 11, children, className }: ChoiceGroupProps) {
+export function ChoiceGroup({ legend, legendVisible = false, minCardWidth = 11, phoneColumns, children, className }: ChoiceGroupProps) {
+  const row = React.useContext(ChoiceLookContext) === 'row';
   return (
     <fieldset className={cn('m-0 min-w-0 border-0 p-0', className)}>
-      <legend className={legendVisible ? 'mb-2 text-sm font-medium' : 'sr-only'}>{legend}</legend>
+      <legend className={row ? 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground' : legendVisible ? 'mb-2 text-sm font-medium' : 'sr-only'}>{legend}</legend>
       <div
-        className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--choice-min)),1fr))]"
+        className={cn(
+          row ? 'gap-2' : 'gap-3',
+          'grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--choice-min)),1fr))]',
+          row && phoneColumns && 'max-md:grid-cols-2! max-md:[&_input]:absolute max-md:[&_input]:opacity-0',
+        )}
         style={{ '--choice-min': `${minCardWidth}rem` } as React.CSSProperties}
       >
         {children}

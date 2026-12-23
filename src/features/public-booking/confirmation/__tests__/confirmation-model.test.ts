@@ -15,13 +15,18 @@ import type { PublicPropertyDetailDto } from '@/types';
 const immediate = { paymentOption: 'Immediate', deferredChargeDate: null } as const;
 const onSite = { paymentOption: 'OnSite', deferredChargeDate: null } as const;
 const deferred = { paymentOption: 'OnCancellationDeadline', deferredChargeDate: '2026-10-17' } as const;
+const deposit = { paymentOption: 'Deposit', deferredChargeDate: '2026-10-17' } as const;
+const depositSettled = { paymentOption: 'Deposit', deferredChargeDate: null } as const;
+type Payment = typeof immediate | typeof onSite | typeof deferred | typeof deposit | typeof depositSettled;
 const stayDays = { checkInDate: '2026-10-24', checkOutDate: '2026-10-27' } as const;
 
 describe('confirmationVariant', () => {
-  it.each<[OutcomeView, typeof immediate | typeof onSite | typeof deferred, ConfirmationVariant]>([
+  it.each<[OutcomeView, Payment, ConfirmationVariant]>([
     ['confirmed', immediate, 'ok'],
     ['confirmed', onSite, 'ok'],
     ['confirmed', deferred, 'later'],
+    ['confirmed', deposit, 'later'],
+    ['confirmed', depositSettled, 'ok'],
     ['awaitingEmail', onSite, 'email'],
     ['awaitingHost', onSite, 'wait'],
     ['processing', immediate, 'processing'],
@@ -48,10 +53,12 @@ describe('chipOf and ticketNote', () => {
     for (const view of views) expect(chipOf(view).kind).not.toBe('confirmed');
   });
 
-  it.each<[ConfirmationVariant, typeof immediate | typeof onSite | typeof deferred, string | null]>([
+  it.each<[ConfirmationVariant, Payment, string | null]>([
     ['ok', immediate, 'paid'],
     ['ok', onSite, 'onSite'],
     ['later', deferred, 'later'],
+    ['later', deposit, 'deposit'],
+    ['ok', depositSettled, 'paid'],
     ['email', onSite, 'request'],
     ['wait', onSite, 'request'],
     ['processing', immediate, 'processing'],

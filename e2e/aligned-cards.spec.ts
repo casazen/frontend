@@ -278,7 +278,7 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(demoUrl('/app/short-rent/settings/plan', 'short-stay'));
 
-      await page.getByTestId('account-billing-compare').locator(':scope > summary').click();
+      await expect(page.getByTestId('account-billing-compare')).toHaveAttribute('open');
       const cards = ['Starter', 'Pro', 'Scale'].map((tier) => page.getByTestId(`plan-card-${tier}`));
       await expect(cards[1].getByText('Questo piano non è acquistabile al momento.')).toBeVisible();
 

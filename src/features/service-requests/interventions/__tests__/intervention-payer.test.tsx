@@ -9,7 +9,8 @@ import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { expectNoAxeViolations } from '@/test/axe';
 import type { ServiceRequest, SupplierPicker } from '@/types/service-request';
-import { InterventionCards } from '../intervention-cards';
+import { InterventionPayerSection } from '../intervention-payer';
+import { ChangeSupplierButton } from '../reassign-supplier';
 import { mayReassign, payerLocked, payerOf, payerProblemOf, reassignProblemOf } from '../intervention-payer-model';
 import { PayerChoice } from '../request/request-steps';
 import { toCreateRequest, requestProblemOf, type RequestValues } from '../request/request-model';
@@ -58,7 +59,8 @@ function renderCards(overrides: Partial<ServiceRequest> = {}, { flag = true, can
     <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, interventionPayer: flag }, isLoading: false }}>
       <QueryClientProvider client={client}>
         <MemoryRouter>
-          <InterventionCards request={{ ...REQUEST, ...overrides }} canEdit={canEdit} />
+          <InterventionPayerSection request={{ ...REQUEST, ...overrides }} canEdit={canEdit} />
+          <ChangeSupplierButton request={{ ...REQUEST, ...overrides }} canEdit={canEdit} />
         </MemoryRouter>
       </QueryClientProvider>
     </FeatureFlagsContext.Provider>,

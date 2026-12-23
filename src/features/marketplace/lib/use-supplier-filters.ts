@@ -10,7 +10,6 @@ export interface SupplierFilters {
   verifiedOnly: boolean;
   setSort: (sort: SupplierPickerSort) => void;
   setVerifiedOnly: (verifiedOnly: boolean) => void;
-  active: number;
 }
 
 /**
@@ -43,6 +42,5 @@ export function useSupplierFilters(): SupplierFilters {
     verifiedOnly,
     setSort: (next) => write(MARKETPLACE_SORT_PARAM, next === SUPPLIER_SORTS[0] ? null : next),
     setVerifiedOnly: (next) => write(MARKETPLACE_VERIFIED_PARAM, next ? '1' : null),
-    active: (sort === SUPPLIER_SORTS[0] ? 0 : 1) + (verifiedOnly ? 1 : 0),
   };
 }

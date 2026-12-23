@@ -3,9 +3,11 @@ import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { FilterRow, FilterSearchInput, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -215,11 +217,12 @@ export function FlowStatusTable({ initialFlow = null, onActivate }: FlowStatusTa
         })}
       </ul>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-        <label className="min-w-0 flex-1 space-y-1 text-sm font-medium">
-          <span>{t('onboardingPlan.summary.filters.search')}</span>
-          <Input
-            type="search"
+      <FilterRow
+        label={t('listView.filters.title')}
+        search={
+          <FilterSearchInput
+            label={t('onboardingPlan.summary.filters.search')}
+            placeholder={t('onboardingPlan.summary.filters.search')}
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -227,44 +230,42 @@ export function FlowStatusTable({ initialFlow = null, onActivate }: FlowStatusTa
             }}
             data-testid="flow-search"
           />
-        </label>
-        <label className="space-y-1 text-sm font-medium">
-          <span>{t('onboardingPlan.summary.filters.flow')}</span>
-          <select
-            className="block h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
-            value={flow}
-            onChange={(event) => choose(event.target.value as OnboardingFlowKey | 'all')}
-            data-testid="flow-filter-flow"
-          >
-            <option value="all">{t('onboardingPlan.summary.filters.allFlows')}</option>
-            {available.map((key) => (
-              <option key={key} value={key}>
-                {t(flowNameKey(key))}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm font-medium">
-          <span>{t('onboardingPlan.summary.filters.state')}</span>
-          <select
-            className="block h-11 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60"
-            value={state}
-            disabled={!single}
-            onChange={(event) => {
-              setState(event.target.value as OnboardingFlowState | 'all');
-              setPage(1);
-            }}
-            data-testid="flow-filter-state"
-          >
-            <option value="all">{t('onboardingPlan.summary.filters.allStates')}</option>
-            {ONBOARDING_FLOW_STATES.map((key) => (
-              <option key={key} value={key}>
-                {t(`onboardingPlan.flows.states.${key}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+        }
+        end={
+          <FiltersMenu count={(single ? 1 : 0) + (state === 'all' ? 0 : 1)} onClear={single ? () => choose('all') : undefined} triggerTestId="flow-filters-button" panelTestId="flow-filters-panel">
+            <FiltersFields>
+              <Field label={t('onboardingPlan.summary.filters.flow')}>
+                <Select value={flow} onChange={(event) => choose(event.target.value as OnboardingFlowKey | 'all')} data-testid="flow-filter-flow">
+                  <option value="all">{t('onboardingPlan.summary.filters.allFlows')}</option>
+                  {available.map((key) => (
+                    <option key={key} value={key}>
+                      {t(flowNameKey(key))}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t('onboardingPlan.summary.filters.state')}>
+                <Select
+                  value={state}
+                  disabled={!single}
+                  onChange={(event) => {
+                    setState(event.target.value as OnboardingFlowState | 'all');
+                    setPage(1);
+                  }}
+                  data-testid="flow-filter-state"
+                >
+                  <option value="all">{t('onboardingPlan.summary.filters.allStates')}</option>
+                  {ONBOARDING_FLOW_STATES.map((key) => (
+                    <option key={key} value={key}>
+                      {t(`onboardingPlan.flows.states.${key}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </FiltersFields>
+          </FiltersMenu>
+        }
+      />
 
       {body}
 

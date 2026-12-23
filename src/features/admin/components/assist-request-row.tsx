@@ -45,6 +45,11 @@ export function AssistRequestRow({ request, now, primary, onOpen }: AssistReques
         <p data-testid="assist-row-when">
           {[request.propertyName, when, valid ? formatRelative(requestedAt, new Date(now), i18n.language) : null].filter(Boolean).join(' · ')}
         </p>
+        {request.orgName || request.assignedToName ? (
+          <p className="break-words" data-testid="assist-row-org">
+            {[request.orgName, request.assignedToName ? t('onboardingPlan.assist.row.assignedTo', { name: request.assignedToName }) : null].filter(Boolean).join(' · ')}
+          </p>
+        ) : null}
         <p className="break-words" data-testid="assist-row-part">
           {isOnboardingPartKey(request.part) ? t('onboardingPlan.assist.row.part', { part: t(partTitleKey(request.part)) }) : t('onboardingPlan.assist.row.partUnknown')}
         </p>

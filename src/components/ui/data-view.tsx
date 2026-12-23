@@ -38,6 +38,8 @@ export interface DataViewProps<Row> {
   selectable?: boolean;
   selected?: readonly string[];
   onSelectedChange?: (keys: string[]) => void;
+  /** What «select all» selects when `rows` is one page of a longer list. */
+  allRowKeys?: readonly string[];
   rowLabel?: (row: Row) => string;
   bulkActions?: (selectedRows: Row[]) => React.ReactNode;
 
@@ -161,6 +163,7 @@ export function DataView<Row>({
   selectable = false,
   selected,
   onSelectedChange,
+  allRowKeys,
   rowLabel,
   bulkActions,
   isLoading = false,
@@ -204,7 +207,7 @@ export function DataView<Row>({
     onSelectedChange?.(keys);
   };
   const chosen = new Set(selectedKeys);
-  const allKeys = shownRows.map(rowKey);
+  const allKeys = allRowKeys ?? shownRows.map(rowKey);
   const allChosen = allKeys.length > 0 && allKeys.every((key) => chosen.has(key));
   const someChosen = allKeys.some((key) => chosen.has(key));
   const toggleRow = (key: string) => select(chosen.has(key) ? selectedKeys.filter((k) => k !== key) : [...selectedKeys, key]);

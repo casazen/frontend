@@ -116,7 +116,7 @@ describe('BookingCard', () => {
     vi.clearAllMocks();
   });
 
-  it('puts the quoted total and missing tax ahead of checkout without a duplicate price', async () => {
+  it('puts the quoted total and missing tax ahead of checkout', async () => {
     vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
       ...quote,
       lines: [],
@@ -126,9 +126,9 @@ describe('BookingCard', () => {
     renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2', property, 'property');
     const total = await screen.findByTestId('price-breakdown-total');
     expect(total).toHaveTextContent('507');
-    expect(screen.queryByTestId('booking-price')).not.toBeInTheDocument();
+    expect(screen.getByTestId('booking-price')).toHaveTextContent('507');
     expect(screen.getByTestId('tourist-tax-line')).toHaveTextContent('Esclusa dal totale');
-    const cta = screen.getByRole('link', { name: 'Vai alla prenotazione' });
+    const cta = screen.getByRole('link', { name: 'Prenota' });
     expect(total.compareDocumentPosition(cta)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(cta).toHaveAttribute('href', expect.stringContaining('checkin=2026-10-16&checkout=2026-10-19&guests=2'));
   });

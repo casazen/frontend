@@ -68,6 +68,9 @@ export interface CinComplianceItem {
   propertyName: string;
   ownerId: string;
   ownerEmail: string;
+  ownerName?: string | null;
+  orgId?: string | null;
+  orgName?: string | null;
   cinCode: string | null;
   cinStatus: 'valid' | 'missing' | 'invalid';
   city: string;

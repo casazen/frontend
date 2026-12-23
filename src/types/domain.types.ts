@@ -44,6 +44,7 @@ export interface PublicUrls {
 type OwnerLoginHostState = 'NotRequested' | 'Pending' | 'Ready' | 'Failed';
 
 interface DomainSurfacesEffective {
+  bookingSite?: boolean;
   guestArea: boolean;
   ownerPortal: boolean;
   ownerLoginReady: boolean;
@@ -51,6 +52,7 @@ interface DomainSurfacesEffective {
 }
 
 export interface DomainSurfaces {
+  bookingSiteOnOwnDomain?: boolean;
   guestAreaOnOwnDomain: boolean;
   ownerPortalOnOwnDomain: boolean;
   useOwnDomainForLinks: boolean;
@@ -83,7 +85,7 @@ export interface SetOrgDomainRequest {
   subdomain?: string;
 }
 
-export type SetDomainSurfacesRequest = Pick<DomainSurfaces, 'guestAreaOnOwnDomain' | 'ownerPortalOnOwnDomain' | 'useOwnDomainForLinks'>;
+export type SetDomainSurfacesRequest = Pick<DomainSurfaces, 'bookingSiteOnOwnDomain' | 'guestAreaOnOwnDomain' | 'ownerPortalOnOwnDomain' | 'useOwnDomainForLinks'>;
 
 export type SetOrgTrackingRequest = OrgDomainTracking;
 
@@ -104,7 +106,7 @@ export interface ResolveHostResponse {
   planTier: string;
   embedEnabled?: boolean;
   tracking?: OrgDomainTracking | null;
-  surfaces?: { guestArea?: boolean; ownerPortal?: boolean } | null;
+  surfaces?: { bookingSite?: boolean; guestArea?: boolean; ownerPortal?: boolean } | null;
   ownerLoginReady?: boolean;
   branding: {
     logoUrl?: string | null;

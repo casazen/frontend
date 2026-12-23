@@ -13,10 +13,10 @@ export const DAY_RULE_LIMITS = {
   maxAdvance: 730,
 } as const;
 
-export const DAY_RULE_FIELDS = ['price', 'minNights', 'maxNights', 'closedToArrival', 'closedToDeparture', 'minAdvanceDays', 'maxAdvanceDays'] as const;
+export const DAY_RULE_FIELDS = ['price', 'minNights', 'maxNights', 'closedToArrival', 'closedToDeparture', 'closedToSale', 'minAdvanceDays', 'maxAdvanceDays'] as const;
 export type DayRuleField = (typeof DAY_RULE_FIELDS)[number];
 
-export type NumberRuleField = Exclude<DayRuleField, 'closedToArrival' | 'closedToDeparture'>;
+export type NumberRuleField = Exclude<DayRuleField, 'closedToArrival' | 'closedToDeparture' | 'closedToSale'>;
 
 export type FieldAction = 'Keep' | 'Set' | 'Clear';
 
@@ -36,6 +36,7 @@ export function emptyDayRules(): DayRulesValues {
     maxNights: KEEP,
     closedToArrival: KEEP,
     closedToDeparture: KEEP,
+    closedToSale: KEEP,
     minAdvanceDays: KEEP,
     maxAdvanceDays: KEEP,
   };
@@ -138,6 +139,7 @@ export const dayRulesSchema: ZodType<unknown, FieldValues> = z
     maxNights: ruleEditSchema,
     closedToArrival: ruleEditSchema,
     closedToDeparture: ruleEditSchema,
+    closedToSale: ruleEditSchema,
     minAdvanceDays: ruleEditSchema,
     maxAdvanceDays: ruleEditSchema,
   })
@@ -191,6 +193,7 @@ export function toFieldPatches(values: DayRulesValues): Pick<CalendarChangeReque
     maxNights: numberPatch('maxNights', values.maxNights),
     closedToArrival: flagPatch(values.closedToArrival),
     closedToDeparture: flagPatch(values.closedToDeparture),
+    ...(values.closedToSale.action === 'Keep' ? {} : { closedToSale: flagPatch(values.closedToSale) }),
     minAdvanceDays: numberPatch('minAdvanceDays', values.minAdvanceDays),
     maxAdvanceDays: numberPatch('maxAdvanceDays', values.maxAdvanceDays),
   };
@@ -217,6 +220,7 @@ export interface CurrentRules {
   maxNights: CurrentValue<number>;
   closedToArrival: CurrentValue<boolean>;
   closedToDeparture: CurrentValue<boolean>;
+  closedToSale: CurrentValue<boolean>;
   minAdvanceDays: CurrentValue<number>;
   maxAdvanceDays: CurrentValue<number>;
 }
@@ -230,6 +234,7 @@ export function currentRules(days: readonly CalendarDayInfo[]): CurrentRules {
     maxNights: currentOf(days.map((day) => day.maxNights)),
     closedToArrival: currentOf(days.map((day) => day.closedToArrival)),
     closedToDeparture: currentOf(days.map((day) => day.closedToDeparture)),
+    closedToSale: currentOf(days.map((day) => day.closedToSale ?? false)),
     minAdvanceDays: currentOf(days.map((day) => day.minAdvanceDays)),
     maxAdvanceDays: currentOf(days.map((day) => day.maxAdvanceDays)),
   };

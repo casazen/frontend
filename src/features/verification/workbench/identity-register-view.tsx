@@ -4,8 +4,9 @@ import { AlertTriangle, Download, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { FilterRow, FiltersFields, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
+import { Field } from '@/components/ui/field';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import type { IdentityRegisterAction, IdentityRegisterEntry, IdentityRegisterFilter } from '@/types/verification.types';
@@ -93,15 +94,9 @@ export function IdentityRegisterView({ bookingId }: { bookingId?: string }) {
 
   return (
     <section className="space-y-4" aria-labelledby="register-title" data-testid="identity-register">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="register-title" className="text-lg font-semibold">{t('verification.workbench.register.title')}</h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">{t('verification.workbench.register.description')}</p>
-        </div>
-        <Button type="button" variant="outline" loading={exporting} onClick={() => void exportCsv()} data-testid="register-export">
-          <Download aria-hidden="true" className="size-4" />
-          {t('verification.workbench.register.export')}
-        </Button>
+      <div>
+        <h2 id="register-title" className="text-lg font-semibold">{t('verification.workbench.register.title')}</h2>
+        <p className="max-w-2xl text-sm text-muted-foreground">{t('verification.workbench.register.description')}</p>
       </div>
 
       {data ? (
@@ -116,25 +111,43 @@ export function IdentityRegisterView({ bookingId }: { bookingId?: string }) {
         )
       ) : null}
 
-      <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
-        <div className="min-w-0 space-y-1.5">
-          <Label htmlFor="register-from">{t('verification.workbench.register.from')}</Label>
-          <Input id="register-from" type="date" value={from} max={to || undefined} onChange={(event) => update(() => setFrom(event.target.value))} />
-        </div>
-        <div className="min-w-0 space-y-1.5">
-          <Label htmlFor="register-to">{t('verification.workbench.register.to')}</Label>
-          <Input id="register-to" type="date" value={to} min={from || undefined} onChange={(event) => update(() => setTo(event.target.value))} />
-        </div>
-        <div className="min-w-0 space-y-1.5">
-          <Label htmlFor="register-action">{t('verification.workbench.register.actionFilter')}</Label>
-          <Select id="register-action" value={action} onChange={(event) => update(() => setAction(event.target.value as IdentityRegisterAction | ''))}>
-            <option value="">{t('verification.workbench.register.allActions')}</option>
-            {REGISTER_ACTIONS.map((value) => (
-              <option key={value} value={value}>{t(registerActionKey(value))}</option>
-            ))}
-          </Select>
-        </div>
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        end={
+          <FiltersMenu
+            count={[from || to, action].filter(Boolean).length}
+            onClear={from || to || action ? () => update(() => {
+              setFrom('');
+              setTo('');
+              setAction('');
+            }) : undefined}
+            triggerTestId="register-filters-button"
+            panelTestId="register-filters-panel"
+          >
+            <FiltersFields>
+              <Field label={t('verification.workbench.register.from')}>
+                <Input id="register-from" type="date" value={from} max={to || undefined} onChange={(event) => update(() => setFrom(event.target.value))} />
+              </Field>
+              <Field label={t('verification.workbench.register.to')}>
+                <Input id="register-to" type="date" value={to} min={from || undefined} onChange={(event) => update(() => setTo(event.target.value))} />
+              </Field>
+              <Field label={t('verification.workbench.register.actionFilter')}>
+                <Select id="register-action" value={action} onChange={(event) => update(() => setAction(event.target.value as IdentityRegisterAction | ''))}>
+                  <option value="">{t('verification.workbench.register.allActions')}</option>
+                  {REGISTER_ACTIONS.map((value) => (
+                    <option key={value} value={value}>{t(registerActionKey(value))}</option>
+                  ))}
+                </Select>
+              </Field>
+            </FiltersFields>
+            <FiltersSection title={t('listView.filters.export')}>
+              <FiltersItem icon={Download} disabled={exporting} aria-busy={exporting || undefined} className="disabled:opacity-50" onClick={() => void exportCsv()} data-testid="register-export">
+                {t('verification.workbench.register.export')}
+              </FiltersItem>
+            </FiltersSection>
+          </FiltersMenu>
+        }
+      />
 
       {register.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">

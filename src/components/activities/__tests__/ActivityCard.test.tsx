@@ -56,11 +56,15 @@ describe('ActivityCard', () => {
     ['Pending', 'In attesa'],
     ['InProgress', 'In corso'],
     ['Completed', 'Completata'],
-  ])('ActivityCard_Status%s_IsAnIconAndItsWords', (status, words) => {
+  ])('ActivityCard_Status%s_IsChosenWithItsWords', (status, words) => {
     renderCard({ status });
 
-    const badge = screen.getByTestId('activity-status-badge');
-    expect(badge).toHaveTextContent(words);
-    expect(badge.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('activity-status-select')).toHaveDisplayValue(words);
+  });
+
+  it('ActivityCard_Property_IsSaidWithItsNameAndNeverWithItsId', () => {
+    const { container } = renderCard({});
+    expect(screen.getByTestId('activity-property')).toHaveTextContent('Immobile non disponibile');
+    expect(container).not.toHaveTextContent('prop-1');
   });
 });

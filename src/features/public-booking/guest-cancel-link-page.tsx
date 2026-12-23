@@ -43,11 +43,6 @@ export function GuestCancelLinkPage() {
   const cancel = useCancelWithLink(bookingId, token);
 
   const sitePath = buildOrgBookingPath(orgSlug || org.slug);
-  const backToSite = (
-    <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
-      <Link to={sitePath}>{t('guestCancellation.link.backToSite', { name: org.displayName })}</Link>
-    </Button>
-  );
   const myBookings = (
     <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
       <Link to={buildGuestBookingsPath(orgSlug || org.slug)}>{t('guestCancellation.link.myBookings')}</Link>
@@ -89,7 +84,10 @@ export function GuestCancelLinkPage() {
   const open = data.cancellable || cancel.isSuccess;
 
   return (
-    <div className="mx-auto max-w-xl space-y-6" data-testid="guest-cancel-link-page">
+    <div className="max-w-2xl space-y-5" data-testid="guest-cancel-link-page">
+      <Link to={sitePath} className="public-site-link inline-flex min-h-11 items-center text-sm">
+        {t('guestCancellation.link.backToSite', { name: org.displayName })}
+      </Link>
       <header className="space-y-1">
         <h1 className="public-display text-balance text-3xl font-semibold leading-tight">{t('guestCancellation.link.title')}</h1>
         <p className="break-words text-[var(--cz-public-muted)]" data-testid="guest-cancel-link-stay">
@@ -109,7 +107,6 @@ export function GuestCancelLinkPage() {
         )}
       </div>
 
-      {!data.cancellable && <div className="flex justify-center">{backToSite}</div>}
     </div>
   );
 }

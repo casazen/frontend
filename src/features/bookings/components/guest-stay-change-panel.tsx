@@ -70,9 +70,9 @@ export function GuestStayChangePanel({ booking, onApproved }: { booking: Pick<Bo
           </div>
         ))}
       </dl>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button size="sm" className="pointer-coarse:min-h-11" variant="outline" disabled={decision.isPending} onClick={() => decision.mutate('decline')}>{t('guestPortal.host.stayChangeDecline')}</Button>
-        <Button size="sm" className="pointer-coarse:min-h-11" disabled={decision.isPending} onClick={() => decision.mutate('approve')}>{t('guestPortal.host.stayChangeApprove')}</Button>
+      <div className="flex flex-wrap justify-end gap-2 max-md:*:flex-1">
+        <Button size="sm" className="pointer-coarse:min-h-11 max-md:border-danger-border max-md:text-danger-foreground" variant="outline" disabled={decision.isPending} onClick={() => decision.mutate('decline')}>{t('guestPortal.host.stayChangeDecline')}</Button>
+        <Button size="sm" className="pointer-coarse:min-h-11 max-md:bg-[var(--ink-700)] max-md:hover:bg-[var(--ink-800)]" disabled={decision.isPending} onClick={() => decision.mutate('approve')}>{t('guestPortal.host.stayChangeApprove')}</Button>
       </div>
       {decision.isError && <NoticeBar tone="danger">{t('guestPortal.host.stayChangeError')}</NoticeBar>}
     </InfoCard>

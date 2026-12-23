@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -140,16 +140,20 @@ export function PartPropertyTable({ partKey, flow, target, panelSteps = false, a
   return (
     <section className="min-w-0 space-y-3" aria-label={t('onboardingPlan.launch.properties.title', { flow: t(flowNameKey(flow)) })} data-testid="part-property-table">
       <h2 className="text-lg font-semibold">{t('onboardingPlan.launch.properties.title', { flow: t(flowNameKey(flow)) })}</h2>
-      <Input
-        type="search"
-        value={search}
-        onChange={(event) => {
-          setSearch(event.target.value);
-          setPage(1);
-        }}
-        aria-label={t('onboardingPlan.launch.properties.search')}
-        placeholder={t('onboardingPlan.launch.properties.search')}
-        data-testid="part-properties-search"
+      <FilterRow
+        label={t('listView.filters.title')}
+        search={
+          <FilterSearchInput
+            label={t('onboardingPlan.launch.properties.search')}
+            placeholder={t('onboardingPlan.launch.properties.search')}
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+            data-testid="part-properties-search"
+          />
+        }
       />
       {body}
       {query.data && total > PAGE_SIZE ? (

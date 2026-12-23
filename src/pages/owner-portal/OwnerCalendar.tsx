@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
-import { Field } from '@/components/ui/field';
+import { FilterRow } from '@/components/shared/filter-row';
 import { Select } from '@/components/ui/select';
 import { CalendarRuns } from '@/features/owner-portal/calendar-runs';
 import { calendarRuns, calendarWindow, currentData, type CalendarPeriodId, CALENDAR_PERIODS } from '@/features/owner-portal/owner-portal-model';
@@ -95,9 +95,11 @@ export function OwnerCalendar() {
         <PortalNotice state="unavailable" testId="owner-calendar-unknown-property" />
       ) : known ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('ownerPortal.calendar.property')}>
+          <FilterRow
+            label={t('listView.filters.title')}
+            start={
               <Select
+                aria-label={t('ownerPortal.calendar.property')}
                 value={known.id}
                 className="min-h-11"
                 onChange={(event) => void navigate(ownerPortalPaths.calendar(event.target.value), { replace: true })}
@@ -109,9 +111,10 @@ export function OwnerCalendar() {
                   </option>
                 ))}
               </Select>
-            </Field>
-            <Field label={t('ownerPortal.calendar.period')}>
+            }
+            end={
               <Select
+                aria-label={t('ownerPortal.calendar.period')}
                 value={periodId}
                 className="min-h-11"
                 onChange={(event) => setPeriodId(event.target.value as CalendarPeriodId)}
@@ -123,8 +126,8 @@ export function OwnerCalendar() {
                   </option>
                 ))}
               </Select>
-            </Field>
-          </div>
+            }
+          />
 
           <section aria-labelledby="owner-calendar-title" className="space-y-3">
             <h2 id="owner-calendar-title" className="text-xl font-semibold">

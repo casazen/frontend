@@ -7,12 +7,13 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
+import { copyTextToClipboard } from '@/lib/utils';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { formatMoney } from '@/lib/money-format';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
-import { cn, copyTextToClipboard } from '@/lib/utils';
 import { useRemindPayment } from '@/queries/use-booking-workspace';
 import { useCreatePaymentLink } from '@/queries/use-bookings';
 import { usePaymentReceivables } from '@/queries/use-payment-receivables';
@@ -246,34 +247,15 @@ export function ReceivablesSection(props: ReceivablesSectionProps) {
   return (
     <section aria-labelledby="receivables-title" className="space-y-3" data-testid="payment-receivables">
       <h2 id="receivables-title" className="text-lg font-semibold tracking-tight">{t('payment.receivables.title')}</h2>
-      <div role="group" aria-label={t('payment.receivables.filtersLabel')} className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-foreground/75" aria-hidden="true">{t('payment.receivables.filtersLabel')}</span>
-        {RECEIVABLE_PILLS.map((pill) => {
-          const active = filter === pill;
-          return (
-            <button
-              key={pill}
-              type="button"
-              aria-pressed={active}
-              onClick={() => go({ filter: active ? 'all' : pill })}
-              data-testid={`receivables-filter-${pill}`}
-              className={cn(
-                'inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm font-medium transition-colors sm:min-h-9',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                active ? 'border-(--ink-700) bg-(--ink-700) text-white' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
-              )}
-            >
-              {t(`payment.receivables.filters.${pill}`)}
-              {counts?.[pill] !== undefined ? (
-                <>
-                  {' '}
-                  <span className="ms-1 tabular-nums opacity-80" data-testid={`receivables-filter-${pill}-count`}>{counts[pill]}</span>
-                </>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        pillsLabel={t('payment.receivables.filtersLabel')}
+        pills={(['all', ...RECEIVABLE_PILLS] as const).map((pill) => (
+          <FilterPill key={pill} aria-pressed={filter === pill} count={counts?.[pill]} onClick={() => go({ filter: pill })} data-testid={`receivables-filter-${pill}`}>
+            {t(pill === 'all' ? 'listView.filters.all' : `payment.receivables.filters.${pill}`)}
+          </FilterPill>
+        ))}
+      />
 
       {receivables.isLoading ? (
         <div className="space-y-2" aria-busy="true" data-testid="receivables-loading">

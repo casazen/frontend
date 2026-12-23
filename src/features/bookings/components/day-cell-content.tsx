@@ -1,4 +1,4 @@
-import { LogIn, LogOut, SlidersHorizontal } from 'lucide-react';
+import { Ban, LogIn, LogOut, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CalendarDayInfo } from '@/types/calendar-days.types';
 import { dayCellText } from '../lib/day-layer';
@@ -22,6 +22,12 @@ export function DayCellContent({ info, currency, zoom }: DayCellContentProps) {
       {text.minNights ? (
         <span className="day-cell__min" data-testid="day-cell-min">
           {t('booking.calendar.day.minShort', { count: text.minNights })}
+        </span>
+      ) : null}
+      {info.closedToSale ? (
+        <span className="day-cell__flag" title={t('booking.calendar.day.closedToSale')} data-testid="day-cell-closed-sale">
+          <Ban aria-hidden="true" />
+          <span className="day-cell__flag-name">{t('booking.calendar.day.closedToSaleShort')}</span>
         </span>
       ) : null}
       {info.closedToArrival ? (

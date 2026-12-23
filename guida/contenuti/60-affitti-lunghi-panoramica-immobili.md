@@ -115,7 +115,7 @@ Gli **Interventi** sono i lavori di riparazione e manutenzione che affidi a un f
 
 **Non è un servizio di pronto intervento**: il fornitore ha un tempo per rispondere. Se c'è un'emergenza (perdita d'acqua, gas, corto circuito, pericolo per le persone) chiama subito un tecnico o i soccorsi (112); la richiesta la apri dopo, se serve.
 
-La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il **prossimo passo** e a chi tocca:
+La pagina elenca gli interventi con le pillole «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il **prossimo passo** e a chi tocca:
 - **In attesa che il fornitore risponda**: ha un tempo per rispondere; puoi premere «Sollecita».
 - **Il fornitore propone un altro orario**: «Accetta l'orario» oppure «Rifiuta» (se rifiuti, la richiesta resta in attesa di un'altra risposta).
 - **Il fornitore non è disponibile**: «Invia a un altro fornitore»; i dati restano compilati.

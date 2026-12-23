@@ -14,6 +14,7 @@ import { useApproveBookingRequest, useBookingCounts, useBookingList } from '@/qu
 import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingListItem, Property } from '@/types';
+import { useBookingLabels } from '@/queries/use-booking-labels';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
 import { useBookingFlowSettings } from './use-booking-flow-settings';
 import { BookingFlowError } from './components/booking-flow-error';
@@ -38,7 +39,9 @@ function BookingsListPage() {
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'booking.write');
   const viewsScope = useListViewsScope();
-  const workspace = useFeatureFlags().flags.bookingWorkspace;
+  const { flags } = useFeatureFlags();
+  const workspace = flags.bookingWorkspace;
+  const labels = useBookingLabels(flags.bookingLabels);
 
   const canReadProperties = hasPermission('short-rent', 'property.read');
   const properties = useProperties({ mode: 'short' }, { enabled: canReadProperties });
@@ -65,6 +68,7 @@ function BookingsListPage() {
     properties: canReadProperties && Array.isArray(properties.data) ? properties.data : NO_PROPERTIES,
     flow: flow.isSuccess ? flow.data : undefined,
     workspace,
+    labels: flags.bookingLabels ? labels.data : undefined,
   });
   const { state } = useListState(list);
   const ready = !properties.isLoading;

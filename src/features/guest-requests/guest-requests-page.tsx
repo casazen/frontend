@@ -3,6 +3,7 @@ import { Bell, Mail, Smartphone, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NOTIFICATION_PREFERENCES_PATH } from '@/features/profile/notification-preferences-model';
@@ -71,27 +72,15 @@ export function GuestRequestsPage() {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section className="@container flex min-w-0 flex-col gap-3.5" aria-label={t('guestRequests.listLabel')}>
-          <div role="group" aria-label={t('guestRequests.tabsLabel')} className="flex flex-wrap gap-2">
-            {GUEST_EXTRA_REQUEST_TABS.map((value) => {
-              const selected = value === tab;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={selected}
-                  data-testid={`guest-requests-tab-${value}`}
-                  onClick={() => chooseTab(value)}
-                  className={cn(
-                    'min-h-10 rounded-full border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 pointer-coarse:min-h-11',
-                    selected ? 'border-[var(--ink-700)] bg-[var(--ink-700)] text-white' : 'border-border-strong bg-card text-foreground hover:bg-muted',
-                  )}
-                >
-                  {t(TAB_TEXTS[value].labelKey)}
-                  {counts ? ` · ${counts[value] ?? 0}` : ''}
-                </button>
-              );
-            })}
-          </div>
+          <FilterRow
+            label={t('listView.filters.title')}
+            pillsLabel={t('guestRequests.tabsLabel')}
+            pills={GUEST_EXTRA_REQUEST_TABS.map((value) => (
+              <FilterPill key={value} aria-pressed={value === tab} count={counts ? counts[value] ?? 0 : undefined} onClick={() => chooseTab(value)} data-testid={`guest-requests-tab-${value}`}>
+                {t(TAB_TEXTS[value].labelKey)}
+              </FilterPill>
+            ))}
+          />
 
           {waitingForTarget || list.isPending ? (
             <div role="status" aria-busy="true" className="space-y-3.5">

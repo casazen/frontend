@@ -1,10 +1,12 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HostFiscalDelegation } from '@/features/fiscal/fiscal-delegation-panel';
 import { useTranslation } from 'react-i18next';
+import { ExternalLink } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { PAGE_MAIN_ASIDE } from '@/components/layout/page-columns';
 import { PlainSection } from '@/components/shared/calm';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { SectionCardsContext } from '@/contexts/section-cards-context';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/shared/brand-logo';
@@ -34,6 +36,8 @@ import { SubscriptionPaymentPanel } from '@/features/billing/payments/subscripti
 import { revealSubscriptionPayment } from '@/features/billing/payments/subscription-payment-model';
 import { isCheckoutSettled, useAccountSubscription } from './use-account-subscription';
 
+const SUMMARY_COLUMNS = 'grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]';
+
 export type AccountBillingView = 'summary' | 'plan' | 'details';
 
 function AccountBillingBody({ view }: { view: AccountBillingView }) {
@@ -48,6 +52,7 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
   const signup = commercialProfile?.commercialSignup;
   const { subscriptionQuery, checkoutReturn, timedOut } = useAccountSubscription();
   const portalMutation = useOpenBillingPortal(toBillingReturnPath(pathname));
+  const [methodSlot, setMethodSlot] = useState<HTMLDivElement | null>(null);
   const compareRef = useRef<HTMLDetailsElement>(null);
 
   const portal: PortalHandle = { open: () => portalMutation.mutate(), pending: portalMutation.isPending };
@@ -75,6 +80,8 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
     section.scrollIntoView?.({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     section.querySelector('summary')?.focus();
   };
+
+  const portalInHeader = inAppPayments && !!subscription && subscription.status !== 'none';
 
   let content: ReactNode;
   if (!subscription && subscriptionQuery.isError) {
@@ -105,6 +112,7 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
     );
     const planBlock = !confirming && (base31 && !recovering ? <BasePlan key={JSON.stringify([commercialProfile?.orgId, subscription.roomQuantity])}
               subscription={subscription}
+              usage={usage}
               editable={!!commercialProfile?.base31Purchasable?.includes(subscription.planTier === 'Agency' ? 'agency' : 'extra-home')
                 && (subscription.status === 'active' || subscription.status === 'trialing')}
               onReactivate={reactivate ? () => navigate('/onboarding?mode=reactivate') : undefined}
@@ -118,7 +126,7 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
               onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
               portal={payment}
             />);
-    const paymentSection = inAppPayments && subscription.status !== 'none' ? <SubscriptionPaymentPanel scope="workspace" portal={portal}
+    const paymentSection = inAppPayments && subscription.status !== 'none' ? <SubscriptionPaymentPanel scope="workspace" methodSlot={view === 'summary' ? methodSlot : undefined}
       reveal={new URLSearchParams(search).get('section') === 'payment'} />
       : !recovering && !confirming && <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
               <div className="space-y-3">
@@ -151,46 +159,28 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
 
     if (view === 'plan') {
       content = (
-        <div className="space-y-8" data-testid="account-billing-plan-view">
+        <div className="space-y-4" data-testid="account-billing-plan-view">
           {returnNote}
           {planBlock}
-          <div className="border-b border-border">{compare}</div>
+          {compare}
         </div>
       );
     } else if (view === 'details') {
       content = (
-        <div className="space-y-8" data-testid="account-billing-details-view">
+        <div className="space-y-4" data-testid="account-billing-details-view">
           {returnNote}
           {paymentSection}
-          <div className="border-b border-border">
-            {billingData}
-            {states}
-          </div>
+          {billingData}
+          {states}
         </div>
       );
     } else content = (
-      <div className="space-y-8">
+      <>
         {returnNote}
-
-        <div className={PAGE_MAIN_ASIDE}>
-          <div className="min-w-0 space-y-8">
+        {inAppPayments && paymentSection}
+        <div className={SUMMARY_COLUMNS}>
+          <div className="min-w-0 space-y-4">
             {planBlock}
-
-            <nav className="flex flex-wrap gap-x-5 border-y text-sm font-medium">
-              <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
-                const details = document.getElementById('subscription-billing-data');
-                if (!(details instanceof HTMLDetailsElement)) return;
-                details.open = true;
-                details.querySelector('summary')?.focus({ preventScroll: true });
-                details.scrollIntoView({ block: 'start' });
-              }}>{t('planView.data')}</button>
-              {flags.platformFiscalAutomation && commercialProfile?.org?.id && <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => {
-                const invoices = document.getElementById('subscription-invoices');
-                invoices?.focus({ preventScroll: true });
-                invoices?.scrollIntoView({ block: 'start' });
-              }}>{t('planView.invoices')}</button>}
-            </nav>
-            {paymentSection}
             {(signup || base31) && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
             {!confirming && base31 && commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
               key={commercialProfile.org?.id}
@@ -198,48 +188,52 @@ function AccountBillingBody({ view }: { view: AccountBillingView }) {
               rentalType={commercialProfile.rentalType ?? (signup ? signupRentalType(signup) : 'Both')}
               pricesIncludeVat={false}
             />}
+            {compare}
           </div>
 
-          <div className="min-w-0 border-b border-border">
-            {compare}
-            {commercialProfile?.workspaceSubscriptionActive && <HostFiscalDelegation />}
+          <div className="min-w-0 space-y-4">
+            <div ref={setMethodSlot} className="empty:hidden" />
+            {!inAppPayments && paymentSection}
             {billingData}
+            <div id="subscription-invoices" tabIndex={-1} className="scroll-mt-6 empty:hidden"><CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} /></div>
+            {commercialProfile?.workspaceSubscriptionActive && <HostFiscalDelegation />}
+            {signup && <SettingsCard title={t('commercial.rentalAreas')}>
+              {signup.profile === 'agency' && <p className="text-sm">{t('commercial.agency.count', { count: subscription.roomQuantity ?? 0 })}</p>}
+              <p className="text-sm text-muted-foreground">{t('commercial.manageAreasText')}</p>
+              <Button asChild variant="outline"><Link to="/onboarding?mode=edit">{t('commercial.manageAreas')}</Link></Button>
+            </SettingsCard>}
             {states}
-            {commercialProfile?.commercialSignup && <div className="space-y-3 py-5"><h2 className="font-semibold">{t('commercial.rentalAreas')}</h2>{commercialProfile.commercialSignup.profile === 'agency' && <p className="text-sm">{t('commercial.agency.count', { count: subscription.roomQuantity ?? 0 })}</p>}<p className="text-sm text-muted-foreground">{t('commercial.manageAreasText')}</p><Button asChild variant="outline"><Link to="/onboarding?mode=edit">{t('commercial.manageAreas')}</Link></Button></div>}
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="space-y-6" data-testid="account-billing-page">
+    <div className="space-y-4" data-testid="account-billing-page">
       <PageHeader
         title={t('accountBilling.title')}
         description={tier ? t('accountBilling.description', { plan: base31 ? t(signup?.profile === 'agency' ? 'site.pricing.agency' : 'site.pricing.host') : planLabel(tier) }) : t('accountBilling.descriptionGeneric')}
         crumbs="auto"
+        action={portalInHeader && (
+          <Button type="button" variant="outline" className="h-auto min-h-10 whitespace-normal py-2" onClick={portal.open} loading={portal.pending} data-testid="billing-portal-button">
+            <ExternalLink aria-hidden="true" className="size-4" />{t('subscriptionPayment.portal')}
+          </Button>
+        )}
       />
-      {content}
-      {view === 'summary' && <div id="subscription-invoices" tabIndex={-1} className="scroll-mt-6"><CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} /></div>}
+      <SectionCardsContext.Provider value>{content}</SectionCardsContext.Provider>
     </div>
   );
 }
 
-/**
- * "Fatturazione e piano" of the account area (AM-08a): what CasaZen costs the org, how much of it is used, how it pays, and the
- * details of the invoices, in one page for the owner and the administrators. It is the plan page and the billing page of the rental
- * areas made one, with the same endpoints, checks and permissions (the billing administrator; anyone else is told whom to ask), and
- * the same return of Stripe's checkout and portal. One highlighted block (the plan with its use), the rest quiet; the plans, the
- * billing data and the meaning of the states open on request. The seats of each plan and the
- * closing of the account wait for their backend (see the report of the task).
- */
+/** What CasaZen costs the organisation, how much of it is used and how it is paid, for its billing administrators. */
 export function AccountBillingPage({ view = 'summary' }: { view?: AccountBillingView }) {
   const { t } = useTranslation();
   const { contexts } = useWorkspace();
 
   if (!isOrgBillingAdmin(contexts)) {
     return (
-      <div className="space-y-6" data-testid="account-billing-page">
+      <div className="space-y-4" data-testid="account-billing-page">
         <PageHeader title={t('accountBilling.title')} description={t('accountBilling.descriptionGeneric')} crumbs="auto" />
         <BillingAdminRequired />
       </div>

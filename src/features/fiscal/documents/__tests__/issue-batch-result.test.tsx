@@ -168,6 +168,7 @@ describe('what is ticked belongs to the filters it was ticked under (data rule)'
 
     fireEvent.click(screen.getByTestId('fiscal-documents-select-period'));
     await waitFor(() => expect(api.listDraftsForBatch).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByTestId('fiscal-documents-filters-button'));
     fireEvent.change(screen.getByTestId('fiscal-documents-kind'), { target: { value: 'Receipt' } });
     await act(async () => {
       answerTheSearch({ drafts: DRAFTS, more: false });

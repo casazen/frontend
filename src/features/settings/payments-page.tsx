@@ -1,16 +1,14 @@
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
-import { FOCUS_COLUMN, PAGE_COLUMNS } from '@/components/layout/page-columns';
-import { FocusBlock } from '@/components/shared/calm';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { getProblemMessage } from '@/lib/api-errors';
-import { cn } from '@/lib/utils';
 import { isRetryableConnectError, type ConnectUiStatus } from '@/types/connect.types';
-import { AlertCircle, CheckCircle2, Clock, ExternalLink, type LucideIcon } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, CreditCard, ExternalLink, Globe, Send, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useConnectPayments, type ConnectPayments } from './use-connect-payments';
@@ -96,19 +94,18 @@ export function PaymentsFocus({ payments }: { payments: ConnectPayments }) {
 
   return (
     <div className="min-w-0 space-y-3">
-      <FocusBlock
-        data-testid="connect-checkout-gate-banner"
-        tone="warning"
-        kicker={t('accountSettings.focus.kicker')}
+      <Alert
+        variant="warning"
         title={t('settings.bookingSiteNotActive')}
-        body={t('settings.bookingSiteNotActiveDescription')}
-        primary={{
-          label: uiStatus === 'disconnected' ? t('settings.connectStripe') : t('settings.completeVerification'),
-          onClick: () => startOnboarding.mutate(),
-          loading: startOnboarding.isPending,
-          testId: 'connect-stripe-cta',
-        }}
-      />
+        data-testid="connect-checkout-gate-banner"
+        action={
+          <Button type="button" loading={startOnboarding.isPending} onClick={() => startOnboarding.mutate()} data-testid="connect-stripe-cta">
+            {uiStatus === 'disconnected' ? t('settings.connectStripe') : t('settings.completeVerification')}
+          </Button>
+        }
+      >
+        {t('settings.bookingSiteNotActiveDescription')}
+      </Alert>
       {startOnboarding.isError ? <OnboardingError payments={payments} /> : null}
     </div>
   );
@@ -210,27 +207,42 @@ export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
   );
 }
 
+const ENABLES = [
+  { key: 'links', Icon: Send },
+  { key: 'checkIn', Icon: CreditCard },
+  { key: 'site', Icon: Globe },
+] as const;
+
 export function ConnectPaymentsPage() {
   const { t } = useTranslation();
   const payments = useConnectPayments();
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader title={t('settings.connectPaymentsTitle')} description={t('settings.connectDescription')} crumbs="auto" />
 
-        <div className={cn(FOCUS_COLUMN, PAGE_COLUMNS)}>
-          <PaymentsFocus payments={payments} />
+        <PaymentsFocus payments={payments} />
+        <SettingsCard title={t('settings.connectPaymentsTitle')}>
           <PaymentsBody payments={payments} showAction={false} />
-
-          <p className="min-w-0 text-sm text-foreground/70">
-            {t('settings.managePlanIn')}{' '}
-            <Link to="/app/short-rent/settings/plan" className="underline">
-              {t('settings.planSettings')}
-            </Link>
-            .
-          </p>
-        </div>
+        </SettingsCard>
+        <p className="min-w-0 text-sm text-foreground/70">
+          {t('settings.managePlanIn')}{' '}
+          <Link to="/app/short-rent/settings/plan" className="underline">
+            {t('settings.planSettings')}
+          </Link>
+          .
+        </p>
+        <SettingsCard title={t('settings.connectEnables.title')}>
+          <ul className="space-y-3 text-sm">
+            {ENABLES.map(({ key, Icon }) => (
+              <li key={key} className="flex items-center gap-2">
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                {t(`settings.connectEnables.${key}`)}
+              </li>
+            ))}
+          </ul>
+        </SettingsCard>
       </div>
     </AppShell>
   );

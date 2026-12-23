@@ -254,6 +254,7 @@ describe('SeoDashboardPage', () => {
       expect(AdminSeoApi.approveRevision).toHaveBeenCalledWith('page-como', {
         revisionId: 'rev-2',
         counselApproved: true,
+        readConfirmed: true,
         note: 'Parere n. 12',
       }),
     );

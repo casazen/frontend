@@ -27,7 +27,10 @@ export function PropertyOverview({ property, description, hostLabel, hasHostCard
   if (renovated) extras.push({ key: 'renovated', icon: Hammer, text: t('publicProperty.overview.renovated', { year: renovated }) });
 
   return (
-    <section id="panoramica" aria-label={t('publicProperty.sections.overview')} className="scroll-mt-20 space-y-8" data-testid="property-overview">
+    <section id="panoramica" aria-labelledby="property-overview-title" className="scroll-mt-20 space-y-5" data-testid="property-overview">
+      <h2 id="property-overview-title" className="public-display text-2xl font-semibold">
+        {t('publicProperty.sections.overview')}
+      </h2>
       {showFacts && <PropertyFacts property={property} />}
 
       {hostLabel ? (

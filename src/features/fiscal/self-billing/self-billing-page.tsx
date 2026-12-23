@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { PlainSection } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { FilterRow } from '@/components/shared/filter-row';
 import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { hasCurrencyCode } from '@/features/fiscal/documents/document-model';
@@ -119,9 +119,11 @@ function SelfBillingBody() {
           {t('selfBilling.page.note')}
         </p>
 
-        <div className="flex flex-wrap items-end gap-3" data-testid="self-billing-filters">
-          <Field label={t('selfBilling.page.filterPeriod')} className="w-full sm:w-64">
-            <Select value={period} onChange={(event) => setPeriod(event.target.value)} data-testid="self-billing-period">
+        <FilterRow
+          testId="self-billing-filters"
+          label={t('listView.filters.title')}
+          start={
+            <Select aria-label={t('selfBilling.page.filterPeriod')} value={period} onChange={(event) => setPeriod(event.target.value)} data-testid="self-billing-period">
               <option value="">{t('selfBilling.page.allMonths')}</option>
               {monthOptions.map((value) => {
                 const parsed = parsePeriod(value, thisMonth);
@@ -132,11 +134,13 @@ function SelfBillingBody() {
                 );
               })}
             </Select>
-          </Field>
-          <Button type="button" disabled={period === '' || busy} loading={drafts.isPending} onClick={() => prepare(period)} data-testid="self-billing-prepare">
-            {t('selfBilling.drafts.button')}
-          </Button>
-        </div>
+          }
+          end={
+            <Button type="button" disabled={period === '' || busy} loading={drafts.isPending} onClick={() => prepare(period)} data-testid="self-billing-prepare">
+              {t('selfBilling.drafts.button')}
+            </Button>
+          }
+        />
         {period === '' ? <p className="text-sm text-foreground/70">{t('selfBilling.drafts.needMonth')}</p> : null}
 
       </div>

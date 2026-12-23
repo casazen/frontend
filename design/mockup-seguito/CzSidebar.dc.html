@@ -80,7 +80,7 @@ const I = {"megaphone":"M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6","coi
 // "short-rent" (Affitti brevi, the daily work, owners, issued invoices and monthly close) and "account" (Amministrazione: people, properties, the agency's plan and settings).
 // Impostazioni is only in the Amministrazione menu and only for the agency admin (owner and administrators): admin=false hides it. The Affitti brevi menu has no Impostazioni, not even for the admin, who opens it from the avatar menu (Profilo › Organizzazione). Settings pages are never menu entries: they live in Impostazioni.
 // Pages that are tabs of an entry light up their entry: Ospiti (CRM e marketing), Interventi (Immobili). Richieste ospiti has its own entry and stays also as a tab of Cruscotto; Report has its own entry in Contabilità (Incassi keeps a link to it).
-// User decision of 2026-12-19: Affitti brevi = Ogni giorno (Cruscotto, Planner, Prenotazioni) · Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti) · Immobili (Immobili, Proprietari) · Servizi (CRM e marketing, Booking engine, Marketplace) · Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Cruscotto is only operational: the month KPI cards and the weekly revenue chart open the Report page («Andamento»).
+// User decision of 2026-12-19: Affitti brevi = Ogni giorno (Cruscotto, Planner, Prenotazioni) · Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti) · Immobili (Immobili, Proprietari) · Servizi (CRM e marketing, Booking engine, Marketplace, Richieste ai fornitori) · Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Cruscotto is only operational: the month KPI cards and the weekly revenue chart open the Report page («Andamento»).
 // «Ospiti» is merged back into «CRM e marketing» (guest list, guest card, data and privacy, columns, duplicates, import are a tab of it). «Sito di prenotazione» is renamed «Booking engine».
 // Proprietari, Fatture emesse and Chiusura mensile moved from Amministrazione to Affitti brevi with the same permissions and flags; their configuration stays in Impostazioni.
 // Long-term rentals are internal only: never add them here for customer workspaces.
@@ -91,7 +91,7 @@ const AREAS = {
       { group: "Ogni giorno", items: [["dash", "Cruscotto", "dash", "3"], ["calendar", "Planner", "cal"], ["bookings", "Prenotazioni", "bed", "2"]] },
       { group: "Soggiorni", items: [["messages", "Messaggi", "msg", "3"], ["checkin", "Check-in e identità", "idcard", "3"], ["compliance", "Adempimenti", "shield", "1"], ["requests", "Richieste ospiti", "inbox"]] },
       { group: "Immobili", items: [["properties", "Immobili", "building"], ["owners", "Proprietari", "coins"]] },
-      { group: "Servizi", items: [["marketing", "CRM e marketing", "megaphone"], ["site", "Booking engine", "globe"], ["marketplace", "Marketplace", "store"]] },
+      { group: "Servizi", items: [["marketing", "CRM e marketing", "megaphone"], ["site", "Booking engine", "globe"], ["marketplace", "Marketplace", "store"], ["interventions", "Richieste ai fornitori", "wrench"]] },
       { group: "Contabilità", items: [["payments", "Incassi", "wallet", "5"], ["reports", "Report", "bars"], ["invoices", "Fatture emesse", "receipt"], ["close", "Chiusura mensile", "calcheck", "2"]] },
     ],
     footer: [],
@@ -104,7 +104,7 @@ const AREAS = {
     footer: [["billing", "Fatturazione", "card", false], ["settings", "Impostazioni", "gear", true]],
   },
 };
-const TAB_OF = { guests: "marketing", interventions: "properties" };
+const TAB_OF = { guests: "marketing" };
 const ACCOUNT_KEYS = ["home", "people", "aproperties", "billing", "settings"];
 class Component extends DCLogic {
   renderVals() {

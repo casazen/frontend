@@ -71,7 +71,7 @@ test.describe('Plan management (#202 extension)', () => {
       await page.goto(demoUrl(PLAN_SETTINGS_URL, 'short-stay'));
 
       await expect(page.getByTestId('account-billing-properties')).toBeVisible();
-      await page.getByTestId('account-billing-compare').locator(':scope > summary').click();
+      await expect(page.getByTestId('account-billing-compare')).toHaveAttribute('open');
       const card = page.getByTestId(`plan-card-${tier}`);
 
       await card.getByRole('button', { name: 'Scegli piano' }).click();

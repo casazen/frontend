@@ -32,6 +32,7 @@ describe('SearchVisibility', () => {
     mount();
     await screen.findByText('/affitti-brevi');
     const change = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    fireEvent.click(screen.getByTestId('seo-visibility-filters-button'));
     change(/^Gruppo/, 'tax');
     change(/^Comune/, 'Como');
     change(/^Stato Google/, 'crawled');

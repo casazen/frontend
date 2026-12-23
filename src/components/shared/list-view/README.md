@@ -1,7 +1,8 @@
 # ListView, the unified list (UI-14)
 
-One component for every list of the product: a table where there is room and cards on a phone, a search, quick filters
-("chips"), filters in a drawer, views the person can save, columns and order to choose, a CSV of what is on the screen, rows
+One component for every list of the product: a table where there is room and cards on a phone, one row of
+filters (a search, the states as pills with their number, one «Filtri» button), views the person can save, columns and order to
+choose, a CSV of what is on the screen, rows
 that can be selected for actions on many, the swipe of a card, a detail drawer, and a board of columns by state. A screen is
 **configuration**: you describe the entity once with `defineList` and hand it to `<ListView>`.
 
@@ -92,18 +93,30 @@ of the definition.
 | Part | What it does |
 |---|---|
 | `columns` | `id`, `label`, `render(row, cell)`, `sort`, `default`, `always`, `priority`, `cardStatus`, `align`, `rowHeader`, `csv`. A column that wants only the name to be the link writes `render: (row, cell) => cell.open(<b>{row.name}</b>)`; a `rowHeader` that does not is wholly the link (a keyboard can always open a row). The state of a row is a `StatusBadge` (icon, word and color: never the color alone), and a column made of components wants a `csv` |
-| `chips` | the quick filters; one is always on. `urgent: true` puts a red number on it (what needs attention only); `counted: true` a quiet one (a tab that only has a size; in `server` mode both read `chipCounts` of `<ListView>`). `defaultChip` starts the list from another than the first; `allChip` says which chip is "everything" when it is not the first (the list is narrowed down on any other, and "Azzera i filtri" goes back to it) |
+| `chips` | the states; one is always on. Each pill has its number: in `client` mode it is counted on the rows, in `server` mode it comes from `chipCounts` of `<ListView>` and is left out when the API does not give it. `urgent: true` says to a screen reader that the number needs attention. `defaultChip` starts the list from another than the first; `allChip` says which chip is "everything" when it is not the first (the list is narrowed down on any other, and "Azzera i filtri" goes back to it) |
 | `filters` | `select`, `multi` and `date` (a range); their `options` are a list or drawn from the rows. The panel says how many results the choice gives (client mode) |
 | `views` | views that come with the list; the person's own are kept in the browser |
 | `primaryAction`, `menu` | the one thing to do about a row, always in sight; the rest in "⋯". An action with `external: true` (a map) opens its `href` in another tab |
-| `bulk` | actions on the selected rows. `confirm` asks first (destructive), `undo` offers "Annulla" with a toast after it. `run` may answer `{ title, description?, tone? }` to replace the default line of the toast when some rows went through and some did not (the page then tells which). `'export'` is the built-in CSV |
+| `bulk` | actions on the selected rows. `confirm` asks first (destructive), `undo` offers "Annulla" with a toast after it. `run` may answer `{ title, description?, tone? }` to replace the default line of the toast when some rows went through and some did not (the page then tells which). `opensPanel` only opens something of the page on the rows: they stay selected and no toast is shown. `'export'` is the built-in CSV |
 | `card`, `swipe` | the card of a phone when the priorities of the columns are not enough; what a swipe to the right and to the left does (the same actions are put in the menu of the row: **a gesture is never the only way**) |
 | `detail` | the drawer that opens on a row. Either a slot of the list (a sheet from the bottom on a phone): `render(row)`, state of the list. Or **the global drawer of the shell** (UI-15): `{ drawerKind: 'booking' }`, with `drawerId: (row) => …` when the key of the row is not an id an address can carry. Then the row opens the kind that a feature registered, the address says it (`?detail=booking:3f2a`, so it can be shared and Back closes it), and the same drawer opens from outside the list too (Home, Calendar). See `components/shared/detail-drawer/README.md` |
 | `board` | the columns by state: `columns` (which rows are in each), `onMove(row, to, from)` that answers `{ ok: false, title, reason }` to say why a move is not allowed |
 | `rowTone` | `urgent` (a bar at the start of the row) or `done` (quieter) |
+| `cardsSelectable` | the boxes are on the cards of a phone too, with no «select» mode to turn on first |
+| `onRowOpen` | the page opens the row in a panel of its own, also used for a new record |
 | `csv`, `cardsUntil`, `countLabel`, `empty`, `noResults` | the file name and separator (or `false`), the width under which the table is cards, the words for "12 guests", the empty states |
 
+## One row of filters
+
+`list-toolbar.tsx` lays the filters out with `components/shared/filter-row.tsx` (`FilterRow`, `FilterPill`, `FilterSearchInput`,
+`FiltersMenu`), the same row of the pages that are not a `ListView`: search | states | «Filtri». The `filterStart` prop of `<ListView>` puts a page control, such as the month, at the start of the row; `filterPills` replaces the pills of `chips` when each state is a different read. Everything else (filters, views,
+columns, order, export, "Azzera i filtri", the selection of rows on a phone) is inside the panel that «Filtri» opens: a popover,
+or a sheet on a phone. The number on «Filtri» says how many filters are on. On a phone the pills go to a second line, which
+scrolls. Do not add a second row, labelled selects or tags above a list.
+
 ## The lists of the staff console
+
+In `client` mode `pageSize` splits the rows in pages; «select all» takes the rows of every page.
 
 `singleRow: true` gives the look of the staff boards: the search, the pills with their counts and «Filtri» in one row, with the
 views, the columns, the order and the CSV inside «Filtri»; on a phone the rows are compact and the main action goes in "⋯" (unless

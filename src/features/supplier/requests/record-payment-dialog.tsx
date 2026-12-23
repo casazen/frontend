@@ -10,11 +10,13 @@ const T = 'supplier.requests.payment.record';
 
 export function RecordPaymentDialog({
   online,
+  about,
   isPending,
   onCancel,
   onConfirm,
 }: {
   online: boolean;
+  about?: string;
   isPending: boolean;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
@@ -24,7 +26,7 @@ export function RecordPaymentDialog({
   const trimmed = reason.trim();
 
   return (
-    <ConfirmationDialog
+    <ConfirmationDialog look="desk"
       open
       onOpenChange={(open) => {
         if (!open) onCancel();
@@ -37,6 +39,7 @@ export function RecordPaymentDialog({
       isLoading={isPending}
       onConfirm={() => onConfirm(trimmed)}
     >
+      {about ? <p className="-mt-2 text-sm text-muted-foreground">{about}</p> : null}
       <Field
         label={t(`${T}.reason`)}
         optional={!online}

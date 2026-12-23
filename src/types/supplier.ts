@@ -77,6 +77,8 @@ export type SupplierInboxWhen = 'oggi' | 'settimana' | 'mese';
 
 export type SupplierInboxSource = 'casazen' | 'showcase';
 
+export type SupplierInboxDispute = 'tutte' | 'da-rispondere' | 'in-valutazione' | 'chiuse';
+
 /**
  * Filters of the supplier inbox: `tab` says which requests (and `status` is then ignored by the server); `q` is 2 to 60 characters;
  * `from`/`to` are Europe/Rome days (`YYYY-MM-DD`) on the activity date of each request. `service` is a service of the catalog (its id) or a
@@ -93,6 +95,8 @@ export interface SupplierInboxParams {
   from?: string;
   to?: string;
   clientId?: string;
+  /** Only the requests with a complaint, whatever their status. */
+  dispute?: SupplierInboxDispute;
   page?: number;
   pageSize?: number;
 }
@@ -104,6 +108,9 @@ export interface SupplierInboxCounts {
   toCollect: number;
   archive: number;
   paymentsLate: number;
+  disputesToAnswer?: number;
+  disputesInReview?: number;
+  disputesClosed?: number;
 }
 
 export const ACCEPT_REQUESTS_MAX = 20;

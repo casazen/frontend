@@ -21,6 +21,7 @@ export function bookingFilterParams(state: Pick<ListState, 'q' | 'filters'>): Bo
     channel: state.filters.channel || undefined,
     origin: state.filters.origin || undefined,
     checkInStatus: CHECK_IN_STATES[state.filters.checkin ?? ''],
+    labelId: state.filters.label || undefined,
     arrivalFrom: from,
     arrivalTo: to,
   };

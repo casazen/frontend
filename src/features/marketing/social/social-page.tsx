@@ -20,12 +20,15 @@ import {
 import { toast } from 'sonner';
 import { approveAsset, assetQueryKey, type GeneratedContent } from '@/api/marketing-studio.api';
 import { marketingSocialApi, socialPlatforms, type SocialPostFilter, type SocialPostItem, type SocialPostStatus } from '@/api/marketing-social.api';
+import { FilterPill, FilterRow, FiltersMenu } from '@/components/shared/filter-row';
 import { PageHeader } from '@/components/layout/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -146,36 +149,43 @@ export function SocialPage() {
       {flags.marketingSocialPublishing ? <SocialAccountsCard variant="full" /> : null}
 
       <section className="space-y-4" aria-labelledby="social-posts-heading">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="social-posts-heading" className="text-lg font-semibold">
-            {t('marketingSocial.page.postsTitle')}
-          </h2>
-          <Segmented
-            label={t('marketingSocial.page.viewLabel')}
-            value={view}
-            onValueChange={setView}
-            options={[
-              { value: 'list', label: t('marketingSocial.page.viewList'), icon: List, testId: 'social-view-list' },
-              { value: 'calendar', label: t('marketingSocial.page.viewCalendar'), icon: CalendarDays, testId: 'social-view-calendar' },
-            ]}
-          />
-        </div>
-        <FilterChips
-          label={t('marketingSocial.filters.statusLabel')}
-          value={status}
-          options={STATUS_FILTERS.filter((value) => view === 'list' || value !== 'toPublish').map((value) => ({
-            value,
-            label: t(`marketingSocial.filters.status.${value}`),
-          }))}
-          onChange={(value) => setStatus(value as StatusFilter)}
-          testId="social-status-filter"
-        />
-        <FilterChips
-          label={t('marketingSocial.filters.platformLabel')}
-          value={platform}
-          options={[{ value: 'all', label: t('marketingSocial.filters.allPlatforms') }, ...socialPlatforms.filter(value => !direct || metaPlatform(value)).map((value) => ({ value, label: t(`marketingStudio.channels.${value}`) }))]}
-          onChange={setPlatform}
-          testId="social-platform-filter"
+        <h2 id="social-posts-heading" className="text-lg font-semibold">
+          {t('marketingSocial.page.postsTitle')}
+        </h2>
+        <FilterRow
+          label={t('listView.filters.title')}
+          pillsLabel={t('marketingSocial.filters.statusLabel')}
+          pillsTestId="social-status-filter"
+          pills={STATUS_FILTERS.filter((value) => view === 'list' || value !== 'toPublish').map((value) => (
+            <FilterPill key={value} aria-pressed={status === value} onClick={() => setStatus(value)} data-testid={`social-status-filter-${value}`}>
+              {t(`marketingSocial.filters.status.${value}`)}
+            </FilterPill>
+          ))}
+          end={
+            <>
+              <Segmented
+                label={t('marketingSocial.page.viewLabel')}
+                value={view}
+                onValueChange={setView}
+                options={[
+                  { value: 'list', label: <span className="sr-only">{t('marketingSocial.page.viewList')}</span>, icon: List, testId: 'social-view-list' },
+                  { value: 'calendar', label: <span className="sr-only">{t('marketingSocial.page.viewCalendar')}</span>, icon: CalendarDays, testId: 'social-view-calendar' },
+                ]}
+              />
+              <FiltersMenu count={platform === 'all' ? 0 : 1} onClear={platform === 'all' ? undefined : () => setPlatform('all')} triggerTestId="social-filters-button" panelTestId="social-filters-panel">
+                <Field label={t('marketingSocial.filters.platformLabel')}>
+                  <Select value={platform} onChange={(event) => setPlatform(event.target.value)} data-testid="social-platform-filter">
+                    <option value="all">{t('marketingSocial.filters.allPlatforms')}</option>
+                    {socialPlatforms.filter((value) => !direct || metaPlatform(value)).map((value) => (
+                      <option key={value} value={value}>
+                        {t(`marketingStudio.channels.${value}`)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </FiltersMenu>
+            </>
+          }
         />
 
         {status === 'toPublish' ? (
@@ -214,36 +224,6 @@ export function SocialPage() {
 
       <SocialPostWizard open={wizard !== null} initialKind={wizard ?? 'post'} onOpenChange={(open) => !open && closeWizard()} />
       <ContentStudioDialog assetId={studioId} propertyName={studioProperty} onOpenChange={(open) => !open && closeStudio()} />
-    </div>
-  );
-}
-
-interface FilterChipsProps {
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-  testId: string;
-}
-
-function FilterChips({ label, value, options, onChange, testId }: FilterChipsProps) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2" data-testid={testId}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          data-testid={`${testId}-${option.value}`}
-          className={cn(
-            'inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium ring-1 ring-inset pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            value === option.value ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card ring-border hover:bg-muted',
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
     </div>
   );
 }

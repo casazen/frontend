@@ -91,14 +91,17 @@ export function FavoritesMenu({ site }: { site: string }) {
         <button
           type="button"
           aria-label={count > 0 ? t('favorites.open', { count }) : t('favorites.openEmpty')}
-          className="relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[var(--cz-public-radius)] hover:bg-black/5"
+          className="relative inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[var(--cz-public-radius)] text-sm font-semibold hover:bg-black/5 lg:px-3"
           data-testid="favorites-trigger"
         >
-          <Heart className="h-6 w-6" aria-hidden />
+          <Heart className="h-6 w-6 lg:h-[1.125rem] lg:w-[1.125rem]" aria-hidden />
+          <span aria-hidden className="max-lg:hidden">
+            {t('favorites.nav')}
+          </span>
           {count > 0 ? (
             <span
               aria-hidden
-              className="absolute right-0 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--cz-public-primary)] px-1 text-[11px] font-bold leading-none text-[var(--cz-public-on-primary)]"
+              className="grid h-5 max-lg:absolute max-lg:right-0 max-lg:top-0.5 min-w-5 place-items-center rounded-full bg-[var(--cz-public-primary)] px-1 text-[11px] font-bold leading-none text-[var(--cz-public-on-primary)]"
               data-testid="favorites-count"
             >
               {count}

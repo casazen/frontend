@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, IdCard, ShieldCheck } from 'lucide-react';
+import { ArrowRight, IdCard, ShieldCheck } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -244,19 +244,20 @@ export function StepDetails({ values, request, onChange, offersVersion, softOptI
       </section>
 
       <div className="co-submit">
-        <button type="submit" className="public-site-cta co-cta border-0" data-testid="checkout-next">
-          <span>{t(request ? 'publicCheckout.details.nextRequest' : 'publicCheckout.details.next')}</span>
-          <ArrowRight aria-hidden />
-        </button>
+        <div className="co-submit__row">
+          <button type="button" className="public-site-outline co-back" onClick={onBack} data-testid="checkout-back">
+            <span>{t('publicCheckout.details.back')}</span>
+          </button>
+          <button type="submit" className="public-site-cta co-cta border-0" data-testid="checkout-next">
+            <span>{t(request ? 'publicCheckout.details.nextRequest' : 'publicCheckout.details.next')}</span>
+            <ArrowRight aria-hidden />
+          </button>
+        </div>
         <p className="co-submit__after">
           <ShieldCheck aria-hidden />
           <span>{t('publicCheckout.payNothingYet')}</span>
         </p>
       </div>
-      <button type="button" className="co-backlink" onClick={onBack} data-testid="checkout-back">
-        <ArrowLeft aria-hidden />
-        <span>{t('publicCheckout.details.back')}</span>
-      </button>
     </form>
   );
 }

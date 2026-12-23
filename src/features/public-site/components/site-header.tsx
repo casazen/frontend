@@ -56,15 +56,15 @@ export function SiteHeader({ org, loading = false, basePath, showBookingCta, the
               <Button
                 type="button"
                 size="sm"
-                className="public-site-cta hidden h-10 border-0 px-5 md:inline-flex"
+                className="public-site-cta hidden h-10 border-0 px-4 md:inline-flex lg:hidden xl:inline-flex"
                 onClick={scrollToBookingWidget}
                 data-testid="header-booking-cta"
               >
                 {t('publicSite.mobileBookingCta')}
               </Button>
             ) : null}
-            <LanguageSwitch className="hidden lg:inline-flex" />
             {org.slug ? <FavoritesMenu site={org.slug} /> : null}
+            <LanguageSwitch variant="menu" className="hidden lg:inline-flex" />
             {fromDesktop ? (
               <Link
                 to={`${basePath}/my-bookings`}

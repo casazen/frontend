@@ -5,10 +5,13 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { useDeleteSettlementCompany, useSettlementCompanies, useUploadCompanyLogo } from '@/queries/use-owner-settlement';
 import type { SettlementCompany } from '@/types';
@@ -58,7 +61,7 @@ function CompaniesBody() {
   };
 
   return (
-    <div className="space-y-6" data-testid="settlement-companies-page">
+    <div className="space-y-4" data-testid="settlement-companies-page">
       <PageHeader
         title={t('ownerSettlement.companies.title')}
         description={t('ownerSettlement.companies.description')}
@@ -76,11 +79,14 @@ function CompaniesBody() {
       ) : companies.isError ? (
         <OwnerAccountingError error={companies.error} title={t('ownerSettlement.companies.loadError')} onRetry={() => void companies.refetch()} />
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2">
-          {companies.data.map((company) => (
-            <CompanyCard key={company.id} company={company} onEdit={() => setEditing({ company })} onDelete={() => setDeleting(company)} />
-          ))}
-        </div>
+        <>
+          <SettingsCard title={t('ownerSettlement.companies.listTitle')} bodyClassName="divide-y space-y-0 py-0">
+            {companies.data.map((company) => (
+              <CompanyRow key={company.id} company={company} onEdit={() => setEditing({ company })} onDelete={() => setDeleting(company)} />
+            ))}
+          </SettingsCard>
+          <CompanyNumbering companies={companies.data} />
+        </>
       )}
       {editing ? <CompanyDialog company={editing.company} onClose={() => setEditing(null)} /> : null}
       <ConfirmationDialog
@@ -97,7 +103,30 @@ function CompaniesBody() {
   );
 }
 
-function CompanyCard({ company, onEdit, onDelete }: { company: SettlementCompany; onEdit: () => void; onDelete: () => void }) {
+function CompanyNumbering({ companies }: { companies: readonly SettlementCompany[] }) {
+  const { t } = useTranslation();
+  const [companyId, setCompanyId] = useState('');
+  const company = companies.find((item) => item.id === companyId) ?? companies[0];
+  if (!company) return null;
+  return (
+    <SettingsCard title={t('ownerSettlement.counters.title')} description={t('ownerSettlement.counters.hint')}>
+      {companies.length > 1 && (
+        <Field label={t('ownerSettlement.counters.company')} className="max-w-md">
+          <Select value={company.id} onChange={(event) => setCompanyId(event.target.value)} data-testid="counters-company">
+            {companies.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.legalName ?? t('ownerSettlement.companies.unnamed')}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+      <CompanyCounters key={company.id} company={company} />
+    </SettingsCard>
+  );
+}
+
+function CompanyRow({ company, onEdit, onDelete }: { company: SettlementCompany; onEdit: () => void; onDelete: () => void }) {
   const { t, i18n } = useTranslation();
   const name = company.legalName ?? t('ownerSettlement.companies.unnamed');
   const address = [[company.addressStreet, company.addressCivic].filter(Boolean).join(' '), [company.postalCode, company.city, company.province].filter(Boolean).join(' '), company.countryCode]
@@ -108,7 +137,7 @@ function CompanyCard({ company, onEdit, onDelete }: { company: SettlementCompany
     return i18n.exists(key) ? t(key) : field;
   };
   return (
-    <article aria-label={name} className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5" data-testid={`company-${company.id}`}>
+    <article aria-label={name} className="min-w-0 space-y-3 py-4" data-testid={`company-${company.id}`}>
       <header className="flex flex-wrap items-start gap-3">
         {company.logoUrl ? (
           <img src={company.logoUrl} alt={t('ownerSettlement.companies.logoAlt', { name })} className="h-12 w-24 shrink-0 rounded border border-border bg-white object-contain" />
@@ -118,7 +147,7 @@ function CompanyCard({ company, onEdit, onDelete }: { company: SettlementCompany
           </span>
         )}
         <div className="min-w-0 flex-[1_1_12rem] space-y-1">
-          <h2 className="break-words text-base font-semibold">{name}</h2>
+          <h3 className="break-words text-sm font-semibold">{name}</h3>
           {company.isOrganization ? <Badge variant="secondary">{t('ownerSettlement.companies.organization')}</Badge> : null}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -135,7 +164,7 @@ function CompanyCard({ company, onEdit, onDelete }: { company: SettlementCompany
           )}
         </div>
       </header>
-      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+      <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
         <Fact label={t('ownerSettlement.companies.fields.vatNumber')} value={company.vatNumber ?? company.swissVatNumber} />
         <Fact label={t('ownerSettlement.companies.fields.fiscalCode')} value={company.fiscalCode} />
         <Fact label={t('ownerSettlement.companies.address')} value={address} />
@@ -148,7 +177,6 @@ function CompanyCard({ company, onEdit, onDelete }: { company: SettlementCompany
           {company.missingFields.map(fieldName).join(', ')}
         </Alert>
       ) : null}
-      <CompanyCounters company={company} />
     </article>
   );
 }

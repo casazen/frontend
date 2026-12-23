@@ -13,7 +13,8 @@ import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspa
 import { useProperties } from '@/queries/use-properties';
 import { freezeClock } from '@/test/clock';
 import type { CalendarChange, CalendarChangePreview } from '@/types/calendar-changes.types';
-import { CalendarBulkPage } from '../calendar-bulk-page';
+import { stubViewportWidth } from '@/test/viewport';
+import { BulkChangeWizard, CalendarBulkPage } from '../calendar-bulk-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: { id: 'user-1' }, org: { id: 'org-1' } }) }));
@@ -98,6 +99,19 @@ function CalendarProbe() {
   return <p>calendar-page{useLocation().search}</p>;
 }
 
+function renderWizard() {
+  const workspace = { hasPermission: () => true } as unknown as WorkspaceContextValue;
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: true, plannerCompact: true }, isLoading: false }}>
+        <WorkspaceContext.Provider value={workspace}>
+          <MemoryRouter><BulkChangeWizard /></MemoryRouter>
+        </WorkspaceContext.Provider>
+      </FeatureFlagsContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
 const next = () => fireEvent.click(screen.getByTestId('bulk-wizard-next'));
 const label = (key: string) => screen.getByLabelText(i18n.t(key));
 
@@ -146,6 +160,7 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('CalendarBulkPage_PropertiesStep_OffersTheShortRentPropertiesWithTheirConnection', { timeout: 30_000 }, async () => {
@@ -358,6 +373,22 @@ describe('CalendarBulkPage (E08/F05/US03/T03, NF-78, NF-05)', () => {
     renderPage(undefined, true, true);
     expect(screen.getByText('calendar-page?panel=bulk')).toBeInTheDocument();
     expect(screen.queryByTestId('bulk-wizard')).not.toBeInTheDocument();
+  });
+
+  it('closes the sale of the nights from the panel, with «Avanti» and «Applica» on a phone', { timeout: 30_000 }, async () => {
+    stubViewportWidth(390);
+    renderWizard();
+    await chooseProperties();
+    expect(screen.getByTestId('bulk-wizard-next')).toHaveTextContent('Avanti');
+    next();
+    await screen.findByTestId('bulk-period-step', undefined, WAIT);
+    next();
+    expect(await screen.findByTestId('bulk-rule-closedToSale', undefined, WAIT)).toHaveTextContent('Vendita chiusa');
+    fireEvent.click(screen.getByTestId('bulk-rule-closedToSale-Set'));
+    next();
+    await screen.findByTestId('bulk-summary-preview', undefined, WAIT);
+    expect(screen.getByTestId('bulk-wizard-apply')).toHaveTextContent('Applica');
+    expect(vi.mocked(calendarChangesApi.preview).mock.lastCall?.[0]).toMatchObject({ closedToSale: { action: 'Set', value: true }, price: { action: 'Keep' } });
   });
 
   it('blocks confirmation if the preview omits a selected property', async () => {

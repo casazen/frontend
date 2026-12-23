@@ -52,8 +52,8 @@ describe('GuestRequestsPage', () => {
     expect(await screen.findAllByTestId('guest-request-card')).toHaveLength(3);
     expect(guestExtraRequestsApi.list).toHaveBeenCalledWith('todo', undefined);
     expect(screen.getByTestId('guest-requests-tab-todo')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('guest-requests-tab-todo')).toHaveTextContent('Da decidere · 3');
-    expect(screen.getByTestId('guest-requests-tab-pay')).toHaveTextContent('Aspettano il pagamento · 1');
+    expect(screen.getByTestId('guest-requests-tab-todo')).toHaveAccessibleName(/^Da decidere.*3 elementi$/);
+    expect(screen.getByTestId('guest-requests-tab-pay')).toHaveAccessibleName(/^Aspettano il pagamento.*1 elemento$/);
 
     const lukas = cardOf('Early check-in alle 12:00');
     expect(lukas).toHaveTextContent('Lukas Weber');

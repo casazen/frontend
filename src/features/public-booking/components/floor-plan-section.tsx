@@ -80,11 +80,13 @@ export function FloorPlanSection({ property }: { property: PublicPropertyDetailD
   return (
     <section id="planimetria" aria-labelledby="property-plan-title" className="scroll-mt-20 space-y-6" data-testid="property-floor-plan">
       <div>
-        <p className="pp-eyebrow">{t('publicProperty.plan.eyebrow')}</p>
         <h2 id="property-plan-title" className="public-display text-2xl font-semibold">
-          {t('publicProperty.plan.title')}
+          {t('publicProperty.plan.eyebrow')}
         </h2>
-        {lead ? <p className="mt-2 text-[var(--cz-public-muted)]">{lead}</p> : null}
+        <p className="mt-2 text-[var(--cz-public-muted)]">
+          {t('publicProperty.plan.title')}
+          {lead ? ` · ${lead}` : null}
+        </p>
       </div>
 
       {levels.length > 1 ? (

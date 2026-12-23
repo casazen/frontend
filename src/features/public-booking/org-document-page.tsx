@@ -58,7 +58,7 @@ export function OrgDocumentPage({ kind }: { kind: OrgSiteDocumentKind }) {
 
   if (isError || !document) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4" data-testid="org-document-error">
+      <div className="max-w-3xl space-y-4" data-testid="org-document-error">
         {backLink}
         <h1 className="public-display text-3xl">{title}</h1>
         <p role="alert" className="text-[var(--cz-public-muted)]">
@@ -73,7 +73,7 @@ export function OrgDocumentPage({ kind }: { kind: OrgSiteDocumentKind }) {
 
   if (!document.published) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4" data-testid="org-document-not-published">
+      <div className="max-w-3xl space-y-4" data-testid="org-document-not-published">
         {backLink}
         <h1 className="public-display text-3xl">{title}</h1>
         <div className="public-site-card flex items-start gap-3 p-6">
@@ -101,7 +101,7 @@ export function OrgDocumentPage({ kind }: { kind: OrgSiteDocumentKind }) {
   const externalHost = document.source === 'ExternalUrl' && document.externalUrl ? hostOf(document.externalUrl) : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4" data-testid={`org-document-${kind}`}>
+    <div className="max-w-3xl space-y-4" data-testid={`org-document-${kind}`}>
       {backLink}
       <header className="space-y-1">
         <h1 className="public-display text-3xl">{title}</h1>

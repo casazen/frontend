@@ -75,12 +75,9 @@ describe('the ranking of the suppliers (SP-REL): what the host sees', () => {
 
     const start = filtersAt('/marketplace');
     expect(start.sort).toBe('recommended');
-    expect(start.active).toBe(0);
 
-    expect(filtersAt('/marketplace?sort=recommended').active).toBe(0);
     const byPrice = filtersAt('/marketplace?sort=price');
     expect(byPrice.sort).toBe('price');
-    expect(byPrice.active).toBe(1);
     expect(filtersAt('/marketplace?sort=rating').sort).toBe('recommended');
   });
 });

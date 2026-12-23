@@ -51,7 +51,7 @@ test.describe('Branded booking site (#215)', () => {
       const navigation = compact ? page.getByRole('dialog') : page.getByTestId('public-site-nav');
 
       await page.goto(`/book/${DEMO_ORG_SLUG}?lang=${language}`);
-      await page.getByTestId('cookie-consent-banner').getByRole('button', { name: english ? 'Accept' : 'Accetta', exact: true }).click();
+      await page.getByTestId('cookie-consent-banner').getByRole('button', { name: english ? 'Accept all' : 'Accetta tutti', exact: true }).click();
       if (compact) await openMenu.click();
       await navigation.getByRole('link', { name: homes, exact: true }).click();
       await expect(page).toHaveURL(/\/search$/);

@@ -185,7 +185,7 @@ Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già 
 ### Esportare il registro delle verifiche
 1. Apri **Adempimenti › Verifiche** e scegli «Registro».
 2. Controlla il riquadro in alto: «Registro integro» significa che la catena delle impronte è stata ricalcolata e corrisponde. «Registro alterato dalla voce #N» indica una modifica successiva: contatta l'assistenza e conserva l'esportazione.
-3. Filtra per periodo o evento e premi «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
+3. Apri «Filtri» per scegliere periodo o evento e per premere «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
 
 ### Notificare gli ospiti alla polizia del Ticino
 **Ti serve:** un immobile in Ticino; il permesso di leggere i dati degli ospiti (per scaricare il file) e di inviare i dati degli ospiti (per dichiarare il giorno); le **tue** credenziali del portale delle notifiche e l'app di autenticazione; un **computer** (si scarica un file e lo si carica sul portale).

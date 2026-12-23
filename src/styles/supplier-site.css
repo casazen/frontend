@@ -2453,22 +2453,13 @@ html[data-supplier-scale='app'] :is(.vz, .vz-dialog) {
 }
 
 .vl-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
   margin-bottom: 8px;
-}
-
-.vl-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .vz .vl-chip {
   display: inline-flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: center;
   min-height: 44px;
   padding: 0 18px;
@@ -2491,32 +2482,6 @@ html[data-supplier-scale='app'] :is(.vz, .vz-dialog) {
   background: var(--vz-text);
   border-color: var(--vz-text);
   color: #fff;
-}
-
-.vl-ctrl {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-}
-
-.vl-sel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--vz-muted);
-}
-
-.vl-sel select {
-  min-height: 44px;
-  padding: 0 34px 0 14px;
-  border: 1px solid var(--vz-control);
-  border-radius: var(--vz-r);
-  background: var(--vz-surface);
-  color: var(--vz-text);
-  font: inherit;
-  font-weight: 600;
 }
 
 .vl-count {

@@ -1,5 +1,4 @@
 import { useAdminServicePaymentCounts } from '@/queries/use-admin-service-payments';
-import { PAYMENT_GROUPS } from '@/features/admin/lib/service-payment';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useContext } from 'react';
@@ -114,14 +113,12 @@ function SectionTabs({ className, pathCounts }: NavSectionTabsProps) {
 const countsItself = (head: RouteManifestEntry) => head.context === 'admin';
 const countedPages = (head: RouteManifestEntry, pages: RouteManifestEntry[]) => (countsItself(head) ? [head, ...pages] : pages);
 
-const NO_GROUPS = {} as Record<'check', null>;
-
 function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
   const [head, ...pages] = section;
   const counts = useNavCounts(countedPages(head, pages));
   // Read here and not with the counts of the menu, which would ask for them on every page of the console.
-  const payments = useAdminServicePaymentCounts<'check'>(pages.some(page => page.navCount === 'staffPayments') ? { check: PAYMENT_GROUPS.check } : NO_GROUPS);
-  return <SectionTabStrip section={section} counts={payments.check === undefined ? counts : { ...counts, staffPayments: payments.check }} className={className} current={current} />;
+  const payments = useAdminServicePaymentCounts(pages.some(page => page.navCount === 'staffPayments')).data;
+  return <SectionTabStrip section={section} counts={payments ? { ...counts, staffPayments: payments.review } : counts} className={className} current={current} />;
 }
 
 function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {

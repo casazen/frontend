@@ -40,7 +40,7 @@ async function open(canWrite = true, available = true, octorateActive = false) {
 describe('organization reporting sender settings', () => {
   it('switches both services of the chosen property to manual only after confirmation', async () => {
     const { put } = await open();
-    fireEvent.click(screen.getByRole('radio', { name: 'Manuale' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Lo faccio io, con il file' }));
     const save = screen.getByRole('button', { name: i18n.t('senderSettings.saveManual') });
     expect(save).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox'));
@@ -52,7 +52,7 @@ describe('organization reporting sender settings', () => {
 
   it('allows cancelling manual submission from the review without changing the property', async () => {
     const { put } = await open();
-    const manual = screen.getByRole('radio', { name: 'Manuale' });
+    const manual = screen.getByRole('radio', { name: 'Lo faccio io, con il file' });
     fireEvent.click(manual);
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('questuraCredentials.cancel') }));
@@ -99,7 +99,7 @@ describe('organization reporting sender settings', () => {
     expect(screen.getByText(i18n.t('senderSettings.istatCredentialsStatus'))).toBeInTheDocument();
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(within(rows[1]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['CasaZen', 'CasaZen']);
-    expect(within(rows[2]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Manuale', 'CasaZen']);
+    expect(within(rows[2]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Lo faccio io, con il file', 'CasaZen']);
     const submit = screen.getByRole('button', { name: i18n.t('senderSettings.activateIstat') });
     expect(submit).toBeDisabled();
     for (const check of screen.getAllByRole('checkbox')) fireEvent.click(check);
@@ -122,7 +122,7 @@ describe('organization reporting sender settings', () => {
     const review = screen.getByRole('table', { name: i18n.t('senderSettings.review', { property: 'TEST Roma' }) });
     const rows = within(review).getAllByRole('row');
     expect(within(rows[1]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Il tuo channel manager', 'CasaZen']);
-    expect(within(rows[2]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Il tuo channel manager', 'Manuale']);
+    expect(within(rows[2]).getAllByRole('cell').map(cell => cell.textContent)).toEqual(['Il tuo channel manager', 'Lo faccio io, con il file']);
     for (const check of screen.getAllByRole('checkbox')) fireEvent.click(check);
     expect(screen.getByRole('button', { name: i18n.t('senderSettings.activatePolice') })).toBeEnabled();
     fireEvent.click(istat);

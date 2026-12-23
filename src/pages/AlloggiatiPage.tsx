@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import { FilterRow, FiltersFields, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -79,6 +80,7 @@ export function AlloggiatiPage() {
   const exportZip = useExportProofs();
   const exportReport = useExportCoverageReport();
   const busy = download.isPending || exportZip.isPending || exportReport.isPending;
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [uploading, setUploading] = useState<ProofUploadPrefill | null>(null);
 
   const change = (changes: Record<string, string | null>, keepPage = false) => {
@@ -121,8 +123,35 @@ export function AlloggiatiPage() {
     { value: 'proofs', label: t('complianceArchive.tabs.proofs'), testId: 'archive-tab-proofs' },
   ];
 
+  const showsSummary = hasSummary && address.tab === 'summary';
   const filters = (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="archive-filters">
+    <FilterRow
+      testId="archive-filters"
+      label={t('listView.filters.title')}
+      start={
+        <Select
+          aria-label={t('complianceArchive.filters.period')}
+          value={current}
+          onChange={(event) => change({ [ARCHIVE_PARAMS.period]: event.target.value || null, [ARCHIVE_PARAMS.day]: null })}
+          data-testid="archive-filter-period"
+        >
+          {periodOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
+      }
+      end={
+        <FiltersMenu
+          open={filtersOpen}
+          onOpenChange={setFiltersOpen}
+          count={[propertyId, kind].filter(Boolean).length}
+          onClear={propertyId || kind ? () => change({ [ARCHIVE_PARAMS.property]: null, [ARCHIVE_PARAMS.kind]: null }) : undefined}
+          triggerTestId="archive-filters-button"
+          panelTestId="archive-filters-panel"
+        >
+          <FiltersFields>
       {propertyList.length > 1 ? (
         <Field label={t('complianceArchive.filters.property')}>
           <Select value={propertyId ?? ''} onChange={(event) => change({ [ARCHIVE_PARAMS.property]: event.target.value || null })} data-testid="archive-filter-property">
@@ -145,42 +174,49 @@ export function AlloggiatiPage() {
           ))}
         </Select>
       </Field>
-      <Field label={t('complianceArchive.filters.period')}>
-        <Select
-          value={current}
-          onChange={(event) => change({ [ARCHIVE_PARAMS.period]: event.target.value || null, [ARCHIVE_PARAMS.day]: null })}
-          data-testid="archive-filter-period"
-        >
-          {periodOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    </div>
+          </FiltersFields>
+          <FiltersSection title={t('listView.filters.export')}>
+            {showsSummary ? REPORT_FORMATS.map((format) => (
+              <FiltersItem
+                key={format}
+                icon={Download}
+                className="disabled:opacity-50"
+                disabled={busy}
+                onClick={() => {
+                  exportReport.mutate({ format, filters: { from, to, propertyId } });
+                  setFiltersOpen(false);
+                }}
+                data-testid={`archive-export-report-${format}`}
+              >
+                {t(`complianceArchive.summary.export.${format}`)}
+              </FiltersItem>
+            )) : (
+              <>
+                <FiltersItem
+                  icon={Download}
+                  className="disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => {
+                    exportZip.mutate({ from, to, propertyId });
+                    setFiltersOpen(false);
+                  }}
+                  data-testid="archive-export-zip"
+                >
+                  {t('complianceArchive.proofs.exportZip')}
+                </FiltersItem>
+                <p className="text-xs text-muted-foreground">{t('complianceArchive.proofs.exportPeriod', { period: current ? formatPeriod(current, language) : t('complianceArchive.filters.recent') })}</p>
+              </>
+            )}
+          </FiltersSection>
+        </FiltersMenu>
+      }
+    />
   );
 
   const totalPages = list.data ? Math.max(1, Math.ceil(list.data.totalCount / (list.data.pageSize || PAGE_SIZE))) : 1;
 
   const proofs = (
     <div className="space-y-4" data-testid="archive-proofs">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          loading={exportZip.isPending}
-          disabled={busy}
-          onClick={() => exportZip.mutate({ from, to, propertyId })}
-          data-testid="archive-export-zip"
-        >
-          <Download className="size-4" aria-hidden="true" />
-          {t('complianceArchive.proofs.exportZip')}
-        </Button>
-        <span className="text-sm text-muted-foreground">{t('complianceArchive.proofs.exportPeriod', { period: current ? formatPeriod(current, language) : t('complianceArchive.filters.recent') })}</span>
-      </div>
       {exportZip.isError ? (
         <Alert variant="danger" role="alert" data-testid="archive-export-error">
           {getProblemMessage(exportZip.error, t) ?? t('complianceArchive.proofs.exportFailed')}
@@ -226,24 +262,6 @@ export function AlloggiatiPage() {
 
   const summary = (
     <div className="space-y-4" data-testid="archive-summary">
-      <div className="flex flex-wrap items-center gap-2">
-        {REPORT_FORMATS.map((format) => (
-          <Button
-            key={format}
-            type="button"
-            variant="outline"
-            size="sm"
-            className="min-h-11"
-            loading={exportReport.isPending && exportReport.variables?.format === format}
-            disabled={busy}
-            onClick={() => exportReport.mutate({ format, filters: { from, to, propertyId } })}
-            data-testid={`archive-export-report-${format}`}
-          >
-            <Download className="size-4" aria-hidden="true" />
-            {t(`complianceArchive.summary.export.${format}`)}
-          </Button>
-        ))}
-      </div>
       {exportReport.isError ? (
         <Alert variant="danger" role="alert" data-testid="archive-report-export-error">
           {getProblemMessage(exportReport.error, t) ?? t('complianceArchive.summary.exportFailed')}

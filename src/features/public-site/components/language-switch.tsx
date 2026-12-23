@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ChevronDown, Languages } from 'lucide-react';
 import { APP_LOCALES, useAppLocale } from '@/hooks/use-app-locale';
 import type { AppLocale } from '@/i18n/locale-storage';
 import { SITE_LANGUAGE_QUERY_KEY } from '@/lib/site-language';
@@ -12,7 +13,7 @@ import './public-site-chrome.css';
  * the right voice. The choice is kept for the next visit, changes the language of the interface and `<html lang>` (the app does,
  * `useAppLocale`), and goes in the address (`?lang=`), so that a link that is sent opens in that language.
  */
-export function LanguageSwitch({ className }: { className?: string }) {
+export function LanguageSwitch({ className, variant = 'buttons' }: { className?: string; variant?: 'buttons' | 'menu' }) {
   const { t } = useTranslation();
   const { locale, setLocale } = useAppLocale();
   const [, setSearchParams] = useSearchParams();
@@ -28,6 +29,22 @@ export function LanguageSwitch({ className }: { className?: string }) {
       { replace: true },
     );
   };
+
+  if (variant === 'menu') {
+    return (
+      <span className={cn('public-lang-menu items-center', className)} data-testid="site-language-menu">
+        <Languages aria-hidden />
+        <select aria-label={t('language.label')} value={locale} onChange={(event) => choose(event.target.value as AppLocale)}>
+          {APP_LOCALES.map(({ locale: code, nameKey }) => (
+            <option key={code} value={code} lang={code}>
+              {t(nameKey)}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden />
+      </span>
+    );
+  }
 
   return (
     <div role="group" aria-label={t('language.label')} className={cn('public-lang inline-flex', className)} data-testid="site-language-switch">

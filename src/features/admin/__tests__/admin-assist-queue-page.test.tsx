@@ -84,7 +84,7 @@ function renderPage() {
 beforeEach(async () => {
   await i18n.changeLanguage('it');
   workspace.hasPermission = () => true;
-  answerQueue({ Requested: page([request(R1, 'Requested')]), InProgress: page([request(R2, 'InProgress', { assignedToUserId: STAFF, staffNote: 'Ho chiamato il titolare.' })]) });
+  answerQueue({ Requested: page([request(R1, 'Requested')]), InProgress: page([request(R2, 'InProgress', { assignedToUserId: STAFF, orgName: 'Agenzia Lago Test', assignedToName: 'Sara T.', staffNote: 'Ho chiamato il titolare.' })]) });
   vi.mocked(onboardingApi.updateAssistRequest).mockReset();
   vi.mocked(onboardingAssistApi.getRequestDetail).mockReset().mockImplementation((id) =>
     Promise.resolve({ request: id === R2 ? request(R2, 'InProgress', { assignedToUserId: STAFF }) : request(id, 'Requested'), checklist: [] }),
@@ -139,6 +139,11 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     expect(screen.getByTestId('assist-notes')).toHaveTextContent(i18n.t('onboardingPlan.assist.hostSees'));
     const taken = within(inProgress).getByTestId(`assist-row-${R2}`);
     expect(within(taken).getByTestId('assist-row-note')).toHaveTextContent('Ho chiamato il titolare.');
+  });
+
+  it('AdminAssistQueuePage_ARequestTakenOn_NamesItsWorkspaceAndWhoTookIt', async () => {
+    renderPage();
+    expect(await screen.findByText('Agenzia Lago Test · preso in carico da Sara T.')).toBeInTheDocument();
   });
 
   it('AdminAssistQueuePage_WithTheRowsAndADialogOpen_HasNoAccessibilityViolationAxeCanFind', async () => {

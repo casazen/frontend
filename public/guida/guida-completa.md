@@ -131,7 +131,7 @@ Gruppo: La tua offerta; Voce: Sito di prenotazione; Schede in alto: –
 Gruppo: La tua offerta; Voce: Marketplace; Schede in alto: –
 Gruppo: Gestione; Voce: Incassi; Schede in alto: Ricavi, Report, Commercialista (su attivazione), Documenti, Regime fiscale, Documenti fiscali (su attivazione)
 Gruppo: Gestione; Voce: Ospiti e marketing (su attivazione); Schede in alto: Ospiti, Gruppi, Campagne, Schede doppie
-Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
+Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto, Dominio, Incorpora nel tuo sito (su attivazione), Documenti del sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
 Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi, in quest'ordine (su telefono le stesse voci sono in «Altro», nello stesso ordine; la barra in basso mostra Cruscotto, Planner, Prenotazioni e Messaggi):
 Gruppo: Ogni giorno; Voci: Cruscotto (solo il lavoro del giorno: Oggi, Da fare, Da approvare, Richieste ospiti), Planner, Prenotazioni
 Gruppo: Soggiorni; Voci: Messaggi, Check-in e identità, Adempimenti, Richieste ospiti
@@ -968,7 +968,7 @@ Se qualcosa non va: se il link dice «Invito non utilizzabile» (scaduto, già u
 Ti serve: nome, cognome, un'e-mail vera (ci arriva il codice della prenotazione) e, se paghi online, una carta. Non serve un account.
 1. Trova la casa. Apri il link dell'host oppure, sul sito pubblico di CasaZen, usa «Cerca una casa» (Dove, Arrivo, Partenza, Ospiti). Cosa ottieni: le case libere con il prezzo di tutto il soggiorno. Vedi Sito pubblico di CasaZen, cercare una casa, guide per comune, demo e documenti legali.
 2. Controlla il totale nella scheda «Prenota questa casa»: notti, pulizia e, dove c'è, imposta di soggiorno.
-3. Scegli come prenotare. «Prenotazione immediata» (paghi online con «Paga ora» o «Paga alla scadenza») oppure «Su richiesta» («Paga in struttura», se l'host accetta). Vedi Prenotare una casa dal sito dell'host (guida per l'ospite).
+3. Scegli come prenotare. «Prenotazione immediata» (paghi online con «Paga ora», «Paga alla scadenza» o, se il sito lo propone, «Acconto 30% ora») oppure «Su richiesta» («Paga in struttura», se l'host accetta). Vedi Prenotare una casa dal sito dell'host (guida per l'ospite).
 4. Completa entro 30 minuti: dopo aver confermato i dati le date restano tue per 30 minuti, poi tornano libere. Cosa ottieni: «Prenotazione confermata!» e un'e-mail con il codice prenotazione. Con «Paga in struttura» apri l'e-mail e premi «Conferma e invia la richiesta»: senza, l'host non riceve nulla.
 5. Salva il codice. Con il codice e l'e-mail (o le ultime 4 cifre del telefono) ritrovi la prenotazione da «Le mie prenotazioni». Vedi Ritrovare la tua prenotazione dal sito dell'host (guida per l'ospite).
 6. Prima dell'arrivo fai il check-in online dal link dell'e-mail. Vedi Portale ospite.
@@ -1218,6 +1218,21 @@ Serve il permesso di modifica degli immobili.
 2. Si apre «Modifica immobile» con tutti i dati in un solo modulo: nome, descrizione, posizione, camere, bagni, ospiti, prezzo per notte, servizi, CIN, pulizie, «Deposito cauzionale», regole della casa, fuso orario e policy di cancellazione.
 3. Premi «Aggiorna immobile». Per tornare indietro senza salvare premi «Annulla».
 4. Per cambiare un solo passo della procedura (per esempio le foto) puoi anche usare «Completa» o «Riprendi configurazione».
+
+#### Scegliere i valori da cui parte un immobile nuovo
+
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri Impostazioni › Immobili e annunci › Valori predefiniti.
+2. Compila i valori comuni, per esempio orari di arrivo e partenza, deposito, costo delle pulizie e politica di cancellazione. Un campo vuoto non propone niente.
+3. Premi «Salva».
+I valori si applicano agli immobili che crei da quel momento. Quelli che hai già non cambiano: per loro usa «Configura in blocco».
+
+#### Dare lo stesso valore a più immobili
+
+1. Apri Impostazioni › Immobili e annunci › Configura in blocco.
+2. Immobili: scegli quelli da cambiare, anche per gruppo.
+3. Campo e valore: scegli il campo e scrivi il nuovo valore.
+4. Anteprima: per ogni immobile leggi il valore di oggi e quello nuovo, oppure che ha già quel valore. Niente viene salvato finché non confermi.
 
 #### Completare l'attivazione di un immobile
 
@@ -1795,20 +1810,29 @@ Il prezzo manuale di una data continua a prevalere anche se confermi una nuova t
 
 #### Cambiare prezzo e regole di più giorni e immobili
 
-Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto.
+Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto. Sul telefono il pannello è a schermo intero: la freccia in alto torna al Planner, in basso trovi «Indietro» e «Avanti», e «Applica» nell'ultimo passo.
 1. Immobili. Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al tuo channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
 2. Periodo. Scegli «Dal giorno» e «Al giorno» (al massimo 366 giorni; non solo giorni già passati) e i «Giorni della settimana» da toccare. Di solito sono tutti.
-3. Cosa cambia. Per ciascuno di questi sette valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
+3. Cosa cambia. Per ciascuno di questi valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
    - Prezzo a notte (da € 0,01 a € 100.000, al massimo due decimali);
    - Soggiorno minimo e Soggiorno massimo (da 1 a 365 notti; il massimo non può essere sotto il minimo);
    - Arrivi e Partenze (si chiudono con «Chiudi» e si riaprono con «Riapri»);
-   - Anticipo minimo e Anticipo massimo (giorni di preavviso, da 0 a 730).
+   - Anticipo minimo e Anticipo massimo (giorni di preavviso, da 0 a 730);
+   - Vendita chiusa, se il Planner è attivo: le notti non si prenotano più dal tuo sito e dai canali. Puoi comunque inserirvi una prenotazione a mano. Con «Togli» tornano in vendita.
 4. Riepilogo. Controlla il periodo e i giorni della settimana. Ogni riga riporta la casa e i soli valori da cambiare. Con «Indietro» puoi correggere le regole conservando la selezione. L’anteprima indica quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano).
 5. Verifica il numero di notti e premi «Conferma». Se l’anteprima è incompleta o nessuna notte cambierebbe, il comando resta disattivato. Il salvataggio è unico per tutte le case e se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
 6. Vedi «Modifica salvata in CasaZen». Nel calendario i nuovi prezzi e le nuove restrizioni sono sui giorni.
 7. Se la casa è collegata al tuo channel manager, l'invio continua da solo: sopra il calendario vedi le «Ultime modifiche» con lo stato («In attesa di invio», «In invio», «Accettata dal tuo channel manager», «Confermata», «Non inviata»). Se una riga è «Non inviata» premi «Riprova ora». Il nuovo invio riguarda solo le case che hanno avuto un problema.
 Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come bozza.
 Attenzione: cambiare un valore non modifica le prenotazioni già fatte. «Togli la regola» riporta il valore a quello consueto della casa.
+
+#### Scegliere le regole di prezzo comuni
+
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri Impostazioni › Prenotazioni e prezzi › Prezzi e regole.
+2. Compila weekend, sconto da 7 notti, sconto da 28 notti, soggiorno minimo, supplemento animale e ospite in più. Un campo vuoto non applica niente.
+3. Premi «Salva».
+Un immobile nuovo parte da queste regole. Ogni immobile può averne di proprie nella sua scheda e gli immobili che hai già non cambiano.
 
 #### Impostare la politica di cancellazione
 
@@ -1980,7 +2004,7 @@ Attenzione: «Check-in online» (i dati e i documenti che l'ospite compila) e «
 #### Da dove arriva una prenotazione e cosa cambia
 
 L'elenco mostra il canale (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'origine (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro il tuo channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
-Per un «Sito diretto» al posto della scritta vedi il logo del sito da cui ha prenotato l'ospite: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in Aspetto sito (Sito di prenotazione): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
+Per un «Sito diretto» al posto della scritta vedi il logo del sito da cui ha prenotato l'ospite: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in Aspetto (Sito di prenotazione): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
 Come arriva: Sito, pagamento online con carta; Quando è valida: Appena l'ospite paga (ha 30 minuti per completare, poi scade); Chi incassa: CasaZen, sul tuo conto di pagamento; Modifica: Sì, prima dell'arrivo; i pagamenti si adeguano; Annullamento: Da te, con rimborso
 Come arriva: Sito, «Paga in struttura»; Quando è valida: Quando la accetti; Chi incassa: Tu, in struttura; Modifica: Non finché è una richiesta; Annullamento: Da te, o il rifiuto
 Come arriva: Inserita a mano; Quando è valida: Subito; Chi incassa: Tu (link di pagamento, bonifico o in struttura); Modifica: Sì, prima dell'arrivo; Annullamento: Da te
@@ -2047,10 +2071,18 @@ Se l’ospite non arriva, apri Check-in online › Apri il check-in guidato il g
 1. Apri Affitti brevi › Prenotazioni. La lista si apre sulla scheda «In arrivo». Ogni scheda mostra il conteggio per quello stato, aggiornato in base alla ricerca e ai filtri.
 2. Scegli una scheda: «Tutte», «Da confermare», «In arrivo», «In corso», «Concluse» o «Cancellate». «Da confermare» mostra anche il numero delle richieste che aspettano te.
 3. Scrivi nel campo «Cerca ospite, codice o immobile». La ricerca guarda in tutte le prenotazioni, non solo nella pagina che vedi.
-4. Restringi con i filtri: «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in Capire a che punto è il check-in online).
-5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
+4. Sopra l'elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri». Premi «Filtri» per restringere con «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in Capire a che punto è il check-in online).
+5. Sempre in «Filtri» trovi le viste per ciò che cerchi spesso: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+
+#### Usare le etichette
+
+Le etichette servono a raggruppare le prenotazioni a modo tuo, per esempio «Ospite abituale». Compaiono quando la funzione è attiva per la tua organizzazione.
+1. Titolare e amministratori le creano in Impostazioni › Prenotazioni e prezzi › Stati ed etichette, con nome e colore.
+2. Nella scheda della prenotazione apri «Etichette» e spunta quelle che servono.
+3. Nell'elenco delle prenotazioni usa il filtro per etichetta.
+Se elimini un'etichetta, sparisce dalle prenotazioni che la usavano; le prenotazioni restano.
 
 #### Creare una prenotazione manuale
 
@@ -2136,10 +2168,10 @@ Ti serve: lo spazio di lavoro della prenotazione attivo per la tua organizzazion
 2. La seconda riga legge la prenotazione come una frase: codice, codice breve e immobile, date e notti, ospiti, canale. Il nome dell'immobile apre la sua scheda; il pulsante accanto al codice del canale lo copia.
 3. Sotto la testata il percorso del soggiorno mostra le tappe come punti: Pagamento, Check-in online, Identità, Alloggiati (in Ticino «Notifica cantonale»), Codice d'accesso, Arrivo, Pulizie, Partenza. Ogni tappa dice il suo stato a parole; una tappa di un modulo non attivo non compare.
 4. Premi una tappa o il pulsante della frase «chi deve agire» per aprire l'attività nel pannello laterale. «n da decidere» apre le decisioni che aspettano te.
-5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico. Accanto a «Ospiti» leggi quanti ospiti sono da completare. In «Note e documenti» trovi anche il riepilogo della prenotazione in PDF, le note del canale e le richieste dell'ospite.
+5. Passa da un tab all'altro: Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti (note per lo staff, per il proprietario o per le pulizie) e Storico. Accanto a «Ospiti» leggi quanti ospiti sono da completare. In «Note e documenti» trovi anche il riepilogo della prenotazione in PDF, le ricevute Alloggiati e i documenti fiscali da scaricare, le note del canale e le richieste dell'ospite.
 6. In Dettagli, se il server li indica, trovi la riga «Cancellazione» (per esempio «Non più rimborsabile (dal 11 dic)», oppure fino a quando il rimborso è intero o parziale) e, accanto al paese dell'ospite, la lingua che parla: quella scelta nel check-in online o, se manca, quella probabile del suo paese.
 7. In Ospiti i riquadri in alto dicono a che punto sono il check-in online e la comunicazione ad Alloggiati Web e quanti ospiti sono previsti; «Link e promemoria» e «Vai alla comunicazione» portano alla parte giusta della pagina. Se gli ospiti per posto sono attivi, sotto trovi una riga per ogni ospite previsto, anche senza dati: tipo, nascita, cittadinanza, documento con il numero mascherato e lo stato (Completo, Da completare, Documento da verificare), con i dati che mancano. «Completa» o «Apri» aprono i dati degli ospiti senza cambiare pagina; «Aggiungi ospite» aggiunge una persona.
-8. In Addebiti e pagamenti la colonna «Cosa è dovuto» elenca gli addebiti e le commissioni del canale; «Cosa è incassato» mostra il saldo e gli incassi registrati. Quando il server lo indica, ogni addebito dice se il documento fiscale è Emesso (con il numero), Da emettere o Non previsto. In «Rendicontazione al proprietario» la riga dei costi addebitati a mano è evidenziata con «Modificato a mano», e sotto trovi ogni costo con chi l'ha inserito e quando; un costo in attesa di approvazione non entra nel netto.
+8. In Addebiti e pagamenti la colonna «Cosa è dovuto» elenca gli addebiti e le commissioni del canale; «Cosa è incassato» mostra il saldo e gli incassi registrati. «Aggiungi addebito» aggiunge una voce (per esempio un late check-out) a ciò che l'ospite deve pagare: non parte nessun messaggio, e un addebito aggiunto a mano si può togliere. In «Registra incasso» scegli se hai ricevuto il saldo del soggiorno o la tassa di soggiorno pagata in struttura. Gli importi del canale (commissione, netto, chi incassa) stanno in questa scheda. Quando il server lo indica, ogni addebito dice se il documento fiscale è Emesso (con il numero), Da emettere o Non previsto. In «Rendicontazione al proprietario» la riga dei costi addebitati a mano è evidenziata con «Modificato a mano», e sotto trovi ogni costo con chi l'ha inserito e quando; un costo in attesa di approvazione non entra nel netto.
 
 #### Sbrigare le attività dal pannello laterale
 
@@ -2154,11 +2186,11 @@ Ti serve: il percorso del soggiorno attivo per la tua organizzazione.
 Ti serve: il Planner attivo per la tua organizzazione.
 1. Apri Calendario: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
 2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
-3. Le unità sono raggruppate: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro. I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni.
-4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare, e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
-5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
-6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
-7. Se lo spostamento tra unità è attivo, «Sposta» elenca le altre unità libere nelle stesse date (quelle occupate o non adatte dicono perché) e chiede «Spostare la prenotazione?» con «Sposta in» e il codice dell'unità: date, prezzo e ospiti restano gli stessi. Sullo schermo largo puoi anche trascinare la barra di una prenotazione inserita in CasaZen sulla riga di un'altra unità: la barra resta tratteggiata al suo posto finché non confermi. Sul telefono «Sposta» è nel menu «…» del riepilogo. Le prenotazioni dei canali e quelle già inviate ad Alloggiati non si spostano da CasaZen: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager. Gli interventi già richiesti restano sull'unità di prima: un avviso ti dice quanti sono.
+3. Le unità sono raggruppate: accanto al nome del gruppo leggi quante sono, la valuta e la città (o il Paese, se le città sono diverse). Premi il nome per chiuderlo o riaprirlo, oppure scegli un solo gruppo in «Filtri». I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni. Mese, Settimana e Giorno mostrano tutti gli immobili: ogni voce ha il nome e il codice dell'unità, «+N altre» apre il giorno. Per vedere i prezzi e scegliere i giorni da bloccare o cambiare, indica un «Immobile» in «Filtri».
+4. Sopra il calendario c'è una sola riga: periodo, ricerca, «Arrivi oggi», «Partenze oggi», «Avvisi» e, in fondo, «Filtri» (Giorni mostrati, Gruppo, Immobile, Densità, Schermo intero). Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare. Se una modifica di prezzi o regole non è arrivata al tuo channel manager, l'ultima voce lo dice e porta alle «Ultime modifiche». Infine «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
+5. In «Filtri», con il mouse, puoi scegliere la densità «Compatta», che chiude anche il menu di sinistra per lasciare più spazio; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale (con la tassa di soggiorno all'arrivo e ciò che il canale versa dopo il check-out), i contatti e la lingua dell'ospite, il percorso del soggiorno e i pulsanti «Apri scheda», «Messaggio», «Registra incasso» e «Sposta». «Copia codice OTA» copia il codice del canale. Lo spostamento chiede conferma. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
+7. Se lo spostamento tra unità è attivo, «Sposta» elenca le altre unità libere nelle stesse date (quelle occupate o non adatte dicono perché) e chiede «Spostare la prenotazione?» con «Sposta in» e il codice dell'unità: date, prezzo e ospiti restano gli stessi. Sullo schermo largo puoi anche trascinare la barra di una prenotazione inserita in CasaZen sulla riga di un'altra unità: la barra resta tratteggiata al suo posto finché non confermi. Sul telefono «Sposta» è nel menu «…» del riepilogo e si apre dal basso: scegli l'unità in «A» e premi «Sposta in». Le prenotazioni dei canali e quelle già inviate ad Alloggiati non si spostano da CasaZen: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager. Gli interventi già richiesti restano sull'unità di prima: un avviso ti dice quanti sono.
 
 #### Aprire e leggere il calendario
 
@@ -2508,7 +2540,7 @@ Ti serve: la coda Check-in e identità attiva per la tua organizzazione.
 1. Apri Soggiorni › Check-in e identità. In alto scegli Da verificare, Aspettano l'ospite, Pronti o Chiusi; ogni scelta mostra quante prenotazioni contiene.
 2. Restringi per immobile e per arrivi di oggi, di domani o dei prossimi 7 giorni.
 3. Ogni scheda dice cosa manca a parole (check-in, identità, Alloggiati, codice d'accesso), quando arriva l'ospite e, se c'è, il motivo della verifica. «Arrivo bloccato» compare quando, alla soglia scelta dall'agenzia (24, 48 o 72 ore prima), check-in o identità non sono completi.
-4. «Apri la verifica» apre il pannello laterale dell'identità; per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
+4. «Apri la verifica» apre il pannello laterale dell'identità, dove una tabella dice, campo per campo, se ciò che è stato letto sul documento coincide con i dati inseriti (il valore letto non è mostrato); per un check-in non completo puoi sollecitare l'ospite. Il codice d'accesso parte solo dopo che l'identità è approvata.
 5. Le tappe facoltative, la soglia e i solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina mostra le tappe in una tabella (quando, chi agisce, da quale modulo dipendono); la soglia «Arrivo bloccato» consigliata è 48 ore dall'arrivo. «Annulla» e «Salva» stanno nella barra in fondo, con chi ha fatto l'ultima modifica e quando (se il nome non è disponibile vedi solo la data). Il registro e le esportazioni restano in Adempimenti › Registro verifiche.
 
 ### Flussi completi
@@ -3111,7 +3143,7 @@ Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a
 
 Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua offerta; i modelli di e-mail e lo studio dei contenuti attivi (su attivazione).
 1. Apri Marketing › Modelli (con la nuova navigazione). Gli stessi modelli si aprono anche da Campagne con «Scegli un modello».
-2. In «Pronti» trovi le e-mail già scritte da CasaZen, in «I miei modelli» quelle della tua organizzazione. Scegli la lingua dei modelli (Italiano o Inglese) e filtra per tema: Stagioni e feste, Offerte, Relazione con gli ospiti, Novità ed eventi. «Consigliato» e «Di stagione» segnalano i modelli adatti al momento; «Ti chiede: …» elenca i dettagli da completare.
+2. In «Pronti» trovi le e-mail già scritte da CasaZen, in «I miei modelli» quelle della tua organizzazione. Scegli la lingua dei modelli (Italiano o Inglese) in «Filtri» e filtra per tema: Stagioni e feste, Offerte, Relazione con gli ospiti, Novità ed eventi. «Consigliato» e «Di stagione» segnalano i modelli adatti al momento; «Ti chiede: …» elenca i dettagli da completare.
 3. Premi «Usa»: si apre la procedura «Nuova campagna» con il testo del modello. Completa i dettagli richiesti (per esempio sconto o periodo dell'offerta), scegli il gruppo di ospiti e manda la campagna per l'approvazione come al solito.
 4. In «I miei modelli» premi «Crea con l'AI» (se l'AI è attiva) o «Crea a mano». Scegli lingua e tema, scrivi nome, oggetto, testo e pulsante e inserisci i dati che cambiano con i pulsanti; poi premi «Salva il modello». Il modello è salvato per tutta l'organizzazione.
 5. Su un modello tuo trovi «Modifica», «Duplica» ed «Elimina»; un modello pronto si può solo duplicare e poi modificare. Eliminare un modello non cambia le e-mail già create.
@@ -3442,7 +3474,7 @@ Attenzione (su attivazione): quando CasaZen ha la ricevuta di un giorno, cancell
 4. Scegli l'immobile e il giorno (o il mese). Per una ricevuta Alloggiati vedi quanti soggiorni diventano in regola. Se usi un solo account del portale per più immobili, la ricevuta del giorno li comprende: spunta quelli che copre (tutti devono essere in Italia).
 5. Scegli il file (PDF, JPG o PNG) e premi «Carica la prova».
 La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta scaricabile per 30 giorni: se non l'hai ancora, la finestra ti spiega come recuperarla. Il file resta nel tuo archivio privato per cinque anni, poi viene cancellato.
-La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV. La scheda Prove elenca i file, con filtri per immobile, tipo e periodo, il pulsante «Scarica» e «Scarica l'archivio (ZIP)».
+La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV da «Filtri». La scheda Prove elenca i file con il pulsante «Scarica». Il periodo si sceglie sopra l'elenco; in «Filtri» trovi immobile, tipo e «Scarica l'archivio (ZIP)».
 Nel Riepilogo le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
 #### Comunicare l'ISTAT della tua Regione
@@ -3739,7 +3771,7 @@ Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già 
 
 1. Apri Adempimenti › Verifiche e scegli «Registro».
 2. Controlla il riquadro in alto: «Registro integro» significa che la catena delle impronte è stata ricalcolata e corrisponde. «Registro alterato dalla voce #N» indica una modifica successiva: contatta l'assistenza e conserva l'esportazione.
-3. Filtra per periodo o evento e premi «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
+3. Apri «Filtri» per scegliere periodo o evento e per premere «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
 
 #### Notificare gli ospiti alla polizia del Ticino
 
@@ -3909,6 +3941,7 @@ Nota: la tariffa registrata in CasaZen è un aiuto, non la fonte ufficiale. Nell
 - La tariffa del comune. Le tariffe ufficiali le mantiene CasaZen. Se il comune del tuo immobile non ne ha una, il passo «Imposta di soggiorno» dell'attivazione dice «Il comune di {città} non ha ancora una tariffa in CasaZen» e ti invita a verificare con il comune se l'imposta è dovuta e con quale tariffa. Quel passo è solo un avviso: puoi attivare comunque l'immobile. In Adempimenti la voce «Inserisci l'imposta di soggiorno del comune» resta finché la tariffa manca (non vale mai zero) e non ha nessun pulsante, perché la scheda dell'immobile non ha un campo per la tariffa: il motivo che la accompagna ti dice di inserirla nel check-in guidato di un soggiorno, al passo «Imposta di soggiorno». Dove la inserisci: nel check-in guidato di una prenotazione, passo «Imposta di soggiorno», con «Inserisci l'imposta del tuo comune» (vedi «Inserire la tariffa del tuo comune»). Se per il tuo comune esiste già una tariffa ufficiale vale quella e non puoi inserirne un'altra.
 - Il comune dell'immobile si sceglie dall'elenco ufficiale dei comuni nei dati dell'immobile. Senza comune scelto dall'elenco non si applicano le regole della tua regione, l'imposta per codice e il controllo del CIN.
 - Esenzioni e come è stata riscossa si indicano per soggiorno (check-in e check-out guidati).
+In Impostazioni › Adempimenti › Imposta di soggiorno titolare e amministratori vedono le aliquote in uso per ogni comune dei loro immobili, con esenzioni, numero massimo di notti e fonte. Le aliquote si aggiornano con la delibera del comune e non si modificano da lì: se ne manca una puoi segnalarla all'assistenza. Nella stessa pagina leggi chi incassa su ogni canale; dove non è certo, CasaZen lo chiede su ogni prenotazione.
 
 #### Come viene incassata
 
@@ -4183,9 +4216,10 @@ Funzionalità: Ricavi; Cosa fa: Somma i pagamenti completati per periodo; Dove s
 #### Come pagano gli ospiti
 
 Ci sono quattro modi, a seconda di come arriva la prenotazione.
-- Dal tuo sito di prenotazione. L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte e tre le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
+- Dal tuo sito di prenotazione. L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
    - Paga ora: paga subito tutto l'importo.
    - Paga alla scadenza: oggi non paga nulla. CasaZen salva la carta e addebita l'importo nel giorno in cui scade la cancellazione gratuita. Si può scegliere solo se quel giorno è ancora nel futuro; senza una politica di cancellazione quel giorno è 7 giorni prima dell'arrivo, quindi l'opzione c'è solo per arrivi a più di 7 giorni di distanza. Se l'addebito non riesce (per esempio la carta è scaduta o rifiutata), l'ospite riceve una e-mail con il link per pagare e tu un avviso; CasaZen riprova un numero limitato di volte e, se il pagamento non arriva in tempo, annulla da sola la prenotazione e libera le date (all'ospite non viene addebitato nulla).
+   - Acconto 30% ora (su attivazione): paga subito il 30% del totale. CasaZen salva la carta e addebita da sola il saldo nel giorno in cui scade la cancellazione gratuita. C'è negli stessi casi di «Paga alla scadenza» e, se il saldo non riesce, valgono gli stessi avvisi e tentativi: se la prenotazione viene annullata, l'acconto è rimborsato secondo la tua politica di cancellazione.
    - Paga in struttura: l'ospite non paga alla prenotazione. Con il recupero crediti attivo deve prima verificare una carta a garanzia. È una richiesta: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
 - Prenotazione inserita da te. Nel passo «Pagamento» della nuova prenotazione scegli tra «Link di pagamento» (l'ospite riceve una e-mail e paga il saldo con la carta; l'incasso si registra da solo), «Bonifico» (l'ospite ti paga con un bonifico e quando arriva registri tu l'incasso) e «Paga in struttura» (registri tu l'incasso quando l'ospite paga).
 - Da un portale (Airbnb, Booking.com e simili). Il portale incassa per te. Non registrare l'incasso anche in CasaZen: lo conteresti due volte nei tuoi ricavi. CasaZen non te lo permette neppure: «Registra incasso» non accetta prenotazioni arrivate da un portale. Nel registro per periodo queste righe compaiono come «Dal canale» o «Incassato dal canale».
@@ -4215,7 +4249,8 @@ L'elenco si apre su «In arrivo»: i pagamenti dei soggiorni in arrivo o in cors
 
 #### Acconto e saldo
 
-Non c'è una percentuale di acconto da impostare. Sul tuo sito l'ospite paga tutto l'importo (subito o alla scadenza). Se vuoi un acconto, puoi:
+Su attivazione, il tuo sito propone all'ospite «Acconto 30% ora»: vede quanto paga oggi e quanto entro il giorno del saldo, che CasaZen addebita da sola sulla stessa carta. La percentuale non si cambia. Se registri tu il saldo prima di quel giorno, la carta non viene addebitata.
+Per le prenotazioni inserite da te, o se il sito non propone l'acconto, puoi:
 1. registrare con «Registra incasso» la somma ricevuta (qualsiasi importo, fino a ciò che resta da incassare);
 2. mandare poi all'ospite il «Link di pagamento» per il saldo, cioè il totale della prenotazione meno quanto è già arrivato (rimborsi esclusi).
 In «Registra incasso» vedi sempre la scritta «Resta da incassare» con la cifra del saldo.
@@ -4403,9 +4438,9 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 
 Ti serve: il permesso di vedere i pagamenti.
 1. Apri Incassi › Ricavi (pagina «Analisi ricavi»). Con la nuova navigazione apri Incassi › Report: l'analisi è nella pillola «Ricavi».
-2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
+2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), poi in «Filtri» la «Data inizio», la «Data fine» e «Raggruppa per». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
-4. Per ricominciare premi «Reimposta filtri».
+4. Per ricominciare apri «Filtri» e premi «Reimposta filtri».
 Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno e con la data in cui sono stati creati, per mese. Non toglie i rimborsi e non conta i pagamenti «Rimborsato in parte». Per i ricavi per competenza (notti dei soggiorni) e per gli incassi al netto dei rimborsi usa Report e pacchetto per il commercialista.
 
 #### Sapere chi deve ancora pagare
@@ -4414,7 +4449,7 @@ Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno 
 2. Se vuoi, aggiungi il filtro «Immobile» o «Metodo».
 3. Per un saldo da riscuotere online, apri la prenotazione e usa «Crea e invia il link» (o «Invia di nuovo»).
 Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
-1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; «Tutti» mostra di nuovo tutte le righe. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
 2. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
 3. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 
@@ -4455,9 +4490,9 @@ Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»
 - Un incasso registrato a mano: importo maggiore di zero con al massimo due decimali, data non futura, mai oltre il saldo, mai su prenotazioni annullate o arrivate da un portale. Solo contanti e bonifico. Non si modifica e non si toglie da CasaZen.
 - Il rimborso con carta non può superare l'importo rimborsabile; i rimborsi in attesa di Stripe sono già tolti dal rimborsabile. Un rimborso non si ritira.
 - Quando annulli tu una prenotazione, il rimborso è sempre tutto ciò che resta rimborsabile sui pagamenti con carta.
-- Senza Stripe «Attivo» il sito non prende prenotazioni, in nessuna delle tre opzioni di pagamento.
+- Senza Stripe «Attivo» il sito non prende prenotazioni, in nessuna delle opzioni di pagamento.
 - Il «Link di pagamento» esiste solo per prenotazioni inserite da te; un nuovo link sostituisce il precedente.
-- «Paga alla scadenza» richiede che il giorno dell'addebito sia dopo oggi.
+- «Paga alla scadenza» e «Acconto 30% ora» richiedono che il giorno dell'addebito sia dopo oggi.
 - I soggiorni di 28 notti o più non accettano le modifiche alla politica.
 - La cauzione non è gestita da CasaZen.
 - Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal tuo channel manager e non muove soldi.
@@ -4503,7 +4538,7 @@ L'ospite riceve una e-mail con il link per pagare e tu un avviso. CasaZen riprov
 
 #### Posso chiedere un acconto all'ospite?
 
-Non c'è una percentuale di acconto da impostare. Puoi registrare con «Registra incasso» la somma che ricevi (contanti o bonifico) e poi mandare il «Link di pagamento» per il saldo. Vedi «Acconto e saldo».
+Sì. Su attivazione il tuo sito propone «Acconto 30% ora» e CasaZen addebita il saldo da sola. Per le prenotazioni inserite da te puoi registrare con «Registra incasso» la somma che ricevi (contanti o bonifico) e poi mandare il «Link di pagamento» per il saldo. Vedi «Acconto e saldo».
 
 #### L'ospite ha pagato su Airbnb o Booking.com: devo registrare l'incasso?
 
@@ -5252,7 +5287,7 @@ La quota del conduttore (acconto condominiale e conguaglio) si somma al canone n
 
 Gli Interventi sono i lavori di riparazione e manutenzione che affidi a un fornitore (idraulico, elettricista, pulizie). Dalla scheda di una casa, o dalla pagina degli interventi, premi «Richiedi intervento»: scegli la casa («Per quale immobile?») e poi indichi cosa serve e scegli il fornitore. Per chiedere un intervento serve almeno una casa in affitto lungo.
 Non è un servizio di pronto intervento: il fornitore ha un tempo per rispondere. Se c'è un'emergenza (perdita d'acqua, gas, corto circuito, pericolo per le persone) chiama subito un tecnico o i soccorsi (112); la richiesta la apri dopo, se serve.
-La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il prossimo passo e a chi tocca:
+La pagina elenca gli interventi con le pillole «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il prossimo passo e a chi tocca:
 - In attesa che il fornitore risponda: ha un tempo per rispondere; puoi premere «Sollecita».
 - Il fornitore propone un altro orario: «Accetta l'orario» oppure «Rifiuta» (se rifiuti, la richiesta resta in attesa di un'altra risposta).
 - Il fornitore non è disponibile: «Invia a un altro fornitore»; i dati restano compilati.
@@ -6310,7 +6345,7 @@ Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
 - In alto a destra il menu con il nome del proprietario, l'agenzia, la Lingua, «Profilo e contatti» (preferenze dei messaggi e, per il proprietario, i contatti) ed «Esci». Sul telefono una barra in basso porta a Panoramica, Prenotazioni, Distinte (o Contabilità) e Messaggi; le altre voci sono in «Altro».
 - La Panoramica saluta il proprietario e mostra l'ultimo rendiconto con i bonifici già fatti, le prossime 14 notti di un immobile (ogni notte con una parola: Prenotato, Tuo soggiorno, Bloccato, Libero) e i prossimi soggiorni dei 30 giorni.
 - In Prenotazioni sul telefono ogni soggiorno è una scheda; «Dettaglio» apre il calcolo del netto a tutto schermo, con la prenotazione precedente e la successiva.
-- In Distinte e rendiconti scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
+- In Distinte e rendiconti apri «Filtri», scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
 - Nella Panoramica, per ogni valuta (euro e franchi non si sommano mai): il netto proprietario dell'ultima distinta e, a parte, il saldo (pagato il giorno del bonifico, oppure da pagare); il prossimo bonifico in stima, senza una data prevista; il netto dell'anno con la parte ancora in stima; l'occupazione del mese, che conta solo le notti affittate; le notti affittate dell'anno con i tuoi soggiorni a parte. Gli immobili sono in una tabella con occupazione e netto del mese e lo stato «Stima» o «Definitivo».
 - Il blocco Documenti della Panoramica e la pagina Documenti dicono per ogni documento se è «Da leggere», «Letto» o «Scaricato». Aprire o scaricare un documento lo segna come letto: scaricare non vuol dire firmare. Una nuova versione torna «Da leggere».
 - In Prenotazioni i tuoi soggiorni sono righe «Tuo soggiorno» senza importi, nella tabella del loro immobile; il riepilogo dice «più N tuoi soggiorni». Il dettaglio del netto indica la percentuale di ritenuta del tuo regime e se la trattiene già il canale; la ritenuta si applica comunque nella distinta mensile.
@@ -6318,6 +6353,7 @@ Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
 - La pagina di un immobile mostra le notti occupate del mese, i tuoi soggiorni del mese e le prenotazioni recenti in una tabella con solo date, canale e stato. Nel calendario c'è anche la griglia del mese, con una parola per ogni notte; sul telefono «Chiedi un soggiorno» si apre dal basso.
 Cosa fa CasaZen da sola: quando l'agenzia pubblica un rendiconto, il proprietario riceve un'e-mail senza importi; il PDF del rendiconto compare anche tra i suoi documenti. Le e-mail di avviso dei messaggi dicono solo che c'è un messaggio e non contengono mai le parole del messaggio.
 Quello che il proprietario non può fare: modificare un rendiconto, vedere i dati di altri proprietari o degli ospiti, o aprire pagine dell'agenzia.
+Cosa vede il proprietario. Se la funzione è attiva, in Impostazioni › Proprietari e rendicontazione › Portale proprietari titolare e amministratori accendono o spengono quattro voci: prenotazioni, rendiconti e distinte, documenti dell'immobile, messaggi con l'agenzia. Una voce spenta sparisce subito dal portale di tutti i proprietari e dei loro contatti; i documenti restano in archivio. Lì scegli anche la lingua del portale per chi inviti.
 
 #### Il lato dell'agenzia di messaggi, documenti e soggiorni dei proprietari
 
@@ -6354,7 +6390,7 @@ Ti serve: essere titolare o amministratore, il piano Agency Base e il percorso �
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
 6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
-7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale» aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
+7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale», nel menu «⋯» in alto, aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
 Se non hai ancora nessun proprietario e puoi aggiungerne, la pagina ti porta da sola al passo «Proprietari e rendiconti».
 
 #### Aggiungere i proprietari da un file
@@ -7198,9 +7234,9 @@ Sezione: Fornitori e marketplace · Si trova in: Affitti brevi › Marketplace; 
 
 ### In breve
 
-In Affitti brevi › Servizi › Richieste ai fornitori trovi gli stessi interventi di Immobili › Interventi. Apri la richiesta per leggere la contestazione in Garanzia CasaZen. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a Chiusa con rimborso. La garanzia indica se il rimborso è in corso o già eseguito.
-Prima di inviare la richiesta controlla Inizio, Fine e Durata. Se l’escursione dura quattro ore, scegli «Inizio 17:00» per partire alle 17 e terminare alle 21. La fascia «Inizio 13:00 · Fine 17:00» termina alle 17.
-In Movimenti Stripe trovi l’addebito e gli eventuali rimborsi con data, importo e riferimenti Stripe. Il Rimborso netto sottrae la garanzia eventualmente pagata a parte. Nel portale fornitore il prezzo e il rimborso riguardano solo il servizio. La Spesa netta del cliente sottrae soltanto i rimborsi eseguiti. Per esempio, su 220 € pagati, il rimborso dell’intero servizio è 200 €. I 20 € di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile. Se una garanzia già restituita viene fatturata separatamente, la spesa netta cambia solo dopo il pagamento della fattura. Con Ricevuta Stripe apri la ricevuta del pagamento. Premi Fattura del fornitore o Nota di credito per aprire il PDF quando il documento è disponibile.
+In Affitti brevi › Servizi › Richieste ai fornitori trovi gli stessi interventi di Immobili › Interventi. Apri la richiesta per leggere la contestazione in Garanzia CasaZen. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a Chiusa con rimborso. La garanzia indica se il rimborso è in corso o già eseguito. Nell’elenco lo stato dice com’è finita: «Completata e pagata», «Rimborsata in parte» o «Rimborsata», con la somma tornata. Nella richiesta una barra divide l’importo pagato tra quanto è tornato a te, quanto riceve il fornitore e la garanzia, che resta a CasaZen anche con un rimborso completo; tra i movimenti Stripe trovi anche il pagamento al fornitore.
+Prima di inviare la richiesta controlla Inizio, Fine e Durata. Se l’escursione dura quattro ore, scegli «Dalle 17:00 alle 21:00» per partire alle 17 e terminare alle 21. La fascia «Dalle 13:00 alle 17:00» termina alle 17.
+In Movimenti trovi l’addebito e gli eventuali rimborsi con data, importo e riferimenti Stripe. Il Rimborso netto sottrae la garanzia eventualmente pagata a parte. Nel portale fornitore il prezzo e il rimborso riguardano solo il servizio. La barra dice dove sono i tuoi soldi e conta soltanto i rimborsi eseguiti. Per esempio, su 220 € pagati, il rimborso dell’intero servizio è 200 €. I 20 € di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile. Con Ricevuta Stripe apri la ricevuta del pagamento. Premi Fattura del fornitore o Nota di credito per aprire il PDF quando il documento è disponibile.
 Per un servizio con pagamento custodito da CasaZen, se il lavoro è ancora aperto dopo la fine prevista, il fornitore riceve un promemoria con la scadenza per registrare il completamento. Se il termine passa senza conferma, CasaZen apre una segnalazione. La mancata prestazione incide sul punteggio di affidabilità del fornitore quando la contestazione si chiude a favore del cliente.
 Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
 Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, rifiuta o propone un altro orario; a lavoro finito paghi con la carta dentro CasaZen (quando è attivo) oppure segni tu che hai pagato. Annullare è sempre gratuito.
@@ -7217,6 +7253,7 @@ Funzionalità: Richiedi un intervento; Cosa fa: Guida in sei passi che manda la 
 Funzionalità: Richiedi il servizio; Cosa fa: Una sola pagina per chiedere il servizio scelto nel Marketplace: immobile, giorno e orario, note e lista; Dove si trova: Marketplace › scheda del fornitore › «Servizi» › «Richiedi»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Disponibile; Come si usa: Richiedere un servizio dal Marketplace
 Funzionalità: Richiedi un preventivo; Cosa fa: Chiede il prezzo a un fornitore senza scegliere un servizio, con il pannello «Richiedi un intervento» già compilato; Dove si trova: Marketplace › card o scheda del fornitore › «Richiedi un preventivo»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Chiedere un preventivo a un fornitore
 Funzionalità: Prenota e paga; Cosa fa: Per un servizio a prezzo fisso pagato in app: registra la richiesta e apre subito il pagamento con carta; Dove si trova: «Richiedi il servizio» › «Prenota e paga»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Prenotare e pagare un servizio a prezzo fisso
+Funzionalità: Foto nella richiesta e nel preventivo; Cosa fa: Tu e il fornitore potete aggiungere fino a 5 foto a testa (JPEG, PNG o WebP): le tue aiutano il fornitore a fare il prezzo, le sue accompagnano il preventivo. Sono facoltative; Dove si trova: Richiedi un intervento › «Dettagli»; Richiedi un preventivo; dettaglio dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Chiedere un preventivo a un fornitore
 Funzionalità: Richiesta senza immobile; Cosa fa: Chiede un servizio che non riguarda una casa (escursione, consegna, evento) con il luogo scritto in «Dove»; Dove si trova: Richiedi un intervento › «Nessun immobile»; Richiedi il servizio › «Per quale immobile?»; Chi può usarla: amministratore e chi ha accesso a tutta l'organizzazione; Disponibilità: Su attivazione; Come si usa: Chiedere un servizio senza immobile
 Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi chiamare da poche righe di testo; Dove si trova: Richiedi un intervento › passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Descrivere il lavoro a parole
 Funzionalità: Invio anche alle riserve; Cosa fa: La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde; Dove si trova: Richiedi un intervento › «Riepilogo»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare le richieste anche ai fornitori di riserva
@@ -7230,7 +7267,7 @@ Funzionalità: Conferma dell'importo; Cosa fa: Confermi un importo finale molto 
 Funzionalità: Paga con la carta; Cosa fa: Paghi il fornitore dentro CasaZen, con Stripe; Dove si trova: Pagina dell'intervento › «Paga»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Pagare un intervento con la carta
 Funzionalità: Segnala un problema; Cosa fa: Ferma il pagamento al fornitore e apre una segnalazione con il motivo, cosa chiedi e le tue foto; la prova del fornitore è allegata in automatico; Dove si trova: Pagina dell'intervento › riquadro «Garanzia CasaZen»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Segnalare un problema su un lavoro finito
 Funzionalità: Risposta al ritorno del fornitore; Cosa fa: Accetti o rifiuti che il fornitore torni a sistemare («Va bene, torni pure» / «No, preferisco il rimborso»); Dove si trova: Pagina dell'intervento › scheda «La tua segnalazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile, quando il fornitore lo propone; Come si usa: Rispondere al fornitore che propone di tornare
-Funzionalità: Etichetta della segnalazione; Cosa fa: «Problema segnalato» o «Contestazione chiusa» accanto allo stato, nell'elenco degli interventi; Dove si trova: Interventi (affitti brevi e lunghi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
+Funzionalità: Etichetta della segnalazione; Cosa fa: «Problema segnalato» nell'elenco degli interventi finché la segnalazione è aperta; quando è chiusa lo stato dice com'è finita; Dove si trova: Interventi (affitti brevi e lunghi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il fornitore fuori da CasaZen; Dove si trova: Pagina dell'intervento › «Segna come pagato»; Chi può usarla: gestore, amministratore (anche collaboratori che possono richiedere interventi); Disponibilità: Disponibile; Come si usa: Segnare un intervento come pagato
 Funzionalità: Chi paga; Cosa fa: Registra sull'intervento chi paga il lavoro: proprietario o agenzia, come previsto dal mandato; i costi non si addebitano all'ospite; Dove si trova: Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Scegliere chi paga un intervento
 Funzionalità: Cambia fornitore; Cosa fa: Manda a un altro fornitore una richiesta che nessuno ha ancora preso in carico; Dove si trova: Pannello e pagina dell'intervento › «Fornitore» › «Cambia»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Cambiare il fornitore di una richiesta inviata
@@ -7350,7 +7387,7 @@ Categoria: Noleggio; Cosa serve per chiudere: la lista (mezzo consegnato, stato 
 Categoria: Eventi; Cosa serve per chiudere: la lista e almeno 1 foto dell'allestimento
 Categoria: Check-in, escursioni; Cosa serve per chiudere: solo la lista, con l'ora di ogni voce: niente foto degli ospiti
 La lista si fissa quando invii la richiesta: le voci della categoria e i punti che hai aggiunto tu, che il fornitore vede con le tue parole.
-Nella pagina dell'intervento la scheda «Prova del lavoro» mostra il contatore (per esempio «Foto all'arrivo 1 di 1 · Lista 6 di 7 · Foto finali 2 di 2»), ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
+Nella pagina dell'intervento la scheda «Prova del lavoro» mostra quante voci sono spuntate, ogni voce con l'ora in cui è stata spuntata, le foto «Prima» e «Dopo» e, se qualcosa non è stato fatto, le voci aperte con il motivo nel resoconto del fornitore.
 Se qualcosa non va, il rimborso tramite CasaZen vale solo per i fornitori del marketplace pagati online in CasaZen. Con loro, dopo l'invio della richiesta, autorizzi la carta su Stripe: il riquadro «Cosa succede ai tuoi soldi» spiega che l'importo è solo bloccato sulla carta, si addebita quando il fornitore accetta e da lì lo trattiene CasaZen; l'autorizzazione resta valida per il tempo indicato nel riquadro (di norma 48 ore). Dopo la fine del lavoro hai il tempo indicato nel riquadro «Garanzia CasaZen» (di norma 24 ore) per scegliere «Tutto a posto» o «Segnala un problema», e il pagamento resta trattenuto finché la segnalazione non è chiusa (vedi Segnalazioni dei clienti). Con un tuo fornitore pagato fuori da CasaZen la scheda te lo ricorda: l'accordo resta diretto con lui, per telefono o su WhatsApp.
 Nella finestra «Segnala un problema» scegli il motivo e descrivi il problema: lo leggono il fornitore e CasaZen. Su attivazione rispondi anche a «Cosa chiedi?» («Che torni a sistemare», «Un rimborso parziale» o «Un rimborso totale») e con «Aggiungi una tua foto» alleghi fino a 3 foto (JPEG, PNG o WebP, al massimo 4 MB l'una). La prova del fornitore, cioè la lista con gli orari e le sue foto, è «Allegata in automatico»: non devi caricare nulla. Nella scheda «La tua segnalazione» trovi poi la risposta del fornitore e le foto di entrambi, che si aprono più grandi. Il fornitore ha il tempo indicato nella scheda per rispondere (di norma 6 ore). Se propone di tornare a sistemare, la scheda dice «Il fornitore propone di tornare a sistemare» e chi può agire risponde con «Va bene, torni pure» (concordate l'orario nei messaggi) o «No, preferisco il rimborso» (decide CasaZen). Accettare non chiude la segnalazione: quando il lavoro è a posto, ritirala. Il rimborso arriva al massimo al prezzo del fornitore: la garanzia CasaZen non si rimborsa. Se CasaZen non decide entro il termine indicato (di norma 24 ore dalla segnalazione), ti torna il prezzo del fornitore. Finché la segnalazione è aperta, la pagina si aggiorna da sola ogni minuto.
 Su attivazione una prima valutazione dell'AI legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo sopra una soglia di fiducia scelta dallo staff di CasaZen, e mai quando il fornitore non ha risposto in tempo o non si è presentato, quando il motivo è «Altro» o quando il rimborso supera il massimo fissato. Se decide, la scheda mostra l'esito, i motivi e la data in cui la decisione diventa definitiva: fino ad allora tu o il fornitore potete premere «Chiedi che la riveda una persona», e a quel punto decide lo staff di CasaZen. Dopo la richiesta la scheda dice entro quando decide una persona: se non decide entro allora vale la decisione dell'AI (se l'AI non aveva deciso, il rimborso è completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza la valutazione dell'AI. Le foto aggiunte dopo la decisione dell'AI le vede chi la rivede, ma non cambiano la decisione: per farle valutare chiedi la revisione.
@@ -7385,7 +7422,7 @@ Ti serve: almeno un immobile con il comune scelto dall'elenco ufficiale (Immobil
 1. Apri Affitti brevi › Marketplace: si apre la scheda «Scopri».
 2. Premi «Servizi per la casa» tra i pulsanti in alto, oppure scorri fino al gruppo.
 3. Premi la categoria che ti serve (per esempio «Pulizie»). Sotto il nome leggi quanti fornitori ci sono («3 fornitori») oppure «Ancora nessun fornitore».
-4. Nell'elenco usa «Ordina per» (Consigliati, Nome, Prezzo, Risposta più rapida) e, se vuoi, «Solo verificati».
+4. Nell'elenco apri «Filtri» e usa «Ordina per» (Consigliati, Nome, Prezzo, Risposta più rapida); se vuoi, premi «Solo verificati» sopra l'elenco.
 5. Premi un fornitore per vedere la sua scheda.
 Se non vedi nessun fornitore, controlla che i tuoi immobili abbiano il comune: senza comune CasaZen non sa quale zona cercare.
 Suggerimento: se tutti i fornitori sono nascosti da «Solo verificati», premi «Azzera i filtri».
@@ -7454,10 +7491,10 @@ Errori comuni:
 
 Ti serve: il permesso di richiedere interventi e la funzione attiva per la tua organizzazione.
 1. In Marketplace premi «Richiedi un preventivo» sulla card del fornitore (oppure nella sua scheda, dopo «Vedi la scheda»).
-2. Si apre il pannello «Richiedi un intervento» con il fornitore già scelto e «Tipo di richiesta: Richiesta di preventivo». Non scegli un servizio.
-3. Scegli l'immobile (se hai aperto il Marketplace da un immobile è già scelto) e il tipo di intervento, poi descrivi in «Cosa serve» il lavoro: il fornitore lo legge per fare il prezzo.
-4. Premi «Invia la richiesta di preventivo». La richiesta va solo a quel fornitore, senza fornitori di riserva, e non viene mai accettata da sola: il fornitore risponde con il preventivo, che accetti o rifiuti come gli altri (Importo finale e conferma).
-5. In Interventi la richiesta ha l'etichetta «Preventivo»; nel dettaglio leggi «Tipo di richiesta: Richiesta di preventivo».
+2. Si apre il pannello «Richiedi un preventivo» con il nome del fornitore in cima. Non scegli un servizio.
+3. Scegli l'immobile (se hai aperto il Marketplace da un immobile è già scelto) e, se il fornitore fa più lavori, il tipo di intervento. In «Descrivi il lavoro» scrivi cosa serve. Se vuoi, indica le date preferite in «Dal» e «Al»: il fornitore le legge insieme alla descrizione. Se la funzione è attiva, puoi aggiungere anche fino a 5 foto, senza persone o documenti.
+4. Premi «Invia la richiesta». La richiesta va solo a quel fornitore, senza fornitori di riserva, e non viene mai accettata da sola: il fornitore risponde con il preventivo, che accetti o rifiuti come gli altri (Importo finale e conferma).
+5. Quando il fornitore risponde, in Interventi la riga mostra «Valuta preventivo»: apri il pannello per leggere le voci, il totale e le foto di entrambi.
 
 #### Prenotare e pagare un servizio a prezzo fisso
 
@@ -7482,7 +7519,7 @@ Errori comuni:
 #### Descrivere il lavoro a parole
 
 Su attivazione: il riquadro compare solo dove CasaZen ha l'assistente AI attivo.
-1. Nel passo «Chi», sotto le scelte, trovi «Preferisci raccontarcelo?». Premi «Descrivi a parole».
+1. Nel passo «Chi», sopra le scelte, trovi «Preferisci raccontarcelo?».
 2. Scrivi di cosa hai bisogno (almeno 8 caratteri, al massimo 600). Per esempio: «Il rubinetto della cucina perde, serve qualcuno domani mattina». Più dettagli dai (dove, da quando, per quando), più preciso è il consiglio. Non scrivere nomi, telefoni o documenti degli ospiti.
 3. Premi «Suggerisci con l'AI». Compare «Ti consiglio»: il servizio, l'urgenza, una nota per il fornitore e chi coinvolgere.
 4. Premi «Vedi i fornitori» (o «Vedi i servizi esterni») per usare il consiglio: il percorso continua da lì e puoi cambiare tutto. Con «Cambia le parole» riscrivi, con «Scelgo io» chiudi l'assistente.
@@ -7499,9 +7536,9 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
-3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto). Accanto allo stato, «Problema segnalato» indica una segnalazione aperta e «Contestazione chiusa» una decisa o ritirata.
-4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp»), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate; con la lista della prova del lavoro diventano la scheda «Prova del lavoro») e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
-5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
+3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi quando, il fornitore, lo stato e il prezzo («Da definire» se non è ancora noto), con la somma tornata se c'è stato un rimborso. Se il lavoro è oggi e gli ospiti arrivano, sotto il giorno leggi l'orario di arrivo. Sugli schermi più stretti l'elenco diventa a schede. Lo stato «Problema segnalato» indica una segnalazione aperta.
+4. Nel pannello e nella pagina leggi in ordine: cosa succede adesso e cosa succede dopo, dove sono i soldi, i movimenti con i riferimenti Stripe, la prova del fornitore, «Quando e dove», il lavoro, il fornitore (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp») e la «Cronologia». L'urgenza compare in «Quando e dove» solo se è alta o è un'emergenza. I pulsanti di ciò che puoi fare sono in fondo.
+5. Dal menu «⋯» della riga puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
 
 #### Scrivere a un fornitore su WhatsApp
@@ -7899,7 +7936,7 @@ Nel Profilo scegli la valuta in cui lavori: euro (EUR) o franco svizzero (CHF). 
 
 #### Come ti paga CasaZen
 
-Apri la richiesta e controlla la voce «Come si paga».
+Apri la richiesta: una barra dice dove sono i soldi del cliente, cioè quanto ricevi tu, quanto è tornato al cliente e la garanzia, che resta a CasaZen. Sotto trovi i movimenti, con il riferimento del trasferimento sul tuo conto Stripe.
 - Ordini del marketplace. Il cliente autorizza il totale su Stripe. All’accettazione viene addebitato l’importo. CasaZen trattiene i fondi fino alla fine del periodo per le contestazioni. Se nessuno segnala problemi, il compenso viene trasferito automaticamente al fornitore. In caso di contestazione il trasferimento resta sospeso fino alla decisione dello staff CasaZen. Lo staff esamina la contestazione in un’area riservata e può disporre un rimborso totale o parziale.
 - Incarichi di fiducia con pagamento manuale. Solo quando la richiesta prevede questa modalità puoi registrare un pagamento ricevuto fuori da CasaZen. Gli ordini del marketplace non consentono di passare all’incasso manuale.
 Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente», «Importo bloccato sulla carta del cliente», «Pagato dal cliente: CasaZen trattiene i fondi…», «Pagamento rilasciato», «In elaborazione», «Rimborsato» o «Rimborsato in parte», «In contestazione», «Il trasferimento non è ancora riuscito: CasaZen riprova», «In verifica da CasaZen».
@@ -7912,7 +7949,7 @@ Quando il servizio è disponibile, controlla il piano e completa il pagamento su
 Nel menu trovi Fatture con tutti i piani e Impostazioni in fondo. Apri Richieste e seleziona un lavoro pagato. In Fatturazione controlla numero, importo e stato della fattura collegata. Usa Scarica XML quando disponibile. Se il documento è scartato e l’invio è abilitato, correggi i dati consentiti e conferma il nuovo invio. Se manca il documento, verifica l’archivio prima di emettere un’altra fattura.
 Con il modulo attivo, in Servizi CasaZen segui i documenti degli ordini. In Fatture libere puoi fatturare anche senza un ordine. Premi Nuova fattura, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
 Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere Crea nota di credito. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SDI da sola non attesta la conservazione.
-Con Business e Pro, in Fatture › Scadenziario pagamenti seleziona il mese per controllare le scadenze. Per un pagamento scaduto premi Invia sollecito e conferma. Con Scarica CSV per il commercialista ottieni il report del mese selezionato.
+Con Business e Pro, in Fatture › Scadenziario pagamenti apri Filtri e scegli il Mese di riferimento per controllare le scadenze. Per un pagamento scaduto premi Invia sollecito e conferma. Con Filtri › Scarica CSV per il commercialista ottieni il report del mese selezionato.
 
 #### La commissione
 
@@ -7935,7 +7972,8 @@ La richiesta arriva con una lista di cose da fare adatta alla categoria (per le 
 Su attivazione, solo per i pagamenti fatti online.
 Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, incompleto, non come descritto, qualità non attesa, altro motivo) vedi una segnalazione nella richiesta. Il pagamento resta trattenuto da CasaZen. Hai il tempo indicato nella richiesta (di norma 6 ore) per rispondere, una volta sola, in testo semplice, scrivendo i fatti (cosa hai fatto, quando, cosa è successo): la richiesta dice fino a che ora hai tempo. Se non rispondi, decide comunque CasaZen; puoi rispondere anche dopo, finché CasaZen non ha deciso.
 Su attivazione la segnalazione dice anche cosa chiede il cliente («Chiede: …») e mostra le sue foto; sotto trovi «La tua prova, già allegata», con la lista e i suoi orari e le tue foto all’arrivo e finali. Puoi rispondere con un tocco, «Torno a sistemare», anche senza scrivere nulla, e aggiungere fino a 3 foto con «Aggiungi una foto». Se proponi di tornare, il cliente risponde: con «Il cliente ha accettato che tu torni: concorda l’orario nei messaggi» concordate l’orario nei messaggi; con «Il cliente preferisce che decida CasaZen» decide lo staff. Accettare non chiude la segnalazione: resta aperta finché il cliente la ritira o CasaZen decide.
-Nell’elenco Richieste un’etichetta accanto allo stato mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen. Finché la segnalazione è aperta, la richiesta si aggiorna da sola ogni minuto.
+Con i pagamenti online attivi, la voce di menu Contestazioni raccoglie tutte le segnalazioni sui tuoi lavori. Filtra per «Da rispondere», «In valutazione» e «Chiuse»: il numero nel menu conta quelle a cui devi ancora rispondere. Ogni riga dice entro quando rispondere e il compenso: fermo durante la valutazione, poi pagato, pagato in parte o non pagato. «Rispondi» apre il pannello della richiesta.
+Nell’elenco Richieste un’etichetta accanto allo stato mostra «Rispondi entro …» finché devi rispondere e «In valutazione» mentre decide CasaZen. Finché la segnalazione è aperta, la richiesta si aggiorna da sola ogni minuto.
 Su attivazione una prima valutazione dell’AI legge la segnalazione, la tua risposta e i fatti della prova (non vede le foto né i dati di pagamento). Quando decide da sola lo dice, con i motivi e la data in cui la decisione diventa definitiva: fino ad allora puoi premere «Chiedi che la riveda una persona», e decide lo staff di CasaZen. Dopo la richiesta la segnalazione dice entro quando decide una persona: se non decide entro allora vale la decisione dell’AI (se l’AI non aveva deciso, il cliente riceve il rimborso completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza la valutazione dell’AI. Le foto aggiunte dopo la decisione dell’AI le vede chi la rivede, ma non cambiano la decisione. La segnalazione si chiude entro il termine indicato (di norma 24 ore dall'apertura): se a quel punto CasaZen non ha deciso, è risolta a favore del cliente, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
 
 #### Dove sono i dati del cliente
@@ -8150,7 +8188,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 #### Flusso: richiesta su preventivo
 
 1. Arriva una richiesta per un servizio «Su preventivo».
-2. Tu: premi «Invia un preventivo» con le voci e, se serve, un altro orario.
+2. Tu: premi «Invia un preventivo». Se il cliente ha aggiunto delle foto le trovi in cima. Scrivi le voci e, se serve, proponi un altro orario. Se la funzione è attiva puoi aggiungere fino a 5 foto tue, facoltative: il cliente le vede con il preventivo.
 3. Il cliente può rifiutare. Sul marketplace, per accettare autorizza prima il totale su Stripe, poi conferma il preventivo.
 4. Esegui il lavoro al prezzo e all’orario accettati. Dopo la fine prevista, aggiungi il resoconto o la prova richiesta e segna il servizio come completato.
 
@@ -8782,7 +8820,7 @@ Solo quelli che condividi: preventivo, consuntivo, conguaglio, resoconto.
 
 ## Sito di prenotazione
 
-Sezione: Sito e portali · Si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito · Per: Gestore, Amministratore, Ospite
+Sezione: Sito e portali · Si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto · Impostazioni › Documenti del sito · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
@@ -8792,7 +8830,7 @@ Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali document
 Prima di condividere il link controlla tre cose:
 1. Stripe è «Attivo». Senza Stripe attivo il sito non prende prenotazioni: l'ospite vede «Le prenotazioni online sono in pausa». Prima di collegarlo (Impostazioni › Stripe Connect, solo l'amministratore) tieni pronti i dati che Stripe chiede per verificarti: di solito un documento d'identità e il conto bancario su cui ricevere i soldi (cosa serve davvero lo decide Stripe). Lo stato passa da «Non collegato» a «In verifica» e poi «Attivo»; finché non è «Attivo» il sito non prende prenotazioni. Passi: Collegare Stripe per ricevere i pagamenti online.
 2. Almeno una casa è «Pubblicata» (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi Quando una casa compare sul sito).
-3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito.
+3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti del sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito.
 
 ### Prenotazione di prova
 
@@ -8803,9 +8841,9 @@ Nella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri 
 Funzionalità: Anteprima e link del sito; Cosa fa: Mostra il sito com'è per gli ospiti e permette di copiare il link del sito e delle singole case; Dove si trova: Sito di prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare il tuo sito e copiare il link
 Funzionalità: Stato di pubblicazione di una casa; Cosa fa: Dice per ogni casa se è «Pubblicata» o «Non pubblicata»; Dove si trova: Sito di prenotazione › elenco «Proprietà»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Capire se una casa è sul sito
 Funzionalità: Avviso «Gli ospiti non possono ancora prenotare dal tuo sito»; Cosa fa: Spiega perché il sito non può ancora prendere prenotazioni e porta alla pagina che risolve; Dove si trova: Sito di prenotazione (in alto); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Capire perché il sito non prende prenotazioni
-Funzionalità: Link per il sito della tua agenzia; Cosa fa: Crea il link di una casa con date, ospiti, lingua e nome della campagna, e il suo codice QR; Dove si trova: Sito di prenotazione › icona del link accanto a una casa; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Creare un link con date e QR per il sito della tua agenzia
-Funzionalità: Aspetto sito; Cosa fa: Logo, immagine di copertina, tema, caratteri, colore principale e slogan; Dove si trova: Impostazioni › Aspetto sito; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Personalizzare l'aspetto del sito
-Funzionalità: Documenti del sito; Cosa fa: Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare; Dove si trova: Impostazioni › Documenti sito; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Pubblicare l'informativa privacy e i termini del sito
+Funzionalità: Link per il sito della tua agenzia; Cosa fa: Crea il link di una casa con date, ospiti, lingua e nome della campagna, e il suo codice QR; Dove si trova: Sito di prenotazione › Vetrina › Link di prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Creare un link con date e QR per il sito della tua agenzia
+Funzionalità: Aspetto; Cosa fa: Logo, immagine di copertina, tema, caratteri, colore principale e slogan; Dove si trova: Impostazioni › Aspetto; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Personalizzare l'aspetto del sito
+Funzionalità: Documenti del sito; Cosa fa: Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare; Dove si trova: Impostazioni › Documenti del sito; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Pubblicare l'informativa privacy e i termini del sito
 Funzionalità: Prenotazione dal sito; Cosa fa: L'ospite cerca, sceglie le date, paga o invia una richiesta; Dove si trova: Sito pubblico; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Come prenota un ospite dal tuo sito
 Funzionalità: Richiesta «Paga in struttura»; Cosa fa: L'ospite chiede di prenotare e di pagare all'arrivo; tu accetti o rifiuti; Dove si trova: Sito pubblico › Il soggiorno, poi Prenotazioni per il gestore; Chi può usarla: ospite, gestore; Disponibilità: Disponibile; Come si usa: Rispondere a una richiesta: Rispondere a una richiesta di prenotazione
 Funzionalità: Le mie prenotazioni; Cosa fa: L'ospite ritrova la prenotazione con il codice e gestisce il soggiorno; Dove si trova: Sito pubblico › «Le mie prenotazioni»; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Come l'ospite ritrova la sua prenotazione
@@ -8820,15 +8858,15 @@ L'indirizzo base del sito ha la forma …/book/il-nome-del-tuo-sito. Il nome del
 #### Chi decide cosa
 
 Cosa: Nome del sito, indirizzo, contatti, dati dell'operatore nel piè di pagina; Dove lo decidi: Impostazioni › Organizzazione
-Cosa: Logo, copertina, tema, caratteri, colore, slogan; Dove lo decidi: Impostazioni › Aspetto sito
-Cosa: Informativa privacy e termini di prenotazione; Dove lo decidi: Impostazioni › Documenti sito
+Cosa: Logo, copertina, tema, caratteri, colore, slogan; Dove lo decidi: Impostazioni › Aspetto
+Cosa: Informativa privacy e termini di prenotazione; Dove lo decidi: Impostazioni › Documenti del sito
 Cosa: Quali case compaiono; Dove lo decidi: Immobili: casa attiva, non in pausa e con «Mostra la casa sul sito» acceso (Immobili)
 Cosa: Foto (la prima è la copertina), descrizione, servizi, regole della casa, politica di cancellazione; Dove lo decidi: Scheda dell'immobile (Immobili)
 Cosa: Posizione della casa sulla mappa della sezione «Zona»; Dove lo decidi: Scheda dell'immobile: Latitudine e Longitudine; se mancano, il centro del comune (Immobili)
 Cosa: Prezzi, notti minime, date libere; Dove lo decidi: Prezzi e calendario (Prezzi e tariffe, Prenotazioni e calendario)
 Cosa: Pagamento con carta; Dove lo decidi: Impostazioni › Stripe Connect (Incassi e pagamenti)
-Cosa: Indirizzo e dominio proprio; Dove lo decidi: Impostazioni › Dominio pubblico (Dominio, widget e plugin WordPress)
-Solo l'amministratore dell'organizzazione modifica «Aspetto sito» e «Documenti sito» e vede l'indirizzo vero del sito (anche con un dominio proprio). Gli altri ricevono un avviso che dice di rivolgersi all'amministratore, e dalla pagina «Sito di prenotazione» copiano soltanto l'indirizzo di CasaZen.
+Cosa: Indirizzo e dominio proprio; Dove lo decidi: Impostazioni › Dominio (Dominio, widget e plugin WordPress)
+Solo l'amministratore dell'organizzazione modifica «Aspetto» e «Documenti» e vede l'indirizzo vero del sito (anche con un dominio proprio). Gli altri ricevono un avviso che dice di rivolgersi all'amministratore, e dalla pagina «Sito di prenotazione» copiano soltanto l'indirizzo di CasaZen.
 
 #### Quando una casa compare sul sito
 
@@ -8847,20 +8885,21 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
 #### Cosa vede l'ospite, pagina per pagina
 
 1. Pagina iniziale del sito. Copertina, nome, slogan e una barra di ricerca con Dove, Arrivo, Partenza e Ospiti. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), «Le nostre case», «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
-2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite ordina («Consigliate», «Prezzo più basso»…), filtra (prezzo, camere, bagni, superficie, servizi, regole della casa), apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
-3. Pagina della casa. In alto trovi capienza, foto e date. Modifica permette di cambiare date e ospiti insieme. Quando le date sono disponibili, Il tuo soggiorno mostra le notti, gli eventuali supplementi per bambini e animali (vedi Far pagare bambini e animali), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto la galleria trovi descrizione, servizi, calendario, zona, regole e contatti dell'host. Vai alla prenotazione apre il primo passo senza inviare richieste o pagamenti.
+2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite sceglie le categorie sopra i risultati e trova tutto il resto in «Filtri»: solo i preferiti, prezzo, camere, bagni, superficie, servizi, regole della casa e ordine («Consigliate», «Prezzo più basso»…). Apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
+3. Pagina della casa. In alto trovi nome, foto, Condividi e Salva nei preferiti. Nel riquadro del prezzo (a destra sul computer, sotto le foto sul telefono) l'ospite sceglie arrivo, partenza e ospiti. Quando le date sono disponibili il riquadro mostra le notti, gli eventuali supplementi per bambini e animali (vedi Far pagare bambini e animali), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto le foto trovi Panoramica, Servizi, Disponibilità, Zona, Regole e «Chi ti ospita». Prenota apre il primo passo senza inviare richieste o pagamenti.
 4. Prenotazione in tre passi:
-   - Il soggiorno. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
+   - Il soggiorno. In «Le date» l’ospite preme «Modifica» per cambiarle. In «Chi viaggia» può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - I tuoi dati: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - Pagamento o invio della richiesta. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
-Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
-5. Conferma. Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
+Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale nel colore principale del sito. «Conferma» resta da fare finché non si apre la pagina della conferma.
+5. Conferma. Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con il codice da copiare, arrivo, partenza e totale. Accanto, «I prossimi passi» dice cosa succede fino alla partenza. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. Le mie prenotazioni. Vedi più sotto.
 
-#### Le tre opzioni di pagamento
+#### Le opzioni di pagamento
 
 Opzione: Paga ora; Cosa succede: Addebito subito dell'intero importo con la carta. La prenotazione è confermata appena il pagamento va a buon fine; Cosa fai tu: Niente: la prenotazione compare già confermata
 Opzione: Paga alla scadenza; Cosa succede: Oggi non si addebita nulla: CasaZen salva la carta e addebita nel giorno in cui scade la cancellazione gratuita; Cosa fai tu: Niente. Disponibile solo se quel giorno è ancora nel futuro: vedi Come pagano gli ospiti
+Opzione: Acconto 30% ora (su attivazione); Cosa succede: Oggi l'ospite paga il 30%: la prenotazione è confermata, CasaZen salva la carta e addebita il saldo nel giorno in cui scade la cancellazione gratuita; Cosa fai tu: Niente. Disponibile negli stessi casi di «Paga alla scadenza»: vedi Acconto e saldo
 Opzione: Paga in struttura; Cosa succede: È una richiesta: con il recupero crediti attivo l’ospite lascia una carta a garanzia. Conferma la sua e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo; Cosa fai tu: Rispondi entro il termine (per impostazione predefinita 24 ore): Rispondere a una richiesta di prenotazione. Se non rispondi la richiesta scade e le date tornano libere
 Dopo aver confermato i dati, le date restano riservate all'ospite per 30 minuti: se non completa il pagamento, tornano libere. Se l'ospite apre di nuovo la stessa prenotazione, il sito gli propone di riprenderla invece di crearne un'altra.
 Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in Incassi e pagamenti: CasaZen non trattiene i tuoi incassi.
@@ -8902,9 +8941,9 @@ La posizione viene da Latitudine e Longitudine della scheda dell'immobile (Immob
 
 Ti serve: almeno una casa «Pubblicata» e, per prendere prenotazioni, Stripe «Attivo».
 1. Apri Affitti brevi › Sito di prenotazione.
-2. In Vetrina leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella Vista ospite. Ripremilo per tornare al sito intero. In Vista ospite scegli Anteprima mobile per vedere la pagina nella cornice di un telefono. Con Anteprima desktop torni alla vista a tutta larghezza. Se la casa è in pausa o non è pubblicata, usa Apri immobile per verificarne lo stato, se hai il permesso.
-3. Per copiare il link di una casa premi «Copia link» sulla riga. Per aprire la pagina pubblica premi «Apri pagina struttura».
-4. Per il link dell'intero sito premi «Copia link» accanto all’indirizzo in alto.
+2. In Vetrina leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla in Anteprima. Ripremilo per tornare al sito intero. Nell'anteprima scegli tra telefono e computer. Se la casa è in pausa o non è pubblicata, usa Apri immobile per verificarne lo stato, se hai il permesso. Con l'interruttore sulla riga mostri o nascondi una casa sul sito. Una casa «Da completare: non pubblicabile» va prima attivata.
+3. Per copiare il link di una casa premi l'icona di copia sulla riga. Per aprire la pagina pubblica premi l'icona accanto.
+4. Per il link dell'intero sito premi «Copia» accanto a «Indirizzo del sito».
 5. Incolla il link nei tuoi messaggi, sui social o sul tuo sito.
 Nota: se sei amministratore il link copiato usa il tuo indirizzo vero (per esempio il tuo dominio). Se non lo sei, la pagina avvisa «Questo è l'indirizzo di CasaZen: quello del tuo sito lo vede solo chi amministra l'account»: il link funziona, ma è quello di CasaZen. Se vedi «Completa la configurazione dell'organizzazione per attivare il sito pubblico», prima completa i dati in Impostazioni › Organizzazione. Attenzione: prima di condividere il link pubblica informativa privacy e termini (Pubblicare l'informativa privacy e i termini del sito) e controlla che Stripe sia «Attivo».
 
@@ -8925,23 +8964,23 @@ Per Stripe: Finire la verifica di Stripe.
 
 Serve se hai già un sito tuo e vuoi che il pulsante «Prenota» di una casa porti l'ospite alla prenotazione, con le date già scelte.
 1. Apri Affitti brevi › Sito di prenotazione.
-2. Sulla riga della casa pubblicata premi Link e QR. Se la casa è in pausa o non è pubblicata e hai accesso alla scheda dell’immobile, apri Altre azioni › Link e QR. Puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
+2. Sulla riga della casa premi Link di prenotazione (sul telefono Link). Se la casa è in pausa o non è pubblicata puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
 3. Se vuoi, scegli Arrivo e Partenza: vanno nel link solo insieme, l'arrivo non può essere nel passato e la partenza deve essere dopo l'arrivo.
 4. Scegli gli Ospiti (fino alla capienza della casa) e la Lingua della pagina.
 5. Se vuoi sapere da dove arrivano le prenotazioni, scrivi un Nome della campagna (per esempio «estate-2026»). Non scrivere nomi di persone, e-mail o numeri di telefono: il sito rifiuta il nome.
-6. Premi «Copia link». Per un cartello stampato premi «Stampa il QR»: il foglio dice «Inquadra il codice per prenotare».
+6. Premi «Copia link». Con «Scarica PNG» salvi il codice QR come immagine. Per un cartello stampato premi «Stampa il QR»: il foglio dice «Inquadra il codice per prenotare».
 7. Se la finestra dice «Questa casa non è ancora pubblicata sul sito», il link funzionerà solo quando lo sarà.
 Cosa succede dopo: chi prenota da quel link ha come origine «Sito dell'agenzia». Il link non viene salvato: si ricostruisce ogni volta che apri la finestra.
 
 #### Personalizzare l'aspetto del sito
 
 Serve essere amministratore.
-1. Apri Impostazioni › Aspetto sito oppure Sito di prenotazione › Aspetto. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
-2. In «Immagini» premi «Carica» per il Logo e per l'Immagine di copertina. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
-3. In «Stile» apri «Tema e caratteri» e scegli il Tema: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
-4. Scegli i Caratteri: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Usa i caratteri del tema» torni a quelli del tema.
+1. Apri Impostazioni › Aspetto oppure Sito di prenotazione › Aspetto. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
+2. In «Marchio» premi «Carica» per il Logo e per l'Immagine di copertina. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
+3. In «Stile» scegli la Tavolozza: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
+4. Scegli il Carattere: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Del tema» usi quello della tavolozza.
 5. Se vuoi un Colore principale diverso da quello del tema, scegli un colore o scrivi il codice (per esempio #1a6b8f). Sotto, «Contrasto del colore» ti dice se il testo dei pulsanti sarà bianco o scuro e, se il colore è troppo chiaro, che link e contorni useranno una variante più scura. «Usa il colore del tema» cancella la scelta.
-6. Scrivi uno Slogan (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
+6. Scrivi la Frase sotto il nome (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
 7. Premi «Salva». CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
 Su attivazione il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan. In «Stile» compare anche Tema con «Chiaro» o «Scuro»: con «Scuro» il sito delle tue case usa fondi scuri e testi chiari, l'anteprima lo mostra subito e del tuo colore principale resta il colore dei pulsanti. Il widget incorporato nel tuo sito resta chiaro.
@@ -8950,13 +8989,13 @@ Nota: nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazi
 #### Pubblicare l'informativa privacy e i termini del sito
 
 Ti serve: essere amministratore e avere i due testi pronti. Falli prima di condividere il link del sito. Sono i tuoi documenti, non quelli di CasaZen: il titolare del trattamento dei dati degli ospiti sei tu. CasaZen non li scrive e non ne controlla il contenuto, quindi falli scrivere da te o dal tuo consulente.
-1. Apri Impostazioni › Documenti sito. Vedi due documenti: «Informativa privacy» e «Termini di prenotazione», ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
-2. Premi Modifica sul documento. Si apre un solo modulo alla volta. Le bozze restano in memoria finché sei nella pagina. Sotto «Come vuoi fornirlo» scegli «Scrivo il testo qui» oppure «Ho già un documento online».
+1. Apri Impostazioni › Documenti del sito. Vedi due documenti: «Informativa privacy» e «Termini e condizioni», ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
+2. Le bozze restano in memoria finché sei nella pagina. Nel riquadro del documento scegli «Testo scritto qui» oppure «Link a una pagina del tuo sito».
 3. Se scrivi il testo, usa il campo Testo (massimo 50.000 caratteri). Separa i paragrafi con una riga vuota; usa # per un titolo, ## per un sottotitolo, - per un elenco, grassetto, corsivo e testo per un link. Il codice HTML non è ammesso.
-4. Se hai già il documento online, scrivi l'Indirizzo del documento: deve iniziare con https://. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
-5. Premi «Pubblica» (la prima volta) o «Pubblica nuova versione». Compare «Documento pubblicato (versione N)».
+4. Se hai già il documento online, scrivi l'Indirizzo: deve iniziare con https://. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
+5. Premi «Pubblica la versione». Compare «Documento pubblicato (versione N)».
 6. Controlla il risultato con «Apri documento».
-Cosa succede dopo: ogni pubblicazione crea una nuova versione; le vecchie restano in «Mostra storico delle versioni», e con «Usa come base» ne riparti. Per togliere il documento premi «Ritira il documento» e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
+Cosa succede dopo: ogni pubblicazione crea una nuova versione; le vecchie restano nell'elenco delle versioni, e con «Usa come base» ne riparti. Per togliere il documento premi «Ritira» e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
 Attenzione: finché un documento non è pubblicato, l'ospite lo trova segnato come non ancora pubblicato. L'ospite deve comunque spuntare il consenso a termini e privacy per prenotare: il sito non si blocca, ma prenota senza aver letto i tuoi documenti.
 
 #### Come prenota un ospite dal tuo sito
@@ -8966,7 +9005,7 @@ Per spiegarlo a un ospite o provarlo tu stesso (la versione scritta per l'ospite
 2. Apre la casa e controlla il totale nella scheda «Prenota questa casa». Se le date non vanno, il sito dice perché e propone alternative.
 3. Passa alla prenotazione, controlla il preventivo e sceglie «Prenotazione immediata» oppure «Paga in struttura». Preme «Continua con i tuoi dati».
 4. Scrive nome, cognome, e-mail e telefono, e se vuole l'orario di arrivo. Preme «Continua: pagamento» oppure «Controlla la richiesta».
-5. Sceglie come pagare, spunta il consenso a termini e privacy e preme «Prenota e paga …» (oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
+5. Sceglie come pagare, spunta il consenso a termini e privacy e preme «Prenota e paga …» (oppure «Paga … e prenota» con l'acconto, oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
 6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
 7. Alla fine vede «Prenotazione confermata!» e riceve l'e-mail.
 Per una richiesta «Paga in struttura» con il recupero crediti attivo, Stripe deve verificare la carta prima dell’invio dell’e-mail. L’ospite deve aprire l'e-mail che riceve e premere «Conferma e invia la richiesta»: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
@@ -8985,7 +9024,7 @@ Questa guida è scritta per te se sei un ospite: non serve nessun account. Ti se
 2. Apri la casa che ti piace e controlla il totale nella scheda «Prenota questa casa»: comprende notti, pulizia e, dove c'è, imposta di soggiorno. Se le date non vanno, il sito ti dice perché e propone alternative.
 3. Passa alla prenotazione e controlla «Il tuo preventivo». Per cambiare le date usa «Modifica». Regola il numero di ospiti con i pulsanti accanto ad adulti e bambini. Scegli «Prenotazione immediata» per pagare online oppure «Paga in struttura» per inviare una richiesta all’host. Premi «Continua con i tuoi dati».
 4. Scrivi nome, cognome, e-mail e, se vuoi, telefono e orario di arrivo. Premi «Continua: pagamento» oppure «Controlla la richiesta».
-5. Scegli come pagare: «Paga ora», «Paga alla scadenza» (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita) oppure la richiesta «Paga in struttura». Spunta il consenso a termini e privacy e conferma.
+5. Scegli come pagare: «Paga ora», «Paga alla scadenza» (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita), «Acconto 30% ora» se il sito lo propone (paghi oggi il 30% e il saldo viene addebitato sulla stessa carta nel giorno indicato) oppure la richiesta «Paga in struttura». Spunta il consenso a termini e privacy e conferma.
 6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. Hai 30 minuti dopo aver confermato i dati: poi le date tornano libere.
 7. Con «Paga in struttura» apri l’e-mail e premi «Conferma e invia la richiesta». Ora la richiesta arriva all’host. «In attesa dell’host» indica che il soggiorno deve ancora essere accettato. Se disponibile, vedi anche la scadenza della risposta. Inserisci l’e-mail accanto al codice e premi «Apri la tua richiesta». Se il codice manca, inserisci anche quello ricevuto via e-mail.
 
@@ -9034,7 +9073,7 @@ Il flusso visto dal lato di prenotazioni e incassi è anche in prenotazione dal 
 
 #### Dove trovo il link del mio sito di prenotazione?
 
-In Affitti brevi › Sito di prenotazione premi «Copia link» accanto all’indirizzo in alto. Per una sola casa premi «Copia link» nella sua riga.
+In Affitti brevi › Sito di prenotazione premi «Copia» accanto a «Indirizzo del sito». Per una sola casa premi l'icona di copia nella sua riga.
 
 #### Come ricevo i pagamenti con la carta degli ospiti?
 
@@ -9046,7 +9085,7 @@ Stripe deve essere «Attivo», non «In verifica». Apri Impostazioni › Stripe
 
 #### Devo pubblicare informativa privacy e termini prima di condividere il link?
 
-Sì, è meglio. Il sito non si blocca senza, ma l'ospite deve spuntare il consenso a termini e privacy e, se i documenti non ci sono, trova scritto che non sono ancora pubblicati. Sono tuoi: li pubblichi tu in Impostazioni › Documenti sito (Pubblicare l'informativa privacy e i termini del sito).
+Sì, è meglio. Il sito non si blocca senza, ma l'ospite deve spuntare il consenso a termini e privacy e, se i documenti non ci sono, trova scritto che non sono ancora pubblicati. Sono tuoi: li pubblichi tu in Impostazioni › Documenti del sito (Pubblicare l'informativa privacy e i termini del sito).
 
 #### Non vedo la mia casa sul sito di prenotazione: perché?
 
@@ -9074,7 +9113,7 @@ Sì. Colori, caratteri, slogan e immagini cambiano per gli ospiti dopo «Salva»
 
 #### CasaZen scrive l'informativa privacy del mio sito?
 
-No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in Documenti sito. Quelli di CasaZen sono documenti separati: I documenti legali di CasaZen.
+No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in Documenti. Quelli di CasaZen sono documenti separati: I documenti legali di CasaZen.
 
 ### Glossario
 
@@ -9097,20 +9136,20 @@ No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in Documenti 
 
 ## Dominio, widget e plugin WordPress
 
-Sezione: Sito e portali · Si trova in: Impostazioni › Dominio pubblico · Impostazioni › Incorpora nel tuo sito · Per: Amministratore, Gestore, Ospite
+Sezione: Sito e portali · Si trova in: Impostazioni › Dominio · Impostazioni › Incorpora nel tuo sito · Per: Amministratore, Gestore, Ospite
 
 ### In breve
 
-Il tuo sito di prenotazione (Sito di prenotazione) di solito si apre da un indirizzo di CasaZen. Da Impostazioni › Dominio pubblico puoi dargli un indirizzo tuo: un sottodominio CasaZen oppure, con il piano Pro o Scale, un dominio personalizzato (per esempio prenota.latuaagenzia.it). Se hai già un sito, da Impostazioni › Incorpora nel tuo sito copi un widget da incollare nelle tue pagine, oppure usi il plugin per WordPress.
+Il tuo sito di prenotazione (Sito di prenotazione) di solito si apre da un indirizzo di CasaZen. Da Impostazioni › Dominio puoi dargli un indirizzo tuo: un sottodominio CasaZen oppure, con il piano Pro o Scale, un dominio personalizzato (per esempio prenota.latuaagenzia.it). Se hai già un sito, da Impostazioni › Incorpora nel tuo sito copi un widget da incollare nelle tue pagine, oppure usi il plugin per WordPress.
 Ti serve? Non per cominciare: il sito funziona già con l'indirizzo di CasaZen. Ti serve se vuoi un indirizzo tuo o se vuoi mostrare le prenotazioni dentro un sito che hai già. Per un dominio tuo devi: avere già comprato il dominio presso chi vende domini (in CasaZen non si compra), avere il piano Pro o Scale e poter modificare il DNS. Il DNS è l'elenco di istruzioni, tenuto da chi gestisce il tuo dominio, che dice a internet dove trovare il tuo sito: CasaZen ti mostra poche righe da copiare lì. Se non l'hai mai fatto, manda quei valori a chi gestisce il dominio o al supporto di chi te l'ha venduto: sa cosa farne.
 Tutto questo lo gestisce l'amministratore dell'organizzazione. Il dominio proprio è attivo solo dopo che hai creato alcuni record DNS presso chi gestisce il tuo dominio. «Incorpora nel tuo sito» e le scelte su cosa passa dal tuo dominio sono su attivazione (vedi Cosa significa «Su attivazione»?): le accende CasaZen. Se non le vedi, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza») e chiedi di attivarle.
 
 ### Funzionalità
 
-Funzionalità: Indirizzo del sito: percorso, sottodominio o dominio proprio; Cosa fa: Sceglie l'indirizzo con cui gli ospiti arrivano al sito; Dove si trova: Impostazioni › Dominio pubblico; Chi può usarla: amministratore; Disponibilità: Disponibile (dominio proprio con il piano Pro o Scale); Come si usa: Scegliere l'indirizzo del sito
-Funzionalità: Collegamento di un dominio proprio; Cosa fa: Verifica il dominio con i record DNS e lo attiva; Dove si trova: Impostazioni › Dominio pubblico; Chi può usarla: amministratore; Disponibilità: Disponibile (piano Pro o Scale); Come si usa: Collegare un dominio tuo
-Funzionalità: Stato e controllo del dominio; Cosa fa: Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora»; Dove si trova: Impostazioni › Dominio pubblico › «Configurazione attuale»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato del dominio
-Funzionalità: Cosa passa dal tuo dominio; Cosa fa: Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo; Dove si trova: Impostazioni › Dominio pubblico › «Cosa passa dal tuo dominio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Far passare area ospite e link dal tuo dominio
+Funzionalità: Indirizzo del sito: percorso, sottodominio o dominio proprio; Cosa fa: Sceglie l'indirizzo con cui gli ospiti arrivano al sito; Dove si trova: Impostazioni › Dominio; Chi può usarla: amministratore; Disponibilità: Disponibile (dominio proprio con il piano Pro o Scale); Come si usa: Scegliere l'indirizzo del sito
+Funzionalità: Collegamento di un dominio proprio; Cosa fa: Verifica il dominio con i record DNS e lo attiva; Dove si trova: Impostazioni › Dominio; Chi può usarla: amministratore; Disponibilità: Disponibile (piano Pro o Scale); Come si usa: Collegare un dominio tuo
+Funzionalità: Stato e controllo del dominio; Cosa fa: Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora»; Dove si trova: Impostazioni › Dominio › stato del dominio; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato del dominio
+Funzionalità: Dove usarlo; Cosa fa: Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo; Dove si trova: Impostazioni › Dominio › «Dove usarlo»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Far passare area ospite e link dal tuo dominio
 Funzionalità: Widget da incollare; Cosa fa: Prenotazione, un alloggio, area ospite, barra di ricerca; Dove si trova: Impostazioni › Incorpora nel tuo sito; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Incollare un widget nel tuo sito
 Funzionalità: Plugin per WordPress; Cosa fa: Blocchi, shortcode e pagine già pronte per un sito WordPress; con «Connetti a CasaZen» l'indirizzo si compila da solo e il dominio si gestisce da WordPress; Dove si trova: Impostazioni › Incorpora nel tuo sito › «Plugin per WordPress»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Installare il plugin per WordPress
 Funzionalità: Google Tag Manager; Cosa fa: Carica il tuo contenitore sulle pagine di prenotazione del tuo dominio, con il consenso dell'ospite; Dove si trova: Impostazioni › Incorpora nel tuo sito › «Google Tag Manager»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Collegare Google Tag Manager
@@ -9122,7 +9161,7 @@ Funzionalità: Google Tag Manager; Cosa fa: Carica il tuo contenitore sulle pagi
 Nel menu «Modalità di pubblicazione» scegli una delle tre.
 Modalità: Percorso CasaZen; Indirizzo che ottieni: L'indirizzo base di CasaZen seguito da /book/ e dal nome del tuo sito; Piano: Tutti
 Modalità: Sottodominio CasaZen; Indirizzo che ottieni: Un indirizzo del tipo nome.indirizzo-di-casazen, dove «nome» lo scegli tu; Piano: Tutti
-Modalità: Dominio personalizzato (Pro); Indirizzo che ottieni: Il tuo dominio, per esempio prenota.latuaagenzia.it; Piano: Pro o Scale
+Modalità: Il tuo dominio; Indirizzo che ottieni: Il tuo dominio, per esempio prenota.latuaagenzia.it; Piano: Pro o Scale
 In Link per gli ospiti trovi l’indirizzo da condividere. Durante la verifica puoi copiare il link CasaZen. Quando il dominio è attivo e disponibile sul tuo piano, la pagina mostra il nuovo indirizzo e conserva il percorso CasaZen. Vedi anche Controllare il tuo sito e copiare il link.
 Sottodominio. Il nome («Etichetta sottodominio») può avere lettere minuscole, cifre e trattini, non può iniziare né finire con un trattino e arriva a 63 caratteri. Se lo lasci vuoto vale il nome del tuo sito. Non puoi usare nomi riservati (www, api, app, admin, staging, test, mail) né un nome già preso da un altro sito CasaZen.
 Dominio personalizzato. Serve il piano Pro o Scale. Nel menu la voce è disattivata se il tuo piano non lo comprende, e sotto compare «I domini personalizzati sono disponibili con Pro» con il link «Passa a Pro» (Piano, limiti e moduli). Se un dominio proprio è già attivo e poi il piano scade o scende, compare «Il tuo piano non include più il dominio personalizzato»: finché non torni a Pro il sito non risponde su quel dominio e i tuoi ospiti usano il percorso CasaZen.
@@ -9148,9 +9187,10 @@ Stato: In attivazione; Cosa vedi: «Attivazione in corso»: i record non sono il
 Stato: Non attivo; Cosa vedi: «Il dominio non può essere attivato»; Cosa fai: Controlla che il dominio sia scritto bene o scegline un altro
 Sotto lo stato vedi «Ultimo controllo», «Attivo dal» e se il controllo automatico è in corso. Se il motivo è noto, la pagina lo spiega: record TXT non trovato, dominio che non punta ancora a CasaZen, dominio già usato da un altro sito CasaZen, dominio già collegato a un altro progetto del fornitore, dominio rifiutato.
 
-#### Cosa passa dal tuo dominio (su attivazione)
+#### Dove usarlo (su attivazione)
 
-Con un dominio proprio attivo puoi decidere cosa serve dal tuo indirizzo, con tre interruttori che si salvano appena li sposti.
+Con un dominio proprio attivo puoi decidere cosa serve dal tuo indirizzo, con gli interruttori che si salvano appena li sposti.
+Interruttore: Sito di prenotazione; Effetto: Gli ospiti vedono le case e prenotano dal tuo indirizzo. È acceso all'inizio: se lo spegni, chi apre il tuo dominio passa alla stessa pagina sull'indirizzo di CasaZen e i link già condivisi continuano a funzionare
 Interruttore: Area ospite sul mio dominio; Effetto: I tuoi ospiti gestiscono la prenotazione e fanno il check-in dal tuo indirizzo, con il tuo marchio e la scritta «Powered by CasaZen»
 Interruttore: Portale proprietari sul mio dominio; Effetto: I proprietari che gestisci accedono dal tuo indirizzo (Agenzie e proprietari, dati finanziari e portale del proprietario). I loro link si spostano solo quando l'accesso è attivo
 Interruttore: Usa il mio dominio nei link che invio; Effetto: Check-in, gestione della prenotazione, conferme e inviti partono dal tuo indirizzo e non da quello di CasaZen
@@ -9210,10 +9250,10 @@ Se usi Google Tag Manager scrivi qui l'identificativo del contenitore (GTM- segu
 #### Scegliere l'indirizzo del sito
 
 Ti serve: essere amministratore. Per il solo sottodominio non serve altro; per un dominio tuo vedi il compito successivo.
-1. Apri Impostazioni › Dominio pubblico. Se hai già configurato un dominio personalizzato, apri Modifica indirizzo.
-2. Nel menu «Modalità di pubblicazione» scegli «Percorso CasaZen», «Sottodominio CasaZen» o «Dominio personalizzato (Pro)».
+1. Apri Impostazioni › Dominio.
+2. In «Indirizzo del sito» scegli «Percorso su CasaZen», «Sottodominio» o «Il tuo dominio».
 3. Per il sottodominio scrivi il nome in «Etichetta sottodominio» (vuoto = nome del sito).
-4. Premi «Salva impostazioni dominio». Compare «Impostazioni dominio salvate».
+4. Premi «Salva». Compare «Impostazioni dominio salvate».
 5. Controlla l’indirizzo in Link per gli ospiti. Premi l’icona di copia per condividerlo.
 Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, già usato, non valido oppure piano non adatto.
 
@@ -9221,8 +9261,8 @@ Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, gi
 
 Ti serve: il piano Pro o Scale; un dominio che hai già comprato (CasaZen non vende domini); l'accesso al DNS del dominio, oppure una persona che lo gestisce per te; essere amministratore; qualche ora di attesa. Il sito deve già funzionare con l'indirizzo di CasaZen (Sito di prenotazione).
 1. Verifica di avere il piano Pro o Scale e di poter modificare il DNS del dominio (o di averne l'accesso tramite chi lo gestisce).
-2. Apri Impostazioni › Dominio pubblico. Se hai già un dominio personalizzato apri Modifica indirizzo. Scegli «Dominio personalizzato (Pro)» e scrivi il dominio nel campo «Dominio personalizzato», per esempio prenota.latuaagenzia.it.
-3. Premi «Salva impostazioni dominio». Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
+2. Apri Impostazioni › Dominio. Scegli «Il tuo dominio» e scrivi il dominio nel campo «Dominio personalizzato», per esempio prenota.latuaagenzia.it.
+3. Premi «Salva». Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
 4. Apri ciascun record e copia separatamente Nome e Valore con le icone accanto ai campi. Nel pannello DNS del tuo provider crea il TXT di proprietà e il CNAME. Per un dominio senza sottodominio usa i record A indicati al posto del CNAME.
 5. Se la pagina mostra anche il TXT del fornitore del servizio, creane uno anche per questo.
 6. Aspetta la propagazione (alcune ore) e premi «Verifica ora». Quando vedi «Il tuo dominio è attivo» il dominio funziona.
@@ -9231,15 +9271,15 @@ Attenzione: se cambi dominio, quello vecchio smette di rispondere e il nuovo rip
 
 #### Controllare lo stato del dominio
 
-1. Apri Impostazioni › Dominio pubblico.
+1. Apri Impostazioni › Dominio.
 2. Accanto al nome del dominio guarda il segno («Attivo», «In attesa del DNS», «In attivazione», «Non attivo») e la frase sotto.
 3. Premi «Verifica ora» per un controllo subito.
 
 #### Far passare area ospite e link dal tuo dominio
 
 Ti serve: un dominio proprio attivo e la funzione attiva sul tuo account (su attivazione: se non la vedi, scrivi all'assistenza di CasaZen).
-1. Apri Impostazioni › Dominio pubblico: in fondo compare «Cosa passa dal tuo dominio».
-2. Accendi gli interruttori che vuoi: «Area ospite sul mio dominio», «Portale proprietari sul mio dominio», «Usa il mio dominio nei link che invio». Ognuno si salva da solo.
+1. Apri Impostazioni › Dominio: in fondo compare «Dove usarlo».
+2. Accendi gli interruttori che vuoi: «Sito di prenotazione», «Area ospite sul mio dominio», «Portale proprietari sul mio dominio», «Usa il mio dominio nei link che invio». Ognuno si salva da solo.
 3. Se vedi «registrazione non riuscita» alla voce «Accesso dei proprietari», premi «Riprova».
 Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è attiva sulla tua installazione.
 
@@ -9247,18 +9287,18 @@ Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è att
 
 Ti serve: la funzione «Incorpora nel tuo sito» attiva (se non la vedi nel menu Impostazioni, scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza»), almeno una casa «Pubblicata» e un sito in https dove incollare il codice.
 1. Apri Impostazioni › Incorpora nel tuo sito › Codice HTML. In Il tuo dominio controlla quale indirizzo usa il widget. Gestisci il dominio apre le impostazioni del dominio.
-2. Sotto «Cosa incorporare» scegli il widget: «Prenotazione», «Un alloggio», «Area ospite» o «Barra di ricerca».
+2. In «Cosa mostrare» scegli il widget: «Prenotazione», «Un alloggio», «Area ospite» o «Barra di ricerca».
 3. Per «Un alloggio» scegli la casa dal menu «Alloggio» (solo le case pubblicate).
 4. Per «Barra di ricerca» scrivi l'indirizzo completo della pagina del tuo sito con il motore di prenotazione («Pagina del tuo sito con il motore di prenotazione», per esempio https://www.esempio.it/prenota): deve iniziare con http:// o https://. La barra propone le località delle tue case così come sono oggi: se aggiungi case in un posto nuovo copia di nuovo il codice.
 5. Controlla l'Anteprima: è il widget vero. Se provi a prenotare, il pagamento si apre in una pagina intera.
-6. Premi «Copia» sopra il «Codice da incollare». Il pulsante diventa «Copiato».
+6. Premi «Copia il codice» sotto il «Codice da incollare». Il pulsante diventa «Copiato».
 7. Incolla il codice nella tua pagina, dove vuoi il widget. In WordPress usa un blocco «HTML personalizzato».
 Finché la scelta non è completa (nessuna casa scelta, indirizzo mancante) non c'è codice da copiare.
 
 #### Installare il plugin per WordPress
 
 Ti serve: la funzione «Incorpora nel tuo sito» attiva sulla tua installazione, un sito WordPress 6.4 o successivo (PHP 7.4 o successivo) di cui sei amministratore, il file ZIP del plugin e l'accesso a CasaZen come amministratore della tua agenzia.
-1. In Impostazioni › Incorpora nel tuo sito trovi aperta la scheda WordPress. Premi Scarica il plugin per ottenere il file ZIP. La scheda mostra anche i requisiti, i siti collegati e la Configurazione manuale.
+1. In Impostazioni › Incorpora nel tuo sito trovi aperta la scheda Plugin WordPress. Premi Scarica il plugin per ottenere il file ZIP. La scheda mostra anche i requisiti, i siti collegati e la Configurazione manuale.
 2. In WordPress apri Plugin › Aggiungi nuovo › Carica plugin, scegli il file ZIP, premi Installa ora e poi Attiva.
 3. Apri Impostazioni › CasaZen e premi «Connetti a CasaZen». In CasaZen controlla l'indirizzo del sito e premi «Collega».
 4. Tornato su WordPress leggi «Collegato a» e il nome della tua agenzia: indirizzo e identificativo sono compilati e la connessione è provata. Se invece non vuoi collegare il sito, apri «Avanzate: configurazione manuale», scrivi «Indirizzo CasaZen» (e lo slug se è l'indirizzo di CasaZen), salva e premi «Prova la connessione». Se il test dice che l'incorporamento «non è ancora attivo per la tua agenzia», la funzione non è attiva: scrivi all'assistenza di CasaZen e chiedi di attivare «Incorpora nel tuo sito», poi riprova.
@@ -9280,7 +9320,7 @@ Ti serve: la funzione «Incorpora nel tuo sito» attiva e un contenitore Google 
 #### Flusso: dal sito di CasaZen al tuo dominio
 
 1. Tu compri il dominio (fuori da CasaZen) e passi al piano Pro o Scale (Piano, limiti e moduli).
-2. Tu scegli «Dominio personalizzato (Pro)» e scrivi il dominio in Impostazioni › Dominio pubblico.
+2. Tu scegli «Il tuo dominio» e scrivi il dominio in Impostazioni › Dominio.
 3. Tu (o chi gestisce il tuo dominio) crei i record TXT e CNAME o A.
 4. CasaZen ricontrolla ogni 30 minuti e attiva il dominio, poi crea il certificato.
 5. Tu controlli che sia «Attivo» e, se vuoi, accendi area ospite e link dal tuo dominio.
@@ -9306,7 +9346,7 @@ Ti serve: la funzione «Incorpora nel tuo sito» attiva e un contenitore Google 
 - Il campo del contenitore di Google Tag Manager accetta solo GTM- più 4-12 lettere o cifre.
 - Il plugin richiede WordPress 6.4+ e PHP 7.4+; le sue pagine create non vengono mai cancellate dal plugin.
 - Il plugin si collega a CasaZen solo da un sito in https con l'amministrazione di WordPress sullo stesso indirizzo, e il collegamento lo conferma un amministratore dell'agenzia.
-- Widget, plugin e «Cosa passa dal tuo dominio» sono su attivazione: li accende CasaZen.
+- Widget, plugin e «Dove usarlo» sono su attivazione: li accende CasaZen.
 
 ### Domande frequenti
 
@@ -9714,7 +9754,7 @@ Provare senza account. In Gestionale scegli Prova la demo nell’intestazione o 
 Pagina: Sito di presentazione, guide per comune, calcolatori, documenti legali; Chi decide: CasaZen. Le guide sono riviste da una persona prima della pubblicazione
 Pagina: Il tuo sito di prenotazione e le pagine delle tue case; Chi decide: Tu: Sito di prenotazione
 Pagina: Le tue case nella ricerca di CasaZen; Chi decide: Tu, con la pubblicazione delle case: una casa che non è «Pubblicata» non compare
-Pagina: Informativa privacy e termini del tuo sito; Chi decide: Tu, da «Documenti sito»
+Pagina: Informativa privacy e termini del tuo sito; Chi decide: Tu, da «Documenti del sito»
 Pagina: Documenti legali di CasaZen (termini, privacy, accordo sul trattamento dei dati); Chi decide: CasaZen
 Non puoi modificare le guide per comune né i calcolatori: sono contenuti di CasaZen. Sono informazioni generali, non consulenza legale: l'host resta responsabile degli adempimenti.
 
@@ -9732,7 +9772,7 @@ Come CasaZen usa queste regole dentro l'app: Imposta di soggiorno, archivio docu
 #### I documenti legali di CasaZen
 
 In fondo alle pagine di CasaZen trovi «Documenti legali» (indirizzo /legale) con: Termini di Servizio, Informativa Privacy, Data Processing Agreement (accordo sul trattamento dei dati) e Sub-responsabili del trattamento (l'elenco dei fornitori che trattano dati personali per CasaZen, con finalità, società e sede, luogo del trattamento ed eventuale trasferimento fuori dallo Spazio economico europeo). Ogni documento mostra la versione e la data di entrata in vigore; sono solo in italiano. Se un testo non è ancora pronto la pagina dice «Il testo di questo documento è in preparazione e sarà pubblicato qui»; se esiste una copia ufficiale, c'è il pulsante «Apri la copia ufficiale del documento».
-Non sono i documenti del tuo sito: quelli (informativa privacy e termini di prenotazione agli ospiti) li scrivi e pubblichi tu da Impostazioni › Documenti sito (Sito di prenotazione). Sul dominio di un host i documenti legali di CasaZen rimandano al sito di CasaZen.
+Non sono i documenti del tuo sito: quelli (informativa privacy e termini di prenotazione agli ospiti) li scrivi e pubblichi tu da Impostazioni › Documenti del sito (Sito di prenotazione). Sul dominio di un host i documenti legali di CasaZen rimandano al sito di CasaZen.
 
 #### Cosa viene trovato dai motori di ricerca
 
@@ -9775,7 +9815,7 @@ Il risultato è una stima: non è un conteggio ufficiale.
 Puoi cercare dal telefono o dal computer, senza creare un account.
 1. Scegli Cerca casa (/search) in alto. Sul telefono tocca la barra di ricerca per aprire le opzioni.
 2. In Dove scegli la destinazione, in Quando indica arrivo e partenza e in Chi indica il numero di ospiti.
-3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Usa Filtri e l’ordinamento per restringere i risultati. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi Servizi o Dettagli sotto la foto per confrontarli senza uscire dall’elenco. Mappa mostra la zona delle case. Elenco chiude la mappa.
+3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Apri Filtri per restringere i risultati e scegliere l’ordine: accanto al nome del pulsante vedi quanti filtri sono attivi. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi Servizi o Dettagli sotto la foto per confrontarli senza uscire dall’elenco. Mappa mostra la zona delle case. Elenco chiude la mappa.
 4. Vedi casa apre il sito dell’host con le date e il numero di ospiti scelti. Torna ai risultati ritrova la ricerca quando hai aperto la scheda nella stessa finestra.
 5. Controlla il preventivo, poi scegli Vai alla prenotazione (Come prenota un ospite dal tuo sito). Se è richiesto un soggiorno di più notti, trovi il minimo accanto alle date nel primo passaggio.
 Se non trovi un alloggio, prova altre date, cambia destinazione o rimuovi un filtro.
@@ -9834,7 +9874,7 @@ Significa che CasaZen non ha ancora la tariffa di quel comune: verifica la tarif
 
 #### Dove trovo l'informativa privacy del mio sito di prenotazione?
 
-In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritta tu in Documenti sito.
+In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritta tu in Documenti del sito.
 
 #### Voglio prenotare una casa vacanza: dove vado?
 
@@ -10481,7 +10521,7 @@ Funzionalità: Privacy e dati; Cosa fa: Scarica i dati dell'organizzazione; Dove
 
 - Amministrazione è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire. Su telefono la barra in basso porta a «Home», «Persone», «Proprietari» e «Chiusura»; le altre voci («Immobili», «Fatture emesse», «Fatturazione», «Impostazioni», «Il mio profilo», «Guida») sono in «Altro». Senza «Proprietari» e «Chiusura mensile» la barra mostra «Home», «Persone» e «Immobili».
 - Cambio d'area. Il selettore in alto nella barra laterale (su telefono in «Altro») elenca «Le tue aree» con la descrizione di ognuna (Amministrazione: «Persone, proprietari, fatture e abbonamento») e, in fondo, il tuo ruolo nell'area aperta: ogni area mostra solo ciò che il ruolo permette.
-- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
+- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto», «Dominio», «Incorpora nel tuo sito», «Documenti del sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
 - Con la nuova navigazione Impostazioni è una pagina di Amministrazione con le sezioni a card. Se manca qualcosa (dati dell'agenzia, incassi online, CIN, credenziali di Alloggiati Web, descrizioni degli immobili) la voce «Impostazioni» del menu ha un punto ambra e in cima alla pagina compare «Da completare» con il collegamento alla pagina giusta. La ricerca trova anche le schede di ogni immobile (per esempio «Villa Ulivo › Adempimenti»); se non trova nulla suggerisce le parole dei gestionali più diffusi. Una pagina di un modulo non incluso nel piano, come «Fatturazione elettronica», la vedono solo gli amministratori della fatturazione: dice cosa puoi fare già oggi (preparare i documenti e scaricarne l'XML) e porta a «Vedi il piano». La sezione del sito si chiama «Booking engine».
 - Posti e titolare. Con Host Base i posti sono 2, uno per il titolare e uno per un’altra persona. Ogni invito in attesa riserva un posto. Di norma puoi reinviare lo stesso invito una volta all’ora.
 - Profilo: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
@@ -10499,7 +10539,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 
 #### Persone
 
-La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha Persona (con le iniziali), Ruolo (con la sua icona), Aree e immobili e Stato. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
+La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha Persona (con le iniziali), Ruolo, Aree e immobili e Stato. Stati: attiva, invitata (con la data in cui scade l'invito), invito scaduto e disattivata (con la data). In alto leggi i posti occupati; «Ruoli e permessi» è accanto a «Invita». In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
 Aprendo una persona vedi chi è (email, data di ingresso, chi l'ha invitata, scadenza del link), il ruolo e gli immobili. Le azioni dipendono dal caso:
 Azione: «Cambia ruolo»; Quando c'è: Persona attiva, non titolare, non te stesso
 Azione: «Aree e immobili»; Quando c'è: Persona attiva con ruolo diverso da Amministratore
@@ -10576,7 +10616,7 @@ In Impostazioni › Consiglia CasaZen (voce in fondo al menu) puoi invitare un a
 
 #### Profilo e preferenze di notifica
 
-Il Profilo mostra il tuo nome, l'email, il tuo ruolo, il tuo tipo di operatore («Modifica tipo») e il collegamento «Gestisci le notifiche». Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
+Il Profilo mostra il tuo nome, l'email, il tuo ruolo e l'ID utente. Per il titolare c'è il tipo di operatore («Modifica tipo»). «Apri le notifiche» porta alle tue preferenze. Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
 Le Notifiche sono una tabella: per ogni evento scegli i canali. Le scelte valgono solo per te e si salvano da sole.
 - Eventi: Nuova prenotazione, Prenotazione annullata, Nuovo messaggio di un ospite, Messaggio urgente, Risposta da approvare, Scadenza di legge, Errore di sincronizzazione, Problema con un messaggio programmato. Se le richieste degli ospiti sono attive sul tuo account compaiono anche «Richieste extra degli ospiti» (nuova richiesta da approvare, promemoria dopo 12 ore) ed «Extra pagati o annullati» (l'ospite ha pagato, oppure non ha pagato in tempo).
 - Canali: Campanella, Email, Notifica sul telefono, Notifica nel browser. Un canale che ancora non può consegnare è segnato «Non ancora disponibile».
@@ -10586,11 +10626,11 @@ Le Notifiche sono una tabella: per ogni evento scegli i canali. Le scelte valgon
 
 #### Immobili dell'account
 
-La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile, Modalità, Responsabile, Accesso e Stato. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
-- Due viste dello stesso elenco (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): sopra l'elenco scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
-- Stato: se manca qualcosa vedi «Manca: …» (per esempio CIN, foto, prezzo, calendario, sicurezza, documenti, dati di base o conferma dell'attivazione).
-- Responsabile: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Senza responsabile viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
-- Configura e Guida della casa (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): nel menu della riga aprono la scheda dell'immobile in Impostazioni e la sua guida della casa.
+La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile (con il codice breve), Modalità, Stato, Completezza, Responsabile e Accesso. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
+- Due viste dello stesso elenco (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): accanto ai filtri scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
+- Completezza: per gli affitti brevi una barra con la percentuale e quello che manca (per esempio «67% · manca foto, calendario»). Contano dati di base, CIN, documenti, sicurezza, foto e calendario.
+- Responsabile: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Se manca premi «Assegna»: finché non c'è viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
+- Configura e Guida della casa (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): «Configura» è il pulsante della riga e apre la scheda dell'immobile in Impostazioni; la guida della casa è nel menu della riga. Se l'immobile non può ancora ricevere prenotazioni il pulsante è «Completa».
 - Passa ad affitto breve/lungo: cambia la modalità dell'immobile; l'anteprima ti dice cosa va sistemato prima.
 - Elimina l'immobile: per confermare scrivi ELIMINA. Non si può ripristinare da qui. Non compare più negli elenchi, nel calendario e sul sito; libera un posto nel piano; documenti e dati fiscali restano archiviati per obbligo di conservazione. Non puoi eliminarlo se ha prenotazioni in corso o future o un contratto attivo: prima vanno spostate, annullate o concluse.
 
@@ -10613,8 +10653,10 @@ Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'in
 
 La Console staff è riservata ai super amministratori di CasaZen. Da qui gestiscono gli utenti della piattaforma, i workspace e la fatturazione di CasaZen, compresi gli invii al Sistema di Interscambio. La guida dedicata raggruppa i percorsi dello staff e mostra i collegamenti disponibili per il tuo profilo.
 Panoramica CasaZen mostra per prima cosa utenti, workspace, abbonamenti attivi e lordo del mese. Sotto, Da verificare elenca le code dalla più urgente: apri una riga per vedere la coda filtrata. Accanto trovi gli altri stati delle fatture e degli abbonamenti. Per controllare gli accessi, in Workspace seleziona il numero dei membri. Il numero delle fatture apre invece i documenti emessi da CasaZen per quel cliente. Verifica nome e passaggio di piano prima di salvare.
-In Contestazioni, voce del menu sotto Fornitori, le schede «Da decidere», «In attesa del fornitore», «Decise dall’AI» e «Tutte» mostrano quante pratiche ci sono: «Da decidere» conta solo quelle che aspettano la decisione, «In attesa del fornitore» quelle in cui il fornitore ha ancora tempo per rispondere; la scheda dell’AI c’è solo se la prima valutazione AI è attiva. Ogni riga dice quando è stata aperta, il fornitore, l’immobile e chi paga (host o cliente privato), il motivo, lo stato, l’importo rimborsabile nella valuta del pagamento e, con l’AI, la proposta e la fiducia. Apri la contestazione con «Apri» se è ancora aperta o con «Vedi» se è chiusa; l’indirizzo della pagina con la pratica aperta si può copiare e condividere con un collega dello staff e consulta lo storico del fornitore senza uscire dalla pratica. Nel dettaglio trovi i fatti del pagamento, cosa dice il cliente, cosa risponde il fornitore, se ha proposto di tornare a sistemare e cosa ha risposto il cliente, le foto di entrambi e la prova del lavoro. Se qualcuno ha chiesto la revisione di una persona, il dettaglio indica entro quando decidere. La «Proposta dell’AI» indica l’esito, la fiducia rispetto alla soglia, i motivi e cosa ha letto: non vede le foto né i dati di pagamento. «Usa la proposta» compila la decisione e chiede la conferma; «Decido diversamente» lascia il modulo vuoto. Il rimborso al cliente arriva al massimo all’importo rimborsabile, il prezzo del fornitore, e ogni decisione si conferma con «Sì, conferma».
-Il riquadro «Prima valutazione AI», in cima alla pagina, regola la «Decisione automatica», la «Soglia di fiducia» (dal 50 al 100%) e il «Rimborso massimo deciso dall’AI»: se lo lasci vuoto, l’AI non rimborsa mai da sola e propone soltanto. Non decide mai da sola quando il fornitore non ha risposto in tempo o non si è presentato, con il motivo «Altro», sopra il rimborso massimo o sotto la soglia. Se il servizio AI non è configurato, il riquadro lo dice e decide sempre lo staff.
+In Contestazioni, voce del menu sotto Fornitori, le schede «Da decidere», «In attesa del fornitore», «Decise dall’AI» e «Tutte» mostrano quante pratiche ci sono: «Da decidere» conta solo quelle che aspettano la decisione, «In attesa del fornitore» quelle in cui il fornitore ha ancora tempo per rispondere; la scheda dell’AI c’è solo se la prima valutazione AI è attiva. Ogni riga dice il lavoro con il codice della richiesta, l’immobile e chi paga (host o cliente privato), il motivo, il fornitore, lo stato, entro quando decidere, il pagato e l’importo rimborsabile nella valuta del pagamento e, con l’AI, la proposta e la fiducia. Apri la contestazione con «Apri» se è ancora aperta o con «Vedi» se è chiusa; l’indirizzo della pagina con la pratica aperta si può copiare e condividere con un collega dello staff e consulta lo storico del fornitore senza uscire dalla pratica. Nel dettaglio trovi i fatti del pagamento, cosa dice il cliente, cosa risponde il fornitore, se ha proposto di tornare a sistemare e cosa ha risposto il cliente, le foto di entrambi e la prova del lavoro. Se qualcuno ha chiesto la revisione di una persona, il dettaglio indica entro quando decidere. La «Proposta dell’AI» indica l’esito, la fiducia rispetto alla soglia, i motivi e cosa ha letto: non vede le foto né i dati di pagamento. «Usa la proposta» compila la decisione e chiede la conferma; «Decido diversamente» lascia il modulo vuoto. Il rimborso al cliente arriva al massimo all’importo rimborsabile, il prezzo del fornitore, e ogni decisione si conferma in un secondo passaggio: «Rimborsa» con l’importo oppure «Conferma, nessun rimborso».
+Prima di confermare una decisione il dettaglio mostra dove finisce ogni euro: quanto torna al cliente, quanto riceve il fornitore e la garanzia, che resta a CasaZen. Sotto trovi i movimenti Stripe con importo, data e riferimento da copiare.
+In Fornitori › Pagamenti vedi i pagamenti dei servizi: «Tutti», «Da controllare», «Trattenuti», «Pagati» e «Rimborsati». Per ognuno leggi quanto è stato pagato, quanto è tornato al cliente, quanto ha ricevuto il fornitore e quanto resta a CasaZen. «Da controllare» raccoglie i rimborsi rifiutati, i trasferimenti fermi, le contestazioni della banca e i pagamenti da confrontare con Stripe: quelli non compaiono negli altri gruppi. Apri un pagamento per vedere ogni movimento con i riferimenti da copiare. «Rimborsa…» restituisce tutto o una parte finché il fornitore non è stato pagato: al massimo il prezzo del fornitore, perché la garanzia resta sempre a CasaZen; l’app chiede conferma dell’importo. Se Stripe rifiuta un rimborso, «Invia di nuovo» ripete lo stesso importo. In Filtri scegli stato, fornitore, ritardo e data. «Esporta il mese» scarica il file CSV.
+Il riquadro «Decisioni dell’AI», sotto l’elenco, regola la «Decisione automatica», la «Soglia di fiducia» (dal 50 al 100%) e il «Rimborso massimo deciso dall’AI»: se lo lasci vuoto, l’AI non rimborsa mai da sola e propone soltanto. Non decide mai da sola quando il fornitore non ha risposto in tempo o non si è presentato, con il motivo «Altro», sopra il rimborso massimo o sotto la soglia. Se il servizio AI non è configurato, il riquadro lo dice e decide sempre lo staff.
 In Processi seleziona Processi non riusciti per isolare gli errori. Aggiorna rilegge gli esiti senza avviare i processi. In Ambiente demo verifica l’organizzazione prima di reimpostare la vetrina. Se annulli o cambi organizzazione, serve una nuova conferma.
 In Impostazioni › Integrazioni, leggi in Funzioni attive che cosa fa ogni funzione e se è attiva: le attive sono le prime e Mostra tutte apre l’elenco completo. Il pannello mostra lo stato dell’ambiente e non lo modifica.
 Se un servizio segnala Da completare o Non funziona, scegli Come risolvere. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli Verifica. Se manca il servizio IA, puoi configurarlo in Impostazioni.
@@ -10636,7 +10678,7 @@ Serve essere amministratore dell'organizzazione.
 3. Spunta «Mostra l'email di contatto agli ospiti» solo se vuoi che compaia sul tuo sito di prenotazione (di base non è pubblicata).
 4. Scegli la «Lingua dell'account»: è la lingua delle email che mandi al team, come gli inviti. I tuoi ospiti scelgono la loro.
 5. Premi «Salva impostazioni». Con la nuova navigazione, in Impostazioni › Agenzia › Dati dell'agenzia, «Annulla» e «Salva» stanno nella barra in fondo alla pagina: dice «Modifiche non salvate» con i campi cambiati, oppure «Tutto salvato», e chi ha fatto l'ultima modifica e quando (per esempio «Ultima modifica: Marta R., 12/12/2026»). «Annulla» riporta i campi ai valori salvati.
-CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto sito».
+CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto».
 In questa pagina trovi anche Richieste ai fornitori: l'opzione «Invia le richieste anche a fornitori di riserva». Quando chiedi un intervento, la richiesta va al fornitore che scegli e anche ad altri fornitori della zona dichiarati come riserve. Il fornitore scelto ha un'ora per accettare: se non lo fa, il lavoro passa alla prima riserva che accetta. Per ogni richiesta puoi scegliere diversamente.
 
 #### Invitare una persona nel team
@@ -10851,7 +10893,7 @@ Scrivi all'assistenza dalla pagina Privacy e dati.
 
 #### Come ricevo un'e-mail quando arriva una prenotazione?
 
-Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online («Paga ora») oppure sceglie «Paga alla scadenza», CasaZen ti manda subito un'e-mail di avviso. Va all'«Email di contatto» dell'organizzazione e, se sono persone diverse, anche al responsabile dell'immobile e agli amministratori. Per cambiare l'indirizzo cambia l'«Email di contatto» (Modificare i dati dell'organizzazione). L'avviso non dipende dall'interruttore «Email» della riga «Nuova prenotazione» in Profilo › Notifiche e non aspetta le ore di silenzio. Con «Paga in struttura» non parte alla conferma, perché la richiesta l'hai accettata tu. Se la prenotazione arriva da Airbnb o Booking.com tramite il tuo channel manager, CasaZen non manda nessuna e-mail: la trovi in Prenotazioni.
+Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online («Paga ora» o l'acconto) oppure sceglie «Paga alla scadenza», CasaZen ti manda subito un'e-mail di avviso. Va all'«Email di contatto» dell'organizzazione e, se sono persone diverse, anche al responsabile dell'immobile e agli amministratori. Per cambiare l'indirizzo cambia l'«Email di contatto» (Modificare i dati dell'organizzazione). L'avviso non dipende dall'interruttore «Email» della riga «Nuova prenotazione» in Profilo › Notifiche e non aspetta le ore di silenzio. Con «Paga in struttura» non parte alla conferma, perché la richiesta l'hai accettata tu. Se la prenotazione arriva da Airbnb o Booking.com tramite il tuo channel manager, CasaZen non manda nessuna e-mail: la trovi in Prenotazioni.
 
 ### Glossario
 

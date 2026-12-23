@@ -78,7 +78,7 @@ function InquiryNowInDrawer({ request, actions }: { request: SupplierServiceRequ
       body={<TurnLines view={view} />}
       then={t(`${T}.then`)}
       primary={open}
-      secondary={{ label: t(`${T}.decline`), onClick: () => actions.askReject(request.id), disabled: actions.suspended || actions.busy, testId: 'supplier-request-reject' }}
+      secondary={{ label: t(`${T}.decline`), onClick: () => actions.askReject(request.id, request), disabled: actions.suspended || actions.busy, testId: 'supplier-request-reject' }}
     />
   );
 }
@@ -136,7 +136,7 @@ function InquiryNowOnPage({ request, actions }: { request: SupplierServiceReques
           disabled: blocked,
           testId: 'supplier-inquiry-send-offer',
         }}
-        secondary={{ label: t(`${T}.decline`), onClick: () => actions.askReject(request.id), disabled: blocked || actions.busy, testId: 'supplier-request-reject' }}
+        secondary={{ label: t(`${T}.decline`), onClick: () => actions.askReject(request.id, request), disabled: blocked || actions.busy, testId: 'supplier-request-reject' }}
       />
     );
   } else {
@@ -157,7 +157,7 @@ function InquiryNowOnPage({ request, actions }: { request: SupplierServiceReques
       {block}
       {asking === 'offer' ? <OfferSheet offer={offer} onCancel={() => setAsking(null)} onSubmit={submitOffer} /> : null}
       {asking === 'withdraw' ? (
-        <ConfirmationDialog
+        <ConfirmationDialog look="desk"
           open
           onOpenChange={(open) => {
             if (!open) setAsking(null);

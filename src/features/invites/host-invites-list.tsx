@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { FilterPill, FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorRow, LoadingRows, Pager } from '@/features/admin/components/admin-list-parts';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
@@ -81,33 +81,25 @@ export function HostInvitesList() {
 
   return (
     <div className="space-y-4" data-testid="host-invites-list">
-      <div className="flex flex-wrap gap-3">
-        <Input
-          placeholder={t('hostInvites.list.searchPlaceholder')}
-          aria-label={t('hostInvites.list.searchPlaceholder')}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          className="max-w-xs"
-          data-testid="host-invites-search"
-        />
-        <select
-          className="rounded-md border bg-background px-3 py-2 text-sm"
-          aria-label={t('hostInvites.list.state')}
-          value={state}
-          onChange={(e) => {
-            setState(e.target.value as HostInviteState | '');
-            setPage(1);
-          }}
-          data-testid="host-invites-state"
-        >
-          <option value="">{t('hostInvites.list.allStates')}</option>
-          {HOST_INVITE_STATES.map((value) => (
-            <option key={value} value={value}>
-              {t(`hostInvites.stateLabel.${value}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        search={<FilterSearchInput label={t('hostInvites.list.searchPlaceholder')} placeholder={t('hostInvites.list.searchPlaceholder')} value={input} onChange={(event) => setInput(event.target.value)} data-testid="host-invites-search" />}
+        pillsLabel={t('hostInvites.list.state')}
+        pillsTestId="host-invites-state"
+        pills={(['', ...HOST_INVITE_STATES] as const).map((value) => (
+          <FilterPill
+            key={value || 'all'}
+            aria-pressed={state === value}
+            onClick={() => {
+              setState(value);
+              setPage(1);
+            }}
+            data-testid={`host-invites-state-${value || 'all'}`}
+          >
+            {t(value ? `hostInvites.stateLabel.${value}` : 'hostInvites.list.allStates')}
+          </FilterPill>
+        ))}
+      />
 
       <Card>
         <CardContent className="pt-6">{content}</CardContent>

@@ -123,7 +123,6 @@ const next = () => fireEvent.click(screen.getByTestId('request-next'));
 const stepIs = (id: string) => waitFor(() => expect(screen.getByTestId('request-wizard')).toHaveAttribute('data-step', id), WAIT);
 
 async function describeTheJob(text = WORDS) {
-  fireEvent.click(await screen.findByTestId('request-assist-open', undefined, WAIT));
   fireEvent.change(await screen.findByTestId('request-assist-text', undefined, WAIT), { target: { value: text } });
   const submit = screen.getByTestId('request-assist-submit');
   await waitFor(() => expect(submit).toBeEnabled(), WAIT);
@@ -182,8 +181,6 @@ describe('RequestInterventionPage, «Descrivi di cosa hai bisogno» (WIZ-AI-REQU
     renderPage();
 
     expect(await screen.findByTestId('request-assist', undefined, WAIT)).toBeInTheDocument();
-    expect(screen.queryByTestId('request-assist-text')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('request-assist-open'));
     expect(await screen.findByTestId('request-assist-submit')).toBeDisabled();
     fireEvent.change(screen.getByTestId('request-assist-text'), { target: { value: 'perde' } });
     expect(screen.getByTestId('request-assist-submit')).toBeDisabled();

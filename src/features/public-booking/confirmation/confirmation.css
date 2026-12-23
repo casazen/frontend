@@ -65,9 +65,9 @@
 }
 
 .bc-hero h1 {
-  max-width: 18ch;
+  max-width: 24ch;
   margin: 0;
-  font-size: clamp(2.1rem, 5.2vw, 3.7rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.4rem);
   line-height: 1.05;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
@@ -409,16 +409,6 @@
   object-fit: cover;
 }
 
-.bc-ticket__chip {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-}
-
-.bc-ticket__chipline {
-  padding: 8px 0 0 8px;
-}
-
 .bc-chip {
   display: inline-flex;
   align-items: center;
@@ -734,15 +724,6 @@
   margin-bottom: clamp(20px, 3vw, 32px);
 }
 
-.bc-eyebrow {
-  margin: 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cz-public-muted);
-}
-
 .bc-head h2 {
   margin: 0;
   font-size: clamp(1.6rem, 3vw, 2.3rem);
@@ -879,9 +860,6 @@
 }
 
 @media (min-width: 900px) {
-  .bc-steps {
-    grid-template-columns: repeat(var(--bc-n), minmax(0, 1fr));
-  }
 
   .bc-step {
     grid-template-columns: minmax(0, 1fr);
@@ -1051,11 +1029,6 @@
   }
 }
 
-@media (min-width: 900px) {
-  .bc-skel {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  }
-}
 
 /* ------------------------------------------------------------------- Phone */
 @media (max-width: 599.98px) {
@@ -1160,4 +1133,299 @@
   min-height: 48px;
   font-size: 1rem;
   border-radius: min(var(--cz-public-radius), 10px);
+}
+
+/*
+ * Board 159: the state, the title, the code, the two days and the actions in one column, «I prossimi passi» in a card beside it.
+ */
+.bc-hero {
+  padding-block: 0;
+}
+
+.bc-hero__in {
+  gap: 20px;
+}
+
+.bc-hero__copy {
+  gap: 12px;
+}
+
+.bc-hero__side {
+  justify-content: flex-start;
+}
+
+.bc-hero__cta {
+  gap: 10px;
+  margin-top: 0;
+}
+
+.bc-cta {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 0.95rem;
+}
+
+.bc-chip {
+  padding: 3px 10px 3px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  box-shadow: none;
+}
+
+.bc-hero .bc-code {
+  justify-content: flex-start;
+  margin-top: 0;
+  padding: 0;
+  background: none;
+}
+
+.bc-hero .bc-code__text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bc-copy {
+  padding-inline: 14px;
+  border-radius: var(--cz-public-btn-radius);
+}
+
+.bc-ticket {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--cz-public-border);
+  border-radius: var(--cz-public-radius-lg);
+  background: var(--cz-public-surface);
+  filter: none;
+}
+
+.bc-ticket__top,
+.bc-ticket__bottom {
+  border-radius: 0;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.bc-ticket__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.bc-ticket__media {
+  width: 72px;
+  flex-shrink: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--cz-public-radius);
+}
+
+.bc-ticket__head {
+  min-width: 0;
+  padding: 0;
+}
+
+.bc-ticket__name {
+  font-family: var(--cz-public-font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.bc-ticket__bottom {
+  padding: 0;
+}
+
+.bc-ticket__bottom::before {
+  display: none;
+}
+
+.bc-ticket__dates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--cz-public-border);
+}
+
+.bc-ticket__n {
+  display: none;
+}
+
+.bc-ticket__d,
+.bc-ticket__d:last-child {
+  align-items: flex-start;
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.bc-ticket__d:last-child {
+  border-left: 1px solid var(--cz-public-border);
+}
+
+.bc-ticket__day {
+  gap: 0.3em;
+  font-family: var(--cz-public-font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.bc-ticket__day :is(strong, span) {
+  font-size: inherit;
+  line-height: 1.35;
+}
+
+.bc-ticket__wd {
+  font-weight: 500;
+}
+
+.bc-ticket__facts {
+  margin: 0;
+  padding: 14px 18px;
+  border-top: 0;
+}
+
+.bc-ticket__facts strong {
+  font-size: 1rem;
+}
+
+.bc-ticket__note {
+  margin: 0;
+  padding: 0 18px 14px;
+}
+
+.bc-sec {
+  padding-block: 0;
+  border-top: 0;
+}
+
+.bc-sec[data-testid='checkout-outcome-steps'] {
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid var(--cz-public-border);
+  border-radius: var(--cz-public-radius-lg);
+  background: var(--cz-public-surface);
+}
+
+.bc-sec--end {
+  margin-top: 28px;
+}
+
+.bc-head {
+  margin-bottom: 16px;
+}
+
+.bc-head h2 {
+  font-family: var(--cz-public-font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.bc-step {
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.bc-step:not(:last-child)::before {
+  top: 32px;
+  bottom: 4px;
+  left: 13px;
+  width: 1px;
+}
+
+.bc-step.is-done:not(:last-child)::before {
+  background: var(--cz-public-line-strong);
+}
+
+.bc-step__dot {
+  width: 28px;
+  height: 28px;
+  border-width: 1px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.bc-step__dot svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bc-step.is-done .bc-step__dot {
+  border-color: var(--cz-public-selected);
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}
+
+.bc-step.is-current .bc-step__dot {
+  background: var(--cz-public-primary);
+  color: var(--cz-public-on-primary);
+  box-shadow: none;
+}
+
+.bc-step__txt {
+  padding-top: 3px;
+}
+
+.bc-step__when {
+  letter-spacing: 0.06em;
+}
+
+.bc-step__t {
+  font-size: 0.95rem;
+}
+
+.bc-step__x {
+  font-size: 0.875rem;
+}
+
+@media (min-width: 900px) {
+  .bc:has([data-testid='checkout-outcome-steps']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 24px 32px;
+    align-items: start;
+  }
+
+  .bc:has([data-testid='checkout-outcome-steps']) > :not(.bc-hero, [data-testid='checkout-outcome-steps'], .bc-sec--end) {
+    grid-column: 1 / -1;
+  }
+
+  .bc:has([data-testid='checkout-outcome-steps']) :is(.bc-sec, .bc-sec[data-testid='checkout-outcome-steps']) {
+    margin-top: 0;
+  }
+
+  .bc > .bc-hero:not(.bc-request) .bc-hero__in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bc-hero__copy {
+    max-width: none;
+  }
+
+  .bc-sec--end {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .bc-hero__cta .bc-cta {
+    width: 100%;
+  }
+}
+
+.bc-request {
+  margin: 0;
+  padding-top: 0;
+}
+
+.bc-codecard {
+  box-shadow: none;
+}
+
+.bc-request h1 {
+  font-size: clamp(1.85rem, 3.4vw, 2.4rem);
 }

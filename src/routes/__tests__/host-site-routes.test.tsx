@@ -82,6 +82,34 @@ describe('routes of an org own host (BK-16)', () => {
     expect(screen.queryByTestId('host-site-page-not-found')).not.toBeInTheDocument();
   });
 
+  describe('with the booking site kept on the CasaZen address', () => {
+    const WITHOUT_BOOKING_SITE: HostSite = { ...HOST_SITE, surfaces: { bookingSite: false, guestArea: true, ownerPortal: false } };
+
+    it.each(['/book/villa-rossi', '/book/villa-rossi/property/casa-mare?checkin=2026-12-20&checkout=2026-12-23'])(
+      'OrgSiteRoute_%s_LeadsToTheSamePageOnThePublicSite',
+      async (path) => {
+        renderHostSite(path, WITHOUT_BOOKING_SITE);
+
+        await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(`${PUBLIC_SITE}${path}`));
+      },
+    );
+
+    it('GuestBookings_StayOnTheOwnDomain', async () => {
+      renderHostSite('/book/villa-rossi/my-bookings', WITHOUT_BOOKING_SITE);
+
+      expect(await screen.findByTestId('public-site-shell')).toBeInTheDocument();
+      expect(replace).not.toHaveBeenCalled();
+    });
+
+    it('PublicSiteNotConfigured_TheSiteKeepsWorkingOnTheOwnDomain', async () => {
+      vi.stubEnv('VITE_PUBLIC_SITE_URL', '');
+      renderHostSite('/book/villa-rossi', WITHOUT_BOOKING_SITE);
+
+      expect(await screen.findByTestId('public-site-shell')).toBeInTheDocument();
+      expect(replace).not.toHaveBeenCalled();
+    });
+  });
+
   it.each(['/book/other-org', '/book/other-org/property/casa-mare', '/book/villa-rossi-2'])(
     'OrgSiteRoute_AnotherOrg_%s_IsNotFoundOnThisHost',
     async (path) => {

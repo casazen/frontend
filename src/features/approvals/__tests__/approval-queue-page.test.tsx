@@ -202,15 +202,15 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       renderPage();
       await screen.findAllByTestId('approval-item');
 
-      const filter = screen.getByLabelText('Tipo');
-      expect(within(filter).getByRole('option', { name: 'Bozza di messaggio' })).toBeInTheDocument();
-      expect(within(filter).getByRole('option', { name: 'Campagna' })).toBeInTheDocument();
+      const filter = within(screen.getByRole('group', { name: 'Tipo' }));
+      expect(filter.getByRole('button', { name: /^Bozza di messaggio/ })).toBeInTheDocument();
+      expect(filter.getByRole('button', { name: /^Campagna/ })).toBeInTheDocument();
 
-      fireEvent.change(filter, { target: { value: 'MessageDraft' } });
+      fireEvent.click(filter.getByTestId('type-filter-MessageDraft'));
       expect(cards()).toHaveLength(1);
       expect(cards()[0]).toHaveAttribute('data-item-type', 'MessageDraft');
 
-      fireEvent.change(filter, { target: { value: 'AiText' } });
+      fireEvent.click(filter.getByTestId('type-filter-AiText'));
       expect(screen.queryAllByTestId('approval-item')).toHaveLength(0);
       expect(screen.getByText('Nessun elemento corrisponde ai filtri selezionati')).toBeInTheDocument();
     });

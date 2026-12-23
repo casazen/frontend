@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Home } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
-import { PlainSection } from '@/components/shared/calm';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
@@ -39,7 +39,7 @@ function CodeState({ isSet }: { isSet: boolean }) {
       data-state={isSet ? 'set' : 'missing'}
       className={cn(
         'inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
-        STATUS_TONE_CLASSES[isSet ? 'success' : 'warning'],
+        STATUS_TONE_CLASSES[isSet ? 'success' : 'danger'],
       )}
     >
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -86,7 +86,7 @@ function IdentificationRow({ item, photoUrls, onEditCode }: IdentificationRowPro
           >
             {codeLabel}
           </Button>
-          <Button asChild variant="outline" size="sm" className={ROW_BUTTON}>
+          <Button asChild variant="ghost" size="sm" className={ROW_BUTTON}>
             <Link
               to={generatePath(ENTRANCE_QR_PATH, { propertyId: item.propertyId })}
               aria-label={t('dashboard.row.actionFor', { action: qrLabel, name: item.name })}
@@ -153,7 +153,7 @@ export function IdentificationPage() {
             action={{ label: t('compliance.identification.empty.action'), href: `${PROPERTIES_PATH}/create` }}
           />
         ) : (
-          <PlainSection title={t('compliance.identification.list.title')} count={items.length}>
+          <SettingsCard title={t('compliance.identification.list.title')} action={<span className="text-sm tabular-nums text-muted-foreground">{items.length}</span>}>
             <ComplianceQueue rows={items} textOf={item => [item.name, item.city].join(' ')} needsAction={item => !item.accessCodeSet} testId="identification-list">
               {item => (
                 <IdentificationRow
@@ -164,7 +164,7 @@ export function IdentificationPage() {
                 />
               )}
             </ComplianceQueue>
-          </PlainSection>
+          </SettingsCard>
         )}
 
         <LockCodeDialog property={target} open={dialog?.open === true} onClose={closeDialog} />

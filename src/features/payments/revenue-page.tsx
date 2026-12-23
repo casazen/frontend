@@ -4,15 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+import { Card, CardContent } from '@/components/ui/card';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { FilterRow, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { RevenueDashboard } from './components/revenue-dashboard';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { useRevenue } from '@/queries/use-payments';
 import { useProperties } from '@/queries/use-properties';
 import { ArrowLeft } from 'lucide-react';
-import { startOfMonth, todayInRome } from '@/lib/stay-dates';
+import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { REPORT_REVENUE_PATH } from '@/features/reports/reports-pills';
 
@@ -25,7 +27,7 @@ function defaultEndDate(): string {
 }
 
 export function RevenueAnalysis() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: properties } = useProperties({ mode: 'short' });
   const [propertyId, setPropertyId] = useState('');
   const [startDate, setStartDate] = useState(defaultStartDate);
@@ -44,85 +46,62 @@ export function RevenueAnalysis() {
     groupBy: selectedPropertyId ? undefined : groupBy,
   });
 
+  const changed = [startDate !== defaultStartDate(), endDate !== defaultEndDate(), groupBy !== 'month'];
+  const reset = () => {
+    setPropertyId('');
+    setStartDate(defaultStartDate());
+    setEndDate(defaultEndDate());
+    setGroupBy('month');
+  };
+
   return (
     <div className="space-y-6" data-testid="revenue-analysis">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('revenue.filters')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
-            <div className="space-y-2">
-              <Label htmlFor="propertyId">{t('revenue.property')}</Label>
-              <select
-                id="propertyId"
-                value={selectedPropertyId}
-                onChange={(e) => setPropertyId(e.target.value)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                {(properties ?? []).length === 0 ? (
-                  <option value="">{t('revenue.noProperties')}</option>
-                ) : (
-                  (properties ?? []).map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name}
+      <FilterRow
+        testId="revenue-filters"
+        label={t('revenue.filters')}
+        start={
+          <Select aria-label={t('revenue.property')} value={selectedPropertyId} onChange={(event) => setPropertyId(event.target.value)}>
+            {(properties ?? []).length === 0 ? <option value="">{t('revenue.noProperties')}</option> : null}
+            {(properties ?? []).map((property) => (
+              <option key={property.id} value={property.id}>
+                {property.name}
+              </option>
+            ))}
+          </Select>
+        }
+        end={
+          <FiltersMenu
+            count={changed.filter(Boolean).length}
+            onClear={propertyId || changed.some(Boolean) ? reset : undefined}
+            clearLabel={t('revenue.resetFilters')}
+            triggerTestId="revenue-filters-button"
+            panelTestId="revenue-filters-panel"
+          >
+            <FiltersFields>
+              <Field label={t('revenue.startDate')}>
+                <Input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+              </Field>
+              <Field label={t('revenue.endDate')}>
+                <Input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+              </Field>
+              <Field label={t('revenue.groupBy')}>
+                <Select value={groupBy} onChange={(event) => setGroupBy(event.target.value as typeof groupBy)}>
+                  {(['day', 'week', 'month', 'year'] as const).map((value) => (
+                    <option key={value} value={value}>
+                      {t(`revenue.period.${value}`)}
                     </option>
-                  ))
-                )}
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="startDate">{t('revenue.startDate')}</Label>
-              <Input
-                id="startDate"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="endDate">{t('revenue.endDate')}</Label>
-              <Input
-                id="endDate"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="groupBy">{t('revenue.groupBy')}</Label>
-              <select
-                id="groupBy"
-                value={groupBy}
-                onChange={(e) => setGroupBy(e.target.value as typeof groupBy)}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <option value="day">{t('revenue.period.day')}</option>
-                <option value="week">{t('revenue.period.week')}</option>
-                <option value="month">{t('revenue.period.month')}</option>
-                <option value="year">{t('revenue.period.year')}</option>
-              </select>
-            </div>
-
-            <div className="flex items-end">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setPropertyId('');
-                  setStartDate(defaultStartDate());
-                  setEndDate(defaultEndDate());
-                  setGroupBy('month');
-                }}
-              >
-                {t('revenue.resetFilters')}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+                  ))}
+                </Select>
+              </Field>
+            </FiltersFields>
+          </FiltersMenu>
+        }
+      />
+      {startDate && endDate ? (
+        <p className="text-sm text-muted-foreground" data-testid="revenue-period">
+          {formatStayDate(startDate, i18n.language)} – {formatStayDate(endDate, i18n.language)}
+        </p>
+      ) : null}
 
       {isLoading ? (
         <LoadingScreen message={t('revenue.loading')} className="h-auto flex-1" />

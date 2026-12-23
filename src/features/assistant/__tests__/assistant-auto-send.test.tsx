@@ -131,7 +131,7 @@ describe('the automatic send and the sources of the assistant', () => {
     fireEvent.click(screen.getByTestId('assistant-auto-send-switch'));
     expect(screen.getByTestId('assistant-auto-send-limits')).toHaveTextContent('messaggi urgenti');
     fireEvent.change(screen.getByTestId('assistant-threshold'), { target: { value: '92' } });
-    fireEvent.click(screen.getByTestId('assistant-rules-save'));
+    fireEvent.click(screen.getByTestId('sheet-save'));
 
     await waitFor(() =>
       expect(assistantSettingsApi.saveRules).toHaveBeenCalledWith(expect.objectContaining({ autoSend: true, confidenceThreshold: 0.92 })),
@@ -142,7 +142,7 @@ describe('the automatic send and the sources of the assistant', () => {
     renderPage('/app/short-rent/settings/assistant');
 
     fireEvent.change(await screen.findByTestId('assistant-threshold'), { target: { value: '30' } });
-    fireEvent.click(screen.getByTestId('assistant-rules-save'));
+    fireEvent.click(screen.getByTestId('sheet-save'));
 
     expect(await screen.findByText('Scrivi un numero intero da 50 a 99.')).toBeInTheDocument();
     expect(assistantSettingsApi.saveRules).not.toHaveBeenCalled();
@@ -156,7 +156,7 @@ describe('the automatic send and the sources of the assistant', () => {
 
     fireEvent.change(await screen.findByTestId('assistant-signature'), { target: { value: 'Sofia e Luca' } });
     expect(screen.queryByTestId('assistant-auto-send')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('assistant-rules-save'));
+    fireEvent.click(screen.getByTestId('sheet-save'));
 
     await waitFor(() =>
       expect(assistantSettingsApi.saveRules).toHaveBeenCalledWith(expect.objectContaining({ autoSend: true, confidenceThreshold: 0.9 })),

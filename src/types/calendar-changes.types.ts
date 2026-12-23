@@ -26,6 +26,7 @@ export interface CalendarChangeRequest {
   maxNights: FieldPatch<number>;
   closedToArrival: FieldPatch<boolean>;
   closedToDeparture: FieldPatch<boolean>;
+  closedToSale?: FieldPatch<boolean>;
   minAdvanceDays: FieldPatch<number>;
   maxAdvanceDays: FieldPatch<number>;
 }
@@ -70,6 +71,7 @@ export interface CalendarChangeValues {
   maxNights?: number;
   closedToArrival: boolean;
   closedToDeparture: boolean;
+  closedToSale?: boolean;
   minAdvanceDays?: number;
   maxAdvanceDays?: number;
 }

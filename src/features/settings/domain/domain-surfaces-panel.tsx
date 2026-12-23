@@ -1,10 +1,9 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import type { OrgDomainConfig, SetDomainSurfacesRequest } from '@/types/domain.types';
+import { SettingsCard } from '../components/settings-card';
 import { ownerLoginState } from './domain-state';
 import { useRequestOwnerLogin, useSetDomainSurfaces } from './use-org-domain';
 
@@ -60,7 +59,6 @@ function SurfaceSwitch({ id, label, help, note, checked, disabled, onCheckedChan
  */
 export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const save = useSetDomainSurfaces(orgId);
   const retry = useRequestOwnerLogin(orgId);
   const surfaces = config.surfaces;
@@ -71,6 +69,7 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
   const shown: SetDomainSurfacesRequest = save.isPending && save.variables ? save.variables : surfaces;
   const change = (patch: Partial<SetDomainSurfacesRequest>) =>
     save.mutate({
+      ...(surfaces.bookingSiteOnOwnDomain === undefined ? {} : { bookingSiteOnOwnDomain: surfaces.bookingSiteOnOwnDomain }),
       guestAreaOnOwnDomain: surfaces.guestAreaOnOwnDomain,
       ownerPortalOnOwnDomain: surfaces.ownerPortalOnOwnDomain,
       useOwnDomainForLinks: surfaces.useOwnDomainForLinks,
@@ -78,7 +77,10 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
     });
 
   const ownerPortalOn = effective.ownerPortal && effective.ownerLoginReady;
-  const linksAddress = effective.linksOnOwnDomain ? config.publicUrls.customDomainUrl : null;
+  // With the booking site kept on CasaZen the public address of the site is no longer the domain, the links still are.
+  const linksAddress = effective.linksOnOwnDomain
+    ? (config.publicUrls.customDomainUrl ?? (surfaces.bookingSiteOnOwnDomain === false && config.customDomain ? `https://${config.customDomain}` : null))
+    : null;
   let linksNote: string | undefined;
   if (linksAddress) linksNote = t('domain.surfaces.links.address', { url: linksAddress });
   else if (surfaces.useOwnDomainForLinks && !effective.linksOnOwnDomain) linksNote = t('domain.surfaces.links.notActive');
@@ -87,13 +89,19 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
   const ownerFailed = ownerState === 'failed';
 
   return (
-    <Card role="region" aria-labelledby={titleId} className="xl:col-span-2" data-testid="domain-surfaces-panel">
-      <CardHeader>
-        <CardTitle id={titleId}>{t('domain.surfaces.title')}</CardTitle>
-        <CardDescription>{t('domain.surfaces.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <ul role="list" className="space-y-4">
+    <SettingsCard title={t('domain.surfaces.title')} description={t('domain.surfaces.description')} testId="domain-surfaces-panel">
+        <ul role="list" className="space-y-3 divide-y divide-border/60 *:not-first:pt-3">
+          {shown.bookingSiteOnOwnDomain === undefined ? null : (
+            <SurfaceSwitch
+              id="domain-surface-booking-site"
+              label={t('domain.surfaces.bookingSite.label')}
+              help={t('domain.surfaces.bookingSite.help')}
+              note={shown.bookingSiteOnOwnDomain ? undefined : t('domain.surfaces.bookingSite.off')}
+              checked={shown.bookingSiteOnOwnDomain}
+              disabled={busy}
+              onCheckedChange={(checked) => change({ bookingSiteOnOwnDomain: checked })}
+            />
+          )}
           <SurfaceSwitch
             id="domain-surface-guest-area"
             label={t('domain.surfaces.guestArea.label')}
@@ -144,7 +152,6 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
             </Button>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+    </SettingsCard>
   );
 }

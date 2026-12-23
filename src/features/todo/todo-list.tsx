@@ -5,8 +5,10 @@ import { CheckCircle2 } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import { FilterRow, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -68,6 +70,8 @@ export function TodoListPage() {
       (property === ALL || (property === ACCOUNT ? !item.propertyId : item.propertyId === property)),
   );
   const filtered = type !== ALL || property !== ALL;
+  const canFilterType = types.length > 1 || type !== ALL;
+  const canFilterProperty = propertyIds.length + (hasAccountItems ? 1 : 0) > 1 || property !== ALL;
   const firstWithAction = [...visible].sort((a, b) => taskGroupIndex(a.activityType) - taskGroupIndex(b.activityType)).find((item) => todoActionRoute(item, hasPermission) !== null)?.id;
   const urgent = filtered ? countUrgent(visible) : urgentCountOf(items, urgentActivities.data?.count);
   const truncated = isTruncatedList(items.length);
@@ -107,45 +111,57 @@ export function TodoListPage() {
             </>
           ) : null}
         </p>
-        <div className="flex flex-wrap items-center gap-2 empty:hidden" role="group" aria-label={t('activity.todo.filter.label')} data-testid="todo-filters">
-          {types.length > 1 || type !== ALL ? (
-            <Select
-              size="sm"
-              aria-label={t('activity.todo.filter.type')}
-              data-testid="todo-filter-type"
-              wrapperClassName="w-full sm:w-64"
-              value={type}
-              onChange={(event) => updateFilters(event.target.value, property)}
-            >
-              <option value={ALL}>{t('activity.todo.filter.allTypes')}</option>
-              {types.map((candidate) => (
-                <option key={candidate} value={candidate}>
-                  {typeTitle(candidate, { t, exists: (key) => i18n.exists(key) })}
-                </option>
-              ))}
-            </Select>
-          ) : null}
-          {propertyIds.length + (hasAccountItems ? 1 : 0) > 1 || property !== ALL ? (
-            <Select
-              size="sm"
-              aria-label={t('activity.todo.filter.property')}
-              data-testid="todo-filter-property"
-              wrapperClassName="w-full sm:w-64"
-              value={property}
-              onChange={(event) => updateFilters(type, event.target.value)}
-            >
-              <option value={ALL}>{t('activity.todo.filter.allProperties')}</option>
-              {propertyIds.map((candidate) => (
-                <option key={candidate} value={candidate}>
-                  {propertyNames.get(candidate) ?? t('activity.todo.filter.unknownProperty')}
-                </option>
-              ))}
-              {hasAccountItems ? <option value={ACCOUNT}>{t('activity.todo.filter.account')}</option> : null}
-            </Select>
-          ) : null}
-        </div>
-
-
+        {canFilterType || canFilterProperty ? (
+          <FilterRow
+            testId="todo-filters"
+            label={t('activity.todo.filter.label')}
+            end={
+              <FiltersMenu
+                count={(type === ALL ? 0 : 1) + (property === ALL ? 0 : 1)}
+                onClear={filtered ? () => updateFilters(ALL, ALL) : undefined}
+                clearLabel={t('activity.todo.filter.reset')}
+                triggerTestId="todo-filters-button"
+                panelTestId="todo-filters-panel"
+              >
+                <FiltersFields>
+                  {canFilterType ? (
+                    <Field label={t('activity.todo.filter.type')}>
+                      <Select
+                        data-testid="todo-filter-type"
+                        value={type}
+                        onChange={(event) => updateFilters(event.target.value, property)}
+                      >
+                        <option value={ALL}>{t('activity.todo.filter.allTypes')}</option>
+                        {types.map((candidate) => (
+                          <option key={candidate} value={candidate}>
+                            {typeTitle(candidate, { t, exists: (key) => i18n.exists(key) })}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  ) : null}
+                  {canFilterProperty ? (
+                    <Field label={t('activity.todo.filter.property')}>
+                      <Select
+                        data-testid="todo-filter-property"
+                        value={property}
+                        onChange={(event) => updateFilters(type, event.target.value)}
+                      >
+                        <option value={ALL}>{t('activity.todo.filter.allProperties')}</option>
+                        {propertyIds.map((candidate) => (
+                          <option key={candidate} value={candidate}>
+                            {propertyNames.get(candidate) ?? t('activity.todo.filter.unknownProperty')}
+                          </option>
+                        ))}
+                        {hasAccountItems ? <option value={ACCOUNT}>{t('activity.todo.filter.account')}</option> : null}
+                      </Select>
+                    </Field>
+                  ) : null}
+                </FiltersFields>
+              </FiltersMenu>
+            }
+          />
+        ) : null}
 
         {visible.length > 0 ? (
           <div className="space-y-3" aria-label={t('activity.todo.listLabel')} data-testid="todo-list">

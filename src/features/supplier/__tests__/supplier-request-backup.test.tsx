@@ -162,9 +162,7 @@ describe('a request the supplier has as a backup (SP-BKP): the list', () => {
     expect(table.queryByTestId('take-r-accepted')).not.toBeInTheDocument();
     expect(table.getByTestId('take-r-active')).toBeEnabled();
     expect(table.getByTestId('take-r-primary')).toBeEnabled();
-    expect(table.getByText('Riserva')).toBeInTheDocument();
-    expect(table.getByText('Riserva accettata')).toBeInTheDocument();
-    expect(table.getByText('Riserva: da accettare')).toBeInTheDocument();
+    expect(table.getAllByTestId('supplier-request-state').map((pill) => pill.getAttribute('data-state'))).toEqual(['backupWaiting', 'backupAccepted', 'backupActive', 'toAnswer']);
 
     fireEvent.click(accept);
 

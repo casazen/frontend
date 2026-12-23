@@ -8,13 +8,15 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { isFeatureEnabled } from '@/config/feature-flags';
-import { centsToInput, formatMoney } from '@/features/supplier/services/lib/service-money';
+import { centsToInput } from '@/features/supplier/services/lib/service-money';
+import { exactMoney } from '@/lib/exact-money';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { requestCode } from '@/lib/desk-when';
 import { useAdminServiceDispute, useResolveAdminServiceDispute } from '@/queries/use-admin-service-disputes';
 import { useAdminServicePayment } from '@/queries/use-admin-service-payments';
 import { draftBody, draftProblem, type DisputeDraft } from '../lib/service-dispute-decision';
 import { disputePlace } from '../lib/service-dispute-text';
-import { shortRequestId } from '../lib/service-payment';
+import { jobName } from '../lib/service-payment';
 import { ServiceDisputeDetail } from './service-dispute-detail';
 import { StripePaymentLink } from './service-payment-panel';
 
@@ -82,13 +84,15 @@ export function ServiceDisputePanel({ id, withAi, threshold, onPrevious, onNext,
     if (draftProblem(next, refundable) === null) setStep('confirm');
   };
 
+  const job = dispute ? jobName(dispute, t) : null;
+
   const footer = !dispute ? null : canDecide ? (
     confirming ? (
       <>
         <Button variant="outline" disabled={resolve.isPending} onClick={() => setStep('write')} data-testid="service-dispute-confirm-back">{t('admin.serviceDisputes.resolve.confirm.back')}</Button>
         <Button variant="ink" loading={resolve.isPending} disabled={resolve.isPending} onClick={() => resolve.mutate(body, { onSettled: () => setStep('write') })} data-testid="service-dispute-send">
           {body.refundCents
-            ? t('admin.serviceDisputes.resolve.confirm.refund', { amount: formatMoney(body.refundCents, i18n.language, dispute.currency) })
+            ? t('admin.serviceDisputes.resolve.confirm.refund', { amount: exactMoney(body.refundCents, i18n.language, dispute.currency) })
             : t('admin.serviceDisputes.resolve.confirm.noRefund')}
         </Button>
       </>
@@ -101,8 +105,8 @@ export function ServiceDisputePanel({ id, withAi, threshold, onPrevious, onNext,
     <ListPanel
       open
       onOpenChange={(open) => !open && !resolve.isPending && onClose()}
-      eyebrow={dispute ? t('admin.serviceDisputes.detail.eyebrow', { id: shortRequestId(dispute.serviceRequestId) }) : t('admin.serviceDisputes.detail.title')}
-      title={dispute?.serviceName ? t('admin.serviceDisputes.detail.titleWith', { service: dispute.serviceName }) : t('admin.serviceDisputes.detail.title')}
+      eyebrow={dispute ? t('admin.serviceDisputes.detail.eyebrow', { id: requestCode(dispute.serviceRequestId) }) : t('admin.serviceDisputes.detail.title')}
+      title={job ? t('admin.serviceDisputes.detail.titleWith', { service: job }) : t('admin.serviceDisputes.detail.title')}
       description={dispute ? [dispute.supplierName, disputePlace(dispute, t), dispute.payerName].filter(Boolean).join(' · ') : ''}
       status={dispute ? <DisputeStatus dispute={dispute} withAi={withAi} /> : null}
       nav

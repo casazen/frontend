@@ -1,6 +1,6 @@
 import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Baby, Cigarette, KeyRound, PartyPopper, PawPrint, SlidersHorizontal, type LucideIcon } from 'lucide-react';
+import { Baby, Cigarette, Heart, KeyRound, PartyPopper, PawPrint, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import type { PublicStaysSort } from '@/types/public-stays.types';
 import { usePortalRootProps } from '@/features/public-site/site-appearance-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { listAmenities } from '@/lib/public-amenities';
@@ -23,6 +24,7 @@ import {
   FILTER_AMENITIES,
   FILTER_RULES,
   NO_FILTERS,
+  SORTS,
   activeFilterCount,
   toStaysQuery,
   type FilterRule,
@@ -46,12 +48,14 @@ interface FiltersSheetProps {
   scope: SearchScope;
   state: ReturnType<typeof useSearchState>;
   facets: SearchFacets;
+  favoritesCount?: number;
 }
 
-export function FiltersSheet({ scope, state, facets }: FiltersSheetProps) {
+export function FiltersSheet({ scope, state, facets, favoritesCount = 0 }: FiltersSheetProps) {
   const portal = usePortalRootProps();
   const [open, setOpen] = useState(false);
-  const count = activeFilterCount(state.search.filters);
+  const canPickFavorites = scope.kind === 'org' && (favoritesCount > 0 || state.search.onlyFavorites);
+  const count = activeFilterCount(state.search.filters) + (canPickFavorites && state.search.onlyFavorites ? 1 : 0);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -59,7 +63,7 @@ export function FiltersSheet({ scope, state, facets }: FiltersSheetProps) {
         <FiltersButton count={count} />
       </DialogTrigger>
       <DialogContent {...portal} className={cn(portal.className, 'sr-filters sm:max-w-2xl')}>
-        {open ? <FiltersForm scope={scope} state={state} facets={facets} onClose={() => setOpen(false)} /> : null}
+        {open ? <FiltersForm canPickFavorites={canPickFavorites} scope={scope} state={state} facets={facets} onClose={() => setOpen(false)} /> : null}
       </DialogContent>
     </Dialog>
   );
@@ -68,14 +72,9 @@ export function FiltersSheet({ scope, state, facets }: FiltersSheetProps) {
 const FiltersButton = forwardRef<HTMLButtonElement, { count: number } & ButtonHTMLAttributes<HTMLButtonElement>>(function FiltersButton({ count, ...props }, ref) {
   const { t } = useTranslation();
   return (
-    <button ref={ref} type="button" className="sr-filter" data-testid="search-filters-open" {...props}>
+    <button ref={ref} type="button" className={cn('sr-filter', count > 0 && 'sr-filter--on')} data-testid="search-filters-open" {...props}>
       <SlidersHorizontal aria-hidden="true" />
-      <span>{t('siteSearch.filters.open')}</span>
-      {count > 0 ? (
-        <b className="sr-filter__n" aria-label={t('siteSearch.filters.active', { count })}>
-          {count}
-        </b>
-      ) : null}
+      <span>{count > 0 ? t('siteSearch.filters.openCount', { count }) : t('siteSearch.filters.open')}</span>
     </button>
   );
 });
@@ -98,19 +97,22 @@ export function FiltersPanel({ scope, state, facets, open, onClose }: FiltersShe
   );
 }
 
-function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersSheetProps & { onClose: () => void; inline?: boolean }) {
+function FiltersForm({ scope, state, facets, onClose, inline = false, canPickFavorites = false }: Omit<FiltersSheetProps, 'favoritesCount'> & { onClose: () => void; inline?: boolean; canPickFavorites?: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = siteLocale(i18n.language);
   const { stay, search, setSearch } = state;
   const hasDates = Boolean(stay.checkIn && stay.checkOut);
   const [draft, setDraft] = useState<SearchFilters>(search.filters);
+  const [sort, setSort] = useState<PublicStaysSort>(search.sort);
+  const [onlyFavorites, setOnlyFavorites] = useState(search.onlyFavorites);
 
   const settled = useDebouncedValue(draft, COUNT_DELAY_MS);
   const preview = useScopedStays(scope, toStaysQuery(stay, { ...search, filters: settled }), { keepPrevious: true, pageSize: 1 });
   const unsupported = preview.data?.unsupportedFilters ?? [];
   const clean = dropUnsupported(draft, unsupported);
   const waiting = settled !== draft || preview.isFetching;
-  const left = preview.data ? (hasDates ? preview.data.availableCount : preview.data.totalCount) : null;
+  // The favorites are kept in this browser: the API cannot count them.
+  const left = preview.data && !(canPickFavorites && onlyFavorites) ? (hasDates ? preview.data.availableCount : preview.data.totalCount) : null;
   const button =
     left === null ? t('siteSearch.filters.show') : left > 0 ? t('siteSearch.filters.showCount', { count: left }) : t('siteSearch.filters.showNone');
 
@@ -137,8 +139,12 @@ function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersS
     <Button
       type="button"
       variant="ghost"
-      onClick={() => setDraft({ ...NO_FILTERS, tags: draft.tags })}
-      disabled={activeFilterCount(draft) === 0}
+      onClick={() => {
+        setDraft({ ...NO_FILTERS, tags: draft.tags });
+        setSort('recommended');
+        setOnlyFavorites(false);
+      }}
+      disabled={activeFilterCount(draft) === 0 && sort === 'recommended' && !onlyFavorites}
       data-testid="search-filters-clear"
     >
       {t('siteSearch.filters.clear')}
@@ -150,7 +156,7 @@ function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersS
       className="public-site-cta border-0"
       aria-busy={waiting || undefined}
       onClick={() => {
-        setSearch({ filters: clean });
+        setSearch({ filters: clean, sort, onlyFavorites });
         onClose();
       }}
       data-testid="search-filters-apply"
@@ -176,6 +182,14 @@ function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersS
       )}
 
       <form className="sr-ff" onSubmit={(event) => event.preventDefault()} noValidate data-testid="search-filters-form">
+        {canPickFavorites ? (
+          <div className="sr-ff__chips">
+            <CheckChip checked={onlyFavorites} onChange={() => setOnlyFavorites((on) => !on)} testId="search-only-favorites">
+              <Heart aria-hidden="true" />
+              {t('siteSearch.onlyFavorites')}
+            </CheckChip>
+          </div>
+        ) : null}
         {prices ? (
           <Group legend={t('siteSearch.filters.price')} output={priceText}>
             <RangeField
@@ -196,6 +210,14 @@ function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersS
               output={draft.maxPrice ? euros(draft.maxPrice) : t('siteSearch.filters.noMax')}
               onChange={(value) => update({ maxPrice: value >= prices.max ? null : Math.max(value, draft.minPrice ?? prices.min) })}
             />
+          </Group>
+        ) : (draft.minPrice || draft.maxPrice) && facets.currencyState !== 'pending' ? (
+          <Group legend={t('siteSearch.filters.price')}>
+            <div className="sr-ff__chips">
+              <CheckChip checked onChange={() => update({ minPrice: null, maxPrice: null })}>
+                {priceText}
+              </CheckChip>
+            </div>
           </Group>
         ) : null}
 
@@ -235,6 +257,14 @@ function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersS
               onChange={(value) => update({ minSqm: value <= areas.min ? null : value })}
             />
           </Group>
+        ) : draft.minSqm ? (
+          <Group legend={t('siteSearch.filters.area')}>
+            <div className="sr-ff__chips">
+              <CheckChip checked onChange={() => update({ minSqm: null })}>
+                {t('siteSearch.filters.areaAtLeast', { n: draft.minSqm })}
+              </CheckChip>
+            </div>
+          </Group>
         ) : null}
 
         <Group legend={t('siteSearch.filters.amenities')}>
@@ -263,6 +293,22 @@ function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersS
               );
             })}
           </div>
+        </Group>
+
+        <Group legend={t('siteSearch.sort.label')}>
+          <select
+            className="sr-sort"
+            aria-label={t('siteSearch.sort.label')}
+            value={sort}
+            onChange={(event) => setSort(event.target.value as PublicStaysSort)}
+            data-testid="search-sort"
+          >
+            {SORTS.map((value) => (
+              <option key={value} value={value}>
+                {t(`siteSearch.sort.${value}`)}
+              </option>
+            ))}
+          </select>
         </Group>
       </form>
 
@@ -354,10 +400,10 @@ function ChoiceChips({
   );
 }
 
-function CheckChip({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
+function CheckChip({ checked, onChange, children, testId }: { checked: boolean; onChange: () => void; children: ReactNode; testId?: string }) {
   return (
     <label className="sr-chipf">
-      <input type="checkbox" className="sr-only" checked={checked} onChange={onChange} />
+      <input type="checkbox" className="sr-only" checked={checked} onChange={onChange} data-testid={testId} />
       {children}
     </label>
   );

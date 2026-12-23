@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FIELD_COLUMNS, FOCUS_COLUMN } from '@/components/layout/page-columns';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -115,9 +116,10 @@ function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
   };
 
   return (
-    <form className="@container space-y-5 rounded-2xl border bg-card p-4 sm:p-6" onSubmit={onSubmit} noValidate data-testid="fiscal-wizard-form">
+    <form className="@container space-y-4" onSubmit={onSubmit} noValidate data-testid="fiscal-wizard-form">
+      <SettingsCard title={t('fiscal.wizard.title')} bodyClassName="space-y-5">
       <div className="space-y-5">
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 font-medium">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
           <Checkbox
             data-testid="fiscal-has-piva"
             checked={hasPartitaIva}
@@ -171,12 +173,13 @@ function TaxProfileForm({ saved }: { saved: FiscalTaxProfile }) {
           </div>
         </div>
       </div>
-      <p className="text-sm text-foreground/80" data-testid="fiscal-wizard-regime">
+      <p className="rounded-lg border bg-muted/40 px-4 py-3 text-sm" data-testid="fiscal-wizard-regime">
         {t('fiscal.wizard.regimeHint')}{' '}
         <Link to={FISCAL_REGIME_PATH} className="font-medium text-primary underline underline-offset-4">
           {t('fiscal.wizard.toRegime')}
         </Link>
       </p>
+      </SettingsCard>
       {!hasChanges && !inSettings && (
         <p className="text-sm text-foreground/70" data-testid="fiscal-wizard-no-changes">
           {t('fiscal.wizard.noChanges')}

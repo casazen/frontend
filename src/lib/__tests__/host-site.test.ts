@@ -141,6 +141,8 @@ describe('resolveHostSite (BK-16, A3-08)', () => {
   it.each([
     ['a surface missing from the answer', { surfaces: { guestArea: true } }, { guestArea: true, ownerPortal: false }],
     ['a surface that is not true', { surfaces: { guestArea: 'true', ownerPortal: 1 } }, { guestArea: false, ownerPortal: false }],
+    ['the booking site turned off', { surfaces: { bookingSite: false, guestArea: true, ownerPortal: true } }, { bookingSite: false, guestArea: true, ownerPortal: true }],
+    ['the booking site on', { surfaces: { bookingSite: true, guestArea: true, ownerPortal: true } }, { guestArea: true, ownerPortal: true }],
     ['an empty block', { surfaces: {} }, { guestArea: false, ownerPortal: false }],
   ])('resolveHostSite_%s_IsOff', async (_name, answer, expected) => {
     const resolveHost = vi.fn().mockResolvedValue({ ...RESOLVED, ...answer });

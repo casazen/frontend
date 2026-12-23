@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, UserRound, X } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -77,24 +78,16 @@ export function StayTodoPage() {
 
         {counts && <StayQueueTiles counts={counts} testIdPrefix="stay-todo-tile" />}
 
-        <div role="group" aria-label={t('stayJourney.todo.whoLabel')} className="flex flex-wrap gap-2" data-testid="stay-todo-who">
-          {WHO.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={who === value}
-              onClick={() => setParam('who', value === 'all' ? null : value)}
-              className={cn(
-                'inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium ring-1 ring-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9',
-                who === value ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card ring-border hover:bg-muted',
-              )}
-              data-testid={`stay-todo-who-${value}`}
-            >
+        <FilterRow
+          label={t('listView.filters.title')}
+          pillsLabel={t('stayJourney.todo.whoLabel')}
+          pillsTestId="stay-todo-who"
+          pills={WHO.map((value) => (
+            <FilterPill key={value} aria-pressed={who === value} count={counts?.[value]} onClick={() => setParam('who', value === 'all' ? null : value)} data-testid={`stay-todo-who-${value}`}>
               {t(`stayJourney.todo.who.${value}`)}
-              {counts && <span className="tabular-nums">{`· ${counts[value]}`}</span>}
-            </button>
+            </FilterPill>
           ))}
-        </div>
+        />
 
         {list.isPending ? (
           <div className="space-y-2" aria-busy="true">{[0, 1, 2].map((key) => <Skeleton key={key} className="h-16 w-full" />)}</div>

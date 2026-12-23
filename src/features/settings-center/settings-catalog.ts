@@ -52,6 +52,8 @@ export interface SettingsPageDef {
   billingAdmin?: boolean;
   /** A work page of its area (the booking site of Affitti brevi): Impostazioni lists it and opens it at its own address, never a copy. */
   workPage?: boolean;
+  /** The page has a title of its own, longer than its name in the menu (i18n key `heading`). */
+  ownHeading?: boolean;
 }
 
 const page = (section: SettingsSectionId, slug: string, rest: Omit<SettingsPageDef, 'id' | 'section' | 'slug'>): SettingsPageDef => ({
@@ -86,16 +88,33 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   }),
   page('properties', 'defaults', {
     billingAdmin: true,
-    flag: 'propertyGeneralDetails',
+    flag: ['propertyGeneralDetails', 'propertyStartingValues'],
     render: async () => ({ default: (await import('./pages/property-defaults-page')).PropertyDefaultsPage }),
+  }),
+  page('properties', 'bulk', {
+    billingAdmin: true,
+    flag: 'propertyStartingValues',
+    permission: shortRent('property.write'),
+    render: async () => ({ default: (await import('./pages/property-bulk-page')).PropertyBulkPage }),
   }),
 
   page('channels', '', { source: '/app/short-rent/channels' }),
-  page('channels', 'channel-manager', { source: '/app/short-rent/integrations/channel-manager' }),
+  page('channels', 'channel-manager', { source: '/app/short-rent/integrations/channel-manager', ownHeading: true }),
   page('channels', 'ota', { source: '/app/short-rent/ota' }),
   page('channels', 'commissions', { source: '/app/account/channel-commissions' }),
 
   page('bookings', 'flow', { source: '/app/short-rent/bookings/flow' }),
+  page('bookings', 'pricing', {
+    billingAdmin: true,
+    flag: 'propertyStartingValues',
+    render: async () => ({ default: (await import('./pages/pricing-rules-page')).PricingRulesPage }),
+  }),
+  page('bookings', 'labels', {
+    billingAdmin: true,
+    flag: 'bookingLabels',
+    permission: shortRent('booking.read'),
+    render: async () => ({ default: (await import('./pages/booking-labels-page')).BookingLabelsPage }),
+  }),
 
   page('guests', 'portal', { source: '/app/short-rent/settings/guest-portal' }),
   page('guests', 'house-guide', { source: '/app/short-rent/settings/house-guide' }),
@@ -127,9 +146,16 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     billingAdmin: true,
     module: 'compliance',
     flag: 'institutionalSenderSettings',
+    ownHeading: true,
     render: async () => ({ default: (await import('./pages/default-sender-page')).DefaultSenderPage }),
   }),
   page('compliance', 'cin', { source: '/app/short-rent/compliance/cin' }),
+  page('compliance', 'tourist-tax', {
+    billingAdmin: true,
+    module: 'compliance',
+    permission: shortRent('property.read'),
+    render: async () => ({ default: (await import('./pages/tourist-tax-settings-page')).TouristTaxSettingsPage }),
+  }),
 
   page('payments', 'online', { source: '/app/short-rent/settings/payments' }),
   page('payments', 'tax-profile', { source: '/app/short-rent/fiscal/wizard' }),
@@ -141,8 +167,13 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     render: async () => ({ default: (await import('./pages/e-invoicing-settings-page')).EInvoicingSettingsPage }),
   }),
 
-  page('owners', 'settlement-rules', { source: '/app/account/owner-settlement' }),
+  page('owners', 'settlement-rules', { source: '/app/account/owner-settlement', ownHeading: true }),
   page('owners', 'companies', { source: '/app/account/settlement-companies' }),
+  page('owners', 'portal', {
+    billingAdmin: true,
+    flag: 'ownerPortalVisibility',
+    render: async () => ({ default: (await import('./pages/owner-portal-settings-page')).OwnerPortalSettingsPage }),
+  }),
 
   page('operations', 'suppliers', { source: '/app/short-rent/trusted-suppliers' }),
   page('operations', 'backups', {
@@ -151,9 +182,14 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     render: async () => ({ default: (await import('@/features/settings/organization/service-request-backups-setting')).ServiceRequestBackupsSetting }),
   }),
   page('operations', 'routines', { source: '/app/short-rent/automations' }),
+  page('operations', 'cleaning', {
+    billingAdmin: true,
+    permission: shortRent('property.read'),
+    render: async () => ({ default: (await import('./pages/cleaning-settings-page')).CleaningSettingsPage }),
+  }),
 
   page('communication', 'whatsapp', { source: '/app/short-rent/settings/whatsapp' }),
-  page('communication', 'ai', { source: '/app/short-rent/settings/ai' }),
+  page('communication', 'ai', { source: '/app/short-rent/settings/ai', ownHeading: true }),
   page('communication', 'assistant', { source: '/app/short-rent/settings/assistant' }),
   page('communication', 'marketing', { source: '/app/short-rent/settings/marketing' }),
 
@@ -195,11 +231,13 @@ export function isSettingsSection(value: string | undefined): value is SettingsS
 }
 
 /** The i18n keys of a page: its title, its one-line description and the words other software used for it (search only). */
-export function settingsPageKeys(def: Pick<SettingsPageDef, 'id'>) {
+export function settingsPageKeys(def: Pick<SettingsPageDef, 'id' | 'ownHeading'>) {
   const key = def.id.replace(/\./g, '_').replace(/-/g, '_');
   return {
     titleKey: `settingsCenter.pages.${key}.title`,
     descriptionKey: `settingsCenter.pages.${key}.description`,
     synonymsKey: `settingsCenter.pages.${key}.synonyms`,
+    introKey: `settingsCenter.pages.${key}.intro`,
+    headingKey: `settingsCenter.pages.${key}.${def.ownHeading ? 'heading' : 'title'}`,
   };
 }

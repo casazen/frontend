@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FilterPill, FilterRow, FiltersMenu } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { ActivityCard } from '@/components/activities/ActivityCard';
 import { useMyActivities } from '@/queries/internalActivities';
@@ -73,17 +74,30 @@ function AgencyActivities() {
     <div className="space-y-6">
       <PageHeader title={t('activity.staff.title')} description={t('activity.staff.description')} crumbs="auto" />
 
-      <Card>
-        <CardContent className="pt-6">
-          <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="property-filter">{t('activity.filter.property')}</Label>
-              <Select
-                id="property-filter"
-                value={propertyFilter}
-                onChange={(e) => setPropertyFilter(e.target.value)}
-                data-testid="property-filter-select"
-              >
+      <FilterRow
+        label={t('listView.filters.title')}
+        pillsLabel={t('activity.filter.status')}
+        pillsTestId="status-filter-select"
+        pills={([
+          ['all', 'activity.filter.allStatuses'],
+          ['Pending', 'activity.status.pending'],
+          ['InProgress', 'activity.status.in_progress'],
+          ['Completed', 'activity.status.completed'],
+        ] as const).map(([value, labelKey]) => (
+          <FilterPill
+            key={value}
+            aria-pressed={statusFilter === value}
+            count={(activities ?? []).filter((activity) => (value === 'all' || activity.status === value) && (propertyFilter === 'all' || activity.propertyId === propertyFilter)).length}
+            onClick={() => setStatusFilter(value)}
+            data-testid={`status-filter-${value}`}
+          >
+            {t(labelKey)}
+          </FilterPill>
+        ))}
+        end={
+          <FiltersMenu count={propertyFilter === 'all' ? 0 : 1} onClear={propertyFilter === 'all' ? undefined : () => setPropertyFilter('all')} triggerTestId="staff-activities-filters-button" panelTestId="staff-activities-filters-panel">
+            <Field label={t('activity.filter.property')}>
+              <Select id="property-filter" value={propertyFilter} onChange={(event) => setPropertyFilter(event.target.value)} data-testid="property-filter-select">
                 <option value="all">{t('activity.filter.allProperties')}</option>
                 {uniqueProperties.map((property) => (
                   <option key={property.id} value={property.id}>
@@ -91,25 +105,10 @@ function AgencyActivities() {
                   </option>
                 ))}
               </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="status-filter">{t('activity.filter.status')}</Label>
-              <Select
-                id="status-filter"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                data-testid="status-filter-select"
-              >
-                <option value="all">{t('activity.filter.allStatuses')}</option>
-                <option value="Pending">{t('activity.status.pending')}</option>
-                <option value="InProgress">{t('activity.status.in_progress')}</option>
-                <option value="Completed">{t('activity.status.completed')}</option>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+            </Field>
+          </FiltersMenu>
+        }
+      />
 
       {!filteredActivities || filteredActivities.length === 0 ? (
         <Card data-testid="staff-activities-empty">

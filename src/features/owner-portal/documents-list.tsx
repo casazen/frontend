@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
-import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Download, FolderOpen, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -73,10 +73,10 @@ export function DocumentsList({ documents, emptyText, emptyHint, testId = 'owner
   return (
     <>
       {documents.length > 1 || query ? (
-        <label className="block max-w-md text-sm font-medium">
-          {t('financeFlow.findDocument')}
-          <Input type="search" className="mt-1 min-h-11" value={query} onChange={event => setQuery(event.target.value)} />
-        </label>
+        <FilterRow
+          label={t('listView.filters.title')}
+          search={<FilterSearchInput label={t('financeFlow.findDocument')} placeholder={t('financeFlow.findDocument')} value={query} onChange={(event) => setQuery(event.target.value)} />}
+        />
       ) : null}
       {!visible.length ? <p role="status">{t('listView.noResults.title')}</p> : null}
       <ul className="divide-y border-y" data-testid={testId}>

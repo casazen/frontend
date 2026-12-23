@@ -216,6 +216,7 @@ export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage,
     <BillingDisclosure
       detailsRef={detailsRef}
       testId="account-billing-compare"
+      defaultOpen
       title={t('accountBilling.compare.title')}
       summary={plans && plans.length > 0 ? plans.map((plan) => plan.displayName).join(' · ') : undefined}
     >

@@ -147,10 +147,11 @@ describe('social page', () => {
     view();
     await screen.findAllByTestId('social-post-row');
     fireEvent.click(screen.getByTestId('social-status-filter-failed'));
-    fireEvent.click(screen.getByTestId('social-platform-filter-facebook'));
+    fireEvent.click(screen.getByTestId('social-filters-button'));
+    fireEvent.change(screen.getByTestId('social-platform-filter'), { target: { value: 'facebook' } });
     await waitFor(() => expect(listCalls()).toContain('status=Failed&status=PartiallyPublished&platform=facebook'));
 
-    fireEvent.click(screen.getByTestId('social-platform-filter-all'));
+    fireEvent.change(screen.getByTestId('social-platform-filter'), { target: { value: 'all' } });
     fireEvent.click(screen.getByTestId('social-status-filter-toPublish'));
     const rows = await screen.findAllByTestId('social-to-publish-row');
     expect(rows).toHaveLength(1);

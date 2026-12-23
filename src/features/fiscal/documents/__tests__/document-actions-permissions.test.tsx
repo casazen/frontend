@@ -232,6 +232,7 @@ describe('the card of the booking (permission and flag rule)', () => {
     const table = await screen.findByRole('table');
     expect(within(table).getAllByTestId('fiscal-document-row')).toHaveLength(2);
     expect(table).not.toHaveTextContent('B/20');
+    fireEvent.click(screen.getByTestId('fiscal-documents-filters-button'));
     fireEvent.change(screen.getByTestId('fiscal-documents-kind'), { target: { value: 'Receipt' } });
     await waitFor(() => expect(api.listDocuments).toHaveBeenLastCalledWith({ bookingId: BOOKING_ID, kind: 'Receipt' }, 1, 20));
     fireEvent.click(screen.getByTestId('fiscal-documents-reset'));

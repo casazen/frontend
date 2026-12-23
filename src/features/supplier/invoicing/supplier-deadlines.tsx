@@ -4,12 +4,17 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supplierPlanApi, type Deadline } from '@/api/supplier-plan.api';
 import { useSupplierPlan } from '@/queries/supplier/use-plan';
+import { Download } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
+import { FilterRow, FiltersFields, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
+
+const currentMonth = () => todayInRome().slice(0, 7);
 
 export function SupplierDeadlines() {
   const plan = useSupplierPlan();
@@ -18,7 +23,7 @@ export function SupplierDeadlines() {
 
 function PaymentCalendar() {
   const { t, i18n } = useTranslation();
-  const [month, setMonth] = useState(() => todayInRome().slice(0, 7));
+  const [month, setMonth] = useState(currentMonth);
   const [selected, setSelected] = useState<Deadline>();
   const list = useQuery({
     queryKey: ['supplier', 'deadlines', month],
@@ -31,19 +36,37 @@ function PaymentCalendar() {
     retry: false,
     onSettled: async () => { setSelected(undefined); await list.refetch(); },
   });
+  const busy = reminder.isPending || report.isPending;
+  const choose = (next: string) => {
+    setMonth(next);
+    report.reset();
+    reminder.reset();
+  };
   return (
     <PlainSection title={t('supplierPlan.deadlines')}>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-sm">{t('supplierPlan.period')}
-          <Input type="month" value={month} disabled={reminder.isPending || report.isPending} onChange={(event) => {
-            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)) return;
-            setMonth(event.target.value);
-            report.reset();
-            reminder.reset();
-          }} />
-        </label>
-        <Button type="button" variant="outline" loading={report.isPending} onClick={() => report.mutate(month)}>{t('supplierPlan.report')}</Button>
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        start={<p className="text-sm font-medium first-letter:uppercase" data-testid="supplier-deadlines-month">{formatStayDate(`${month}-01`, i18n.language, { month: 'long', year: 'numeric' })}</p>}
+        end={
+          <FiltersMenu
+            count={month === currentMonth() ? 0 : 1}
+            onClear={month === currentMonth() || busy ? undefined : () => choose(currentMonth())}
+            triggerTestId="supplier-deadlines-filters-button"
+            panelTestId="supplier-deadlines-filters-panel"
+          >
+            <FiltersFields>
+              <Field label={t('supplierPlan.period')}>
+                <Input type="month" value={month} disabled={busy} onChange={(event) => {
+                  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)) choose(event.target.value);
+                }} />
+              </Field>
+            </FiltersFields>
+            <FiltersSection title={t('listView.filters.export')}>
+              <FiltersItem icon={Download} disabled={report.isPending} onClick={() => report.mutate(month)}>{t('supplierPlan.report')}</FiltersItem>
+            </FiltersSection>
+          </FiltersMenu>
+        }
+      />
       {(report.isError || reminder.isError) && <p role="alert">{t('supplierPlan.error')}</p>}
       {reminder.isSuccess && <p role="status">{t('supplierPlan.queued')}</p>}
       {list.isPending ? <p role="status">{t('supplierPlan.loading')}</p> : list.isError ? (

@@ -367,7 +367,8 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
           )}>{t(`admin.fiscalSettings.${notice}`)}</SettingsNotice>
         )}
         <SettingsSaveBar dirty={isDirty} blocked={busy || stale} saving={isSubmitting} saveLabel={t('admin.fiscalSettings.save')}
-          onCancel={() => { form.reset(formValues(setup.settings)); setReplacingToken(false); setNotice(null); }} />
+          onCancel={() => { form.reset(formValues(setup.settings)); setReplacingToken(false); setNotice(null); }}
+          lastChange={{ at: setup.updatedAt, by: setup.updatedByName }} />
       </form>
     </>
   );

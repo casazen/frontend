@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { ErrorState } from '@/components/shared/error-state';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
@@ -59,16 +60,9 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
   };
 
   return (
-    <form onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-6" data-testid="stay-journey-settings">
-      <div>
-        <h1 className="font-display text-xl font-semibold">{t('stayJourney.settings.title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('stayJourney.settings.description')}</p>
-      </div>
-
-      <section className="space-y-2" aria-labelledby="journey-steps-title">
-        <h2 id="journey-steps-title" className="text-base font-semibold">{t('stayJourney.settings.stepsTitle')}</h2>
-        <p className="text-sm text-muted-foreground">{t('stayJourney.settings.stepsHelp')}</p>
-        <div className="overflow-x-auto rounded-lg border">
+    <form onSubmit={(event) => { event.preventDefault(); void submit(); }} className="space-y-4" data-testid="stay-journey-settings">
+      <SettingsCard title={t('stayJourney.settings.stepsTitle')} description={t('stayJourney.settings.stepsHelp')}>
+        <div className="-mx-4 overflow-x-auto border-y sm:-mx-5">
           <table className="w-full min-w-[40rem] text-sm" data-testid="journey-steps">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
@@ -106,12 +100,11 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
             </tbody>
           </table>
         </div>
-      </section>
+      </SettingsCard>
 
-      <fieldset className="space-y-2">
-        <legend className="text-base font-semibold">{t('stayJourney.settings.thresholdTitle')}</legend>
-        <p className="text-sm text-muted-foreground">{t('stayJourney.settings.thresholdLead')}</p>
-        <div className="space-y-1" data-testid="journey-threshold">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <SettingsCard title={t('stayJourney.settings.thresholdTitle')} description={t('stayJourney.settings.thresholdLead')}>
+        <div role="radiogroup" aria-label={t('stayJourney.settings.thresholdTitle')} className="space-y-1" data-testid="journey-threshold">
           {settings.allowedThresholds.map((hours) => (
             <label key={hours} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-muted">
               <input type="radio" name="journey-threshold" value={hours} checked={threshold === hours} onChange={() => setThreshold(hours)} className="size-4 accent-primary" />
@@ -120,15 +113,14 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
           ))}
         </div>
         <p className="text-sm text-muted-foreground">{t('stayJourney.settings.thresholdHelp')}</p>
-      </fieldset>
+      </SettingsCard>
 
-      <fieldset className="space-y-2">
-        <legend className="text-base font-semibold">{t('stayJourney.settings.remindersTitle')}</legend>
-        <ul className="divide-y rounded-lg border">
+      <SettingsCard title={t('stayJourney.settings.remindersTitle')}>
+        <ul className="divide-y">
           {REMINDERS.map((key) => {
             const id = `journey-reminder-${key}`;
             return (
-              <li key={key} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2">
+              <li key={key} className="flex min-h-11 items-center justify-between gap-3 py-2">
                 <label htmlFor={id} className="text-sm">{t(`stayJourney.settings.reminders.${key}`)}</label>
                 <Switch id={id} checked={reminders[key]} onCheckedChange={(on) => setReminders((current) => ({ ...current, [key]: on }))} />
               </li>
@@ -145,7 +137,8 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
             }}
           />
         </p>
-      </fieldset>
+      </SettingsCard>
+      </div>
 
       <SheetSaveBar
         changes={changes}

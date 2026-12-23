@@ -36,7 +36,7 @@ const STAFF_COUNTS: ReadonlyArray<[NavCountKey, keyof StaffNavCounts]> = [
 export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts {
   const directBooking = useCommercialModule('direct-booking');
   const wantsBookingRequests = directBooking && entries.some((entry) => entry.navCount === 'bookingRequests');
-  const wantsSupplierRequests = entries.some((entry) => entry.navCount === 'supplierRequests');
+  const wantsSupplierRequests = entries.some((entry) => entry.navCount === 'supplierRequests' || entry.navCount === 'supplierDisputes');
   const wantsCompliance = entries.some((entry) => entry.navCount === 'compliance');
   const wantsActivities = entries.some((entry) => entry.navCount === 'activities');
   const wantsMessages = entries.some((entry) => entry.navCount === 'messages');
@@ -83,6 +83,10 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const toAnswer = supplierCounts.data?.toAnswer;
   if (wantsSupplierRequests && typeof toAnswer === 'number') {
     counts.supplierRequests = toAnswer;
+  }
+  const disputesToAnswer = supplierCounts.data?.disputesToAnswer;
+  if (wantsSupplierRequests && typeof disputesToAnswer === 'number') {
+    counts.supplierDisputes = disputesToAnswer;
   }
   if (wantsCompliance && typeof complianceFines === 'number') {
     counts.compliance = complianceFines;

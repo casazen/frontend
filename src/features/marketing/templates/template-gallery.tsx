@@ -5,6 +5,7 @@ import { Copy, Pencil, PenLine, Sparkles, Trash2 } from 'lucide-react';
 import { TEMPLATE_LANGUAGES, TEMPLATE_THEMES, type MarketingTemplate, type TemplateLanguage, type TemplateTheme } from '@/api/marketing-templates.api';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { FilterPill, FilterRow, FiltersMenu } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -122,41 +123,36 @@ export function TemplateGallery({ language, onLanguageChange, onUse, suggested =
 
   return (
     <div className="space-y-4" data-testid="template-gallery">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented
-          label={t('marketingTemplates.gallery.tabsLabel')}
-          value={tab}
-          onValueChange={setTab}
-          options={[
-            { value: 'preset', label: t('marketingTemplates.gallery.tabs.preset'), testId: 'template-tab-preset' },
-            { value: 'mine', label: t('marketingTemplates.gallery.tabs.mine'), testId: 'template-tab-mine' },
-          ]}
-        />
-        <Segmented
-          label={t('marketingTemplates.gallery.language')}
-          value={shown}
-          onValueChange={onLanguageChange}
-          options={TEMPLATE_LANGUAGES.map((value) => ({ value, label: t(`marketingTemplates.languages.${value}`), testId: `template-language-${value}` }))}
-        />
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('marketingTemplates.gallery.themesLabel')}>
-        {THEME_FILTERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={theme === value}
-            onClick={() => setTheme(value)}
-            className={cn(
-              'min-h-9 rounded-full px-3.5 text-sm font-medium ring-1 ring-inset ring-border pointer-coarse:min-h-11',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              theme === value ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-muted',
-            )}
-            data-testid={`template-theme-${value}`}
-          >
+      <FilterRow
+        label={t('listView.filters.title')}
+        start={
+          <Segmented
+            label={t('marketingTemplates.gallery.tabsLabel')}
+            value={tab}
+            onValueChange={setTab}
+            options={[
+              { value: 'preset', label: t('marketingTemplates.gallery.tabs.preset'), testId: 'template-tab-preset' },
+              { value: 'mine', label: t('marketingTemplates.gallery.tabs.mine'), testId: 'template-tab-mine' },
+            ]}
+          />
+        }
+        pillsLabel={t('marketingTemplates.gallery.themesLabel')}
+        pills={THEME_FILTERS.map((value) => (
+          <FilterPill key={value} aria-pressed={theme === value} onClick={() => setTheme(value)} data-testid={`template-theme-${value}`}>
             {t(`marketingTemplates.themes.${value}`)}
-          </button>
+          </FilterPill>
         ))}
-      </div>
+        end={
+          <FiltersMenu triggerTestId="template-filters-button" panelTestId="template-filters-panel">
+            <Segmented
+              label={t('marketingTemplates.gallery.language')}
+              value={shown}
+              onValueChange={onLanguageChange}
+              options={TEMPLATE_LANGUAGES.map((value) => ({ value, label: t(`marketingTemplates.languages.${value}`), testId: `template-language-${value}` }))}
+            />
+          </FiltersMenu>
+        }
+      />
 
       {tab === 'mine' && canManage ? (
         <div className="flex flex-wrap gap-2">

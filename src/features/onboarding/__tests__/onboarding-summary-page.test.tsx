@@ -189,6 +189,7 @@ describe('OnboardingSummaryPage, the traffic light, the final test and the activ
       await waitFor(() => expect(within(screen.getByTestId('flow-table')).getAllByRole('columnheader')).toHaveLength(2));
       expect(screen.getByTestId('flow-column-CheckInCompliance')).toBeInTheDocument();
       expect(screen.getByTestId('flow-strip-CheckInCompliance')).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(screen.getByTestId('flow-filters-button'));
       expect(screen.getByTestId('flow-filter-state')).toBeEnabled();
       fireEvent.change(screen.getByTestId('flow-filter-state'), { target: { value: 'toComplete' } });
       await waitFor(() => expect(onboardingApi.getFlowProperties).toHaveBeenCalledWith('CheckInCompliance', expect.objectContaining({ state: 'toComplete' })));
@@ -211,6 +212,7 @@ describe('OnboardingSummaryPage, the traffic light, the final test and the activ
 
       await screen.findByTestId('flow-table');
       expect(onboardingApi.getFlowProperties).toHaveBeenCalledWith('Bookings', expect.objectContaining({ state: 'toComplete' }));
+      fireEvent.click(screen.getByTestId('flow-filters-button'));
       expect(screen.getByTestId('flow-filter-flow')).toHaveValue('Bookings');
       expect(screen.getByTestId('flow-filter-state')).toHaveValue('toComplete');
     });

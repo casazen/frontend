@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Clock, Info } from 'lucide-react';
 import { DnsInstructionsPanel } from './dns-instructions-panel';
 import { Button } from '@/components/ui/button';
 import type { OrgDomainConfig } from '@/types/domain.types';
+import { DomainStatusBadge } from './domain-status-badge';
 import { describeDomainIssue, getDomainState, type DomainState } from './domain-state';
 
 interface DomainStatusPanelProps {
@@ -41,8 +42,18 @@ export function DomainStatusPanel({ config, verifying, onVerify }: DomainStatusP
   const verifiedAt = formatDateTime(status?.verifiedAt, i18n.language);
 
   return (
-    <div className="space-y-3" data-testid="domain-status-panel" data-state={state}>
-      <div className={`flex items-start gap-3 border-s-2 p-3 ${TONES[state]}`} role={state === 'failed' ? 'alert' : 'status'}>
+    <section
+      aria-labelledby="domain-dns-title"
+      className="min-w-0 overflow-hidden rounded-lg border bg-card"
+      data-testid="domain-status-panel"
+      data-state={state}
+    >
+      <h2 id="domain-dns-title" className="border-b border-border/60 px-4 py-4 text-base font-semibold sm:px-5">
+        {t('domain.dns.title')}
+      </h2>
+      {config.dnsInstructions && <DnsInstructionsPanel instructions={config.dnsInstructions} detail={status?.detail} />}
+      <div className="space-y-3 border-t px-4 py-4 sm:px-5">
+      <div className={`flex items-start gap-3 rounded-md border p-3 ${TONES[state]}`} role={state === 'failed' ? 'alert' : 'status'}>
         <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <div className="space-y-1">
           <p className={state === 'waitingDns' && explanation ? 'sr-only' : 'font-medium'} data-testid="domain-state-title">
@@ -69,10 +80,12 @@ export function DomainStatusPanel({ config, verifying, onVerify }: DomainStatusP
       )}
 
       <div className="flex flex-wrap items-center gap-3">
+        <DomainStatusBadge status={config.domainVerificationStatus} detail={status?.detail} />
         {state !== 'verified' && (
           <Button
             type="button"
-            className="min-h-11"
+            variant="outline"
+            className="order-last min-h-11"
             data-testid="verify-domain-button"
             disabled={verifying}
             onClick={onVerify}
@@ -98,9 +111,7 @@ export function DomainStatusPanel({ config, verifying, onVerify }: DomainStatusP
           )}
         </dl>
       </div>
-      {config.dnsInstructions && (
-        <DnsInstructionsPanel key={config.customDomain} instructions={config.dnsInstructions} detail={status?.detail} verified={state === 'verified'} />
-      )}
-    </div>
+      </div>
+    </section>
   );
 }

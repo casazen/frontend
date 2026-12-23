@@ -3,8 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bell, Mail, Smartphone, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill, FilterRow, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
+import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
+import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NOTIFICATION_PREFERENCES_PATH } from '@/features/profile/notification-preferences-model';
 import { useTaskPanelParams } from '@/features/stay-journey/task-panel-params';
@@ -59,45 +62,48 @@ export function CheckinQueuePage() {
     <div className="space-y-[18px]" data-testid="checkin-queue-page">
       <PageHeader title={t('checkinQueue.title')} description={t('checkinQueue.description')} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Select size="sm" aria-label={t('checkinQueue.filters.property')} wrapperClassName="w-full sm:w-64" value={propertyId}
-          onChange={(event) => set('property', event.target.value)} data-testid="checkin-queue-property">
-          <option value="">{t('checkinQueue.filters.allProperties')}</option>
-          {(properties.data ?? []).map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
-        </Select>
-        {filter !== 'closed' && (
-          <div role="group" aria-label={t('checkinQueue.filters.arrival')} className="inline-flex gap-1 rounded-lg bg-muted p-1">
-            {ARRIVAL_WINDOWS.map((value) => (
-              <button key={value} type="button" aria-pressed={arrival === value} onClick={() => set('arrival', value === 'week' ? null : value)}
-                className={cn('min-h-11 rounded-md px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8', arrival === value ? 'bg-card shadow-sm' : 'hover:bg-card/60')}
-                data-testid={`checkin-queue-arrival-${value}`}>
-                {t(`checkinQueue.filters.window.${value}`)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section className="flex min-w-0 flex-col gap-3.5" aria-label={t('checkinQueue.listLabel')}>
-          <div role="group" aria-label={t('checkinQueue.filters.label')} className="flex flex-wrap gap-2">
-            {CHECKIN_QUEUE_FILTERS.map((value) => (
-              <button
+          <FilterRow
+            label={t('listView.filters.title')}
+            pillsLabel={t('checkinQueue.filters.label')}
+            pills={CHECKIN_QUEUE_FILTERS.map((value) => (
+              <FilterPill
                 key={value}
-                type="button"
                 aria-pressed={value === filter}
+                count={counts ? counts[value] ?? 0 : undefined}
                 onClick={() => setParams(new URLSearchParams(value === 'toVerify' ? {} : { filter: value }), { replace: true })}
-                className={cn(
-                  'min-h-10 rounded-full border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 pointer-coarse:min-h-11',
-                  value === filter ? 'border-[var(--ink-700)] bg-[var(--ink-700)] text-white' : 'border-border-strong bg-card text-foreground hover:bg-muted',
-                )}
                 data-testid={`checkin-queue-filter-${value}`}
               >
                 {t(`checkinQueue.filters.${value}`)}
-                {counts ? ` · ${counts[value] ?? 0}` : ''}
-              </button>
+              </FilterPill>
             ))}
-          </div>
+            end={
+              <FiltersMenu
+                count={(propertyId ? 1 : 0) + (filter !== 'closed' && arrival !== 'week' ? 1 : 0)}
+                onClear={propertyId || arrival !== 'week' ? () => setParams(new URLSearchParams(filter === 'toVerify' ? {} : { filter }), { replace: true }) : undefined}
+                triggerTestId="checkin-queue-filters-button"
+                panelTestId="checkin-queue-filters-panel"
+              >
+                <FiltersFields>
+                  <Field label={t('checkinQueue.filters.property')}>
+                    <Select value={propertyId} onChange={(event) => set('property', event.target.value)} data-testid="checkin-queue-property">
+                      <option value="">{t('checkinQueue.filters.allProperties')}</option>
+                      {(properties.data ?? []).map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
+                    </Select>
+                  </Field>
+                  {filter !== 'closed' && (
+                    <Segmented
+                      label={t('checkinQueue.filters.arrival')}
+                      value={arrival}
+                      onValueChange={(value) => set('arrival', value === 'week' ? null : value)}
+                      options={ARRIVAL_WINDOWS.map((value) => ({ value, label: t(`checkinQueue.filters.window.${value}`), testId: `checkin-queue-arrival-${value}` }))}
+                    />
+                  )}
+                </FiltersFields>
+              </FiltersMenu>
+            }
+          />
 
           {queue.isPending ? (
             <div role="status" aria-busy="true" className="space-y-3.5">

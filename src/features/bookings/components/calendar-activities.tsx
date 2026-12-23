@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { CalendarActivityContext } from '../lib/calendar-activity-context';
+import type { TimelineBar } from '../lib/host-timeline';
 import { useCalendarActivities, type CalendarActivity } from '../use-calendar-activities';
 import './calendar-activities.css';
 
@@ -55,14 +56,40 @@ export function TimelineActivityRow({ days, propertyId }: { days: readonly strin
   ))}</div>;
 }
 
+/** On the planner the work of a day sits in the row of its unit, in the gap between a departure and the next arrival. */
+export function PlannerActivityMarkers({ days, propertyId, bars }: { days: readonly string[]; propertyId: string; bars: readonly TimelineBar[] }) {
+  const agenda = useContext(CalendarActivityContext);
+  const { t, i18n } = useTranslation();
+  if (!agenda) return null;
+  return days.map((day, index) => {
+    const items = agenda.byDay.get(day)?.filter(item => item.propertyId === propertyId);
+    if (!items?.length) return null;
+    const kinds = [...new Set(items.map(item => item.kind))];
+    const label = items.map(item => [
+      t(`calendarAgenda.${item.kind}`), formatStayDate(day, i18n.language, { day: 'numeric', month: 'short' }), item.startTime,
+      item.kind === 'cleaning' ? '' : item.title, item.supplierName ? t('planner.supplier', { name: item.supplierName }) : '',
+    ].filter(Boolean).join(' · ')).join(', ');
+    const covered = bars.some(({ span, lane }) => lane === 0 && index > span.index - (span.clippedStart ? 1 : 0) && index < span.index + span.length);
+    return (
+      <button key={day} type="button" className="planner-activity" data-testid="calendar-activity-marker" data-covered={covered || undefined}
+        style={{ left: `${((index + 0.5) / days.length) * 100}%` }} aria-label={label} title={label}
+        onClick={() => { if (items.length === 1) agenda.show(items[0]); else agenda.showDay(day, propertyId); }}>
+        {kinds.map(kind => { const Icon = icons[kind]; return <Icon key={kind} aria-hidden="true" />; })}
+      </button>
+    );
+  });
+}
+
 interface Props {
+  /** The planner by unit draws the work in its rows and opens it from there, so it has no list below. */
+  inRows?: boolean;
   children: ReactNode;
   query: { from: string; to: string; propertyId?: string };
   properties: readonly { id: string; timezone?: string | null }[];
   focusId?: string;
 }
 
-export function CalendarActivities({ children, query, properties, focusId }: Props) {
+export function CalendarActivities({ children, query, properties, focusId, inRows = false }: Props) {
   const { t, i18n } = useTranslation();
   const { activities, isError, refetch, isLoading } = useCalendarActivities({
     from: query.from,
@@ -72,6 +99,7 @@ export function CalendarActivities({ children, query, properties, focusId }: Pro
   });
   const [selected, setSelected] = useState('');
   const [detailId, setDetailId] = useState('');
+  const [dayOf, setDayOf] = useState<{ day: string; propertyId: string } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const byDay = new Map<string, CalendarActivity[]>();
@@ -102,17 +130,22 @@ export function CalendarActivities({ children, query, properties, focusId }: Pro
     setSelected(item.date);
     setDetailId(item.id);
   };
+  const showDay = (date: string, propertyId: string) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setDayOf({ day: date, propertyId });
+  };
+  const ofDay = dayOf ? (byDay.get(dayOf.day) ?? []).filter(item => item.propertyId === dayOf.propertyId) : [];
   // A deep link still uses the native service chip to anchor its drawer.
   const represented = new Set(ids);
   if (focusId) represented.delete(focusId);
   return (
-    <CalendarActivityContext.Provider value={{ byDay, ids: represented, day, select, show }}>
+    <CalendarActivityContext.Provider value={{ byDay, ids: represented, day, select, show, showDay }}>
       {children}
       {isError && <div role="status" className="flex flex-wrap items-center gap-3 text-sm">
         {t('calendarAgenda.failed')}
         <button type="button" className="min-h-11 font-semibold underline" onClick={() => refetch()}>{t('calendarAgenda.retry')}</button>
       </div>}
-      {day && (
+      {day && !inRows && (
         <section aria-busy={isLoading} data-testid="calendar-agenda" className="calendar-agenda">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {[...new Set(activities.filter(a => ids.has(a.id)).map(a => a.kind))].map(kind => (
@@ -149,6 +182,25 @@ export function CalendarActivities({ children, query, properties, focusId }: Pro
           </ul>
         </section>
       )}
+      <Dialog open={ofDay.length > 0} onOpenChange={open => { if (!open) setDayOf(null); }}>
+        {dayOf && ofDay.length > 0 && <DialogContent className="sm:max-w-md" onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus(); }}>
+          <DialogHeader>
+            <DialogTitle>{ofDay[0].propertyName}</DialogTitle>
+            <DialogDescription>{label(dayOf.day)} · {t('calendarAgenda.count', { count: ofDay.length })}</DialogDescription>
+          </DialogHeader>
+          <ul className="divide-y border-y">
+            {ofDay.map(item => (
+              <li key={item.id} className="flex items-center gap-3 py-2 text-sm">
+                <ActivityIcon kind={item.kind} />
+                <span className="min-w-0 flex-1 break-words"><strong className="font-semibold">{item.title}</strong>
+                  <span className="block text-xs text-muted-foreground">{[item.startTime ?? t('calendarAgenda.untimed'), item.supplierName, item.status].filter(Boolean).join(' · ')}</span>
+                </span>
+                {item.href && <Link className="inline-flex min-h-11 items-center font-semibold text-primary-text" to={item.href} onClick={() => setDayOf(null)}>{t('calendarAgenda.open')}</Link>}
+              </li>
+            ))}
+          </ul>
+        </DialogContent>}
+      </Dialog>
       <Dialog open={Boolean(detail)} onOpenChange={open => { if (!open) setDetailId(''); }}>
         {detail && <DialogContent className="sm:max-w-md" onCloseAutoFocus={event => {
           event.preventDefault();

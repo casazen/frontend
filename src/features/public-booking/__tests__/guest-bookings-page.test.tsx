@@ -155,7 +155,7 @@ describe('GuestBookingsPage', () => {
     const stored = window.sessionStorage.getItem(STORAGE_KEY);
     expect(stored).toContain('gs1.token-of-the-session');
     expect(stored).not.toContain(EMAIL);
-    expect(within(result).getByRole('heading', { name: 'Trastevere Suite' })).toBeInTheDocument();
+    expect(within(result).getByRole('region', { name: 'Soggiorno' })).toHaveTextContent('Trastevere Suite');
     expect(within(result).getByTestId('guest-booking-status')).toHaveTextContent('Confermata');
     expect(result).toHaveTextContent(CODE);
     expect(result).toHaveTextContent('24 ottobre 2026');

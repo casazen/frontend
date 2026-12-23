@@ -1,0 +1,165 @@
+.ga-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.125rem);
+  line-height: 1.15;
+}
+
+.ga-access .ga-title {
+  font-size: 1.5rem;
+}
+
+.ga-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 24px;
+  align-items: center;
+}
+
+.ga-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ga-head__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--cz-public-muted);
+}
+
+@media (min-width: 768px) {
+  .ga-head:has(.ga-head__actions) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ga-head__note {
+    grid-column: 1 / -1;
+  }
+}
+
+.ga-grid,
+.ga-main,
+.ga-side {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+/* On a phone the amounts come right after the stay: nothing in that card takes the focus, so the order of the keyboard stays true. */
+@media (max-width: 1023.98px) {
+  .ga-main,
+  .ga-side {
+    display: contents;
+  }
+
+  .ga-grid > * > * {
+    order: 2;
+  }
+
+  .ga-grid [data-area='stay'] {
+    order: 0;
+  }
+
+  .ga-grid [data-area='amounts'] {
+    order: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ga-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+}
+
+.ga .ga-card {
+  border-color: var(--cz-public-border);
+  border-radius: var(--cz-public-radius-lg);
+  background: var(--cz-public-surface);
+  color: var(--cz-public-text);
+}
+
+.ga .ga-card :is(h3) {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (min-width: 1024px) {
+  .ga-main .ga-card__title {
+    margin: -4px -20px 16px;
+    padding: 0 20px 12px;
+    border-bottom: 1px solid var(--cz-public-border);
+  }
+}
+
+.ga-facts {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.ga-facts dt {
+  color: var(--cz-public-muted);
+}
+
+.ga-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ga-seg {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.ga-seg legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ga-seg__in {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--cz-public-line-strong);
+  border-radius: var(--cz-public-radius);
+  background: var(--cz-public-surface);
+}
+
+.ga-seg label {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ga-seg label:has(:checked) {
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}
+
+.ga-seg label:has(:focus-visible) {
+  outline: 2px solid var(--cz-public-primary-text);
+  outline-offset: -4px;
+}
+
+.ga-seg:disabled label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

@@ -1,10 +1,13 @@
 import { useEffect, useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { delegationKey } from '@/queries/use-fiscal-delegation';
+import { Check, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BillingApi } from '@/api/billing.api';
 import { CommercialSignupApi } from '@/api/commercial-signup.api';
 import { PlainSection } from '@/components/shared/calm';
+import { SettingsTable } from '@/features/settings-center/components/settings-table';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -132,30 +135,28 @@ export function WorkspaceAddons({ subscription, rentalType, pricesIncludeVat }: 
     <PlainSection title={t('commercial.moduleStatus')}>
       {catalog.isPending && <p role="status">{t('accountBilling.loading')}</p>}
       {catalog.isError && <Button variant="outline" onClick={() => void catalog.refetch()}>{t('shared.errorFallback.tryAgain')}</Button>}
-      <ul className="divide-y text-sm">
-        {modules.map(addon => {
-          const active = enabled.includes(addon.code);
-          const included = addon.includedInPlans?.includes(tier);
-          const purchasable = canPurchase(addon);
-          const sdi = base31 && addon.code === 'sdi';
-          return (
-            <li key={addon.code} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-medium">{t(`commercial.addons.${addon.code}.title`)}</p>
-                <p className="text-muted-foreground">{active ? t(included ? 'commercial.includedInSubscription' : 'commercial.moduleActive')
-                  : purchasable ? price(addon) : t('commercial.moduleInactive')}</p>
-                {sdi && currentVats > 0 && <p>{t('commercial.coveredVats', { count: currentVats })}</p>}
-              </div>
-              {purchasable && <Button size="sm" variant="outline" disabled={waiting || mutation.isPending}
-                onClick={() => {
-                  mutation.reset();
-                  if (sdi) setVatDraft(String(currentVats + 1));
-                  setSelectedCode(addon.code);
-                }}>{t(sdi && currentVats > 0 ? 'commercial.increaseVatCount' : 'commercial.activateAddon')}</Button>}
-            </li>
-          );
-        })}
-      </ul>
+      {modules.length > 0 && <SettingsTable
+        label={t('commercial.moduleStatus')}
+        rows={modules}
+        rowKey={addon => addon.code}
+        columns={[
+          { id: 'module', label: t('commercial.moduleColumn'), render: addon => <>
+            {t(`commercial.addons.${addon.code}.title`)}
+            {base31 && addon.code === 'sdi' && currentVats > 0 && <span className="block text-xs font-normal text-muted-foreground">{t('commercial.coveredVats', { count: currentVats })}</span>}
+          </> },
+          { id: 'price', label: t('commercial.priceColumn'), render: addon => addon.includedInPlans?.includes(tier) ? t('commercial.includedInSubscription')
+            : addon.priceMonthly != null && addon.priceMonthly > 0 ? price(addon) : '—' },
+          { id: 'state', label: t('commercial.stateColumn'), render: addon => enabled.includes(addon.code)
+            ? <StatusPill tone="success" icon={Check}>{t('commercial.moduleActive')}</StatusPill>
+            : <StatusPill tone="neutral" icon={Minus}>{t('commercial.moduleInactive')}</StatusPill> },
+          { id: 'action', label: <span className="sr-only">{t('commercial.actionColumn')}</span>, bare: true, className: 'md:text-end', render: addon => canPurchase(addon) && <Button
+            size="sm" variant="outline" disabled={waiting || mutation.isPending} onClick={() => {
+              mutation.reset();
+              if (base31 && addon.code === 'sdi') setVatDraft(String(currentVats + 1));
+              setSelectedCode(addon.code);
+            }}>{t(base31 && addon.code === 'sdi' && currentVats > 0 ? 'commercial.increaseVatCount' : 'commercial.activateAddon')}</Button> },
+        ]}
+      />}
       {waiting && <p role="status">{t(timedOut ? 'commercial.addonDelayed' : 'commercial.addonProcessing')}</p>}
       {waiting && timedOut && <Button variant="outline" onClick={() => { setTimedOut(false); void client.invalidateQueries({ queryKey: BILLING_SUBSCRIPTION_QUERY_KEY }); }}>
         {t('commercial.checkPayment')}

@@ -3,7 +3,6 @@ import { Building2, MessageSquareText } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
-import { PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { PageHeader } from '@/components/layout/page-header';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
@@ -38,7 +37,7 @@ interface PermissionsProps {
 
 function RulesTab({ canReadRules, isAdmin }: Pick<PermissionsProps, 'canReadRules' | 'isAdmin'>) {
   return (
-    <div className={cn(PAGE_COLUMNS, 'gap-10')} data-testid="assistant-tab-rules">
+    <div className="space-y-4" data-testid="assistant-tab-rules">
       <RulesForm canRead={canReadRules} canEdit={isAdmin} />
       <KnowledgeList scope={{ kind: 'organization' }} canRead={canReadRules} canEdit={isAdmin} />
     </div>
@@ -189,7 +188,7 @@ export function AssistantSettingsPage() {
 
   return (
     <AppShell>
-      <div className="min-w-0 space-y-6" data-testid="assistant-settings-page">
+      <div className="min-w-0 space-y-4" data-testid="assistant-settings-page">
         <PageHeader title={t('assistant.settings.title')} description={t('assistant.settings.description')} crumbs="auto" />
         <p className="flex items-start gap-3 rounded-xl border bg-muted/40 p-4 text-sm text-foreground/80" data-testid="assistant-settings-drafts-only">
           <MessageSquareText aria-hidden className="size-5 shrink-0 text-primary-text" />

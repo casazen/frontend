@@ -5,7 +5,7 @@ import type { CreateDirectBookingPayload, DirectBookingAttributionPayload, Payme
 
 export type CheckoutMode = 'instant' | 'request';
 
-export type PayChoice = 'now' | 'deadline';
+export type PayChoice = 'now' | 'deadline' | 'deposit';
 
 export type CheckoutStep = 1 | 2 | 3;
 
@@ -23,7 +23,8 @@ export interface DetailsValues {
 export interface CheckoutDraft {
   extras?: CheckoutExtraSelection[];
   mode: CheckoutMode;
-  pay: PayChoice;
+  /** `null` until the guest chooses. */
+  pay: PayChoice | null;
   requests: string;
   childrenAges: (number | null)[];
   details: DetailsValues;
@@ -51,7 +52,7 @@ export const EMPTY_DETAILS: DetailsValues = {
 
 export const EMPTY_DRAFT: CheckoutDraft = {
   mode: 'instant',
-  pay: 'now',
+  pay: null,
   requests: '',
   childrenAges: [],
   details: EMPTY_DETAILS,
@@ -60,9 +61,25 @@ export const EMPTY_DRAFT: CheckoutDraft = {
 
 export const SPECIAL_REQUESTS_MAX = 1000;
 
-export function paymentOptionOf(mode: CheckoutMode, pay: PayChoice): PaymentOption {
+export function paymentOptionOf(mode: CheckoutMode, pay: PayChoice | null): PaymentOption {
   if (mode === 'request') return 'OnSite';
+  if (pay === 'deposit') return 'Deposit';
   return pay === 'deadline' ? 'OnCancellationDeadline' : 'Immediate';
+}
+
+export interface PayOffer {
+  chargeDate: string | null;
+  depositPercent: number | null;
+}
+
+export function resolvePay(mode: CheckoutMode, chosen: PayChoice | null, { chargeDate, depositPercent }: PayOffer): PayChoice {
+  if (mode === 'request' || !chargeDate) return 'now';
+  if (depositPercent !== null) return chosen ?? 'deposit';
+  return chosen === 'deadline' ? 'deadline' : 'now';
+}
+
+export function depositCents(totalCents: number, percent: number): number {
+  return Math.round((totalCents * percent) / 100);
 }
 
 export function parseStep(value: string | null | undefined): CheckoutStep {

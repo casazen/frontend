@@ -105,21 +105,11 @@ describe('SupplierInboxPage (SU-08, SP-08c)', () => {
     const table = within(await findTable());
     expect(await table.findByRole('button', { name: 'Pulizie' })).toBeInTheDocument();
     expect(lastParams()).toEqual({ tab: 'da-rispondere', page: 1, pageSize: 20 });
-    expect(table.getByText('Roma (00184)')).toBeInTheDocument();
-    expect(table.getByText('Zen Stays')).toBeInTheDocument();
-    expect(table.getByText('50 €')).toBeInTheDocument();
+    expect(table.getByRole('row', { name: /Pulizie/ })).toHaveTextContent('Zen Stays');
+    expect(table.getByRole('row', { name: /Pulizie/ })).toHaveTextContent(/50(,00)? €/);
     expect(table.getByTestId('take-r-open')).toBeEnabled();
     expect(screen.getByTestId('list-chip-da-rispondere')).toHaveTextContent('1');
     await waitFor(() => expect(screen.getByTestId('supplier-inbox-urgent')).toHaveAttribute('href', '/app/supplier/inbox/r-open'));
-  });
-
-  it('SupplierInboxPage_Row_ShowsTheIconOfTheCategoryAndTheInitialsOfTheClient', async () => {
-    renderPage();
-
-    const table = await findTable();
-    await within(table).findByRole('button', { name: 'Pulizie' });
-    expect(table.querySelector('[data-category-mark="cleaning"] svg.lucide-sparkles')).not.toBeNull();
-    expect(table.querySelector('[data-monogram]')).toHaveTextContent('ZS');
   });
 
   it('SupplierInboxPage_ChipsSearchAndFilters_AreAskedOfTheServer', async () => {

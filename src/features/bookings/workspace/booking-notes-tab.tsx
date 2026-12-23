@@ -52,9 +52,9 @@ export function BookingNotesTab({ booking }: { booking: Booking }) {
               <form onSubmit={submit} className="space-y-3.5">
                 <fieldset>
                   <legend className="mb-1.5 text-sm font-semibold">{t('bookingWorkspace.notes.audienceLabel')}</legend>
-                  <div className="inline-flex max-w-full overflow-hidden rounded-md border border-[var(--stone-400)]">
+                  <div className="inline-flex max-w-full overflow-hidden max-md:flex rounded-md border border-[var(--stone-400)]">
                     {BOOKING_NOTE_AUDIENCES.map((value) => (
-                      <label key={value} className="flex min-h-9 cursor-pointer items-center border-[var(--stone-400)] px-3 text-[0.8125rem] font-semibold not-first:border-s has-checked:bg-(--ink-700) has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring pointer-coarse:min-h-11">
+                      <label key={value} className="flex min-h-9 cursor-pointer items-center justify-center border-[var(--stone-400)] px-3 text-[0.8125rem] font-semibold not-first:border-s max-md:flex-1 has-checked:bg-(--ink-700) has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring pointer-coarse:min-h-11">
                         <input type="radio" name="booking-note-audience" value={value} checked={audience === value} onChange={() => setAudience(value)} className="sr-only" />
                         {t(`bookingWorkspace.notes.audience.${value}`)}
                       </label>
@@ -62,7 +62,7 @@ export function BookingNotesTab({ booking }: { booking: Booking }) {
                   </div>
                 </fieldset>
                 <p className="-mt-1.5 text-xs text-muted-foreground" aria-live="polite">{t(`bookingWorkspace.notes.audienceHelp.${audience}`)}</p>
-                <ul className="grid gap-x-4 gap-y-1.5 text-xs text-muted-foreground @2xl:grid-cols-3">
+                <ul className="grid gap-x-4 gap-y-1.5 text-xs text-muted-foreground max-md:hidden @2xl:grid-cols-3">
                   {BOOKING_NOTE_AUDIENCES.map((value) => (
                     <li key={value}>
                       <b className="font-semibold text-foreground/80">{t(`bookingWorkspace.notes.audience.${value}`)}</b>: {t(`bookingWorkspace.notes.audienceWho.${value}`)}
@@ -73,7 +73,7 @@ export function BookingNotesTab({ booking }: { booking: Booking }) {
                   <Field label={t('bookingWorkspace.notes.text')}>
                     <Textarea value={text} maxLength={2000} rows={4} onChange={(event) => setText(event.target.value)} />
                   </Field>
-                  <p className="mt-1.5 text-end text-xs font-medium tabular-nums text-muted-foreground">{text.length}/2000</p>
+                  <p className="mt-1.5 text-xs md:text-end font-medium tabular-nums text-muted-foreground">{text.length}/2000</p>
                 </div>
                 {error && (
                   <div>
@@ -82,7 +82,7 @@ export function BookingNotesTab({ booking }: { booking: Booking }) {
                   </div>
                 )}
                 <div className="flex justify-end">
-                  <Button type="submit" disabled={add.isPending || !text.trim()}>{t('bookingWorkspace.notes.save')}</Button>
+                  <Button type="submit" className="max-md:min-h-11 max-md:w-full" disabled={add.isPending || !text.trim()}>{t('bookingWorkspace.notes.save')}</Button>
                 </div>
               </form>
             </InfoCard>

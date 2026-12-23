@@ -132,7 +132,7 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
     renderPage(ALL_ROWS);
     await shownGuests();
 
-    const chips = screen.getAllByTestId(/^list-chip-/).map((chip) => chip.textContent);
+    const chips = screen.getAllByTestId(/^list-chip-/).map((chip) => chip.firstChild?.textContent);
 
     expect(chips).toEqual(['In arrivo', 'Tutti', 'Da incassare', 'Incassati', 'Rimborsati', 'Annullati']);
   });

@@ -1,15 +1,16 @@
 import { useMemo } from 'react';
 import { Scale } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { ADMIN_SERVICE_DISPUTE_VIEWS, type AdminServiceDispute, type AdminServiceDisputeView } from '@/api/admin-service-disputes.api';
 import { PageHeader } from '@/components/layout/page-header';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
 import { isFeatureEnabled } from '@/config/feature-flags';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { exactMoney } from '@/lib/exact-money';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { requestCode } from '@/lib/desk-when';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAdminServiceDisputeCounts, useAdminServiceDisputes, useServiceDisputeAiSettings } from '@/queries/use-admin-service-disputes';
 import { isOpenServiceDispute } from '@/types/service-dispute';
@@ -17,7 +18,7 @@ import { ServiceDisputeAiSettingsPanel } from './components/service-dispute-ai-s
 import { ConfidenceMeter } from './components/service-dispute-detail';
 import { DisputeStatus, ServiceDisputePanel } from './components/service-dispute-panel';
 import { aiProposalText, disputePlace, disputeReasonText, payerText } from './lib/service-dispute-text';
-import { shortRequestId } from './lib/service-payment';
+import { jobName } from './lib/service-payment';
 
 const PAGE_SIZE = 20;
 
@@ -31,6 +32,17 @@ const EMPTY_KEY: Record<AdminServiceDisputeView, string> = {
 // Deciding for the customer gives back at most the supplier's price: CasaZen keeps its guarantee. Deciding for the supplier releases the
 // money at the next run of the funds job.
 export function AdminServiceDisputesPage() {
+  // The links already sent by email call the tab `view`: the same page, with the name the lists use.
+  const [params] = useSearchParams();
+  const view = params.get('view');
+  if (view === null) return <DisputesPage />;
+  const next = new URLSearchParams(params);
+  next.delete('view');
+  if (view) next.set('chip', view);
+  return <Navigate to={{ search: `?${next}` }} replace />;
+}
+
+function DisputesPage() {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const withAi = isFeatureEnabled(flags, 'serviceDisputeAiTriage');
@@ -47,16 +59,17 @@ export function AdminServiceDisputesPage() {
   }, { replace: id === null || selected !== null });
 
   const list = useMemo(() => {
-    const money = (dispute: AdminServiceDispute, cents: number) => <span className="whitespace-nowrap tabular-nums">{formatMoney(cents, i18n.language, dispute.currency)}</span>;
+    const money = (dispute: AdminServiceDispute, cents: number) => <span className="whitespace-nowrap tabular-nums">{exactMoney(cents, i18n.language, dispute.currency)}</span>;
     const when = (instant: string) => formatRomeDateTime(instant, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const place = (dispute: AdminServiceDispute) => disputePlace(dispute, t) || t('admin.servicePayments.request', { id: shortRequestId(dispute.serviceRequestId) });
+    const job = (dispute: AdminServiceDispute) => jobName(dispute, t) ?? t('admin.servicePayments.request', { id: requestCode(dispute.serviceRequestId) });
+    const about = (dispute: AdminServiceDispute) => [requestCode(dispute.serviceRequestId), disputePlace(dispute, t), payerText(dispute, t)].filter(Boolean).join(' · ');
     const address = (dispute: AdminServiceDispute) => {
       const next = new URLSearchParams(searchParams);
       next.set('dispute', dispute.id);
       return `?${next}`;
     };
     const proposal = (dispute: AdminServiceDispute) => {
-      if (dispute.ai) return aiProposalText(dispute.ai, dispute, t, (cents) => formatMoney(cents, i18n.language, dispute.currency));
+      if (dispute.ai) return aiProposalText(dispute.ai, dispute, t, (cents) => exactMoney(cents, i18n.language, dispute.currency));
       if (dispute.status !== 'AwaitingSupplier') return '—';
       return t('admin.serviceDisputes.ai.afterReply', { time: formatRomeDateTime(dispute.supplierReplyDueAt, i18n.language, { hour: '2-digit', minute: '2-digit' }) });
     };
@@ -64,7 +77,7 @@ export function AdminServiceDisputesPage() {
       key: 'admin-service-disputes',
       title: t('admin.serviceDisputes.title'),
       rowKey: (dispute) => dispute.id,
-      rowLabel: (dispute) => `${place(dispute)} · ${dispute.supplierName}`,
+      rowLabel: (dispute) => `${job(dispute)} · ${dispute.supplierName}`,
       cardsUntil: 'lg',
       singleRow: true,
       wideDefaultColumns: true,
@@ -76,8 +89,8 @@ export function AdminServiceDisputesPage() {
           id: 'request', label: t('admin.serviceDisputes.table.request'), rowHeader: true, always: true, priority: 1,
           render: (dispute, { open }) => (
             <span className="[overflow-wrap:anywhere]" data-testid="service-disputes-request">
-              {open(place(dispute))}
-              <span className="block text-xs font-normal text-muted-foreground">{shortRequestId(dispute.serviceRequestId)} · {payerText(dispute, t)}</span>
+              {open(job(dispute))}
+              <span className="block text-xs font-normal text-muted-foreground">{about(dispute)}</span>
               <span className="block text-xs font-normal text-muted-foreground">{disputeReasonText(dispute, t)}</span>
             </span>
           ),
@@ -116,8 +129,8 @@ export function AdminServiceDisputesPage() {
         onSelect: () => select(dispute.id),
       }),
       card: (dispute) => ({
-        title: place(dispute),
-        sub: <>{[dispute.supplierName, payerText(dispute, t), disputeReasonText(dispute, t)].join(' · ')} · {money(dispute, dispute.refundableCents)}</>,
+        title: job(dispute),
+        sub: <>{[dispute.supplierName, disputePlace(dispute, t), payerText(dispute, t), disputeReasonText(dispute, t)].filter(Boolean).join(' · ')} · {money(dispute, dispute.refundableCents)}</>,
         status: <DisputeStatus dispute={dispute} withAi={withAi} short />,
         meta: [
           ...(dispute.status === 'AwaitingDecision' && dispute.decisionDueAt ? [{ text: t('admin.serviceDisputes.decideBy', { when: when(dispute.decisionDueAt) }) }] : []),

@@ -121,8 +121,12 @@ async function openWidget() {
   await loaded();
   fireEvent.click(screen.getByRole('button', { name: i18n.t('embed.settings.html') }));
 }
+async function openTagManager() {
+  await loaded();
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('embed.settings.gtm.title') }));
+}
 const snippetText = () => screen.getByTestId('embed-snippet').textContent ?? '';
-const pickWidget = (widget: string) => fireEvent.click(screen.getByTestId(`embed-widget-${widget}`));
+const pickWidget = (widget: string) => fireEvent.change(screen.getByTestId('embed-widget-select'), { target: { value: widget } });
 const typeTarget = (value: string) => fireEvent.change(screen.getByTestId('embed-search-target'), { target: { value } });
 const lastMount = () => {
   const call = mount.mock.calls.at(-1);
@@ -270,7 +274,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       expect(screen.getByTestId('embed-status-owner-login')).toHaveTextContent(i18n.t('domain.surfaces.ownerLogin.state.pendingManual'));
       expect(screen.getByTestId('embed-status-links')).toHaveTextContent(i18n.t('embed.settings.status.linksOwn'));
       expect(screen.getByTestId('embed-status-manage')).toHaveAttribute('href', '/app/short-rent/settings/domain');
-      for (const testId of ['host-mode-radio', 'custom-domain-input', 'subdomain-input', 'save-domain-settings']) {
+      for (const testId of ['host-mode-CustomDomain', 'custom-domain-input', 'subdomain-input', 'save-domain-settings']) {
         expect(screen.queryByTestId(testId)).not.toBeInTheDocument();
       }
     });
@@ -342,12 +346,13 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       renderPage();
       await openWidget();
 
-      expect(screen.getByTestId('embed-widget-booking')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTestId('embed-widget-select')).toHaveValue('booking');
+      expect(within(screen.getByTestId('embed-widget-select')).getAllByRole('option')).toHaveLength(4);
       expect(attributesOf(snippetText()).widget).toBe('booking');
 
       pickWidget('guest-access');
       expect(attributesOf(snippetText())).toEqual({ widget: 'guest-access', base: 'https://prenota.tuavilla.test', lang: 'auto' });
-      expect(screen.getByTestId('embed-widget-help')).toHaveTextContent(i18n.t('embed.settings.widgets.guestAccess.help'));
+      expect(screen.getByTestId('embed-widget-block')).toHaveTextContent(i18n.t('embed.settings.widgets.guestAccess.help'));
     });
 
     it('picker_Property_OffersThePublishedHomesAndWritesTheSlugOfTheChosenOne', async () => {
@@ -664,7 +669,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('starts on WordPress without loading the preview and keeps the HTML choice across switches', async () => {
       renderPage();
       await loaded();
-      const wordpress = screen.getByRole('button', { name: 'WordPress' });
+      const wordpress = screen.getByRole('button', { name: i18n.t('embed.settings.wordpress') });
       expect(wordpress).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByTestId('embed-plugin-download')).toBeVisible();
       expect(mount).not.toHaveBeenCalled();
@@ -776,7 +781,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       }
     });
 
-    it('sites_TheConnectedSitesAreAQuietBlockOfThePage_AfterThePluginAndBeforeTheContainer', async () => {
+    it('sites_TheConnectedSitesAreAQuietBlockOfThePage_AfterThePluginAndAfterTheCode', async () => {
       vi.mocked(SiteConnectionsApi.list).mockResolvedValue([{ id: 'c1', siteUrl: 'https://www.tuavilla.test', createdAt: '2026-11-20T12:00:00Z', lastUsedAt: null }]);
       withDomain(OWN);
       renderPage();
@@ -784,10 +789,16 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
       expect(await screen.findByTestId('embed-site')).toHaveTextContent('https://www.tuavilla.test');
       expect(SiteConnectionsApi.list).toHaveBeenCalledWith('org-1');
-      const order = Array.from(screen.getByTestId('embed-content').querySelectorAll('[data-testid="embed-plugin"], [data-testid="embed-sites"], [data-testid="embed-gtm"]')).map((child) => child.getAttribute('data-testid'));
-      expect(order.indexOf('embed-plugin')).toBeGreaterThan(-1);
-      expect(order.indexOf('embed-sites')).toBe(order.indexOf('embed-plugin') + 1);
-      expect(order.indexOf('embed-gtm')).toBe(order.indexOf('embed-sites') + 1);
+      const follows = (first: string, second: string) =>
+        Boolean(screen.getByTestId(first).compareDocumentPosition(screen.getByTestId(second)) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(follows('embed-plugin', 'embed-sites')).toBe(true);
+
+      await openWidget();
+      expect(follows('embed-widget-block', 'embed-sites')).toBe(true);
+
+      await openTagManager();
+      expect(screen.queryByTestId('embed-sites')).not.toBeInTheDocument();
+      expect(screen.getByTestId('embed-gtm')).toBeVisible();
     });
   });
 
@@ -798,7 +809,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
 
     it.each(['GA-12345', 'GTM-', 'GTM-ABC', 'GTM-ABCDEFGHIJKLM', 'UA-1234-5', '<script>', 'GTM ABC123', 'GTM-ÀBC123'])('embedSettings_gtmId_validatesFormat_%s', async (value) => {
       renderPage();
-      await loaded();
+      await openTagManager();
 
       type(value);
       fireEvent.click(save());
@@ -811,7 +822,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('embedSettings_gtmId_SavesAValidOneAsTheServerStoresItAndConfirms', async () => {
       vi.mocked(OrgTrackingApi.setTracking).mockResolvedValue({ gtmContainerId: 'GTM-ABC123' });
       renderPage();
-      await loaded();
+      await openTagManager();
 
       type('  gtm-abc123 ');
       fireEvent.click(save());
@@ -828,7 +839,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       withDomain({ ...PLATFORM, tracking: { gtmContainerId: 'GTM-OLD123' } });
       vi.mocked(OrgTrackingApi.setTracking).mockResolvedValue({ gtmContainerId: null });
       renderPage();
-      await loaded();
+      await openTagManager();
       expect(input()).toHaveValue('GTM-OLD123');
 
       type('   ');
@@ -843,7 +854,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
       const detail = 'The Google Tag Manager container ID is not valid: it must be GTM- followed by 4 to 12 letters or digits (for example GTM-ABC123).';
       vi.mocked(OrgTrackingApi.setTracking).mockRejectedValue(problem(400, { code: 'gtm_container_id_invalid', detail, status: 400 }));
       renderPage();
-      await loaded();
+      await openTagManager();
 
       type('GTM-ABCD');
       fireEvent.click(save());
@@ -859,7 +870,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('embedSettings_gtmId_ServerFailureWithNoWords_SaysItCouldNotBeSaved', async () => {
       vi.mocked(OrgTrackingApi.setTracking).mockRejectedValue(problem(404, {}));
       renderPage();
-      await loaded();
+      await openTagManager();
 
       type('GTM-ABCD');
       fireEvent.click(save());
@@ -870,13 +881,13 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
     it('embedSettings_gtmId_ShowsTheSavedValueAfterAReload', async () => {
       withDomain({ ...PLATFORM, tracking: { gtmContainerId: 'GTM-XYZ789' } });
       const first = renderPage();
-      await loaded();
+      await openTagManager();
       expect(input()).toHaveValue('GTM-XYZ789');
       expect(save()).toBeDisabled();
       first.unmount();
 
       renderPage();
-      await loaded();
+      await openTagManager();
 
       expect(input()).toHaveValue('GTM-XYZ789');
       expect(DomainApi.getDomain).toHaveBeenCalledTimes(2);
@@ -890,7 +901,7 @@ describe('EmbedSettingsPage (E41/F03/US01, NF-147, NF-149)', () => {
         }),
       );
       renderPage();
-      await loaded();
+      await openTagManager();
 
       type('GTM-ABC123');
       fireEvent.click(save());

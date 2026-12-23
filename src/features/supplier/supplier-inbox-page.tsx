@@ -4,9 +4,9 @@ import { useMemo, useState } from 'react';
 import { CalendarClock, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListView } from '@/components/shared/list-view/list-view';
+import { DeskListView } from '@/components/shared/list-view/desk-list-view';
 import type { ListOption } from '@/components/shared/list-view/list-types';
 import { useListState } from '@/components/shared/list-view/use-list-state';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,8 @@ import type { SupplierInboxTab, SupplierProfile } from '@/types/supplier';
 import { clientNameMatches, requestPath } from './requests/request-model';
 import './requests/supplier-request-drawer';
 import { inboxParamsOf, startChipOf, useSupplierRequestsList } from './requests/supplier-requests-list';
+import { ExportRequests } from './requests/export-requests';
+import { supplierRequestCard } from './requests/supplier-request-cells';
 import { useBulkAccept } from './requests/use-bulk-accept';
 import { useRequestActions } from './requests/use-request-actions';
 
@@ -49,7 +51,7 @@ function comuneOptionsOf(profile: SupplierProfile | undefined): ListOption[] {
  */
 export function SupplierInboxPage() {
   const { flags } = useFeatureFlags();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const actions = useRequestActions();
   const counts = useSupplierInboxCounts();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,8 +101,8 @@ export function SupplierInboxPage() {
       : undefined;
 
   return (
-    <div className="min-w-0 space-y-4" data-testid="supplier-inbox-page">
-      <ServicePageHeader icon={Inbox} title={t('supplier.requests.title')} description={t('supplier.requests.description')} crumbs="auto" primary={primary} />
+    <div className="min-w-0 space-y-5 max-md:space-y-3 xl:px-2" data-testid="supplier-inbox-page">
+      <DeskHeader title={t('supplier.requests.title')} description={t('supplier.requests.description')} action={nothingYet || waitingForStart ? undefined : <ExportRequests list={list} state={state} clientId={clientId} />} primary={primary} />
       {flags.guestPortal && flags.guestPortalSupplierServices && <GuestSupplierOperations scope={{ role: 'supplier' }} />}
 
       {nothingYet ? (
@@ -135,9 +137,11 @@ export function SupplierInboxPage() {
               {t('supplier.requests.list.nameSearch', { text })}
             </p>
           ) : null}
-          <ListView
+          <DeskListView
             list={list}
-            mode="server"
+            card={(request) => supplierRequestCard(request, t, i18n.language)}
+            shortSearch={t('supplier.requests.list.searchShort')}
+            actionClassName="w-52"
             rows={rows}
             totalCount={byName ? byName.length : inbox.data?.total}
             pageSize={PAGE_SIZE}
@@ -148,6 +152,7 @@ export function SupplierInboxPage() {
             errorTitle={t('supplier.requests.list.loadError')}
             onRetry={() => void inbox.refetch()}
             chipCounts={{
+              tutte: c ? c.toAnswer + c.awaitingCustomer + c.scheduled + c.toCollect + c.archive : undefined,
               'da-rispondere': c?.toAnswer,
               'in-attesa': c?.awaitingCustomer,
               programmate: c?.scheduled,

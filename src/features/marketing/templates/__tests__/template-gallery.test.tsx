@@ -61,6 +61,7 @@ describe('template gallery', () => {
   it('asks the gallery for the other language', async () => {
     const onLanguageChange = vi.fn();
     view(<TemplateGallery language={undefined} onLanguageChange={onLanguageChange} onUse={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId('template-filters-button'));
     fireEvent.click(await screen.findByTestId('template-language-en'));
     expect(onLanguageChange).toHaveBeenCalledWith('en');
   });

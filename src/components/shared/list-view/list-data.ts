@@ -100,7 +100,6 @@ export function resolveOptions<Row>(options: ListOptions<Row>, rows: readonly Ro
 }
 
 export function chipCount<Row>(chip: ListChip<Row>, rows: readonly Row[]): number {
-  if (!chip.urgent && !chip.counted) return 0;
   if (chip.count) return chip.count(rows);
   return chip.test ? rows.filter(chip.test).length : rows.length;
 }

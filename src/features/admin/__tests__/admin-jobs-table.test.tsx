@@ -46,6 +46,11 @@ describe('AdminJobsTable', () => {
     expect(names()).toEqual(['billing', 'mail']);
   });
 
+  it('says what a job does under its code, and finds it by those words', () => {
+    show([job('fiscal-sdi-status', 'Succeeded'), job('new-job', 'Succeeded')], '/app/admin/jobs?q=esiti');
+    expect(names()).toEqual(['fiscal-sdi-statusEsiti SDI']);
+  });
+
   it('opens on the failed jobs from the link of the dashboard', () => {
     show([job('mail', 'Succeeded'), job('billing', 'Failed')], '/app/admin/jobs?result=failed');
     expect(names()).toEqual(['billing']);

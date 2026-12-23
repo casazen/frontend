@@ -1,3 +1,5 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -30,7 +32,7 @@ export function PayInterventionDialog({ session, authorize, supplierName, return
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto" data-testid="intervention-pay-dialog">
+      <DialogContent className={cn(DESK_DIALOG, 'max-h-[90vh] overflow-y-auto')} data-testid="intervention-pay-dialog">
         <DialogHeader>
           <DialogTitle>{t(authorize ? 'serviceAuthorization.title' : 'interventions.pay.title')}</DialogTitle>
           <DialogDescription>{authorize ? t('serviceAuthorization.dialog') : <>

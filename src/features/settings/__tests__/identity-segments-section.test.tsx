@@ -129,11 +129,14 @@ function renderSection({ flags = {}, contexts = [contextOf('short-rent')], wrap 
 }
 
 const rows = () => screen.findAllByTestId('identity-segment');
-const rowOf = async (id: string) => (await rows()).find((row) => row.getAttribute('data-segment-id') === id) as HTMLElement;
-const radio = (row: HTMLElement, name: string) => within(row).getByRole('radio', { name }) as HTMLInputElement;
+const rowOf = async (id: string) => (await rows()).find((row) => row.querySelector(`[data-segment-id="${id}"]`)) as HTMLElement;
+const modeOf = (row: HTMLElement) => within(row).getByRole('combobox') as HTMLSelectElement;
+const option = (row: HTMLElement, name: string) => within(row).getByRole('option', { name }) as HTMLOptionElement;
+const choose = (row: HTMLElement, name: string) => fireEvent.change(modeOf(row), { target: { value: option(row, name).value } });
+const modeInForce = (row: HTMLElement) => row.querySelector('[data-mode]')?.getAttribute('data-mode');
 const applyOf = (row: HTMLElement) => within(row).getByTestId('identity-segment-apply');
 const chooseAndApply = (row: HTMLElement, name: string) => {
-  fireEvent.click(radio(row, name));
+  choose(row, name);
   fireEvent.click(applyOf(row));
 };
 
@@ -192,18 +195,18 @@ describe('identity-segments-section: the list (E70/F03/US01/T02, AC2)', () => {
     const list = await rows();
 
     const [all, mare, monti] = list;
-    expect(within(all).getByTestId('identity-segment-property')).toHaveTextContent('Tutte le strutture');
-    expect(within(all).getByTestId('identity-segment-kind')).toHaveTextContent(`${CIE} · Safari su iPhone e iPad`);
-    expect(within(all).getByTestId('identity-segment-mode')).toHaveTextContent('Osservazione');
-    expect(all).toHaveAttribute('data-mode', 'observation');
+    expect(all).toHaveTextContent('Tutte le strutture');
+    expect(all).toHaveTextContent(`${CIE} · Safari su iPhone e iPad`);
+    expect(modeInForce(all)).toBe('observation');
+    expect(modeInForce(all)).toBe('observation');
     expect(within(all).getByTestId('identity-segment-qualification')).toHaveTextContent(i18n.t('biometricSettings.segments.reason.segment_not_qualified'));
-    expect(within(mare).getByTestId('identity-segment-property')).toHaveTextContent('Casa Mare');
-    expect(within(mare).getByTestId('identity-segment-kind')).toHaveTextContent('Chrome su Android');
-    expect(within(mare).getByTestId('identity-segment-mode')).toHaveTextContent('Automatica');
+    expect(mare).toHaveTextContent('Casa Mare');
+    expect(mare).toHaveTextContent('Chrome su Android');
+    expect(modeInForce(mare)).toBe('automatic');
     expect(within(mare).getByTestId('identity-segment-qualification')).toHaveTextContent('Qualificato per la politica 2026.11-1.');
     expect(within(mare).queryByTestId('identity-segment-not-approving')).not.toBeInTheDocument();
-    expect(within(monti).getByTestId('identity-segment-property')).toHaveTextContent('Casa Monti');
-    expect(within(monti).getByTestId('identity-segment-mode')).toHaveTextContent('Sospesa');
+    expect(monti).toHaveTextContent('Casa Monti');
+    expect(modeInForce(monti)).toBe('suspended');
     expect(within(monti).getByTestId('identity-segment-suspended-reason')).toHaveTextContent('Troppi rifiuti su Android');
     expect(within(monti).getByTestId('identity-segment-qualification')).toHaveTextContent(i18n.t('biometricSettings.segments.reason.qualification_mismatch'));
   });
@@ -250,10 +253,10 @@ describe('identity-segments-section: the list (E70/F03/US01/T02, AC2)', () => {
     renderSection();
 
     const [row] = await rows();
-    expect(within(row).getByTestId('identity-segment-kind')).toHaveTextContent('web:desktop-edge-of-the-future');
+    expect(row).toHaveTextContent('web:desktop-edge-of-the-future');
     expect(within(row).getByTestId('identity-segment-qualification')).toHaveTextContent(i18n.t('biometricSettings.segments.reason.other'));
-    expect(row).toHaveAttribute('data-mode', 'observation');
-    expect(radio(row, 'Osservazione')).toBeChecked();
+    expect(modeInForce(row)).toBe('observation');
+    expect(modeOf(row)).toHaveDisplayValue('Osservazione');
   });
 
   it('IdentitySegmentsSection_TheBanner_SaysThatAPersonAlwaysDecidesInObservationAndThatQualificationIsNotDoneHere', async () => {
@@ -302,13 +305,13 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     renderSection();
     const row = await rowOf('segment-all-ios');
 
-    expect(radio(row, 'Automatica')).toBeDisabled();
-    expect(radio(row, 'Osservazione')).toBeEnabled();
-    expect(radio(row, 'Sospesa')).toBeEnabled();
-    expect(radio(row, 'Osservazione')).toBeChecked();
-    expect(radio(row, 'Automatica')).toHaveAccessibleDescription(i18n.t('biometricSettings.segments.automaticNeedsQualification'));
+    expect(option(row, 'Automatica')).toBeDisabled();
+    expect(option(row, 'Osservazione')).toBeEnabled();
+    expect(option(row, 'Sospesa')).toBeEnabled();
+    expect(modeOf(row)).toHaveDisplayValue('Osservazione');
+    expect(modeOf(row)).toHaveAccessibleDescription(i18n.t('biometricSettings.segments.automaticNeedsQualification'));
 
-    fireEvent.click(radio(row, 'Automatica'));
+    choose(row, 'Automatica');
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
   });
 
@@ -325,10 +328,10 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     );
     renderSection();
     const row = await rowOf('segment-q');
-    expect(radio(row, 'Automatica')).toBeEnabled();
+    expect(option(row, 'Automatica')).toBeEnabled();
 
-    fireEvent.click(radio(row, 'Automatica'));
-    expect(radio(row, 'Automatica')).toBeChecked();
+    choose(row, 'Automatica');
+    expect(modeOf(row)).toHaveDisplayValue('Automatica');
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
     fireEvent.click(applyOf(row));
     const dialog = await screen.findByRole('dialog');
@@ -341,9 +344,9 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     await waitFor(() => expect(biometricSettingsApi.updateSegment).toHaveBeenCalledWith('segment-q', { mode: 'automatic' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('biometricSettings.segments.saved')));
-    await waitFor(() => expect(radio(row, 'Automatica')).toBeChecked());
-    expect(within(row).getByTestId('identity-segment-mode')).toHaveTextContent('Automatica');
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
+    await waitFor(() => expect(modeOf(row)).toHaveDisplayValue('Automatica'));
+    expect(modeInForce(row)).toBe('automatic');
+    expect(applyOf(row)).toBeDisabled();
   });
 
   it('IdentitySegmentsSection_AutomaticIsNotConfirmed_SendsNothingAndTheGroupShowsTheModeInForce', async () => {
@@ -357,9 +360,9 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
-    expect(radio(row, 'Osservazione')).toBeChecked();
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
-    await waitFor(() => expect(radio(row, 'Osservazione')).toHaveFocus());
+    expect(modeOf(row)).toHaveDisplayValue('Osservazione');
+    expect(applyOf(row)).toBeDisabled();
+    await waitFor(() => expect(modeOf(row)).toHaveFocus());
   });
 
   it('IdentitySegmentsSection_TheKeysMoveThroughTheGroupOfAQualifiedSegment_NothingIsSentAndAutomaticIsNeverTurnedOn', async () => {
@@ -367,19 +370,16 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     renderSection();
     const row = await rowOf('segment-q');
 
-    radio(row, 'Osservazione').focus();
-    fireEvent.keyDown(radio(row, 'Osservazione'), { key: 'ArrowRight' });
-    fireEvent.click(radio(row, 'Automatica'));
-    expect(radio(row, 'Automatica')).toBeChecked();
+    choose(row, 'Automatica');
+    expect(modeOf(row)).toHaveDisplayValue('Automatica');
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    fireEvent.keyDown(radio(row, 'Automatica'), { key: 'ArrowRight' });
-    fireEvent.click(radio(row, 'Sospesa'));
-    expect(radio(row, 'Sospesa')).toBeChecked();
+    choose(row, 'Sospesa');
+    expect(modeOf(row)).toHaveDisplayValue('Sospesa');
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(row).getByTestId('identity-segment-mode')).toHaveTextContent('Osservazione');
+    expect(modeInForce(row)).toBe('observation');
 
     fireEvent.click(applyOf(row));
     const dialog = await screen.findByRole('dialog');
@@ -393,15 +393,15 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
   it('IdentitySegmentsSection_ChoosingTheModeInForceAgain_TakesTheChoiceBackAndThereIsNothingToApply', async () => {
     renderSection();
     const row = await rowOf('segment-mare-android');
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
+    expect(applyOf(row)).toBeDisabled();
 
-    fireEvent.click(radio(row, 'Osservazione'));
+    choose(row, 'Osservazione');
     expect(applyOf(row)).toBeEnabled();
     expect(applyOf(row).className).toContain('min-h-11');
-    fireEvent.click(radio(row, 'Automatica'));
+    choose(row, 'Automatica');
 
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
-    expect(radio(row, 'Automatica')).toBeChecked();
+    expect(applyOf(row)).toBeDisabled();
+    expect(modeOf(row)).toHaveDisplayValue('Automatica');
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
   });
 
@@ -409,28 +409,28 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     renderSection();
     const row = await rowOf('segment-mare-android');
 
-    fireEvent.click(radio(row, 'Osservazione'));
+    choose(row, 'Osservazione');
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
     fireEvent.click(applyOf(row));
 
     await waitFor(() => expect(biometricSettingsApi.updateSegment).toHaveBeenCalledWith('segment-mare-android', { mode: 'observation' }));
-    await waitFor(() => expect(row).toHaveAttribute('data-mode', 'observation'));
+    await waitFor(() => expect(modeInForce(row)).toBe('observation'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
-    await waitFor(() => expect(radio(row, 'Osservazione')).toHaveFocus());
+    expect(applyOf(row)).toBeDisabled();
+    await waitFor(() => expect(modeOf(row)).toHaveFocus());
   });
 
   it('IdentitySegmentsSection_Suspending_AsksForAReasonAndSendsNothingWithoutOne', async () => {
     renderSection();
     const row = await rowOf('segment-mare-android');
 
-    fireEvent.click(radio(row, 'Sospesa'));
+    choose(row, 'Sospesa');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(applyOf(row));
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(i18n.t('biometricSettings.segments.suspend.title'))).toBeInTheDocument();
-    expect(within(row).getByTestId('identity-segment-mode')).toHaveTextContent('Automatica');
+    expect(modeInForce(row)).toBe('automatic');
     const confirm = within(dialog).getByRole('button', { name: i18n.t('biometricSettings.segments.suspend.confirm') });
     expect(confirm).toBeDisabled();
 
@@ -452,7 +452,7 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
 
     await waitFor(() => expect(biometricSettingsApi.updateSegment).toHaveBeenCalledWith('segment-mare-android', { mode: 'suspended', reason: 'Esiti anomali su Android' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(row).toHaveAttribute('data-mode', 'suspended');
+    expect(modeInForce(row)).toBe('suspended');
     expect(within(row).getByTestId('identity-segment-suspended-reason')).toHaveTextContent('Esiti anomali su Android');
     expect(toast.success).toHaveBeenCalledWith(i18n.t('biometricSettings.segments.saved'));
   });
@@ -480,9 +480,9 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(biometricSettingsApi.updateSegment).not.toHaveBeenCalled();
-    expect(radio(row, 'Automatica')).toBeChecked();
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
-    await waitFor(() => expect(radio(row, 'Automatica')).toHaveFocus());
+    expect(modeOf(row)).toHaveDisplayValue('Automatica');
+    expect(applyOf(row)).toBeDisabled();
+    await waitFor(() => expect(modeOf(row)).toHaveFocus());
     chooseAndApply(row, 'Sospesa');
     expect(await within(await screen.findByRole('dialog')).findByTestId('identity-segment-suspend-reason')).toHaveValue('');
   });
@@ -515,12 +515,12 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     });
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(detail);
     expect(screen.getByRole('dialog')).toBe(dialog);
-    expect(row).toHaveAttribute('data-mode', 'observation');
+    expect(modeInForce(row)).toBe('observation');
     expect(toast.success).not.toHaveBeenCalled();
     fireEvent.keyDown(dialog, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(radio(row, 'Osservazione')).toBeChecked();
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
+    expect(modeOf(row)).toHaveDisplayValue('Osservazione');
+    expect(applyOf(row)).toBeDisabled();
   });
 
   it('IdentitySegmentsSection_TheServerRefusesTheSuspension422_SaysWhyInsideTheDialogThatStaysOpen', async () => {
@@ -537,7 +537,7 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(detail);
     expect(screen.getByRole('dialog')).toBe(dialog);
     expect(within(dialog).getByTestId('identity-segment-suspend-reason')).toHaveValue('Motivo');
-    expect(row).toHaveAttribute('data-mode', 'automatic');
+    expect(modeInForce(row)).toBe('automatic');
   });
 
   it('IdentitySegmentsSection_AReadInTheBackgroundFailsWhileTheReasonIsTyped_TheDialogStaysWithTheReasonAndNoEmptyOneComesBack', async () => {
@@ -559,7 +559,7 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     await waitFor(() => expect(biometricSettingsApi.updateSegment).toHaveBeenCalledWith('segment-mare-android', { mode: 'suspended', reason: 'Esiti anomali' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    expect(await rowOf('segment-mare-android')).toHaveAttribute('data-mode', 'suspended');
+    expect(modeInForce(await rowOf('segment-mare-android'))).toBe('suspended');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -594,10 +594,10 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     });
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(words);
     expect(within(dialog).getByTestId('identity-segment-suspend-reason')).toHaveValue('Motivo');
-    expect(row).toHaveAttribute('data-mode', 'automatic');
+    expect(modeInForce(row)).toBe('automatic');
     fireEvent.keyDown(dialog, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(row).toHaveAttribute('data-mode', 'automatic');
+    expect(modeInForce(row)).toBe('automatic');
   });
 
   it('IdentitySegmentsSection_TheServerRefusesWithoutAMessage_SaysTheSegmentWasNotSaved', async () => {
@@ -608,9 +608,9 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
     chooseAndApply(row, 'Osservazione');
 
     expect(await within(row).findByRole('alert')).toHaveTextContent(i18n.t('biometricSettings.segments.saveFailed'));
-    await waitFor(() => expect(radio(row, 'Automatica')).toBeChecked());
-    expect(within(row).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
-    expect(row).toHaveAttribute('data-mode', 'automatic');
+    await waitFor(() => expect(modeOf(row)).toHaveDisplayValue('Automatica'));
+    expect(applyOf(row)).toBeDisabled();
+    expect(modeInForce(row)).toBe('automatic');
   });
 
   it('IdentitySegmentsSection_AWriteIsInFlight_EveryControlOfTheSectionStaysOffAndASecondOneIsNotSent', async () => {
@@ -626,20 +626,20 @@ describe('identity-segments-section: the mode of a segment (E70/F03/US01/T02, AC
 
     chooseAndApply(first, 'Osservazione');
 
-    await waitFor(() => expect(radio(second, 'Osservazione')).toBeDisabled());
-    expect(radio(second, 'Sospesa')).toBeDisabled();
-    expect(radio(first, 'Automatica')).toBeDisabled();
+    await waitFor(() => expect(option(second, 'Osservazione')).toBeDisabled());
+    expect(option(second, 'Sospesa')).toBeDisabled();
+    expect(option(first, 'Automatica')).toBeDisabled();
     expect(applyOf(first)).toBeDisabled();
     expect(screen.getByTestId('identity-segment-add')).toBeDisabled();
-    fireEvent.click(radio(second, 'Sospesa'));
-    expect(within(second).queryByTestId('identity-segment-apply')).not.toBeInTheDocument();
+    choose(second, 'Sospesa');
+    expect(applyOf(second)).toBeDisabled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(biometricSettingsApi.updateSegment).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       answer(segment({ id: 'segment-mare-android', propertyId: 'property-mare', propertyName: 'Casa Mare', mode: 'observation' }));
     });
-    await waitFor(() => expect(radio(second, 'Osservazione')).toBeEnabled());
+    await waitFor(() => expect(option(second, 'Osservazione')).toBeEnabled());
   });
 
   it('IdentitySegmentsSection_TheReasonDialog_DoesNotSubmitAFormAroundTheSection', async () => {
@@ -688,7 +688,7 @@ describe('identity-segments-section: a new segment (E70/F03/US01/T02)', () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('biometricSettings.segments.added')));
     await waitFor(() => expect(screen.getAllByTestId('identity-segment')).toHaveLength(4));
     expect(screen.queryByTestId('identity-segment-form')).not.toBeInTheDocument();
-    expect(await rowOf('segment-new')).toHaveAttribute('data-mode', 'observation');
+    expect(modeInForce(await rowOf('segment-new'))).toBe('observation');
   });
 
   it('IdentitySegmentsSection_AddingASegmentForAProperty_SendsItsId', async () => {
@@ -765,15 +765,12 @@ describe('identity-segments-section: accessibility and words (E70/F03/US01/T02, 
     await expectNoAxeViolations(container);
   });
 
-  it('IdentitySegmentsSection_TheModes_AreRadiosWithTargetsOfAtLeast44Pixels', async () => {
+  it('IdentitySegmentsSection_TheModes_AreAListNamedAfterItsSegment', async () => {
     renderSection();
     const row = await rowOf('segment-all-ios');
 
-    for (const name of ['Osservazione', 'Automatica', 'Sospesa']) {
-      const label = radio(row, name).closest('label');
-      expect(label?.className).toContain('min-h-11');
-    }
-    expect(within(row).getByRole('group')).toBeInTheDocument();
+    expect(within(row).getAllByRole('option').map((entry) => entry.textContent)).toEqual(['Osservazione', 'Automatica', 'Sospesa']);
+    expect(modeOf(row)).toHaveAccessibleName(expect.stringContaining('Tutte le strutture'));
   });
 
   it.each([

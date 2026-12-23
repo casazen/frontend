@@ -42,7 +42,7 @@ export function StayOrdersCard({ booking, onNewExtra }: { booking: StayOfOrders;
   return (
     <InfoCard divided title={t('portalSetupDialog.stayOrders')} data-testid="booking-stay-orders" bodyClassName="gap-0 overflow-hidden p-0 sm:p-0"
       aside={onNewExtra && (
-        <Button type="button" size="sm" className="pointer-coarse:min-h-11" onClick={onNewExtra}><Plus aria-hidden="true" className="size-4" />{t('portalSetupDialog.newExtra')}</Button>
+        <Button type="button" size="sm" className="pointer-coarse:min-h-11 max-md:border max-md:border-[var(--stone-400)] max-md:bg-card max-md:text-foreground max-md:hover:bg-muted" onClick={onNewExtra}><Plus aria-hidden="true" className="size-4" />{t('portalSetupDialog.newExtra')}</Button>
       )}>
       {orders.isPending && (
         <div role="status" aria-busy="true" className="space-y-3 p-5"><span className="sr-only">{t('portalSetupDialog.loading')}</span><Skeleton className="h-4 w-1/2" aria-hidden="true" /><Skeleton className="h-4 w-1/3" aria-hidden="true" /></div>

@@ -8,9 +8,9 @@ interface DomainStatusBadgeProps {
   detail?: string | null;
 }
 
-const VARIANTS: Record<DomainState, 'default' | 'secondary' | 'destructive'> = {
-  verified: 'default',
-  waitingDns: 'secondary',
+const VARIANTS: Record<DomainState, 'success' | 'warning' | 'secondary' | 'destructive'> = {
+  verified: 'success',
+  waitingDns: 'warning',
   activating: 'secondary',
   failed: 'destructive',
 };
@@ -20,7 +20,7 @@ export function DomainStatusBadge({ status, detail }: DomainStatusBadgeProps) {
   const state = getDomainState(status, detail);
 
   return (
-    <Badge variant={VARIANTS[state]} data-testid="domain-status-badge" data-state={state}>
+    <Badge variant={VARIANTS[state]} className="rounded-full" data-testid="domain-status-badge" data-state={state}>
       {t(`domain.state.${state}`)}
     </Badge>
   );

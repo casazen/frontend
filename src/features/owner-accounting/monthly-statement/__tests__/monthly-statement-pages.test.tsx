@@ -135,7 +135,7 @@ describe('Calendario dei bonifici', () => {
     expect(within(table).getByTestId('payout-row-p-lag')).toBeInTheDocument();
     expect(within(table).queryByTestId('payout-row-p-vul')).toBeNull();
     expect(screen.queryByTestId('payouts-upcoming-CHF')).toBeNull();
-    fireEvent.click(screen.getByTestId('payout-schedule-clear'));
+    fireEvent.click(screen.getByTestId('payout-state-all'));
     expect(await screen.findByTestId('payouts-upcoming-CHF')).toBeInTheDocument();
   });
 

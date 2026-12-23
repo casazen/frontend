@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -41,30 +42,21 @@ interface SectionProps {
 
 export function SettlementSection({ id, title, description, empty, hiddenCount, onAdd, note, children }: SectionProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const rows = Array.isArray(children) ? children.filter(Boolean) : children ? [children] : [];
   return (
-    <section aria-labelledby={titleId} className="min-w-0 space-y-3" data-testid={`settlement-section-${id}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-[1_1_16rem] space-y-1">
-          <h2 id={titleId} className="break-words text-lg font-semibold">
-            {title}
-          </h2>
-          <p className="break-words text-sm text-foreground/70">{description}</p>
-        </div>
-        <Button type="button" variant="outline" size="sm" onClick={onAdd} data-testid={`settlement-add-${id}`}>
-          <Plus aria-hidden="true" className="size-4" />
-          {t('ownerSettlement.actions.add')}
-        </Button>
-      </div>
+    <SettingsCard title={title} description={description} testId={`settlement-section-${id}`}>
       {note}
       {rows.length === 0 ? <p className="text-sm text-foreground/60">{empty}</p> : <div className="space-y-3">{children}</div>}
+      <Button type="button" variant="outline" className="w-full" onClick={onAdd} data-testid={`settlement-add-${id}`}>
+        <Plus aria-hidden="true" className="size-4" />
+        {t('ownerSettlement.actions.add')}
+      </Button>
       {hiddenCount > 0 ? (
         <p className="text-sm text-foreground/60" data-testid={`settlement-hidden-${id}`}>
           {t('ownerSettlement.hiddenRows', { count: hiddenCount })}
         </p>
       ) : null}
-    </section>
+    </SettingsCard>
   );
 }
 

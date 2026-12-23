@@ -20,6 +20,8 @@ export interface HostSite {
 }
 
 export interface HostSurfaces {
+  /** Only `false` turns it off: the booking site is what a host has always served. */
+  bookingSite?: boolean;
   guestArea: boolean;
   ownerPortal: boolean;
 }
@@ -35,6 +37,10 @@ export interface HostBranding {
 
 export function isHostSurfaceOn(site: HostSite | null, surface: keyof HostSurfaces): boolean {
   return site?.surfaces?.[surface] === true;
+}
+
+export function hidesBookingSite(site: HostSite | null): boolean {
+  return site?.surfaces?.bookingSite === false;
 }
 
 export type HostResolution =
@@ -102,7 +108,7 @@ export async function resolveHostSite(
         ...(resolved.embedEnabled === true ? { embedEnabled: true } : {}),
         ...(resolved.tracking ? { tracking: { gtmContainerId: resolved.tracking.gtmContainerId ?? null } } : {}),
         ...(resolved.surfaces
-          ? { surfaces: { guestArea: resolved.surfaces.guestArea === true, ownerPortal: resolved.surfaces.ownerPortal === true } }
+          ? { surfaces: { ...(resolved.surfaces.bookingSite === false ? { bookingSite: false } : {}), guestArea: resolved.surfaces.guestArea === true, ownerPortal: resolved.surfaces.ownerPortal === true } }
           : {}),
         ...(resolved.ownerLoginReady === true ? { ownerLoginReady: true } : {}),
         ...(branding ? { branding } : {}),

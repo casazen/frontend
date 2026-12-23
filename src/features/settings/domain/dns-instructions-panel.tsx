@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import type { DnsInstructions } from '@/types/domain.types';
 
 export function CopyDomainValue({ value, label, testId }: { value: string; label: string; testId?: string }) {
@@ -22,37 +23,24 @@ export function CopyDomainValue({ value, label, testId }: { value: string; label
   );
 }
 
-function DnsField({ name, content, label, testId }: { name: string; content: string; label: string; testId?: string }) {
-  return (
-    <div>
-      <dt className="mb-1 text-xs font-medium">{name}</dt>
-      <dd className="flex items-center justify-between gap-1 rounded-md border bg-background pl-3">
-        <code className="select-all break-all text-[13px]">{content}</code>
-        <CopyDomainValue value={content} label={label} testId={testId} />
-      </dd>
-    </div>
-  );
-}
-
 interface DnsInstructionsPanelProps {
   instructions: DnsInstructions;
   detail?: string | null;
-  verified?: boolean;
 }
 
-export function DnsInstructionsPanel({ instructions, detail, verified }: DnsInstructionsPanelProps) {
+export function DnsInstructionsPanel({ instructions, detail }: DnsInstructionsPanelProps) {
   const { t } = useTranslation();
   const records = [
-    { id: 'txt', name: t('domain.dns.txt'), hint: t('domain.dns.txtHint'), host: instructions.txtHost,
+    { id: 'txt', type: 'TXT', name: t('domain.dns.txt'), hint: t('domain.dns.txtHint'), host: instructions.txtHost,
       values: [instructions.txtValue], copy: t('domain.dns.copyTxt'), testId: 'copy-txt-value' },
-    { id: 'cname', name: t('domain.dns.cname'), hint: t('domain.dns.cnameHint'), host: instructions.cnameHost,
+    { id: 'cname', type: 'CNAME', name: t('domain.dns.cname'), hint: t('domain.dns.cnameHint'), host: instructions.cnameHost,
       values: [instructions.cnameTarget], copy: t('domain.dns.copyCname'), testId: 'copy-cname-value' },
     ...(instructions.aRecordValues?.length ? [
-      { id: 'a', name: t('domain.dns.aRecord'), hint: t('domain.dns.aRecordHint'), host: instructions.cnameHost,
+      { id: 'a', type: 'A', name: t('domain.dns.aRecord'), hint: t('domain.dns.aRecordHint'), host: instructions.cnameHost,
         values: instructions.aRecordValues, copy: t('domain.dns.copyA'), testId: 'copy-a-value' },
     ] : []),
     ...(instructions.vercelTxtHost && instructions.vercelTxtValue ? [
-      { id: 'provider-txt', name: t('domain.dns.providerTxt'), hint: t('domain.dns.providerTxtHint'), host: instructions.vercelTxtHost,
+      { id: 'provider-txt', type: 'TXT', name: t('domain.dns.providerTxt'), hint: t('domain.dns.providerTxtHint'), host: instructions.vercelTxtHost,
         values: [instructions.vercelTxtValue], copy: t('domain.dns.copyProviderTxt'), testId: 'copy-provider-txt-value' },
     ] : []),
   ];
@@ -60,28 +48,66 @@ export function DnsInstructionsPanel({ instructions, detail, verified }: DnsInst
     : detail === 'vercel_verification_pending' && instructions.vercelTxtValue ? 'provider-txt' : 'txt';
   records.sort((a, b) => Number(b.id === first) - Number(a.id === first));
 
+  const cell = 'px-4 py-2 align-middle max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-2 max-sm:py-1 sm:px-5';
+  const heading = 'px-4 py-2.5 text-start text-xs font-semibold text-muted-foreground sm:px-5';
+
   return (
-    <div className="divide-y border-y text-sm" data-testid="dns-instructions-panel">
-      {records.map((record, i) => (
-        <details key={record.id} data-testid={`dns-record-${record.id}`} open={!verified && i === 0}>
-          <summary className="min-h-11 cursor-pointer py-3 font-medium">{record.name}</summary>
-          {!(record.id === 'txt' && detail === 'ownership_txt_missing') && (
-            <p className="mb-3 text-xs text-muted-foreground">{record.hint}</p>
-          )}
-          <dl className="space-y-3 pb-4">
-            <DnsField name={t('domain.dns.host')} content={record.host} label={t('domain.dns.copyHost', { record: record.name })} />
-            {record.values.map((value, index) => (
-              <DnsField key={value} name={t('domain.dns.value')} content={value}
-                label={record.values.length > 1 ? `${record.copy} ${index + 1}` : record.copy}
-                testId={index ? `${record.testId}-${index}` : record.testId} />
-            ))}
-          </dl>
-        </details>
-      ))}
-      <details>
+    <div className="text-sm" data-testid="dns-instructions-panel">
+      <table className="w-full max-sm:block">
+        <caption className="sr-only">{t('domain.dns.title')}</caption>
+        <thead className="border-b bg-muted/50 max-sm:sr-only">
+          <tr>
+            <th scope="col" className={heading}>{t('domain.dns.type')}</th>
+            <th scope="col" className={heading}>{t('domain.dns.host')}</th>
+            <th scope="col" className={heading}>{t('domain.dns.value')}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y max-sm:block">
+          {records.flatMap((record) => record.values.map((value, index) => (
+            <tr
+              key={`${record.id}-${value}`}
+              className="max-sm:block max-sm:py-2"
+              data-testid={index ? `dns-record-${record.id}-${index}` : `dns-record-${record.id}`}
+              data-outstanding={record.id === first || undefined}
+            >
+              <th scope="row" className={cn(cell, 'text-start font-semibold')}>
+                <span>
+                  {record.type}
+                  <span className="block text-xs font-normal text-muted-foreground">{record.name}</span>
+                </span>
+              </th>
+              <td className={cell}>
+                <span className="flex items-center gap-1 max-sm:w-full max-sm:justify-between">
+                  <code className="select-all break-all text-[13px]">{record.host}</code>
+                  <CopyDomainValue value={record.host} label={t('domain.dns.copyHost', { record: record.name })} />
+                </span>
+              </td>
+              <td className={cell}>
+                <span className="flex items-center gap-1 max-sm:w-full max-sm:justify-between">
+                  <code className="select-all break-all text-[13px]">{value}</code>
+                  <CopyDomainValue
+                    value={value}
+                    label={record.values.length > 1 ? `${record.copy} ${index + 1}` : record.copy}
+                    testId={index ? `${record.testId}-${index}` : record.testId}
+                  />
+                </span>
+              </td>
+            </tr>
+          )))}
+        </tbody>
+      </table>
+      <details className="border-t px-4 sm:px-5">
         <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('domain.dns.help')}</summary>
         <p>{t('domain.dns.description')}</p>
-        <p className="py-2 text-muted-foreground">{t('domain.dns.sslNote')}</p>
+        <dl className="space-y-2 py-3">
+          {records.map((record) => (
+            <div key={record.id}>
+              <dt className="font-medium">{record.name}</dt>
+              <dd className="text-muted-foreground">{record.hint}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="pb-3 text-muted-foreground">{t('domain.dns.sslNote')}</p>
       </details>
     </div>
   );

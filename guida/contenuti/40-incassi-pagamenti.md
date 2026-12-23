@@ -50,9 +50,10 @@ Se la prenotazione ha una carta in garanzia utilizzabile, scegli **Incassa da ca
 ### Come pagano gli ospiti
 Ci sono quattro modi, a seconda di come arriva la prenotazione.
 
-- **Dal tuo sito di prenotazione.** L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte e tre le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
+- **Dal tuo sito di prenotazione.** L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
   - **Paga ora**: paga subito tutto l'importo.
   - **Paga alla scadenza**: oggi non paga nulla. CasaZen salva la carta e addebita l'importo nel giorno in cui scade la cancellazione gratuita. Si può scegliere solo se quel giorno è ancora nel futuro; senza una politica di cancellazione quel giorno è 7 giorni prima dell'arrivo, quindi l'opzione c'è solo per arrivi a più di 7 giorni di distanza. Se l'addebito non riesce (per esempio la carta è scaduta o rifiutata), l'ospite riceve una e-mail con il link per pagare e tu un avviso; CasaZen riprova un numero limitato di volte e, se il pagamento non arriva in tempo, annulla da sola la prenotazione e libera le date (all'ospite non viene addebitato nulla).
+  - **Acconto 30% ora** (su attivazione): paga subito il 30% del totale. CasaZen salva la carta e addebita da sola il saldo nel giorno in cui scade la cancellazione gratuita. C'è negli stessi casi di «Paga alla scadenza» e, se il saldo non riesce, valgono gli stessi avvisi e tentativi: se la prenotazione viene annullata, l'acconto è rimborsato secondo la tua politica di cancellazione.
   - **Paga in struttura**: l'ospite non paga alla prenotazione. Con il recupero crediti attivo deve prima verificare una carta a garanzia. È una **richiesta**: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
 - **Prenotazione inserita da te.** Nel passo «Pagamento» della nuova prenotazione scegli tra «Link di pagamento» (l'ospite riceve una e-mail e paga il saldo con la carta; l'incasso si registra da solo), «Bonifico» (l'ospite ti paga con un bonifico e quando arriva registri tu l'incasso) e «Paga in struttura» (registri tu l'incasso quando l'ospite paga).
 - **Da un portale (Airbnb, Booking.com e simili).** Il portale incassa per te. **Non registrare l'incasso anche in CasaZen**: lo conteresti due volte nei tuoi ricavi. CasaZen non te lo permette neppure: «Registra incasso» non accetta prenotazioni arrivate da un portale. Nel registro per periodo queste righe compaiono come «Dal canale» o «Incassato dal canale».
@@ -81,7 +82,9 @@ Sopra l'elenco vedi tre numeri, solo se hai già almeno un pagamento. Ognuno è 
 L'elenco si apre su **«In arrivo»**: i pagamenti dei soggiorni in arrivo o in corso, già incassati o da incassare. Gli altri filtri rapidi sono «Tutti», «Da incassare», «Incassati», «Rimborsati» e «Annullati». Ogni riga mostra: chi e per cosa (ospite con le sue iniziali, prenotazione, immobile con la foto di copertina), quando, metodo (con il logo quando c'è, per esempio PayPal), stato e importo. Il giorno di un pagamento è quello in cui sono arrivati i soldi; se non sono ancora arrivati, quello in cui è stato registrato.
 
 ### Acconto e saldo
-Non c'è una percentuale di acconto da impostare. Sul tuo sito l'ospite paga tutto l'importo (subito o alla scadenza). Se vuoi un acconto, puoi:
+Su attivazione, il tuo sito propone all'ospite **«Acconto 30% ora»**: vede quanto paga oggi e quanto entro il giorno del saldo, che CasaZen addebita da sola sulla stessa carta. La percentuale non si cambia. Se registri tu il saldo prima di quel giorno, la carta non viene addebitata.
+
+Per le prenotazioni inserite da te, o se il sito non propone l'acconto, puoi:
 1. registrare con «Registra incasso» la somma ricevuta (qualsiasi importo, fino a ciò che resta da incassare);
 2. mandare poi all'ospite il «Link di pagamento» per il **saldo**, cioè il totale della prenotazione meno quanto è già arrivato (rimborsi esclusi).
 
@@ -283,9 +286,9 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 ### Vedere i ricavi
 **Ti serve:** il permesso di vedere i pagamenti.
 1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»). Con la nuova navigazione apri **Incassi › Report**: l'analisi è nella pillola «Ricavi».
-2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
+2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), poi in «Filtri» la «Data inizio», la «Data fine» e «Raggruppa per». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
-4. Per ricominciare premi «Reimposta filtri».
+4. Per ricominciare apri «Filtri» e premi «Reimposta filtri».
 
 Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pieno e con la data in cui sono stati creati, per mese. Non toglie i rimborsi e non conta i pagamenti «Rimborsato in parte». Per i ricavi per competenza (notti dei soggiorni) e per gli incassi al netto dei rimborsi usa [[report-commercialista]].
 
@@ -296,7 +299,7 @@ Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pi
 
 > **Su attivazione.** Dove è attiva, sotto l'elenco compare la **«Lista da incassare»**: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
 
-4. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+4. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; «Tutti» mostra di nuovo tutte le righe. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
 5. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
 6. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 
@@ -332,9 +335,9 @@ Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pi
 - Un incasso registrato a mano: importo maggiore di zero con al massimo due decimali, data non futura, mai oltre il saldo, mai su prenotazioni annullate o arrivate da un portale. Solo contanti e bonifico. Non si modifica e non si toglie da CasaZen.
 - Il rimborso con carta non può superare l'importo rimborsabile; i rimborsi in attesa di Stripe sono già tolti dal rimborsabile. Un rimborso non si ritira.
 - Quando annulli tu una prenotazione, il rimborso è sempre tutto ciò che resta rimborsabile sui pagamenti con carta.
-- Senza Stripe «Attivo» il sito non prende prenotazioni, in nessuna delle tre opzioni di pagamento.
+- Senza Stripe «Attivo» il sito non prende prenotazioni, in nessuna delle opzioni di pagamento.
 - Il «Link di pagamento» esiste solo per prenotazioni inserite da te; un nuovo link sostituisce il precedente.
-- «Paga alla scadenza» richiede che il giorno dell'addebito sia dopo oggi.
+- «Paga alla scadenza» e «Acconto 30% ora» richiedono che il giorno dell'addebito sia dopo oggi.
 - I soggiorni di 28 notti o più non accettano le modifiche alla politica.
 - La cauzione non è gestita da CasaZen.
 - Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal tuo channel manager e non muove soldi.
@@ -370,7 +373,7 @@ No. Quando annulli tu, CasaZen rimborsa sempre tutto ciò che l'ospite ha pagato
 L'ospite riceve una e-mail con il link per pagare e tu un avviso. CasaZen riprova un numero limitato di volte; se il pagamento non arriva in tempo, annulla da sola la prenotazione e libera le date.
 
 ### Posso chiedere un acconto all'ospite?
-Non c'è una percentuale di acconto da impostare. Puoi registrare con «Registra incasso» la somma che ricevi (contanti o bonifico) e poi mandare il «Link di pagamento» per il saldo. Vedi «Acconto e saldo».
+Sì. Su attivazione il tuo sito propone «Acconto 30% ora» e CasaZen addebita il saldo da sola. Per le prenotazioni inserite da te puoi registrare con «Registra incasso» la somma che ricevi (contanti o bonifico) e poi mandare il «Link di pagamento» per il saldo. Vedi «Acconto e saldo».
 
 ### L'ospite ha pagato su Airbnb o Booking.com: devo registrare l'incasso?
 No. Il portale incassa per te e CasaZen non ti lascia registrare un incasso su quelle prenotazioni.

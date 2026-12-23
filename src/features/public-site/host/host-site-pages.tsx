@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { getPublicSiteOrigin } from '@/config/public-site';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { useAuth } from '@/hooks/use-auth';
-import { getHostSite } from '@/lib/host-site';
+import { getHostSite, hidesBookingSite } from '@/lib/host-site';
 import { useSeoMeta } from '@/lib/seo-meta';
 import { useCheckInContext } from '@/queries/use-checkin';
 
@@ -72,7 +72,19 @@ export function HostOrgGuard({ children }: { children: ReactNode }) {
   const { orgSlug } = useParams<{ orgSlug: string }>();
   const hostSite = getHostSite();
 
-  return hostSite && orgSlug === hostSite.slug ? <>{children}</> : <HostSiteNotFoundPage />;
+  if (!hostSite || orgSlug !== hostSite.slug) return <HostSiteNotFoundPage />;
+  return hidesBookingSite(hostSite) ? <HostBookingSiteElsewhere slug={hostSite.slug}>{children}</HostBookingSiteElsewhere> : <>{children}</>;
+}
+
+/**
+ * The agency keeps its booking site on the CasaZen address: a link already given out on this domain goes to the same page there. The
+ * bookings of a guest stay here, they are not part of the choice.
+ */
+function HostBookingSiteElsewhere({ slug, children }: { slug: string; children: ReactNode }) {
+  const { pathname } = useLocation();
+  const servedHere = pathname === `/book/${slug}/my-bookings` || getPublicSiteOrigin() === null;
+
+  return servedHere ? <>{children}</> : <PublicSiteRedirect />;
 }
 
 /**
@@ -100,6 +112,10 @@ export function HostOwnerPortalGate({ children }: { children: ReactNode }) {
 }
 
 export function HostLegalRedirect() {
+  return <PublicSiteRedirect />;
+}
+
+function PublicSiteRedirect() {
   const { pathname, search } = useLocation();
   const origin = getPublicSiteOrigin();
 

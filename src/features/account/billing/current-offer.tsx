@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BillingDisclosure } from './billing-disclosure';
 import { EXTRA_HOME, formatEuro, MODULE_IDS, MODULES, SITE_PLANS } from '@/site/site-pricing';
 
 export function BaseRate({ agency }: { agency: boolean }) {
@@ -14,15 +15,15 @@ export function BaseRate({ agency }: { agency: boolean }) {
 export function CurrentOffer({ detailsRef }: { detailsRef: Ref<HTMLDetailsElement> }) {
   const { t, i18n } = useTranslation();
   return (
-    <details ref={detailsRef} open className="scroll-mt-24 py-5">
-      <summary className="cursor-pointer font-semibold">{t('site.pricing.title')}</summary>
-      <div className="mt-4 space-y-4">
-        {SITE_PLANS.map(({ id }) => (
-          <section key={id}>
-            <h3 className="font-medium">{t(`site.pricing.${id}`)}</h3>
-            <BaseRate agency={id === 'agency'} />
-          </section>
-        ))}
+    <BillingDisclosure detailsRef={detailsRef} defaultOpen title={t('site.pricing.title')}>
+        <ul className="divide-y rounded-md border">
+          {SITE_PLANS.map(({ id }) => (
+            <li key={id} className="px-3 py-2.5">
+              <h3 className="text-sm font-semibold">{t(`site.pricing.${id}`)}</h3>
+              <BaseRate agency={id === 'agency'} />
+            </li>
+          ))}
+        </ul>
         <section>
           <h3 className="font-medium">{t('site.pricing.extras')}</h3>
           <ul className="divide-y text-sm">
@@ -36,7 +37,6 @@ export function CurrentOffer({ detailsRef }: { detailsRef: Ref<HTMLDetailsElemen
           </ul>
         </section>
         <p className="text-sm text-muted-foreground">{t('commercial.taxNote')}</p>
-      </div>
-    </details>
+    </BillingDisclosure>
   );
 }

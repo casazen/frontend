@@ -1,3 +1,5 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -61,7 +63,7 @@ export function OfferSheet({
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onCancel()}>
-      <DialogContent className="sm:max-w-xl" data-testid="offer-sheet">
+      <DialogContent className={cn(DESK_DIALOG, 'sm:max-w-xl')} data-testid="offer-sheet">
         <DialogHeader>
           <DialogTitle>{t(replacing ? `${T}.titleReplace` : `${T}.title`)}</DialogTitle>
           <DialogDescription>{t(replacing ? `${T}.introReplace` : `${T}.intro`)}</DialogDescription>

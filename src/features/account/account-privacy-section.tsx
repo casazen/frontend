@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { gdprApi } from '@/api/gdpr.api';
-import { PlainSection } from '@/components/shared/calm';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { supportConfig } from '@/config/support.config';
 import { getProblemMessage } from '@/lib/api-errors';
@@ -36,7 +36,8 @@ export function AccountPrivacySection() {
   });
 
   return (
-    <PlainSection id={settingsSectionId('privacy')} className="scroll-mt-4" title={t('accountSettings.privacy.title')} data-testid="account-settings-privacy">
+    <div id={settingsSectionId('privacy')} className="scroll-mt-4">
+    <SettingsCard title={t('accountSettings.privacy.title')} testId="account-settings-privacy">
       <p className="text-sm text-foreground/70">{t('accountSettings.privacy.body')}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -60,6 +61,7 @@ export function AccountPrivacySection() {
           </a>
         </p>
       ) : null}
-    </PlainSection>
+    </SettingsCard>
+    </div>
   );
 }

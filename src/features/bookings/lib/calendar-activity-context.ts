@@ -7,6 +7,7 @@ export interface CalendarActivityContextValue {
   day: string;
   select: (date: string) => void;
   show: (activity: CalendarActivity) => void;
+  showDay: (date: string, propertyId: string) => void;
 }
 
 export const CalendarActivityContext = createContext<CalendarActivityContextValue | null>(null);

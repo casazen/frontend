@@ -9,6 +9,7 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { propertyTabPath } from '@/features/properties/properties-paths';
 import { todayInRome } from '@/lib/stay-dates';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useHostCalendar } from '@/queries/use-host-calendar';
 import type {
   HostCalendarBlockItem,
@@ -18,16 +19,19 @@ import type {
 } from '@/types/host-calendar.types';
 import { BlockDetailsBody } from './components/block-details';
 import { blockSourceLabel, toHostCalendarBlockEvent } from './lib/host-calendar';
-import { parseTimelineZoom, resolveCalendarAnchor, timelineQuery } from './lib/host-timeline';
+import { PLANNER_ZOOM, parseCalendarView, parseTimelineZoom, plannerQuery, resolveCalendarAnchor } from './lib/host-timeline';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 const LINK = 'h-auto min-h-11 whitespace-normal py-2';
 
 function useCalendarItem(id: string) {
+  const { flags } = useFeatureFlags();
   const [searchParams] = useSearchParams();
-  const query = timelineQuery(
-    resolveCalendarAnchor(searchParams.get('from'), 'timeline', todayInRome()),
-    parseTimelineZoom(searchParams.get('zoom')),
+  const view = flags.plannerCompact ? parseCalendarView(searchParams.get('view'), true) : 'timeline';
+  const query = plannerQuery(
+    view,
+    resolveCalendarAnchor(searchParams.get('from'), view, todayInRome()),
+    parseTimelineZoom(searchParams.get('zoom'), flags.plannerCompact ? PLANNER_ZOOM : undefined),
     searchParams.get('propertyId') ?? '',
   );
   const calendar = useHostCalendar(query, { refetchOnMount: false });

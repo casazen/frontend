@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, FileSpreadsheet, UserRound } from 'lucide-react';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
+import { FilterRow } from '@/components/shared/filter-row';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Alert } from '@/components/ui/alert';
@@ -67,19 +68,28 @@ function OwnerStatementBody() {
 
   return (
     <div className="space-y-4" data-testid="owner-statement-page">
-      <PageHeader title={t('ownerMonthly.statement.title')} description={t('ownerMonthly.statement.description')} icon={FileSpreadsheet} crumbs="auto" />
-      <div className="flex flex-wrap items-end gap-4" data-testid="owner-statement-filters">
-        <OwnerFilter value={ownerId} onChange={(owner) => update({ owner })} allowAll={false} />
-        <MonthSwitcher period={period} onChange={(next) => update({ period: next })} />
-        {ownerId ? (
-          <Button asChild variant="outline" className="min-h-11 sm:min-h-10">
-            <Link to={pathOf(closeOwnerPath(ownerId, period.year, period.month))} data-testid="owner-statement-open-close">
-              {t('ownerMonthly.statement.openClose')}
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader
+        title={t('ownerMonthly.statement.title')}
+        description={t('ownerMonthly.statement.description')}
+        icon={FileSpreadsheet}
+        crumbs="auto"
+        action={
+          ownerId ? (
+            <Button asChild variant="outline" className="min-h-11 sm:min-h-10">
+              <Link to={pathOf(closeOwnerPath(ownerId, period.year, period.month))} data-testid="owner-statement-open-close">
+                {t('ownerMonthly.statement.openClose')}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
+      <FilterRow
+        testId="owner-statement-filters"
+        label={t('listView.filters.title')}
+        start={<OwnerFilter bare value={ownerId} onChange={(owner) => update({ owner })} allowAll={false} />}
+        end={<MonthSwitcher bare period={period} onChange={(next) => update({ period: next })} />}
+      />
       {content}
     </div>
   );

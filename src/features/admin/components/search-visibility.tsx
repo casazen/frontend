@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, ExternalLink } from 'lucide-react';
+import { FilterRow, FilterSearchInput, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -114,16 +115,30 @@ function Inventory({ report }: { report: SearchReport }) {
     <p className="text-xs text-muted-foreground">{t('admin.seo.visibility.privacy')}</p>
     {truncated && <p role="alert">{t('admin.seo.visibility.truncated')}</p>}
     <h3 className="border-t pt-4 font-semibold">{t('admin.seo.visibility.pages')}</h3>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <label>{t('admin.seo.visibility.text')}<input type="search" className={field} value={filters.text} onChange={e => change('text', e.target.value)} /></label>
-      {filterNames.map(name => <label key={name}>{t('admin.seo.visibility.' + name)}
-        <select className={field} value={filters[name]} onChange={e => change(name, e.target.value)}>
-          <option value="">{t('admin.seo.visibility.all')}</option>
-          {(name === 'status' ? states : name === 'group' ? groups : comuni).map(v =>
-            <option key={v} value={v}>{name === 'comune' ? v : t('admin.seo.visibility.' + name + 'Labels.' + v)}</option>)}
-        </select>
-      </label>)}
-    </div>
+    <FilterRow
+      label={t('listView.filters.title')}
+      search={<FilterSearchInput label={t('admin.seo.visibility.text')} placeholder={t('admin.seo.visibility.text')} value={filters.text} onChange={(event) => change('text', event.target.value)} />}
+      end={
+        <FiltersMenu
+          count={filterNames.filter((name) => filters[name]).length}
+          onClear={filterNames.some((name) => filters[name]) ? () => {
+            setFilters({ ...filters, group: '', status: '', comune: '' });
+            setOffset(0);
+          } : undefined}
+          triggerTestId="seo-visibility-filters-button"
+        >
+          <FiltersFields>
+            {filterNames.map(name => <label key={name} className="block text-sm font-medium">{t('admin.seo.visibility.' + name)}
+              <select className={field + ' mt-1.5 font-normal'} value={filters[name]} onChange={e => change(name, e.target.value)}>
+                <option value="">{t('admin.seo.visibility.all')}</option>
+                {(name === 'status' ? states : name === 'group' ? groups : comuni).map(v =>
+                  <option key={v} value={v}>{name === 'comune' ? v : t('admin.seo.visibility.' + name + 'Labels.' + v)}</option>)}
+              </select>
+            </label>)}
+          </FiltersFields>
+        </FiltersMenu>
+      }
+    />
     <p role="status">{t('admin.seo.visibility.found', { n: rows.length, total: report.pages.length })}</p>
     <div className="divide-y border-y">{rows.slice(start, start+size).map(p =>
       <PageRow key={p.path} page={p} origin={report.origin} clicks={number(current?.byPath[p.path]?.clicks)} impressions={number(current?.byPath[p.path]?.impressions)} />)}

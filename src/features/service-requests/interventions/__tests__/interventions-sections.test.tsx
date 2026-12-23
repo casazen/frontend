@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
-import { InterventionsSections, TrustedSuppliersLine } from '../interventions-sections';
+import { InterventionsSections } from '../interventions-sections';
 
 const workspace = vi.hoisted(() => ({ permissions: new Set<string>() }));
 vi.mock('@/hooks/use-workspace', () => ({
@@ -19,7 +19,6 @@ function renderWith(unifiedNavigation: boolean) {
     <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, unifiedNavigation }, isLoading: false }}>
       <MemoryRouter initialEntries={['/app/short-rent/interventions']}>
         <InterventionsSections />
-        <TrustedSuppliersLine />
       </MemoryRouter>
     </FeatureFlagsContext.Provider>,
   );
@@ -37,9 +36,10 @@ describe('Interventions sections', () => {
     const nav = within(screen.getByRole('navigation', { name: 'Sezioni di Interventi' }));
     expect(nav.getByRole('link', { name: 'Interventi' })).toHaveAttribute('aria-current', 'page');
     expect(nav.getByRole('link', { name: 'Trova un fornitore' })).toHaveAttribute('href', '/app/short-rent/marketplace/search');
-    const line = within(screen.getByTestId('interventions-trusted-suppliers'));
-    expect(line.getByText('5 fornitori fidati')).toBeInTheDocument();
-    expect(line.getByRole('link', { name: 'Configura' })).toHaveAttribute('href', '/app/settings/operations/suppliers');
+    const line = screen.getByTestId('interventions-trusted-suppliers');
+    expect(line).toHaveTextContent('5 fornitori fidati');
+    expect(line).toHaveTextContent('Configura');
+    expect(line).toHaveAttribute('href', '/app/settings/operations/suppliers');
   });
 
   it('shows nothing new without the flag, and no Configura for a collaborator', () => {

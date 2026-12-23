@@ -154,6 +154,36 @@ describe('DomainSurfacesPanel (E40/F02/US02, NF-140..NF-142)', () => {
     });
   });
 
+  describe('the switch of the booking site', () => {
+    const bookingSwitch = () => screen.findByRole('switch', { name: i18n.t('domain.surfaces.bookingSite.label') });
+
+    it('bookingSite_TurnedOff_IsSavedWithTheOthersAndSaysWhereTheGuestsGo', async () => {
+      vi.mocked(DomainApi.setSurfaces).mockResolvedValue(config({ bookingSiteOnOwnDomain: false }));
+      renderPanel(config({ bookingSiteOnOwnDomain: true }));
+
+      const booking = await bookingSwitch();
+      expect(booking).toBeChecked();
+      expect(screen.queryByText(i18n.t('domain.surfaces.bookingSite.off'))).not.toBeInTheDocument();
+      fireEvent.click(booking);
+
+      await waitFor(() =>
+        expect(DomainApi.setSurfaces).toHaveBeenCalledWith('org-1', {
+          bookingSiteOnOwnDomain: false,
+          guestAreaOnOwnDomain: false,
+          ownerPortalOnOwnDomain: false,
+          useOwnDomainForLinks: false,
+        }),
+      );
+      expect(await screen.findByText(i18n.t('domain.surfaces.bookingSite.off'))).toBeInTheDocument();
+    });
+
+    it('bookingSite_ServerThatDoesNotKnowIt_ShowsNoSwitch', async () => {
+      renderPanel(config());
+      await guestSwitch();
+      expect(screen.queryByRole('switch', { name: i18n.t('domain.surfaces.bookingSite.label') })).not.toBeInTheDocument();
+    });
+  });
+
   describe('the three switches', () => {
     it('switches_ShowTheStoredValues_AndAToggleSavesAllThreeBooleansAndShowsTheSavedState', async () => {
       vi.mocked(DomainApi.setSurfaces).mockResolvedValue(config({ guestAreaOnOwnDomain: true, ownerPortalOnOwnDomain: true, effective: { ...OFF, guestArea: true } }));

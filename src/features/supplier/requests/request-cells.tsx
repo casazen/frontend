@@ -1,10 +1,8 @@
-import { Clock, Store } from 'lucide-react';
+import { Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CasaZenMark } from '@/components/brand/casazen-mark';
 import { Monogram } from '@/components/shared/monogram';
 import type { SupplierServiceRequest } from '@/types/service-request';
-import { formatMoney } from '../services/lib/service-money';
-import { listedPrice, requestWhen, respondByText } from './request-model';
 import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
 
 export function RequestWho({ request }: { request: SupplierServiceRequest }) {
@@ -16,24 +14,6 @@ export function RequestWho({ request }: { request: SupplierServiceRequest }) {
       {client ? <Monogram name={client} className="size-5 rounded-full text-[0.6rem] leading-none" /> : null}
       <span className="min-w-0 break-words">{sub}</span>
     </span>
-  );
-}
-
-export function WhenCell({ request }: { request: SupplierServiceRequest }) {
-  const { t, i18n } = useTranslation();
-  const when = requestWhen(request, i18n.language);
-  const respond = respondByText(request, i18n.language, t);
-  return (
-    <>
-      <span className="block">{when.day ?? t('supplier.requests.facts.whenTbd')}</span>
-      {when.time ? <span className="block text-sm text-foreground/70">{when.time}</span> : null}
-      {respond ? (
-        <span className="mt-1 flex items-center gap-1 text-sm font-medium text-warning-foreground">
-          <Clock aria-hidden="true" className="size-3.5 shrink-0" />
-          {respond}
-        </span>
-      ) : null}
-    </>
   );
 }
 
@@ -63,12 +43,3 @@ export function SourceCell({ request }: { request: SupplierServiceRequest }) {
   );
 }
 
-export function PriceCell({ request }: { request: SupplierServiceRequest }) {
-  const { t, i18n } = useTranslation();
-  const price = listedPrice(request);
-  return price === null || price === undefined ? (
-    <span className="text-foreground/70">{t('supplier.requests.facts.priceTbd')}</span>
-  ) : (
-    <span className="whitespace-nowrap font-medium">{formatMoney(price, i18n.language, request.price?.currency)}</span>
-  );
-}

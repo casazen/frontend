@@ -18,6 +18,10 @@ export function isPropertyPublishable(property: { isActive: boolean; isPaused: b
   return property.isActive && !property.isPaused && property.complianceStatus === 'Active';
 }
 
+export function isPropertyOnSite(property: Parameters<typeof isPropertyPublishable>[0] & { publishedOnSite?: boolean }): boolean {
+  return isPropertyPublishable(property) && property.publishedOnSite !== false;
+}
+
 export const BOOKING_QUERY_KEYS = {
   checkIn: 'checkin',
   checkOut: 'checkout',

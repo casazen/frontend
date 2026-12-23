@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
+import { SettlementSummary } from './settlement-summary';
 import { SettlementPreview } from './settlement-preview';
 import { Switch } from '@/components/ui/switch';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -151,9 +152,14 @@ function Editor({ propertyId, properties, saved }: EditorProps & { saved: Proper
   };
 
   return (
-    <form onSubmit={(event) => void onSubmit(event)} noValidate className="space-y-8" data-testid="settlement-form">
+    <form onSubmit={(event) => void onSubmit(event)} noValidate className="space-y-4" data-testid="settlement-form">
+      <label className="flex items-center gap-3 text-sm font-medium">
+        <Switch checked={hidePast} onCheckedChange={setHidePast} data-testid="settlement-hide-past" />
+        {t('ownerSettlement.hidePast')}
+      </label>
+      <SettlementSummary draft={draft} today={today} />
       {properties.length > 1 && (
-        <details className="rounded-xl border bg-card p-4">
+        <details className="rounded-lg border bg-card px-4 py-3.5 sm:px-5">
           <summary className="cursor-pointer text-sm font-semibold">{t('ownerSettlement.template.title')}</summary>
           <p className="my-3 text-sm text-muted-foreground">{t('ownerSettlement.template.hint')}</p>
           <div className="flex flex-wrap items-end gap-3">
@@ -208,11 +214,6 @@ function Editor({ propertyId, properties, saved }: EditorProps & { saved: Proper
           setFailure(t('ownerSettlement.errors.fixFields'));
         }}
       />
-      <label className="flex items-center gap-3 text-sm font-medium">
-        <Switch checked={hidePast} onCheckedChange={setHidePast} data-testid="settlement-hide-past" />
-        {t('ownerSettlement.hidePast')}
-      </label>
-
       <SettlementSection
         id="rules"
         title={t('ownerSettlement.rules.title')}

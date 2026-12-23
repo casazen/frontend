@@ -85,6 +85,7 @@ describe('the invoices to the owners are written in their own currency (E13/F02/
 
     await screen.findAllByTestId('owner-invoice-row');
     expect(api.list).toHaveBeenCalledWith({ period: '2025-01', ownerId: OWNER_ID });
+    fireEvent.click(screen.getByTestId('owner-invoices-filters-button'));
     expect(screen.getByTestId('owner-invoices-filter-period')).toHaveValue('2025-01');
     expect(screen.getByTestId('owner-invoices-filter-owner')).toHaveValue(OWNER_ID);
 

@@ -29,7 +29,7 @@ export function GuestPortalLinkCard({ bookingId }: { bookingId: string }) {
           {address ? (
             <>
               <Input readOnly value={address} aria-label={t('guestPortal.host.linkTitle')} className="font-mono text-[0.8125rem]" onFocus={(event) => event.target.select()} />
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:grid-cols-2">
                 <Button size="sm" variant="outline" className="pointer-coarse:min-h-11" onClick={() => void copy(address)}>
                   {copyStatus === 'copied' ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}{t('guestPortal.host.copy')}
                 </Button>
@@ -39,8 +39,8 @@ export function GuestPortalLinkCard({ bookingId }: { bookingId: string }) {
                 <Button size="sm" variant="outline" className="pointer-coarse:min-h-11" disabled={busy} onClick={() => change.mutate('resend')}>
                   <Mail aria-hidden="true" className="size-4" />{t('guestPortal.host.resend')}
                 </Button>
-                <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-                  <Button size="sm" variant="ghost" className="pointer-coarse:min-h-11" disabled={busy} aria-expanded={confirmation === 'rotate'} onClick={() => setConfirmation('rotate')}>
+                <div className="contents md:ms-auto md:flex md:items-center md:gap-2">
+                  <Button size="sm" variant="ghost" className="pointer-coarse:min-h-11 max-md:border max-md:border-[var(--stone-400)]" disabled={busy} aria-expanded={confirmation === 'rotate'} onClick={() => setConfirmation('rotate')}>
                     <RefreshCw aria-hidden="true" className="size-4" />{t('guestPortal.host.rotate')}
                   </Button>
                   <Button size="sm" variant="danger-outline" className="pointer-coarse:min-h-11" disabled={busy} aria-expanded={confirmation === 'revoke'} onClick={() => setConfirmation('revoke')}>

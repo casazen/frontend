@@ -28,6 +28,13 @@ function serverMissing(items: readonly PropertyMissingItem[], blocking: boolean)
     .map((item) => SERVER_MISSING[item.code]);
 }
 
+const RECORD_ITEMS = Object.keys(SERVER_MISSING).filter((code) => code !== 'activation_not_confirmed');
+
+export function completenessOf(items: readonly PropertyMissingItem[]): number {
+  const missing = new Set(items.map((item) => item.code).filter((code) => RECORD_ITEMS.includes(code)));
+  return Math.round((100 * (RECORD_ITEMS.length - missing.size)) / RECORD_ITEMS.length);
+}
+
 export interface AccountPropertyRights {
   shortRead: boolean;
   shortWrite: boolean;
@@ -43,6 +50,8 @@ export interface AccountPropertyRow {
   needsCompleting: boolean;
   missing: MissingItem[];
   advice: MissingItem[];
+  /** Out of a hundred, on the items the server checks; null when it did not say. */
+  completeness: number | null;
   responsible: { userId: string; name: string } | null;
   people: number | null;
 }
@@ -75,8 +84,8 @@ const MISSING_LABELS: Record<MissingItem, { labelKey: string }> = {
 export const missingLabel = (item: MissingItem, t: TFunction): string => t(MISSING_LABELS[item].labelKey);
 
 /** «Manca: CIN, foto»: what the empty fields of the record say, in the words of the person. */
-export function missingText(items: readonly MissingItem[], t: TFunction): string {
-  return t('accountProperties.list.missing', { items: items.map((item) => missingLabel(item, t)).join(', ') });
+export function missingText(items: readonly MissingItem[], t: TFunction, inline = false): string {
+  return t(inline ? 'accountProperties.list.missingInline' : 'accountProperties.list.missing', { items: items.map((item) => missingLabel(item, t)).join(', ') });
 }
 
 export interface AccountPropertyRowsInput {
@@ -116,6 +125,7 @@ export function accountPropertyRows({ properties, leases, members, peopleByPrope
       needsCompleting,
       missing: needsCompleting ? (told ? serverMissing(told, true) : missingOf(property)) : [],
       advice: told ? serverMissing(told, false) : [],
+      completeness: told ? completenessOf(told) : null,
       responsible: property.responsibleUserId && responsibleName ? { userId: property.responsibleUserId, name: responsibleName } : null,
       people: peopleByProperty?.get(property.id) ?? null,
     };

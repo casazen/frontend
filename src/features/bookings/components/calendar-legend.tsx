@@ -8,27 +8,25 @@ import type { LegendMark } from '../planner/planner-legend';
 interface CalendarLegendProps {
   kinds?: readonly CalendarKindInfo[];
   marks?: readonly LegendMark[];
+  /** Only the box of each kind, without its icon. */
+  plain?: boolean;
 }
 
-export function CalendarLegendList({ kinds = CALENDAR_KINDS, marks = [], id, className }: CalendarLegendProps & { id?: string; className?: string }) {
+export function CalendarLegendList({ kinds = CALENDAR_KINDS, marks = [], plain = false, id, className }: CalendarLegendProps & { id?: string; className?: string }) {
   const { t } = useTranslation();
   return (
     <ul id={id} aria-label={t('booking.calendar.legend.title')} className={cn('flex-wrap items-center gap-x-4 gap-y-2 text-xs text-foreground/80', className)} data-testid="calendar-legend-list">
       {kinds.map(({ kind, icon: Icon, labelKey }) => (
         <li key={kind} className="inline-flex min-w-0 items-center gap-2">
-          <span className={cn('host-calendar-swatch', `host-calendar-event--${kind}`)} aria-hidden="true">
-            <Icon />
+          <span className={cn('host-calendar-swatch', `host-calendar-event--${kind}`)} data-plain={plain || undefined} aria-hidden="true">
+            {plain ? null : <Icon />}
           </span>
           {t(labelKey)}
         </li>
       ))}
       {marks.map(({ id: markId, icon: Icon, labelKey }) => (
         <li key={markId} className="inline-flex min-w-0 items-center gap-2" data-mark={markId}>
-          {Icon ? (
-            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-          ) : (
-            <span className="planner-legend__clipped" aria-hidden="true" />
-          )}
+          <Icon className="planner-mark size-4 shrink-0" data-mark={markId} aria-hidden="true" />
           {t(labelKey)}
         </li>
       ))}
@@ -54,6 +52,16 @@ export function CalendarLegend({ kinds = CALENDAR_KINDS, marks }: CalendarLegend
         <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>
       <CalendarLegendList id={listId} kinds={kinds} marks={marks} className={open ? 'flex' : 'hidden'} />
+    </div>
+  );
+}
+
+export function PlannerLegend({ kinds, marks }: CalendarLegendProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-x-[1.125rem] gap-y-2" data-testid="calendar-legend">
+      <span className="planner-label" aria-hidden="true">{t('booking.calendar.legend.summary')}</span>
+      <CalendarLegendList kinds={kinds} marks={marks} plain className="contents" />
     </div>
   );
 }

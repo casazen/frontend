@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookOpen, CalendarCheck, ClipboardList, MessageSquareText, Settings2, Workflow } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -20,58 +21,38 @@ export function AiSettingsPage() {
   if (!commercialRouteAllowed(profile, ROUTINES_PATH)) return null;
   const showIdentity = commercialRouteAllowed(profile, '/app/short-rent/compliance/identification');
   const otherSettings = [
-    { path: '/app/short-rent/settings/assistant', icon: MessageSquareText, title: 'nav.assistant', description: 'aiSettings.assistantDescription', visible: flags.messageAssistant && canConfigure },
-    { path: '/app/admin/ai', icon: Settings2, title: 'nav.ai', description: 'aiSettings.provider', visible: hasPermission('admin', 'admin.seo.read') },
+    { path: '/app/short-rent/settings/assistant', title: 'nav.assistant', description: 'aiSettings.assistantDescription', visible: flags.messageAssistant && canConfigure },
+    { path: '/app/admin/ai', title: 'nav.ai', description: 'aiSettings.provider', visible: hasPermission('admin', 'admin.seo.read') },
   ];
   return (
-    <div className="workspace-page space-y-6">
+    <div className="workspace-page space-y-4">
       <PageHeader title={t('aiSettings.pageTitle')} crumbs="auto" />
       {flags.routines && canConfigure && (
-        <section aria-labelledby="settings-routines-title" className="grid overflow-hidden rounded-2xl border bg-card sm:grid-cols-[minmax(0,3fr)_minmax(13rem,2fr)]" data-testid="ai-routines-entry">
-          <div className="flex flex-col items-start gap-3 px-5 pt-5 sm:px-7 sm:pt-7">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary-text">
-              <Workflow aria-hidden="true" className="size-6" />
-            </span>
-            <div className="min-w-0">
-              <h2 id="settings-routines-title" className="text-2xl font-semibold tracking-tight">{t('nav.routines')}</h2>
-              <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('aiSettings.routineDescription')}</p>
-            </div>
+        <SettingsCard title={t('nav.routines')} testId="ai-routines-entry">
+          <p className="text-sm">{t('aiSettings.routineDescription')}</p>
+          <div className="space-y-1 rounded-lg border bg-muted/60 px-4 py-3 text-sm">
+            <p>{t('aiSettings.example')}</p>
+            <p><strong>{t('aiSettings.exampleTrigger')}</strong> → {t('aiSettings.exampleAction')}</p>
           </div>
-          <div className="flex flex-wrap gap-2 px-5 pb-5 pt-4 sm:col-start-1 sm:px-7 sm:pb-7">
-            <Button asChild className="min-h-11"><Link to={ROUTINES_PATH}>{t('aiSettings.openRoutines')}<ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
-            <Button asChild variant="outline" className="min-h-11"><Link to={ROUTINES_PATH + '?view=library'}><BookOpen aria-hidden="true" className="size-4" />{t('aiSettings.browseTemplates')}</Link></Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline"><Link to={ROUTINES_PATH}>{t('aiSettings.openRoutines')}</Link></Button>
+            <Button asChild variant="ghost"><Link to={ROUTINES_PATH + '?view=library'}>{t('aiSettings.browseTemplates')}</Link></Button>
           </div>
-          <div className="flex flex-col justify-center gap-4 border-t bg-muted/50 p-5 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:border-s sm:border-t-0 sm:p-7">
-            <p className="order-last text-sm leading-relaxed text-muted-foreground">{t('aiSettings.example')}</p>
-            <ol className="space-y-2 text-sm">
-              <li className="flex items-center gap-2 rounded-lg border bg-card p-3 font-medium"><CalendarCheck aria-hidden="true" className="size-4 text-primary-text" />{t('aiSettings.exampleTrigger')}</li>
-              <li className="ms-4 border-s-2 border-primary/35 ps-4">
-                <span className="flex items-center gap-2 rounded-lg border bg-card p-3"><ClipboardList aria-hidden="true" className="size-4 shrink-0 text-primary-text" />{t('aiSettings.exampleAction')}</span>
-              </li>
-            </ol>
-          </div>
-        </section>
+        </SettingsCard>
       )}
-      <div className="divide-y overflow-hidden rounded-2xl border bg-card empty:hidden">
-        {otherSettings.filter(link => link.visible).map(({ path, title, description, icon: Icon }) => {
-          const included = commercialRouteAllowed(profile, path);
-          if (!included) return null;
-          return (
-            <section key={path} className="grid min-w-0 items-center gap-x-5 gap-y-1 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="flex items-center gap-2">
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-primary-text" />
-                <h2 className="font-semibold">{t(title)}</h2>
-              </div>
-              <p className="text-sm text-muted-foreground sm:col-start-1">{t(description)}</p>
-              <Link to={path} className="mt-1 inline-flex min-h-11 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 items-center gap-2 rounded-md text-sm font-semibold text-primary-text hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-                {t('aiSettings.openSettings')}<span className="sr-only"> · {t(title)}</span>
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </section>
-          );
-        })}
-      </div>
+      {otherSettings.filter(link => link.visible && commercialRouteAllowed(profile, link.path)).map(({ path, title, description }) => (
+        <SettingsCard key={path} title={t(title)}>
+          <p className="text-sm">{t(description)}</p>
+          <Button asChild variant="outline">
+            <Link to={path}>{t('aiSettings.openSettings')}<span className="sr-only"> · {t(title)}</span></Link>
+          </Button>
+        </SettingsCard>
+      ))}
       {showIdentity && <BiometricSettingsCard compact />}
+      <p className="flex items-center gap-2 rounded-lg border bg-muted/60 px-4 py-3 text-sm">
+        <Lock aria-hidden="true" className="size-4 shrink-0" />
+        {t('aiSettings.platformNote')}
+      </p>
     </div>
   );
 }
