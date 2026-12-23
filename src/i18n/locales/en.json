@@ -27915,7 +27915,8 @@
           "In the guest portal, when the extras cart is enabled, the guest adds the house extras with instant confirmation without paying for them, and also finds in the cart the ones you approved, with their deadline. They pay for all of them together in one payment from “View and pay” on a phone, from the right-hand column on a computer or from “Pay for all” on the stay page. They can change the quantity of instant extras and remove an extra before paying. Suppliers’ services are booked and paid separately.",
           "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
           "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies.",
-          "If the collection list is on, in Payments the «To collect» filter shows the «Collection list» under the list: one table per currency with its total and «of which overdue», with booking, property, who pays (Guest or Channel), due date (the arrival day), amount, status («Due soon», «Overdue», «Link sent», «From the channel») and one action: «Send link», «Remind» or «Record». The filters «Payment link», «Overdue», «Within 7 days», «From the guest» and «From the channel» narrow the list; currencies are never summed. Next to each filter appears the number of its rows (for example «Overdue 3»), when the server sends it. «Waiting to be collected» also says «of which overdue»."
+          "If the collection list is on, in Payments the «To collect» filter shows the «Collection list» under the list: one table per currency with its total and «of which overdue», with booking, property, who pays (Guest or Channel), due date (the arrival day), amount, status («Due soon», «Overdue», «Link sent», «From the channel») and one action: «Send link», «Remind» or «Record». The filters «Payment link», «Overdue», «Within 7 days», «From the guest» and «From the channel» narrow the list; currencies are never summed. Next to each filter appears the number of its rows (for example «Overdue 3»), when the server sends it. «Waiting to be collected» also says «of which overdue».",
+          "In the new Report (if it is on) Costs and margins tells what is left house by house: open months are a forecast. Payments received shows the balances to collect with Remind, Record or Send link. Guests, Operations and Owners gather ratings, punctuality, filings and what owners are due. In Tax and files you download every file and, under “Get it every month”, turn on a PDF on the first of the month or every Monday: only to you or to someone in the organization who can read payments. You can turn it off at any time."
         ]
       },
       "owner-settlement": {
@@ -45725,6 +45726,290 @@
       "choosePeriod": "Choose the dates in the filters to see the report.",
       "emptyTitle": "No property to show",
       "emptyText": "Reports start from the first short-term rental property you manage."
+    }
+  },
+  "reportsSuiteMoney": {
+    "total": "Total",
+    "ofRevenue": "{{share}} of revenue",
+    "outOf": "{{done}} of {{total}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "duration": {
+      "minutes": "{{minutes}} min",
+      "hours": "{{hours}} h",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "columns": {
+      "property": "Property",
+      "revenue": "Revenue",
+      "booking": "Booking",
+      "amount": "Amount",
+      "change": "Change"
+    },
+    "margins": {
+      "slices": {
+        "revenue": "Gross revenue",
+        "channels": "Channel commissions",
+        "services": "Cleaning and jobs",
+        "owners": "To the owners",
+        "agency": "To the agency"
+      },
+      "columns": {
+        "channels": "Channels",
+        "owner": "To the owner",
+        "margin": "Margin"
+      },
+      "kpi": {
+        "agency": "Left to the agency",
+        "perProperty": "Per property",
+        "perPropertyNote": "on average",
+        "perStay": "{{amount}} per stay",
+        "recovered": "Cleaning recovered",
+        "recoveredNote": "charged to guests or owners",
+        "extraordinary": "Extraordinary jobs",
+        "closed": "Closed months",
+        "forecast_one": "{{months}} is a forecast",
+        "forecast_other": "{{months}} are a forecast"
+      },
+      "hundred": "Where {{amount}} of revenue goes",
+      "noRevenue": "No revenue in this period.",
+      "topCosts": "Most expensive jobs",
+      "noTopCosts": "No job with a cost in this period.",
+      "byProperty": "Margin by property",
+      "byPropertyNote": "Costs paid outside CasaZen are not here: record them as a job to see them.",
+      "ownersHidden": "The owners' share and the margin are for those who can read the owner statements.",
+      "gaps": {
+        "noChannelCost_one": "The channel does not report the commission of {{count}} stay: it counts as zero here.",
+        "noChannelCost_other": "The channel does not report the commission of {{count}} stays: they count as zero here.",
+        "estimatedChannelCost_one": "The commission of {{count}} stay is an estimate.",
+        "estimatedChannelCost_other": "The commission of {{count}} stays is an estimate.",
+        "noAmount_one": "{{count}} completed job has no amount: enter it to count it.",
+        "noAmount_other": "{{count}} completed jobs have no amount: enter it to count them.",
+        "otherCurrency_one": "{{count}} cost is in another currency and is not added.",
+        "otherCurrency_other": "{{count}} costs are in another currency and are not added."
+      }
+    },
+    "collections": {
+      "fromChannel": "Paid by the channel",
+      "kpi": {
+        "collected": "Collected",
+        "collectedNote": "net of refunds",
+        "toCollect": "To collect",
+        "overdue": "Overdue",
+        "stays_one": "{{count}} booking",
+        "stays_other": "{{count}} bookings",
+        "over30_one": "{{count}} booking over 30 days",
+        "over30_other": "{{count}} bookings over 30 days",
+        "refunded": "Refunded",
+        "refunds_one": "{{count}} refund",
+        "refunds_other": "{{count}} refunds",
+        "days": "Days to collect",
+        "daysNote": "from check-out, on average",
+        "daysBefore": "was {{value}} ({{name}})",
+        "incoming": "On its way to your account",
+        "incomingBy": "by {{day}}",
+        "incomingNone": "no payout on its way"
+      },
+      "aging": {
+        "title": "How long you have been waiting",
+        "description": "Amounts still to collect",
+        "NotYetDue": "Not yet due",
+        "UpTo30Days": "1 to 30 days",
+        "From31To60Days": "31 to 60 days",
+        "Over60Days": "Over 60 days"
+      },
+      "paidWith": {
+        "title": "How you get paid",
+        "empty": "Nothing collected in this period.",
+        "Channel": "Through the channel",
+        "Card": "Card",
+        "BankTransfer": "Bank transfer",
+        "Cash": "Cash",
+        "PayPal": "PayPal"
+      },
+      "balances": {
+        "title": "To collect now",
+        "asOf": "As of {{day}}: the chosen period does not apply here.",
+        "empty": "Nothing to collect.",
+        "checkOut": "Check-out",
+        "overdueFor": "Overdue for"
+      },
+      "details": "Collections day by day and payouts"
+    },
+    "guests": {
+      "kpi": {
+        "rating": "Average rating",
+        "ratingNote_one": "out of 5, {{count}} review in the last 12 months",
+        "ratingNote_other": "out of 5, {{count}} reviews in the last 12 months",
+        "reply": "Reply to messages",
+        "replyNote": "median, automatic replies excluded",
+        "online": "Online check-in done",
+        "onlineNote": "before arrival",
+        "returning": "Returning guests",
+        "returningNote": "same guest, at least 2 stays",
+        "unanswered": "Unanswered reviews",
+        "oldest_one": "the oldest is {{count}} day old",
+        "oldest_other": "the oldest is {{count}} days old",
+        "extras": "Extras sold",
+        "extrasNote": "services ordered by guests"
+      },
+      "byProperty": "Rating by property",
+      "noRatings": "No review in the last 12 months yet.",
+      "reviews_one": "{{count}} review",
+      "reviews_other": "{{count}} reviews",
+      "origins": {
+        "title": "Where they come from",
+        "description": "Share of the guests registered at check-in",
+        "others": "Other countries",
+        "empty": "More guests registered at check-in are needed: with only a few we do not show where they come from, so nobody can be recognised."
+      },
+      "categories": {
+        "title": "What guests say",
+        "description": "The channel must share the ratings by category.",
+        "empty": "No channel has shared ratings by category in the last 12 months.",
+        "category": "Category",
+        "rating": "Rating",
+        "best": "Best property",
+        "worst": "Property to improve"
+      }
+    },
+    "operations": {
+      "kpi": {
+        "cleaning": "Cleaning on time",
+        "cleaningNote": "finished before arrival",
+        "filings": "Filings on time",
+        "answer": "Suppliers answer in",
+        "median": "median",
+        "disputes": "Disputes",
+        "openDisputes_one": "{{count}} still open",
+        "openDisputes_other": "{{count}} still open",
+        "casazen": "Done by CasaZen",
+        "casazenNote": "tasks without you",
+        "team": "Done by you",
+        "teamNote": "tasks by you and your team"
+      },
+      "suppliers": {
+        "title": "Suppliers compared",
+        "empty": "No job given to a supplier in this period.",
+        "supplier": "Supplier",
+        "jobs": "Jobs",
+        "onTime": "On time",
+        "answer": "Answers in",
+        "cost": "Average cost",
+        "disputes": "Disputed"
+      },
+      "filings": {
+        "title": "Filings",
+        "none": "Nothing to file in this period",
+        "alloggiati": "Alloggiati Web",
+        "istat": "ISTAT",
+        "touristTax": "Tourist tax",
+        "alloggiatiCount_one": "{{done}} of {{total}} within 24 hours",
+        "alloggiatiCount_other": "{{done}} of {{total}} within 24 hours",
+        "istatCount_one": "{{done}} of {{total}} monthly report sent",
+        "istatCount_other": "{{done}} of {{total}} monthly reports sent",
+        "touristTaxCount_one": "{{done}} of {{total}} period declared",
+        "touristTaxCount_other": "{{done}} of {{total}} periods declared"
+      },
+      "byMonth": {
+        "title": "Who did the work, month by month",
+        "description": "Number of tasks",
+        "team": "You and your team"
+      }
+    },
+    "owners": {
+      "anonymized": "Anonymised owner",
+      "title": "What each owner earns",
+      "description": "Properties with more than one owner are split by share and days.",
+      "empty": "No owner with a contract in this period.",
+      "columns": {
+        "owner": "Owner",
+        "properties": "Properties",
+        "due": "Due",
+        "perMonth": "Monthly average"
+      },
+      "kpi": {
+        "due": "Due to the owners",
+        "toTransfer": "To transfer now",
+        "toTransferNote_one": "to {{count}} owner",
+        "toTransferNote_other": "to {{count}} owners",
+        "statements": "Statements sent",
+        "openMonths_one": "{{count}} month still open",
+        "openMonths_other": "{{count}} months still open",
+        "owners": "Owners",
+        "properties_one": "{{count}} property",
+        "properties_other": "{{count}} properties",
+        "ownNights": "Nights they used",
+        "ownNightsValue": "at full price: {{amount}}",
+        "expiring": "Contracts ending soon",
+        "expiringNone": "none in the next 90 days"
+      }
+    },
+    "files": {
+      "kpi": {
+        "owed": "Tourist tax due",
+        "nights_one": "{{nights}} taxable night",
+        "nights_other": "{{nights}} taxable nights",
+        "paid": "Paid to the municipalities",
+        "toPay": "Still to pay",
+        "withheld": "Tax withheld",
+        "withheldNote": "by the channels, to report in your tax return"
+      },
+      "taxOfAll": "The tourist tax covers every property, even with the filter on.",
+      "title": "Download",
+      "description": "With the filters chosen above",
+      "everyProperty": "Every property, even with the filter on",
+      "wholeYear": "Choose a whole year, from 1 January to 31 December.",
+      "open": "Open",
+      "openNamed": "Open: {{name}}",
+      "downloadNamed": "Download: {{name}}",
+      "tables": "See the tax reports",
+      "format": {
+        "pdf": "PDF",
+        "csv": "CSV",
+        "xlsx": "Excel"
+      },
+      "names": {
+        "annual": "Tax summary by property",
+        "withholding": "Tax withheld",
+        "touristTax": "Tourist tax by municipality and month",
+        "touristTaxYearEnd": "Tourist tax, year-end data",
+        "touristTaxSummary": "Tourist tax, due and paid",
+        "revenue": "Revenue",
+        "occupancy": "Occupancy",
+        "channels": "Bookings by channel",
+        "collections": "Collections",
+        "payments": "Last month's payments",
+        "channelCosts": "Channel costs",
+        "margins": "Margin by property",
+        "alloggiati": "History of the Alloggiati Web filings"
+      }
+    },
+    "email": {
+      "title": "Get it every month",
+      "description": "A PDF with the numbers you choose.",
+      "address": "Email",
+      "when": "When",
+      "frequency": {
+        "Monthly": "The first day of the month",
+        "Weekly": "Every Monday"
+      },
+      "parts": "What to receive",
+      "part": {
+        "overview": "Overview",
+        "margins": "Margin by property",
+        "collections": "Payments to chase"
+      },
+      "enable": "Turn on",
+      "save": "Save",
+      "disable": "Turn off",
+      "next": "Next one: {{day}}",
+      "saved": "You will receive the report.",
+      "stopped": "You will no longer receive the report.",
+      "chooseOne": "Choose at least one part.",
+      "failed": "We could not save. Try again.",
+      "loadFailed": "We could not load this setting.",
+      "noAddress": "You or a member of your team need an email address in the profile."
     }
   }
 }

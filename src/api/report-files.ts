@@ -39,10 +39,10 @@ const NOT_A_FILE = /^(text\/html|application\/(json|problem\+json))/i;
  * the caller saves and lets go of: nothing here keeps it. A problem body (a JSON Blob) is parsed so `getProblemMessage` can read its code
  * (`xlsx_too_many_rows`, `report_period_too_long`); a 403 is a `ReportAccessDeniedError`.
  */
-export async function downloadReportFile(path: string, params: Record<string, string>, format: ReportFileFormat): Promise<Blob> {
+export async function downloadReportFile(path: string, params: Record<string, string> | URLSearchParams, format: ReportFileFormat): Promise<Blob> {
   try {
     const res = await axios.get<Blob>(path, {
-      params: { ...params, format },
+      params: params instanceof URLSearchParams ? new URLSearchParams([...params, ['format', format]]) : { ...params, format },
       responseType: 'blob',
       validateStatus: ACCEPT_FORBIDDEN,
     });

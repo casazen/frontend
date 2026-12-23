@@ -27915,7 +27915,8 @@
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
           "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute.",
-          "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Accanto a ogni filtro compare il numero delle sue righe (per esempio «Scaduti 3»), quando il server lo invia. Anche «In attesa di incasso» dice «di cui scaduto»."
+          "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Accanto a ogni filtro compare il numero delle sue righe (per esempio «Scaduti 3»), quando il server lo invia. Anche «In attesa di incasso» dice «di cui scaduto».",
+          "Nel nuovo Report (se è attivo) Costi e margini dice quanto resta casa per casa: i mesi aperti sono una previsione. Incassi mostra i saldi da incassare con Sollecita, Registra o Invia link. Ospiti, Operatività e Proprietari raccolgono voti, puntualità, comunicazioni e spettante. In Fisco e file scarichi tutti i file e, in «Ricevilo ogni mese», attivi un PDF via email il primo del mese o ogni lunedì: solo a te o a una persona dell'organizzazione che può leggere gli incassi. Lo spegni quando vuoi."
         ]
       },
       "owner-settlement": {
@@ -45725,6 +45726,290 @@
       "choosePeriod": "Scegli le date nei filtri per vedere il report.",
       "emptyTitle": "Nessun immobile da mostrare",
       "emptyText": "I report partono dal primo immobile per affitti brevi che gestisci."
+    }
+  },
+  "reportsSuiteMoney": {
+    "total": "Totale",
+    "ofRevenue": "{{share}} dei ricavi",
+    "outOf": "{{done}} su {{total}}",
+    "days_one": "{{count}} giorno",
+    "days_other": "{{count}} giorni",
+    "duration": {
+      "minutes": "{{minutes}} min",
+      "hours": "{{hours}} h",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "columns": {
+      "property": "Immobile",
+      "revenue": "Ricavi",
+      "booking": "Prenotazione",
+      "amount": "Importo",
+      "change": "Differenza"
+    },
+    "margins": {
+      "slices": {
+        "revenue": "Ricavi lordi",
+        "channels": "Commissioni ai canali",
+        "services": "Pulizie e interventi",
+        "owners": "Ai proprietari",
+        "agency": "All'agenzia"
+      },
+      "columns": {
+        "channels": "Canali",
+        "owner": "Al proprietario",
+        "margin": "Margine"
+      },
+      "kpi": {
+        "agency": "Resta all'agenzia",
+        "perProperty": "Per ogni casa",
+        "perPropertyNote": "in media",
+        "perStay": "{{amount}} a soggiorno",
+        "recovered": "Pulizie recuperate",
+        "recoveredNote": "addebitate a ospiti o proprietari",
+        "extraordinary": "Interventi straordinari",
+        "closed": "Mesi chiusi",
+        "forecast_one": "{{months}} è una previsione",
+        "forecast_other": "{{months}} sono una previsione"
+      },
+      "hundred": "Dove vanno {{amount}} di ricavi",
+      "noRevenue": "Nessun ricavo nel periodo.",
+      "topCosts": "Interventi più costosi",
+      "noTopCosts": "Nessun intervento con un costo nel periodo.",
+      "byProperty": "Margine casa per casa",
+      "byPropertyNote": "I costi pagati fuori da CasaZen non ci sono: registrali come intervento per vederli qui.",
+      "ownersHidden": "La parte dei proprietari e il margine li vede chi può leggere gli estratti conto dei proprietari.",
+      "gaps": {
+        "noChannelCost_one": "Di {{count}} soggiorno il canale non comunica la commissione: qui conta zero.",
+        "noChannelCost_other": "Di {{count}} soggiorni il canale non comunica la commissione: qui contano zero.",
+        "estimatedChannelCost_one": "La commissione di {{count}} soggiorno è una stima.",
+        "estimatedChannelCost_other": "La commissione di {{count}} soggiorni è una stima.",
+        "noAmount_one": "{{count}} intervento concluso non ha un importo: scrivilo per contarlo.",
+        "noAmount_other": "{{count}} interventi conclusi non hanno un importo: scrivilo per contarli.",
+        "otherCurrency_one": "{{count}} costo è in un'altra valuta e non è sommato.",
+        "otherCurrency_other": "{{count}} costi sono in un'altra valuta e non sono sommati."
+      }
+    },
+    "collections": {
+      "fromChannel": "Lo paga il canale",
+      "kpi": {
+        "collected": "Incassato",
+        "collectedNote": "al netto dei rimborsi",
+        "toCollect": "Da incassare",
+        "overdue": "Scaduto",
+        "stays_one": "{{count}} prenotazione",
+        "stays_other": "{{count}} prenotazioni",
+        "over30_one": "{{count}} prenotazione oltre 30 giorni",
+        "over30_other": "{{count}} prenotazioni oltre 30 giorni",
+        "refunded": "Rimborsato",
+        "refunds_one": "{{count}} rimborso",
+        "refunds_other": "{{count}} rimborsi",
+        "days": "Giorni per incassare",
+        "daysNote": "dalla partenza, in media",
+        "daysBefore": "erano {{value}} ({{name}})",
+        "incoming": "In arrivo sul conto",
+        "incomingBy": "entro il {{day}}",
+        "incomingNone": "nessun accredito in arrivo"
+      },
+      "aging": {
+        "title": "Da quanto aspetti",
+        "description": "Somme ancora da incassare",
+        "NotYetDue": "Non ancora scaduto",
+        "UpTo30Days": "Da 1 a 30 giorni",
+        "From31To60Days": "Da 31 a 60 giorni",
+        "Over60Days": "Oltre 60 giorni"
+      },
+      "paidWith": {
+        "title": "Come ti pagano",
+        "empty": "Nessun incasso nel periodo.",
+        "Channel": "Tramite il canale",
+        "Card": "Carta",
+        "BankTransfer": "Bonifico",
+        "Cash": "Contanti",
+        "PayPal": "PayPal"
+      },
+      "balances": {
+        "title": "Da incassare adesso",
+        "asOf": "Aggiornato al {{day}}: il periodo scelto non conta qui.",
+        "empty": "Nessun importo da incassare.",
+        "checkOut": "Partenza",
+        "overdueFor": "Scaduto da"
+      },
+      "details": "Incassi giorno per giorno e accrediti"
+    },
+    "guests": {
+      "kpi": {
+        "rating": "Voto medio",
+        "ratingNote_one": "su 5, {{count}} recensione negli ultimi 12 mesi",
+        "ratingNote_other": "su 5, {{count}} recensioni negli ultimi 12 mesi",
+        "reply": "Risposta ai messaggi",
+        "replyNote": "mediana, senza le automatiche",
+        "online": "Check-in fatto online",
+        "onlineNote": "prima dell'arrivo",
+        "returning": "Ospiti che tornano",
+        "returningNote": "stesso ospite, almeno 2 soggiorni",
+        "unanswered": "Recensioni senza risposta",
+        "oldest_one": "la più vecchia è di {{count}} giorno",
+        "oldest_other": "la più vecchia è di {{count}} giorni",
+        "extras": "Extra venduti",
+        "extrasNote": "servizi ordinati dagli ospiti"
+      },
+      "byProperty": "Voto per casa",
+      "noRatings": "Ancora nessuna recensione negli ultimi 12 mesi.",
+      "reviews_one": "{{count}} recensione",
+      "reviews_other": "{{count}} recensioni",
+      "origins": {
+        "title": "Da dove vengono",
+        "description": "Quota degli ospiti registrati al check-in",
+        "others": "Altri paesi",
+        "empty": "Servono più ospiti registrati al check-in: con pochi non mostriamo la provenienza, per non renderli riconoscibili."
+      },
+      "categories": {
+        "title": "Che cosa dicono gli ospiti",
+        "description": "Serve che il canale comunichi i voti per voce.",
+        "empty": "Nessun canale ha comunicato i voti per voce negli ultimi 12 mesi.",
+        "category": "Voce",
+        "rating": "Voto",
+        "best": "Casa migliore",
+        "worst": "Casa da migliorare"
+      }
+    },
+    "operations": {
+      "kpi": {
+        "cleaning": "Pulizie puntuali",
+        "cleaningNote": "finite prima dell'arrivo",
+        "filings": "Comunicazioni in tempo",
+        "answer": "I fornitori rispondono in",
+        "median": "mediana",
+        "disputes": "Contestazioni",
+        "openDisputes_one": "{{count}} ancora aperta",
+        "openDisputes_other": "{{count}} ancora aperte",
+        "casazen": "Fatto da CasaZen",
+        "casazenNote": "attività senza di te",
+        "team": "Fatto da te",
+        "teamNote": "attività tue e del tuo team"
+      },
+      "suppliers": {
+        "title": "Fornitori a confronto",
+        "empty": "Nessun intervento affidato a un fornitore nel periodo.",
+        "supplier": "Fornitore",
+        "jobs": "Lavori",
+        "onTime": "Puntuale",
+        "answer": "Risponde in",
+        "cost": "Costo medio",
+        "disputes": "Contestati"
+      },
+      "filings": {
+        "title": "Adempimenti",
+        "none": "Niente da comunicare nel periodo",
+        "alloggiati": "Alloggiati Web",
+        "istat": "ISTAT",
+        "touristTax": "Imposta di soggiorno",
+        "alloggiatiCount_one": "{{done}} su {{total}} entro 24 ore",
+        "alloggiatiCount_other": "{{done}} su {{total}} entro 24 ore",
+        "istatCount_one": "{{done}} invio mensile su {{total}}",
+        "istatCount_other": "{{done}} invii mensili su {{total}}",
+        "touristTaxCount_one": "{{done}} periodo su {{total}} dichiarato",
+        "touristTaxCount_other": "{{done}} periodi su {{total}} dichiarati"
+      },
+      "byMonth": {
+        "title": "Chi ha fatto il lavoro, mese per mese",
+        "description": "Numero di attività",
+        "team": "Tu e il tuo team"
+      }
+    },
+    "owners": {
+      "anonymized": "Proprietario anonimizzato",
+      "title": "Quanto rende ogni proprietario",
+      "description": "Le case con più proprietari sono divise per quota e giorni.",
+      "empty": "Nessun proprietario con un contratto nel periodo.",
+      "columns": {
+        "owner": "Proprietario",
+        "properties": "Case",
+        "due": "Spettante",
+        "perMonth": "Media al mese"
+      },
+      "kpi": {
+        "due": "Spettante ai proprietari",
+        "toTransfer": "Da bonificare ora",
+        "toTransferNote_one": "a {{count}} proprietario",
+        "toTransferNote_other": "a {{count}} proprietari",
+        "statements": "Estratti inviati",
+        "openMonths_one": "{{count}} mese ancora aperto",
+        "openMonths_other": "{{count}} mesi ancora aperti",
+        "owners": "Proprietari",
+        "properties_one": "{{count}} casa",
+        "properties_other": "{{count}} case",
+        "ownNights": "Notti usate da loro",
+        "ownNightsValue": "a prezzo pieno: {{amount}}",
+        "expiring": "Contratti in scadenza",
+        "expiringNone": "nessuno nei prossimi 90 giorni"
+      }
+    },
+    "files": {
+      "kpi": {
+        "owed": "Imposta di soggiorno dovuta",
+        "nights_one": "{{nights}} presenza soggetta",
+        "nights_other": "{{nights}} presenze soggette",
+        "paid": "Versata ai Comuni",
+        "toPay": "Da versare",
+        "withheld": "Ritenute subite",
+        "withheldNote": "dai canali, da portare in dichiarazione"
+      },
+      "taxOfAll": "L'imposta di soggiorno è di tutti gli immobili, anche con il filtro.",
+      "title": "Scarica",
+      "description": "Con i filtri scelti in alto",
+      "everyProperty": "Tutti gli immobili, anche con il filtro",
+      "wholeYear": "Scegli un anno intero, dal 1 gennaio al 31 dicembre.",
+      "open": "Apri",
+      "openNamed": "Apri: {{name}}",
+      "downloadNamed": "Scarica: {{name}}",
+      "tables": "Vedi i report fiscali",
+      "format": {
+        "pdf": "PDF",
+        "csv": "CSV",
+        "xlsx": "Excel"
+      },
+      "names": {
+        "annual": "Riepilogo fiscale per immobile",
+        "withholding": "Ritenute subite",
+        "touristTax": "Imposta di soggiorno per comune e mese",
+        "touristTaxYearEnd": "Imposta di soggiorno, dati di fine anno",
+        "touristTaxSummary": "Imposta di soggiorno, dovuta e versata",
+        "revenue": "Ricavi",
+        "occupancy": "Occupazione",
+        "channels": "Prenotazioni per canale",
+        "collections": "Incassi",
+        "payments": "Pagamenti del mese scorso",
+        "channelCosts": "Costi dei canali",
+        "margins": "Margine per casa",
+        "alloggiati": "Storico delle comunicazioni ad Alloggiati Web"
+      }
+    },
+    "email": {
+      "title": "Ricevilo ogni mese",
+      "description": "Un PDF con i numeri che scegli.",
+      "address": "Email",
+      "when": "Quando",
+      "frequency": {
+        "Monthly": "Il primo giorno del mese",
+        "Weekly": "Ogni lunedì"
+      },
+      "parts": "Che cosa ricevere",
+      "part": {
+        "overview": "Panoramica",
+        "margins": "Margine per casa",
+        "collections": "Incassi da sollecitare"
+      },
+      "enable": "Attiva l'invio",
+      "save": "Salva",
+      "disable": "Disattiva l'invio",
+      "next": "Prossimo invio: {{day}}",
+      "saved": "Invio attivo.",
+      "stopped": "Invio disattivato.",
+      "chooseOne": "Scegli almeno una parte.",
+      "failed": "Non siamo riusciti a salvare. Riprova.",
+      "loadFailed": "Non siamo riusciti a leggere l'invio.",
+      "noAddress": "Serve un indirizzo email nel profilo tuo o di un membro del team."
     }
   }
 }
