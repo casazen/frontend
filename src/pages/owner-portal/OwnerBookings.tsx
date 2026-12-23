@@ -115,7 +115,7 @@ export function OwnerBookings() {
         }
         pillsLabel={t('ownerPortal.bookings.netStatus')}
         pills={NET_STATUS_FILTERS.map((value) => (
-          <FilterPill key={value} aria-pressed={status === value} onClick={() => change({ status: value === 'all' ? null : value })} data-testid={`owner-bookings-status-${value}`}>
+          <FilterPill key={value} className="min-h-11" aria-pressed={status === value} onClick={() => change({ status: value === 'all' ? null : value })} data-testid={`owner-bookings-status-${value}`}>
             {t(`ownerPortal.bookings.statusFilter.${value}`)}
           </FilterPill>
         ))}

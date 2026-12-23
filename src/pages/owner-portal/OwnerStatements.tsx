@@ -350,7 +350,7 @@ export function OwnerStatements() {
           ['statements', 'ownerDocumentDesk.statementsAndSlips', Banknote],
           ['invoices', 'ownerDocumentDesk.invoices', ReceiptText],
         ] as const).map(([value, labelKey, icon]) => (
-          <FilterPill key={value} icon={icon} aria-pressed={view === value} onClick={() => setView(value)}>
+          <FilterPill key={value} className="min-h-11" icon={icon} aria-pressed={view === value} onClick={() => setView(value)}>
             {t(labelKey)}
           </FilterPill>
         ))}
