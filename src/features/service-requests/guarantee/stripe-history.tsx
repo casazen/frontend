@@ -104,6 +104,8 @@ export function StripeHistory({ history, payment, requestId, context, money }: P
                 <span className="tabular-nums">{recovered > 0 && '−'}{money(correction.amountCents)}</span>
               </div>
               {correction.paidAt && <p className="text-muted-foreground">{when(correction.paidAt)}</p>}
+              {correction.chargeId && <p className="mt-1 break-all text-xs">{t(`${key}.chargeId`)} · <code>{correction.chargeId}</code></p>}
+              {correction.paymentIntentId && <p className="break-all text-xs">Payment Intent · <code>{correction.paymentIntentId}</code></p>}
               <StripeDocument doc={correction.invoice} label={t(`${key}.guaranteeInvoice`)} requestId={requestId} context={context} />
             </div>
           </li>

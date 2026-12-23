@@ -322,11 +322,12 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
       stripeHistory: {
         paidAt: '2026-12-18T14:42:00Z',
         refunds: [{ status: 'Succeeded', amountCents: refundedCents, at: '2026-12-23T04:00:00Z' }],
-        guaranteeCorrection: status ? { status, amountCents: 2000, invoice: { reference: 'in_guarantee', number: 'G-01' } } : null,
+        guaranteeCorrection: status ? { status, amountCents: 2000, chargeId: status === 'paid' ? 'ch_correction' : null, invoice: { reference: 'in_guarantee', number: 'G-01' } } : null,
       },
     });
     renderPanel(request);
-    expect((await screen.findByTestId('stripe-net')).textContent).toBe(net);
+    expect(await screen.findByTestId('stripe-net')).toHaveTextContent(new RegExp(`^${net}$`));
+    if (status === 'paid') expect(screen.getByTestId('stripe-history')).toHaveTextContent('ch_correction');
     expect(screen.getByTestId('stripe-history')).toHaveTextContent(status ? 'G-01' : 'riepilogo mensile');
   });
 

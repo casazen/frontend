@@ -21,6 +21,8 @@ export interface HostStripeHistory {
     amountCents: number;
     status: string;
     paidAt?: string | null;
+    paymentIntentId?: string | null;
+    chargeId?: string | null;
   } | null;
   refunds: {
     refundId?: string | null;
