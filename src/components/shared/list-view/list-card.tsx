@@ -14,13 +14,13 @@ export function ListCardBody({ content, title }: { content: ListCardContent; tit
   return (
     <div className="min-w-0">
       {content.cover}
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+      <div className={cn('flex gap-y-1.5', content.oneLine ? 'items-center gap-x-2.5' : 'flex-wrap items-start gap-x-3')}>
         {lead ? <div className={cn("shrink-0 empty:hidden", content.hideLeadOnPhone && "max-md:hidden")}>{lead}</div> : null}
-        <div className="min-w-0 flex-[1_1_12rem]">
-          <div className="break-words text-base font-semibold leading-snug">{title}</div>
-          {sub ? <div className="mt-0.5 break-words text-sm text-foreground/70">{sub}</div> : null}
+        <div className={cn('min-w-0', content.oneLine ? 'flex-1' : 'flex-[1_1_12rem]')}>
+          <div className={cn('break-words font-semibold leading-snug', content.oneLine ? 'text-sm' : 'text-base')}>{title}</div>
+          {sub ? <div className={cn('mt-0.5 break-words text-foreground/70', content.oneLine ? 'text-xs' : 'text-sm')}>{sub}</div> : null}
         </div>
-        {status ? <div className="max-w-full wrap-anywhere">{status}</div> : null}
+        {status ? <div className={content.oneLine ? 'shrink-0' : 'max-w-full wrap-anywhere'}>{status}</div> : null}
       </div>
       {meta && meta.length > 0 ? (
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/70">

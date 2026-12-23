@@ -12222,11 +12222,12 @@
       "Manual": "Manuale",
       "Unknown": "Non verificabile"
     },
-    "title": "Invio a Polizia e ISTAT",
+    "title": "Polizia di Stato, ISTAT e imposta",
     "topic": {
       "Alloggiati": "Alloggiati Web (Polizia)",
       "Istat": "ISTAT (statistiche del turismo)"
-    }
+    },
+    "intro": "Scegli chi invia ogni giorno i dati degli ospiti alla Polizia di Stato: CasaZen con l'invio diretto, il tuo channel manager oppure tu dal portale."
   },
   "comune": {
     "picker": {
@@ -27701,9 +27702,9 @@
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
-          "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato è mostrato in sola lettura, e «Check-in fino alle» si personalizza come «Arrivo dalle» e deve essere dopo di esso. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi.",
-          "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle» (se l'immobile non ne ha uno suo vale quello dell'agenzia, indicato «(predefinito dell'agenzia)» e impostato in Impostazioni › Immobili e annunci › Valori predefiniti), e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (serve un interno diverso; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili › «Archiviati», dove si ripristinano con «Ripristina».",
-          "Quando la funzione è attiva per la tua organizzazione, in Immobili «⋯» in alto (sul telefono «+») › «Esporta» scarica il file immobili-AAAA-MM-GG.csv con gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, stato, indirizzo, CIN e il suo stato, capienze, orari, arrivo tardi con la sua provenienza (immobile o agenzia), valuta e fuso orario."
+          "La pagina dell'immobile mostra in alto codice breve, stato e CIN. In Panoramica «Cosa fare ora» indica il prossimo passo; se ci sono adempimenti aperti trovi una sola riga con «Apri» che porta in Adempimenti. Indirizzo, camere, prezzi, descrizione e servizi sono in fondo, in «Altri dati dell'immobile». Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato è mostrato in sola lettura, e «Check-in fino alle» si personalizza come «Arrivo dalle» e deve essere dopo di esso. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi.",
+          "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle» (se l'immobile non ne ha uno suo vale quello dell'agenzia, indicato «(predefinito dell'agenzia)» e impostato in Impostazioni › Immobili e annunci › Valori predefiniti), e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (servono un nome e un interno diversi; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili con il filtro «Archiviati»: «Ripristina», sulla riga o nella pagina dell'immobile, li riporta negli elenchi dopo la conferma.",
+          "Quando la funzione è attiva per la tua organizzazione, in Immobili «Esporta» in alto (sul telefono «Esporta CSV» sotto l'elenco) scarica il file immobili-AAAA-MM-GG.csv con gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, stato, indirizzo, CIN e il suo stato, capienze, orari, arrivo tardi con la sua provenienza (immobile o agenzia), valuta e fuso orario."
         ]
       },
       "bookings": {
@@ -28028,17 +28029,20 @@
       "searchPlaceholder": "Cerca per nome, città o indirizzo",
       "archived": {
         "show": "Archiviati",
-        "title": "Immobili archiviati",
-        "back": "Torna agli immobili",
         "empty": "Nessun immobile archiviato.",
         "restore": "Ripristina",
-        "sheet": "Apri la scheda",
-        "emptyHint": "Gli immobili che archivi dalla loro scheda compaiono qui e si ripristinano con «Ripristina»."
+        "sheet": "Configura",
+        "emptyHint": "Gli immobili che archivi dalla loro scheda compaiono qui e si ripristinano con «Ripristina».",
+        "since": "Archiviato il {{date}}",
+        "count_one": "{{count}} immobile archiviato",
+        "count_other": "{{count}} immobili archiviati"
       },
       "export": {
         "action": "Esporta",
-        "failed": "Non è stato possibile esportare gli immobili. Riprova."
-      }
+        "failed": "Non è stato possibile esportare gli immobili. Riprova.",
+        "phone": "Esporta CSV"
+      },
+      "priceMissing": "Non impostato"
     },
     "drawer": {
       "address": "Indirizzo",
@@ -28067,7 +28071,10 @@
       "compliance": {
         "waiting": {
           "title": "Un adempimento è in corso"
-        }
+        },
+        "open": "Apri",
+        "several": "{{count}} adempimenti da seguire",
+        "where": "Li trovi tutti in Adempimenti, con scadenze e prossimo passo."
       },
       "heading": "Cosa fare ora",
       "paused": {
@@ -28119,7 +28126,9 @@
         "activity": "Prenotazioni e interventi",
         "ota": "Canali OTA",
         "ical": "Calendari iCal",
-        "documents": "Documenti e adempimenti"
+        "documents": "Documenti e adempimenti",
+        "photoCount_one": "{{count}} foto",
+        "photoCount_other": "{{count}} foto"
       },
       "edit": "Modifica",
       "description": "Descrizione",
@@ -28127,16 +28136,12 @@
       "cinDescription": "Il Codice Identificativo Nazionale (CIN) è obbligatorio ai sensi del D.L. 145/2023 per tutte le strutture ricettive in Italia. Formato: IT + codice ISTAT del comune (6 cifre) + categoria (2 caratteri) + codice alfanumerico (fino a 8 caratteri), es. IT015146C2ABCDEFGH.",
       "editCin": "Modifica CIN",
       "managePricing": "Gestisci i suggerimenti",
-      "amenitiesMore": "Mostra altri {{count}}",
-      "amenitiesLess": "Mostra meno",
       "viewOnPublicSite": "Vedi sul sito pubblico",
       "newBooking": "Nuova prenotazione",
       "allBookings": "Vedi le prenotazioni",
       "fallbackTitle": "Immobile",
-      "onSite": "Sul sito di prenotazione",
       "sections": {
         "channels": "Canali",
-        "data": "Dati dell'immobile",
         "pricing": "Prezzi"
       },
       "tabsLabel": "Sezioni dell'immobile",
@@ -28147,7 +28152,7 @@
         "create": "Crea il QR",
         "createFailed": "Non siamo riusciti a creare il QR. Riprova tra qualche istante.",
         "description": "Stampa il cartello e mettilo in casa: chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte. Per l'ospite è facoltativo e non cambia il suo soggiorno.",
-        "linkLabel": "Indirizzo della pagina di benvenuto",
+        "linkLabel": "Link",
         "loadError": "Non riusciamo a leggere il QR di benvenuto.",
         "loading": "Leggo il QR di benvenuto…",
         "noAddress": "Il QR esiste, ma qui l'indirizzo pubblico del sito non è configurato: non possiamo mostrartelo.",
@@ -28165,10 +28170,9 @@
         "retry": "Riprova",
         "signLine": "Inquadra il codice per lasciarci un contatto e ricevere novità e offerte. È facoltativo.",
         "signTitle": "Benvenuto!",
-        "title": "QR di benvenuto"
+        "title": "QR di benvenuto",
+        "intro": "Chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte."
       },
-      "readMore": "Leggi tutto",
-      "readLess": "Mostra meno",
       "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica».",
       "configure": "Configura l'immobile",
       "sheetStatus": {
@@ -28179,7 +28183,15 @@
         "actions": "Azioni",
         "configure": "Configura",
         "configureSection": "Configura {{section}}"
-      }
+      },
+      "header": {
+        "guests_one": "{{count}} ospite",
+        "guests_other": "{{count}} ospiti",
+        "guestsWithMax_one": "{{count}} ospite (max {{max}})",
+        "guestsWithMax_other": "{{count}} ospiti (max {{max}})"
+      },
+      "archivedNotice": "Archiviato il {{date}}. Non compare negli elenchi né sul sito. Prenotazioni, documenti e distinte restano consultabili.",
+      "published": "Pubblicato"
     },
     "info": {
       "timezone": "Fuso orario",
@@ -28299,14 +28311,20 @@
       "nextCheckIn": "Prossimo check-in",
       "upcomingTitle": "Prossimi soggiorni",
       "upcomingEmpty": "Nessun soggiorno in arrivo per questo immobile.",
-      "upcomingError": "Non riusciamo a leggere i prossimi soggiorni."
+      "upcomingError": "Non riusciamo a leggere i prossimi soggiorni.",
+      "guest": "Ospite",
+      "stay": "Soggiorno",
+      "channel": "Canale"
     },
     "pricing": {
       "title": "Suggerimenti stagionali",
       "on": "ON",
       "off": "OFF",
       "lastAdaptation": "Ultimo calcolo",
-      "nextRun": "Prossimo aggiornamento"
+      "nextRun": "Prossimo aggiornamento",
+      "applyTitle": "Applicare {{count}} prezzi suggeriti?",
+      "applyDescription": "Le notti dal {{from}} al {{to}} prendono il prezzo suggerito.",
+      "loadError": "Non riusciamo a leggere i prezzi suggeriti."
     },
     "edit": {
       "loading": "Caricamento proprietà...",
@@ -28544,6 +28562,30 @@
       "nightly": "Tariffa a notte",
       "nextArrival": "Prossimo arrivo",
       "noArrival": "Nessuno in vista"
+    },
+    "services": {
+      "title": "Pulizie e interventi",
+      "all": "Vedi tutti ({{count}})"
+    },
+    "ape": {
+      "title": "APE",
+      "missing": "L'APE di questo immobile non è ancora tra i documenti: serve per il contratto.",
+      "upload": "Carica l'APE"
+    },
+    "more": {
+      "title": "Altri dati dell'immobile",
+      "address": "Indirizzo"
+    },
+    "police": {
+      "credentialsSince": "Credenziali impostate il {{date}}",
+      "credentialsSet": "Credenziali impostate",
+      "credentialsMissing": "Credenziali Alloggiati Web non impostate",
+      "setCredentials": "Imposta le credenziali",
+      "municipality": "Comune di {{city}}",
+      "perNight": "{{amount}} a persona per notte",
+      "taxSet": "Configurata",
+      "taxMissing": "Tariffa mancante",
+      "setTax": "Imposta la tariffa"
     }
   },
   "propertyBooking": {
@@ -43987,7 +44029,7 @@
       "unarchive": "Ripristina"
     },
     "duplicate": {
-      "title": "Duplica l'immobile",
+      "title": "Duplicare «{{name}}»?",
       "description": "Crea un nuovo immobile con i dati di «{{name}}». Non si copiano CIN, codice regionale, foto, dati catastali e fiscali, guida della casa, codici di accesso, canali, calendari iCal, prenotazioni e proprietari: il nuovo immobile resta da completare.",
       "defaultName": "{{name}} (copia)",
       "name": "Nome del nuovo immobile",
@@ -44000,23 +44042,26 @@
         "nameRequired": "Scrivi il nome del nuovo immobile.",
         "sameAddress": "Esiste già un immobile con questo indirizzo e questo interno: indica un interno diverso.",
         "planLimit": "Hai raggiunto il numero di immobili incluso nel tuo piano.",
-        "failed": "Non siamo riusciti a duplicare l'immobile. Riprova."
+        "failed": "Non siamo riusciti a duplicare l'immobile. Riprova.",
+        "sameName": "Scegli un nome diverso da «{{name}}»."
       }
     },
     "archive": {
-      "title": "Archiviare l'immobile?",
-      "description": "«{{name}}» esce dagli elenchi degli immobili e dal sito di prenotazione; lo storico resta. Puoi ripristinarlo dal filtro «Archiviati» degli immobili.",
+      "title": "Archiviare «{{name}}»?",
+      "description": "L'immobile esce dagli elenchi e dal sito.",
       "confirm": "Archivia",
       "done": "Immobile archiviato.",
       "failed": "Non siamo riusciti ad archiviare l'immobile. Riprova.",
       "errors": {
         "upcomingBookings": "Questo immobile non può essere archiviato: ha una prenotazione (in attesa, confermata o con ospiti già in casa) il cui check-out non è ancora passato.",
         "activeLeases": "Questo immobile non può essere archiviato: ha un contratto di locazione in corso o in preparazione non ancora scaduto."
-      }
+      },
+      "consequenceHistory": "Lo storico resta: prenotazioni, documenti e distinte restano consultabili.",
+      "consequenceRestore": "Puoi ripristinarlo quando vuoi dal filtro «Archiviati»."
     },
     "unarchive": {
-      "title": "Ripristinare l'immobile?",
-      "description": "«{{name}}» torna negli elenchi degli immobili e, se è pubblicato, sul sito di prenotazione.",
+      "title": "Ripristinare «{{name}}»?",
+      "description": "L'immobile torna negli elenchi con i suoi dati e il suo storico.",
       "confirm": "Ripristina",
       "done": "Immobile ripristinato.",
       "failed": "Non siamo riusciti a ripristinare l'immobile. Riprova."

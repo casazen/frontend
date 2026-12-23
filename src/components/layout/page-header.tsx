@@ -27,7 +27,8 @@ import { useStaffPhoneBar } from './use-staff-phone-bar';
 
 interface PageHeaderProps {
   title: string;
-  description?: string;
+  titleAside?: React.ReactNode;
+  description?: React.ReactNode;
   icon?: LucideIcon;
   /** Hidden from screen readers: the title already names what the picture shows. */
   media?: React.ReactNode;
@@ -41,6 +42,7 @@ interface PageHeaderProps {
   sectionTabs?: boolean;
   /** On a phone in the staff console the title is in the top bar: the icon buttons that go next to it, instead of `action`. */
   phoneActions?: React.ReactNode;
+  sectionCounts?: Readonly<Record<string, number | undefined>>;
 }
 
 /**
@@ -60,11 +62,11 @@ interface PageHeaderProps {
  * section right under its head (`NavSectionTabs`): the page does not have to ask for them, and a page that is in no section is
  * unchanged.
  */
-export function PageHeader({ title, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, phoneActions }: PageHeaderProps) {
+export function PageHeader({ title, titleAside, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, sectionCounts, phoneActions }: PageHeaderProps) {
   usePageTitle(title);
   const shell = useAppShell();
 
-  if (!shell && !icon && !media && crumbs === undefined && primary === undefined && !secondary?.length) {
+  if (!shell && !icon && !media && !titleAside && crumbs === undefined && primary === undefined && !secondary?.length) {
     return (
       <>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -90,6 +92,7 @@ export function PageHeader({ title, description, icon, media, status, action, cr
     <>
       <PageHeaderWithTrail
         title={title}
+        titleAside={titleAside}
         description={description}
         icon={icon}
         media={media}
@@ -101,7 +104,7 @@ export function PageHeader({ title, description, icon, media, status, action, cr
         mobilePrimary={mobilePrimary}
         phoneActions={phoneActions}
       />
-      {sectionTabs ? <NavSectionTabs /> : null}
+      {sectionTabs ? <NavSectionTabs pathCounts={sectionCounts} /> : null}
     </>
   );
 }
@@ -123,7 +126,7 @@ function StaffPhonePrimary({ action }: { action: PageHeaderAction }) {
   );
 }
 
-function PageHeaderWithTrail({ title, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar', phoneActions }: PageHeaderProps) {
+function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar', phoneActions }: PageHeaderProps) {
   const { t } = useTranslation();
   const shell = useAppShell();
   const { pathname } = useLocation();
@@ -206,7 +209,14 @@ function PageHeaderWithTrail({ title, description, icon: Icon, media, status, ac
             </span>
           ) : null}
           <div className="min-w-0">
-            <h1 className="workspace-title">{title}</h1>
+            {titleAside ? (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h1 className="workspace-title">{title}</h1>
+                {titleAside}
+              </div>
+            ) : (
+              <h1 className="workspace-title">{title}</h1>
+            )}
             {status ? (
               <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5" data-testid="page-header-status">
                 {status}
