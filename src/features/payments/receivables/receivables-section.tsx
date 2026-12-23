@@ -1,21 +1,15 @@
 import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { isAxiosError } from 'axios';
-import { AlertTriangle, BellRing, CalendarClock, Clock, Inbox, Link2, Loader2, Plus, Send, Store } from 'lucide-react';
-import { toast } from 'sonner';
+import { AlertTriangle, CalendarClock, Clock, Inbox, Link2, Plus, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
-import { copyTextToClipboard } from '@/lib/utils';
 import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
-import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { formatMoney } from '@/lib/money-format';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
-import { useRemindPayment } from '@/queries/use-booking-workspace';
-import { useCreatePaymentLink } from '@/queries/use-bookings';
 import { usePaymentReceivables } from '@/queries/use-payment-receivables';
 import type { PaymentReceivable, PaymentReceivableTotal } from '@/types/payment-receivables.types';
 import {
@@ -30,6 +24,7 @@ import {
   stateOf,
   type ReceivableState,
 } from './receivables-model';
+import { RemindPaymentButton, SendPaymentLinkButton } from './receivable-actions';
 
 const STATE_ICON = { overdue: AlertTriangle, linkSent: Link2, dueSoon: Clock, upcoming: CalendarClock, fromChannel: Store } as const;
 
@@ -55,59 +50,11 @@ function StatePill({ state }: { state: ReceivableState }) {
   );
 }
 
-function RemindButton({ row }: { row: PaymentReceivable }) {
-  const { t } = useTranslation();
-  const remind = useRemindPayment(row.bookingId);
-  const send = async () => {
-    try {
-      await remind.mutateAsync();
-      toast.success(t('stayJourney.panel.payment.reminded'));
-    } catch (failure) {
-      const code = isAxiosError(failure) ? getProblemCode(failure.response?.data) : undefined;
-      if (getHttpStatus(failure) === 429 && (code === undefined || code === 'payment_reminder_too_soon')) toast.warning(t('apiErrors.codes.paymentReminderTooSoon'));
-      else toast.error(getProblemMessage(failure, t) ?? t('stayJourney.panel.payment.remindFailed'));
-    }
-  };
-  return (
-    <Button type="button" size="sm" variant="outline" className="min-h-11 sm:min-h-9" disabled={remind.isPending} onClick={() => void send()}
-      aria-label={t('payment.receivables.actions.remindFor', { name: row.guestName })} data-testid={`receivable-remind-${row.bookingId}`}>
-      {remind.isPending ? <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <BellRing aria-hidden="true" />}
-      {t('payment.receivables.actions.remind')}
-    </Button>
-  );
-}
-
-function SendLinkButton({ row }: { row: PaymentReceivable }) {
-  const { t } = useTranslation();
-  const link = useCreatePaymentLink();
-  const send = () =>
-    link.mutate(row.bookingId, {
-      onSuccess: (made) => {
-        if (made.emailSent) {
-          toast.success(t('booking.create.done.paymentLink.sent'));
-          return;
-        }
-        // The link is a credential given this once: the host copies it from the notice, nothing keeps it.
-        toast.warning(t('booking.create.done.paymentLink.notEmailed'), {
-          action: { label: t('booking.create.done.paymentLink.copy'), onClick: () => void copyTextToClipboard(made.paymentLinkUrl).catch(() => toast.error(t('booking.create.done.paymentLink.copyFailed'))) },
-        });
-      },
-      onError: (failure) => toast.error(getProblemMessage(failure, t) ?? t('booking.create.done.paymentLink.sendFailed')),
-    });
-  return (
-    <Button type="button" size="sm" variant="outline" className="min-h-11 sm:min-h-9" disabled={link.isPending} onClick={send}
-      aria-label={t('payment.receivables.actions.sendLinkFor', { name: row.guestName })} data-testid={`receivable-send-link-${row.bookingId}`}>
-      {link.isPending ? <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Send aria-hidden="true" />}
-      {t('payment.receivables.actions.sendLink')}
-    </Button>
-  );
-}
-
 function RowAction({ row, canRecord, canSendLinks, onRecord, recordHref }: ReceivablesSectionProps & { row: PaymentReceivable }) {
   const { t } = useTranslation();
   const action = actionOf(row);
-  if (action === 'remind' && canSendLinks) return <RemindButton row={row} />;
-  if (action === 'sendLink' && canSendLinks) return <SendLinkButton row={row} />;
+  if (action === 'remind' && canSendLinks) return <RemindPaymentButton bookingId={row.bookingId} guestName={row.guestName} />;
+  if (action === 'sendLink' && canSendLinks) return <SendPaymentLinkButton bookingId={row.bookingId} guestName={row.guestName} />;
   if (action === null || !canRecord) return <span aria-hidden="true">—</span>;
   const label = t('payment.receivables.actions.recordFor', { name: row.guestName });
   return onRecord ? (

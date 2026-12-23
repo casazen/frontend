@@ -65,6 +65,19 @@ const tdNum = `${td} text-right tabular-nums`;
 
 export function FiscalReportsPage() {
   const { t } = useTranslation();
+  return (
+    <AppShell>
+      <div className="space-y-6" data-testid="fiscal-reports-page">
+        <PageHeader title={t('fiscal.reports.title')} description={t('fiscal.reports.description')} />
+        <ReportsPills />
+        <FiscalReportTables />
+      </div>
+    </AppShell>
+  );
+}
+
+export function FiscalReportTables() {
+  const { t } = useTranslation();
   const years = useMemo(() => fiscalYears(), []);
   const [year, setYear] = useState(years[0]);
   const [preset, setPreset] = useState<FiscalPeriodPreset>('year');
@@ -84,91 +97,87 @@ export function FiscalReportsPage() {
     );
 
   return (
-    <AppShell>
-      <div className="space-y-6" data-testid="fiscal-reports-page">
-        <PageHeader title={t('fiscal.reports.title')} description={t('fiscal.reports.description')} />
-        <ReportsPills />
-        <FiscalDisclaimer />
-        <p data-testid="fiscal-pack-label" className="text-sm font-medium">
-          {t('fiscal.reports.packLabel')}
-        </p>
-        <div className="flex flex-wrap items-end gap-4 rounded-xl border bg-surface-2 p-4">
-          <div className="space-y-1">
-            <label htmlFor="fiscal-report-year" className="text-sm font-medium">
-              {t('fiscal.reports.year')}
-            </label>
-            <Select
-              id="fiscal-report-year"
-              data-testid="fiscal-report-year"
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="fiscal-report-period" className="text-sm font-medium">
-              {t('fiscal.reports.period')}
-            </label>
-            <Select
-              id="fiscal-report-period"
-              data-testid="fiscal-report-period"
-              value={preset}
-              onChange={(e) => setPreset(e.target.value as FiscalPeriodPreset)}
-            >
-              {FISCAL_PERIOD_PRESETS.map((p) => (
-                <option key={p} value={p}>
-                  {t(`fiscal.reports.periods.${p}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
+    <>
+      <FiscalDisclaimer />
+      <p data-testid="fiscal-pack-label" className="text-sm font-medium">
+        {t('fiscal.reports.packLabel')}
+      </p>
+      <div className="flex flex-wrap items-end gap-4 rounded-xl border bg-surface-2 p-4">
+        <div className="space-y-1">
+          <label htmlFor="fiscal-report-year" className="text-sm font-medium">
+            {t('fiscal.reports.year')}
+          </label>
+          <Select
+            id="fiscal-report-year"
+            data-testid="fiscal-report-year"
+            value={year}
+            onChange={(e) => setYear(Number(e.target.value))}
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </Select>
         </div>
-
-        <ReportSection
-          kind="annual"
-          title={t('fiscal.reports.annual.title')}
-          description={t('fiscal.reports.annual.description')}
-          query={annual}
-          isEmpty={(d) => d.properties.length === 0}
-          emptyText={t('fiscal.reports.annual.empty')}
-          downloading={download.isPending}
-          onDownload={onDownload}
-        >
-          {(d) => <AnnualTable report={d} />}
-        </ReportSection>
-
-        <ReportSection
-          kind="withholding"
-          title={t('fiscal.reports.withholding.title')}
-          description={t('fiscal.reports.withholding.description')}
-          query={withholding}
-          isEmpty={(d) => d.lines.length === 0}
-          emptyText={t('fiscal.reports.withholding.empty')}
-          downloading={download.isPending}
-          onDownload={onDownload}
-        >
-          {(d) => <WithholdingTables report={d} />}
-        </ReportSection>
-
-        <ReportSection
-          kind="touristTax"
-          title={t('fiscal.reports.touristTax.title')}
-          description={t('fiscal.reports.touristTax.description')}
-          query={touristTax}
-          isEmpty={(d) => d.rows.length === 0}
-          emptyText={t('fiscal.reports.touristTax.empty')}
-          downloading={download.isPending}
-          onDownload={onDownload}
-        >
-          {(d) => <TouristTaxTable report={d} />}
-        </ReportSection>
+        <div className="space-y-1">
+          <label htmlFor="fiscal-report-period" className="text-sm font-medium">
+            {t('fiscal.reports.period')}
+          </label>
+          <Select
+            id="fiscal-report-period"
+            data-testid="fiscal-report-period"
+            value={preset}
+            onChange={(e) => setPreset(e.target.value as FiscalPeriodPreset)}
+          >
+            {FISCAL_PERIOD_PRESETS.map((p) => (
+              <option key={p} value={p}>
+                {t(`fiscal.reports.periods.${p}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
       </div>
-    </AppShell>
+
+      <ReportSection
+        kind="annual"
+        title={t('fiscal.reports.annual.title')}
+        description={t('fiscal.reports.annual.description')}
+        query={annual}
+        isEmpty={(d) => d.properties.length === 0}
+        emptyText={t('fiscal.reports.annual.empty')}
+        downloading={download.isPending}
+        onDownload={onDownload}
+      >
+        {(d) => <AnnualTable report={d} />}
+      </ReportSection>
+
+      <ReportSection
+        kind="withholding"
+        title={t('fiscal.reports.withholding.title')}
+        description={t('fiscal.reports.withholding.description')}
+        query={withholding}
+        isEmpty={(d) => d.lines.length === 0}
+        emptyText={t('fiscal.reports.withholding.empty')}
+        downloading={download.isPending}
+        onDownload={onDownload}
+      >
+        {(d) => <WithholdingTables report={d} />}
+      </ReportSection>
+
+      <ReportSection
+        kind="touristTax"
+        title={t('fiscal.reports.touristTax.title')}
+        description={t('fiscal.reports.touristTax.description')}
+        query={touristTax}
+        isEmpty={(d) => d.rows.length === 0}
+        emptyText={t('fiscal.reports.touristTax.empty')}
+        downloading={download.isPending}
+        onDownload={onDownload}
+      >
+        {(d) => <TouristTaxTable report={d} />}
+      </ReportSection>
+    </>
   );
 }
 
