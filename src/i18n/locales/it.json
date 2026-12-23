@@ -1,5 +1,9 @@
 {
   "supplierCrm": {
+    "noNumber": "Numero assente",
+    "needNumber": "Aggiungi il numero WhatsApp con prefisso nella scheda.",
+    "needProof": "Consenso non registrato. Verificalo prima di inviare.",
+    "saveFirst": "Salva la scheda e riaprila per usare il recapito aggiornato.",
     "chat": "Apri WhatsApp",
     "chatHint": "Modifica la bozza e conferma l’invio in WhatsApp. La chat non aggiorna lo storico del CRM.",
     "send": "Invita o scrivi · {{count}}",

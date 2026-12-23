@@ -1,5 +1,9 @@
 {
   "supplierCrm": {
+    "noNumber": "No number",
+    "needNumber": "Add a WhatsApp number with its country code.",
+    "needProof": "Consent not recorded. Verify before sending.",
+    "saveFirst": "Save and reopen this contact to use the updated details.",
     "chat": "Open WhatsApp",
     "chatHint": "Edit the draft and confirm sending in WhatsApp. Chats are not logged automatically.",
     "send": "Invite or write · {{count}}",
