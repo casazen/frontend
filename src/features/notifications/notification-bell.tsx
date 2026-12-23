@@ -173,13 +173,13 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
             aria-label={label}
             className="relative flex size-11 items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring md:size-10"
           >
-            <Bell aria-hidden="true" className="size-5" />
+            <Bell aria-hidden="true" className="size-5 max-md:size-[22px]" />
             {unread > 0 ? (
               <span
                 data-testid="notification-badge"
                 aria-hidden="true"
                 className={cn(
-                  'pointer-events-none absolute -top-0.5 right-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums ring-2 ring-background',
+                  'pointer-events-none absolute -top-0.5 right-0 inline-flex max-md:right-1 max-md:top-1 max-md:h-[18px] max-md:min-w-[18px] max-md:text-[11px] h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums ring-2 ring-background',
                   shell?.contextKey === 'admin' ? 'bg-[var(--terra-600)] text-white' : 'bg-primary text-primary-foreground',
                 )}
               >

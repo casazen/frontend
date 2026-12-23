@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { getArea } from '@/config/areas';
 import type { AppContextKey } from '@/config/route-manifest';
@@ -14,9 +15,9 @@ vi.mock('@/components/org/org-badge', () => ({ OrgBadge: ({ area }: { area?: App
   <div data-testid="org-badge">{area && <span data-testid="header-area">{i18n.t(getArea(area).nameKey)}</span>}</div>
 ) }));
 
-function renderHeader(props: React.ComponentProps<typeof Header> = {}, { contextKey }: { contextKey?: AppContextKey } = {}) {
+function renderHeader(props: React.ComponentProps<typeof Header> = {}, { contextKey, path = '/' }: { contextKey?: AppContextKey; path?: string } = {}) {
   vi.mocked(useWorkspace).mockReturnValue({ isReady: true } as unknown as ReturnType<typeof useWorkspace>);
-  const header = <Header {...props} />;
+  const header = <MemoryRouter initialEntries={[path]}><Header {...props} /></MemoryRouter>;
   return render(contextKey ? <AppShellContext.Provider value={{ contextKey }}>{header}</AppShellContext.Provider> : header);
 }
 
@@ -30,6 +31,21 @@ describe('Header (UI-05)', () => {
     cleanup();
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+  });
+
+  it('Header_PropertiesPageOnAPhone_KeepsOnlyTheTitleAndTheBell', () => {
+    stubViewportWidth(390);
+    renderHeader(
+      { search: <button type="button">Cerca</button>, notifications: <button type="button">Notifiche</button>, help: <button type="button">Guida</button> },
+      { contextKey: 'short-rent', path: '/app/short-rent/properties' },
+    );
+
+    const header = screen.getByRole('banner');
+    expect(header).toHaveTextContent('Immobili');
+    expect(within(header).getByRole('button', { name: 'Notifiche' })).toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: 'Cerca' })).not.toBeInTheDocument();
+    expect(within(header).queryByTestId('user-menu-trigger')).not.toBeInTheDocument();
+    expect(within(header).queryByTestId('org-badge')).not.toBeInTheDocument();
   });
 
   describe('what is always there', () => {

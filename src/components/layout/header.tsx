@@ -8,7 +8,8 @@ import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useUiStore } from '@/store/ui-store';
 import { useAppShell } from './app-shell-context';
-import { STAFF_PHONE_BAR_ID } from './use-staff-phone-bar';
+import { isPropertiesSection } from './properties-section';
+import { PHONE_TITLE_BAR_ID } from './use-phone-title-bar';
 
 interface HeaderProps {
   /**
@@ -27,11 +28,22 @@ function StaffPhoneTitle() {
   if (pathname === '/app/admin') return <h1 className="truncate">{t('nav.dashboard')}</h1>;
   return (
     <>
-      <div id={STAFF_PHONE_BAR_ID} className="flex min-w-0 flex-1 items-center gap-1 empty:hidden [&:not(:empty)+span]:hidden" />
+      <div id={PHONE_TITLE_BAR_ID} className="flex min-w-0 flex-1 items-center gap-1 empty:hidden [&:not(:empty)+span]:hidden" />
       <span className="flex min-w-0 items-center gap-2">
         <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
         <span className="truncate">{t('areas.admin.name')}</span>
       </span>
+    </>
+  );
+}
+
+/** The title of a page of «Immobili», with the name of the section until the page has written its own. */
+function PropertiesPhoneTitle() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div id={PHONE_TITLE_BAR_ID} className="flex min-w-0 flex-1 items-center gap-1 pl-2 empty:hidden [&:not(:empty)+span]:hidden" />
+      <span className="min-w-0 flex-1 truncate pl-2 text-[17px] font-semibold">{t('property.page.title')}</span>
     </>
   );
 }
@@ -45,6 +57,9 @@ export function Header({ search, notifications, help }: HeaderProps) {
 
   const phoneArea = isPhone ? shell?.contextKey : undefined;
   const staff = shell?.contextKey === 'admin';
+  const { pathname } = useLocation();
+  const properties = isPhone && Boolean(shell) && isPropertiesSection(pathname);
+  const titleOnly = isPhone && (staff || properties);
 
   return (
     <header
@@ -59,9 +74,9 @@ export function Header({ search, notifications, help }: HeaderProps) {
         <span className="flex min-w-0 flex-1 items-center gap-2 pl-2 font-semibold md:hidden">
           <StaffPhoneTitle />
         </span>
-      ) : phoneArea ? <OrgBadge area={phoneArea} /> : null}
-      {/* On a phone the staff finds the search, the guide and the account in «Altro»: the bar keeps the title and the bell. */}
-      {search && !(staff && isPhone) ? (
+      ) : properties ? <PropertiesPhoneTitle /> : phoneArea ? <OrgBadge area={phoneArea} /> : null}
+      {/* On a phone the staff and the pages of «Immobili» have the search, the guide and the account in «Altro»: the bar keeps the title and the bell. */}
+      {search && !titleOnly ? (
         <div data-testid="header-search" className="min-w-0 max-w-2xl flex-[6] max-md:order-1 max-md:flex-none">
           {search}
         </div>
@@ -76,14 +91,14 @@ export function Header({ search, notifications, help }: HeaderProps) {
               <span className="hidden text-sm font-medium lg:inline">{t('guide.button')}</span>
             </Link>
           </Button>
-        ) : help}
+        ) : properties ? <span className="hidden" data-in-more="">{help}</span> : help}
         {staff ? (
           <span className="hidden items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-text md:flex">
             <ShieldCheck className="size-4" aria-hidden />
             {t('admin.dashboard.role')}
           </span>
         ) : phoneArea ? null : <OrgBadge />}
-        {staff && isPhone ? null : <UserMenu />}
+        {titleOnly ? null : <UserMenu />}
       </div>
     </header>
   );

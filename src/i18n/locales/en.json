@@ -18545,7 +18545,8 @@
       "takeNotPossible": "The new version can be taken only when the descriptions changed: here you can keep CasaZen's.",
       "title": "Changed outside CasaZen"
     },
-    "syncDelayed": "Sync delayed"
+    "syncDelayed": "Sync delayed",
+    "site": "Website"
   },
   "listView": {
     "board": {
@@ -28264,7 +28265,8 @@
         "signTitle": "Welcome!",
         "title": "Welcome QR",
         "intro": "Whoever scans it can leave you a contact and choose whether to receive your offers.",
-        "renewNote": "A new QR replaces the old one: the printed one stops working."
+        "renewNote": "A new QR replaces the old one: the printed one stops working.",
+        "introPortal": "Whoever arrives scans the QR and opens the house information and the check-in."
       },
       "noDescription": "No description yet: guests read it on the booking site, write it from «Edit».",
       "configure": "Set up the property",
@@ -28665,7 +28667,10 @@
       "title": "Energy certificate (APE)",
       "missing": "The energy certificate of this property is not among the documents yet: the contract needs it.",
       "upload": "Upload the certificate",
-      "identification": "Code <mono>{{code}}</mono> · energy class {{energyClass}}"
+      "identification": "Code <mono>{{code}}</mono> · <wide>energy </wide>class {{energyClass}}",
+      "readSame": "Read from the APE: code and class are already these.",
+      "readDifferent": "We read these values on the APE, different from the saved ones: check them and save.",
+      "readNothing": "Code and class cannot be read on the document: the saved ones stay."
     },
     "more": {
       "title": "Other property details",

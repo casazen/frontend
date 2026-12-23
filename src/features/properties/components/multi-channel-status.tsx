@@ -12,6 +12,7 @@ import type { ChannelPublishStatus, ListingPropertySummary } from '@/types';
 import { firstStepToFix } from '../wizard/channels-model';
 import { propertyWizardPath } from '../properties-paths';
 import { useChannelName } from './channel-name';
+import { ChannelTag } from './channel-tag';
 import { OutsideChangeDialog } from './outside-change-dialog';
 
 export function SyncDelayedBadge({ className }: { className?: string }) {
@@ -56,12 +57,15 @@ export function ChannelSummary({ propertyId, worstStatus, syncAlert, canWrite }:
 }
 
 interface ChannelsCellProps extends Pick<SummaryProps, 'propertyId' | 'canWrite'> {
+  /** The site of the agency shows the property: it is a channel as the others. */
+  onSite?: boolean;
   summary: ListingPropertySummary | undefined;
   known: boolean;
 }
 
-export function ChannelsCell({ propertyId, summary, known, canWrite }: ChannelsCellProps) {
+export function ChannelsCell({ propertyId, summary, known, canWrite, onSite = false }: ChannelsCellProps) {
   const { t } = useTranslation();
+  const channelName = useChannelName();
 
   if (!known) {
     return (
@@ -72,8 +76,19 @@ export function ChannelsCell({ propertyId, summary, known, canWrite }: ChannelsC
     );
   }
 
-  return summary ? (
-    <ChannelSummary propertyId={propertyId} worstStatus={summary.worstStatus} syncAlert={summary.syncAlert} canWrite={canWrite} />
+  const names = [...(summary?.channels ?? []).map(channelName), ...(onSite ? [t('listingStatus.site')] : [])];
+  // Published everywhere: the names say it all.
+  const status = summary && (names.length === 0 || summary.worstStatus !== 'Published' || summary.syncAlert) ? summary : null;
+
+  return names.length > 0 || status ? (
+    <div className="flex min-w-0 flex-col items-start gap-1">
+      {names.length > 0 ? (
+        <ul data-testid="channel-names">
+          {names.map((name) => <li key={name} className="text-foreground"><ChannelTag name={name} /></li>)}
+        </ul>
+      ) : null}
+      {status ? <ChannelSummary propertyId={propertyId} worstStatus={status.worstStatus} syncAlert={status.syncAlert} canWrite={canWrite} /> : null}
+    </div>
   ) : (
     <span className="text-foreground/70">
       <span aria-hidden="true">—</span>

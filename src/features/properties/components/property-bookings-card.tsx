@@ -12,6 +12,7 @@ import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useBookingList } from '@/queries/use-bookings';
 import type { BookingListItem, PropertyDetailDto } from '@/types';
+import { ChannelTag } from './channel-tag';
 import { propertyBookingsPath, propertyNewBookingPath } from '../properties-paths';
 import { OverviewActions, OverviewCard, QUIET_ACTION } from '@/components/shared/overview-card';
 
@@ -145,15 +146,5 @@ function StayRow({ booking }: { booking: BookingListItem }) {
       <td className={TD}>{booking.source ? <ChannelTag name={bookingSourceName(booking, t)} /> : '—'}</td>
       <td className={TD}><StatusBadge kind="booking" status={booking.status} look="plain" /></td>
     </tr>
-  );
-}
-
-/** The channel as a short code and its name: the code alone is a picture, so only the name is read. */
-function ChannelTag({ name }: { name: string }) {
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <span aria-hidden="true" className="inline-grid h-5 min-w-[22px] shrink-0 place-items-center rounded-[4px] border border-[var(--stone-400)] bg-card px-1 text-[0.6875rem] font-bold leading-none">{name.slice(0, 2)}</span>
-      <span className="min-w-0 break-words">{name}</span>
-    </span>
   );
 }

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getProblemMessage } from '@/lib/api-errors';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 import { openQrPrintSheet, useQrDataUrl } from '@/lib/qr-print-sheet';
@@ -27,6 +28,7 @@ const QR_BOX = 'size-[7.5rem] shrink-0 rounded-md border border-[var(--stone-300
 export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) {
   const { t, i18n } = useTranslation();
   const phone = useMediaQuery(PHONE_QUERY);
+  const { flags } = useFeatureFlags();
   const link = useWelcomeLink(propertyId);
   const create = useCreateWelcomeLink(propertyId);
   const rotate = useRotateWelcomeLink(propertyId);
@@ -162,7 +164,7 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
         <div className="flex items-start gap-3">
           {picture}
           <div className="min-w-0 flex-1 space-y-2">
-            <p className="text-[0.8125rem]">{t('property.detail.welcomeQr.intro')}</p>
+            <p className="text-[0.8125rem]">{t(flags.guestPortal ? 'property.detail.welcomeQr.introPortal' : 'property.detail.welcomeQr.intro')}</p>
             <div className="space-y-1">
               <Label htmlFor="welcome-qr-link" className="text-[0.8125rem]">{t('property.detail.welcomeQr.linkLabel')}</Label>
               <div className="flex items-center gap-2">

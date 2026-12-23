@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import '@/config/detail-kinds';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useCurrentUser } from '@/queries/use-users';
@@ -27,6 +28,7 @@ import { AskCasaZenButton } from '@/features/assistant/ask/ask-trigger';
 import { Header } from './header';
 import { LegalConsentsNotice } from './legal-consents-notice';
 import { MoreSheet } from './more-sheet';
+import { isPropertiesSection } from './properties-section';
 import { RouteFocus } from './route-focus';
 import { SkipLink } from './skip-link';
 
@@ -55,6 +57,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
   const mainRef = useRef<HTMLElement>(null);
   const { org, user } = useCurrentUser();
   const staff = contextKey === 'admin';
+  const properties = isPropertiesSection(useLocation().pathname);
   const navigationContext = staff ? contextKey : requestedNavigation ?? contextKey;
   const organizationName = staff ? null : org?.name ?? null;
   const orgId = staff ? null : org?.id ?? null;
@@ -99,6 +102,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
                 className={cn(
                   'flex min-w-0 flex-1 flex-col px-[var(--workspace-gutter)] pt-[var(--workspace-gutter)] pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] outline-none md:pb-[var(--workspace-gutter)]',
                   'lg:has-[>[data-app-viewport]]:min-h-0 lg:has-[>[data-app-viewport]]:overflow-y-auto',
+                  properties && 'max-md:pt-2.5',
                   mobilePrimaryVisible &&
                     'max-md:pb-[calc(var(--bottom-nav-height)+var(--mobile-primary-height)+env(safe-area-inset-bottom))]',
                 )}

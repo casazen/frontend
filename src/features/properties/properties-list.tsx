@@ -11,7 +11,7 @@ import { propertyStatus, type PropertyStatus } from '@/lib/status-dictionary';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { ListingPropertySummary, Property } from '@/types';
-import { ChannelsCell } from './components/multi-channel-status';
+import { ChannelsCell, ChannelSummary } from './components/multi-channel-status';
 import './components/property-drawer';
 import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
 import {
@@ -88,6 +88,14 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     const stateOf = (property: Property) =>
       property.archivedAt ? <StatusPill icon={Archive}>{t('propertySheet.archivedPill')}</StatusPill> : <PropertyStatePill status={propertyStatus(property)} />;
 
+    /** On a phone the pill of a property to complete says what to do: the whole row leads there. */
+    const phoneStateOf = (property: Property) => {
+      const status = propertyStatus(property);
+      return canWrite && !property.archivedAt && (status === 'Pending' || status === 'Suspended')
+        ? <StatusPill tone="warning">{t('property.list.actions.complete')}</StatusPill>
+        : <span className="[&_svg]:hidden">{stateOf(property)}</span>;
+    };
+
     const placeOf = (property: Property) => {
       const street = [property.address, property.unit?.trim()].filter(Boolean).join(', ');
       return [property.city, street].filter(Boolean).join(' · ');
@@ -96,7 +104,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     const priceOf = (property: Property) => (property.nightlyRate > 0 ? formatCurrency(property.nightlyRate, property.currency) : null);
 
     const channelsOf = (property: Property) => (
-      <ChannelsCell propertyId={property.id} summary={channelSummaries?.get(property.id)} known={channelsKnown} canWrite={canWrite} />
+      <ChannelsCell propertyId={property.id} summary={channelSummaries?.get(property.id)} known={channelsKnown} canWrite={canWrite} onSite={!property.archivedAt && property.siteVisibility === 'Published'} />
     );
 
     const primaryAction = (property: Property): ListRowAction | null => {
@@ -287,8 +295,8 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           lead: <PropertyCode code={property.shortCode} />,
           title: property.name,
           sub: line.filter(Boolean).join(' · '),
-          status: <span className="[&_svg]:hidden">{stateOf(property)}</span>,
-          foot: channelProblem ? channelsOf(property) : undefined,
+          status: phoneStateOf(property),
+          foot: channelProblem ? <ChannelSummary propertyId={property.id} worstStatus={summary.worstStatus} syncAlert={summary.syncAlert} canWrite={canWrite} /> : undefined,
         };
       },
       detail: archived ? undefined : { drawerKind: PROPERTY_DRAWER_KIND },

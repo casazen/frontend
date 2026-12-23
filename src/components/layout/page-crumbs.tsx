@@ -7,9 +7,11 @@ import { cn } from '@/lib/utils';
 
 interface PageCrumbsProps {
   items: PageCrumb[];
+  /** The trail as the boards of «Immobili» draw it: links underlined at rest. */
+  underlined?: boolean;
 }
 
-export function PageCrumbs({ items }: PageCrumbsProps) {
+export function PageCrumbs({ items, underlined = false }: PageCrumbsProps) {
   const { t } = useTranslation();
 
   return (
@@ -23,7 +25,7 @@ export function PageCrumbs({ items }: PageCrumbsProps) {
               {item.to && !isCurrent ? (
                 <Link
                   to={withListReturn(item.to)}
-                  className="truncate rounded-sm outline-none transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  className={cn('truncate rounded-sm outline-none transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring', underlined && 'underline')}
                 >
                   {item.label}
                 </Link>

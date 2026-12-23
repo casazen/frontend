@@ -6,13 +6,13 @@ import '@/i18n/config';
 import { stubViewportWidth } from '@/test/viewport';
 import { AppShellContext } from '../app-shell-context';
 import { PageHeader } from '../page-header';
-import { STAFF_PHONE_BAR_ID } from '../use-staff-phone-bar';
+import { PHONE_TITLE_BAR_ID } from '../use-phone-title-bar';
 
 function renderHeader(contextKey: string, path = '/app/admin/users') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <AppShellContext.Provider value={{ contextKey } as never}>
-        <div id={STAFF_PHONE_BAR_ID} data-testid="bar" />
+        <div id={PHONE_TITLE_BAR_ID} data-testid="bar" />
         <main><PageHeader title="Utenti" description="Descrizione" primary={{ label: 'Invita', icon: UserPlus, to: '/x' }} /></main>
       </AppShellContext.Provider>
     </MemoryRouter>,
@@ -35,6 +35,20 @@ describe('the title of a staff page on a phone', () => {
   it('has the way back on the settings', () => {
     stubViewportWidth(390);
     expect(renderHeader('admin', '/app/admin/settings').getByRole('link', { name: 'Indietro' })).toHaveAttribute('href', '/app/admin');
+  });
+
+  it('of a property is in the top bar with the way back to the list, and is not repeated in the page', () => {
+    stubViewportWidth(390);
+    const bar = renderHeader('short-rent', '/app/short-rent/properties/p1');
+    expect(bar.getByRole('heading', { level: 1, name: 'Utenti' })).toBeVisible();
+    expect(bar.getByRole('link', { name: 'Torna a Immobili' })).toHaveAttribute('href', '/app/short-rent/properties');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByText('Descrizione')).toBeInTheDocument();
+  });
+
+  it('of the other pages of the short lets stays in the page', () => {
+    stubViewportWidth(390);
+    expect(renderHeader('short-rent', '/app/short-rent/bookings').queryByRole('heading')).toBeNull();
   });
 
   it('stays in the page on a computer and in the other areas', () => {

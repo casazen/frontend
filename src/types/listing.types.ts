@@ -171,6 +171,7 @@ export interface ListingPropertySummary {
   propertyId: string;
   worstStatus: ChannelPublishStatus;
   syncAlert: boolean;
+  channels?: string[];
 }
 
 export interface ListingPublishRequest {

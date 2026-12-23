@@ -101,6 +101,26 @@ describe('ChannelsCell (the column «Canali» of the list)', () => {
     expect(screen.getByTestId('channel-summary')).toHaveAttribute('data-status', 'Published');
     expect(screen.queryByText('Non pubblicato')).not.toBeInTheDocument();
   });
+
+  it('theChannelsAreNamed_WithTheSite_AndTheStateIsSaidOnlyWhenItNeedsCare', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <ChannelsCell propertyId="p1" canWrite known onSite summary={{ propertyId: 'p1', worstStatus: 'Published', syncAlert: false, channels: ['airbnb_xml', 'booking_xml'] }} />
+      </MemoryRouter>,
+    );
+    for (const name of ['Airbnb', 'Booking.com', 'Sito']) expect(screen.getByText(name)).toBeInTheDocument();
+    expect(screen.queryByTestId('channel-summary')).not.toBeInTheDocument();
+    unmount();
+
+    render(
+      <MemoryRouter>
+        <ChannelsCell propertyId="p1" canWrite known summary={{ propertyId: 'p1', worstStatus: 'ToFix', syncAlert: false, channels: ['airbnb_xml'] }} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Airbnb')).toBeInTheDocument();
+    expect(screen.getByTestId('channel-summary')).toHaveAttribute('data-status', 'ToFix');
+    expect(screen.queryByText('Sito')).not.toBeInTheDocument();
+  });
 });
 
 describe('MultiChannelStatus (the sheet of the property)', () => {

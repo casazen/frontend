@@ -12,6 +12,7 @@ import { MoreSheet } from '../more-sheet';
 vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
 vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: vi.fn() }));
+vi.mock('@/components/shared/command-palette/command-palette-context', async (load) => ({ ...(await load<object>()), useCommandPalette: () => ({ open: vi.fn() }) }));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: vi.fn() }));
 
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -100,6 +101,23 @@ describe('MoreSheet (UI-04b)', () => {
       expect(within(other).getByRole('group', { name: 'Lingua' })).toBeInTheDocument();
       fireEvent.click(within(other).getByRole('button', { name: 'Esci' }));
       expect(logout).toHaveBeenCalledTimes(1);
+    });
+
+    it('MoreSheet_PropertiesPages_HasTheSearchAndTheGuideThatThePhoneBarLeavesOut', () => {
+      arrange(['short-rent']);
+      renderSheet('short-rent', '/app/short-rent/properties/p1');
+      open();
+      expect(within(sheet()).getByTestId('sheet-search')).toBeInTheDocument();
+      fireEvent.click(within(sheet()).getByTestId('sheet-guide'));
+      expect(useUiStore.getState()).toMatchObject({ guideOpen: true, sidebarOpen: false });
+      useUiStore.setState({ guideOpen: false });
+    });
+
+    it('MoreSheet_OtherPages_DoNotRepeatWhatTheirBarHas', () => {
+      arrange(['short-rent']);
+      renderSheet('short-rent', '/app/short-rent/bookings');
+      open();
+      expect(within(sheet()).queryByTestId('sheet-tools')).not.toBeInTheDocument();
     });
 
     it('MoreSheet_Closed_ShowsNothing', () => {

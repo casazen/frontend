@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { Header } from '../header';
 
@@ -9,7 +10,7 @@ vi.mock('@/components/org/org-badge', () => ({ OrgBadge: () => <div data-testid=
 
 function renderHeader(isReady: boolean) {
   vi.mocked(useWorkspace).mockReturnValue({ isReady } as unknown as ReturnType<typeof useWorkspace>);
-  render(<Header />);
+  render(<MemoryRouter><Header /></MemoryRouter>);
 }
 
 // The e2e logins (e2e/auth.setup.ts, e2e/helpers/auth.ts) wait for this id instead of for the title of a page, so that

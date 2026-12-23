@@ -4,7 +4,7 @@ import { Plus, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlatformIssuanceApi } from '@/api/platform-issuance.api';
 import { PageHeader } from '@/components/layout/page-header';
-import { useStaffPhoneBar } from '@/components/layout/use-staff-phone-bar';
+import { usePhoneTitleBar } from '@/components/layout/use-phone-title-bar';
 import { Button } from '@/components/ui/button';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PlatformDraftDialog } from './platform-draft-dialog';
@@ -22,7 +22,7 @@ interface Props {
 export function PlatformBillingHeader({ refreshing, onRefresh, orgId, phoneActions = false }: Props) {
   const { t } = useTranslation();
   const issuing = useFeatureFlags().flags.platformFiscalAutomation;
-  const onPhone = useStaffPhoneBar() !== null;
+  const onPhone = usePhoneTitleBar() !== null;
   const [creating, setCreating] = useState(false);
   const channel = useQuery({
     queryKey: ['platform-issuance', 'settings'],

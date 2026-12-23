@@ -18545,7 +18545,8 @@
       "takeNotPossible": "La nuova versione si può prendere solo quando sono cambiate le descrizioni: qui puoi tenere quella di CasaZen.",
       "title": "Modificato fuori da CasaZen"
     },
-    "syncDelayed": "Sincronizzazione in ritardo"
+    "syncDelayed": "Sincronizzazione in ritardo",
+    "site": "Sito"
   },
   "listView": {
     "board": {
@@ -28264,7 +28265,8 @@
         "signTitle": "Benvenuto!",
         "title": "QR di benvenuto",
         "intro": "Chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte.",
-        "renewNote": "Un nuovo QR sostituisce il vecchio: quello stampato smette di funzionare."
+        "renewNote": "Un nuovo QR sostituisce il vecchio: quello stampato smette di funzionare.",
+        "introPortal": "Chi arriva inquadra il QR e apre le informazioni della casa e il check-in."
       },
       "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica».",
       "configure": "Configura l'immobile",
@@ -28665,7 +28667,10 @@
       "title": "APE",
       "missing": "L'APE di questo immobile non è ancora tra i documenti: serve per il contratto.",
       "upload": "Carica l'APE",
-      "identification": "Codice <mono>{{code}}</mono> · classe energetica {{energyClass}}"
+      "identification": "Codice <mono>{{code}}</mono> · classe <wide>energetica </wide>{{energyClass}}",
+      "readSame": "Letto dall’APE: codice e classe sono già questi.",
+      "readDifferent": "Nell’APE leggiamo questi valori, diversi da quelli salvati: controllali e salva.",
+      "readNothing": "Codice e classe non si leggono nel documento: restano quelli salvati."
     },
     "more": {
       "title": "Altri dati dell'immobile",

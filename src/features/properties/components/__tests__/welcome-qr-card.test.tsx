@@ -5,7 +5,10 @@ import i18n from '@/i18n/config';
 import { welcomeApi } from '@/api/welcome.api';
 import { httpError } from '@/features/leases/__tests__/lease-test-utils';
 import type { WelcomeLink } from '@/types/welcome.types';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { WelcomeQrCard } from '../welcome-qr-card';
+
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: vi.fn() }));
 
 vi.mock('@/api/welcome.api', () => ({
   welcomeApi: { getLink: vi.fn(), createLink: vi.fn(), rotateLink: vi.fn(), getPage: vi.fn(), submitConsent: vi.fn() },
@@ -36,11 +39,23 @@ describe('WelcomeQrCard', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     vi.clearAllMocks();
+    vi.mocked(useFeatureFlags).mockReturnValue({ flags: {} } as ReturnType<typeof useFeatureFlags>);
   });
 
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  it.each([
+    [false, 'Chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte.'],
+    [true, 'Chi arriva inquadra il QR e apre le informazioni della casa e il check-in.'],
+  ])('WelcomeQrCard_GuestPortal%s_SaysWhatTheQrOpens', async (guestPortal, text) => {
+    vi.mocked(useFeatureFlags).mockReturnValue({ flags: { guestPortal } } as ReturnType<typeof useFeatureFlags>);
+    getLink.mockResolvedValue(active(OLD_URL));
+    renderCard();
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
   it('WelcomeQrCard_ActiveLink_ShowsTheQrAndTheLinkAndCopiesIt', async () => {

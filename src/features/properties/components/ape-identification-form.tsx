@@ -45,6 +45,40 @@ export function ApeIdentificationForm({
   const foundNothing = !hasIdentification && (readHere || apeReadFoundNothing(document.id));
   const [code, setCode] = useState(document.apeCode ?? '');
   const [energyClass, setEnergyClass] = useState(document.apeEnergyClass ?? '');
+  const [readNote, setReadNote] = useState<'same' | 'different' | 'nothing' | null>(null);
+
+  const startEditing = () => {
+    setCode(document.apeCode ?? '');
+    setEnergyClass(document.apeEnergyClass ?? '');
+    setReadNote(null);
+    setEditing(true);
+  };
+
+  const readAgain = () => {
+    setReadNote(null);
+    read.mutate(
+      { propertyId, docId: document.id },
+      {
+        onSuccess: ({ apeReadCode, apeReadEnergyClass }) => {
+          if (!hasIdentification) return;
+          if (!apeReadCode && !apeReadEnergyClass) {
+            setReadNote('nothing');
+            return;
+          }
+          const readCode = apeReadCode ?? document.apeCode ?? '';
+          const readClass = apeReadEnergyClass ?? document.apeEnergyClass ?? '';
+          if (readCode === document.apeCode && readClass === document.apeEnergyClass) {
+            setReadNote('same');
+            return;
+          }
+          setCode(readCode);
+          setEnergyClass(readClass);
+          setReadNote('different');
+          setEditing(true);
+        },
+      },
+    );
+  };
 
   const handleSubmit = async (event: SyntheticEvent) => {
     event.preventDefault();
@@ -52,6 +86,7 @@ export function ApeIdentificationForm({
     try {
       await update.mutateAsync({ propertyId, docId: document.id, data: { code: code.trim(), energyClass: energyClass.trim() } });
       setEditing(false);
+      setReadNote(null);
       onDone?.();
     } catch {
       // useUpdateApeIdentification.onError shows the server's reason.
@@ -61,6 +96,11 @@ export function ApeIdentificationForm({
   if (!editing) {
     const card = look === 'card';
     const buttonClass = card ? 'max-md:flex-1' : 'h-auto p-0';
+    const correct = (
+      <Button type="button" variant={card ? 'ghost' : 'link'} size="sm" className={cn(buttonClass, card && QUIET_ACTION)} disabled={reading} onClick={startEditing}>
+        {hasIdentification ? t('property.documents.apeIdentificationCorrect') : t('property.documents.apeIdentificationEdit')}
+      </Button>
+    );
     return (
       <div className={cn('flex flex-wrap items-center gap-2', card ? 'gap-y-3.5 text-[0.8125rem] max-md:gap-y-2' : 'text-xs')} data-testid={`ape-identification-${document.id}`}>
         {hasIdentification ? (
@@ -77,15 +117,17 @@ export function ApeIdentificationForm({
             {foundNothing ? t('property.documents.apeNotReadable') : t('property.documents.apeIdentificationMissing')}
           </span>
         )}
-        {hasIdentification || reading || readHere ? null : (
-          <Button type="button" variant={card ? 'outline' : 'link'} size="sm" className={buttonClass} onClick={() => read.mutate({ propertyId, docId: document.id })}>
+        {card ? correct : null}
+        {(hasIdentification && !card) || (!card && (reading || readHere)) ? null : (
+          <Button type="button" variant={card ? 'outline' : 'link'} size="sm" className={buttonClass} disabled={reading} onClick={readAgain}>
             {card ? <ScanText aria-hidden="true" className="size-4" /> : null}
             {t('property.documents.apeReadFromDocument')}
           </Button>
         )}
-        <Button type="button" variant={card ? 'ghost' : 'link'} size="sm" className={cn(buttonClass, card && QUIET_ACTION)} disabled={reading} onClick={() => setEditing(true)}>
-          {hasIdentification ? t('property.documents.apeIdentificationCorrect') : t('property.documents.apeIdentificationEdit')}
-        </Button>
+        {card ? null : correct}
+        {readNote === 'same' || readNote === 'nothing' ? (
+          <p role="status" className="w-full text-xs text-foreground/70">{t(readNote === 'same' ? 'property.ape.readSame' : 'property.ape.readNothing')}</p>
+        ) : null}
       </div>
     );
   }
@@ -103,6 +145,7 @@ export function ApeIdentificationForm({
       }}
     >
       <span id={fieldsId} className="sr-only">{t('property.documents.apeIdentificationTitle')}</span>
+      {readNote === 'different' ? <p role="status" className="w-full text-[0.8125rem]">{t('property.ape.readDifferent')}</p> : null}
       <div className="space-y-1">
         <Label htmlFor={codeId}>{t('property.documents.apeCode')}</Label>
         <Input id={codeId} required maxLength={100} value={code} onChange={(e) => setCode(e.target.value)} />
@@ -130,6 +173,9 @@ export function ApeIdentificationForm({
           variant="outline"
           onClick={() => {
             setEditing(false);
+            setReadNote(null);
+            setCode(document.apeCode ?? '');
+            setEnergyClass(document.apeEnergyClass ?? '');
             onDone?.();
           }}
           disabled={update.isPending}

@@ -79,6 +79,8 @@ export interface Property {
    * inferred from the free-text `city`.
    */
   comuneIstatCode?: string | null;
+  /** The two letters of the province of the comune; only on the record of one property. */
+  provinceCode?: string | null;
   regionCode?: string | null;
   /** The CIN is valid and its ISTAT comune differs from `comuneIstatCode`: a non-blocking warning. */
   cinIstatMismatch?: boolean;
@@ -449,6 +451,9 @@ export interface PropertyDocumentDto {
   apeCheck?: ApeCheckOutcome | null;
   apeUnreadFields?: string[] | null;
   apeIdentificationSource?: 'Document' | 'Registry' | null;
+  /** What this reading found, also when the document keeps other values the landlord typed. */
+  apeReadCode?: string | null;
+  apeReadEnergyClass?: string | null;
 }
 
 export type ApeCheckOutcome = 'Verified' | 'Incomplete' | 'NotRecognized' | 'NotChecked' | 'Expired';
