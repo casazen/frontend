@@ -22,7 +22,7 @@ interface HeaderProps {
 function StaffPhoneTitle() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  if (pathname === '/app/admin') return <span className="truncate">{t('nav.dashboard')}</span>;
+  if (pathname === '/app/admin') return <h1 className="truncate">{t('nav.dashboard')}</h1>;
   return (
     <>
       <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
