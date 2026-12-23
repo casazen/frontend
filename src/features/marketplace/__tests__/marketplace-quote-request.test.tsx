@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
-import type { ServiceRequest, SupplierPicker } from '@/types/service-request';
+import type { SupplierPicker } from '@/types/service-request';
 import { SupplierGrid } from '../components/supplier-grid';
 
 const createServiceRequest = vi.hoisted(() => vi.fn());
