@@ -168,7 +168,8 @@ export function ListToolbar<Row>({
     observer.observe(bar);
     return () => observer.disconnect();
   }, [state.chip, i18n.language]);
-  const compact = list.key === 'properties' || bookings;
+  const oneRow = list.key === 'properties';
+  const compact = oneRow || bookings;
   const nFilters = activeFilterCount(state);
   const presets = list.views ?? [];
   const sortable = list.columns.some((column) => column.sort);
@@ -195,13 +196,13 @@ export function ListToolbar<Row>({
   ];
 
   return (
-    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5')} data-testid="list-toolbar">
-      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28")}>
+    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5', oneRow && 'border-b-0 md:flex-row md:flex-wrap md:items-center')} data-testid="list-toolbar">
+      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28", oneRow && "md:contents md:[&>form]:max-w-[18.75rem]")}>
         {list.search ? (
           <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
         ) : null}
 
-        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2")}>
+        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2", oneRow && "md:order-2")}>
           {list.filters && list.filters.length > 0 ? (
             <Button
               ref={filtersButton}
@@ -327,7 +328,7 @@ export function ListToolbar<Row>({
       </div>
 
       {chips.length > 0 ? (
-        <div ref={invoiceStatus ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
+        <div ref={invoiceStatus ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', oneRow && 'md:order-1', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
           {chips.map((chip) => {
             const active = state.chip === chip.id;
             const alarm = chip.urgent === true;
@@ -389,7 +390,7 @@ export function ListToolbar<Row>({
       ) : null}
 
       {tags.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1.5 text-sm" aria-label={t('listView.tags.label')} role="group" data-testid="list-tags">
+        <div className={cn('flex flex-wrap items-center gap-1.5 text-sm', oneRow && 'md:order-3 md:w-full')} aria-label={t('listView.tags.label')} role="group" data-testid="list-tags">
           {tags.map((tag) => (
             <button
               key={tag.id}
