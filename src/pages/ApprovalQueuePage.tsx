@@ -139,6 +139,7 @@ export function ApprovalQueuePage() {
           <>
             {(waiting.length > 0 || decided.length > 0) && (
               <FilterRow
+                testId="approval-filter-row"
                 label={t('listView.filters.title')}
                 pillsLabel={t('approval.filter.type')}
                 pillsTestId="type-filter"

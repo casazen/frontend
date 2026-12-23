@@ -91,6 +91,7 @@ function VerificationQueueList() {
             </Button>
           ) : (
             <FilterRow
+              testId="verification-filter-row"
               label={t('listView.filters.title')}
               pillsLabel={t('verification.filter.deadline')}
               pillsTestId="deadline-filter"
