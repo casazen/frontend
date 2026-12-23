@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, renderHook } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
+import { todayInRome } from '@/lib/stay-dates';
 import { LIST_MAX_DEFAULT_COLUMNS, type ListMenuEntry } from '@/components/shared/list-view/list-types';
 import type { ServiceRequest } from '@/types/service-request';
 import { todayInRome } from '@/lib/stay-dates';
