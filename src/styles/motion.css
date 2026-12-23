@@ -204,6 +204,9 @@
   html[data-motion] .cz-float-late {
     animation: cz-float 3.6s ease-in-out 1.2s infinite;
   }
+  html[data-motion] .cz-card-in {
+    animation: cz-rise 400ms var(--ease-emphasized) calc(var(--card-index, 0) * 70ms) backwards;
+  }
   html[data-motion] .cz-step-in {
     animation: cz-step-in var(--dur-enter) var(--ease-emphasized) both;
   }
