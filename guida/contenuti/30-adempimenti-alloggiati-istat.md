@@ -246,7 +246,7 @@ Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio i
 
 La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta scaricabile per 30 giorni: se non l'hai ancora, la finestra ti spiega come recuperarla. Il file resta nel tuo archivio privato **per cinque anni**, poi viene cancellato.
 
-La scheda **Riepilogo** (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV. La scheda **Prove** elenca i file, con filtri per immobile, tipo e periodo, il pulsante «Scarica» e «Scarica l'archivio (ZIP)».
+La scheda **Riepilogo** (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV da «Filtri». La scheda **Prove** elenca i file con il pulsante «Scarica». Il periodo si sceglie sopra l'elenco; in «Filtri» trovi immobile, tipo e «Scarica l'archivio (ZIP)».
 
 Nel **Riepilogo** le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 

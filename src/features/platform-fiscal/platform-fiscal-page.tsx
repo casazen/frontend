@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/select';
 import { PlatformIssuanceActions } from '@/features/admin/components/platform-issuance-actions';
 import { PlatformInvoiceStatus } from '@/features/admin/components/platform-invoice-status';
 import { invoiceKind } from '@/features/admin/lib/platform-invoice';
+import { FilterPill, FilterRow, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { saveBlobAs } from '@/lib/file-download';
@@ -373,34 +374,34 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
         </h2>
         {scope === 'supplier' && <p className="text-sm text-muted-foreground">{t('platformFiscal.supplierHint')}</p>}
         {staff && (
-          <div className="flex flex-wrap items-end gap-3">
-            <Field label={t('platformFiscal.kind')}>
-              <Select value={kind} onChange={(e) => filter(e.target.value, status)}>
-                {kinds.map((k) => (
-                  <option key={k} value={k}>
-                    {t('platformFiscal.' + (k ? invoiceKind(k) : 'allKinds'))}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label={t('platformFiscal.status')}>
-              <Select value={status} onChange={(e) => filter(kind, e.target.value)}>
-                <option value="">{t('platformFiscal.allStatuses')}</option>
-                {statuses.map((s) => (
-                  <option key={s} value={s}>
-                    {s === 'review' ? t('admin.billing.draftFilter') : t('admin.billing.status.' + s)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Button
-              variant={status === 'rejected' ? 'default' : 'outline'}
-              onClick={() => filter('', 'rejected')}
-            >
-              <Inbox aria-hidden size={16} />
-              {t('platformFiscal.rejections')}
-            </Button>
-          </div>
+          <FilterRow
+            label={t('listView.filters.title')}
+            pillsLabel={t('platformFiscal.status')}
+            pillsTestId="platform-fiscal-status"
+            pills={['', ...statuses].map((value) => (
+              <FilterPill key={value || 'all'} aria-pressed={status === value} onClick={() => filter(kind, value)} data-testid={`platform-fiscal-status-${value || 'all'}`}>
+                {t(value === '' ? 'platformFiscal.allStatuses' : value === 'review' ? 'admin.billing.draftFilter' : 'admin.billing.status.' + value)}
+              </FilterPill>
+            ))}
+            end={
+              <FiltersMenu count={kind ? 1 : 0} onClear={kind || status ? () => filter('', '') : undefined} triggerTestId="platform-fiscal-filters-button" panelTestId="platform-fiscal-filters-panel">
+                <Field label={t('platformFiscal.kind')}>
+                  <Select value={kind} onChange={(e) => filter(e.target.value, status)}>
+                    {kinds.map((k) => (
+                      <option key={k} value={k}>
+                        {t('platformFiscal.' + (k ? invoiceKind(k) : 'allKinds'))}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <FiltersSection title={t('listView.views.button')}>
+                  <FiltersItem icon={Inbox} aria-pressed={status === 'rejected' && kind === ''} onClick={() => filter('', 'rejected')}>
+                    {t('platformFiscal.rejections')}
+                  </FiltersItem>
+                </FiltersSection>
+              </FiltersMenu>
+            }
+          />
         )}
         {result.isError ? (
           <p role="alert">

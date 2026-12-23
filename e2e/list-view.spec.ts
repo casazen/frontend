@@ -25,7 +25,7 @@ const list = (page: Page) => page.getByTestId('dev-list');
 const table = (page: Page) => page.getByRole('table', { name: 'Prenotazioni' });
 const cards = (page: Page) => page.getByRole('list', { name: 'Prenotazioni' });
 const searchBox = (page: Page) => page.getByRole('searchbox', { name: 'Cerca prenotazioni' });
-const chip = (page: Page, name: RegExp | string) => page.getByRole('button', { name, exact: typeof name === 'string' });
+const chip = (page: Page, name: RegExp) => page.getByTestId('list-chips').getByRole('button', { name });
 
 async function guestsInTable(page: Page) {
   return (await table(page).locator('th[scope="row"] [data-list-opener]').allInnerTexts()).map((text) => text.trim());
@@ -33,6 +33,13 @@ async function guestsInTable(page: Page) {
 
 const expectGuests = (page: Page, expected: string[]) => expect.poll(() => guestsInTable(page)).toEqual(expected);
 const expectGuestCount = (page: Page, count: number) => expect.poll(async () => (await guestsInTable(page)).length).toBe(count);
+
+async function openFilters(page: Page) {
+  await page.getByTestId('list-filters-button').click();
+  const panel = page.getByTestId('list-filters-panel');
+  await expect(panel).toBeVisible();
+  return panel;
+}
 
 const rowOf = (page: Page, guest: string) => table(page).getByRole('row').filter({ has: page.getByRole('button', { name: guest, exact: true }) });
 
@@ -44,7 +51,7 @@ async function openMenuWithKeyboard(button: Locator) {
 test.describe('the state of the list is in the address', () => {
   test('the quick filter, the search and Back: each view has its own address and Back gives the one before', async ({ page }) => {
     await openList(page);
-    await expect(chip(page, 'In arrivo')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(page, /^In arrivo/)).toHaveAttribute('aria-pressed', 'true');
     await expectGuestCount(page, 7);
 
     await chip(page, /^Da confermare/).click();
@@ -67,7 +74,7 @@ test.describe('the state of the list is in the address', () => {
     await expectGuests(page, ['Sofia Marino', 'Elena Gatti']);
     await page.goBack();
     await expect(page).toHaveURL(/\/dev\/list-view$/);
-    await expect(chip(page, 'In arrivo')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(page, /^In arrivo/)).toHaveAttribute('aria-pressed', 'true');
 
     await page.goForward();
     await page.goForward();
@@ -89,7 +96,7 @@ test.describe('the state of the list is in the address', () => {
   test('what is not valid in the address is ignored, and the list is the plain one', async ({ page }) => {
     await openList(page, 1280, '?chip=nope&f_property=castle&f_arrival=ieri&f_channel=nave&sort=email:sideways&cols=niente&view=colonne&page=-2');
 
-    await expect(chip(page, 'In arrivo')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(page, /^In arrivo/)).toHaveAttribute('aria-pressed', 'true');
     await expectGuestCount(page, 7);
     await expect(page.getByRole('button', { name: /^Filtri$/ })).toBeVisible();
     await expect(table(page).getByRole('columnheader', { name: 'Date' })).toHaveAttribute('aria-sort', 'ascending');
@@ -99,14 +106,14 @@ test.describe('the state of the list is in the address', () => {
   test('the parameters of the page that are not the list are left alone', async ({ page }) => {
     await openList(page, 1280, '?scenario=refreshing');
 
-    await chip(page, 'Concluse').click();
+    await chip(page, /^Concluse/).click();
 
     await expect(page).toHaveURL(/\?scenario=refreshing&chip=done$/);
   });
 });
 
 test.describe('the filters', () => {
-  test('a drawer with the number of results, tags that take a filter away, and "Azzera i filtri"', async ({ page }) => {
+  test('a panel with the number of results, the number of filters on its button, and "Azzera i filtri"', async ({ page }) => {
     await openList(page);
 
     await page.getByRole('button', { name: 'Filtri' }).click();
@@ -122,12 +129,13 @@ test.describe('the filters', () => {
     await expect(page).toHaveURL(/\?f_property=trullo&f_channel=airbnb%2Cmanual$/);
     await expectGuests(page, ['Elena Gatti', 'Luigi Verdi']);
     await expect(page.getByRole('button', { name: 'Filtri · 2' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Rimuovi il filtro: Immobile: Trullo dei Sogni' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Rimuovi il filtro: Canale: Airbnb, A mano' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Rimuovi il filtro: Immobile: Trullo dei Sogni' }).click();
+    await openFilters(page);
+    await panel.getByLabel('Immobile').selectOption('');
+    await panel.getByTestId('list-filters-apply').click();
     await expect(page).toHaveURL(/\?f_channel=airbnb%2Cmanual$/);
 
+    await openFilters(page);
     await page.getByTestId('list-clear').click();
     await expect(page).toHaveURL(/\?chip=all$/);
     await expectGuestCount(page, 14);
@@ -165,17 +173,17 @@ test.describe('the filters', () => {
 test.describe('the views', () => {
   test('a view of the list, and a view of the person that stays after a refresh, and goes with a way back', async ({ page }) => {
     await openList(page);
-    await page.getByTestId('list-views-button').click();
-    await page.getByRole('menuitemradio', { name: 'Arrivi dei prossimi 7 giorni' }).click();
+    await openFilters(page);
+    await page.getByRole('button', { name: 'Arrivi dei prossimi 7 giorni' }).click();
     await expect(page).toHaveURL(/\?f_arrival=2026-10-09\.\.2026-10-16$/);
     await expectGuestCount(page, 5);
-    await page.getByTestId('list-views-button').click();
-    await expect(page.getByRole('menuitemradio', { name: 'Arrivi dei prossimi 7 giorni' })).toBeChecked();
+    await openFilters(page);
+    await expect(page.getByRole('button', { name: 'Arrivi dei prossimi 7 giorni' })).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
 
     await page.goto(`${DEV_PAGE}?chip=all&f_property=trullo`, { waitUntil: 'domcontentloaded' });
-    await page.getByTestId('list-views-button').click();
-    await page.getByRole('menuitem', { name: 'Salva questa vista…' }).click();
+    await openFilters(page);
+    await page.getByRole('button', { name: 'Salva questa vista…' }).click();
     const dialog = page.getByRole('dialog', { name: 'Salva questa vista' });
     await dialog.getByRole('button', { name: 'Salva la vista' }).click();
     await expect(dialog.getByRole('alert')).toHaveText('Scrivi un nome per la vista.');
@@ -184,19 +192,19 @@ test.describe('the views', () => {
     await expect(page.getByText('Vista «Solo il Trullo» salvata')).toBeVisible();
 
     await page.goto(`${DEV_PAGE}?chip=cancelled`, { waitUntil: 'domcontentloaded' });
-    await page.getByTestId('list-views-button').click();
-    await page.getByRole('menuitemradio', { name: 'Solo il Trullo' }).click();
+    await openFilters(page);
+    await page.getByRole('button', { name: 'Solo il Trullo', exact: true }).click();
     await expect(page).toHaveURL(/\?chip=all&f_property=trullo$/);
 
-    await page.getByTestId('list-views-button').click();
-    await page.getByRole('menuitem', { name: 'Elimina una vista salvata…' }).click();
+    await openFilters(page);
+    await page.getByRole('button', { name: 'Elimina una vista salvata…' }).click();
     await page.getByRole('dialog', { name: 'Elimina una vista' }).getByRole('button', { name: 'Elimina la vista: Solo il Trullo' }).click();
     await expect(page.getByText('Vista «Solo il Trullo» eliminata')).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Elimina una vista' }).getByText('Non hai ancora salvato nessuna vista.')).toBeVisible();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Annulla' }).click();
-    await page.getByTestId('list-views-button').click();
-    await expect(page.getByRole('menuitemradio', { name: 'Solo il Trullo' })).toBeVisible();
+    await openFilters(page);
+    await expect(page.getByRole('button', { name: 'Solo il Trullo', exact: true })).toBeVisible();
   });
 });
 
@@ -209,9 +217,9 @@ test.describe('the CSV', () => {
 
   test('saves what is on the screen: the columns, the filters, in the way of Excel, with a formula written as text', async ({ page }) => {
     await openList(page, 1280, '?chip=all');
-    await openMenuWithKeyboard(page.getByRole('button', { name: 'Colonne, ordine ed esportazione' }));
+    await openFilters(page);
 
-    const file = await download(page, () => page.getByRole('menuitem', { name: 'Esporta 14 righe (CSV)' }).click());
+    const file = await download(page, () => page.getByRole('button', { name: 'Esporta 14 righe (CSV)' }).click());
 
     expect(file.name).toMatch(/^prenotazioni-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(file.mark).toEqual([0xef, 0xbb, 0xbf]);
@@ -226,9 +234,9 @@ test.describe('the CSV', () => {
 
   test('follows the filters and the columns the person has on', async ({ page }) => {
     await openList(page, 1280, '?chip=all&f_property=masseria&cols=guest,email');
-    await openMenuWithKeyboard(page.getByRole('button', { name: 'Colonne, ordine ed esportazione' }));
+    await openFilters(page);
 
-    const file = await download(page, () => page.getByRole('menuitem', { name: /^Esporta \d+ righe \(CSV\)$/ }).click());
+    const file = await download(page, () => page.getByRole('button', { name: /^Esporta \d+ righe \(CSV\)$/ }).click());
 
     const lines = file.text.split('\r\n');
     expect(lines[0]).toBe('"Ospite e immobile";"Email"');
@@ -285,9 +293,9 @@ test.describe('actions on many rows', () => {
     await table(page).getByRole('checkbox', { name: 'Mario Rossi' }).check();
     await expect(page.getByRole('region', { name: 'Azioni sulle righe selezionate' })).toBeVisible();
 
-    await chip(page, 'Concluse').click();
+    await chip(page, /^Concluse/).click();
     await expect(page.getByRole('region', { name: 'Azioni sulle righe selezionate' })).toBeHidden();
-    await chip(page, 'Tutte').click();
+    await chip(page, /^Tutte/).click();
     await expect(table(page).getByRole('checkbox', { name: 'Mario Rossi' })).not.toBeChecked();
   });
 });
@@ -330,7 +338,7 @@ test.describe('the columns by state', () => {
     await page.getByRole('button', { name: 'Colonne', exact: true }).click();
     await expect(page).toHaveURL(/\?view=board$/);
     await expect(page.getByTestId('list-board')).toBeVisible();
-    await expect(chip(page, 'Tutte')).toHaveAttribute('aria-pressed', 'true');
+    await expect(chip(page, /^Tutte/)).toHaveAttribute('aria-pressed', 'true');
 
     await openMenuWithKeyboard(page.getByRole('button', { name: 'Sposta o altre azioni: Sofia Marino' }));
     await page.getByRole('menuitem', { name: 'Sposta in «Concluse»' }).click();
@@ -464,11 +472,9 @@ test.describe('on a phone', () => {
 
       for (const target of [
         page.getByRole('button', { name: 'Filtri' }),
-        page.getByTestId('list-views-button'),
-        page.getByTestId('list-more-button'),
         page.getByTestId('list-layout-list'),
         page.getByTestId('list-layout-board'),
-        chip(page, 'Tutte'),
+        chip(page, /^Tutte/),
         chip(page, /^Da confermare/),
         cardOf(page, 'ZS-1003').getByRole('button', { name: 'Registra arrivo' }),
         cardOf(page, 'ZS-1003').getByRole('button', { name: 'Altre azioni: Mario Rossi' }),
@@ -524,8 +530,8 @@ test.describe('on a phone', () => {
     await openList(page, 390, '?chip=all', 800);
     await expect(cards(page).getByRole('checkbox')).toHaveCount(0);
 
-    await page.getByTestId('list-more-button').click();
-    await page.getByRole('menuitem', { name: 'Seleziona più righe' }).click();
+    await openFilters(page);
+    await page.getByRole('button', { name: 'Seleziona più righe' }).click();
     await expect(page.getByTestId('list-select-hint')).toContainText('Tocca le righe che vuoi selezionare.');
     await expect(cards(page).getByRole('checkbox').first()).toBeVisible();
 
@@ -566,8 +572,8 @@ test.describe('accessibility', () => {
     test(`the list with rows selected, and the bar of the actions, has no violation at ${width} px`, async ({ page }) => {
       await openList(page, width, '?chip=all');
       if (width < 768) {
-        await page.getByTestId('list-more-button').click();
-        await page.getByRole('menuitem', { name: 'Seleziona più righe' }).click();
+        await openFilters(page);
+        await page.getByRole('button', { name: 'Seleziona più righe' }).click();
         await cards(page).getByRole('checkbox', { name: 'Mario Rossi' }).check();
       } else {
         await table(page).getByRole('checkbox', { name: 'Mario Rossi' }).check();
@@ -604,27 +610,15 @@ test.describe('accessibility', () => {
       await expectNoAxeViolations(page, { include: '[role="dialog"]' });
       await page.keyboard.press('Escape');
 
-      await openMenuWithKeyboard(page.getByTestId('list-more-button'));
-      await page.getByRole('menuitem', { name: 'Scegli le colonne…' }).click();
+      await openFilters(page);
+      await page.getByRole('button', { name: 'Scegli le colonne…' }).click();
       await expect(page.getByRole('dialog', { name: 'Colonne dell’elenco' })).toBeVisible();
       await untilStill(page);
       await expectNoAxeViolations(page, { include: '[role="dialog"]' });
     });
 
-    test(`the menus (of the list, of the views, of a row) have no violation at ${width} px`, async ({ page }) => {
+    test(`the menu of a row has no violation at ${width} px`, async ({ page }) => {
       await openList(page, width, '?chip=all');
-
-      await openMenuWithKeyboard(page.getByTestId('list-more-button'));
-      await expect(page.getByRole('menu')).toBeVisible();
-      await untilStill(page);
-      await expectNoAxeViolations(page, { include: '[role="menu"]' });
-      await page.keyboard.press('Escape');
-
-      await page.getByTestId('list-views-button').click();
-      await expect(page.getByRole('menu')).toBeVisible();
-      await untilStill(page);
-      await expectNoAxeViolations(page, { include: '[role="menu"]' });
-      await page.keyboard.press('Escape');
 
       await openMenuWithKeyboard(page.getByRole('button', { name: 'Altre azioni: Mario Rossi' }).first());
       await expect(page.getByRole('menu')).toBeVisible();

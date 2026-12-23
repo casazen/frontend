@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, FileSignature, Search, UserPlus } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { ArrowRight, FileSignature, Home, Mail, UserPlus } from 'lucide-react';
+import { FilterPill, FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -55,12 +55,21 @@ function OwnersBody() {
   const [unassigned, setUnassigned] = useState(false);
   const [query, setQuery] = useState('');
   const { flags } = useFeatureFlags();
+  const secondary = [
+    ...(configure ? [configure] : []),
+    ...(canAdd
+      ? [
+          { label: t('financeFlow.shares'), icon: Home, to: `${OWNER_ONBOARDING_PATH}#phase-shares`, testId: 'owners-shares' },
+          { label: t('financeFlow.invites'), icon: Mail, to: `${OWNER_ONBOARDING_PATH}#phase-portal`, testId: 'owners-invites' },
+        ]
+      : []),
+  ];
   const header = (
     <PageHeader
       title={t('owners.title')}
       crumbs="auto"
       primary={canAdd ? { label: t('owners.add'), icon: UserPlus, to: OWNER_ONBOARDING_PATH, testId: 'owners-add' } : undefined}
-      secondary={configure ? [configure] : undefined}
+      secondary={secondary.length > 0 ? secondary : undefined}
     />
   );
 
@@ -92,24 +101,40 @@ function OwnersBody() {
     <div className="space-y-6" data-testid="owners-page">
       {header}
       <PlainSection title={t('owners.list.title')} count={filtered.length} data-testid="owners-list">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <label className="relative block min-w-0 max-w-md flex-auto">
-            <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-foreground/70" />
-            <span className="sr-only">{t('owners.list.search')}</span>
-            <Input type="search" className="min-h-11 ps-9" value={query} placeholder={t('owners.list.searchPlaceholder')} onChange={event => { setQuery(event.target.value); setShowAll(false); }} data-testid="owners-search" />
-          </label>
-          {withoutHomes > 0 || unassigned ? (
-            <Button type="button" size="sm" variant={unassigned ? 'default' : 'outline'} aria-pressed={unassigned} onClick={() => { setUnassigned(!unassigned); setShowAll(false); }}>
-              {t('financeFlow.unassigned', { count: withoutHomes })}
-            </Button>
-          ) : null}
-          {canAdd ? (
-            <>
-              <Link className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline" to={OWNER_ONBOARDING_PATH + '#phase-shares'}>{t('financeFlow.shares')}</Link>
-              <Link className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline" to={OWNER_ONBOARDING_PATH + '#phase-portal'}>{t('financeFlow.invites')}</Link>
-            </>
-          ) : null}
-        </div>
+        <FilterRow
+          label={t('listView.filters.title')}
+          search={
+            <FilterSearchInput
+              label={t('owners.list.search')}
+              placeholder={t('owners.list.searchPlaceholder')}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setShowAll(false);
+              }}
+              data-testid="owners-search"
+            />
+          }
+          pillsLabel={t('listView.chips.label')}
+          pills={
+            withoutHomes > 0 || unassigned
+              ? [false, true].map((value) => (
+                  <FilterPill
+                    key={String(value)}
+                    aria-pressed={unassigned === value}
+                    count={value ? withoutHomes : list.length}
+                    onClick={() => {
+                      setUnassigned(value);
+                      setShowAll(false);
+                    }}
+                    data-testid={value ? 'owners-filter-unassigned' : 'owners-filter-all'}
+                  >
+                    {t(value ? 'financeFlow.unassigned' : 'listView.filters.all')}
+                  </FilterPill>
+                ))
+              : null
+          }
+        />
         {shown.length ? (
           <div>
             {showShares ? (

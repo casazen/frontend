@@ -165,7 +165,7 @@ describe('the list «Da incassare»', { timeout: 20000 }, () => {
     await waitFor(() => expect(paymentReceivablesApi.list).toHaveBeenCalledWith({ filter: 'overdue', page: 1, pageSize: 50 }));
     expect(screen.getByRole('button', { name: 'Scaduti' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('search').textContent).toContain('rf=overdue');
-    fireEvent.click(screen.getByRole('button', { name: 'Scaduti' }));
+    fireEvent.click(screen.getByTestId('receivables-filter-all'));
     await waitFor(() => expect(screen.getByTestId('search').textContent).not.toContain('rf='));
   });
 
@@ -175,16 +175,15 @@ describe('the list «Da incassare»', { timeout: 20000 }, () => {
     });
     renderPage(true);
     await screen.findByTestId('receivables-EUR-table');
-    expect(screen.getByRole('button', { name: 'Scaduti 3' })).toBeInTheDocument();
-    expect(screen.getByTestId('receivables-filter-link_sent-count')).toHaveTextContent('1');
-    expect(screen.getByRole('button', { name: 'Dal canale 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Scaduti.*3 elementi$/ })).toBeInTheDocument();
+    expect(screen.getByTestId('receivables-filter-link_sent')).toHaveAccessibleName(/1 elemento$/);
+    expect(screen.getByRole('button', { name: /^Dal canale.*1 elemento$/ })).toBeInTheDocument();
     cleanup();
 
     vi.mocked(paymentReceivablesApi.list).mockResolvedValue(PAGE);
     renderPage(true);
     await screen.findByTestId('receivables-EUR-table');
     expect(screen.getByRole('button', { name: 'Scaduti' })).toBeInTheDocument();
-    expect(screen.queryByTestId('receivables-filter-overdue-count')).not.toBeInTheDocument();
   });
 
   it('pages through the rows', async () => {

@@ -154,7 +154,7 @@ La regola vale in base al giorno di **partenza** (check-out) del soggiorno. I me
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
 6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
-7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale» aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
+7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale», nel menu «⋯» in alto, aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
 
 Se non hai ancora nessun proprietario e puoi aggiungerne, la pagina ti porta da sola al passo «Proprietari e rendiconti».
 

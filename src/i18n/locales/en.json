@@ -12138,10 +12138,6 @@
         "option_one": "At least {{count}} stay",
         "option_other": "At least {{count}} stays"
       },
-      "panel": {
-        "button": "Filters",
-        "buttonActive": "Filters ({{active}})"
-      },
       "region": "Search and filter the guests",
       "search": {
         "hint": "Type a part of the name, or the whole e-mail address or phone number.",
@@ -18138,6 +18134,7 @@
       "clear": "Clear",
       "dateOrder": "The start date is after the end date.",
       "description": "Narrow the list down, choose a view or change columns and order.",
+      "export": "Export",
       "from": "From",
       "show": "Show the results",
       "showCount_one": "Show {{count}} result",
@@ -19656,11 +19653,8 @@
       "count_other": "{{count}} suppliers"
     },
     "filters": {
-      "open": "Filters",
       "title": "Filters and order",
-      "description": "Choose how to order the suppliers and whether to see only the verified ones.",
-      "done_one": "Show {{count}} supplier",
-      "done_other": "Show {{count}} suppliers"
+      "description": "Choose how to order the suppliers."
     },
     "card": {
       "activate": "Activate",
@@ -42488,7 +42482,7 @@
   "financeFlow": {
     "findDocument": "Search by title, type or property",
     "completeSetting": "Complete {{label}}",
-    "unassigned": "No properties ({{count}})",
+    "unassigned": "No properties",
     "shares": "Properties and shares",
     "invites": "Portal invitations",
     "openMandate": "Agreement for {{owner}}",

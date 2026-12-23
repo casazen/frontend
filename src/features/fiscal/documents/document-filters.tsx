@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { FilterPill, FilterRow, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -9,6 +10,7 @@ import {
   DOCUMENT_SOURCE_OPTIONS,
   DOCUMENT_STATUS_OPTIONS,
   hasActiveFilters,
+  secondaryFilterCount,
   type DocumentFilters,
   type PeriodProblem,
 } from './document-model';
@@ -24,9 +26,36 @@ export function DocumentFilterBar({ filters, problem, onChange, onReset }: Docum
   const { t } = useTranslation();
   const set = (part: keyof DocumentFilters, value: string) => onChange({ ...filters, [part]: value });
 
+  const [open, setOpen] = useState(false);
+  const alert = problem ? (
+    <p role="alert" className="text-sm text-destructive" data-testid="fiscal-documents-period-problem" data-problem={problem}>
+      {t(problem === 'order' ? 'fiscalDocuments.list.filters.dateOrder' : 'fiscalDocuments.list.filters.dateRange')}
+    </p>
+  ) : null;
+
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5" data-testid="fiscal-documents-filters">
-      <div role="group" aria-label={t('fiscalDocuments.list.filters.label')} className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="space-y-2" data-testid="fiscal-documents-filters">
+      <FilterRow
+        label={t('fiscalDocuments.list.filters.label')}
+        pillsLabel={t('fiscalDocuments.list.filters.status')}
+        pillsTestId="fiscal-documents-status"
+        pills={['', ...DOCUMENT_STATUS_OPTIONS].map((status) => (
+          <FilterPill key={status || 'all'} aria-pressed={filters.status === status} onClick={() => set('status', status)} data-testid={`fiscal-documents-status-${status || 'all'}`}>
+            {t(status ? `fiscalDocuments.list.filters.statuses.${status}` : 'fiscalDocuments.list.filters.all')}
+          </FilterPill>
+        ))}
+        end={
+          <FiltersMenu
+            open={open}
+            onOpenChange={setOpen}
+            count={secondaryFilterCount(filters)}
+            onClear={hasActiveFilters(filters) ? onReset : undefined}
+            clearLabel={t('fiscalDocuments.list.filters.reset')}
+            clearTestId="fiscal-documents-reset"
+            triggerTestId="fiscal-documents-filters-button"
+            panelTestId="fiscal-documents-filters-panel"
+          >
+            <FiltersFields>
         <Field label={t('fiscalDocuments.list.filters.from')} className="min-w-0">
           <Input
             type="date"
@@ -67,28 +96,12 @@ export function DocumentFilterBar({ filters, problem, onChange, onReset }: Docum
             ))}
           </Select>
         </Field>
-        <Field label={t('fiscalDocuments.list.filters.status')} className="min-w-0">
-          <Select value={filters.status} onChange={(event) => set('status', event.target.value)} data-testid="fiscal-documents-status">
-            <option value="">{t('fiscalDocuments.list.filters.all')}</option>
-            {DOCUMENT_STATUS_OPTIONS.map((status) => (
-              <option key={status} value={status}>
-                {t(`fiscalDocuments.list.filters.statuses.${status}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        {hasActiveFilters(filters) ? (
-          <Button type="button" variant="ghost" size="sm" onClick={onReset} data-testid="fiscal-documents-reset">
-            {t('fiscalDocuments.list.filters.reset')}
-          </Button>
-        ) : null}
-      </div>
-
-      {problem ? (
-        <p role="alert" className="text-sm text-destructive" data-testid="fiscal-documents-period-problem" data-problem={problem}>
-          {t(problem === 'order' ? 'fiscalDocuments.list.filters.dateOrder' : 'fiscalDocuments.list.filters.dateRange')}
-        </p>
-      ) : null}
+              {alert}
+            </FiltersFields>
+          </FiltersMenu>
+        }
+      />
+      {open ? null : alert}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { PageHeader } from '@/components/layout/page-header';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,22 +88,24 @@ export function SeoDashboardPage() {
 
       <Card id="seo-editor" tabIndex={-1}>
         <CardContent className="space-y-4 pt-6">
-          <label className="flex flex-wrap items-center gap-3 rounded-lg bg-surface-2 p-3 text-sm">
-            <span>{t('admin.seo.filter.label')}</span>
-            <select
-              className="rounded-md border px-3 py-2 text-sm"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as StatusFilter);
-                setPage(1);
-              }}
-              data-testid="seo-status-filter"
-            >
-              <option value="">{t('admin.seo.filter.all')}</option>
-              <option value="Draft">{t('admin.seo.filter.draft')}</option>
-              <option value="Reviewed">{t('admin.seo.filter.reviewed')}</option>
-            </select>
-          </label>
+          <FilterRow
+            label={t('listView.filters.title')}
+            pillsLabel={t('admin.seo.filter.label')}
+            pillsTestId="seo-status-filter"
+            pills={(['', 'Draft', 'Reviewed'] as const).map((value) => (
+              <FilterPill
+                key={value || 'all'}
+                aria-pressed={status === value}
+                onClick={() => {
+                  setStatus(value);
+                  setPage(1);
+                }}
+                data-testid={`seo-status-${value || 'all'}`}
+              >
+                {t(value === 'Draft' ? 'admin.seo.filter.draft' : value === 'Reviewed' ? 'admin.seo.filter.reviewed' : 'admin.seo.filter.all')}
+              </FilterPill>
+            ))}
+          />
 
           {isError ? (
             <p className="py-8 text-center text-destructive" data-testid="seo-pages-error">

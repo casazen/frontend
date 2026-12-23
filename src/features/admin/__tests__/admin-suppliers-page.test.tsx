@@ -151,7 +151,7 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
 
     expect(await screen.findByTestId('admin-suppliers-empty')).toHaveTextContent('Non ci sono ancora fornitori.');
 
-    fireEvent.change(screen.getByTestId('admin-suppliers-status'), { target: { value: 'Suspended' } });
+    fireEvent.click(screen.getByTestId('admin-suppliers-status-Suspended'));
 
     await waitFor(() => expect(screen.getByTestId('admin-suppliers-empty')).toHaveTextContent('Nessun fornitore corrisponde ai filtri.'));
   });
@@ -168,7 +168,7 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     await waitFor(() => expect(lastSupplierParams()).toMatchObject({ search: 'rossi', page: 1 }));
     expect(api.fetchAdminSuppliers.mock.calls.length).toBeLessThanOrEqual(calls + 1);
 
-    fireEvent.change(screen.getByTestId('admin-suppliers-status'), { target: { value: 'Suspended' } });
+    fireEvent.click(screen.getByTestId('admin-suppliers-status-Suspended'));
 
     await waitFor(() => expect(lastSupplierParams()).toMatchObject({ search: 'rossi', status: 'Suspended', page: 1 }));
   });

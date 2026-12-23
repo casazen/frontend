@@ -210,7 +210,7 @@ describe('SeoDashboardPage', () => {
     renderPage();
     await screen.findByTestId('seo-pages-table');
 
-    fireEvent.change(screen.getByTestId('seo-status-filter'), { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByTestId('seo-status-Draft'));
 
     await waitFor(() =>
       expect(AdminSeoApi.listPages).toHaveBeenLastCalledWith({ page: 1, pageSize: 20, legalReviewStatus: 'Draft' }),

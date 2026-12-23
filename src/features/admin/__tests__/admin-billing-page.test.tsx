@@ -118,7 +118,7 @@ describe('AdminBillingPage', () => {
   it('changes the phone status filter while keeping the workspace, query and review scope', async () => {
     setup(invoice, true, '?chip=failed&orgId=workspace-1&f_taxReview=true&page=2&q=Rossi');
     await screen.findByRole('table');
-    expect(screen.getByRole('group', { name: i18n.t('admin.billing.sdiStatus') })).toBeVisible();
+    expect(screen.getByRole('group', { name: i18n.t('listView.chips.label') })).toBeVisible();
     expect(screen.getByTestId('list-chip-failed')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByTestId('list-chip-pending'));
     await waitFor(() => expect(client.get).toHaveBeenCalledWith(base, expect.objectContaining({

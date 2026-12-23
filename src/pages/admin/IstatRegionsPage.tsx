@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { RegisterSearch } from '@/features/admin/components/register-search';
+import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
@@ -136,7 +136,7 @@ export function IstatRegionsPage() {
     const toVerify = rows.filter((row) => !row.verifiedAt).length;
     body = (
       <>
-        <RegisterSearch value={query} onChange={setQuery} label={t('istatRegions.columns.region') + ' / ' + t('istatRegions.columns.system')} />
+        <FilterRow label={t('listView.filters.title')} search={<FilterSearchInput label={t('istatRegions.columns.region') + ' / ' + t('istatRegions.columns.system')} placeholder={t('istatRegions.columns.region') + ' / ' + t('istatRegions.columns.system')} value={query} onChange={(event) => setQuery(event.target.value)} />} />
         <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm font-medium" data-testid="istat-regions-summary">
           {t('istatRegions.summary', { pending: toVerify, total: rows.length })}
         </p>

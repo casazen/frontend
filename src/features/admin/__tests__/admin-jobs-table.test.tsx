@@ -38,6 +38,6 @@ it('puts failed jobs first without changing the source order and keeps filtering
   expect(onFilter).toHaveBeenCalledWith(true);
   view.rerender(<AdminJobsTable jobs={jobs} isLoading={false} failedOnly onFilter={onFilter} />);
   expect(screen.queryByText('mail')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { pressed: true }));
+  fireEvent.click(screen.getByRole('button', { pressed: false }));
   expect(onFilter).toHaveBeenLastCalledWith(false);
 });

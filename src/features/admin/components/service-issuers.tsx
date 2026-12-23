@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 
@@ -35,11 +35,11 @@ export function ServiceIssuers({ onChange }: { onChange: () => void }) {
 
   return (
     <Card className="space-y-4 p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{t('admin.sdiService.issuers')}</h2>
-        <Input type="search" className="min-h-11 max-w-md" placeholder={t('admin.sdiService.filter')} aria-label={t('admin.sdiService.filter')}
-          value={filter} onChange={event => setFilter(event.target.value)} />
-      </div>
+      <h2 className="text-lg font-semibold">{t('admin.sdiService.issuers')}</h2>
+      <FilterRow
+        label={t('listView.filters.title')}
+        search={<FilterSearchInput label={t('admin.sdiService.filter')} placeholder={t('admin.sdiService.filter')} value={filter} onChange={(event) => setFilter(event.target.value)} />}
+      />
       {revoke.isError && <Alert variant="danger">{t('admin.sdiService.revokeFailed')}</Alert>}
       {revoke.isSuccess && <Alert variant="success">{t('admin.sdiService.revoked')}</Alert>}
       {query.isLoading ? <SkeletonLine lines={3} label={t('admin.sdiService.issuers')} />
