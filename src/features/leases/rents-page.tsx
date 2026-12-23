@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Euro, Plus, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
+import { Button } from '@/components/ui/button';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useHeldKeys } from '@/lib/hold-for-undo';
 import { todayInRome } from '@/lib/stay-dates';
@@ -28,15 +29,26 @@ const NO_ROWS: readonly RentRegisterRow[] = [];
 function RentMonthNumbers({ data, month, dimmed }: { data: RentRegisterPage; month: string; dimmed: boolean }) {
   const { t, i18n } = useTranslation();
   const { counters } = data;
-  const euros = (amount: number) => formatCurrency(amount);
+  const figures = [
+    { id: 'collected', label: t('longRentRents.stats.collectedShort'), amount: counters.collected.amount },
+    { id: 'overdue', label: t('longRentRents.stats.overdue'), amount: counters.overdue.amount, late: counters.overdue.amount > 0 },
+    { id: 'pending', label: t('longRentRents.stats.toCollect'), amount: counters.pending.amount },
+  ];
   return (
-    <p className={cn('text-sm tabular-nums text-muted-foreground', dimmed && 'opacity-60')} data-testid="rents-numbers">
-      {t('longRentRents.stats.collected', { month: monthName(month, i18n.language, false) })}{' '}
-      <strong className="text-foreground">{euros(counters.collected.amount)}</strong>{' '}
-      {t('longRentRents.stats.collectedDelta', {
-        count: counters.expected.count, paid: counters.collected.count, expected: euros(counters.expected.amount),
-      })}
-    </p>
+    <section aria-label={t('longRentRents.stats.label')} className={cn('min-w-0 space-y-1.5', dimmed && 'opacity-60')} data-testid="rents-numbers">
+      <dl className="grid grid-cols-3 gap-2 md:gap-3">
+        {figures.map((figure) => (
+          <div key={figure.id} className="flex min-w-0 flex-col gap-0.5 rounded-lg border bg-card p-3 md:px-4 md:py-3.5" data-testid={`rents-number-${figure.id}`}>
+            <dt className="text-xs font-semibold text-foreground/70 md:text-[13px]">{figure.label}</dt>
+            <dd className={cn('text-sm font-semibold tabular-nums [overflow-wrap:anywhere] md:text-[22px]', figure.late ? 'text-destructive' : 'text-(--ink-800)')}>{formatCurrency(figure.amount)}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-muted-foreground first-letter:uppercase">
+        {monthName(month, i18n.language, false)}:{' '}
+        {t('longRentRents.stats.collectedDelta', { count: counters.expected.count, paid: counters.collected.count, expected: formatCurrency(counters.expected.amount) })}
+      </p>
+    </section>
   );
 }
 
@@ -69,15 +81,6 @@ export function RentsPage() {
   const register = useRentRegister({ month, status, page: state.page, pageSize: PAGE_SIZE });
   const data = register.data;
   const counters = register.isPlaceholderData ? undefined : data?.counters;
-  const list = useMemo(() => ({
-    ...definition,
-    chips: definition.chips?.map((chip) => {
-      const key = chip.id === 'paid' ? 'collected' : chip.id;
-      if (!counters || (key !== 'overdue' && key !== 'pending' && key !== 'collected')) return chip;
-      return { ...chip, label: `${chip.label} · ${formatCurrency(counters[key].amount)}` };
-    }),
-  }), [definition, counters]);
-  const showImport = canManage && data && !register.isError && data.counters.overdue.count + data.counters.pending.count > 0;
   const rows = data?.items ?? NO_ROWS;
   const shownMonth = data && isRentMonth(data.month) ? data.month : month;
 
@@ -96,54 +99,39 @@ export function RentsPage() {
   const monthPicker = <RentMonthPicker month={month} currentMonth={currentMonth} onChange={goToMonth} />;
 
   return (
-    <div className="min-w-0 space-y-3" data-testid="rents-page">
+    <div className="min-w-0 space-y-4" data-testid="rents-page">
       <PageHeader
         title={t('nav.rents')}
         crumbs="auto"
+        description={t('longRentRents.description')}
+        action={
+          canManage ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="max-md:size-11 max-md:px-0"
+              title={t('longRentRents.bankImport.hint')}
+              disabled={held.has(BANK_IMPORT_KEY)}
+              onClick={() => setImporting(true)}
+              data-testid="rents-import-statement"
+            >
+              <Upload aria-hidden="true" className="size-4" />
+              <span className="max-md:sr-only">{t('longRentRents.bankImport.action')}</span>
+            </Button>
+          ) : undefined
+        }
         primary={
           canManage
             ? { label: t('longRentRents.actions.recordNew'), icon: Plus, onClick: () => setRecording({ row: null }), testId: 'rents-record-new' }
             : undefined
         }
-        secondary={
-          canManage && (!showImport || held.has(BANK_IMPORT_KEY))
-            ? [
-                {
-                  label: t('longRentRents.bankImport.action'),
-                  icon: Upload,
-                  onClick: () => setImporting(true),
-                  disabled: held.has(BANK_IMPORT_KEY),
-                  testId: 'rents-import-statement',
-                },
-              ]
-            : undefined
-        }
-        mobilePrimary="none"
       />
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-      {noContracts ? monthPicker : null}
 
       {data && !register.isError && !noContracts ? (
         <RentMonthNumbers data={data} month={shownMonth} dimmed={register.isPlaceholderData} />
       ) : null}
 
-      {showImport && !noContracts ? (
-        <div className="text-sm" data-testid="rents-import-hint">
-          <span className="sr-only">{t('longRentRents.bankImport.hint')}</span>
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-background px-3 font-medium text-primary disabled:opacity-60"
-            disabled={held.has(BANK_IMPORT_KEY)}
-            onClick={() => setImporting(true)}
-            data-testid="rents-import-hint-button"
-          >
-            <Upload aria-hidden="true" className="size-4" />{t('longRentRents.bankImport.action')}
-          </button>
-        </div>
-      ) : null}
-
-      </div>
+      {noContracts ? monthPicker : null}
 
       {noContracts ? (
         <div className="rounded-lg border bg-card" data-testid="rents-no-contracts">
@@ -156,7 +144,7 @@ export function RentsPage() {
         </div>
       ) : (
         <ListView<RentRegisterRow>
-          list={list}
+          list={definition}
           filterStart={monthPicker}
           mode="server"
           rows={rows}

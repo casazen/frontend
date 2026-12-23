@@ -14,7 +14,7 @@ import { PortalLoading, PortalPageHeading, PortalReadProblem, StatusPill, TOUCH 
 import { MoneyNote, PdfButton, StatementNet, StatementTotalsList } from '@/features/owner-portal/statement-parts';
 import { useOwnerDownload } from '@/features/owner-portal/use-owner-download';
 import { StatementFilter, StatementPanel, StatementTotals } from '@/features/owner-portal/statements-layout';
-import { statementsInRange, statementRangeOf } from '@/features/owner-portal/statements-layout-model';
+import { statementHomes, statementsInRange, statementsOfHome, statementRangeOf } from '@/features/owner-portal/statements-layout-model';
 import { useOwnerBookingsOpen, useOwnerMonthlyStatementOpen, useOwnerPortalLayout } from '@/features/owner-portal/owner-portal-layout-model';
 import { OwnerWithholdingSection } from '@/features/owner-portal/withholding-section';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
@@ -297,7 +297,10 @@ export function OwnerStatements() {
   const [params, setParams] = useSearchParams();
   const range = statementRangeOf(params.get('from'), params.get('to'));
   const allStatements = sortedStatements(currentData(statements) ?? []);
-  const statementList = layout ? statementsInRange(allStatements, range) : allStatements;
+  const homes = statementHomes(allStatements);
+  const askedHome = params.get('immobile') ?? '';
+  const homeId = homes.length > 1 && homes.some((home) => home.propertyId === askedHome) ? askedHome : '';
+  const statementList = layout ? statementsOfHome(statementsInRange(allStatements, range), homeId) : allStatements;
   const panelId = layout ? params.get('distinta') : null;
   const panelHref = (statementId: string) => {
     const next = new URLSearchParams(params);
@@ -311,10 +314,10 @@ export function OwnerStatements() {
       else next.delete('distinta');
       return next;
     });
-  const setRange = (from: string, to: string) =>
+  const setChoice = ({ from, to, propertyId }: { from: string; to: string; propertyId: string }) =>
     setParams((previous) => {
       const next = new URLSearchParams(previous);
-      for (const [key, value] of [['from', from], ['to', to]] as const) {
+      for (const [key, value] of [['from', from], ['to', to], ['immobile', propertyId]] as const) {
         if (value) next.set(key, value);
         else next.delete(key);
       }
@@ -354,7 +357,7 @@ export function OwnerStatements() {
             {t(labelKey)}
           </FilterPill>
         ))}
-        end={layout && view !== 'invoices' ? <StatementFilter from={range.from} to={range.to} onSearch={setRange} /> : null}
+        end={layout && view !== 'invoices' ? <StatementFilter from={range.from} to={range.to} propertyId={homeId} homes={homes} onSearch={setChoice} /> : null}
       />
 
       {view !== 'invoices' && <section aria-labelledby="owner-statements-title" className="space-y-3">
@@ -364,7 +367,7 @@ export function OwnerStatements() {
         ) : statements.isError ? (
           <PortalReadProblem error={statements.error} failedTitle={t('ownerPortal.accounting.error')} onRetry={() => void statements.refetch()} testId="owner-accounting-error" />
         ) : layout && allStatements.length > 0 && statementList.length === 0 ? (
-          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground" data-testid="owner-statements-none-in-range">{t('ownerPortal.layout.statements.noneInRange')}</p>
+          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground" data-testid="owner-statements-none-in-range">{t(homeId ? 'ownerPortal.layout.statements.noneForHome' : 'ownerPortal.layout.statements.noneInRange')}</p>
         ) : statementList.length === 0 ? (
           <div data-testid="owner-statements-empty">
             <EmptyState icon={Landmark} title={t('ownerPortal.accounting.noStatements')} description={t('ownerPortal.accounting.emptyHint')} />

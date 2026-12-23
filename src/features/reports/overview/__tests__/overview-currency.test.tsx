@@ -20,6 +20,7 @@ function renderFilters(currencies: string[] | undefined, onChange = vi.fn()) {
       onChange={onChange}
     />,
   );
+  fireEvent.click(screen.getAllByTestId('reports-overview-filters-button').at(-1)!);
   return onChange;
 }
 
