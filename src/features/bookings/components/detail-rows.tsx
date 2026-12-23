@@ -10,11 +10,11 @@ interface DetailRowProps {
   children: ReactNode;
   mono?: boolean;
   testId?: string;
-  guide?: string;
+  'data-guide'?: string;
   focusRef?: Ref<HTMLDivElement>;
 }
 
-export function DetailRow({ label, children, mono, testId, guide, focusRef }: DetailRowProps) {
+export function DetailRow({ label, children, mono, testId, 'data-guide': guide, focusRef }: DetailRowProps) {
   return (
     <div ref={focusRef} tabIndex={focusRef ? -1 : undefined} data-testid={testId} data-guide={guide}
       className="grid min-w-0 scroll-mt-20 grid-cols-[minmax(5.5rem,7.5rem)_minmax(0,1fr)] gap-x-4 rounded-sm outline-none focus:outline-2 focus:outline-offset-4 focus:outline-ring">

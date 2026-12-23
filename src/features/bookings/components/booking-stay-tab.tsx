@@ -167,7 +167,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
             <DetailRows>
               <DetailRow label={t('booking.detailPage.guests')}>{bookingGuestsText(booking, t)}</DetailRow>
               {booking.specialRequests ? (
-                <DetailRow label={t('booking.detail.specialRequests')} testId="booking-special-requests" guide="special-request" focusRef={requestsRef}>
+                <DetailRow label={t('booking.detail.specialRequests')} testId="booking-special-requests" data-guide="special-request" focusRef={requestsRef}>
                   <span className="whitespace-pre-line font-normal">{booking.specialRequests}</span>
                 </DetailRow>
               ) : null}
