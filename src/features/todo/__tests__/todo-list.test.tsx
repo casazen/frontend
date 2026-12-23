@@ -193,8 +193,8 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     renderPage();
 
     const [checkIn, , alloggiati] = cards();
-    expect(within(alloggiati).getByRole('link', { name: /^Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/alloggiati');
-    expect(within(checkIn).getByRole('link', { name: 'Gestisci identità e accesso' })).toHaveAttribute('href', '/app/short-rent/bookings/b-3?tab=guest&focus=arrival');
+    expect(within(alloggiati).getByRole('link', { name: /^Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/bookings/b-1?tab=alloggiati&guide=alloggiati');
+    expect(within(checkIn).getByRole('link', { name: 'Gestisci identità e accesso' })).toHaveAttribute('href', '/app/short-rent/bookings/b-3?tab=guest&focus=arrival&guide=checkin');
   });
 
   it('TodoListPage_UnknownAction_CannotBeDismissedWithoutResolvingItsSource', () => {
@@ -281,7 +281,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
   it('TodoListPage_ImportedListing_OpensTheReviewWizard', () => {
     answer({ data: [todo({ id: 'imported', action: 'CheckImportedListing', entityType: 'Property', entityId: 'p-1', propertyId: 'p-1' })] });
     renderPage();
-    expect(screen.getByTestId('todo-do-now')).toHaveAttribute('href', '/app/short-rent/properties/create?propertyId=p-1');
+    expect(screen.getByTestId('todo-do-now')).toHaveAttribute('href', '/app/short-rent/properties/create?propertyId=p-1&guide=listingCheck');
     expect(screen.queryByTestId('todo-close')).not.toBeInTheDocument();
   });
 

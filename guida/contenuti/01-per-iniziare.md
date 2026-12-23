@@ -46,6 +46,8 @@ Per usarlo crei un account (o accetti un invito), scegli come lo userai, conferm
 
 ## Come funziona
 
+Se hai accesso a più workspace demo, dopo il login scegli l’organizzazione. La scelta vale nella scheda corrente. Per cambiare organizzazione, esci e accedi di nuovo.
+
 ### Registrazione e accesso
 Nella scelta del profilo puoi espandere «Prezzi e limiti per i fornitori» prima di registrarti.
 
@@ -167,7 +169,7 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 | Ogni giorno | Cruscotto (solo il lavoro del giorno: Oggi, Da fare, Da approvare, Richieste ospiti), Planner, Prenotazioni |
 | Soggiorni | Messaggi, Check-in e identità, Adempimenti, Richieste ospiti |
 | Immobili | Immobili, Proprietari (piano Agency Base) |
-| Servizi | CRM e marketing (tab Ospiti con Elenco e Schede doppie, poi Contatti, Gruppi, Campagne, Social), Booking engine (il sito di prenotazione), Marketplace |
+| Servizi | CRM (tab Ospiti con Elenco e Schede doppie, poi Contatti e Gruppi), Marketing (tab Campagne, per e-mail e WhatsApp, e Social), Booking engine (il sito di prenotazione), Marketplace |
 | Contabilità | Incassi, Report (prima vista «Il mese»: le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Fatture emesse, Chiusura mensile (piano Agency Base) |
 
 Proprietari, Chiusura mensile e Fatture emesse non sono più in Amministrazione: i vecchi indirizzi, anche quelli nelle e-mail e nelle notifiche, aprono le nuove pagine. Le loro regole restano solo in **Impostazioni** (titolare e amministratori), raggiungibili con «Configura». «Recensioni» resta in «Prenotazioni».

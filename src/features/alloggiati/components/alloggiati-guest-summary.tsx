@@ -132,6 +132,7 @@ export function AlloggiatiGuestSummary({
   const [revealed, setRevealed] = useState<Record<number, string>>({});
   const [revealing, setRevealing] = useState<number | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [hasFile, setHasFile] = useState(false);
 
   async function copy(text: string) {
     try {
@@ -164,6 +165,7 @@ export function AlloggiatiGuestSummary({
     try {
       const blob = await alloggiatiApi.downloadRecordFile(bookingId);
       saveBlobAs(blob, `alloggiati-${isoDatePart(arrivalDate)}.txt`);
+      setHasFile(true);
       toast.success(t('alloggiati.recordFile.downloaded'));
     } catch (error) {
       toast.error(getProblemMessage(error, t) ?? t('alloggiati.recordFile.failed'));
@@ -203,7 +205,7 @@ export function AlloggiatiGuestSummary({
           <p className="text-sm text-muted-foreground">{t('alloggiati.guestSummary.description')}</p>
         </div>
         {canEdit && (
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)} data-testid="alloggiati-edit-guests">
+          <Button variant="outline" size="sm" onClick={() => setEditing(true)} data-testid="alloggiati-edit-guests" data-guide-step={!data.dataComplete || undefined}>
             <Pencil className="mr-2 h-3.5 w-3.5" />
             {t('alloggiati.editGuests.open')}
           </Button>
@@ -239,6 +241,7 @@ export function AlloggiatiGuestSummary({
               onClick={() => void downloadRecordFile(data.arrivalDate)}
               disabled={!data.exportReady || data.stayExceedsMaxDays || downloading}
               data-testid="alloggiati-record-file-download"
+              data-guide-step={!hasFile || undefined}
             >
               {downloading ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-2 h-3.5 w-3.5" />}
               {t(downloading ? 'alloggiati.recordFile.preparing' : 'alloggiati.recordFile.download')}

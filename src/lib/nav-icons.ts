@@ -62,10 +62,16 @@ import {
   ScanFace,
   Clock,
   Tags,
+  CalendarClock,
+  FileSpreadsheet,
+  Scale,
   type LucideIcon,
 } from 'lucide-react';
 
 export const NAV_ICONS: Record<string, LucideIcon> = {
+  CalendarClock,
+  FileSpreadsheet,
+  Scale,
   BedDouble,
   Building2,
   Workflow,

@@ -6,21 +6,24 @@ import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
 import { Button } from '@/components/ui/button';
+import { HOME_ACTION } from './home-action';
 import { useApproveBookingRequest, useDeclineBookingRequest } from '@/queries/use-bookings';
 import { useRefreshDashboard } from '@/queries/use-dashboard';
 import { cn } from '@/lib/utils';
 import { ChannelBadge } from '@/features/messages/components/channel-badge';
 import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { useTaskPanelParams } from '@/features/stay-journey/task-panel-params';
 import type { HomeRow, RowAction } from '../lib/home-model';
+import { CleaningAssignButton } from './cleaning-assign';
 import { ReminderStatus } from './reminder-status';
 import { NoteLine } from './note-line';
 
-// At least 44 px high on every device, and a long label wraps instead of pushing the page sideways (the calm blocks' rule).
-const TOUCH = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
 const OPEN =
   'group/open flex min-h-11 min-w-0 flex-col justify-center rounded-md text-left outline-hidden ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
-function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: 'respond' }>; name: string }) {
+type ActionVariant = 'default' | 'outline';
+
+function RespondButtons({ action, name, variant }: { action: Extract<RowAction, { kind: 'respond' }>; name: string; variant: ActionVariant }) {
   const { t } = useTranslation();
   const approve = useApproveBookingRequest();
   const decline = useDeclineBookingRequest();
@@ -29,9 +32,9 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
   return (
     <>
       <Button
-        variant="outline"
+        variant={variant}
         size="sm"
-        className={TOUCH}
+        className={HOME_ACTION}
         loading={approve.isPending}
         aria-label={t('dashboard.row.actionFor', { action: action.label, name })}
         onClick={() => approve.mutate(action.bookingId, { onSettled: refresh })}
@@ -41,7 +44,7 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
       <Button
         variant="ghost"
         size="sm"
-        className={TOUCH}
+        className={HOME_ACTION}
         aria-label={t('dashboard.row.actionFor', { action: t('booking.requests.decline'), name })}
         onClick={() => setDeclining(true)}
       >
@@ -61,20 +64,34 @@ function RespondButtons({ action, name }: { action: Extract<RowAction, { kind: '
   );
 }
 
-function RowActionControl({ action, name }: { action: RowAction; name: string }) {
+function TaskButton({ action, ariaLabel, variant }: { action: Extract<RowAction, { kind: 'task' }>; ariaLabel: string; variant: ActionVariant }) {
+  const { openTask } = useTaskPanelParams();
+  return (
+    <Button type="button" variant={variant} size="sm" className={HOME_ACTION} aria-label={ariaLabel} onClick={() => openTask(action.type, action.bookingId)}
+      data-testid="home-work-task-action">
+      {action.label}
+    </Button>
+  );
+}
+
+export function RowActionControl({ action, name, variant = 'outline' }: { action: RowAction; name: string; variant?: ActionVariant }) {
   const { t } = useTranslation();
   const ariaLabel = t('dashboard.row.actionFor', { action: action.label, name });
   switch (action.kind) {
     case 'link':
       return (
-        <Button asChild variant="outline" size="sm" className={TOUCH}>
+        <Button asChild variant={variant} size="sm" className={HOME_ACTION}>
           <Link to={action.to} aria-label={ariaLabel}>
             {action.label}
           </Link>
         </Button>
       );
     case 'respond':
-      return <RespondButtons action={action} name={name} />;
+      return <RespondButtons action={action} name={name} variant={variant} />;
+    case 'task':
+      return <TaskButton action={action} ariaLabel={ariaLabel} variant={variant} />;
+    case 'cleaning':
+      return <CleaningAssignButton action={action} name={name} className={HOME_ACTION} variant={variant} />;
   }
 }
 
@@ -126,7 +143,7 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className, pro
             {task.note && task.checkInArrival && <NoteLine note={task.note} />}
             {task.showReminder && row.bookingId && <ReminderStatus bookingId={row.bookingId} />}
           </div>
-          <Button asChild className="min-h-11 shrink-0">
+          <Button asChild size="sm" className={HOME_ACTION}>
             <Link to={task.to} state={{ arrivalsSearch: search }} aria-label={t('dashboard.row.actionFor', { action: t('dashboard.today.action.openPending'), name: row.title })}>
               {t('dashboard.today.action.openPending')}<ChevronRight aria-hidden="true" className="size-4" />
             </Link>

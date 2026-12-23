@@ -80,7 +80,7 @@ function ComplianceLineItem({ line, hasPermission, reason }: ComplianceLineItemP
   const name = t(`compliance.item.${line.action}`, { period: periodName(line.period, i18n.language) || t('compliance.item.noPeriod') });
 
   const location = useLocation();
-  const target = line.state === 'green' ? null : complianceActionRoute(line.item, hasPermission);
+  const target = line.state === 'green' || line.item.automatic ? null : complianceActionRoute(line.item, hasPermission);
   const route = target !== null && !isCurrentAddress(target, location) ? target : null;
   const cta = hasPermission('short-rent', COMPLIANCE_ACTION_TARGETS[line.action].write) ? t(`dashboard.todo.${line.action}.cta`) : t('dashboard.todo.open');
 

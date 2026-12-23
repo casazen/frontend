@@ -1,3 +1,5 @@
+import { supplierServicePrice } from '../requests/request-model';
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleCheck, Circle, Wrench } from 'lucide-react';
@@ -29,12 +31,17 @@ const KNOWN_STATES = new Set(['AwaitingSupplier', 'AwaitingDecision', 'ResolvedF
 const KNOWN_OPENERS = new Set(['customer', 'host', 'system']);
 const OPEN_STATES = new Set(['AwaitingSupplier', 'AwaitingDecision']);
 
-export function RequestDispute({ request, suspended }: { request: SupplierServiceRequest; suspended: boolean }) {
+function focusDispute(element: HTMLDivElement | null) {
+  element?.focus({ preventScroll: true });
+  element?.scrollIntoView?.({ block: 'start' });
+}
+
+export function RequestDispute({ request, suspended, focusOnOpen }: { request: SupplierServiceRequest; suspended: boolean; focusOnOpen?: boolean }) {
   const { flags } = useFeatureFlags();
-  const possible = isFeatureEnabled(flags, 'supplierOnlinePayments') && request.paymentMode === 'Online' && DISPUTABLE.includes(request.status);
+  const possible = isFeatureEnabled(flags, 'supplierOnlinePayments') && request.paymentMode === 'Online' && (DISPUTABLE.includes(request.status) || closedWithRefund(request));
   const dispute = useSupplierDispute(request.id, possible);
   if (!possible || !dispute.data) return null;
-  return (
+  const block = (
     <DisputeBlock
       request={request}
       dispute={dispute.data}
@@ -43,19 +50,25 @@ export function RequestDispute({ request, suspended }: { request: SupplierServic
       withAi={isFeatureEnabled(flags, 'serviceDisputeAiTriage')}
     />
   );
+  if (!focusOnOpen) return block;
+  return <div ref={focusDispute} tabIndex={-1} className="scroll-mt-24">{block}</div>;
 }
 
-function MoneyLine({ dispute, currency }: { dispute: SupplierServiceDispute; currency?: string | null }) {
+function MoneyLine({ dispute, currency, request }: { dispute: SupplierServiceDispute; currency?: string | null; request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
   const state = KNOWN_STATES.has(dispute.status) ? dispute.status : 'AwaitingDecision';
   if (state === 'ResolvedForCustomer') {
-    const refund = dispute.refundCents;
+    const price = supplierServicePrice(request);
+    const refund = price != null && dispute.refundCents != null ? Math.min(price, dispute.refundCents) : dispute.refundCents;
+    const refundKey = closedWithRefund(request) && request.payment?.status
+      ? ['Refunded', 'PartiallyRefunded'].includes(request.payment.status) ? 'serviceGuarantee.serviceRefundDone' : 'serviceGuarantee.serviceRefundPending'
+      : `${T}.money.ResolvedForCustomerRefund`;
     return (
       <>
         <p className="break-words font-medium" data-testid="supplier-dispute-money">
-          {refund !== null && refund !== undefined ? t(`${T}.money.ResolvedForCustomerRefund`, { amount: formatMoney(refund, i18n.language, currency) }) : t(`${T}.money.ResolvedForCustomer`)}
+          {refund !== null && refund !== undefined ? t(refundKey, { amount: formatMoney(refund, i18n.language, currency) }) : t(`${T}.money.ResolvedForCustomer`)}
         </p>
-        <p className="break-words text-sm text-foreground/70">{t(`${T}.weight`)}</p>
+        <p className="break-words text-sm text-foreground/70">{t(dispute.noShow ? `${T}.noShowWeight` : `${T}.weight`)}</p>
       </>
     );
   }
@@ -252,7 +265,7 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
                 data-testid="supplier-dispute-reply-text"
               />
             </Field>
-            <MoneyLine dispute={dispute} currency={currency} />
+            <MoneyLine dispute={dispute} currency={currency} request={request} />
             <Button type="submit" loading={reply.isPending && reply.variables?.offer !== 'redo'} disabled={suspended || reply.isPending} className="min-h-11 w-full sm:w-auto" data-testid="supplier-dispute-send">
               {t(`${T}.send`)}
             </Button>
@@ -279,7 +292,7 @@ function DisputeBlock({ request, dispute, suspended, withEvidence, withAi }: Dis
             ) : canReview ? (
               <DisputeReviewRequest busy={review.isPending} onRequestReview={() => review.mutate()} />
             ) : null}
-            <MoneyLine dispute={dispute} currency={currency} />
+            <MoneyLine dispute={dispute} currency={currency} request={request} />
           </>
         )}
       </div>

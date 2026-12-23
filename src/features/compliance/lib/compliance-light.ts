@@ -70,8 +70,9 @@ export function summarizeLights(summary: SummaryLike): LightSummary {
     let listedNeeding = 0;
     for (const item of sectionItems(summary, field)) {
       const state = lightStateOf(item.light);
-      totals[state] += 1;
       if (state !== 'unknown') totals.lightsOn = true;
+      if (item.automatic) continue;
+      totals[state] += 1;
       if (state !== 'green') listedNeeding += 1;
     }
     const counted = Math.max(sectionCount(summary, field), listedNeeding);

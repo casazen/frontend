@@ -492,20 +492,26 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     ],
     '/app/account/owner-close': [
       '/app/account/statements',
+      '/app/account/owner-close/statement',
       '/app/account/owner-invoices',
       '/app/account/self-billing',
       '/app/account/withholding',
       '/app/account/wire-transfers',
+      '/app/account/owner-close/payouts',
+      '/app/account/owner-close/balances',
       '/app/account/channel-commissions',
       '/app/account/owner-settlement',
       '/app/account/settlement-companies',
     ],
     '/app/short-rent/monthly-close': [
       '/app/short-rent/statements',
+      '/app/short-rent/monthly-close/statement',
       '/app/short-rent/owner-invoices',
       '/app/short-rent/self-billing',
       '/app/short-rent/withholding',
       '/app/short-rent/wire-transfers',
+      '/app/short-rent/monthly-close/payouts',
+      '/app/short-rent/monthly-close/balances',
     ],
     '/app/account/people': ['/app/account/people/activities'],
     '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
@@ -513,7 +519,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
     '/app/admin/jobs': ['/app/admin/property-preparation'],
     '/app/admin/billing': ['/app/admin/sdi-usage', '/app/admin/platform-invoices'],
-    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'],
+    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/templates', '/app/short-rent/crm/social', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
     '/app/short-rent/compliance': [
       '/app/short-rent/alloggiati',
@@ -544,6 +550,8 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     agencyTier: true,
     crmMarketing: true,
     marketingSocialHub: true,
+    marketingEmailTemplates: true,
+    marketingContentStudio: true,
     fiscalDocumentIssuance: true,
     octorateOnboarding: true,
     messageAssistant: true,
@@ -559,6 +567,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     octorateConnector: true,
     ownerSettlementRules: true,
     guestExtraRequestInbox: true,
+    ownerMonthlyStatement: true,
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
@@ -738,6 +747,8 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       agencyTier: true,
       crmMarketing: true,
       marketingSocialHub: true,
+      marketingEmailTemplates: true,
+      marketingContentStudio: true,
       fiscalDocumentIssuance: true,
       octorateOnboarding: true,
       messageAssistant: true,
@@ -754,6 +765,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       ownerSettlementRules: true,
       guestExtraRequestInbox: true,
       checkinQueue: true,
+      ownerMonthlyStatement: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : flags));
@@ -783,7 +795,9 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
         const parent = entry.navParent === undefined ? undefined : navManifest(features).find((candidate) => candidate.path === entry.navParent);
         const hangsFromVisible = entry.navParent !== undefined && (visible.includes(entry.navParent) || (parent?.navParent !== undefined && visible.includes(parent.navParent)));
         const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || navManifest(features).find((candidate) => candidate.path === entry.navParent)?.navParent === profilePathForContext(contextKey));
-        expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
+        // The first tab the user can open of an entry with `navStandIn` stands in the menu for it, and the other tabs hang from that one.
+        const hangsFromStandIn = parent?.navStandIn === true && getNavSection(entry.path, hasPermission, features).some((tab) => visible.includes(tab.path));
+        expect(inMenu || hangsFromVisible || hangsFromProfile || hangsFromStandIn, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }
     }
   });
@@ -1359,6 +1373,36 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(paths(getNavChildren('/app/short-rent/crm/guests', without('marketing.manage'), { crmMarketing: true, marketingSocialHub: true }))).not.toContain(
       '/app/short-rent/crm/social',
     );
+  });
+
+  it('puts the «Modelli» tab between the campaigns and Social, behind the flags of the e-mail templates and the gating of the campaigns', () => {
+    const templates = entryOf('/app/short-rent/crm/templates');
+    const campaigns = entryOf('/app/short-rent/crm/campaigns');
+    expect(templates.navKey).toBe('nav.crmTemplates');
+    expect(templates.navParent).toBe('/app/short-rent/crm/guests');
+    expect(templates.requiredPermissions).toEqual(campaigns.requiredPermissions);
+    expect(templates.icon).toBe(campaigns.icon);
+    expect(templates.navPlacement).toBeUndefined();
+    for (const flags of [{}, { crmMarketing: true }, { crmMarketing: true, marketingEmailTemplates: true }, { marketingEmailTemplates: true, marketingContentStudio: true }]) {
+      expect(isEntryFeatureEnabled(templates, flags), JSON.stringify(flags)).toBe(false);
+    }
+    const on: Partial<FeatureFlags> = { crmMarketing: true, marketingEmailTemplates: true, marketingContentStudio: true, marketingSocialHub: true };
+    expect(isEntryFeatureEnabled(templates, on)).toBe(true);
+    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, on))).toEqual([
+      '/app/short-rent/crm/guests',
+      '/app/short-rent/crm/segments',
+      '/app/short-rent/crm/campaigns',
+      '/app/short-rent/crm/templates',
+      '/app/short-rent/crm/social',
+      '/app/short-rent/crm/merge',
+      '/app/short-rent/crm/consents',
+    ]);
+    expect(paths(getNavChildren('/app/short-rent/crm/guests', without('marketing.manage'), on))).not.toContain('/app/short-rent/crm/templates');
+    expect(resolveActiveNavEntry('/app/short-rent/crm/templates', getNavMatchEntries('short-rent', allowAll, on))?.path).toBe('/app/short-rent/crm/guests');
+  });
+
+  it('loads the page of the templates from the module of the templates', async () => {
+    expect((await entryOf('/app/short-rent/crm/templates').component()).default.name).toBe('TemplatesPage');
   });
 
   it('loads the placeholder of each new page from the module the lanes fill', async () => {

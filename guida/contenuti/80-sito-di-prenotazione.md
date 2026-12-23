@@ -24,6 +24,10 @@ Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali document
 2. **Almeno una casa è «Pubblicata»** (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi [[sito-prenotazione#quando-una-casa-compare-sul-sito]]).
 3. **Hai pubblicato informativa privacy e termini di prenotazione** in **Impostazioni › Documenti sito**. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: [[sito-prenotazione#pubblicare-l-informativa-privacy-e-i-termini-del-sito]].
 
+## Prenotazione di prova
+
+Nella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri una casa e controlla il preventivo. Il riepilogo indica **Prenotazione di prova**. Dopo aver letto le condizioni puoi selezionare **Conferma in test**. CasaZen registra il soggiorno per Ospite Demo e occupa le date in calendario. Non vengono richiesti dati di pagamento né inviate email di conferma. Per ripetere la prova scegli altre date o annulla il soggiorno di prova dal gestionale.
+
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|

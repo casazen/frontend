@@ -2,7 +2,7 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArrowLeft, ArrowRight, Plus, Sparkles } from 'lucide-react';
+import { Archive, ArrowLeft, ArrowRight, Download, Plus, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { PropertyViewSwitch } from '@/features/account/properties/property-view-switch';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,10 @@ import { usePlanTierLabel } from '@/hooks/use-plan-tier-label';
 import { useCinCompliance } from '@/queries/use-cin';
 import { useListingStatusSummary } from '@/queries/use-listing-status';
 import { SHORT_PROPERTIES_OVERVIEW, useActivateProperty, useArchiveProperty, useDeleteProperty, usePauseProperty, useProperties } from '@/queries/use-properties';
+import { propertiesApi } from '@/api/properties.api';
 import { getProblemMessage } from '@/lib/api-errors';
+import { saveBlobAs } from '@/lib/file-download';
+import { todayInRome } from '@/lib/stay-dates';
 import { toast } from 'sonner';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
 import type { Property } from '@/types';
@@ -127,6 +130,25 @@ export function PropertiesPage() {
     archived,
   });
 
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      saveBlobAs(await propertiesApi.exportCsv(), `immobili-${todayInRome()}.csv`);
+    } catch (failure) {
+      toast.error(getProblemMessage(failure, t) ?? t('property.list.export.failed'));
+    } finally {
+      setExporting(false);
+    }
+  };
+  const exportAction = archiveOn
+    ? [{ label: t('property.list.export.action'), icon: Download, onClick: () => void exportCsv(), disabled: exporting, testId: 'properties-export' }]
+    : [];
+  const secondary = [
+    ...(canSetCleaners ? [{ label: t('propertyCleaning.bulk.open'), icon: Sparkles, onClick: () => setCleanersOpen(true), testId: 'property-cleaning-bulk-open' }] : []),
+    ...exportAction,
+  ];
+
   const confirmDelete = async () => {
     if (!propertyToDelete) return;
     try {
@@ -142,11 +164,7 @@ export function PropertiesPage() {
         title={t('property.page.title')}
         crumbs="auto"
         primary={canWrite ? { label: t('property.page.addButton'), icon: Plus, to: PROPERTY_CREATE_PATH, testId: 'property-add' } : undefined}
-        secondary={
-          canSetCleaners
-            ? [{ label: t('propertyCleaning.bulk.open'), icon: Sparkles, onClick: () => setCleanersOpen(true), testId: 'property-cleaning-bulk-open' }]
-            : undefined
-        }
+        secondary={secondary.length ? secondary : undefined}
       />
 
       <PropertyViewSwitch current="list" />

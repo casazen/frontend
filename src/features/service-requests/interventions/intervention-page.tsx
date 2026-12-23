@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { awaitingStripe as pendingPayment } from '../prepayment';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -86,11 +87,11 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
         crumbs="auto"
         title={title}
         description={[requestPlaceName(request, t), request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}
-        status={<StatusBadge kind="request" status={request.status} data-testid="intervention-status" />}
+        status={<StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} data-testid="intervention-status" />}
         secondary={menu}
       />
 
-      <StatusPipeline kind="request" status={request.status} variant="steps" captions={stepCaptions(request, i18n.language)} className="max-w-3xl" />
+      {!closedWithRefund(request) && <StatusPipeline kind="request" status={request.status} variant="steps" captions={stepCaptions(request, i18n.language)} className="max-w-3xl" />}
 
       {awaitingStripe ? (
         <Alert variant="info" data-testid="intervention-pay-processing">
@@ -103,12 +104,13 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
         </Alert>
       ) : null}
 
-      {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
-      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
+      <div data-guide="intervention" className="rounded-xl">
+        <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
+      </div>
 
-      <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest} />
+      <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest && !closedWithRefund(request)} />
 
-      <InterventionCards request={request} canEdit={permissions.canRequest} />
+      <InterventionCards request={request} canEdit={permissions.canRequest && !closedWithRefund(request)} />
 
       {actions.dialogs}
     </div>

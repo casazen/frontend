@@ -122,11 +122,11 @@ const generation = (overrides: Partial<SelfBillingGeneration> = {}): SelfBilling
   ...overrides,
 });
 
-function renderPage() {
+function renderPage(address = '/') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   client.setQueryDefaults(['me'], { gcTime: Infinity });
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
-  return render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(SelfBillingPage))));
+  return render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [address] }, createElement(SelfBillingPage))));
 }
 
 beforeEach(async () => {
@@ -166,6 +166,19 @@ describe('the self-billed invoices (TD17) follow the role, the money and the con
     expect(totalOf('c')).toBe(plain(i18n.t('selfBilling.row.total', { amount: '10' })));
     expect(totalOf('c')).not.toMatch(/€|EUR|CHF/);
     expect(screen.getByTestId('self-billing-currency-missing')).toHaveTextContent(i18n.t('selfBilling.currencyMissing'));
+  });
+
+  it('SelfBillingPage_TheAddressNamesTheMonthOrTheDocument_OpensOnIt', async () => {
+    const id = 'd0000000-0000-4000-8000-000000000001';
+    read.mockResolvedValue(detail());
+    const { unmount } = renderPage('/?period=2026-08');
+    await waitFor(() => expect(JSON.stringify(list.mock.calls[0])).toMatch(/2026.*8/));
+    expect(read).not.toHaveBeenCalled();
+    unmount();
+
+    renderPage(`/?document=${id}`);
+    await waitFor(() => expect(read.mock.calls[0]?.[0]).toBe(id));
+    expect(await screen.findByText('Commissione di ottobre')).toBeInTheDocument();
   });
 
   it('SelfBillingPage_WhenAllTheCurrenciesAreCodes_SaysNothingAboutAMissingOne', async () => {

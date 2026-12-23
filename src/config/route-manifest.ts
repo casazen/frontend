@@ -97,8 +97,7 @@ export type NavCountKey =
   | 'longRentLeases'
   | 'longRentRequests';
 
-// Sixteen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner, 2026-12-19): five groups hold them.
-export const MAX_PRIMARY_NAV_ENTRIES = 16;
+export const MAX_PRIMARY_NAV_ENTRIES = 18;
 
 export const MAX_BOTTOM_NAV_ENTRIES = 4;
 
@@ -126,6 +125,12 @@ export interface RouteManifestEntry {
    * pages (Notifiche) are tabs of it and take no place in "Altro".
    */
   navParent?: string;
+  /**
+   * When the user cannot open the entry, the first of its tabs the user can open takes its name and its place in the menu and the other
+   * tabs hang from that one: a section whose head is outside the plan (Marketing without the campaigns, with Social) keeps its entry
+   * instead of sending its tabs to "Altro".
+   */
+  navStandIn?: boolean;
   navBottom?: number;
   navBarKey?: string;
   navCount?: NavCountKey;
@@ -1600,6 +1605,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     legacyPaths: ['/app/admin/statements'],
   },
   {
+    path: '/app/account/owner-close/statement',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: { all: ['agencyTier', 'ownerMonthlyStatement'] },
+    navKey: 'nav.ownerStatement',
+    navParent: '/app/account/owner-close',
+    navOrder: 1.2,
+    icon: 'FileSpreadsheet',
+    component: async () => ({ default: (await import('@/features/owner-accounting/monthly-statement/owner-statement-page')).OwnerStatementPage }),
+  },
+  {
     // «Fatture ai proprietari» (E13/F02/US01/T03, NF-114): the invoices of the agency to its owners, made from their statements, with the filters of the month and of the owner and the PDF of
     // each. A tab of «Chiusura mensile», right after the statements they are made from (the order asks for 1.5: the withholding and the transfers keep theirs). Behind the flag
     // `ownerInvoicing` (the backend answers 404 while it is off, and the page is not in the menu); the page checks the role and the agency plan of the organization before it reads anything.
@@ -1655,6 +1672,30 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 3,
     icon: 'Send',
     component: async () => ({ default: (await import('@/pages/WireTransferPage')).WireTransferPage }),
+  },
+  {
+    path: '/app/account/owner-close/payouts',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: { all: ['agencyTier', 'ownerMonthlyStatement'] },
+    navKey: 'nav.payoutSchedule',
+    navParent: '/app/account/owner-close',
+    navOrder: 3.5,
+    icon: 'CalendarClock',
+    component: async () => ({ default: (await import('@/features/owner-accounting/monthly-statement/payout-schedule-page')).PayoutSchedulePage }),
+  },
+  {
+    path: '/app/account/owner-close/balances',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: { all: ['agencyTier', 'ownerMonthlyStatement'] },
+    navKey: 'nav.propertyBalances',
+    navParent: '/app/account/owner-close',
+    navOrder: 3.7,
+    icon: 'Scale',
+    component: async () => ({ default: (await import('@/features/owner-accounting/monthly-statement/property-balances-page')).PropertyBalancesPage }),
   },
   {
     // «Commissioni dei canali» (E13/F02/US03/T01, NF-115, ⚖ R2): what each portal keeps when its reservation carries no commission, the same editor as the step of the wizard «Fatturazione» for the
@@ -2037,12 +2078,14 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/guests/guest-detail-page')).GuestDetailPage }),
   },
   // The CRM and marketing module (NF-23, NF-95, ADR-021, E07): aggregated guest data for marketing and segmentation, filtered by HostScope.
-  // It is unfinished, so every page of it is behind the flag `crmMarketing` (backend `CrmMarketing`): while the flag is off the entry is in
-  // no menu and the addresses lead to the home of the area. The entry «Ospiti e marketing» is in the group «Gestione» of the main menu, after Incassi;
-  // the pages of the epic hang from it as tabs (`navParent` set to its path), in
-  // this order: «Ospiti» (the entry itself, `nav.crmGuestsTab`), `nav.crmSegments`, `nav.crmCampaigns`, `nav.crmSocial`, `nav.crmAutomations`, `nav.crmMerge`.
-  // Convention: each page task of the epic adds its own entry here with `featureFlag: 'crmMarketing'` and `navParent:
-  // '/app/short-rent/crm/guests'`, never a menu entry of its own. The pages the e-mails link to (`/unsubscribe`, `/marketing/confirm`, the
+  // It is unfinished, so its pages are behind the flag `crmMarketing` (backend `CrmMarketing`), which the workspace also turns off without
+  // the module `crm` of the plan: while it is off the entries are in no menu and the addresses lead to the home of the area. Without the
+  // unified navigation the entry «Ospiti e marketing» is in the group «Gestione» and every page of the epic hangs from it as a tab
+  // (`navParent` set to its path): «Ospiti» (the entry itself, `nav.crmGuestsTab`), `nav.crmSegments`, `nav.crmCampaigns`, `nav.crmSocial`,
+  // `nav.crmMerge`, `nav.crmConsents`. With the unified navigation the product owner split it into two entries of «Servizi» on 2026-12-21
+  // (`unified-navigation.ts`): «CRM» for the targeting (guests, contacts, groups) and «Marketing» for the outreach (campaigns, social).
+  // A new page of the epic adds its own entry here with `featureFlag: 'crmMarketing'` and a `navParent`, never a menu entry of its own. The
+  // pages the e-mails link to (`/unsubscribe`, `/marketing/confirm`, the
   // consent and welcome pages) are public routes, not entries of this table, and are never behind the flag: an e-mail already sent keeps working.
   // The pages ask `guest.read`, what the API behind them asks (`CrmController`): with `booking.read` the accountant, who has no `guest.read`,
   // would see the entry and end on the no-access page.
@@ -2101,6 +2144,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['marketing.manage'],
     featureFlag: 'marketingCampaignViewer',
     component: async () => ({ default: (await import('@/features/marketing/viewer/campaign-viewer-page')).CampaignViewerPage }),
+  },
+  // «Modelli» of Marketing (board 56b): the e-mail templates the window of the campaigns opens, on a page of their own.
+  {
+    path: '/app/short-rent/crm/templates',
+    context: 'short-rent',
+    requiredPermissions: ['marketing.manage'],
+    featureFlag: { all: ['crmMarketing', 'marketingEmailTemplates', 'marketingContentStudio'] },
+    navKey: 'nav.crmTemplates',
+    navParent: '/app/short-rent/crm/guests',
+    navOrder: 2.5,
+    icon: 'Users',
+    component: async () => ({ default: (await import('@/features/marketing/templates/templates-page')).TemplatesPage }),
   },
   {
     path: '/app/short-rent/crm/social',
@@ -2567,12 +2622,18 @@ function resolveNavEntries(
   features?: Partial<FeatureFlags>,
   canOpenPath?: PathAccess,
 ): ContextNavEntries {
-  const available = navManifest(features).filter(
+  const manifest = navManifest(features);
+  let available = manifest.filter(
     (entry) =>
       entry.context === contextKey &&
       (entry.navPlacement !== undefined || entry.navParent !== undefined) &&
       isEntryAvailable(entry, hasPermission, features, canOpenPath),
   );
+  for (const head of manifest) {
+    if (!head.navStandIn || head.context !== contextKey || available.includes(head)) continue;
+    const section = standInSection(head, hasPermission, features, canOpenPath);
+    available = available.map((entry) => section.find((tab) => tab.path === entry.path) ?? entry);
+  }
   const availablePaths = new Set(available.map((entry) => entry.path));
 
   const profilePath = profilePathForContext(contextKey);
@@ -2661,6 +2722,29 @@ export function getNavChildren(
   ).sort(byNavOrder);
 }
 
+function standInSection(
+  head: RouteManifestEntry,
+  hasPermission?: PermissionPredicate,
+  features?: Partial<FeatureFlags>,
+  canOpenPath?: PathAccess,
+): RouteManifestEntry[] {
+  const tabs = head.navStandIn ? getNavChildren(head.path, hasPermission, features, canOpenPath) : [];
+  if (tabs.length === 0) return [];
+  const [first, ...others] = tabs;
+  const standIn: RouteManifestEntry = {
+    ...first,
+    navKey: head.navKey,
+    navTabKey: first.navTabKey ?? first.navKey,
+    navGroup: head.navGroup,
+    navPlacement: head.navPlacement,
+    navOrder: head.navOrder,
+    navBottom: head.navBottom,
+    icon: head.icon,
+    navParent: undefined,
+  };
+  return [standIn, ...others.map((tab) => ({ ...tab, navParent: first.path }))];
+}
+
 export function getNavSection(
   pathname: string,
   hasPermission?: PermissionPredicate,
@@ -2674,15 +2758,16 @@ export function getNavSection(
 
   let head = page.navParent === undefined ? page : manifest.find((entry) => entry.path === page.navParent);
   let shown = page;
-  // A tab of a tab (the duplicate cards of the guests, in CRM e marketing): the tabs on top are those of the section, with its tab chosen.
+  // A tab of a tab (the duplicate cards of the guests, in CRM): the tabs on top are those of the section, with its tab chosen.
   if (head && head !== page && head.navParent !== undefined && head.navPlacement === undefined && !isSettingsHubPath(head.path) && !isSettingsHubPath(head.navParent)) {
     shown = head;
     head = manifest.find((entry) => entry.path === shown.navParent);
   }
-  if (!head || !isEntryAvailable(head, hasPermission, features, canOpenPath)) return [];
-
-  const section = [head, ...getNavChildren(head.path, hasPermission, features, canOpenPath)];
-  return section.length > 1 && section.includes(shown) ? section : [];
+  if (!head) return [];
+  const section = isEntryAvailable(head, hasPermission, features, canOpenPath)
+    ? [head, ...getNavChildren(head.path, hasPermission, features, canOpenPath)]
+    : standInSection(head, hasPermission, features, canOpenPath);
+  return section.length > 1 && section.some((entry) => entry.path === shown.path) ? section : [];
 }
 
 export function getNavMatchEntries(

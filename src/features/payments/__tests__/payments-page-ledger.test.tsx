@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -6,6 +7,8 @@ import { AxiosError } from 'axios';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { listLedger } from '@/api/payment-ledger.api';
+import { taxReceivablesApi } from '@/api/payment-receivables.api';
+import { checkInWizardApi } from '@/api/checkin-wizard.api';
 import { paymentsApi } from '@/api/payments.api';
 import type { PaymentLedgerLine, PaymentLedgerPage } from '@/types';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -374,4 +377,34 @@ describe('PaymentLedgerPeriod with the totals of the period', () => {
     await screen.findByRole('table', { name: 'Incassi del periodo' });
     expect(screen.queryByTestId('payment-ledger-by-currency')).toBeNull();
   });
+});
+
+it('keeps tourist tax separate and rechecks the balance before recording it', async () => {
+  const list = vi.spyOn(taxReceivablesApi, 'list').mockResolvedValue({ items: [{
+    bookingId: BOOKING, code: 'ABCDE-12345', guest: 'Mario Rossi', property: 'Ascona',
+    checkIn: '2026-11-12', checkOut: '2026-11-14', balance: 4, currency: 'CHF', verifyChannel: true, canRecord: true,
+  }], nextOffset: null });
+  const read = vi.spyOn(checkInWizardApi, 'getTouristTax').mockResolvedValue({
+    status: 'Calculated', collector: 'Host', collection: { status: 'PaidOnline', toCollect: 0, currency: 'CHF' },
+  } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
+  const write = vi.spyOn(checkInWizardApi, 'recordTouristTaxPaidAtProperty');
+  vi.mocked(paymentsApi.getAll).mockResolvedValue([]);
+  const client = new QueryClient();
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
+  render(<QueryClientProvider client={client}>
+    <MemoryRouter><FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, touristTaxOnlinePayment: true }, isLoading: false }}>
+      <PaymentsPage />
+    </FeatureFlagsContext.Provider></MemoryRouter>
+  </QueryClientProvider>);
+  expect(list).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId('payments-view-tax'));
+  const panel = await screen.findByTestId('tax-receivables');
+  expect(await within(panel).findByRole('link')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING}?tab=payment`);
+  expect(panel).toHaveTextContent(/4,00.*CHF/);
+  fireEvent.click(within(panel).getByRole('button', { name: 'Registra incasso' }));
+  expect(await within(panel).findByText(/Il saldo è cambiato/)).toBeInTheDocument();
+  expect(write).not.toHaveBeenCalled();
+  list.mockRestore();
+  read.mockRestore();
+  write.mockRestore();
 });

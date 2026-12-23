@@ -1,5 +1,5 @@
 import { useContext, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles, Ticket, Wrench } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Coins, FileText, IdCard, Sparkles, Ticket, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -8,10 +8,10 @@ import { CalendarActivityContext } from '../lib/calendar-activity-context';
 import { useCalendarActivities, type CalendarActivity } from '../use-calendar-activities';
 import './calendar-activities.css';
 
-const icons = { cleaning: Sparkles, maintenance: Wrench, guest: Ticket };
+const icons = { cleaning: Sparkles, maintenance: Wrench, guest: Ticket, identity: IdCard, payment: Coins, alloggiati: FileText, approval: Check };
 type Kind = CalendarActivity['kind'];
 
-function ActivityIcon({ kind }: { kind: Kind }) {
+export function ActivityIcon({ kind }: { kind: Kind }) {
   const Icon = icons[kind];
   return <Icon className={`activity-icon activity-icon--${kind}`} aria-hidden="true" />;
 }

@@ -22,12 +22,17 @@ import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { OTA_STAY_SOURCES } from '@/types/booking.types';
+import { BookingTaxDetails } from './components/booking-tax-details';
+import { BookingTaxReminder } from './components/booking-tax-reminder';
+import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
 import { useGuestExtraRequests } from '@/queries/use-guest-extra-requests';
 import { BookingGuestRequestsBanner } from '@/features/guest-requests/components/booking-guest-requests-banner';
 import { BookingComplianceSection } from './booking-compliance-section';
+import { GUIDE_PARAM, guideOf, withGuide } from '@/features/guided-path/guides';
 import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
 import { BookingHero } from './components/booking-hero';
@@ -105,7 +110,8 @@ export function BookingDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
-  const [recordOpen, setRecordOpen] = useState(false);
+  // `?tab=payment&record=1`, from the balance to collect of the Cruscotto: the payment of this booking opens ready to be recorded.
+  const [recordOpen, setRecordOpen] = useState(() => searchParams.get('record') === '1');
   const [moveOpen, setMoveOpen] = useState(false);
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -140,7 +146,13 @@ export function BookingDetailPage() {
   const stayJourneyOn = flags.stayJourney && !noShow;
   const journey = useStayJourney(id ?? '', stayJourneyOn && booking !== undefined);
   const taskPanel = useTaskPanelParams(id);
-  const session = useBookingCheckInSession(!noShow && identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
+  const canWrite = hasPermission('short-rent', 'booking.write');
+  const canOpenCheckInWizard = !!booking && !noShow && identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
+    && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
+  const session = useBookingCheckInSession(!noShow && identification && (flags.checkInFollowUp || canOpenCheckInWizard) && activeTab === 'guest' ? id ?? '' : '');
+  const submitted = session.data?.status === 'Completo' || session.data?.status === 'AlloggiatiInviato';
+  const guestStatus = useAlloggiatiStatus(id ?? '', activeTab === 'guest' && canOpenCheckInWizard && submitted);
+  const needsGuestData = !submitted || (guestStatus.isSuccess && guestStatus.data.dataComplete === false);
   const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
@@ -148,16 +160,23 @@ export function BookingDetailPage() {
   const arrivalRef = useRef<HTMLDivElement>(null);
   const scrollToAlloggiati = tabParam === 'alloggiati' && booking !== undefined;
   const focusArrival = activeTab === 'guest' && searchParams.get('focus') === 'arrival';
-  const arrivalActionsReady = focusArrival && booking !== undefined && session.data?.showCheckInFollowUp === true;
+  const arrivalActionsReady = flags.checkInFollowUp && focusArrival && booking !== undefined && session.data?.showCheckInFollowUp === true;
   useEffect(() => {
     if (scrollToAlloggiati) alloggiatiRef.current?.scrollIntoView?.({ block: 'start' });
   }, [scrollToAlloggiati]);
+  const guided = guideOf(searchParams.get(GUIDE_PARAM)) !== null;
   useEffect(() => {
-    if (arrivalActionsReady) arrivalRef.current?.focus();
-  }, [arrivalActionsReady]);
+    // The guided path puts the cursor on the control to use: the whole section must not take it back.
+    if (arrivalActionsReady && !guided) arrivalRef.current?.focus();
+  }, [arrivalActionsReady, guided]);
 
   if (isLoading) {
     return <BookingDetailSkeleton label={t('booking.detailPage.loading')} />;
+  }
+
+  // A to-do about a scheduled message asks for `?tab=messages&focus=scheduled`: where the scheduled messages are not next to the conversation they are in Dettagli.
+  if (booking && flags.scheduledMessages && hasMessages && !scheduledBeside && tabParam === 'messages' && searchParams.get('focus') === 'scheduled') {
+    return <Navigate to={withGuide(`${BOOKINGS_PATH}/${booking.id}?section=scheduled`, guideOf(searchParams.get(GUIDE_PARAM)) ?? undefined)} replace />;
   }
 
   // An API error is never shown as "not found" (only a 404 is), and a 404 is "not found" whatever the cache still holds of the booking: the query keeps the old data
@@ -193,13 +212,15 @@ export function BookingDetailPage() {
     );
   }
 
-  if (arrivalActionsReady && session.data?.identityAction === 'operator' && hasPermission('short-rent', 'verification.decision')) {
-    return <Navigate to={verificationPath(booking.id)} replace />;
+  // The privacy requests of a guest reach the host as work about a booking: they are handled on the page of the guest.
+  if (searchParams.get('focus') === 'privacy' && booking.guestId) {
+    return <Navigate to={withGuide(`/app/short-rent/guests/${booking.guestId}?tab=privacy`, guideOf(searchParams.get(GUIDE_PARAM)) ?? undefined)} replace />;
   }
 
-  const canWrite = hasPermission('short-rent', 'booking.write');
-  const canOpenCheckInWizard = !noShow && identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
-    && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
+  if (arrivalActionsReady && session.data?.identityAction === 'operator' && hasPermission('short-rent', 'verification.decision')) {
+    return <Navigate to={withGuide(verificationPath(booking.id), searchParams.has(GUIDE_PARAM) ? 'identity' : undefined)} replace />;
+  }
+
   const pendingManual = booking.status === 'Pending' && booking.source === 'Manual';
   const canConfirm = canWrite && (pendingManual || (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval'));
   const canDecline = canWrite && booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
@@ -379,6 +400,11 @@ export function BookingDetailPage() {
 
         {!workspace && activeTab !== 'details' && !showMessages && activeTab !== 'guest' ? <BookingHero booking={booking} /> : null}
 
+        {compliance && !noShow && (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (showDetails || activeTab === 'guest') && (
+          <BookingTaxReminder key={booking.id} bookingId={booking.id} canWrite={canWrite}
+            portal={booking.origin === 'Portal' || booking.source === 'OtherChannel' || OTA_STAY_SOURCES.some((source) => source === booking.source)} />
+        )}
+
         <Tabs<string>
           label={t('booking.detailPage.tabsLabel')}
           items={workspace ? workspaceTabs : tabs}
@@ -415,10 +441,11 @@ export function BookingDetailPage() {
                 <div className="min-w-0 space-y-4">
                   {noShow && <p className="text-sm">{t('checkin.wizard.notExpected.NoShow.text')}</p>}
                   {!noShow && identification && <InfoCard
+                    data-guide="checkin"
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
-                    action={canOpenCheckInWizard && !arrivalActionsReady ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                    action={canOpenCheckInWizard && !arrivalActionsReady && !session.isLoading && needsGuestData ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel
                       key={booking.id}
@@ -473,7 +500,7 @@ export function BookingDetailPage() {
                   {canReleaseCheckIn && <ManualCheckInRelease key={booking.id} bookingId={booking.id} />}
                   {compliance && <details open={!followUpTab || scrollToAlloggiati} key={String(followUpTab && !scrollToAlloggiati)}>
                     <summary className={followUpTab ? 'cursor-pointer py-3 text-sm text-muted-foreground' : 'hidden'}>{t('checkInFollowUp.details')}</summary>
-                    <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
+                    <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card" data-guide="alloggiati">
                       <BookingGuestNotificationCard booking={booking} />
                     </div>
                   </details>}
@@ -490,6 +517,7 @@ export function BookingDetailPage() {
               onStayChanged={() => { void refetch(); }} />
           )}
 
+          {activeTab === 'payment' && canReadPayments && compliance && <BookingTaxDetails booking={booking} />}
           {activeTab === 'payment' && (workspace && money.data
             ? <BookingPaymentsWorkspace booking={booking} money={money.data} onRecordPayment={canRecord ? () => setRecordOpen(true) : undefined} />
             : <BookingPaymentTab booking={booking} />)}

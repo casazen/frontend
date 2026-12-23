@@ -569,7 +569,7 @@ describe('RequestInterventionPage without a property', { timeout: 30000 }, () =>
     expect(screen.getByTestId('request-property-none').closest('label')).toHaveTextContent(i18n.t('requestWizard.property.none.text'));
     next();
     await stepIs('channel');
-    expect(fetchMarketplaceSuppliers).toHaveBeenCalledWith(expect.objectContaining({ accountScope: true }));
+    await waitFor(() => expect(fetchMarketplaceSuppliers).toHaveBeenCalledWith(expect.objectContaining({ accountScope: true })), WAIT);
     expect(screen.queryByTestId('request-no-comune')).not.toBeInTheDocument();
     next();
     await stepIs('service');

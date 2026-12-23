@@ -25,6 +25,17 @@ const bookingTaxStep = (id: string, _context: AppContextKey | null, hasPermissio
 const serviceRequestRoute = (id: string, context: AppContextKey | null) =>
   context === 'supplier' ? `/app/supplier/inbox/${encodeURIComponent(id)}` : '/app/short-rent/marketplace/mine';
 
+const disputeNotification = (textKey: string, audience: 'host' | 'supplier' | 'staff'): NotificationKind => ({
+  icon: ShieldCheck,
+  textKey: `notifications.types.${textKey}`,
+  route: (id, context) => {
+    const key = encodeURIComponent(id);
+    if (audience === 'staff') return `/app/admin/service-disputes?dispute=${key}`;
+    if (audience === 'supplier') return `/app/supplier/inbox/${key}?section=dispute`;
+    return context === 'long-rent' ? `/app/long-rent/service-requests/${key}` : `/app/short-rent/interventions/${key}`;
+  },
+});
+
 const serviceRequest = (textKey: string): NotificationKind => ({ icon: Wrench, textKey, route: serviceRequestRoute });
 
 // The request now belongs to another supplier, so its detail answers 404 to the one who lost it: the inbox is the only page left to open.
@@ -135,6 +146,22 @@ const KINDS: Record<string, NotificationKind> = {
   'ota-stay-review': { icon: AlertTriangle, textKey: 'notifications.types.otaStayReview', route: bookingRoute },
   'ota-review-received': { icon: Star, textKey: 'notifications.types.otaReviewReceived', route: bookingRoute },
   'ota-review-action-failed': { icon: AlertTriangle, textKey: 'notifications.types.otaReviewActionFailed', route: bookingRoute },
+  'service-completion-reminder': { icon: Wrench, textKey: 'notifications.types.completionReminder', route: (id) => `/app/supplier/inbox/${encodeURIComponent(id)}` },
+  'service-dispute-opened': disputeNotification('disputeOpened', 'supplier'),
+  'supplier-dispute-resolved': disputeNotification('disputeResolved', 'supplier'),
+  'supplier-refund-issued': disputeNotification('refundIssued', 'supplier'),
+  'supplier-dispute-ai-decision': disputeNotification('disputeUpdated', 'supplier'),
+  'service-dispute-human-review': disputeNotification('disputeUpdated', 'supplier'),
+  'service-dispute-redo-answered': disputeNotification('disputeUpdated', 'supplier'),
+  'host-dispute-opened': disputeNotification('disputeOpened', 'host'),
+  'service-dispute-resolved': disputeNotification('disputeResolved', 'host'),
+  'service-refund-issued': disputeNotification('refundIssued', 'host'),
+  'service-dispute-replied': disputeNotification('disputeUpdated', 'host'),
+  'service-dispute-ai-decision': disputeNotification('disputeUpdated', 'host'),
+  'staff-dispute-opened': disputeNotification('disputeOpened', 'staff'),
+  'staff-dispute-action': disputeNotification('disputeAction', 'staff'),
+  'staff-dispute-resolved': disputeNotification('disputeResolved', 'staff'),
+  'staff-dispute-refunded': disputeNotification('refundIssued', 'staff'),
   'service-request-created': serviceRequest('notifications.types.serviceRequestCreated'),
   'service-request-auto-accepted': serviceRequest('notifications.types.serviceRequestAutoAccepted'),
   'service-request-taken': serviceRequest('notifications.types.serviceRequestTaken'),

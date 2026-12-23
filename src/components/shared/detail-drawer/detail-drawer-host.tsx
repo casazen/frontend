@@ -160,6 +160,11 @@ export function DetailDrawerHost() {
   // effects of the page run (a page may open a drawer as it mounts).
   useLayoutEffect(() => registerHost(), []);
 
+  // Capture link navigation before the portal or its focus scope moves focus into the panel.
+  useLayoutEffect(() => {
+    if (open) rememberOpenerIfNone(focusedElement());
+  }, [open]);
+
   // While a drawer is open the page behind it is inert, toasts included (Radix, on `<body>`): the stylesheet gives the toasts back
   // their pointer events, so that "Annulla" can be pressed after an action taken in the drawer.
   useEffect(() => {

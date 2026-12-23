@@ -15,7 +15,15 @@ fonte_codice: [frontend/src/features/marketplace/marketplace-page.tsx, frontend/
 
 ## In breve
 
-Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere.
+In **Affitti brevi › Servizi › Richieste ai fornitori** trovi gli stessi interventi di **Immobili › Interventi**. Apri la richiesta per leggere la contestazione in **Garanzia CasaZen**. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a **Chiusa con rimborso**. La garanzia indica se il rimborso è in corso o già eseguito.
+
+Prima di inviare la richiesta controlla **Inizio**, **Fine** e **Durata**. Se l’escursione dura quattro ore, scegli «Inizio 17:00» per partire alle 17 e terminare alle 21. La fascia «Inizio 13:00 · Fine 17:00» termina alle 17.
+
+In **Movimenti Stripe** trovi l’addebito e gli eventuali rimborsi con data, importo e riferimenti Stripe. Il **Rimborso netto** sottrae la garanzia eventualmente pagata a parte. Nel portale fornitore il prezzo e il rimborso riguardano solo il servizio. La **Spesa netta del cliente** sottrae soltanto i rimborsi eseguiti. Per esempio, su 220 € pagati, il rimborso dell’intero servizio è 200 €. I 20 € di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile. Se una garanzia già restituita viene fatturata separatamente, la spesa netta cambia solo dopo il pagamento della fattura. Con **Ricevuta Stripe** apri la ricevuta del pagamento. Premi **Fattura del fornitore** o **Nota di credito** per aprire il PDF quando il documento è disponibile.
+
+Per un servizio con pagamento custodito da CasaZen, se il lavoro è ancora aperto dopo la fine prevista, il fornitore riceve un promemoria con la scadenza per registrare il completamento. Se il termine passa senza conferma, CasaZen apre una segnalazione. La mancata prestazione incide sul punteggio di affidabilità del fornitore quando la contestazione si chiude a favore del cliente.
+
+Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere.
 Nel **Marketplace** trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri **Interventi** e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
 
 Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, rifiuta o propone un altro orario; a lavoro finito paghi con la carta dentro CasaZen (quando è attivo) oppure segni tu che hai pagato. Annullare è sempre gratuito.
@@ -49,7 +57,7 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 | Risposta al ritorno del fornitore | Accetti o rifiuti che il fornitore torni a sistemare («Va bene, torni pure» / «No, preferisco il rimborso») | Pagina dell'intervento › scheda «La tua segnalazione» | gestore, amministratore | Disponibile, quando il fornitore lo propone | Rispondere al fornitore che propone di tornare |
 | Etichetta della segnalazione | «Problema segnalato» o «Contestazione chiusa» accanto allo stato, nell'elenco degli interventi | Interventi (affitti brevi e lunghi) | gestore, amministratore | Disponibile | Seguire un intervento |
 | Segna come pagato | Registri che hai già pagato il fornitore fuori da CasaZen | Pagina dell'intervento › «Segna come pagato» | gestore, amministratore (anche collaboratori che possono richiedere interventi) | Disponibile | Segnare un intervento come pagato |
-| Chi paga | Registra sull'intervento chi paga il lavoro: proprietario, agenzia oppure ospite (solo con una prenotazione collegata) | Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Scegliere chi paga un intervento |
+| Chi paga | Registra sull'intervento chi paga il lavoro: proprietario o agenzia, come previsto dal mandato; i costi non si addebitano all'ospite | Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Scegliere chi paga un intervento |
 | Cambia fornitore | Manda a un altro fornitore una richiesta che nessuno ha ancora preso in carico | Pannello e pagina dell'intervento › «Fornitore» › «Cambia» | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Cambiare il fornitore di una richiesta inviata |
 | Annulla intervento | Chiude la richiesta e avvisa il fornitore | Pagina dell'intervento › menu «⋯» | gestore, amministratore (serve poter modificare gli immobili) | Disponibile | Annullare un intervento |
 | Richiedi di nuovo | Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso | Pagina dell'intervento | gestore, amministratore | Disponibile | Richiedere di nuovo un intervento |
@@ -146,14 +154,14 @@ Inviare la richiesta non addebita nulla: si paga a lavoro finito (stato «Comple
 **Commissioni.** Come gestore **non vedi nessun importo di commissione** né sulle schede né nel pagamento: paghi l'importo del lavoro (solo nella pagina «Fornitori fidati» un'etichetta dice a chi va la commissione, senza cifre). La commissione di CasaZen, quando c'è, la vede il fornitore nei suoi incassi (vedi [[area-fornitore]]).
 
 ### Chi paga l'intervento
-> **Su attivazione.** Dove è attiva, ogni intervento dice anche **chi paga** il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro), «Agenzia» oppure «Ospite · addebito sulla prenotazione». Se non scegli nulla vale «Agenzia».
+> **Su attivazione.** Dove è attiva, ogni intervento dice anche **chi paga** il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro) oppure «Agenzia». Se non scegli nulla vale «Agenzia».
 
 Le regole:
-- **Ospite** si sceglie solo se l'intervento è collegato a una prenotazione; senza, l'opzione resta spenta con il motivo. Negli affitti lunghi non c'è una prenotazione, quindi l'ospite non si sceglie mai.
+- Paga il proprietario o l'agenzia, come previsto dal mandato: i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno, fuori da questa scelta.
 - **Proprietario** si sceglie solo se l'immobile ha oggi un proprietario attivo; altrimenti un messaggio sotto la scelta te lo dice.
 - Puoi cambiare chi paga finché l'intervento è richiesto, preso in carico o in corso. Quando è concluso, rifiutato o annullato la scelta resta visibile ma non si modifica più.
 
-> **Attenzione:** CasaZen per ora registra solo chi paga. Non aggiunge la riga nella distinta del proprietario e non crea l'addebito sulla prenotazione: preparali tu come fai oggi. Chi paga non cambia il prezzo del fornitore.
+Un intervento a carico del proprietario, concluso e con l'importo indicato o accettato dal fornitore, entra nella distinta del mese del lavoro come riga «Intervento», divisa tra i proprietari secondo le quote. Finché l'importo non è definito la riga non compare. Chi paga non cambia il prezzo del fornitore.
 
 ### La prova del lavoro e le contestazioni
 > **Su attivazione.**
@@ -350,7 +358,7 @@ Serve poter modificare gli immobili. Il sollecito non si può ritirare.
 > **Su attivazione.**
 
 1. Apri l'intervento da **Interventi** (riquadro o pagina completa) e trova «Chi paga».
-2. Scegli «Proprietario», «Agenzia» oppure «Ospite». La scelta si salva subito.
+2. Scegli «Proprietario» oppure «Agenzia», come previsto dal mandato: i costi non si addebitano all'ospite. La scelta si salva subito.
 3. Se l'opzione non si può usare (per esempio l'immobile non ha un proprietario attivo), sotto compare il motivo e resta la scelta precedente.
 4. Puoi scegliere chi paga già quando chiedi il lavoro: in «Richiedi un intervento» la scelta è nel passo «Riepilogo», in «Richiedi il servizio» prima dell'invio.
 

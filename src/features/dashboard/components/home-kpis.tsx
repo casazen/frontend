@@ -10,15 +10,17 @@ interface KpiCardProps {
   label: string;
   value: string;
   sub?: string;
+  overdue?: string;
   testId: string;
 }
 
-function KpiCard({ label, value, sub, testId }: KpiCardProps) {
+function KpiCard({ label, value, sub, overdue, testId }: KpiCardProps) {
   return (
     <li className="min-w-0 rounded-xl border bg-card p-3 sm:p-4" data-testid={testId}>
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-semibold tabular-nums wrap-anywhere text-(--ink-800) sm:text-2xl">{value}</p>
       {sub ? <p className="mt-1 text-sm text-foreground/75">{sub}</p> : null}
+      {overdue ? <p className="mt-1 text-sm font-medium text-destructive" data-testid={`${testId}-overdue`}>{overdue}</p> : null}
     </li>
   );
 }
@@ -49,6 +51,8 @@ export function HomeKpis({ overview, period, canOpenReports, title }: HomeKpisPr
     ? [t('dashboard.kpi.bookings', { count: toCollect.bookingCount }), toCollect.overdueCount > 0 ? t('dashboard.kpi.overdue', { count: toCollect.overdueCount }) : null]
       .filter(Boolean).join(' · ')
     : undefined;
+  const overdueOf = (amount: number | undefined, currency: string) =>
+    amount && amount > 0 ? t('dashboard.kpi.ofWhichOverdue', { amount: formatMoney(amount, currency, locale, t) }) : undefined;
   const chartCurrency = overview.currency ?? revenue?.currency;
 
   return (
@@ -64,7 +68,8 @@ export function HomeKpis({ overview, period, canOpenReports, title }: HomeKpisPr
           sub={occupancy.deltaPoints == null ? undefined : t('dashboard.numbers.delta.points', { count: Math.abs(occupancy.deltaPoints), value: signed(occupancy.deltaPoints) })}
         />
         {toCollect ? (
-          <KpiCard testId="home-kpi-to-collect" label={t('bookingWorkspace.toCollect')} value={formatMoney(toCollect.amount, toCollect.currency, locale, t)} sub={toCollectSub} />
+          <KpiCard testId="home-kpi-to-collect" label={t('bookingWorkspace.toCollect')} value={formatMoney(toCollect.amount, toCollect.currency, locale, t)} sub={toCollectSub}
+            overdue={overdueOf(toCollect.overdueAmount, toCollect.currency)} />
         ) : null}
         {revenueByCurrency?.length ? revenueByCurrency.map((row) => (
           <KpiCard
@@ -75,6 +80,7 @@ export function HomeKpis({ overview, period, canOpenReports, title }: HomeKpisPr
             sub={row.toCollect > 0
               ? t('dashboard.kpi.ofWhichToCollect', { amount: formatMoney(row.toCollect, row.currency, locale, t) })
               : row.propertyNames?.length ? row.propertyNames.join(', ') : undefined}
+            overdue={overdueOf(row.toCollectOverdue, row.currency)}
           />
         )) : revenue ? (
           <KpiCard testId={`home-kpi-revenue-${revenue.currency}`} label={revenueLabel(revenue.currency)} value={formatMoney(revenue.amount, revenue.currency, locale, t)}

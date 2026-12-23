@@ -112,12 +112,12 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function renderPage({ studio = false }: { studio?: boolean } = {}) {
+function renderPage({ studio = false, search = '' }: { studio?: boolean; search?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
     <QueryClientProvider client={client}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, marketingContentStudio: studio }, isLoading: false }}>
-        <MemoryRouter initialEntries={['/app/short-rent/approval-queue']}>
+        <MemoryRouter initialEntries={[`/app/short-rent/approval-queue${search}`]}>
           <ApprovalQueuePage />
         </MemoryRouter>
       </FeatureFlagsContext.Provider>
@@ -937,5 +937,17 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       expect(await screen.findByTestId('approval-edit-dialog')).toBeInTheDocument();
       expect(screen.queryByTestId('studio-dialog')).toBeNull();
     });
+  });
+});
+
+describe('the item a to-do is about', () => {
+  it('ApprovalQueuePage_ItemInTheAddress_ComesFirst', async () => {
+    await i18n.changeLanguage('it');
+    vi.mocked(approvalQueueApi.getPending).mockResolvedValue([item(), CAMPAIGN, REVIEW_REPLY]);
+    renderPage({ search: '?item=review-1' });
+
+    const asked = await screen.findByText(REVIEW_REPLY.contentText);
+    const other = screen.getByText(item().contentText);
+    expect(asked.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

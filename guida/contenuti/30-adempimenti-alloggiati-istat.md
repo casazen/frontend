@@ -98,6 +98,8 @@ Chi trasmette si sceglie **immobile per immobile**, nella procedura «Chi invia�
 
 Per sapere se la Questura ha ricevuto i dati serve la **ricevuta** del portale, disponibile dal giorno dopo l'invio.
 
+**Ricevute automatiche (su attivazione).** Salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca le ricevute dei giorni di arrivo e le archivia, chiunque abbia inviato gli ospiti. Quando invia il tuo channel manager o CasaZen la ricevuta non ti viene più chiesta. In **Adempimenti** queste comunicazioni stanno in **Ci pensa CasaZen** e non devi fare nulla. Ti avvisiamo se il portale rifiuta le credenziali, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti: da sola non prova il singolo soggiorno, che resta «In corso». Se invii tu a mano e non hai salvato le credenziali, carica la ricevuta: dopo la prima premi **Carica un'altra ricevuta** per continuare con gli stessi immobili.
+
 ### Gli stati di una comunicazione
 - **Da inviare**: aspetta il giorno di arrivo.
 - **Da inviare manualmente**: è il giorno di arrivo (dalle 00:00 ora italiana) e la comunicazione è dovuta. Tocca a te (se per l'immobile non è attivo l'invio diretto di CasaZen, CasaZen non la trasmette), o al tuo channel manager se gli ospiti non sono ancora passati da lui.

@@ -14,6 +14,8 @@ export interface DropzoneProps {
   className?: string;
   'data-testid'?: string;
   inputTestId?: string;
+  /** The file is still missing: a guided path points here. */
+  needed?: boolean;
 }
 
 export function Dropzone({
@@ -27,6 +29,7 @@ export function Dropzone({
   className,
   'data-testid': testId = 'dropzone',
   inputTestId,
+  needed = false,
 }: DropzoneProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const titleId = React.useId();
@@ -46,6 +49,7 @@ export function Dropzone({
       aria-labelledby={titleId}
       aria-describedby={hint ? hintId : undefined}
       data-testid={testId}
+      data-guide-required={needed || undefined}
       data-dragging={dragging || undefined}
       className={cn(
         'flex min-w-0 flex-col items-center gap-3 rounded-lg border-2 border-dashed border-input px-4 py-8 text-center transition-colors',

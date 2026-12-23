@@ -124,6 +124,7 @@ function useApplyTax(bookingId: string) {
   const queryClient = useQueryClient();
   return (tax: StayTouristTax) => {
     const key = [TOURIST_TAX_KEY, bookingId];
+    void queryClient.invalidateQueries({ queryKey: ['payments', 'tax-receivables'] });
     const collection = tax.collection ?? queryClient.getQueryData<StayTouristTax>(key)?.collection;
     queryClient.setQueryData<StayTouristTax>(key, collection ? { ...tax, collection } : tax);
     queryClient.setQueryData<CheckInWizardState | undefined>([WIZARD_KEY, bookingId], (state) => (state ? { ...state, tax } : state));
@@ -155,6 +156,7 @@ export function useRecordTouristTaxPaidAtProperty(bookingId: string) {
   return useMutation({
     mutationFn: () => checkInWizardApi.recordTouristTaxPaidAtProperty(bookingId),
     onSuccess: (collection) => {
+      void queryClient.invalidateQueries({ queryKey: ['payments', 'tax-receivables'] });
       queryClient.setQueryData<StayTouristTax>([TOURIST_TAX_KEY, bookingId], (tax) => (tax ? { ...tax, collection } : tax));
       void queryClient.invalidateQueries({ queryKey: [TOURIST_TAX_KEY, bookingId] });
     },
@@ -171,15 +173,15 @@ export function useMunicipalityRate(propertyId: string, enabled = true) {
   });
 }
 
-export function useSaveMunicipalityRate(bookingId: string, propertyId: string) {
+export function useSaveMunicipalityRate(bookingId: string | undefined, propertyId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (rate: SaveMunicipalityRateRequest) => checkInWizardApi.saveMunicipalityRate(propertyId, rate),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [MUNICIPALITY_RATE_KEY, propertyId] });
-      void queryClient.invalidateQueries({ queryKey: [TOURIST_TAX_KEY, bookingId] });
-      void queryClient.invalidateQueries({ queryKey: [WIZARD_KEY, bookingId] });
+      void queryClient.invalidateQueries({ queryKey: bookingId ? [TOURIST_TAX_KEY, bookingId] : [TOURIST_TAX_KEY] });
+      void queryClient.invalidateQueries({ queryKey: bookingId ? [WIZARD_KEY, bookingId] : [WIZARD_KEY] });
     },
   });
 }

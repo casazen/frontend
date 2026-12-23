@@ -1,3 +1,5 @@
+import { CoastalCover } from './coastal-cover';
+import { coastalSite } from '@/features/public-site/coastal-theme';
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +8,7 @@ import { useOrgPublicProperty } from '@/queries/use-public-org';
 import { Button } from '@/components/ui/button';
 import { PublicSiteState } from '@/features/public-site/components/public-site-state';
 import { BookingProvider } from '@/features/public-booking/booking/booking-provider';
+import { DemoCheckout } from '@/features/public-booking/checkout/demo-checkout';
 import { CheckoutFlow } from '@/features/public-booking/checkout/checkout-flow';
 import { EMPTY_DRAFT, type CheckoutDraft } from '@/features/public-booking/checkout/checkout-model';
 import { buildOrgBookingPath } from '@/lib/booking-url';
@@ -76,7 +79,14 @@ export function CheckoutPage() {
       contactEmail={org.contactEmail}
       childrenAges={draft.childrenAges}
     >
-      <CheckoutFlow org={org} orgSlug={orgSlug} draft={draft} onDraft={setDraft} />
+      {org.demoCheckout
+        ? <DemoCheckout org={org} draft={draft} onDraft={setDraft} />
+        : (<>
+          {coastalSite(org) && <CoastalCover enabled photo={property.photoUrls[0]}>
+            <p>{property.city}</p><div className="coast-title">{property.name}</div>
+          </CoastalCover>}
+          <CheckoutFlow org={org} orgSlug={orgSlug} draft={draft} onDraft={setDraft} />
+        </>)}
     </BookingProvider>
   );
 }

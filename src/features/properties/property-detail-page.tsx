@@ -33,6 +33,7 @@ import { useCurrentUser } from '@/queries/use-users';
 import { IcalSettings } from './components/ical-settings';
 import { PropertyActivityTab } from './components/property-activity-tab';
 import { PropertyCinDialog } from './components/property-cin-dialog';
+import { PropertyTaxRateDialog } from './components/property-tax-rate-dialog';
 import { PropertyDocumentsTab } from './components/property-documents-tab';
 import { PropertyHero } from './components/property-hero';
 import { PropertyNextStep } from './components/property-next-step';
@@ -263,6 +264,8 @@ export function PropertyDetailPage() {
           {panel === 'documents' && <PropertyDocumentsTab property={property} canWrite={canWrite} onEditCin={() => setCinDialogOpen(true)} />}
         </Tabs>
       </div>
+
+      {canWrite && <PropertyTaxRateDialog propertyId={property.id} />}
 
       <PropertyCinDialog
         propertyId={property.id}

@@ -40,7 +40,7 @@ export function CompleteDialog({ request, isPending, onCancel, onConfirm }: Prop
   const hasPhoto = !proof && request.allowsPhotoInsteadOfReport && (upload.isSuccess || request.workPhotos?.some(
     (photo) => !request.scheduledStart || Date.parse(photo.uploadedAt) >= Date.parse(request.scheduledStart),
   ));
-  const canAttach = request.allowsPhotoInsteadOfReport && !hasPhoto && (request.workPhotos?.length ?? 0) < MAX_WORK_PHOTOS;
+  const canAttach = !proof && request.allowsPhotoInsteadOfReport && !hasPhoto && (request.workPhotos?.length ?? 0) < MAX_WORK_PHOTOS;
   const valid = proof
     ? proof.status.missingPhotos === 0 && proof.status.missingBefore === 0 && (proof.status.openItems.length === 0 || hasReport(notes))
     : hasPhoto || file || hasReport(notes);
@@ -62,7 +62,7 @@ export function CompleteDialog({ request, isPending, onCancel, onConfirm }: Prop
           })}</p>
         ) : (
           <div className="space-y-3">
-            {proof && <WorkProofSection draft={proof} disabled={isPending || upload.isPending} />}
+            {proof && <WorkProofSection draft={proof} disabled={busy} />}
             <Label htmlFor="completion-notes">{t('supplier.requests.evidence.report')}</Label>
             <Textarea id="completion-notes" disabled={busy} value={notes} onChange={(e) => setNotes(e.target.value)}
               maxLength={1000} aria-describedby="completion-help" />

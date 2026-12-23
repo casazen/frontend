@@ -99,14 +99,22 @@ export function AlloggiatiPage() {
   ];
   if (current && !periodOptions.some((option) => option.value === current)) periodOptions.push({ value: current, label: formatPeriod(current, language) });
 
-  const startUpload = (prefill?: ProofUploadPrefill) =>
-    setUploading({
-      propertyId,
-      kind,
-      day: address.day,
-      period: address.period && address.period.length === 7 ? address.period : undefined,
-      ...prefill,
-    });
+  const prefillOf = (prefill?: ProofUploadPrefill): ProofUploadPrefill => ({
+    propertyId,
+    kind,
+    day: address.day,
+    period: address.period && address.period.length === 7 ? address.period : undefined,
+    ...prefill,
+  });
+  const startUpload = (prefill?: ProofUploadPrefill) => setUploading(prefillOf(prefill));
+
+  // `?upload=1`, from a to-do that asks for a proof: the upload opens on the property, the kind and the month of the address.
+  const askedUpload = ready && params.get(ARCHIVE_PARAMS.upload) === '1' && (kind ? canUpload(kind) : uploadKinds.length > 0);
+  const uploadPrefill = uploading ?? (askedUpload ? prefillOf() : null);
+  const closeUpload = () => {
+    setUploading(null);
+    if (params.has(ARCHIVE_PARAMS.upload)) change({ [ARCHIVE_PARAMS.upload]: null }, true);
+  };
 
   const tabs: TabItem<ArchiveTab>[] = [
     { value: 'summary', label: t('complianceArchive.tabs.summary'), testId: 'archive-tab-summary' },
@@ -291,11 +299,11 @@ export function AlloggiatiPage() {
       </div>
 
       <ProofUploadDialog
-        open={uploading !== null}
-        onClose={() => setUploading(null)}
+        open={uploadPrefill !== null}
+        onClose={closeUpload}
         properties={propertyList}
         kinds={uploadKinds}
-        prefill={uploading ?? undefined}
+        prefill={uploadPrefill ?? undefined}
         alloggiatiPortalUrl={list.data?.alloggiatiPortalUrl}
       />
     </AppShell>

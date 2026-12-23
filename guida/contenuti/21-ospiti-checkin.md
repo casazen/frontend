@@ -5,7 +5,7 @@ sezione: Affitti brevi
 ordine: 21
 riassunto: L'anagrafica degli ospiti e il check-in online: come l'ospite compila i suoi dati e i documenti con un link, come segui lo stato, come completi tu i dati mancanti con il check-in guidato e cosa fa (e cosa non fa) «Conferma e invia» verso la Questura.
 chi: [gestore, amministratore, ospite]
-dove: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM e marketing › Ospiti) · scheda «Check-in online» di una prenotazione
+dove: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM › Ospiti) · scheda «Check-in online» di una prenotazione
 parole_chiave: [identificazione ospiti, NFC, ospiti, anagrafica, check-in online, check-in guidato, link, sollecito, documento, carta d'identità, passaporto, Questura, polizia, schedina, Alloggiati, no-show, tassa di soggiorno, privacy, GDPR, QR, codice serratura, verifica identità, selfie, ospite non ha fatto il check-in, consenso marketing, cancellare dati ospite]
 copre: [/app/short-rent/guests, /app/short-rent/check-ins, /app/short-rent/guests/:id, /app/short-rent/crm/consents, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
 stato: disponibile
@@ -13,7 +13,7 @@ fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/featur
 ---
 
 ## In breve
-> **Con la nuova navigazione** l'elenco **Ospiti** è il primo tab di **Servizi › CRM e marketing** (se il modulo è attivo), con i tab «Elenco» e «Schede doppie»; senza il modulo resta una scheda di Prenotazioni. L'indirizzo non cambia.
+> **Con la nuova navigazione** l'elenco **Ospiti** è il primo tab di **Servizi › CRM** (se il modulo è attivo), con i tab «Elenco» e «Schede doppie»; senza il modulo resta una scheda di Prenotazioni. L'indirizzo non cambia.
 
 Nella lista **Ospiti** cerca per nome, email o telefono e apri la scheda dal nome. **Con la nuova navigazione** la scheda si apre in un pannello sopra l'elenco: in alto la posizione nell'elenco («Ospiti · 2 di 45») con le frecce per l'ospite precedente e successivo, poi le pillole di stato (ospite ricorrente, in casa ora, consenso marketing, documento), i contatti, i soggiorni con il codice della prenotazione, i documenti e la privacy. Mentre l'ospite è in casa compare «Apri la prenotazione in corso». «Apri la scheda completa», in fondo al pannello, apre la pagina dell'ospite, che resta raggiungibile anche dal suo indirizzo. In **Colonne, ordine ed esportazione → Scegli le colonne** scegli quali dati vedere anche nelle righe su telefono. Nella prenotazione, **Check-in online** distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
 
@@ -115,19 +115,19 @@ Se non c'è ancora nessun link, la scheda dice «Nessun link di check-in generat
 
 Il comando di esportazione salva l'elenco in un file CSV. Il CRM con tag e storico spesa è un'altra cosa: [[routine-ai-crm]].
 
-Con il nuovo menu gli ospiti sono il primo tab di **Affitti brevi › CRM e marketing**, con i tab «Elenco», «Schede doppie» e «Consensi».
+Con il nuovo menu gli ospiti sono il primo tab di **Affitti brevi › CRM**, con i tab «Elenco», «Schede doppie» e «Consensi».
 
-Se le colonne degli ospiti sono attive, sopra l'elenco trovi le pillole con il numero di ospiti: «Tutti», «In casa», «Arrivi nei prossimi 7 giorni», «Ritornati» (almeno due soggiorni) e «Consenso al marketing». In «Filtri» scegli paese, lingua, immobile e «Ordina per» (di partenza «Prossimo arrivo»); le scelte restano nell'indirizzo della pagina. Le colonne sono «Paese e lingua», «Soggiorni», «Prossimo o ultimo soggiorno» (data, codice dell'immobile e «Arriva oggi», «Arriva domani», «Tra N giorni», «In casa» o «Partito oggi»), «Speso in totale» («Valute diverse» se i soggiorni sono in valute diverse) e «Consenso marketing» («Sì · email», «No» o «Da chiedere»). Le colonne di prima restano in «Scegli le colonne…». Chi non ha il permesso sui dati personali degli ospiti vede nome e soggiorni, senza email, telefono e consensi, e non apre la scheda.
+Se le colonne degli ospiti sono attive, sopra l'elenco trovi le pillole con il numero di ospiti: «Tutti», «In casa», «Arrivi nei prossimi 7 giorni», «Ritornati» (almeno due soggiorni) e «Consenso al marketing». In «Filtri» scegli paese, lingua, immobile e «Ordina per» (di partenza «Prossimo arrivo»); le scelte restano nell'indirizzo della pagina. Se puoi lavorare sul marketing, c'è anche «Gruppo»: l'elenco tiene solo gli ospiti che rientrano nelle regole di un gruppo di CRM, e i numeri delle pillole seguono il gruppo. Se il gruppo non esiste più, l'elenco torna a tutti gli ospiti e te lo dice. Le colonne sono «Paese e lingua», «Soggiorni», «Prossimo o ultimo soggiorno» (data, codice dell'immobile e «Arriva oggi», «Arriva domani», «Tra N giorni», «In casa» o «Partito oggi»), «Speso in totale» («Valute diverse» se i soggiorni sono in valute diverse) e «Consenso marketing» («Sì · email», «No» o «Da chiedere»). Le colonne di prima restano in «Scegli le colonne…». Chi non ha il permesso sui dati personali degli ospiti vede nome e soggiorni, senza email, telefono e consensi, e non apre la scheda.
 
 ### Aggiungere un ospite ed esportare l'elenco
 Serve il nuovo menu. «Nuovo ospite» richiede il permesso di modificare gli ospiti; «Esporta» quello di vedere i dati personali.
-1. Apri **CRM e marketing › Ospiti**.
+1. Apri **CRM › Ospiti**.
 2. Premi «Nuovo ospite», scrivi nome, cognome ed email (telefono, città e paese sono facoltativi) e premi «Aggiungi l'ospite». Si apre la scheda del nuovo ospite. I dati per la Polizia (nascita, documento) non si chiedono qui: arrivano dal check-in della prenotazione.
 3. Nel menu «…» premi «Esporta»: scarichi in CSV tutti gli ospiti che corrispondono alla ricerca, non solo la pagina sullo schermo. Il file contiene dati personali: trattalo con cura.
 4. Chi gestisce il marketing trova nello stesso menu «Importa ospiti», che apre l'importazione da file di [[routine-ai-crm]].
 
 ### Vedere i consensi degli ospiti
-1. Apri **CRM e marketing › Ospiti › Consensi**.
+1. Apri **CRM › Ospiti › Consensi**.
 2. Per ogni ospite vedi lo stato dell'email, la base per le email («Consenso», «Cliente diretto», «Solo servizio» o «Nessuna») e quella per WhatsApp. Filtra con «Tutti», «Raggiungibili via e-mail» e «Non raggiungibili».
 3. Chi gestisce il marketing può premere «Chiedi la conferma» per un indirizzo ancora da confermare: l'ospite riceve un'email per confermarlo.
 4. Solo l'ospite dà il consenso al marketing. Lo revochi su sua richiesta dalla scheda dell'ospite › «Privacy» (vedi sotto).

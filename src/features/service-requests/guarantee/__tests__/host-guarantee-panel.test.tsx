@@ -7,6 +7,7 @@ import {
   addHostServiceProblemPhoto,
   answerHostServiceRedo,
   confirmHostServiceOk,
+  fetchServiceDocumentUrl,
   fetchHostServicePayment,
   fetchHostServiceProblem,
   reportHostServiceProblem,
@@ -21,6 +22,7 @@ import type { ServiceRequest } from '@/types/service-request';
 import { HostGuaranteePanel } from '../host-guarantee-panel';
 
 vi.mock('@/api/service-guarantee.api', () => ({
+  fetchServiceDocumentUrl: vi.fn(),
   fetchHostServicePayment: vi.fn(),
   fetchHostServiceProblem: vi.fn(),
   confirmHostServiceOk: vi.fn(),
@@ -283,6 +285,74 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
 
     expect(await screen.findByTestId('host-guarantee-problem-redo')).toBeInTheDocument();
     expect(screen.queryByTestId('dispute-redo-accept')).not.toBeInTheDocument();
+  });
+
+  it('shows the charge, the settled refund and its credit note with the actual net spend', async () => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({
+      ...held, status: 'Refunded', amountCents: 22000, refundedCents: 22000, canConfirmOk: false, canReportProblem: false,
+      stripeHistory: {
+        paidAt: '2026-12-18T14:42:00Z', paymentIntentId: 'pi_example', chargeId: 'ch_example',
+        invoice: { reference: 'in_example', number: 'INV-01' },
+        refunds: [{ status: 'Succeeded', amountCents: 22000, at: '2026-12-23T04:00:00Z', refundId: 're_example',
+          creditNote: { reference: 'cn_example', number: 'INV-01-CN-01' } }],
+      },
+    });
+    vi.mocked(fetchServiceDocumentUrl).mockRejectedValue(new Error('offline'));
+    renderPanel({ ...request, status: 'Annullato', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
+    const history = await screen.findByTestId('stripe-history');
+    for (const text of ['Cliente → CasaZen', '−220 €', '+220 €', 'pi_example', 'ch_example', 're_example', 'INV-01', 'INV-01-CN-01']) {
+      expect(history).toHaveTextContent(text);
+    }
+    expect(screen.getByTestId('stripe-net')).toHaveTextContent(/^0 €/);
+    fireEvent.click(within(history).getByRole('button', { name: /Ricevuta Stripe/ }));
+    expect(fetchServiceDocumentUrl).toHaveBeenCalledWith('short-rent', 'sr-1', 'ch_example');
+    expect(await screen.findByText(/Ricevuta non disponibile/)).toBeInTheDocument();
+    fireEvent.click(within(history).getByRole('button', { name: /Nota di credito/ }));
+    expect(fetchServiceDocumentUrl).toHaveBeenCalledWith('short-rent', 'sr-1', 'cn_example');
+    expect(await screen.findByText(/PDF non disponibile/)).toBeInTheDocument();
+  });
+
+  it.each([
+    [20000, null, '20 €'],
+    [22000, 'open', '0 €'],
+    [22000, 'paid', '20 €'],
+  ] as const)('accounts for the guarantee after refund %s and correction %s', async (refundedCents, status, net) => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({
+      ...held, amountCents: 22000, guaranteeCents: 2000, refundedCents, canConfirmOk: false, canReportProblem: false,
+      stripeHistory: {
+        paidAt: '2026-12-18T14:42:00Z',
+        refunds: [{ status: 'Succeeded', amountCents: refundedCents, at: '2026-12-23T04:00:00Z' }],
+        guaranteeCorrection: status ? { status, amountCents: 2000, chargeId: status === 'paid' ? 'ch_correction' : null, invoice: { reference: 'in_guarantee', number: 'G-01' } } : null,
+      },
+    });
+    vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'ResolvedForCustomer', settled: true, refundCents: refundedCents });
+    renderPanel(request);
+    expect(await screen.findByTestId('stripe-net')).toHaveTextContent(new RegExp(`^${net}$`));
+    if (status === 'paid') {
+      expect(screen.getByTestId('stripe-history')).toHaveTextContent('ch_correction');
+      expect(screen.getByTestId('host-guarantee-panel')).toHaveTextContent(/Rimborso netto\s*200 €/);
+      expect(await screen.findByTestId('host-guarantee-problem-refund')).toHaveTextContent('Rimborso netto ricevuto di 200 €');
+    }
+    expect(screen.getByTestId('stripe-history')).toHaveTextContent(status ? 'G-01' : 'riepilogo mensile');
+  });
+
+  it.each(['Pending', 'Failed', 'Canceled'])('does not subtract an unconfirmed refund (%s)', async (status) => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({
+      ...held, stripeHistory: { paidAt: '2026-12-18T14:42:00Z', chargeId: 'ch_example',
+        refunds: [{ status, amountCents: 11000, at: '2026-12-23T04:00:00Z' }] },
+    });
+    renderPanel(request);
+    expect(await screen.findByTestId('stripe-net')).toHaveTextContent('110 €');
+    expect(screen.getByTestId('stripe-history')).not.toHaveTextContent('+110 €');
+  });
+
+  it.each([true, false])('shows the actual refund state after closure (settled %s)', async (settled) => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({ ...held, status: settled ? 'Refunded' : 'Disputed', refundedCents: settled ? 22000 : 0, amountCents: 22000, canConfirmOk: false, canReportProblem: false });
+    vi.mocked(fetchHostServiceProblem).mockResolvedValue({ ...problem, status: 'ResolvedForCustomer', settled, refundCents: 22000, noShow: true, openedBy: 'system' });
+    renderPanel({ ...request, status: 'Annullato', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
+    const refund = await screen.findByTestId('host-guarantee-problem-refund');
+    expect(refund).toHaveTextContent(i18n.t(settled ? 'serviceGuarantee.problem.refundDone' : 'serviceGuarantee.problem.refundPending', { amount: '220 €' }));
+    expect(fetchHostServicePayment).toHaveBeenCalledWith('short-rent', 'sr-1');
   });
 
   it('Panel_NoShow_TakenJobPastItsEnd_ReadsTheGuarantee', async () => {

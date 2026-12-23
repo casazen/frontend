@@ -10,7 +10,7 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { expectNoAxeViolations } from '@/test/axe';
 import type { ServiceRequest, SupplierPicker } from '@/types/service-request';
 import { InterventionCards } from '../intervention-cards';
-import { guestNeedsBooking, mayReassign, payerLocked, payerOf, payerProblemOf, reassignProblemOf } from '../intervention-payer-model';
+import { mayReassign, payerLocked, payerOf, payerProblemOf, reassignProblemOf } from '../intervention-payer-model';
 import { PayerChoice } from '../request/request-steps';
 import { toCreateRequest, requestProblemOf, type RequestValues } from '../request/request-model';
 
@@ -82,12 +82,12 @@ describe('«Chi paga» on the intervention', () => {
     expect(screen.queryByTestId('intervention-change-supplier')).not.toBeInTheDocument();
   });
 
-  it('offers the three payers with the mockup labels and the current one chosen', async () => {
+  it('offers the owner and the agency with the mockup labels and the current one chosen', async () => {
     const { container } = renderCards();
     const group = screen.getByRole('group', { name: 'Chi paga' });
     expect(within(group).getByRole('radio', { name: 'Proprietario · va nella distinta di dicembre' })).toBeChecked();
     expect(within(group).getByRole('radio', { name: 'Agenzia' })).not.toBeChecked();
-    expect(within(group).getByRole('radio', { name: /Ospite · addebito sulla prenotazione/ })).toBeEnabled();
+    expect(within(group).getAllByRole('radio')).toHaveLength(2);
     expect(group.textContent).not.toMatch(/automatic/i);
     await expectNoAxeViolations(container);
   });
@@ -109,11 +109,11 @@ describe('«Chi paga» on the intervention', () => {
     expect(screen.getByRole('radio', { name: 'Agenzia' })).toBeChecked();
   });
 
-  it('keeps the guest off without a booking, with the reason', () => {
-    renderCards({ bookingId: null, stay: null });
-    const guest = screen.getByRole('radio', { name: /Ospite/ });
-    expect(guest).toBeDisabled();
-    expect(guest).toHaveAccessibleDescription("Serve una prenotazione collegata all'intervento.");
+  it('offers only the owner and the agency, never the guest', () => {
+    renderCards({ bookingId: 'b-1' });
+    const group = screen.getByRole('group', { name: 'Chi paga' });
+    expect(within(group).getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual(['Owner', 'Agency']);
+    expect(within(group).queryByRole('radio', { name: /Ospite/ })).not.toBeInTheDocument();
   });
 
   it('locks the choice once the work is completed', () => {
@@ -170,18 +170,18 @@ describe('«Cambia» supplier on the intervention', () => {
 });
 
 describe('the rules of the payer and of the reassignment', () => {
-  it('reads the payer, the lock and the booking', () => {
+  it('reads the payer and the lock', () => {
     expect(payerOf({ payer: null })).toBe('Agency');
     expect(payerLocked({ status: 'InCorso' })).toBe(false);
     expect(payerLocked({ status: 'Pagato' })).toBe(true);
-    expect(guestNeedsBooking({ bookingId: null, stay: null })).toBe(true);
     expect(mayReassign({ status: 'Richiesto', group: null })).toBe(true);
     expect(mayReassign({ status: 'Rifiutato', group: null })).toBe(false);
   });
 
   it('maps every code of the server', () => {
     expect(payerProblemOf(problem('service_request_payer_locked'))).toBe('locked');
-    expect(payerProblemOf(problem('service_request_payer_guest_needs_booking'))).toBe('guestNeedsBooking');
+    expect(payerProblemOf(problem('service_request_payer_owner_missing'))).toBe('ownerMissing');
+    expect(payerProblemOf(problem('service_request_payer_guest_needs_booking'))).toBeNull();
     expect(payerProblemOf(problem('something_else'))).toBeNull();
     const codes = {
       service_request_reassign_not_allowed: 'notAllowed',
@@ -203,7 +203,8 @@ describe('the rules of the payer and of the reassignment', () => {
     const values = { propertyId: 'prop-1', supplierOrgId: 'sup-1', category: 'plumbing', urgency: 'Normal', notes: '', bookingId: '', day: '', startTime: '', serviceId: '' } as unknown as RequestValues;
     expect(toCreateRequest(values)).not.toHaveProperty('payer');
     expect(toCreateRequest({ ...values, payer: 'Owner' })).toMatchObject({ payer: 'Owner' });
-    expect(requestProblemOf(problem('service_request_payer_guest_needs_booking'))).toEqual({ kind: 'payerGuestNeedsBooking', step: 'review' });
+    expect(requestProblemOf(problem('service_request_payer_owner_missing'))).toEqual({ kind: 'payerOwnerMissing', step: 'review' });
+    expect(requestProblemOf(problem('service_request_payer_guest_needs_booking'))).toBeNull();
   });
 });
 
@@ -233,16 +234,16 @@ describe('«Chi paga» in a new request', () => {
     expect(screen.queryByRole('group', { name: 'Chi paga' })).not.toBeInTheDocument();
   });
 
-  it('starts on the agency, keeps the guest for a linked stay and records the choice', () => {
+  it('starts on the agency and records the choice', () => {
     const onPayer = renderChoice(true);
     expect(screen.getByRole('radio', { name: 'Agenzia' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /Ospite/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('radio', { name: /Proprietario · va nella distinta di dicembre/ }));
     expect(onPayer).toHaveBeenLastCalledWith('Owner');
   });
 
-  it('lets the guest pay when a stay is linked', () => {
+  it('never lets the guest pay, even with a linked stay', () => {
     renderChoice(true, 'b-1');
-    expect(screen.getByRole('radio', { name: /Ospite/ })).toBeEnabled();
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByRole('radio', { name: /Ospite/ })).not.toBeInTheDocument();
   });
 });

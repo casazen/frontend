@@ -95,7 +95,7 @@ function ActiveTab() {
     <div className="min-w-0 space-y-8">
       {canReadHealth ? <IntegrationHealthPanel query={health} mayFix={mayFix} /> : null}
 
-      <PlainSection title={t('marketplace.mine.integrations.title')} data-testid="marketplace-active-section">
+      <PlainSection title={t('marketplace.mine.integrations.title')} data-testid="marketplace-active-section" data-guide="resume">
         {builtInActive.length + rows.length > 0 ? (
           <ul role="list" className={GRID} data-testid="marketplace-active-integrations">
             {builtInActive.map((integration) => (

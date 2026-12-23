@@ -412,7 +412,7 @@ describe('IstatCoverageNotice: on the page of the property', () => {
     renderNotice(true);
 
     const link = await screen.findByTestId('istat-coverage-proof-link');
-    expect(link).toHaveAttribute('href', `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-10`);
+    expect(link).toHaveAttribute('href', `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-10&upload=1`);
     expect(link).toHaveTextContent(text('istatCoverage.proof.action', { month: 'ottobre 2026' }));
     expect(screen.getByTestId('istat-coverage-proof')).toHaveTextContent(text('istatCoverage.proof.lead'));
   });

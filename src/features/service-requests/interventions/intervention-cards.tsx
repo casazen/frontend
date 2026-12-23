@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, MapPin, Phone, TriangleAlert, Users, Wallet } from 'lucide-react';
@@ -120,7 +121,7 @@ function SupplierCard({ request, canEdit }: { request: ServiceRequest; canEdit: 
 function PriceCard({ request }: { request: ServiceRequest }) {
   const { t, i18n } = useTranslation();
   const price = priceText(request, i18n.language);
-  const basisKey = priceBasisKey(request);
+  const basisKey = closedWithRefund(request) ? 'serviceDispute.originalAmount' : priceBasisKey(request);
   const paymentKey = paymentModeKey(request);
   const PaymentIcon = request.paymentMode === 'Manual' ? HandCoins : CreditCard;
 

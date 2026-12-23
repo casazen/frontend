@@ -4,7 +4,7 @@ import type { NavGroup, RouteManifestEntry } from './route-manifest';
 export const SETTINGS_ROOT = '/app/settings';
 
 type NavPatch = Partial<Pick<RouteManifestEntry,
-  'navKey' | 'navTabKey' | 'navGroup' | 'navPlacement' | 'navOrder' | 'navParent' | 'navBottom' | 'icon' | 'navCount' | 'settingsGroup'>>;
+  'navKey' | 'navTabKey' | 'navGroup' | 'navPlacement' | 'navOrder' | 'navParent' | 'navStandIn' | 'navBottom' | 'icon' | 'navCount' | 'settingsGroup'>>;
 
 const primary = (navGroup: NavGroup, navOrder: number, extra: NavPatch = {}): NavPatch => ({
   navGroup, navPlacement: 'primary', navOrder, ...extra,
@@ -49,8 +49,8 @@ export function movedPagePath(path: string, moved: boolean): string {
 
 const MOVED_NAV: Record<string, NavPatch> = {
   '/app/short-rent/owners': primary('properties', 10, { icon: 'UserRound' }),
-  '/app/short-rent/invoices': primary('administration', 16),
-  '/app/short-rent/monthly-close': primary('administration', 17),
+  '/app/short-rent/invoices': primary('administration', 17),
+  '/app/short-rent/monthly-close': primary('administration', 18),
 };
 
 /**
@@ -80,8 +80,11 @@ export function movedToShortRent(entry: RouteManifestEntry): RouteManifestEntry 
  * The unified navigation changes how the menus look, never who sees what: every entry keeps its permissions, so the sidebar groups and
  * names the same pages the user had. Affitti brevi (the product owner, 2026-12-19): «Ogni giorno» (Cruscotto, Planner, Prenotazioni),
  * «Soggiorni» (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti, which stays a tab of the Cruscotto too), «Immobili»
- * (Immobili, Proprietari), «Servizi» (CRM e marketing with the guests among its tabs, Booking engine, Marketplace) and «Contabilità»
- * (Incassi, Report, Fatture emesse, Chiusura mensile). Impostazioni (`/app/settings`) takes the place of the agency settings at the
+ * (Immobili, Proprietari), «Servizi» (CRM, Marketing, Booking engine, Marketplace, Richieste ai fornitori) and «Contabilità» (Incassi, Report, Fatture emesse,
+ * Chiusura mensile). «CRM e marketing» became two entries on 2026-12-21: «CRM» is the targeting (the guests, the contacts, the groups),
+ * «Marketing» the outreach (the e-mail and WhatsApp campaigns, the e-mail templates, the social posts); the WhatsApp configuration stays in Impostazioni. Each
+ * of the two shows while one of its tabs is open to the user and leads to the first of them (`navStandIn`), so that the Social of a plan
+ * without the module `crm` keeps the entry «Marketing». Impostazioni (`/app/settings`) takes the place of the agency settings at the
  * foot of the administration, the only sidebar that shows it.
  */
 const PATCHES: Record<string, NavPatch> = {
@@ -97,12 +100,18 @@ const PATCHES: Record<string, NavPatch> = {
 
   '/app/short-rent/properties': primary('properties', 9, { navBottom: undefined }),
 
-  '/app/short-rent/crm/guests': primary('services', 11, { navKey: 'nav.crmMarketing', navTabKey: 'nav.crmContactsTab', icon: 'Megaphone' }),
-  '/app/short-rent/vetrina': primary('services', 12, { navKey: 'nav.bookingEngine' }),
-  '/app/short-rent/marketplace': primary('services', 13),
+  '/app/short-rent/crm/guests': primary('services', 11, { navKey: 'nav.crmEntry', navTabKey: 'nav.crmContactsTab', icon: 'Users', navStandIn: true }),
+  '/app/short-rent/crm/campaigns': primary('services', 12, {
+    navKey: 'nav.marketing', navTabKey: 'nav.crmCampaigns', navParent: undefined, icon: 'Megaphone', navStandIn: true,
+  }),
+  '/app/short-rent/crm/templates': { navParent: '/app/short-rent/crm/campaigns' },
+  '/app/short-rent/crm/social': { navParent: '/app/short-rent/crm/campaigns' },
+  '/app/short-rent/vetrina': primary('services', 13, { navKey: 'nav.bookingEngine' }),
+  '/app/short-rent/marketplace': primary('services', 14),
+  '/app/short-rent/interventions': primary('services', 14.5, { navKey: 'nav.supplierRequests', navTabKey: 'nav.interventions' }),
 
-  '/app/short-rent/payments': primary('administration', 14),
-  '/app/short-rent/reports': primary('administration', 15, { navParent: undefined }),
+  '/app/short-rent/payments': primary('administration', 15),
+  '/app/short-rent/reports': primary('administration', 16, { navParent: undefined }),
   // The analysis of the revenue is the view «Ricavi» of Report: its old address leads there.
   '/app/short-rent/payments/revenue': { navParent: undefined },
 
@@ -127,8 +136,8 @@ const LONG_RENT_PATCHES: Record<string, NavPatch> = {
   '/app/long-rent/fiscal': primary('fiscal', 9),
 };
 
-// The guests are the first tab of «CRM e marketing» while it is there, and the duplicate cards a tab of the guests (the product owner,
-// 2026-12-19); without it the guests stay a tab of Prenotazioni, as without the flag.
+// The guests are the first tab of «CRM» while it is there, and the duplicate cards and the consents tabs of the guests (the product
+// owner, 2026-12-19); without it (the flag off, or a plan without the module `crm`) the guests stay a tab of Prenotazioni.
 const CRM_PATCHES: Record<string, NavPatch> = {
   '/app/short-rent/guests': { navParent: '/app/short-rent/crm/guests', navOrder: -1 },
   '/app/short-rent/crm/merge': { navParent: '/app/short-rent/guests' },

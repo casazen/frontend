@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cruscotto › Da fare oggi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Inter:wght@400..700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#1c1a17;-webkit-font-smoothing:antialiased} *{box-sizing:border-box} button,input,select,textarea{font-family:inherit} a{color:#9a3412} a:hover{color:#7c2d12}
+.disp{font-family:Fraunces,Georgia,serif;font-weight:520;letter-spacing:-0.03em;color:#172c2e;margin:0;line-height:1.12}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #a39c91;border-radius:6px;background:#fff;color:#1c1a17;font:600 14px/1.2 Inter,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none} .btn:hover{background:#f6f4f0;color:#1c1a17} .btn.pri{background:#c2410c;border-color:#c2410c;color:#fff} .btn.pri:hover{background:#a8380a} .btn.sm{min-height:36px;padding:0 12px;font-size:13px} .btn.ghost{border-color:transparent;background:transparent} .btn.dng{color:#b4232a;border-color:#f4b8bb} .btn.ic{padding:0;width:44px} .btn.sm.ic{width:36px} .btn.ink{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.card{background:#fff;border:1px solid #e4e0d9;border-radius:8px} .ch{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #efece7} .ch h3{margin:0;font-size:16px;font-weight:600;flex:1;min-width:0} .cb{padding:16px 20px;display:flex;flex-direction:column;gap:14px} .tile{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#fff1ea;color:#9a3412;flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .pill svg.i{width:12px;height:12px}
+.ok{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .warn{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .bad{background:#fdedee;color:#b4232a;border-color:#f4b8bb} .inf{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .neu{background:#f6f4f0;color:#3a362f;border-color:#cfc9bf}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:999px;background:#5b33b0;color:#fff;font:700 12px/1 Inter,sans-serif;flex:none;box-shadow:0 0 0 2px #fff;vertical-align:middle}
+.lbl{font-size:12px;font-weight:600;color:#6f685e;letter-spacing:.04em;text-transform:uppercase} .mut{color:#6f685e} .sm{font-size:13px} .xs{font-size:12px} .b{font-weight:600} .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;letter-spacing:.02em}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#1c1a17;min-width:0} .fld input,.fld select,.fld textarea{min-height:44px;width:100%;border:1px solid #8c857a;border-radius:6px;padding:0 12px;font:400 15px Inter,sans-serif;color:#1c1a17;background:#fff} .fld textarea{padding:10px 12px;min-height:96px;line-height:1.5;resize:vertical} .fld input:disabled{background:#f6f4f0;color:#5c564d;border-color:#cfc9bf} .hint{font-size:12px;font-weight:400;color:#6f685e;line-height:1.4}
+.tg{display:inline-flex;align-items:center;min-height:22px;padding:1px 7px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid} .tg-hab{background:#ecf2fd;color:#1f4fa8;border-color:#b9cdf3} .tg-cz{background:#e9f1f0;color:#1f3a3d;border-color:#a9c4c3} .tg-imp{background:#eaf7ee;color:#166534;border-color:#b7e2c3} .tg-ui{background:#fff;color:#3a362f;border-color:#a39c91} .tg-be{background:#fef4e2;color:#8a4b05;border-color:#f5d49a} .tg-flag{background:#f3eeff;color:#52309c;border-color:#c6b2f2}
+.band{padding:32px 40px 28px;background:#efece7;border-bottom:1px solid #cfc9bf} .band h1{font-family:Fraunces,Georgia,serif;font-weight:540;font-size:34px;letter-spacing:-0.03em;margin:0;color:#172c2e} .band .sub{margin:6px 0 0;max-width:110ch;color:#3a362f;font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px 28px;margin-top:20px} .nt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.5} .nt p{margin:0} .nt .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e4e0d9;overflow-x:auto} .tab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:#5c564d;font:500 14px Inter,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer} .tab:hover{color:#1c1a17} .tab.on{color:#9a3412;border-bottom-color:#c2410c;font-weight:600}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#c2410c;color:#fff;font-size:11px;font-weight:700;line-height:1}
+table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px} .t th{font-size:12px;font-weight:600;color:#5c564d;text-align:left;padding:10px 12px;border-bottom:1px solid #e4e0d9;background:#f6f4f0} .t td{padding:10px 12px;border-bottom:1px solid #efece7;vertical-align:middle} .t tfoot td,.t tfoot th{font-weight:700;border-top:1px solid #cfc9bf;border-bottom:0;background:#fbfaf8;color:#1c1a17;font-size:14px}
+.app{background:#fbfaf8;display:flex;flex-wrap:wrap;align-items:stretch} .side{flex:1 1 256px;max-width:256px;background:#1f3a3d} .side.rail{flex-basis:72px;max-width:72px} .mainc{flex:999 1 640px;min-width:0;display:flex;flex-direction:column} .cont{padding:24px 32px 48px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:#6f685e} .crumb b{color:#1c1a17;font-weight:500}
+.kv{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0} .kv dt{color:#6f685e} .kv dd{margin:0;font-weight:500}
+.sw{display:inline-flex;align-items:center;width:40px;height:24px;border-radius:999px;background:#8c857a;padding:2px;border:0;cursor:pointer;flex:none} .sw span{width:20px;height:20px;border-radius:999px;background:#fff} .sw.on{background:#1e8a47;justify-content:flex-end}
+.u{display:inline-grid;place-items:center;min-width:34px;height:20px;padding:0 5px;border-radius:4px;background:#efece7;color:#3a362f;border:1px solid #cfc9bf;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+.chl{display:inline-grid;place-items:center;width:22px;height:18px;border-radius:4px;background:#fff;border:1px solid #a39c91;color:#3a362f;font:700 11px/1 Inter,sans-serif;flex:none}
+
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.ph .tt{flex:1;min-width:0}
+.ph .sub2{margin:6px 0 0;color:#5c564d;font-size:15px;max-width:90ch}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fp{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:1px solid #a39c91;background:#fff;padding:0 14px;font:600 14px Inter,sans-serif;color:#1c1a17;cursor:pointer;white-space:nowrap}
+.fp[aria-pressed="true"]{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.fp .n{font-variant-numeric:tabular-nums}
+.fp svg.i{width:14px;height:14px}
+.srch{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid #8c857a;border-radius:6px;background:#fff;color:#6f685e;font-size:14px;width:300px}
+.sel{min-height:40px;border:1px solid #8c857a;border-radius:6px;padding:0 10px;font:500 14px Inter,sans-serif;background:#fff;color:#1c1a17}
+.seg{display:inline-flex;border:1px solid #a39c91;border-radius:6px;overflow:hidden;background:#fff}
+.seg button{min-height:36px;padding:0 12px;border:0;background:#fff;font:500 13px Inter,sans-serif;color:#3a362f;cursor:pointer}
+.seg button+button{border-left:1px solid #cfc9bf}
+.seg button[aria-pressed="true"]{background:#1f3a3d;color:#fff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid #e4e0d9;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi b{font-size:22px;font-weight:650;color:#172c2e;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .xs{color:#6f685e}
+.qt4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.qtile{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e4e0d9;border-radius:12px;padding:14px 16px;text-decoration:none;color:#1c1a17;min-height:72px}
+.qtile b{font-size:20px;display:block;line-height:1.1}
+.qtile .tile{width:40px;height:40px}
+.ntc{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid;border-radius:8px;font-size:14px}
+.ntc>span{flex:1}
+.cfg{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#9a3412;text-decoration:none;white-space:nowrap}
+.cfg svg.i{width:14px;height:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.t.cmp td{padding:8px 12px}
+.t tr.sel td{background:#fff8f3}
+.t tr.sel td:first-child{box-shadow:inset 3px 0 #c2410c}
+.t a.rl{color:#1c1a17;font-weight:600;text-decoration:none}
+.t .sub{display:block;font-size:12px;color:#6f685e;font-weight:400}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
+.who svg.i{width:14px;height:14px}
+.k-me{color:#9a3412}.k-gu{color:#1f4fa8}.k-bad{color:#b4232a}.k-ok{color:#166534}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;background:#fff1ea;color:#9a3412;font:700 12px Inter,sans-serif;flex:none}
+.rel{position:relative}
+.scrim{position:absolute;inset:0;background:rgb(23 44 46 / .38)}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:620px;max-width:100%;background:#fff;box-shadow:-12px 0 32px rgb(23 44 46 / .22);display:flex;flex-direction:column}
+.shh{padding:18px 22px;border-bottom:1px solid #efece7;display:flex;flex-direction:column;gap:8px}
+.shb{padding:18px 22px;display:flex;flex-direction:column;gap:16px;flex:1}
+.shf{padding:14px 22px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.bar{height:8px;border-radius:999px;background:#efece7;overflow:hidden}
+.bar span{display:block;height:100%;background:#1f3a3d;border-radius:999px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:0;font-size:14px}
+.dl dt{color:#5c564d}.dl dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.dl .tot{font-weight:700;color:#1c1a17;border-top:1px solid #e4e0d9;padding-top:6px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 20px;text-align:center;color:#5c564d}
+.empty .tile{width:40px;height:40px;background:#f6f4f0;color:#5c564d}
+.empty b{color:#1c1a17;font-size:15px}
+.av.tm{background:#2b4f53;color:#fff}
+.tg-sty{background:#fff1ea;color:#9a3412;border-color:#ffc9ad}
+.pnum{font-variant-numeric:tabular-nums}
+.li{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #efece7}
+.li:last-child{border-bottom:0}
+.li .mn{flex:1;min-width:0}
+.li .mn b{display:block;font-size:14px}
+.li .mn span{font-size:13px;color:#5c564d}
+
+
+.m{position:relative;width:390px;height:844px;overflow:hidden;background:#fbfaf8;display:flex;flex-direction:column;color:#1c1a17}
+.m-top{display:flex;align-items:center;gap:4px;height:56px;padding:0 6px;background:#fff;border-bottom:1px solid #e4e0d9;flex:none}
+.m-top h1{flex:1;min-width:0;margin:0;font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-ib{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:none;color:#1c1a17;cursor:pointer;flex:none}
+.m-ib svg.i{width:22px;height:22px}
+.m-dot{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#c2410c;color:#fff;font:700 11px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.m-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:10px 16px 12px}
+.m-nav{display:flex;height:64px;border-top:1px solid #e4e0d9;background:#fff;flex:none}
+.m-nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;font-size:12px;font-weight:600;color:#5c564d;text-decoration:none}
+.m-nav a svg.i{width:24px;height:24px}
+.m-nav a[aria-current=page]{color:#9a3412}
+.m-nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:#c2410c}
+.m-nav .m-dot{top:4px;right:calc(50% - 24px)}
+.m-card{background:#fff;border:1px solid #e4e0d9;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.m-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.m-chips{display:flex;gap:8px;overflow:hidden;margin-right:-16px;flex:none}
+.m-chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #a39c91;border-radius:999px;background:#fff;font:600 13px Inter,sans-serif;color:#1c1a17}
+.m-chip[aria-pressed=true]{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.m-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e4e0d9;border-radius:10px;overflow:hidden}
+.m-list li+li{border-top:1px solid #efece7}
+.m-li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:60px;padding:8px 12px;text-decoration:none;color:#1c1a17}
+.m-li .nm{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
+.m-li .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-li .ds{font-size:12px;color:#5c564d;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.m-grp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#3a362f;margin-top:2px}
+.m-act{display:flex;gap:8px;padding:8px 16px;background:#fff;border-top:1px solid #e4e0d9;flex:none}
+.m-act .btn{min-height:48px;flex:1}
+.m-kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:14px}
+.m-kv dt{color:#5c564d} .m-kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.m-q{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m-qt{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e4e0d9;border-radius:12px;padding:10px 12px;min-height:60px;text-decoration:none;color:#1c1a17}
+.m-qt b{display:block;font-size:18px;line-height:1.1}
+.m-qt .tile{width:32px;height:32px}
+.m-mk{position:absolute;z-index:4}
+.m-srch{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid #8c857a;border-radius:8px;background:#fff;color:#6f685e;font-size:15px;flex:none}
+
+
+.sx-frame{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.sx-menu{background:#fff;border:1px solid #e4e0d9;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.sx-menu .ttl{padding:8px 10px 6px;font-size:12px;font-weight:600;color:#6f685e;letter-spacing:.04em;text-transform:uppercase}
+.sx-menu a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:6px;color:#1c1a17;text-decoration:none;font-size:14px}
+.sx-menu a small{display:block;color:#6f685e;font-size:12px}
+.sx-menu a[aria-current=page]{background:#fff1ea;color:#9a3412;font-weight:600;box-shadow:inset 3px 0 #c2410c}
+.sx-menu .out{margin-top:6px;border-top:1px solid #efece7;padding-top:6px}
+.sx-main{display:flex;flex-direction:column;gap:20px;min-width:0;max-width:960px}
+.sx-h p{margin:6px 0 0;color:#5c564d;max-width:80ch}
+.sx-save{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid #e4e0d9;border-radius:10px}
+.sx-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sx-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sx-chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}
+.sx-chk input{width:18px;height:18px;accent-color:#1f3a3d}
+.swr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid #efece7}
+.swr:first-child{border-top:0;padding-top:0}
+.swr b{font-size:14px}
+.swr .hint{grid-column:1/-1}
+.pgsep{display:flex;align-items:center;gap:12px;margin:28px 0 4px;padding:10px 14px;border:1px dashed #a39c91;border-radius:8px;background:#f6f4f0;font-size:13px;color:#3a362f}
+.pgsep b{font-size:15px;color:#172c2e}
+.pgsep .code{color:#5c564d}
+.pgsep:first-child{margin-top:0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.steps span{display:inline-flex;align-items:center;gap:8px;color:#5c564d;white-space:nowrap}
+.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;border:1px solid #a39c91;font-size:12px;background:#fff}
+.steps .done b{background:#1f3a3d;border-color:#1f3a3d;color:#fff}
+.steps .on{color:#9a3412;font-weight:600}
+.steps .on b{background:#c2410c;border-color:#c2410c;color:#fff}
+.steps i{width:24px;height:1px;background:#cfc9bf}
+.wz{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.wz-card{background:#fff;border:1px solid #e4e0d9;border-radius:8px;display:flex;flex-direction:column}
+.wz-h{padding:18px 22px 4px;display:flex;flex-direction:column;gap:4px}
+.wz-h h2{margin:0;font-size:20px;font-weight:600}
+.wz-h p{margin:0;color:#5c564d;font-size:14px}
+.wz-b{padding:16px 22px 20px;display:flex;flex-direction:column;gap:16px}
+.wz-f{padding:14px 22px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;gap:8px;align-items:center;border-radius:0 0 8px 8px}
+.req{font-size:12px;color:#6f685e}
+.fld.err input,.fld.err select{border-color:#b4232a}
+.emsg{font-size:12px;font-weight:600;color:#b4232a}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #cfc9bf;border-radius:8px;background:#fff}
+.opt.on{border-color:#1f3a3d;box-shadow:inset 0 0 0 1px #1f3a3d;background:#fbfaf8}
+.opt input{margin-top:3px;width:18px;height:18px;accent-color:#1f3a3d;flex:none}
+.opt b{display:block;font-size:14px}
+.opt span{font-size:13px;color:#5c564d}
+.opt.dis{opacity:.6}
+.res{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #efece7}
+.res:first-child{border-top:0}
+.res .mn{flex:1;min-width:0}
+.res .mn b{display:block}
+.res .mn p{margin:2px 0 0;font-size:13px;color:#5c564d}
+.ph2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ph2 div{aspect-ratio:4/3;border-radius:10px;background:#efece7;display:grid;place-items:center;color:#8c857a;border:1px solid #e4e0d9}
+.stt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stbox{background:#fff;border:1px solid #e4e0d9;border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.stbox .lbl{margin-bottom:2px}
+.sk{height:14px;border-radius:4px;background:#efece7}
+.cap{font-size:12px;color:#6f685e;margin:6px 0 0}
+.modal{position:absolute;left:50%;top:80px;transform:translateX(-50%);width:560px;max-width:92%;background:#fff;border-radius:12px;box-shadow:0 16px 40px rgb(23 44 46 / .18);display:flex;flex-direction:column}
+.modal .mh{padding:18px 22px 6px}
+.modal .mh h2{margin:0;font-size:20px;font-weight:600}
+.modal .mb{padding:10px 22px 18px;display:flex;flex-direction:column;gap:14px}
+.modal .mf{padding:14px 22px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;gap:8px;justify-content:flex-end;border-radius:0 0 12px 12px}
+.secret{display:flex;gap:8px;align-items:center}
+.secret input{flex:1}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f6f4f0;border:1px solid #e4e0d9;border-radius:8px;padding:12px 14px;white-space:pre-wrap;color:#1c1a17;line-height:1.5}
+.qrbox{width:200px;height:200px;border-radius:8px;border:1px solid #cfc9bf;background:repeating-linear-gradient(90deg,#1c1a17 0 8px,#fff 8px 16px),#fff;opacity:.9}
+.mini{display:flex;gap:12px;align-items:center}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.tm{font-weight:700;font-variant-numeric:tabular-nums}
+
+
+.ntc{flex-wrap:wrap}.ntc>span{flex:1 1 220px;min-width:0}.ntc[style*="column"]>span{flex:none}
+.dlg{background:#fff;border:1px solid #cfc9bf;border-radius:12px;box-shadow:0 12px 28px rgb(23 44 46 / .14);display:flex;flex-direction:column;min-width:0}
+.dlg .dh{padding:16px 20px 4px;display:flex;flex-direction:column;gap:4px}
+.dlg .dh .lbl{color:#5b33b0}
+.dlg .dh h3{margin:0;font-size:18px;font-weight:600}
+.dlg .dh p{margin:0;color:#5c564d;font-size:14px}
+.dlg .db{padding:12px 20px 16px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.dlg .df{padding:12px 20px;border-top:1px solid #e4e0d9;background:#fbfaf8;display:flex;gap:8px;justify-content:flex-end;align-items:center;border-radius:0 0 12px 12px;flex-wrap:wrap}
+.cons{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#3a362f}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:#1f3a3d;flex:none}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.vlab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#3a362f;margin:0 0 -8px}
+.vlab .code{font-weight:400;color:#6f685e}
+.tl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl2 li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid #efece7;align-items:start}
+.tl2 li:first-child{border-top:0}
+.tl2 .dot{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#f6f4f0;color:#3a362f}
+.tl2 .dot svg.i{width:14px;height:14px}
+.tl2 b{display:block;font-size:14px}
+.tl2 .sm{color:#5c564d}
+.menu2{list-style:none;margin:0;padding:6px;width:280px;background:#fff;border:1px solid #e4e0d9;border-radius:10px;box-shadow:0 12px 28px rgb(23 44 46 / .18)}
+.menu2 li button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;background:none;border-radius:6px;font:500 14px Inter,sans-serif;color:#1c1a17;text-align:left}
+.menu2 li button.dng{color:#b4232a}
+.menu2 .sepr{height:1px;background:#efece7;margin:4px 0}
+.bulk{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;background:#1f3a3d;color:#fff;font-size:14px}
+.bulk .btn{min-height:36px;font-size:13px}
+.ta{display:flex;flex-direction:column;gap:4px}
+.ta textarea{min-height:84px;border:1px solid #8c857a;border-radius:6px;padding:10px 12px;font:400 14px/1.5 Inter,sans-serif;resize:vertical}
+.ta .cntr{align-self:flex-end;font-size:12px;color:#6f685e}
+.seg2{align-self:flex-start;display:inline-flex;border:1px solid #a39c91;border-radius:6px;overflow:hidden;background:#fff}
+.seg2 button{min-height:36px;padding:0 12px;border:0;background:#fff;font:500 13px Inter,sans-serif;color:#3a362f}
+.seg2 button+button{border-left:1px solid #cfc9bf}
+.seg2 button[aria-pressed="true"]{background:#1f3a3d;color:#fff;font-weight:600}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;border:1px dashed #a39c91;border-radius:8px;background:#fbfaf8;color:#5c564d;font-size:13px;text-align:center}
+.mini-t{width:100%;border-collapse:collapse;font-size:13px}
+.mini-t th{font-size:12px;font-weight:600;color:#5c564d;text-align:left;padding:6px 8px;border-bottom:1px solid #e4e0d9}
+.mini-t td{padding:8px;border-bottom:1px solid #efece7;vertical-align:top}
+.mini-t .num{text-align:right}
+.mini-t tfoot td{font-weight:700;border-top:1px solid #cfc9bf;border-bottom:0}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px;padding:8px 0 0;border-bottom:1px solid #cfc9bf}
+.chart .c{flex:1;display:flex;align-items:flex-end;gap:3px;height:100%}
+.chart .c span{flex:1;border-radius:3px 3px 0 0}
+.chart .c .cur{background:#1f3a3d}.chart .c .prev{background:#cfc9bf}.chart .c .fc{background:repeating-linear-gradient(45deg,#1f3a3d 0 3px,#fff 3px 6px);border:1px solid #1f3a3d}
+.chart-x{display:flex;gap:10px;font-size:12px;color:#6f685e}.chart-x span{flex:1;text-align:center}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#3a362f}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+
+.ow-note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid #f5d49a;background:#fef9ef;border-radius:8px;font-size:13px;color:#5c3a06}.ow-note svg.i{flex:none;width:16px;height:16px;margin-top:1px}.k-blk{background:repeating-linear-gradient(-45deg,#ecf2fd 0 8px,#f7f9fe 8px 16px);color:#1f4fa8;border-color:#93b2ec;border-left-color:#2563eb}.k-conf{background:#eceeed;color:#172c2e;border-color:#93a3a4;border-left-color:#1f3a3d}.k-in{background:#eaf7ee;color:#166534;border-color:#8cc9a0;border-left-color:#1e8a47}.k-pend{background:repeating-linear-gradient(-45deg,#fef4e2 0 8px,#fdf9f1 8px 16px);color:#8a4b05;border-style:dashed;border-color:#d98a0b;border-left-style:solid}.pb{position:absolute;top:8px;height:30px;display:flex;align-items:center;gap:5px;padding:0 6px 0 7px;border:1px solid;border-left-width:4px;border-radius:6px;font:600 12px/1 Inter,sans-serif;overflow:visible;white-space:nowrap;cursor:pointer;text-align:left;z-index:2}.pb .nm{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.pb.sel{box-shadow:0 0 0 3px #e8590c;z-index:4}.wk{display:grid;grid-template-columns:200px minmax(0,1fr)}.wk-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.wk-d>div{display:flex;flex-direction:column;align-items:center;justify-content:center;height:44px;border-bottom:1px solid #e4e0d9;border-left:1px solid #efece7;background:#f6f4f0;font-size:12px}.wk-d>div.td{background:#fff4ec;color:#9a3b06;font-weight:700}.wk-u{display:flex;align-items:center;gap:8px;padding:0 10px;border-right:1px solid #e4e0d9;border-bottom:1px solid #efece7;background:#fff;height:46px;min-width:0}.wk-u.sel{background:#fff4ec;box-shadow:inset 4px 0 0 #e8590c}.wk-t{position:relative;border-bottom:1px solid #efece7;height:46px;background:linear-gradient(90deg,#fff4ec 0 calc(100%/7),transparent calc(100%/7))}.wk-c{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.wk-c>span{border-left:1px solid #efece7}.tk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:999px;background:#fff;border:1.5px solid #e8590c;color:#b44708;flex:none;position:relative}.tk svg.i{width:12px;height:12px}.tk.done{border-color:#1e8a47;color:#1e8a47}.tk-f{position:absolute;top:12px;z-index:3}.tk-n{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:#e8590c;color:#fff;font:700 10px/15px Inter,sans-serif;text-align:center}.wk-pop{position:absolute;z-index:20;top:44px;width:300px;background:#fff;border:1px solid #cfc9bf;border-radius:8px;box-shadow:0 12px 32px rgb(23 44 46/.18);padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px;white-space:normal}.dl2{display:flex;flex-direction:column}.dl2 li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #efece7}.dl2 li.sel{background:#fff4ec;box-shadow:inset 4px 0 0 #e8590c}.chipsel{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid #e8590c;border-radius:999px;background:#fff4ec;font-size:12px;font-weight:600;color:#9a3b06}.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}.tiles{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.qt{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid #cfc9bf;border-radius:8px;background:#fff;font-size:13px}
+.s8-more summary{cursor:pointer;padding:12px 14px;min-height:44px;color:#9a3412;font-size:14px;font-weight:600}.s8-more[open] span:first-child,.s8-more:not([open]) span:last-child{display:none}.s8-more:not([open]) ~ .es-g ~ ul ~ .es-g,.s8-more:not([open]) ~ ul ~ ul{display:none}.btn.sm,.btn:not(.m-ib){min-height:44px;min-width:160px;padding:8px 14px;font-size:14px;white-space:normal}.wk .tk{border-radius:50%;flex:none}.wk .nm{font-weight:600}</style>
+</helmet>
+<div style="background: #efece7">
+<div class="band">
+<h1>S8 · Cruscotto › Da fare oggi</h1>
+<p class="sub">Apri il Cruscotto e capisci subito cosa devi fare tu oggi. La pagina è un elenco solo, senza planner, tessere o filtri. Richiesta dell'utente del 2026-12-23: sostituisce «Su cosa lavorare» con la settimana nel planner.</p>
+<div class="notes">
+<div class="nt"><span class="mk">1</span><div><p><b>Solo il lavoro di oggi</b>: un unico elenco, dal più urgente. Ci sono le cose scadute o che bloccano un arrivo, quelle con scadenza oggi e gli ospiti che aspettano una risposta. <b>Arrivano da tutte le pagine</b> (prenotazioni, ospiti, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture, interventi) e ogni pulsante porta alla pagina o al pannello dove si fa. Lo stesso lavoro compare una volta sola. Niente gruppi e niente anteprima: si vede tutto subito (oltre 8 voci, «Vedi tutte»). <b>Ogni voce dice di cosa si tratta senza aprirla</b>: cosa fare e per chi, immobile, ospiti, codice e canale, date del soggiorno (o il mese), perché serve e la scadenza. <b>Il pulsante apre il punto esatto</b>: il modulo dell'incasso già sulla prenotazione, il caricamento della prova sul mese, la bozza da approvare, l'intervento, il soggiorno nel planner. Mai una pagina generale da cercare.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">2</span><div><p><b>Tolti dalla pagina</b>: «Apri il planner», «Nuova prenotazione», schede, filtro immobile, tessere, «Oggi», «Di cosa si tratta» fisso e «La settimana nel planner». Nessuna funzione persa: le azioni e le altre schede sono nel menu «⋯», il planner è nella navigazione, il filtro per immobile è in Da fare.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">3</span><div><p><b>In fondo, una riga</b>: quante attività ci sono dopo oggi o senza scadenza; un tocco le apre sotto. <b>«In attesa nelle altre pagine»</b> collega ogni voce di menu che ha qualcosa in attesa, con il suo contatore (lo stesso della navigazione). Le voci senza niente in attesa non compaiono.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">4</span><div><p><b>Toccando la voce</b> si apre il dettaglio (a destra sul computer, dal basso sul telefono): perché, immobile, prenotazione, ospite, cosa viene dopo, stato e azioni.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">5</span><div><p><b>Niente per oggi</b>: lo dice una riga sola. Se una parte dei dati non si carica la pagina lo dice, e non scrive mai che è tutto fatto.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">6</span><div><p><b>«Assegna» sulla voce</b>: si apre un riquadro (sul telefono un foglio dal basso) con i fornitori di pulizia, il predefinito per primo e già scelto. Un tocco su «Assegna a …» crea l'intervento. Gli errori restano nel riquadro; senza fornitori porta a Interventi.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">7</span><div><p><b>Percorso guidato</b>: il pulsante di una voce apre la pagina già sul punto dove si fa il lavoro, con lo stesso titolo della voce. In alto resta una striscia che dice cosa fare, con «Torna al Cruscotto». La parte della pagina ha un contorno leggero. <b>Il campo o il pulsante da toccare adesso</b> ha un anello pieno e un'etichetta («Compila qui», «Scegli qui», «Carica qui il file», «Leggi e spunta», «Ora premi qui») che passa da sola a quello dopo. Se il punto è più sotto, in basso compare «Continua più in basso ↓», che ci porta. Dove c'è da decidere l'etichetta dice «Decidi qui» e non suggerisce una risposta. Lo schermo non si oscura e la striscia si chiude. Se non c'è più niente da fare la striscia lo dice. <b>«Alloggiati in scadenza» chiede di comunicare gli ospiti</b>, con «Ho già la ricevuta»; «Carica la ricevuta» resta per le comunicazioni già fatte.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span><span class="tg tg-ui">Solo UI</span></div></div></div>
+<div class="nt"><span class="mk">8</span><div><p><b>Attività automatiche</b>: ciò che CasaZen può fare da sola non entra nell'elenco. Ricevute degli invii automatici (cercate ogni mattina sul portale con le credenziali salvate, chiunque abbia inviato), ISTAT affidato al channel manager, pulizia con il fornitore già impostato 7 giorni prima della partenza, calendario iCal fermo da meno di 2 ore. In Adempimenti stanno in <b>«Ci pensa CasaZen»</b>, chiuso, senza pulsanti e fuori dai conteggi. Se qualcosa non riesce, la voce torna in «Da fare oggi». Richiesta dell'utente del 2026-12-23.</p><div class="tgs"><span class="tg tg-flag">Nuova funzione dietro flag</span></div></div></div>
+</div>
+</div>
+<div class="app">
+<div class="side"><dc-import name="CzSidebar" active="dash" area="short-rent" hint-size="100%,900px"></dc-import></div>
+<div class="mainc">
+<dc-import name="CzHeader" area="short-rent" hint-size="100%,64px"></dc-import>
+<div class="cont" style="max-width:920px"><div class="ph" style="align-items:center"><div class="tt"><h1 class="disp" style="font-size:34px">Cruscotto</h1><p class="sub2">Buongiorno Marta: oggi, venerdì 18 dicembre, 2 arrivi, 2 partenze e 1 pulizia.</p></div><button type="button" class="btn ic" style="min-width:44px;width:44px;padding:0;flex:none" aria-label="Altre azioni"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.more }}"></path></svg></button><span class="mk" aria-label="Nota 2">2</span></div>
+<section style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2 style="margin:0;font-size:18px;font-weight:600">Da fare oggi <span class="mut">5</span></h2><span class="mk" aria-label="Nota 1">1</span></div><ul role="list" style="list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e4e0d9;border-radius:8px;overflow:hidden"><li style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;padding:14px 20px;border-top:1px solid #efece7"><button type="button" style="flex:1 1 220px;min-width:0;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tk" style="border-radius:50%;flex:none;width:28px;height:28px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.idcard }}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Verifica l'identità di Greta Lindqvist</b><span style="font-size:14px">VUL Villa Ulivo · 2 ospiti · TEST-24112, Booking.com · 18–21 dic · arriva oggi alle 17:30</span><span class="sm">Il codice d'accesso parte solo dopo la verifica dell'identità.</span><span class="sm" style="font-weight:600;color:#b4232a">Scaduto</span></span></button><button type="button" class="btn pri" style="min-width:160px;">Verifica</button></li><li style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;padding:14px 20px;border-top:1px solid #efece7"><button type="button" style="flex:1 1 220px;min-width:0;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tk" style="border-radius:50%;flex:none;width:28px;height:28px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.spark }}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Assegna la pulizia dopo Jonas Weber</b><span style="font-size:14px">VUL Villa Ulivo · 2 ospiti · TEST-24102, Booking.com · 15–18 dic · parte oggi alle 10:00</span><span class="sm">Nessuno pulisce dopo la partenza.</span><span class="sm" style="font-weight:600;color:#6f685e">Entro oggi alle 10:00</span></span></button><button type="button" class="btn" style="min-width:160px;">Assegna</button></li><li style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;padding:14px 20px;border-top:1px solid #efece7"><button type="button" style="flex:1 1 220px;min-width:0;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tk" style="border-radius:50%;flex:none;width:28px;height:28px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.coins }}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Incassa 240,00 € da Lukas Brandt</b><span style="font-size:14px">CGL Casa Glicine · 2 ospiti · TEST-24098, Diretta · 14–18 dic · parte oggi alle 12:00</span><span class="sm">Il soggiorno non è ancora saldato.</span><span class="sm" style="font-weight:600;color:#6f685e">Prima della partenza di oggi</span></span></button><button type="button" class="btn" style="min-width:160px;">Registra incasso</button></li><li style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;padding:14px 20px;border-top:1px solid #efece7"><button type="button" style="flex:1 1 220px;min-width:0;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tk" style="border-radius:50%;flex:none;width:28px;height:28px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.msg }}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Rispondi a Mia Schneider</b><span style="font-size:14px">CGL Casa Glicine · 4 ospiti · TEST-24115, Airbnb · 18–22 dic · arriva oggi alle 15:00</span><span class="sm">«A che ora possiamo arrivare? Abbiamo il treno alle 14.»</span><span class="sm" style="font-weight:600;color:#6f685e">In attesa di risposta dal 18 dic, 08:40</span></span></button><button type="button" class="btn" style="min-width:160px;">Rispondi</button></li><li style="display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;padding:14px 20px;border-top:1px solid #efece7"><button type="button" style="flex:1 1 220px;min-width:0;display:flex;gap:12px;align-items:flex-start;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="tk" style="border-radius:50%;flex:none;width:28px;height:28px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.listck }}"></path></svg></span><span style="min-width:0;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Dati ISTAT in scadenza</b><span style="font-size:14px">VUL Villa Ulivo · novembre 2026</span><span class="sm">I dati del periodo vanno inviati entro la scadenza.</span><span class="sm" style="font-weight:600;color:#6f685e">Entro oggi</span></span></button><button type="button" class="btn" style="min-width:160px;">Carica la prova</button></li></ul><div><a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600">Altre 2 attività più avanti <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.chevR }}"></path></svg></a><nav aria-label="In attesa nelle altre pagine" style="border-top:1px solid #e4e0d9;padding-top:12px"><span class="sm">In attesa nelle altre pagine</span><div style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600">Messaggi · 3 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.chevR }}"></path></svg></a><a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600">Da approvare · 1 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.chevR }}"></path></svg></a><a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600">Incassi · 3 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.chevR }}"></path></svg></a><a href="#" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600">Adempimenti · 1 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.chevR }}"></path></svg></a></div></nav></div><span class="mk" aria-label="Nota 3">3</span></section>
+</div>
+<div class="cont" style="border-top:1px dashed #a39c91"><span class="lbl">Altri stati della pagina</span>
+<div class="half"><div class="col"><section class="card"><div class="ch"><h3>Di cosa si tratta <span class="mk" aria-label="Nota 4">4</span></h3><button type="button" class="m-ib" style="width:32px;height:32px" aria-label="Chiudi il dettaglio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.x }}"></path></svg></button></div><div class="cb" style="display:flex;flex-direction:column;gap:12px"><div><span class="lbl">Attività</span><p style="margin:2px 0 0;font-weight:650">Pulizia da assegnare</p></div><div class="ow-note" style="margin:0"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.clock }}"></path></svg><span><b>Perché adesso</b>: il prossimo ospite arriva alle 17:30 e nessuno pulisce. Entro le 11:00.</span></div><dl class="dl"><dt>Immobile</dt><dd><span class="u">VUL</span> Villa Ulivo</dd><dt>Prenotazione</dt><dd>TEST-24102 · Booking.com</dd><dt>Ospite</dt><dd>Jonas Weber · 2 ospiti</dd><dt>Soggiorno</dt><dd>15 → 18 dicembre · parte oggi alle 10:00</dd><dt>Dopo</dt><dd>TEST-24112 · Greta Lindqvist · arriva oggi alle 17:30</dd><dt>Stato</dt><dd><span class="pill ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.check }}"></path></svg>Saldo pagato</span> <span class="pill warn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.alert }}"></path></svg>Pulizia non assegnata</span></dd></dl><label class="fld">Chi pulisce<select class="sel"><option>Pulizie Lario Test</option><option>Lo faccio io</option></select></label><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn pri">Assegna</button><a href="#" class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.bed }}"></path></svg>Apri la prenotazione</a><a href="#" class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.cal }}"></path></svg>Apri nel planner</a></div></div></section></div><div class="col"><section style="display:flex;flex-direction:column;gap:10px"><div class="row"><h2 style="margin:0;font-size:18px;font-weight:600">Da fare oggi <span class="mut"></span></h2><span class="mk" aria-label="Nota 5">5</span></div><p role="status" style="display:flex;align-items:center;gap:8px;margin:0;font-size:16px"><span style="color:#166534"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.check }}"></path></svg></span>Per oggi non hai niente da fare.</p><a href="#" class="b">Altre 2 attività più avanti</a></section><div class="row"><span class="mk" aria-label="Nota 6">6</span><span class="b sm">«Assegna» sulla voce</span></div><div id="s8-assign" role="dialog" aria-modal="true" aria-labelledby="s8-assign-t" class="card" style="width:380px;max-width:100%;display:flex;flex-direction:column;gap:10px;padding:14px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1;min-width:0"><p id="s8-assign-t" style="margin:0;font-weight:650;font-size:14px">Chi pulisce dopo la partenza</p><span class="xs mut">VUL Villa Ulivo · TEST-24102 · venerdì 18 dicembre</span></div><button type="button" class="m-ib" style="width:36px;height:36px" aria-label="Chiudi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.x }}"></path></svg></button></div><fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend class="lbl" style="padding:0;margin-bottom:6px">Fornitori di pulizia</legend><label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid #e8590c;border-radius:6px;background:#fff4ec;cursor:pointer"><input type="radio" name="s8-pop-cand" checked style="width:18px;height:18px;margin:0;accent-color:#c2410c"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="sm" style="font-weight:600">Pulizie Lario Test</span><span class="xs mut">Il predefinito per questo immobile</span></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pill ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.check }}"></path></svg>Predefinito</span><span class="pill neu">Tuo fornitore</span></span></label><label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid #e4e0d9;border-radius:6px;background:#fff;cursor:pointer"><input type="radio" name="s8-pop-cand" style="width:18px;height:18px;margin:0;accent-color:#c2410c"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="sm" style="font-weight:600">Pulizie Rapide Test</span><span class="xs mut">Tra i tuoi fornitori</span></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><span class="pill neu">Tuo fornitore</span></span></label><label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border:1px solid #e4e0d9;border-radius:6px;background:#fff;cursor:pointer"><input type="radio" name="s8-pop-cand" style="width:18px;height:18px;margin:0;accent-color:#c2410c"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="sm" style="font-weight:600">Servizi Casa Test</span><span class="xs mut">Dal marketplace</span></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"></span></label></fieldset><div class="row" style="gap:8px"><button type="button" class="btn pri sm" style="flex:1">Assegna a Pulizie Lario Test</button><button type="button" class="btn sm">Annulla</button></div><p class="xs" role="status" style="margin:0;display:flex;gap:6px;align-items:flex-start;color:#166534"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.check }}"></path></svg><span>Dopo l'assegnazione: «Pulizia assegnata a Pulizie Lario Test», e la voce lascia l'elenco.</span></p><a href="#" class="xs" style="color:#1f3a3d;font-weight:600">Apri Interventi per altre opzioni</a></div></div></div>
+<span class="lbl" style="display:block;margin-top:24px">Percorso guidato <span class="mk" aria-label="Nota 7">7</span></span><div class="half"><div class="col" style="gap:20px"><div style="display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #c2410c;border-left-width:4px;border-radius:8px;padding:8px 12px;box-shadow:0 4px 10px rgba(28,26,23,.1)"><div style="flex:1;min-width:0"><b>Carica la ricevuta di Alloggiati Web</b><p style="margin:2px 0 0">Scegli il file della ricevuta della Questura e premi «Carica la prova»: il giorno e l'immobile sono già impostati.</p><div style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">← Torna al Cruscotto</a></div></div><button type="button" class="m-ib" aria-label="Chiudi la guida"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.x }}"></path></svg></button></div><div class="card"><div class="ch"><h3>Carica una prova</h3></div><div class="cb"><label class="fld">Immobile<select class="sel"><option>VUL Villa Ulivo</option></select></label><label class="fld">Giorno della comunicazione<input class="sel" value="15/12/2026"></label><div style="position:relative;margin-top:28px;outline:3px solid #c2410c;outline-offset:3px;border:2px dashed #a39c91;border-radius:8px;padding:20px;text-align:center"><span aria-hidden="true" style="position:absolute;top:-36px;right:16px;background:#c2410c;color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:4px 12px;white-space:nowrap">Carica qui il file</span><p style="margin:0 0 10px">Trascina qui il file</p><button type="button" class="btn">Scegli il file</button></div><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="btn">Annulla</button><button type="button" class="btn pri" disabled style="opacity:.5">Carica la prova</button></div></div></div></div><div class="col" style="gap:20px"><div style="display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #c2410c;border-left-width:4px;border-radius:8px;padding:8px 12px;box-shadow:0 4px 10px rgba(28,26,23,.1)"><div style="flex:1;min-width:0"><b>Comunica gli ospiti ad Alloggiati Web</b><p style="margin:2px 0 0">Nulla prova che la comunicazione sia stata fatta. Controlla i dati degli ospiti qui sotto e inviali.</p><div style="display:flex;flex-wrap:wrap;gap:0 20px"><a href="#" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">Ho già la ricevuta</a><a href="#" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">← Torna al Cruscotto</a></div></div><button type="button" class="m-ib" aria-label="Chiudi la guida"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ i.x }}"></path></svg></button></div><div class="card" style="outline:2px solid #e0a58c;outline-offset:6px"><div class="ch"><h3>Alloggiati Web</h3><span class="pill warn">Da inviare</span></div><div class="cb"><p style="margin:0;color:#b4232a">Dati ospite incompleti</p><div style="position:relative;margin-top:28px;align-self:flex-start"><button type="button" class="btn" style="outline:3px solid #c2410c;outline-offset:3px;">Modifica ospiti</button><span aria-hidden="true" style="position:absolute;top:-36px;right:0;background:#c2410c;color:#fff;font-weight:600;font-size:14px;border-radius:999px;padding:4px 12px;white-space:nowrap">Ora premi qui</span></div></div></div></div></div>
+<span class="lbl" style="display:block;margin-top:24px">Adempimenti › Ci pensa CasaZen <span class="mk" aria-label="Nota 8">8</span></span><section class="card" style="margin-top:8px"><div class="ch"><h3>Ci pensa CasaZen: 1 comunicazione in corso</h3></div><div class="cb" style="display:flex;flex-direction:column;gap:10px"><p style="margin:0">Non devi fare nulla. Se qualcosa non va, te lo diciamo qui e nel Cruscotto.</p><div style="border-top:1px solid #efece7;padding-top:10px"><b>Alloggiati Web: Anna Verdi TEST</b><p style="margin:2px 0 0">In corso · Se ne occupa il tuo channel manager.</p></div></div></section>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2250}}'>
+const I = {"msg": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", "listck": "M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8", "alert": "M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01", "bed": "M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9", "cal": "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "check": "M20 6L9 17l-5-5", "chevR": "M9 18l6-6-6-6", "clock": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 6v6l4 2", "coins": "M8 14a6 6 0 1 0 0-12a6 6 0 1 0 0 12M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8", "file": "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5", "idcard": "M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM7 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5.5 16c.5-1.5 1.8-2.5 3.5-2.5s3 1 3.5 2.5M15 10h4M15 14h3", "more": "M5 12h.01M12 12h.01M19 12h.01", "plus": "M12 5v14M5 12h14", "spark": "M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 3v4M17 5h4", "wrench": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z", "x": "M18 6L6 18M6 6l12 12"};
+class Component extends DCLogic {
+  renderVals() {
+    return { i: I };
+  }
+}
+</script>
+</body>
+</html>

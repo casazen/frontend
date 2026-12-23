@@ -169,6 +169,9 @@ afterEach(() => vi.restoreAllMocks());
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  vi.spyOn(checkInWizardApi, 'getTouristTax').mockResolvedValue({
+    status: 'Calculated', total: 0, collector: 'Host', collection: { status: 'NotDue', toCollect: 0, refundDue: 0 },
+  } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
   denied.clear();
   vi.mocked(bookingsApi.getTimeline).mockResolvedValue({ bookingId: BOOKING_ID, events: [] });
   vi.mocked(serviceRequestsApi.fetchServiceRequests).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 50 });
@@ -187,6 +190,14 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
     expect(await screen.findByTestId('booking-cancellation-terms', undefined, WAIT)).toHaveTextContent('Cancellazione Non più rimborsabile (dal 11 dic)');
     expect(screen.getByTestId('booking-guest-language')).toHaveTextContent('Parla inglese');
+  });
+
+  it('puts the special request a to-do is about under the focus', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ specialRequests: 'Culla in camera' }));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?focus=requests`);
+    const request = await screen.findByTestId('booking-special-requests', undefined, WAIT);
+    expect(request).toHaveTextContent('Culla in camera');
+    expect(document.activeElement).toBe(request);
   });
 
   it('draws no cancellation or language line when the server does not send them', async () => {
@@ -642,6 +653,63 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
 
     expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
+  });
+
+  it.each(['Completo', 'AlloggiatiInviato'] as const)('closes %s without a host confirmation when guest details are complete', async (status) => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status, canIssueLink: false });
+    const confirm = vi.spyOn(checkInWizardApi, 'confirm');
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+    await screen.findByTestId('checkin-session-badge', undefined, WAIT);
+    await waitFor(() => expect(checkInWizardApi.getTouristTax).toHaveBeenCalledWith(BOOKING_ID));
+    expect(screen.queryByTestId('booking-open-checkin-wizard')).toBeNull();
+    expect(screen.queryByTestId('booking-tax-reminder')).toBeNull();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('shows a balance in the booking independently of online submission (%s)', async (submitted) => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: submitted ? 'Completo' : null, canIssueLink: false });
+    vi.mocked(checkInWizardApi.getTouristTax).mockResolvedValue({
+      status: 'Calculated', total: 12, collector: 'Host',
+      collection: { status: 'ToCollect', currency: 'CHF', toCollect: 4, refundDue: 0, collectedAmount: 0, refundedAmount: 0 },
+    } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
+    const reminder = await screen.findByTestId('booking-tax-reminder', undefined, WAIT);
+    expect(reminder).toHaveTextContent(/4,00.*CHF/);
+    expect(reminder).not.toHaveTextContent('12,00');
+  });
+
+  it('removes the separate reminder once the property records the balance, without submitting check-in', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ origin: 'Portal', source: 'Expedia' }));
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+    const paid = { status: 'PaidAtProperty', currency: 'CHF', toCollect: 0, refundDue: 0 } as Awaited<ReturnType<typeof checkInWizardApi.recordTouristTaxPaidAtProperty>>;
+    const record = vi.spyOn(checkInWizardApi, 'recordTouristTaxPaidAtProperty').mockResolvedValue(paid);
+    const confirm = vi.spyOn(checkInWizardApi, 'confirm');
+    vi.mocked(checkInWizardApi.getTouristTax).mockResolvedValue({
+      status: 'Calculated', total: 12, collector: 'Host', collection: paid,
+    } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>).mockResolvedValueOnce({
+      status: 'Calculated', total: 12, collector: 'Host', collectorSource: 'Default',
+      collection: { status: 'ToCollect', currency: 'CHF', toCollect: 12, refundDue: 0, collectedAmount: 0, refundedAmount: 0 },
+    } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+    const reminder = await screen.findByTestId('booking-tax-reminder', undefined, WAIT);
+    expect(reminder).toHaveTextContent('Verifica chi incassa');
+    fireEvent.click(within(reminder).getByTestId('tax-collection-paid-at-property'));
+    await waitFor(() => expect(record).toHaveBeenCalledWith(BOOKING_ID));
+    await waitFor(() => expect(screen.queryByTestId('booking-tax-reminder')).toBeNull());
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('booking-open-checkin-wizard')).toBeNull();
+  });
+
+  it('asks who collects an unknown OTA tax before suggesting a payment', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(checkInWizardApi.getTouristTax).mockResolvedValue({
+      status: 'Calculated', collectorNeeded: true, collector: null, total: 12,
+    } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}`);
+    expect(await screen.findByTestId('booking-tax-reminder', undefined, WAIT)).toHaveTextContent('Verifica chi incassa');
+    expect(screen.queryByTestId('tax-collection-paid-at-property')).toBeNull();
   });
 
   it('takes the host from a submitted online check-in to the guest details of Alloggiati Web', async () => {
@@ -1146,6 +1214,36 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
 
     expect(await screen.findByTestId('booking-guests-summary', undefined, WAIT)).toHaveTextContent('2 adulti');
     expect(screen.getByTestId('booking-tab-guests')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the dated property collection in payments and history without reopening check-in', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(checkInWizardApi.getTouristTax).mockResolvedValue({
+      total: 12, status: 'Calculated', collector: 'Host',
+      collection: { status: 'PaidAtProperty', currency: 'CHF', collectedAt: '2026-12-21T11:00:00Z', toCollect: 0 },
+    } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment`, undefined, { bookingWorkspace: true });
+    const details = await screen.findByTestId('booking-tax-details', undefined, WAIT);
+    await waitFor(() => expect(details).toHaveTextContent(/Pagata in struttura.*12,00.*CHF.*2026/));
+    fireEvent.click(screen.getByTestId('booking-tab-history'));
+    expect(await screen.findByText('Imposta di soggiorno · Pagata in struttura', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.queryByTestId('booking-tax-reminder')).toBeNull();
+  });
+
+  it('shows the collecting portal without inventing a collection date', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ source: 'Expedia' }));
+    vi.mocked(checkInWizardApi.getTouristTax).mockResolvedValue({
+      total: 12, status: 'Calculated', collector: 'Channel', collection: { status: 'CollectedByChannel', currency: 'CHF' },
+    } as Awaited<ReturnType<typeof checkInWizardApi.getTouristTax>>);
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment`, undefined, { bookingWorkspace: true });
+    expect(await screen.findByText(/Riscossione tramite Expedia/, undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getByText('Data di incasso non disponibile')).toBeInTheDocument();
+  });
+
+  it.each([true, false])('opens the payment of this booking ready to be recorded when the address asks for it (workspace: %s)', async (bookingWorkspace) => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ paymentState: 'Partial', paidAmount: 100 } as Partial<Booking>));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=payment&record=1`, undefined, { bookingWorkspace });
+    expect(await screen.findByRole('dialog', { name: i18n.t('payment.record.title') }, WAIT)).toBeInTheDocument();
   });
 
   it('BookingDetailPage_WorkspacePayments_KeepsTheInvoiceDataBesideTheTwoColumns', async () => {

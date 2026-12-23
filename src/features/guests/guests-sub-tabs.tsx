@@ -8,8 +8,8 @@ const MERGE_PATH = '/app/short-rent/crm/merge';
 export const CONSENTS_PATH = '/app/short-rent/crm/consents';
 
 /**
- * The tabs of the tab «Ospiti» of CRM e marketing (the product owner, 2026-12-19): the list, the duplicate cards and the consents, under
- * the tabs of the section. Only where the guests are a tab of CRM e marketing, and only when there is more than the list.
+ * The tabs of the tab «Ospiti» of CRM (the product owner, 2026-12-19): the list, the duplicate cards and the consents, under
+ * the tabs of the section. Only where the guests are a tab of CRM, and only when there is more than the list.
  */
 export function GuestsSubTabs() {
   const { t } = useTranslation();

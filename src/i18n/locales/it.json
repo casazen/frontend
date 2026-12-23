@@ -108,7 +108,11 @@
     "previous": "Giorno precedente con attività",
     "next": "Giorno successivo con attività",
     "untimed": "Da definire",
-    "open": "Apri scheda"
+    "open": "Apri scheda",
+    "identity": "Check-in e identità",
+    "payment": "Incasso",
+    "alloggiati": "Alloggiati",
+    "approval": "Da approvare"
   },
   "accessReview": {
     "reactivate": "{{name}} riavrà gli stessi accessi e occuperà un posto nel team.",
@@ -251,6 +255,10 @@
     "preview": "Prezzo diretto con commissione CasaZen 0%. Nel marketplace si aggiunge il 10%."
   },
   "platformFiscal": {
+    "pilotTitle": "Pilota Agency · Prospetto non fiscale",
+    "pilotDiscount": "Canone {{amount}} · Sconto 100% (−{{amount}})",
+    "pilotTotal": "Totale dovuto {{amount}}",
+    "pilotNote": "Nessun addebito. La promozione non scade automaticamente.",
     "supplierInvoices": "Fatture CasaZen per commissioni",
     "supplierHint": "Qui trovi gli XML emessi da CasaZen per le tue commissioni. Carica i documenti per gli ospiti nella richiesta di servizio.",
     "address": "Indirizzo di fatturazione e recapito SDI",
@@ -2055,6 +2063,49 @@
         "High": "Urgente",
         "Low": "Quando puoi",
         "Medium": "Importante"
+      },
+      "cta": {
+        "ReviewImportedProperty": "Controlla i dati",
+        "ReviewBooking": "Apri la prenotazione",
+        "StartCheckIn": "Completa il check-in",
+        "CompleteCheckOut": "Registra la partenza",
+        "VerifyIdentity": "Verifica",
+        "UploadAlloggiatiProof": "Comunica gli ospiti",
+        "UploadIstatProof": "Carica la prova",
+        "FixListingError": "Correggi l'annuncio",
+        "ReplyToMessage": "Rispondi",
+        "ApproveAiDraft": "Leggi e approva",
+        "ResumeWizard": "Continua",
+        "CheckImportedListing": "Controlla i dati",
+        "ReconnectChannel": "Riconnetti",
+        "ConfirmChannelMapping": "Collega l'annuncio",
+        "ReviewFiscalDocument": "Sistema",
+        "CorrectInvoice": "Correggi la fattura",
+        "ReviewSelfBilling": "Controlla l'autofattura",
+        "SendAlloggiatiManually": "Invia i dati",
+        "ActivateOctorateSend": "Attiva l'invio",
+        "RenewPoliceCredentials": "Aggiorna le credenziali",
+        "DeclareTouristTax": "Carica la dichiarazione",
+        "CopyCheckInLink": "Copia il link",
+        "FixScheduledMessage": "Sistema il messaggio",
+        "ReviewOwnerStatement": "Apri il rendiconto",
+        "StateCleaningVat": "Indica l'IVA",
+        "BookingOverlap": "Vedi nel planner",
+        "BookingSyncConflict": "Scegli la versione",
+        "CleaningDateChanged": "Rivedi la pulizia",
+        "CleaningDue": "Gestisci la pulizia",
+        "BookingSpecialRequest": "Leggi la richiesta",
+        "TouristTaxRefundDue": "Rimborsa",
+        "CompanyTenantDecision": "Decidi",
+        "CheckInArrivalFollowUp": "Completa il check-in",
+        "GuestInvoiceCorrectionRequested": "Controlla la fattura",
+        "ReceiptToRetrieve": "Carica la ricevuta",
+        "IntegrationError": "Controlla il soggiorno",
+        "GuestDataCopyRequested": "Consegna i dati",
+        "GuestDataErasureRequested": "Rispondi alla richiesta",
+        "RoutineTask": "Apri la prenotazione",
+        "ReviewOwnerStay": "Decidi",
+        "EnterMunicipalityTaxRate": "Inserisci l'imposta"
       }
     },
     "staff": {
@@ -3586,7 +3637,8 @@
         "refunded": "Già rimborsato",
         "refundable": "Rimborsabile ora",
         "openedAt": "Aperta il",
-        "serviceEnd": "Fine del servizio",
+        "appointment": "Appuntamento",
+        "serviceEnd": "Fine prevista",
         "decisionDue": "Da decidere entro",
         "customerText": "Cosa dice il cliente",
         "supplierReply": "Cosa risponde il fornitore",
@@ -3811,7 +3863,7 @@
           "marketingAudienceInsights": "Mostra i membri di ogni gruppo e spiega perché ciascun ospite può ricevere le campagne o ne resta escluso.",
           "marketingAllHomes": "Permette a chi ha accesso a tutte le strutture di creare email, newsletter e post per l’intero portafoglio e cercare eventi per comune.",
           "marketingMediaLibrary": "Aggiunge all’editor una raccolta di immagini per caricare foto, creare grafiche promozionali e usare foto del territorio con i relativi crediti.",
-          "marketingEmailTemplates": "Permette di partire da modelli di email suddivisi per tema e di creare modelli personalizzati a mano o con l’IA.",
+          "marketingEmailTemplates": "Permette di partire da modelli di email suddivisi per tema e di creare modelli personalizzati a mano o con l’IA. Mostra la scheda «Modelli» di Marketing.",
           "marketingSocialHub": "Riunisce gli account collegati, i post e il calendario in un’unica pagina e guida la creazione di post e inserzioni.",
           "guestPortal": "Apre agli ospiti un’area personale con i dettagli del soggiorno, la guida della casa e la chat con l’host.",
           "guestPortalAutoReplies": "Usa la guida della casa per rispondere alle domande in chat o preparare bozze da rivedere, secondo le preferenze dell’host.",
@@ -3907,7 +3959,14 @@
           "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi.",
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
-          "interventionPayer": "Interventi: «Chi paga» (proprietario, agenzia, ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. La scelta resta registrata sull'intervento: non crea ancora righe nella distinta del proprietario né addebiti sulla prenotazione. Spento: tutto come prima."
+          "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
+          "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
+          "dashboardPlanner": "Cruscotto: un solo elenco, «Da fare oggi», con ciò che la persona deve fare oggi: scaduto, bloccante, in scadenza oggi o un ospite che aspetta una risposta. Raccoglie il lavoro di tutte le pagine (soggiorni, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture) e ogni voce dice cosa fare, per chi, per quale soggiorno e perché; il pulsante porta il nome dell'azione e apre il punto esatto dove si fa. Sotto, le attività più avanti e «In attesa nelle altre pagine», con ogni voce di menu che ha qualcosa in attesa. Toccando una voce si apre il dettaglio con il soggiorno, cosa viene dopo e lo stato. Tessere, filtro immobile, numeri e planner non sono più nella pagina: le altre azioni sono nel menu «⋯». Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima.",
+          "demoBookingSite": "Sito di prova con ospite fittizio e conferma senza pagamento.",
+          "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
+          "dashboardCleaningAssign": "Cruscotto: in «Da fare oggi», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la richiesta di pulizia già compilata con il soggiorno.",
+          "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima.",
+          "hostTaskAutomation": "Attività automatiche: ciò che CasaZen può fare da sola non viene più chiesto. Ogni mattina cerca su Alloggiati Web le ricevute dei giorni di arrivo con le credenziali salvate, chiunque abbia inviato gli ospiti (solo in produzione). Le comunicazioni affidate al channel manager e l'ISTAT che invia non chiedono la ricevuta. La pulizia va al fornitore scelto nella scheda dell'immobile 7 giorni prima della partenza, se l'organizzazione non ha una routine di pulizia. Un calendario iCal che non si aggiorna compare dopo 2 ore. Restano da fare: rifiuti, invii non riusciti, credenziali rifiutate, collegamento non attivo. Spento: ogni voce si chiede come prima."
         }
       },
       "operations": {
@@ -4537,6 +4596,7 @@
       "ownerInvoiceVersionSuperseded": "Questa versione del rendiconto è stata sostituita: la fattura si fa dall'ultima versione.",
       "ownerInvoiceNothingToInvoice": "In questo rendiconto non c'è nulla da fatturare: nessuna provvigione, riaddebito o spesa dell'agenzia.",
       "ownerPeriodInvalid": "Il mese non è valido.",
+      "ownerPayoutScheduleInvalid": "Il periodo dei bonifici non è valido: la fine deve venire dopo l'inizio e il periodo non può superare un anno.",
       "ownerAttachmentNotFound": "Questo allegato non è disponibile.",
       "ownerCalendarRangeInvalid": "Il periodo scelto non è valido.",
       "ownerContactAgencyRequired": "Il tuo profilo è collegato a più agenzie: per invitare un contatto scrivi all’agenzia interessata.",
@@ -6924,6 +6984,33 @@
     }
   },
   "booking": {
+    "taxLedger": {
+      "saved": "Imposta registrata come pagata in struttura per {{code}}.",
+      "refresh": "Aggiorna elenco",
+      "partial": "Nessun saldo nelle prenotazioni già verificate. Altre prenotazioni da controllare.",
+      "assessment": "Imposta calcolata {{amount}}",
+      "channel": "Riscossione tramite {{channel}}",
+      "unverified": "Incasso da verificare",
+      "included": "Inclusa nella prenotazione {{amount}}",
+      "online": "Pagata online {{amount}}",
+      "refund": "Da rimborsare {{amount}}",
+      "balance": "Residuo {{amount}}",
+      "entry": "Imposta di soggiorno · {{status}}",
+      "date": "Incasso registrato il {{date}}",
+      "undated": "Data di incasso non disponibile",
+      "confirm": "Confermi di aver ricevuto {{amount}} in struttura?",
+      "changed": "Il saldo è cambiato. Aggiorna la lista prima di registrare il pagamento.",
+      "cancel": "Annulla",
+      "outstanding": "Imposta di soggiorno da incassare",
+      "empty": "Nessuna imposta di soggiorno da incassare.",
+      "record": "Registra incasso",
+      "checking": "Verifica delle prenotazioni in corso…",
+      "more": "Controlla altre prenotazioni"
+    },
+    "taxReminder": {
+      "verify": "Verifica chi incassa l’imposta prima di chiedere il pagamento all’ospite.",
+      "calculated": "Imposta calcolata {{amount}}. Incasso da verificare."
+    },
     "stayHistory": "Storico del soggiorno",
     "automaticCleaning": "Richiesta inviata dalla routine AI",
     "openCleaning": "Apri intervento",
@@ -10532,6 +10619,11 @@
         "notConfirmed": "Conferma finale",
         "composition": "Composizione degli ospiti",
         "guestData": "Dati degli ospiti"
+      },
+      "automatic": {
+        "toggle_one": "Ci pensa CasaZen: {{count}} comunicazione in corso",
+        "toggle_other": "Ci pensa CasaZen: {{count}} comunicazioni in corso",
+        "body": "Non devi fare nulla. Se qualcosa non va, te lo diciamo qui e nel Cruscotto."
       }
     },
     "item": {
@@ -10583,7 +10675,7 @@
       "alloggiati_incomplete": "Alloggiati Web ha preso solo alcuni ospiti: il soggiorno non è completo.",
       "alloggiati_not_sent": "Alloggiati Web non è ancora stato inviato.",
       "alloggiati_sending": "L'invio ad Alloggiati Web è in corso.",
-      "awaiting_receipt": "È stato inviato: manca la ricevuta da archiviare.",
+      "awaiting_receipt": "È stato inviato: aspettiamo la ricevuta.",
       "checkout_due": "La partenza va chiusa.",
       "cin_invalid": "Il CIN non è nel formato corretto.",
       "cin_missing": "Manca il CIN.",
@@ -10592,13 +10684,13 @@
       "connection_unverified": "Non possiamo sapere se l'invio automatico è attivo: confermalo tu.",
       "credentials_refused": "La Questura ha rifiutato le credenziali: inseriscile di nuovo.",
       "deadline_overdue": "La scadenza è passata e non c'è nessuna prova.",
-      "entrusted_to_channel_manager": "Se ne occupa il tuo channel manager: aspettiamo la ricevuta.",
+      "entrusted_to_channel_manager": "Se ne occupa il tuo channel manager.",
       "evidence_missing": "Manca la prova archiviata.",
       "external_verification_required": "L'esito c'è solo nel tuo channel manager: CasaZen non lo vede, controllalo lì.",
       "guest_data_missing": "Mancano dei dati degli ospiti per Alloggiati Web.",
       "identity_missing": "L'arrivo è vicino e l'identità dell'ospite non è ancora verificata.",
       "identity_verified": "L'identità dell'ospite è verificata.",
-      "municipality_rate_missing": "Non conosciamo l'imposta di soggiorno del comune: inseriscila nel check-in guidato di un soggiorno, al passo «Imposta di soggiorno» (non vale zero).",
+      "municipality_rate_missing": "Non conosciamo l'imposta di soggiorno del comune: inseriscila dalla pagina dell'immobile o nel check-in guidato di un soggiorno (non vale zero).",
       "operator_decision_required": "Un operatore deve decidere sulla verifica dell'identità.",
       "over_thirty_nights_not_sent": "Oltre 30 notti il tuo channel manager non invia da solo: invia tu Alloggiati Web.",
       "period_open": "Il periodo è ancora aperto: la scadenza non è arrivata.",
@@ -10606,7 +10698,8 @@
       "receipt_archived": "La ricevuta è archiviata.",
       "receipt_missing": "È stato inviato, ma la ricevuta non è archiviata: caricala.",
       "selfie_awaited": "Aspettiamo il selfie dell'ospite prima dell'arrivo.",
-      "short_stay_at_risk": "Soggiorno breve (6 ore per l'invio): gli ospiti non sono affidati al tuo channel manager. Invia tu Alloggiati Web."
+      "short_stay_at_risk": "Soggiorno breve (6 ore per l'invio): gli ospiti non sono affidati al tuo channel manager. Invia tu Alloggiati Web.",
+      "receipt_of_day_archived": "La ricevuta del giorno è archiviata. Non elenca gli ospiti, quindi da sola non prova questo soggiorno."
     },
     "row": {
       "named": "{{what}}: {{label}}"
@@ -11642,7 +11735,8 @@
       "period_open": "Il periodo è ancora aperto: la scadenza non è passata.",
       "receipt_archived": "La ricevuta è archiviata.",
       "receipt_missing": "La comunicazione risulta inviata ma la ricevuta non è in archivio.",
-      "short_stay_at_risk": "Soggiorno breve (6 ore di tempo): gli ospiti non sono stati affidati al tuo channel manager."
+      "short_stay_at_risk": "Soggiorno breve (6 ore di tempo): gli ospiti non sono stati affidati al tuo channel manager.",
+      "receipt_of_day_archived": "La ricevuta del giorno è archiviata, ma non elenca gli ospiti: da sola non prova questo soggiorno."
     },
     "source": {
       "casazen_receipt": "Scaricata da CasaZen",
@@ -11715,7 +11809,8 @@
         "stays_one": "{{count}} soggiorno è ora in regola.",
         "stays_other": "{{count}} soggiorni sono ora in regola.",
         "staysNone": "Nessun soggiorno risulta in regola con questa ricevuta.",
-        "title": "Ricevuta salvata"
+        "title": "Ricevuta salvata",
+        "another": "Carica un'altra ricevuta"
       },
       "portalBody": "Entra nel portale con il tuo account e cerca la ricevuta: è pronta dal giorno dopo l'invio e resta scaricabile per 30 giorni. Scaricala come PDF.",
       "portalLink": "Apri il portale Alloggiati Web",
@@ -12120,7 +12215,7 @@
       "count_one": "{{count}} ospite",
       "count_other": "{{count}} ospiti",
       "description": "Tutte le persone che hanno soggiornato da te. Da qui scegli a chi scrivere.",
-      "marketingTitle": "CRM e marketing",
+      "marketingTitle": "CRM",
       "marketingDescription": "Gli stessi ospiti di «Ospiti», visti per il marketing: consensi, gruppi e a chi puoi scrivere.",
       "openGuests": "Apri in Ospiti",
       "empty": {
@@ -12633,7 +12728,98 @@
       "overdue_other": "{{count}} scadute",
       "ofWhichToCollect": "di cui {{amount}} da incassare",
       "perCurrency": "Una card per valuta: le somme non mescolano euro e franchi.",
-      "openReport": "Apri Report"
+      "openReport": "Apri Report",
+      "ofWhichOverdue": "di cui scaduto {{amount}}"
+    },
+    "work": {
+      "title": "Da fare oggi",
+      "empty": "Per oggi non hai niente da fare.",
+      "arrives": "arriva {{when}}",
+      "leaves": "parte {{when}}",
+      "day": {
+        "today": "oggi",
+        "tomorrow": "domani"
+      },
+      "reason": {
+        "IdentityVerification": "Il codice d'accesso parte solo dopo la verifica dell'identità.",
+        "CompleteGuestCheckIn": "Servono i dati dell'ospite per la schedina Alloggiati.",
+        "SendAlloggiati": "La schedina va inviata entro 24 ore dall'arrivo.",
+        "ResolveAlloggiatiFailure": "La schedina non è stata accettata e va inviata di nuovo.",
+        "RespondToRequest": "Se non rispondi in tempo la richiesta scade.",
+        "ReviewFailedPayment": "Il pagamento dell'ospite non è andato a buon fine.",
+        "CheckOut": "La partenza non è ancora registrata.",
+        "RespondToServiceRequest": "Il fornitore aspetta la tua risposta.",
+        "ConfirmFinalAmount": "Il fornitore aspetta la conferma dell'importo finale.",
+        "PayServiceRequest": "Il fornitore aspetta il pagamento.",
+        "ResolveCalendarConflict": "La stessa notte è occupata due volte.",
+        "CollectBalance": "Il soggiorno non è ancora saldato."
+      },
+      "status": {
+        "toCollect": "Saldo da incassare"
+      },
+      "context": {
+        "title": "Di cosa si tratta",
+        "activity": "Attività",
+        "why": "Perché adesso",
+        "detail": "Dettagli",
+        "property": "Immobile",
+        "booking": "Prenotazione",
+        "guest": "Ospite",
+        "stay": "Soggiorno",
+        "next": "Dopo",
+        "nothingNext": "Nessun arrivo nella settimana",
+        "status": "Stato",
+        "openBooking": "Apri la prenotazione",
+        "openPlanner": "Apri nel planner"
+      },
+      "arrivesAt": "arriva {{when}} alle {{time}}",
+      "balance": "Incassa {{amount}} da {{name}}",
+      "incomplete": "Una parte delle attività non si è caricata: potrebbe mancare qualcosa.",
+      "later_one": "Un'altra attività più avanti",
+      "later_other": "Altre {{count}} attività più avanti",
+      "elsewhere": "In attesa nelle altre pagine",
+      "task": {
+        "identity": "Verifica l'identità di {{name}}",
+        "extraRequest": "Decidi la richiesta extra di {{name}}",
+        "checkin": "Sollecita il check-in di {{name}}",
+        "alloggiati": "Invia Alloggiati Web per {{name}}",
+        "payment": "Incassa il pagamento di {{name}}",
+        "accessCode": "Invia il codice d'accesso a {{name}}",
+        "cleaning": "Assegna la pulizia dopo {{name}}",
+        "conflict": "Risolvi le date sovrapposte di {{name}}"
+      },
+      "balanceDue": {
+        "departure": "Prima della partenza di oggi",
+        "arrival": "All'arrivo di oggi"
+      },
+      "retry": "Riprova",
+      "cut": "Qui vedi le più urgenti: completandole compaiono le altre."
+    },
+    "cleaningAssign": {
+      "title": "Chi pulisce dopo la partenza",
+      "close": "Chiudi",
+      "loading": "Carico i fornitori di pulizia…",
+      "loadError": "Non è stato possibile caricare i fornitori di pulizia. Puoi assegnare la pulizia dalla pagina Interventi.",
+      "empty": "Nessun fornitore di pulizia per questo immobile. Puoi cercarne uno e assegnare la pulizia dalla pagina Interventi.",
+      "candidates": "Fornitori di pulizia",
+      "default": "Predefinito",
+      "own": "Tuo fornitore",
+      "current": "Pulizia assegnata a {{name}}.",
+      "confirm": "Assegna a {{name}}",
+      "openInterventions": "Apri Interventi per altre opzioni",
+      "outcome": {
+        "created": "Pulizia assegnata a {{name}}.",
+        "reassigned": "Pulizia passata a {{name}}.",
+        "unchanged": "La pulizia era già assegnata a {{name}}."
+      },
+      "errors": {
+        "alreadyAssigned": "La pulizia è già assegnata a un altro fornitore e non si può più cambiare da qui: aprila in Interventi.",
+        "stayNotDue": "Questo soggiorno non ha ancora una pulizia da assegnare.",
+        "bookingNotFound": "La prenotazione non è più disponibile.",
+        "supplierNotFound": "Questo fornitore non è più disponibile: scegline un altro.",
+        "forbidden": "Non hai il permesso di assegnare le pulizie.",
+        "failed": "Non è stato possibile assegnare la pulizia. Riprova."
+      }
     }
   },
   "dataView": {
@@ -14103,7 +14289,7 @@
   },
   "guests": {
     "title": "Ospiti",
-    "crmLink": "Gruppi e campagne in CRM e marketing",
+    "crmLink": "Gruppi in CRM",
     "tabs": {
       "label": "Sezioni degli ospiti",
       "list": "Elenco"
@@ -14306,7 +14492,9 @@
         "property": "Immobile",
         "allProperties_one": "Tutti gli immobili ({{count}})",
         "allProperties_other": "Tutti gli immobili ({{count}})",
-        "order": "Ordina per"
+        "order": "Ordina per",
+        "group": "Gruppo",
+        "noGroup": "Nessuno"
       },
       "sort": {
         "NextArrival": "Prossimo arrivo",
@@ -14340,7 +14528,8 @@
       "personalDataHidden": {
         "title": "Senza permesso sui dati personali.",
         "description": "Si vedono nome e soggiorni, senza email e consensi."
-      }
+      },
+      "groupNotFound": "Il gruppo scelto non esiste più o non è tra quelli che puoi usare: l'elenco mostra di nuovo tutti gli ospiti."
     }
   },
   "guidedContract": {
@@ -14924,14 +15113,11 @@
       "title": "Chi paga",
       "options": {
         "Owner": "Proprietario · va nella distinta di {{month}}",
-        "Agency": "Agenzia",
-        "Guest": "Ospite · addebito sulla prenotazione"
+        "Agency": "Agenzia"
       },
-      "guestNeedsBooking": "Serve una prenotazione collegata all'intervento.",
       "locked": "Non si può più cambiare: l'intervento è concluso, rifiutato o annullato.",
       "errors": {
         "locked": "Chi paga non si può più cambiare: l'intervento è già concluso, rifiutato o annullato.",
-        "guestNeedsBooking": "Per far pagare l'ospite serve una prenotazione collegata all'intervento.",
         "ownerMissing": "L'immobile oggi non ha un proprietario attivo: collegalo a un proprietario in Proprietari oppure scegli un altro pagatore."
       }
     },
@@ -17430,7 +17616,7 @@
       "receiptOk": "Ricevuta scaricata",
       "receiptError": "Impossibile scaricare la ricevuta.",
       "delegaTitle": "Delega e attestazione",
-      "delegaIntro": "Conferma di essere il locatore o un intermediario autorizzato. Testo bozza da confermare con legale.",
+      "delegaIntro": "Conferma di essere il locatore o un intermediario autorizzato.",
       "tosVersionLabel": "Versione ToS",
       "attestationCheckbox": "Ho letto e accetto l'attestazione di responsabilita del deposito",
       "confirmSubmit": "Autorizza e invia",
@@ -20578,6 +20764,7 @@
     "longRentDeadlines": "Scadenze",
     "longRentTenants": "Inquilini",
     "serviceRequests": "Interventi",
+    "supplierRequests": "Richieste ai fornitori",
     "interventions": "Interventi",
     "supplierInvoices": "Fatture",
     "supplierClients": "Clienti",
@@ -20596,6 +20783,7 @@
     "approvalQueue": "Coda di approvazione",
     "assistant": "Assistente",
     "marketing": "Marketing",
+    "staffCrm": "CRM commerciale",
     "more": "Altro",
     "brandShort": "CASAZEN",
     "brandAdmin": "CASAZEN Admin",
@@ -20644,9 +20832,10 @@
     "compliance": "Adempimenti",
     "complianceAudit": "Conformità",
     "crm": "Ospiti e marketing",
-    "crmMarketing": "CRM e marketing",
+    "crmEntry": "CRM",
     "crmAutomations": "Automazioni",
     "crmCampaigns": "Campagne",
+    "crmTemplates": "Modelli",
     "crmContactsTab": "Contatti",
     "crmGuestsTab": "Ospiti",
     "crmMerge": "Schede doppie",
@@ -20744,7 +20933,10 @@
     "supplierMarketplace": "Marketplace",
     "supplierToday": "Oggi",
     "supplierMoney": "Incassi e fatture",
-    "crmConsents": "Consensi"
+    "crmConsents": "Consensi",
+    "ownerStatement": "Estratto del proprietario",
+    "payoutSchedule": "Calendario dei bonifici",
+    "propertyBalances": "Saldo per immobile"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -20853,6 +21045,12 @@
       "alloggiatiFailed": "L'invio ad Alloggiati Web non è riuscito.",
       "checkoutReminder": "Un ospite parte oggi: ricordati di registrare la partenza.",
       "otaStayReview": "Un soggiorno da un portale va verificato.",
+      "completionReminder": "Se hai svolto il servizio, apri la richiesta e segna il lavoro come completato.",
+      "disputeOpened": "Contestazione aperta",
+      "disputeResolved": "Contestazione chiusa",
+      "refundIssued": "Rimborso eseguito",
+      "disputeUpdated": "Contestazione aggiornata",
+      "disputeAction": "Contestazione da verificare",
       "serviceRequestCreated": "Hai una nuova richiesta di servizio.",
       "serviceRequestAutoAccepted": "Una nuova richiesta di servizio è stata accettata in automatico.",
       "serviceRequestTaken": "Un fornitore ha preso in carico la tua richiesta.",
@@ -26481,6 +26679,29 @@
       "owner": "Proprietario",
       "shares": "Immobili e quote",
       "mandate": "Mandato"
+    },
+    "stayDecision": {
+      "title": "Soggiorno del proprietario",
+      "description": "Il proprietario ha chiesto di usare il suo immobile in queste date.",
+      "loading": "Carico la richiesta",
+      "loadError": "Non è stato possibile leggere la richiesta.",
+      "retry": "Riprova",
+      "notFound": "Questa richiesta non c'è più.",
+      "owner": "Proprietario",
+      "property": "Immobile",
+      "dates": "Date",
+      "state": "Stato",
+      "nights_one": "{{count}} notte",
+      "nights_other": "{{count}} notti",
+      "approve": "Approva",
+      "reject": "Rifiuta",
+      "failed": "Operazione non riuscita. Riprova.",
+      "done": {
+        "approve": "Soggiorno approvato",
+        "reject": "Richiesta rifiutata",
+        "retry-sync": "Blocco delle date inviato di nuovo"
+      },
+      "retry-sync": "Invia di nuovo il blocco"
     }
   },
   "pageHeader": {
@@ -26755,6 +26976,60 @@
       "position": "{{list}} · {{index}} di {{count}}",
       "previous": "Incasso precedente",
       "next": "Incasso successivo"
+    },
+    "receivables": {
+      "title": "Lista da incassare",
+      "filtersLabel": "Con «Da incassare»",
+      "filters": {
+        "link_sent": "Link di pagamento",
+        "overdue": "Scaduti",
+        "due_soon": "Entro 7 giorni",
+        "from_guest": "Dall'ospite",
+        "from_channel": "Dal canale"
+      },
+      "state": {
+        "overdue": "Scaduto",
+        "linkSent": "Link inviato",
+        "dueSoon": "In scadenza",
+        "upcoming": "Da incassare",
+        "fromChannel": "Dal canale"
+      },
+      "tableTitle": "Da incassare · {{currency}}",
+      "columns": {
+        "booking": "Prenotazione",
+        "property": "Immobile",
+        "payer": "Chi paga",
+        "due": "Scadenza",
+        "amount": "Da incassare",
+        "state": "Stato",
+        "actions": "Azioni"
+      },
+      "payer": {
+        "guest": "Ospite",
+        "channel": "Canale"
+      },
+      "today": "oggi",
+      "totalLabel_one": "Totale in {{currency}} · {{count}} riga",
+      "totalLabel_other": "Totale in {{currency}} · {{count}} righe",
+      "total_one": "Totale {{amount}} · {{count}} riga",
+      "total_other": "Totale {{amount}} · {{count}} righe",
+      "actions": {
+        "sendLink": "Invia link",
+        "record": "Registra",
+        "remind": "Sollecita",
+        "sendLinkFor": "Invia link a {{name}}",
+        "recordFor": "Registra l'incasso di {{name}}",
+        "remindFor": "Sollecita {{name}}"
+      },
+      "loadError": "Impossibile caricare la lista da incassare.",
+      "retry": "Riprova",
+      "empty": "Nessun importo da incassare.",
+      "emptyFiltered": "Nessuna riga con questo filtro.",
+      "clearFilter": "Azzera i filtri",
+      "pagination": "Pagine della lista da incassare",
+      "previous": "Precedente",
+      "next": "Successiva",
+      "page": "Pagina {{page}} di {{pages}}"
     }
   },
   "paymentLedger": {
@@ -27043,13 +27318,13 @@
           "Nel Cruscotto, premi «Apri check-in» sulla riga dell’arrivo per completare i dati. Se nascondi gli arrivi, ritrovi il compito tra le priorità.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza.",
           "Nell’app mobile in prova, tocca il nome dell’area in alto per passare tra i profili disponibili. Da gestore usa «Oggi» nel Calendario per vedere i soggiorni e i blocchi della giornata. Da fornitore trovi prima i lavori in corso, da inquilino la prossima scadenza. Da ospite puoi cercare una casa anche senza accedere.",
-          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen) restano in Amministrazione; Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Servizi › CRM e marketing il tab Ospiti raccoglie elenco, schede, dati degli ospiti e schede doppie (tab Elenco e Schede doppie), accanto a Contatti, Gruppi, Campagne e Social. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.",
-          "Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi: Ogni giorno (Cruscotto, Planner, Prenotazioni), Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti), Immobili (Immobili, Proprietari), Servizi (CRM e marketing, Booking engine, Marketplace) e Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Il Cruscotto resta per il lavoro del giorno; i numeri del mese sono in Report › Il mese. Su telefono le stesse voci sono in Altro, nello stesso ordine. I vecchi indirizzi di Proprietari, Chiusura mensile e Fatture emesse in Amministrazione portano alle nuove pagine. Vedi solo le voci che ruolo, piano e moduli ti permettono di aprire."
+          "Se la nuova navigazione è attiva, Impostazioni è riservata al titolare e agli amministratori dell'agenzia: è nel piede del menu di Amministrazione e si apre sempre lì, anche se arrivi da Affitti brevi con Profilo › Organizzazione. Le sezioni sono raggruppate secondo moduli e permessi, Impostazioni contiene solo le configurazioni: le pagine con elenchi e documenti (Persone, Ruoli, Immobili, Attività, Abbonamento CasaZen) restano in Amministrazione; Proprietari, Chiusura mensile e Fatture emesse sono in Affitti brevi. In Amministrazione › Immobili, «Configura» nel menu della riga apre la scheda dell'immobile. I vecchi indirizzi delle impostazioni portano alla pagina giusta. In Servizi › CRM il tab Ospiti raccoglie elenco, schede, dati degli ospiti e schede doppie (tab Elenco e Schede doppie), accanto a Contatti e Gruppi; Campagne e Social sono in Servizi › Marketing. Un collaboratore continua a trovare il suo profilo, le notifiche e le pagine di lavoro ai loro indirizzi.",
+          "Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi: Ogni giorno (Cruscotto, Planner, Prenotazioni), Soggiorni (Messaggi, Check-in e identità, Adempimenti, Richieste ospiti), Immobili (Immobili, Proprietari), Servizi (CRM, Marketing, Booking engine, Marketplace) e Contabilità (Incassi, Report, Fatture emesse, Chiusura mensile). Il Cruscotto resta per il lavoro del giorno; i numeri del mese sono in Report › Il mese. Su telefono le stesse voci sono in Altro, nello stesso ordine. I vecchi indirizzi di Proprietari, Chiusura mensile e Fatture emesse in Amministrazione portano alle nuove pagine. Vedi solo le voci che ruolo, piano e moduli ti permettono di aprire."
         ]
       },
       "properties": {
         "title": "Immobili e pubblicazione",
-        "keywords": "annunci cin documenti attivazione foto mappa zona posizione vie 3d openstreetmap bambini animali supplementi",
+        "keywords": "annunci cin documenti attivazione foto mappa zona posizione vie 3d openstreetmap bambini animali supplementi esporta csv",
         "steps": [
           "In Affitti brevi apri Immobili e crea o seleziona un immobile. Compila indirizzo, capienza, servizi, foto e informazioni richieste. Scegli il tipo di locazione coerente con l’utilizzo dell’immobile.",
           "Segui il percorso di attivazione: controlla CIN, documenti, requisiti di sicurezza e dati fiscali richiesti dalla schermata. Le informazioni mancanti possono impedire la pubblicazione.",
@@ -27063,12 +27338,13 @@
           "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
           "Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato è mostrato in sola lettura, e «Check-in fino alle» si personalizza come «Arrivo dalle» e deve essere dopo di esso. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi.",
-          "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle», e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (serve un interno diverso; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili › «Archiviati», dove si ripristinano con «Ripristina»."
+          "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle» (se l'immobile non ne ha uno suo vale quello dell'agenzia, indicato «(predefinito dell'agenzia)» e impostato in Impostazioni › Immobili e annunci › Valori predefiniti), e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (serve un interno diverso; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili › «Archiviati», dove si ripristinano con «Ripristina».",
+          "Quando la funzione è attiva per la tua organizzazione, in Immobili «⋯» in alto (sul telefono «+») › «Esporta» scarica il file immobili-AAAA-MM-GG.csv con gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, stato, indirizzo, CIN e il suo stato, capienze, orari, arrivo tardi con la sua provenienza (immobile o agenzia), valuta e fuso orario."
         ]
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner",
         "steps": [
           "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
@@ -27085,12 +27361,13 @@
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
           "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
-          "Se il cruscotto delle code è attivo, il Cruscotto riassume la giornata sotto il titolo e offre «Apri il planner» e «Nuova prenotazione». Un arrivo di oggi bloccato compare in un solo avviso in cima, con l'azione che apre il pannello dell'attività. Le tessere delle code aprono la coda già filtrata e «Vedi tutto in Da fare» apre l'elenco completo. I numeri del mese restano visibili in card, una per valuta, con il grafico dei ricavi per settimana e il collegamento al Report; «Da incassare» compare quando il server ne invia gli importi, con quante prenotazioni aspettano il saldo e quante sono scadute; ogni card dei ricavi dice quanto ne resta da incassare. In Oggi una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, «Registra incasso». Gli importi li vede solo chi può leggere i pagamenti. Un soggiorno è una riga sola in «Oggi»: la pulizia legata al soggiorno mostra ora, fornitore e stato sotto la partenza. «Da fare oggi» elenca solo ciò che richiede il tuo intervento: niente pulizie create da una routine o già affidate al fornitore, link di check-in inviati in automatico, codici di accesso automatici o messaggi a cui l'assistente ha già risposto.",
+          "Se il cruscotto delle code è attivo, il Cruscotto riassume la giornata sotto il titolo e offre «Apri il planner» e «Nuova prenotazione». Un arrivo di oggi bloccato compare in un solo avviso in cima, con l'azione che apre il pannello dell'attività. Le tessere delle code aprono la coda già filtrata e «Vedi tutto in Da fare» apre l'elenco completo. I numeri del mese restano visibili in card, una per valuta, con il grafico dei ricavi per settimana e il collegamento al Report; «Da incassare» compare quando il server ne invia gli importi, con quante prenotazioni aspettano il saldo e quante sono scadute; ogni card dei ricavi dice quanto ne resta da incassare e «di cui scaduto», nella sua valuta: le valute non si sommano mai. In Oggi una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, «Registra incasso». Gli importi li vede solo chi può leggere i pagamenti. Un soggiorno è una riga sola in «Oggi»: la pulizia legata al soggiorno mostra ora, fornitore e stato sotto la partenza. «Da fare oggi» elenca solo ciò che richiede il tuo intervento: niente pulizie create da una routine o già affidate al fornitore, link di check-in inviati in automatico, codici di accesso automatici o messaggi a cui l'assistente ha già risposto.",
           "Se il Planner è attivo, la vista Per unità mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di unità richiudibili, il codice breve di ogni unità e la casa sui soggiorni del proprietario; accanto alle viste Per unità, Mese, Settimana e Giorno c'è «Vista elenco», che apre Prenotazioni. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi e Schermo intero (tasto F). «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo. «Cambia più giorni» si apre in un pannello largo sopra il Planner, con gli stessi quattro passi: chiudendolo torni allo stesso punto. Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti e il paese dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri», la Legenda e «Vista elenco» nel menu ⋯, e nel pannello di una prenotazione le frecce Precedente e Successiva passano alle prenotazioni vicine senza chiuderlo.",
           "Se gli ospiti per posto sono attivi, nel tab Ospiti della prenotazione trovi una riga per ogni ospite previsto, anche senza dati, con tipo, nascita, cittadinanza, documento mascherato e stato (Completo, Da completare, Documento da verificare). «Completa» e «Aggiungi ospite» aprono i dati degli ospiti senza cambiare pagina.",
           "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
           "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
-          "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo."
+          "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo.",
+          "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Ogni voce dice cosa fare e per chi, poi immobile, ospiti, codice e canale della prenotazione, date del soggiorno, motivo e scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa, per esempio il caricamento della prova ISTAT con immobile e mese già scelti. Nella pagina una striscia dice cosa fare e il campo o il pulsante da toccare adesso ha un contorno e un'etichetta, per esempio «Compila qui» o «Carica qui il file», che passa da sola a quello dopo. Dove devi decidere tu leggi «Decidi qui». «Torna al Cruscotto» ti riporta all'elenco. Se dice «Apri» puoi solo consultare. Se una parte non si carica premi «Riprova». Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la richiesta già compilata con il soggiorno. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi. Se le attività automatiche sono attive, ciò che CasaZen può fare da sola non compare: ricevute degli invii automatici, ISTAT affidato al tuo channel manager, pulizia con il fornitore impostato e calendari iCal fermi da meno di 2 ore. Se qualcosa non riesce, la voce torna qui."
         ]
       },
       "ical": {
@@ -27110,9 +27387,10 @@
       },
       "guests": {
         "title": "Ospiti, check-in e privacy",
-        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm",
+        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm modelli di e-mail modelli marketing",
         "steps": [
-          "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM e marketing si aprono in un pannello, con l’indice delle sezioni e le frecce.",
+          "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM si aprono in un pannello, con l’indice delle sezioni e le frecce.",
+          "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata. In Incassi apri Imposta di soggiorno per trovare i residui. Se il portale ha già riscosso la tassa, non richiederla. Apri Addebiti e pagamenti nella prenotazione per controllare lo stato e Storico per gli incassi registrati.",
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Senza il modulo AI, CasaZen legge il documento con OCR e un operatore verifica l’identità. Se il modulo AI e il confronto del volto sono attivi, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie; se non basta, l’ospite la rifà nello stesso passo di verifica, senza tornare indietro. La ripresa del viso parte da sola appena la fotocamera è pronta. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
           "In Impostazioni › Ospiti e soggiorno apri Guida della casa e scegli l’immobile, oppure apri la scheda dell’immobile e scegli Guida della casa dopo Accesso e istruzioni. Senza la nuova navigazione la voce è in Impostazioni › Immobili e unità. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Un link YouTube, Vimeo o a un file video su una riga a sé diventa un video. Premi Salva guida. Il Portale ospiti rimanda alla guida dell’alloggio finché non è completa.",
@@ -27134,8 +27412,9 @@
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
           "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni.",
-          "Con il nuovo menu gli ospiti sono il primo tab di CRM e marketing, con i tab Elenco, Schede doppie e Consensi. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
-          "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile, «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
+          "Con il nuovo menu gli ospiti sono il primo tab di CRM, accanto a Contatti e Gruppi, con i tab Elenco, Schede doppie e Consensi. Le campagne e-mail e WhatsApp e i post social sono in Marketing; la configurazione di WhatsApp resta in Impostazioni. CRM e Marketing compaiono se puoi aprire almeno uno dei loro tab e aprono il primo. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
+          "Con il nuovo menu, se i modelli di e-mail sono attivi, Marketing ha anche il tab Modelli tra Campagne e Social. In «Pronti» trovi le e-mail già scritte, in «I miei modelli» quelle della tua organizzazione; scegli lingua e tema. «Usa» apre la procedura della nuova campagna con il testo del modello. «Crea con l'AI» o «Crea a mano» aggiunge un modello per tutta l'organizzazione; sui tuoi modelli trovi «Modifica», «Duplica» ed «Elimina», mentre un modello pronto si può duplicare. Gli stessi modelli si aprono da Campagne con «Scegli un modello». Per ora i modelli sono solo per le e-mail.",
+          "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile (e «Gruppo», per chi lavora sul marketing: solo gli ospiti di un gruppo di CRM), «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
         ]
       },
       "compliance": {
@@ -27146,7 +27425,7 @@
           "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
-          "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla.",
+          "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla. Se le attività automatiche sono attive, salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca e archivia le ricevute dei giorni di arrivo, chiunque abbia inviato gli ospiti. Le comunicazioni inviate dal tuo channel manager o da CasaZen stanno in «Ci pensa CasaZen» e non chiedono nulla. Ti avvisiamo se le credenziali sono rifiutate, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti e da sola non prova il singolo soggiorno.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
@@ -27157,12 +27436,12 @@
       },
       "payments": {
         "title": "Pagamenti e comunicazioni agli ospiti",
-        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra",
+        "keywords": "stripe rimborsi incassi messaggi whatsapp assistente invio automatico soglia fonti discordanti carrello extra lista da incassare scaduti entro 7 giorni dal canale sollecita",
         "steps": [
           "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
           "In Incassi le schede sono Pagamenti, Report (con la nuova navigazione Report è una voce di Contabilità e Incassi ha «Apri Report»), Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
-          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report.",
+          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report. Con la nuova navigazione «Il mese» è incluso in ogni piano e lo apre chi può leggere gli incassi; le altre pillole compaiono solo se il piano le include.",
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
@@ -27190,12 +27469,13 @@
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
           "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
-          "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute."
+          "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute.",
+          "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Accanto a ogni filtro compare il numero delle sue righe (per esempio «Scaduti 3»), quando il server lo invia. Anche «In attesa di incasso» dice «di cui scaduto»."
         ]
       },
       "owner-settlement": {
         "title": "Rendicontazione proprietari: regole, società e numerazione",
-        "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
+        "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento estratto del proprietario calendario dei bonifici saldo per immobile netto proprietario",
         "steps": [
           "Apri la scheda «Simulatore», scegli un modello e modifica le regole e le prenotazioni di prova. In «Documenti» scarica il fascicolo PDF o le singole schede PDF e CSV. Puoi tornare a «Regole dell’immobile» e riprendere la simulazione finché la pagina rimane aperta.",
           "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency Base. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile. Con la nuova navigazione le regole sono solo in Impostazioni › Proprietari, e Chiusura mensile e Proprietari hanno «Configura» per l'amministratore.",
@@ -27214,7 +27494,8 @@
           "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta.",
           "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) filtra con «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
           "Con la nuova veste attiva, la Panoramica mostra anche, per ogni valuta e senza mai sommarle, il netto proprietario dell'ultima distinta con a parte il saldo (pagato il giorno del bonifico o da pagare), il prossimo bonifico in stima, il netto dell'anno con la parte in stima, l'occupazione del mese (solo notti affittate) e le notti affittate dell'anno con i soggiorni del proprietario a parte; gli immobili hanno occupazione e netto del mese con «Stima» o «Definitivo». Il blocco Documenti dice cosa è «Da leggere», «Letto» o «Scaricato»: aprire o scaricare un documento lo segna come letto, ma non vuol dire firmarlo. In Prenotazioni i soggiorni del proprietario compaiono come righe «Tuo soggiorno» senza importi, e il dettaglio indica la ritenuta del suo regime. Su schermo largo i Messaggi mostrano l'elenco e la conversazione affiancati.",
-          "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%»."
+          "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%».",
+          "Con l'estratto mensile attivo, in Chiusura mensile trovi tre schede in più. «Estratto del proprietario»: scegli proprietario e mese e leggi un solo estratto con tutti i suoi immobili, soggiorni (senza dati degli ospiti), spese ed extra, il Netto proprietario per immobile e un totale per valuta; sotto, dopo il netto, ritenuta, bonifici e saldo. «Calendario dei bonifici»: i bonifici del mese con data prevista e stato, una tabella per valuta. «Saldo per immobile»: quanto spetta a ogni proprietario, immobile per immobile; la riga «Senza immobile» raccoglie bonifici e ritenuta del proprietario. Il proprietario legge lo stesso estratto nel portale, in Distinte e rendiconti › «Estratto del mese»."
         ]
       },
       "team": {
@@ -27253,7 +27534,8 @@
         "title": "Fornitori e richieste di servizio",
         "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro chi paga proprietario distinta agenzia ospite addebito cambia fornitore",
         "steps": [
-          "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
+          "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno.",
+          "Quando prenoti un servizio, controlla Inizio, Fine e Durata prima di inviare la richiesta. In Servizi › Richieste ai fornitori apri la richiesta e cerca Movimenti Stripe. Per ogni pagamento e rimborso trovi data, importo e riferimenti. Apri il PDF della fattura o della nota di credito quando disponibile. La spesa netta considera solo i rimborsi riusciti. Il rimborso netto tiene conto della garanzia pagata separatamente. Il fornitore vede il prezzo del servizio, la quota rimborsata e il compenso finale.",
           "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi. Con la nuova navigazione, sotto il titolo di Interventi trovi due sezioni, «Interventi» e «Trova un fornitore» (la ricerca del Marketplace); l'amministratore vede anche quanti sono i fornitori fidati e «Configura», che apre Impostazioni › Operatività › Fornitori fidati.",
           "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
           "Se la funzione è attiva puoi chiedere un servizio anche senza immobile, per esempio un’escursione, una consegna o un evento: scegli «Nessun immobile» nel primo passo della richiesta o nell’elenco «Per quale immobile?» e scrivi in «Dove» l’indirizzo o il punto d’incontro. «Dove» è obbligatorio per i lavori sul posto, le consegne e i noleggi, facoltativo per i servizi agli ospiti (check-in, escursioni) e per gli eventi. Senza immobile non colleghi un soggiorno e la richiesta non va a fornitori di riserva. Solo chi ha accesso a tutta l’organizzazione può chiedere e vedere queste richieste. In Interventi, nella Home e per il fornitore compaiono come «Senza immobile», con il luogo indicato.",
@@ -27272,14 +27554,14 @@
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai il tempo indicato nel riepilogo (di norma 24 ore) per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
-          "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+          "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere». Se le attività automatiche sono attive e non hai una routine di pulizia, CasaZen invia la richiesta al fornitore impostato 7 giorni prima di ogni partenza; se hai una routine, anche in pausa, decide la routine.",
           "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma.",
           "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore». Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale».",
           "In Interventi, negli affitti brevi e lunghi, l’etichetta «Problema segnalato» accanto allo stato indica una segnalazione aperta, «Contestazione chiusa» una decisa o ritirata. Finché la segnalazione è aperta, la pagina della richiesta si aggiorna da sola ogni minuto, per te, per il fornitore e per chi ha prenotato dal sito del fornitore.",
           "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).",
           "Se è attiva la nuova versione del portale fornitori, il menu mostra Oggi, Disponibilità, Vetrina, Incassi e fatture e Impostazioni. In Impostazioni scegli la sezione dal menu a gruppi o cercala; la Guida iCal è in Impostazioni › Calendari. In Disponibilità la settimana è una griglia per ora: «Modifica gli orari» apre un pannello con «Annulla» e «Salva orari», e un lavoro si apre nel pannello della richiesta. In Incassi e fatture una riga degli incassi apre la richiesta e «Nuova fattura» si compila in un pannello laterale. Fatturazione è nel menu del tuo profilo.",
           "Quando la funzione è attiva per la tua organizzazione, la card di un fornitore del Marketplace ha «Vedi la scheda» e «Richiedi un preventivo». «Richiedi un preventivo» (anche nella scheda del fornitore) apre il pannello «Richiedi un intervento» con il fornitore già scelto e senza servizio: scegli l'immobile e il tipo di intervento, descrivi cosa serve e invia. La richiesta va solo a quel fornitore, che risponde con il preventivo; negli Interventi la riconosci dall'etichetta «Preventivo» e, nel dettaglio, da «Tipo di richiesta: Richiesta di preventivo».",
-          "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario, Agenzia oppure Ospite. Puoi cambiarlo finché l'intervento non è concluso; Ospite si sceglie solo se l'intervento è collegato a una prenotazione, Proprietario solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». CasaZen registra chi paga sull'intervento: la riga nella distinta del proprietario o l'addebito sulla prenotazione li prepari tu. Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte."
+          "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte."
         ]
       },
       "troubleshooting": {
@@ -27387,6 +27669,10 @@
         "restore": "Ripristina",
         "sheet": "Apri la scheda",
         "emptyHint": "Gli immobili che archivi dalla loro scheda compaiono qui e si ripristinano con «Ripristina»."
+      },
+      "export": {
+        "action": "Esporta",
+        "failed": "Non è stato possibile esportare gli immobili. Riprova."
       }
     },
     "drawer": {
@@ -28065,11 +28351,12 @@
       "selectNone": "Deseleziona tutti",
       "someFailed": "Immobili salvati: {{saved}}. Non salvati: {{failed}}. Sotto trovi il motivo di ognuno.",
       "title": "Chi pulisce, per più immobili",
-      "unknownProperty": "Immobile"
+      "unknownProperty": "Immobile",
+      "automaticHint": "La pulizia parte da sola 7 giorni prima di ogni partenza. Per decidere tu quando, usa la routine «Pulizia al check-out»."
     },
     "cancel": "Annulla",
     "chooseSupplier": "Scegli un fornitore",
-    "description": "Chi pulisce quando gli ospiti partono, a che prezzo e a che ora. La routine «Pulizia al check-out» crea la pulizia da sola per ogni soggiorno.",
+    "description": "Chi pulisce quando gli ospiti partono, a che prezzo e a che ora.",
     "edit": "Modifica",
     "fields": {
       "active": "Pulizia automatica attiva",
@@ -28088,7 +28375,9 @@
       "price": "Quanto chiede chi pulisce per ogni pulizia, in {{currency}} (la valuta dell'immobile).",
       "time": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile o, se l'immobile non ne ha una, a un'ora predefinita.",
       "timeDefault": "Se la lasci vuota, la pulizia parte alle {{time}}: l'immobile non ha un'ora di check-out.",
-      "timeProperty": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile ({{time}})."
+      "timeProperty": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile ({{time}}).",
+      "activeOnAutomatic": "Accesa: CasaZen la usa per ogni soggiorno, 7 giorni prima della partenza. Se hai una routine di pulizia, decide la routine.",
+      "activeOffAutomatic": "Spenta: l'impostazione resta salvata, ma nessuna pulizia parte da sola."
     },
     "legacyStaff": "Per questo immobile era scelta una persona dello staff, che non è più prevista: chi pulisce deve essere un fornitore. Fino a quando non ne scegli uno, nessuna pulizia parte da sola.",
     "loadError": "Non riusciamo a leggere chi pulisce questo immobile: non sappiamo come è impostato.",
@@ -31068,7 +31357,6 @@
       "locationRequired": "Scrivi dove: un indirizzo o un punto d'incontro.",
       "locationTooLong": "Al massimo 200 caratteri.",
       "bookingRequiresProperty": "Un soggiorno si può collegare solo a una richiesta per un immobile.",
-      "payerGuestNeedsBooking": "Per far pagare l'ospite collega una prenotazione nei dettagli, oppure scegli un altro pagatore.",
       "payerOwnerMissing": "L'immobile oggi non ha un proprietario attivo: collegalo a un proprietario in Proprietari oppure scegli un altro pagatore."
     },
     "finish": "Invia la richiesta",
@@ -31248,7 +31536,7 @@
       "priceOnRequest": "Prezzo su preventivo",
       "services": "Servizio",
       "showEvery": "Mostra tutti gli orari",
-      "slot": "Dalle {{from}} alle {{to}}",
+      "slot": "Inizio {{from}} · Fine {{to}}",
       "slotsCount_one": "Un orario libero {{day}}",
       "slotsCount_other": "{{count}} orari liberi {{day}}",
       "slotsError": "Non riesco a leggere gli orari liberi.",
@@ -31258,7 +31546,8 @@
       "supplierUnavailable": "Il fornitore indicato non è tra quelli disponibili per questo immobile e questo tipo di lavoro (non è attivo o non copre il comune). Scegline un altro.",
       "suppliers": "Fornitori per questo lavoro",
       "suppliersError": "Non riesco a caricare i fornitori.",
-      "until": "fino alle {{to}}"
+      "start": "Inizio",
+      "end": "Fine"
     },
     "checklist": {
       "title": "Cosa deve fare il fornitore",
@@ -32157,6 +32446,13 @@
       "apeDone": "Fatto",
       "apeDataReadDescription": "Il contratto riporta il codice identificativo e la classe energetica dell’attestato."
     },
+    "workspaceChoice": {
+      "title": "Scegli il workspace",
+      "description": "Con quale organizzazione vuoi lavorare?",
+      "error": "Impossibile caricare i workspace.",
+      "retry": "Riprova",
+      "logout": "Esci"
+    },
     "contextPicker": {
       "loading": "Caricamento...",
       "title": "Seleziona workspace",
@@ -32577,7 +32873,7 @@
         "name": "CRM e marketing",
         "line": "Organizza i contatti e prepara campagne con l’AI.",
         "detail": "Seleziona i destinatari, descrivi l’offerta e controlla la bozza preparata dall’AI per email, newsletter o post. Decidi tu cosa inviare e quando.",
-        "plan": "Disponibilità da verificare con CasaZen. Nessun prezzo separato pubblicato."
+        "plan": "Incluso in Agency Base a {{agency}} per appartamento attivo, IVA esclusa, con le campagne email e WhatsApp. Non incluso in Host Base."
       },
       "operations": {
         "name": "Pulizie e manutenzione",
@@ -34127,6 +34423,15 @@
     "hideHistory": "Nascondi storico delle versioni"
   },
   "siteHome": {
+    "demo": {
+      "choose": "Scegli la tua casa",
+      "title": "Prenotazione di prova",
+      "hint": "La conferma riserva le date nel calendario di test per Ospite Demo. Nessun pagamento o invio di email.",
+      "confirm": "Conferma in test",
+      "success": "Prenotazione di prova confermata",
+      "saved": "Le date sono riservate nel calendario di test. Nessun importo addebitato.",
+      "limit": "Soggiorno di prova di massimo 14 notti."
+    },
     "card": {
       "previousPhoto": "Foto precedente",
       "nextPhoto": "Foto successiva",
@@ -35821,7 +36126,8 @@
         "host": "L’host ha segnalato un problema",
         "system": "CasaZen ha aperto una segnalazione"
       },
-      "weight": "Un esito a favore del cliente può pesare sulla tua posizione di fornitore.",
+      "noShowWeight": "La mancata prestazione incide negativamente sul tuo punteggio di affidabilità nel Marketplace.",
+      "weight": "La decisione resta nello storico della contestazione.",
       "yourReply": "La tua risposta",
       "deadlineToday": "Hai tempo fino alle {{time}} per rispondere. Se non rispondi, decide comunque CasaZen.",
       "askLabel": "Chiede:",
@@ -36361,6 +36667,7 @@
         "BackupRaceClosed": "Un altro fornitore di riserva ha accettato prima di te: la gara è chiusa. Non c’è nessuna penalità per te.",
         "BackupSlotUnavailable": "Il tuo orario non era più libero quando il lavoro è passato a te.",
         "CancelledByCustomer": "Il cliente ha annullato la richiesta.",
+        "DisputeResolved": "CasaZen ha chiuso la richiesta a favore del cliente. Il lavoro non risultava completato. Non è previsto alcun compenso per il fornitore.",
         "NoResponse": "Nessuno ha risposto in tempo.",
         "PrimaryTookIt": "Il lavoro l’ha accettato il fornitore scelto dal cliente.",
         "ProposalNotAnswered": "Il cliente non ha risposto al nuovo orario.",
@@ -37846,7 +38153,7 @@
       "marketLoadError": "Impossibile caricare il marketplace.",
       "marketEmpty": "Nessun fornitore disponibile al momento.",
       "delegatedAccess": "Gestione del portale per conto del fornitore",
-      "delegatedAccessHint": "Gli amministratori dell’agenzia possono aprire il portale di questo fornitore per creare i servizi e gestire l’agenda. Non vedono i nomi degli altri clienti né la fatturazione, e accettano solo le richieste della tua agenzia.",
+      "delegatedAccessHint": "Gli amministratori dell’agenzia possono aprire il portale di questo fornitore per creare i servizi e gestire l’agenda. Non vedono i nomi degli altri clienti né la fatturazione, e possono accettare, avviare e completare solo gli interventi della tua agenzia.",
       "delegatedAccessOn": "Portale gestibile dall’agenzia per conto del fornitore",
       "delegatedAccessOff": "Portale gestito solo dal fornitore",
       "openPortal": "Apri portale fornitore"
@@ -37870,7 +38177,7 @@
       "unavailableDescription": "Questo fornitore non è tra i tuoi fornitori di fiducia oppure la gestione per suo conto non è attiva. Puoi attivarla da Fornitori di fiducia, con Modifica.",
       "back": "Torna ai fornitori di fiducia",
       "banner": "Stai operando per conto di {{name}}",
-      "bannerHint": "Puoi creare i servizi, gestire l’agenda e accettare le richieste della tua agenzia. I nomi degli altri clienti, i dati personali del fornitore e la fatturazione restano nascosti.",
+      "bannerHint": "Puoi creare i servizi, gestire l’agenda e seguire gli interventi della tua agenzia dalla presa in carico alla chiusura, con foto e checklist. I nomi degli altri clienti, i dati personali del fornitore e la fatturazione restano nascosti.",
       "exit": "Esci dal portale",
       "navLabel": "Portale di {{name}}",
       "tabs": {
@@ -37886,6 +38193,8 @@
         "emptyTitle": "Nessuna richiesta aperta",
         "emptyDescription": "Quando la tua agenzia invia una richiesta a questo fornitore, la trovi qui.",
         "accept": "Accetta",
+        "start": "Avvia lavoro",
+        "startError": "Impossibile avviare il lavoro",
         "acceptAria": "Accetta per conto del fornitore: {{title}}",
         "accepted": "Richiesta accettata per conto del fornitore",
         "acceptError": "Impossibile accettare la richiesta",
@@ -41809,6 +42118,38 @@
     "effectLabel": "Cosa succede"
   },
   "serviceGuarantee": {
+    "servicePrice": "Prezzo del servizio",
+    "serviceRefund": "Rimborso del servizio",
+    "serviceRefundDone": "Servizio rimborsato al cliente per {{amount}}.",
+    "serviceRefundPending": "Rimborso del servizio in corso per {{amount}}.",
+    "netRefund": "Rimborso netto",
+    "netRefundDone": "Rimborso netto ricevuto di {{amount}}.",
+    "history": {
+      "title": "Movimenti Stripe",
+      "payment": "Pagamento e documenti",
+      "charge": "Cliente → CasaZen",
+      "direct": "Cliente → Fornitore",
+      "receipt": "Ricevuta Stripe",
+      "receiptError": "Ricevuta non disponibile. Riprova tra poco.",
+      "guaranteeInvoice": "Fattura Garanzia CasaZen",
+      "recovered": "Cliente → CasaZen · Garanzia pagata separatamente",
+      "outstanding": "Garanzia CasaZen · Fattura da pagare",
+      "verify": "Garanzia CasaZen · Verifica lo stato della fattura",
+      "retained": "Il fornitore non riceve alcun compenso. I {{amount}} di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile.",
+      "separate": "Dopo il rimborso integrale hai pagato separatamente {{amount}} per la Garanzia CasaZen.",
+      "chargeId": "ID addebito",
+      "refundId": "ID rimborso",
+      "credit": "Nota di credito",
+      "noCredit": "Nota di credito non ancora disponibile.",
+      "succeeded": "CasaZen → Cliente · Rimborso eseguito",
+      "directRefund": "Fornitore → Cliente · Rimborso eseguito",
+      "pending": "Rimborso in corso",
+      "failed": "Rimborso non riuscito",
+      "canceled": "Rimborso annullato",
+      "action": "Rimborso da verificare",
+      "net": "Spesa netta del cliente",
+      "unavailable": "PDF non disponibile. Riprova tra poco."
+    },
     "title": "Garanzia CasaZen",
     "total": "Totale",
     "guarantee": "Garanzia CasaZen compresa",
@@ -41918,7 +42259,7 @@
   "settingsHub": {
     "marketing": {
       "description": "Mittente, consensi e stile delle campagne agli ospiti.",
-      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
+      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Marketing."
     }
   },
   "whatsAppLink": {
@@ -42336,6 +42677,9 @@
     "open": "Apri la guida della casa"
   },
   "serviceDispute": {
+    "closedWithRefund": "Chiusa con rimborso",
+    "refundExplanation": "CasaZen ha accolto la contestazione perché il lavoro non risultava completato. Trovi il rimborso e gli eventuali importi a tuo carico nei movimenti del pagamento.",
+    "originalAmount": "Importo originario",
     "reasons": {
       "not_done": "Il lavoro non è stato fatto",
       "incomplete": "Il lavoro è incompleto",
@@ -42947,6 +43291,11 @@
         "title": "Gruppi e codici",
         "description": "Gruppi di immobili e codici brevi",
         "synonyms": "gruppi, zone, raggruppamenti, codice breve, sigla, codice immobile, planner compatto, categorie immobili"
+      },
+      "properties_defaults": {
+        "title": "Valori predefiniti",
+        "description": "Orari che un immobile usa se non ne ha di suoi",
+        "synonyms": "valori predefiniti, default, arrivo tardi, late arrival, check-in tardivo, orario di arrivo, orari dell'agenzia"
       }
     },
     "eInvoicing": {
@@ -42989,6 +43338,13 @@
         "forbidden": "Solo chi gestisce tutti gli immobili dell'agenzia può cambiare i gruppi.",
         "save": "Non siamo riusciti a salvare. Riprova."
       }
+    },
+    "propertyDefaults": {
+      "description": "I valori dell'agenzia per gli immobili: un immobile li usa finché nella sua scheda non ne imposti uno suo.",
+      "timesTitle": "Orari",
+      "lateArrival": "Arrivo tardi fino alle",
+      "lateArrivalHint": "Vale per gli immobili senza un orario proprio, solo se è dopo il loro «Check-in fino alle». Lascia vuoto per non averne.",
+      "loadError": "Impossibile caricare i valori predefiniti."
     }
   },
   "propertySheet": {
@@ -43140,7 +43496,8 @@
       "noSupplement": "Nessun supplemento",
       "noSupplements": "Nessun supplemento dell'agenzia è attivo per questo immobile.",
       "supplementOption": "{{name}} · {{price}}",
-      "configureSupplements": "Configura in Impostazioni"
+      "configureSupplements": "Configura in Impostazioni",
+      "agencyDefault": "(predefinito dell'agenzia)"
     },
     "address": {
       "title": "Modifica indirizzo",
@@ -43954,6 +44311,11 @@
     }
   },
   "subscriptionPayment": {
+    "history": {
+      "title": "Pagamenti recenti su Stripe",
+      "note": "I PDF Stripe documentano i pagamenti. Le fatture fiscali CasaZen compaiono separatamente dopo la consegna o l’emissione manuale.",
+      "download": "Apri il PDF Stripe {{number}}"
+    },
     "loading": "Caricamento dei pagamenti dell'abbonamento…",
     "loadError": "Impossibile leggere i pagamenti dell'abbonamento.",
     "portal": "Disdetta e cambio piano su Stripe",
@@ -43987,6 +44349,7 @@
       "failed": "Il pagamento non è riuscito. Riprova."
     },
     "method": {
+      "renewals": "Salvando la carta autorizzi l’addebito automatico dei prossimi rinnovi.",
       "title": "Metodo di pagamento",
       "label": "{{brand}} •••• {{last4}}",
       "card": "Carta",
@@ -44041,6 +44404,386 @@
       "description": "{{supplier}} riceve la richiesta e risponde con il preventivo: lo trovi negli interventi.",
       "open": "Vedi l'intervento",
       "close": "Chiudi"
+    }
+  },
+  "ownerMonthly": {
+    "balances": {
+      "columns": {
+        "balance": "Saldo attuale",
+        "owner": "Proprietario",
+        "property": "Immobile"
+      },
+      "debit": "A debito",
+      "debitCard": "A debito · {{currency}}",
+      "description": "Quanto spetta a ogni proprietario, immobile per immobile.",
+      "due": "Da pagare ai proprietari · {{currency}}",
+      "empty": "Nessun saldo aperto",
+      "hint": "Un saldo positivo è quanto l'agenzia deve al proprietario; un saldo negativo («A debito») è quanto il proprietario deve all'agenzia. Le valute non si sommano mai.",
+      "loadError": "Non riusciamo a leggere i saldi",
+      "loading": "Carico i saldi…",
+      "noMatch": "Nessun saldo aperto per questo proprietario",
+      "ownerLevel": "Senza immobile · bonifici e ritenuta",
+      "ownerLevelHint": "Movimenti del proprietario non legati a un immobile",
+      "rows_one": "{{count}} riga",
+      "rows_other": "{{count}} righe",
+      "tableTitle": "{{name}} ({{currency}})",
+      "title": "Saldo per immobile",
+      "total": "Totale {{currency}}",
+      "totalLine": "Totale {{currency}}: {{amount}}",
+      "unnamedProperty": "Immobile senza nome"
+    },
+    "columns": {
+      "agencyCommission": "Commissione dell'agenzia",
+      "arrival": "Check-in",
+      "channel": "Canale",
+      "channelCommission": "Commissione del canale",
+      "code": "Codice",
+      "costs": "Pulizie e costi",
+      "departure": "Check-out",
+      "gross": "Lordo",
+      "net": "Netto",
+      "nights": "Notti"
+    },
+    "filters": {
+      "allOwners": "Tutti i proprietari",
+      "allStates": "Tutti",
+      "chooseOwner": "Scegli un proprietario",
+      "clear": "Azzera filtri",
+      "month": "Mese",
+      "owner": "Proprietario",
+      "state": "Stato"
+    },
+    "lineKind": {
+      "AgencyVat": "IVA dell'agenzia",
+      "Charge": "Riaddebito",
+      "Cleaning": "Pulizie",
+      "Correction": "Rettifica",
+      "Expense": "Spesa",
+      "FlatFee": "Canone fisso",
+      "Intervention": "Intervento",
+      "Other": "Altro movimento"
+    },
+    "payouts": {
+      "columns": {
+        "actions": "Azioni",
+        "amount": "Importo",
+        "date": "Data prevista",
+        "owner": "Proprietario",
+        "state": "Stato",
+        "statement": "Mese della distinta",
+        "withholding": "Ritenuta"
+      },
+      "count_one": "{{count}} bonifico",
+      "count_other": "{{count}} bonifici",
+      "description": "Quando parte ogni bonifico ai proprietari e di quanto.",
+      "empty": "Nessun bonifico in calendario a {{month}}",
+      "emptyHint": "I bonifici compaiono quando registri il pagamento ai proprietari nella chiusura mensile.",
+      "loadError": "Non riusciamo a leggere il calendario dei bonifici",
+      "loading": "Carico il calendario dei bonifici…",
+      "next": "Prossimo bonifico",
+      "noMatch": "Nessun bonifico con questi filtri",
+      "noMatchHint": "Cambia proprietario o stato, oppure azzera i filtri.",
+      "open": "Apri la chiusura",
+      "openFor": "Apri la chiusura del mese di {{name}}",
+      "pastAmount": "già pagati {{amount}}",
+      "pastCurrency": "Già passati · {{name}} ({{currency}})",
+      "pastTitle": "Già passati · {{month}}",
+      "phoneNote": "I file per la banca si creano dal computer, in Bonifici proprietari.",
+      "slip": "Distinta n. {{number}} · {{month}}",
+      "title": "Calendario dei bonifici",
+      "toPay": "Da pagare a {{month}} · {{currency}}",
+      "toWires": "Vai a Bonifici proprietari",
+      "total": "Totale {{currency}}",
+      "totalLine": "Totale {{currency}}: {{amount}}",
+      "upcomingCount_one": "{{count}} bonifico in arrivo",
+      "upcomingCount_other": "{{count}} bonifici in arrivo",
+      "upcomingTitle": "{{name}} ({{currency}})"
+    },
+    "portal": {
+      "agency": "Agenzia: {{name}}",
+      "description": "Un estratto al mese con tutti i tuoi immobili. La cifra che conta è il Netto proprietario; il Saldo è il bonifico che ricevi.",
+      "empty": "Nessun estratto per {{month}}",
+      "emptyHint": "L'estratto compare quando l'agenzia registra i movimenti del mese.",
+      "loadError": "Non riusciamo a leggere l'estratto",
+      "loading": "Carico l'estratto…",
+      "open": "Estratto del mese",
+      "privacy": "Per rispetto della privacy degli ospiti l'estratto non mostra nomi né contatti.",
+      "questions": "Per domande sull'estratto scrivi all'agenzia da Messaggi.",
+      "title": "Estratto di {{month}}"
+    },
+    "statement": {
+      "afterNet": "Dopo il netto",
+      "chooseHint": "L'estratto riunisce tutti gli immobili del proprietario nel mese scelto.",
+      "chooseTitle": "Scegli un proprietario",
+      "description": "Un estratto al mese con tutti gli immobili del proprietario.",
+      "expensesTitle": "Spese ed extra",
+      "interventionNote": "Spesa anticipata per conto del proprietario, fuori campo IVA (art. 15).",
+      "loadError": "Non riusciamo a leggere l'estratto",
+      "loading": "Carico l'estratto…",
+      "month": "Mese",
+      "netHint": "Il netto è dopo commissione del canale, pulizie, commissione dell'agenzia, spese ed extra, prima della ritenuta e dei bonifici.",
+      "netTotal": "Netto proprietario totale",
+      "neverSummed": "mai sommato all'altra valuta",
+      "nights": "Notti",
+      "nightsBooked_one": "{{count}} notte affittata su {{available}} · occupazione {{occupancy}}",
+      "nightsBooked_other": "{{count}} notti affittate su {{available}} · occupazione {{occupancy}}",
+      "nightsOwn_one": "più {{count}} notte di soggiorno del proprietario, non conteggiata",
+      "nightsOwn_other": "più {{count}} notti di soggiorno del proprietario, non conteggiate",
+      "noProperties": "Nessun immobile del proprietario in questo mese.",
+      "noStays": "Nessun soggiorno nel mese.",
+      "noTransfers": "Nessun bonifico registrato per questo mese.",
+      "openClose": "Apri nella chiusura mensile",
+      "ownStaysHint": "I soggiorni del proprietario non contano come notti affittate e non hanno importi.",
+      "ownStaysTitle": "Soggiorni del proprietario",
+      "owner": "Proprietario",
+      "ownerLinesHint": "Movimenti del mese non legati a un immobile.",
+      "ownerLinesTitle": "Movimenti del proprietario",
+      "ownerLinesTotal": "Movimenti senza immobile",
+      "properties": "Immobili",
+      "propertyNet": "Netto proprietario · {{code}}",
+      "propertyNetNamed": "Netto proprietario · {{code}} {{name}}",
+      "propertySummary": "Soggiorni: {{stays}} · notti affittate: {{count}}",
+      "saldo": "Saldo · bonifici al proprietario",
+      "status": "Stato",
+      "stayBreakdown": "Lordo {{gross}} · canale {{channel}} · pulizie e costi {{costs}} · agenzia {{agency}}",
+      "stayDates_one": "{{from}} → {{to}} · {{count}} notte",
+      "stayDates_other": "{{from}} → {{to}} · {{count}} notti",
+      "staysTitle": "Soggiorni del mese",
+      "staysTotal": "Totale soggiorni ({{currency}})",
+      "title": "Estratto del proprietario",
+      "totalIn": "Totale in {{name}} ({{currency}})",
+      "totalProperties_one": "{{count}} immobile",
+      "totalProperties_other": "{{count}} immobili",
+      "transfer": "Bonifico del {{date}}",
+      "withholding": "Ritenuta",
+      "withholdingNone": "nessuna"
+    },
+    "status": {
+      "Estimate": "Stima",
+      "Final": "Definitivo"
+    },
+    "transferState": {
+      "Paid": "Pagato",
+      "Recorded": "Registrato",
+      "Scheduled": "Nel file per la banca",
+      "Sent": "File scaricato"
+    }
+  },
+  "guidedPath": {
+    "label": "Che cosa fare qui",
+    "close": "Chiudi la guida",
+    "back": "Torna al Cruscotto",
+    "left": "Il punto da completare non è più in questa pagina: se hai finito, torna al Cruscotto.",
+    "missing": "Qui non c'è niente da completare: può essere già stato fatto, oppure non hai il permesso di farlo.",
+    "other": {
+      "haveReceipt": "Ho già la ricevuta"
+    },
+    "hint": {
+      "fill": "Compila qui",
+      "choose": "Scegli qui",
+      "file": "Carica qui il file",
+      "tick": "Leggi e spunta",
+      "press": "Ora premi qui",
+      "decide": "Decidi qui",
+      "further": "Continua più in basso"
+    },
+    "step": {
+      "receipt": {
+        "title": "Carica la ricevuta di Alloggiati Web",
+        "body": "Scegli il file della ricevuta della Questura e premi «Carica la prova»: il giorno e l'immobile sono già impostati."
+      },
+      "alloggiati": {
+        "title": "Comunica gli ospiti ad Alloggiati Web",
+        "body": "Nulla prova che la comunicazione sia stata fatta. Controlla i dati degli ospiti qui sotto e inviali."
+      },
+      "alloggiatiFix": {
+        "title": "Correggi e invia di nuovo ad Alloggiati Web",
+        "body": "L'invio non è stato accettato. Leggi qui sotto il motivo, correggi e invia di nuovo."
+      },
+      "channelStay": {
+        "title": "Controlla il soggiorno sul tuo channel manager",
+        "body": "Il tuo channel manager non ha accettato un aggiornamento di questo soggiorno. Controlla qui i dati e l'invio."
+      },
+      "checkin": {
+        "title": "Completa il check-in",
+        "body": "Qui vedi che cosa manca: invia il link all'ospite o inserisci tu i dati."
+      },
+      "checkinLink": {
+        "title": "Consegna il link del check-in",
+        "body": "Copia o invia il link da questo riquadro."
+      },
+      "checkout": {
+        "title": "Registra la partenza",
+        "body": "Segui i passi fino in fondo per chiudere il soggiorno."
+      },
+      "propertyReady": {
+        "title": "Dichiara pronto l'immobile",
+        "body": "Conferma qui che l'immobile è pronto per il prossimo ospite."
+      },
+      "cleaning": {
+        "title": "Richiedi la pulizia",
+        "body": "Segui i passi: la pulizia si chiede da qui."
+      },
+      "cleaningAssign": {
+        "title": "Assegna la pulizia",
+        "body": "Scegli chi pulisce e quando: il soggiorno è già impostato."
+      },
+      "identity": {
+        "title": "Verifica l'identità dell'ospite",
+        "body": "Confronta il documento con la persona, poi decidi."
+      },
+      "istat": {
+        "title": "Carica la prova ISTAT",
+        "body": "Scegli il file: l'immobile e il mese sono già impostati."
+      },
+      "touristTax": {
+        "title": "Carica la dichiarazione dell'imposta di soggiorno",
+        "body": "Scegli il file: l'immobile e il mese sono già impostati."
+      },
+      "taxRate": {
+        "title": "Inserisci l'imposta di soggiorno del comune",
+        "body": "Scrivi l'importo a persona e a notte, da che età si paga e dove l'hai letto, poi salva."
+      },
+      "taxRefund": {
+        "title": "Rimborsa la differenza dell'imposta di soggiorno",
+        "body": "Segui i passi: trovi l'importo da restituire."
+      },
+      "listingFix": {
+        "title": "Correggi l'annuncio",
+        "body": "Sistema quello che il canale non ha accettato e pubblica di nuovo."
+      },
+      "listingCheck": {
+        "title": "Controlla l'immobile importato",
+        "body": "Rivedi i dati passo per passo e conferma."
+      },
+      "importedProperty": {
+        "title": "Controlla i dati importati",
+        "body": "Conferma o correggi ogni dato dell'elenco."
+      },
+      "activation": {
+        "title": "Completa l'attivazione dell'immobile",
+        "body": "Compila il passo aperto e continua fino all'ultimo."
+      },
+      "cin": {
+        "title": "Inserisci il CIN dell'immobile",
+        "body": "Scrivi il codice CIN e salva."
+      },
+      "resume": {
+        "title": "Riprendi la configurazione",
+        "body": "Continua dal passo in evidenza."
+      },
+      "channelConsent": {
+        "title": "Riconnetti il tuo channel manager",
+        "body": "Dai di nuovo il consenso: senza, prenotazioni e prezzi non si aggiornano."
+      },
+      "channelMapping": {
+        "title": "Collega l'annuncio all'immobile",
+        "body": "Scegli l'immobile giusto per ogni annuncio e conferma."
+      },
+      "ical": {
+        "title": "Ripara il calendario iCal",
+        "body": "Il calendario non si aggiorna. Controlla l'indirizzo qui sotto e riprova."
+      },
+      "reply": {
+        "title": "Rispondi all'ospite",
+        "body": "Scrivi la risposta e inviala."
+      },
+      "approve": {
+        "title": "Leggi e approva il messaggio",
+        "body": "Controlla il testo: parte solo se lo approvi."
+      },
+      "scheduledMessage": {
+        "title": "Sistema il messaggio programmato",
+        "body": "Correggi qui il messaggio che non è partito."
+      },
+      "overlap": {
+        "title": "Risolvi le date sovrapposte",
+        "body": "Apri i soggiorni sulle stesse notti e sposta o annulla quello in più."
+      },
+      "syncConflict": {
+        "title": "Scegli la versione giusta della prenotazione",
+        "body": "È cambiata anche sul tuo channel manager: decidi quale tenere."
+      },
+      "cleaningDate": {
+        "title": "Rivedi la data della pulizia",
+        "body": "Le date del soggiorno sono cambiate: apri la pulizia e aggiornala."
+      },
+      "intervention": {
+        "title": "Gestisci l'intervento",
+        "body": "Qui trovi il prossimo passo da fare."
+      },
+      "cleaningVat": {
+        "title": "Indica l'IVA della pulizia",
+        "body": "Rispondi alla domanda: ci serve per il riaddebito al proprietario."
+      },
+      "bookingRequest": {
+        "title": "Rispondi alla richiesta di prenotazione",
+        "body": "Accetta o rifiuta qui."
+      },
+      "specialRequest": {
+        "title": "Leggi la richiesta dell'ospite",
+        "body": "La richiesta è qui sotto: decidi come rispondere."
+      },
+      "routine": {
+        "title": "Controlla la prenotazione",
+        "body": "Qui trovi il prossimo passo da fare."
+      },
+      "payment": {
+        "title": "Controlla il pagamento",
+        "body": "Il pagamento non è riuscito. Qui vedi l'importo e come incassarlo."
+      },
+      "balance": {
+        "title": "Registra l'incasso",
+        "body": "Controlla l'importo e come è stato pagato, poi registra."
+      },
+      "fiscalDocument": {
+        "title": "Sistema il documento fiscale",
+        "body": "Leggi qui che cosa non va e correggilo."
+      },
+      "ownerIssuer": {
+        "title": "Completa i dati fiscali del proprietario",
+        "body": "Compila i dati che mancano per emettere a suo nome."
+      },
+      "selfBilling": {
+        "title": "Controlla le autofatture",
+        "body": "Apri quelle in elenco, controllale ed emettile."
+      },
+      "invoiceCorrect": {
+        "title": "Correggi la fattura scartata",
+        "body": "Correggi i dati indicati e invia di nuovo."
+      },
+      "authorityNotice": {
+        "title": "Notifica gli ospiti all'autorità",
+        "body": "Controlla gli ospiti arrivati, invia la notifica e dichiarala fatta."
+      },
+      "policeSender": {
+        "title": "Attiva l'invio automatico alla Questura",
+        "body": "Segui i passi: poi gli ospiti partono da soli."
+      },
+      "policeCredentials": {
+        "title": "Aggiorna le credenziali di Alloggiati Web",
+        "body": "Scrivi le nuove credenziali e salva."
+      },
+      "ownerStatement": {
+        "title": "Avvisa il proprietario del rendiconto",
+        "body": "L'e-mail non è partita: apri il rendiconto e avvisa tu il proprietario."
+      },
+      "ownerStay": {
+        "title": "Decidi il soggiorno del proprietario",
+        "body": "Controlla le date e rispondi."
+      },
+      "tenantDecision": {
+        "title": "Decidi sul conduttore società",
+        "body": "Rispondi alla domanda e conferma."
+      },
+      "privacyCopy": {
+        "title": "Consegna all'ospite la copia dei suoi dati",
+        "body": "Scarica i dati, mandali all'ospite e segna la richiesta come fatta."
+      },
+      "privacyErasure": {
+        "title": "Rispondi alla richiesta di cancellare i dati",
+        "body": "Controlla che cosa si può cancellare e procedi da qui."
+      }
     }
   }
 }

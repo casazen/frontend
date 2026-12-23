@@ -62,12 +62,17 @@ export interface DashboardToCollect {
   currency: string;
   bookingCount: number;
   overdueCount: number;
+  /** The part of `amount` owed by guests who already arrived. Absent from an API without it. */
+  overdueAmount?: number;
 }
 
 export interface DashboardCurrencyRevenue {
   currency: string;
   amount: number;
   toCollect: number;
+  toCollectBookingCount?: number;
+  toCollectOverdue?: number;
+  toCollectOverdueCount?: number;
   stayCount: number;
   propertyNames?: string[];
 }
@@ -154,4 +159,6 @@ export interface DashboardIcalFeed {
   lastImportStatus?: PropertyIcalImportStatus | null;
   lastErrorCode?: string | null;
   lastError?: string | null;
+  /** The failure is recent and CasaZen is trying again by itself. */
+  retryingAutomatically?: boolean;
 }

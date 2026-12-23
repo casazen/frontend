@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { bookingWorkspaceApi } from '@/api/booking-workspace.api';
 import { BOOKINGS_KEY } from './use-bookings';
+import { PAYMENT_RECEIVABLES_KEY } from './use-payment-receivables';
 import type { BookingNoteAudience, BookingPaymentReminder } from '@/types/booking-workspace.types';
 
 const MONEY_KEY = 'booking-money';
@@ -126,7 +127,10 @@ export function useRemindPayment(bookingId: string) {
     onSuccess: (reminder) => {
       // The answer carries the link, a credential: only the two times are kept.
       client.setQueryData<ReminderTimes>([REMINDER_KEY, bookingId], { remindedAt: reminder.remindedAt, nextAllowedAt: reminder.nextAllowedAt });
-      return client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] });
+      return Promise.all([
+        client.invalidateQueries({ queryKey: [MONEY_KEY, bookingId] }),
+        client.invalidateQueries({ queryKey: PAYMENT_RECEIVABLES_KEY }),
+      ]);
     },
   });
 }

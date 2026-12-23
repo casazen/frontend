@@ -380,7 +380,8 @@ export function SheetGeneralSection({ property, times }: { property: Property; t
                 <InheritedTime
                   label={t('propertySheet.general.lateArrival')}
                   value={form.lateArrivalUntil}
-                  agency={null}
+                  agency={property.lateArrivalEffective?.source === 'Agency' ? minutesOf(property.lateArrivalEffective.value) : null}
+                  agencyNote={t('propertySheet.general.agencyDefault')}
                   fallback="22:00"
                   error={lateArrivalError}
                   onChange={(value) => set('lateArrivalUntil', value)}
@@ -510,10 +511,12 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * A time the property may take from the agency: `agency` is the value it inherits (`null` when there is none), `undefined` when the
  * API did not say where the value comes from. Clearing the property's own value goes back to the agency's.
  */
-function InheritedTime({ label, value, agency, fallback = '15:00', error, onChange }: {
+function InheritedTime({ label, value, agency, agencyNote, fallback = '15:00', error, onChange }: {
   label: string;
   value: string | null;
   agency: string | null | undefined;
+  /** Said next to the inherited value, as «(predefinito dell'agenzia)». */
+  agencyNote?: string;
   fallback?: string;
   error?: string;
   onChange: (value: string | null) => void;
@@ -524,7 +527,10 @@ function InheritedTime({ label, value, agency, fallback = '15:00', error, onChan
     return (
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">{label}</span>
-        <span className="text-sm">{agency ?? '—'}</span>
+        <span className="text-sm" data-testid={agencyNote ? 'inherited-time-value' : undefined}>
+          {agency ?? '—'}
+          {agency && agencyNote ? <span className="text-muted-foreground"> {agencyNote}</span> : null}
+        </span>
         <span className="text-xs text-muted-foreground">
           {t('propertySheet.general.agencyValue')} ·{' '}
           <button type="button" className="min-h-11 font-semibold text-primary-text underline pointer-coarse:min-h-11" onClick={() => onChange(agency ?? fallback)}>

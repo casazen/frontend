@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { getProblemMessage, translateErrorCode } from "@/lib/api-errors";
 import {
   useCleaningSuppliers,
@@ -98,6 +99,7 @@ function BulkCleaningBody({
   routineLink: boolean;
 }) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
 
   const list = useProperties({ mode: "short" }, { fresh: true });
   const [selected, setSelected] = useState<string[]>([]);
@@ -284,7 +286,7 @@ function BulkCleaningBody({
         </ul>
         {outcome.saved.length > 0 && routineLink ? (
           <p className="text-sm text-foreground/70">
-            {t("propertyCleaning.bulk.routineHint")}{" "}
+            {t(flags.hostTaskAutomation ? "propertyCleaning.bulk.automaticHint" : "propertyCleaning.bulk.routineHint")}{" "}
             <Link
               to={AUTOMATIONS_PATH}
               onClick={onClose}

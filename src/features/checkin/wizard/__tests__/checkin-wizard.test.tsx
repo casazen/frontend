@@ -376,9 +376,11 @@ describe('CheckInWizardPage', () => {
     next();
 
     await waitFor(() => expect(screen.getByTestId('checkin-wizard-form')).toHaveAttribute('data-step', 'guests'));
-    const card = within(screen.getByTestId('stay-guest-0'));
-    expect(await card.findByText('Sigla non valida.')).toBeInTheDocument();
-    expect(card.getByLabelText(/^Provincia/)).toHaveAttribute('aria-invalid', 'true');
+    await waitFor(() => {
+      const card = within(screen.getByTestId('stay-guest-0'));
+      expect(card.getByText('Sigla non valida.')).toBeInTheDocument();
+      expect(card.getByLabelText(/^Provincia/)).toHaveAttribute('aria-invalid', 'true');
+    });
   });
 
   describe('Save and exit', () => {
@@ -668,6 +670,12 @@ describe('CheckInWizardPage', () => {
     });
   });
 
+  it('returns old resume links to the completed booking without confirming or sending anything', async () => {
+    renderWizard('?return=documents&resume=1&step=send');
+    expect(await screen.findByTestId('booking-detail-stub')).toHaveAttribute('data-search', '?tab=guest');
+    expect(checkInWizardApi.confirm).not.toHaveBeenCalled();
+  });
+
   describe('send and what happens now', () => {
     it('sendStep_SummaryWithAnEditPerBlock_ThenConfirmShowsOneLinePerElement', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(checkInWizardApi.confirm).mockResolvedValue(
@@ -681,7 +689,8 @@ describe('CheckInWizardPage', () => {
       const send = await screen.findByTestId('checkin-wizard-send');
       expect(within(send).getAllByRole('link', { name: /^Modifica/ })).toHaveLength(5);
       expect(within(send).getByTestId('checkin-wizard-send-route')).toHaveTextContent('Il tuo channel manager');
-      expect(send).toHaveTextContent(/4,00.*da incassare/);
+      await waitFor(() => expect(send).toHaveTextContent(/Imposta calcolata.*4,00/));
+      expect(send).not.toHaveTextContent('da incassare');
       expect(checkInWizardApi.confirm).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByTestId('checkin-wizard-confirm'));

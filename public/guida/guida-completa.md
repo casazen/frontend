@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 20 dicembre 2026)
+# Guida CasaZen (aggiornata il 21 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -35,6 +35,8 @@ Funzionalità: Assistenza; Cosa fa: Ti fa scrivere a CasaZen quando ti blocchi o
 Funzionalità: «Personalizza area di lavoro»; Cosa fa: Tabelle compatte, voci in primo piano, cruscotto con le attività prima; Dove si trova: Menu del tuo profilo (avatar in alto a destra); Chi può usarla: gestore, amministratore, fornitore; Disponibilità: Disponibile; Come si usa: Personalizzare l'area di lavoro
 
 ### Come funziona
+
+Se hai accesso a più workspace demo, dopo il login scegli l’organizzazione. La scelta vale nella scheda corrente. Per cambiare organizzazione, esci e accedi di nuovo.
 
 #### Registrazione e accesso
 
@@ -134,7 +136,7 @@ Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi, in quest'ord
 Gruppo: Ogni giorno; Voci: Cruscotto (solo il lavoro del giorno: Oggi, Da fare, Da approvare, Richieste ospiti), Planner, Prenotazioni
 Gruppo: Soggiorni; Voci: Messaggi, Check-in e identità, Adempimenti, Richieste ospiti
 Gruppo: Immobili; Voci: Immobili, Proprietari (piano Agency Base)
-Gruppo: Servizi; Voci: CRM e marketing (tab Ospiti con Elenco e Schede doppie, poi Contatti, Gruppi, Campagne, Social), Booking engine (il sito di prenotazione), Marketplace
+Gruppo: Servizi; Voci: CRM (tab Ospiti con Elenco e Schede doppie, poi Contatti e Gruppi), Marketing (tab Campagne, per e-mail e WhatsApp, e Social), Booking engine (il sito di prenotazione), Marketplace
 Gruppo: Contabilità; Voci: Incassi, Report (prima vista «Il mese»: le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Fatture emesse, Chiusura mensile (piano Agency Base)
 Proprietari, Chiusura mensile e Fatture emesse non sono più in Amministrazione: i vecchi indirizzi, anche quelli nelle e-mail e nelle notifiche, aprono le nuove pagine. Le loro regole restano solo in Impostazioni (titolare e amministratori), raggiungibili con «Configura». «Recensioni» resta in «Prenotazioni».
 Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency Base anche «Proprietari» e «Chiusura mensile», che con la nuova navigazione sono in Affitti brevi; su telefono la barra di Amministrazione mostra allora Home, Persone, Immobili e «Altro»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
@@ -486,7 +488,7 @@ Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da far
 
 ### In breve
 
-Con la nuova navigazione il Cruscotto è solo per il lavoro del giorno: Oggi, Da fare, Da approvare e Richieste ospiti (anche voce di Soggiorni). Le card del mese, «Ricavi per settimana» e «I numeri essenziali» sono in Contabilità › Report › Il mese (Report e pacchetto per il commercialista); «Apri Report» nel menu della testata porta lì. Se il tuo ruolo non apre Report, li ritrovi qui come prima.
+Con la nuova navigazione il Cruscotto è solo per il lavoro del giorno: Oggi, Da fare, Da approvare e Richieste ospiti (anche voce di Soggiorni). Le card del mese, «Ricavi per settimana» e «I numeri essenziali» sono in Contabilità › Report › Il mese (Report e pacchetto per il commercialista); «Apri Report» nel menu della testata porta lì. «Il mese» è incluso in ogni piano: lo apre chi può leggere gli incassi. Se il tuo ruolo non apre Report, li ritrovi qui come prima.
 Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare e Da approvare raccolgono ciò che aspetta una tua decisione; le identità degli ospiti da verificare sono in Adempimenti › Verifiche. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il Cruscotto e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la campanella: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri Da approvare: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante Guida serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store (App mobile CasaZen).
 
@@ -494,6 +496,8 @@ Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il 
 
 Funzionalità: Cruscotto; Cosa fa: Mostra oggi, cose da fare e numeri; Dove si trova: Affitti brevi › Cruscotto; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Leggere il Cruscotto ogni giorno
 Funzionalità: Oggi; Cosa fa: Arrivi, partenze, pulizie e interventi del giorno; Dove si trova: Cruscotto › «Oggi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Leggere il Cruscotto ogni giorno
+Funzionalità: Da fare oggi; Cosa fa: Un solo elenco di ciò che devi fare oggi, da tutte le pagine, con scadenza e pulsante; Dove si trova: Cruscotto; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Sapere cosa fare oggi
+Funzionalità: In attesa nelle altre pagine; Cosa fa: Le voci di menu con qualcosa in attesa, con il numero; Dove si trova: Cruscotto, sotto «Da fare oggi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Sapere cosa fare oggi
 Funzionalità: I numeri essenziali; Cosa fa: Ricavi, occupazione, prenotazioni in arrivo; Dove si trova: Cruscotto › «I numeri essenziali»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Cambiare periodo e immobile
 Funzionalità: Da fare; Cosa fa: Elenco delle attività, dalla più urgente; Dove si trova: Cruscotto › scheda «Da fare»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Lavorare con «Da fare»
 Funzionalità: Da approvare; Cosa fa: Bozze e azioni che aspettano la tua approvazione; Dove si trova: Cruscotto › scheda «Da approvare»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Approvare, modificare o rifiutare un elemento
@@ -524,7 +528,13 @@ Se non hai ancora immobili vedi «Aggiungi il tuo primo immobile» (oppure «Com
 - «Dati del check-in completi»;
 - «Link di check-in scaduto».
 Se devi completare i dati, «Apri check-in» porta alle azioni di arrivo. Negli altri casi «Vedi check-in» apre i dati della prenotazione. Per le partenze trovi «Registra partenza». Se esiste una richiesta di pulizie, vedi il suo stato. «Routine pulizie attiva» indica che esiste un’automazione applicabile all’immobile. Con il cruscotto delle code attivo un soggiorno è una riga sola: la pulizia legata al soggiorno non ha una riga sua, ma ora, fornitore e stato compaiono sotto la partenza (o sotto l’arrivo, se la partenza non è oggi). Il filtro «Pulizie» mostra anche queste partenze; le pulizie senza soggiorno restano righe proprie. La presa in carico richiede conferma del fornitore. Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
-Il Cruscotto delle code (su attivazione). Il titolo diventa «Cruscotto», con il riassunto della giornata sotto; le tessere aprono le code già filtrate e i numeri del mese restano aperti in card, una per valuta, con «Apri Report». Se puoi leggere i pagamenti vedi anche «Da incassare»: l'importo, quante prenotazioni aspettano il saldo e quante sono scadute. Ogni card dei ricavi dice «di cui … da incassare». In «Oggi» una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, il pulsante «Registra incasso», che apre la scheda «Pagamento» della prenotazione. Sul telefono le card stanno in due colonne sotto «Il mese».
+Il Cruscotto delle code (su attivazione). Il titolo diventa «Cruscotto», con il riassunto della giornata sotto; le tessere aprono le code già filtrate e i numeri del mese restano aperti in card, una per valuta, con «Apri Report». Se puoi leggere i pagamenti vedi anche «Da incassare»: l'importo, quante prenotazioni aspettano il saldo e quante sono scadute, e «di cui scaduto …» con l'importo degli ospiti già arrivati. Ogni card dei ricavi dice «di cui … da incassare» e, se c'è, «di cui scaduto …» nella sua valuta: euro e franchi non si sommano mai. In «Oggi» una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, il pulsante «Registra incasso», che apre la scheda «Pagamento» della prenotazione. Sul telefono le card stanno in due colonne sotto «Il mese».
+Da fare oggi (su attivazione). Il Cruscotto diventa un solo elenco: ciò che devi fare oggi, dal più urgente. Ci trovi le cose scadute, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta. Tessere, filtro immobile, «Oggi», numeri e planner non sono più nella pagina. Il lavoro arriva da tutte le pagine: check-in e identità, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare di chi arriva o parte oggi, pulizie, richieste di prenotazione, annunci, canali, documenti fiscali, proprietari. Ogni voce dice cosa fare e per chi («Verifica l'identità di …», «Incassa … da …»), poi immobile, numero di ospiti, codice e canale della prenotazione, date del soggiorno e orario di arrivo quando c'è, il motivo e la scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa: per esempio «Carica la prova» apre il caricamento con immobile e mese già scelti, «Registra incasso» apre l'incasso di quella prenotazione. Se il pulsante dice «Apri» puoi solo consultare; se manca, il motivo dice cosa fare. Oltre le otto voci premi Vedi tutte. Se una parte dei dati non si carica la pagina lo dice e puoi premere Riprova. Se le attività sono tantissime vedi le più urgenti: completandole compaiono le altre. Se non c'è niente leggi «Per oggi non hai niente da fare».
+Attività automatiche (su attivazione). Ciò che CasaZen può fare da sola non compare più nell'elenco: le ricevute degli invii automatici, l'ISTAT affidato al tuo channel manager, la pulizia con il fornitore già impostato e un calendario iCal fermo da meno di 2 ore. Se qualcosa non riesce, la voce torna qui.
+Percorso guidato. Il pulsante di una voce ti porta dove si fa il lavoro, già pronto: per esempio Carica la ricevuta apre subito il caricamento con immobile e giorno scelti. In alto trovi una striscia che dice cosa fare, con Torna al Cruscotto. Il campo o il pulsante da toccare adesso ha un contorno arancione e un'etichetta («Compila qui», «Scegli qui», «Carica qui il file», «Leggi e spunta», «Ora premi qui») che passa da sola a quello dopo. Se è più sotto, premi Continua più in basso. Quando tocca a te decidere leggi «Decidi qui»: CasaZen mostra il punto e non suggerisce la risposta. Puoi chiudere la striscia con la «×» e continuare da solo. Se una comunicazione ad Alloggiati Web in scadenza non ha una prova, la voce ti chiede di comunicare gli ospiti; se l'hai già fatta premi Ho già la ricevuta. Vale anche dai pulsanti di Da fare.
+Sotto l'elenco, «Altre … attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu che hanno qualcosa in attesa, con lo stesso numero che vedi nel menu (per esempio messaggi, approvazioni, incassi, adempimenti). Il menu «⋯» in alto contiene «Nuova prenotazione», «Apri il planner», le altre pagine della sezione e il Report.
+Il dettaglio di una voce. Tocca una voce: a destra (sul telefono in un foglio dal basso) vedi perché va fatta, l'immobile, la prenotazione con il canale, l'ospite, le date del soggiorno, chi arriva dopo nello stesso immobile e lo stato di saldo, check-in e pulizia, quando CasaZen li conosce. Da lì fai l'azione, apri la prenotazione o premi «Apri nel planner».
+«Assegna» su una pulizia apre la pagina Interventi sulla prenotazione. Se la scelta del fornitore sul posto è attiva, apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito è il primo ed è già scelto, i tuoi fornitori hanno l'etichetta «Tuo fornitore». «Assegna a …» crea l'intervento con un clic e dice a chi è andato («Pulizia assegnata a …»). Se la pulizia è già assegnata a un altro fornitore, il soggiorno non ha ancora una pulizia da assegnare o il fornitore non è più disponibile, il riquadro lo dice e resta aperto. Senza fornitori, o per altre opzioni, «Apri Interventi per altre opzioni» porta alla pagina Interventi. Esc chiude il riquadro.
 Le priorità del Cruscotto compaiono quando rimangono attività da svolgere. In genere vedi le prime quattro; «Vedi tutte (N)» le apre tutte e «Mostra meno» le richiude. Ogni riga ha un pulsante: «Completa», «Rispondi», «Accetta», «Conferma», «Paga», «Controlla», «Registra partenza», «Completa i dati» e così via. Hanno una scadenza: «Scaduto», «Entro oggi alle 18:00», «Entro domani alle 09:00» o «Quando puoi». Per le richieste di prenotazione puoi accettare o rifiutare; rifiutando, l'ospite riceve un'email e le date tornano disponibili. Se hai attivato «Mostra prima le attività nel cruscotto» (menu del profilo › «Personalizza area di lavoro»), «Da fare» viene prima di «Oggi».
 «I numeri essenziali» è un pannello che si apre dal titolo. Scegli il periodo: «Questo mese» (di base), «Ultimi 30 giorni», «Ultimi 3 mesi», «Quest'anno». Trovi ricavi, occupazione, prenotazioni in arrivo, prossimi arrivi e il numero di richieste da approvare, con il confronto sul periodo precedente. I ricavi sono per competenza: contano le notti dei soggiorni confermati, nel periodo in cui si fanno. Il grafico è per settimana o per mese e può mostrare la parte «Prevista». Chi non gestisce gli incassi vede «I ricavi li vede chi gestisce gli incassi»: occupazione, arrivi e cose da fare restano visibili. Se hai immobili in Italia e in Svizzera, accanto al periodo compare «Valuta»: ricavi e grafico riguardano solo gli immobili in quella valuta (euro e franchi non si sommano), mentre occupazione e arrivi restano di tutti gli immobili. Il riquadro «Stato canali OTA» compare solo se hai attivato l'integrazione con i portali.
 
@@ -664,6 +674,14 @@ Una bozza può non arrivare perché: l'assistente è spento, il messaggio è tro
 3. In «Oggi» controlla arrivi e partenze. Se trovi «Check-in da completare», premi «Apri check-in». La stessa attività torna tra le priorità quando nascondi gli arrivi. Le verifiche di identità da decidere restano separate.
 4. In «Da fare» premi il pulsante della prima riga, oppure «Vedi tutte».
 5. Se serve, apri «I numeri essenziali».
+
+#### Sapere cosa fare oggi
+
+Vale quando «Da fare oggi» è attivo sul Cruscotto.
+1. Apri Affitti brevi › Cruscotto e parti dalla prima voce: è la più urgente.
+2. Premi il suo pulsante: si apre il punto esatto dove si fa. Per le pulizie «Assegna» apre la richiesta di pulizia già compilata con il soggiorno o, se attivo, il riquadro con i fornitori.
+3. Se vuoi capire meglio di cosa si tratta, tocca la voce e leggi il dettaglio.
+4. Quando l'elenco è vuoto, guarda «In attesa nelle altre pagine» e le attività più avanti.
 
 #### Cambiare periodo e immobile
 
@@ -1053,6 +1071,7 @@ Funzionalità: Elimina immobile; Cosa fa: Nasconde la casa dall'elenco; Dove si 
 Funzionalità: Cambia modalità; Cosa fa: Programma il passaggio da affitto breve a lungo (e viceversa); Dove si trova: Scheda › «⋯» › «Cambia modalità»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Passare un immobile all'affitto lungo (o breve)
 Funzionalità: Duplica immobile; Cosa fa: Crea un nuovo immobile con i dati di uno esistente, da completare; Dove si trova: Impostazioni › Immobili e annunci › immobile › «…» › «Duplica»; Chi può usarla: amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Duplicare un immobile
 Funzionalità: Archivia e ripristina; Cosa fa: Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina»; Dove si trova: Scheda in Impostazioni › «…» › «Archivia»; Immobili › «Archiviati»; Chi può usarla: amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Archiviare e ripristinare un immobile
+Funzionalità: Esporta gli immobili; Cosa fa: Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi; Dove si trova: Immobili › «⋯» in alto › «Esporta»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Esportare gli immobili
 Funzionalità: Codice QR; Cosa fa: Foglio stampabile con il codice QR per gli ospiti; Dove si trova: Pagina del codice QR dell'immobile; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Stampare il codice QR
 Funzionalità: QR di benvenuto; Cosa fa: Cartello da mettere in casa: chi lo inquadra lascia un contatto e sceglie se ricevere le tue offerte; Dove si trova: Scheda › Panoramica › «QR di benvenuto»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Stampare il QR di benvenuto
 Funzionalità: Chi invia Polizia e ISTAT, fatturazione; Cosa fa: Due passi della procedura, presenti solo dove le funzioni sono attive; Dove si trova: Procedura «Aggiungi immobile»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Vedi Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili e Regime fiscale e documenti fiscali
@@ -1147,7 +1166,7 @@ Nota: in ogni passo c'è «Salva e chiudi»: salva ciò che hai scritto e ti rip
 5. Ogni riquadro ha un'icona, un titolo e i dati che contano: niente paragrafi. Il «?» accanto al titolo apre una frase di spiegazione e il link «Apri nel manuale», che porta alla sezione di questa guida che racconta tutto.
 6. Se la casa è pubblicata, «Vedi sul sito pubblico» apre la sua pagina sul tuo sito di prenotazione.
 7. Con il nuovo menu, chi amministra l'agenzia trova in alto «Configura l'immobile» e in Panoramica la card «Stato della scheda»: ogni sezione della scheda con il suo stato e «Configura», che apre quella sezione in Impostazioni. Qui non si modifica nulla: la configurazione resta nella scheda. Nella sezione «Generale» della scheda scegli anche la «Tipologia»; «Stato» è mostrato in sola lettura. Gli orari «Arrivo dalle», «Check-in fino alle» e «Partenza entro le» mostrano la provenienza («Valore dell'agenzia» o «Personalizzato»): con «Personalizza» scegli l'orario di questo immobile, con «Torna al valore dell'agenzia» lo togli. «Check-in fino alle» deve essere dopo «Arrivo dalle»: altrimenti la scheda lo segnala sotto il campo e non salva.
-8. Quando la funzione è attiva, in «Generale» trovi anche «Codice regionale (facoltativo)» (il CIN non si ricava mai da qui), «Occupazione standard» (gli ospiti inclusi nel prezzo base), «Minima» e «Massima», «Arrivo tardi fino alle» e «Supplemento per arrivo tardi». L'occupazione minima non supera la standard e nessuna supera la massima. «Arrivo tardi fino alle» deve essere dopo «Check-in fino alle». Il supplemento si sceglie tra i supplementi dell'agenzia attivi su questo immobile: si creano e si modificano in Impostazioni › Ospiti › Supplementi («Configura in Impostazioni»). Se un valore non va bene, la scheda lo dice sotto il campo e non salva.
+8. Quando la funzione è attiva, in «Generale» trovi anche «Codice regionale (facoltativo)» (il CIN non si ricava mai da qui), «Occupazione standard» (gli ospiti inclusi nel prezzo base), «Minima» e «Massima», «Arrivo tardi fino alle» e «Supplemento per arrivo tardi». L'occupazione minima non supera la standard e nessuna supera la massima. «Arrivo tardi fino alle» deve essere dopo «Check-in fino alle». Se l'immobile non ha un arrivo tardi suo, la scheda mostra quello dell'agenzia con «(predefinito dell'agenzia)»: l'agenzia lo imposta in Impostazioni › Immobili e annunci › Valori predefiniti e lo salva con la barra in basso; «Personalizza» lo cambia solo per questo immobile. Il supplemento si sceglie tra i supplementi dell'agenzia attivi su questo immobile: si creano e si modificano in Impostazioni › Ospiti › Supplementi («Configura in Impostazioni»). Se un valore non va bene, la scheda lo dice sotto il campo e non salva.
 
 #### Duplicare un immobile
 
@@ -1171,6 +1190,13 @@ Gestire le foto dalla scheda
 2. Premi «Carica foto» (o «Carica la prima foto»). Valgono gli stessi limiti della procedura: 20 foto, JPEG, PNG o WebP, 10 MB.
 3. «Imposta come copertina» sceglie la foto che gli ospiti vedono per prima nel sito di prenotazione e nei risultati di ricerca. Usa «Sposta la foto … prima / dopo» per cambiare l'ordine.
 4. «Elimina la foto» chiede conferma: la foto sparisce dalla galleria e dal sito e non si può annullare.
+
+#### Esportare gli immobili
+
+Ti serve: la funzione attiva per la tua organizzazione.
+1. Apri Immobili e premi «⋯» in alto (sul telefono «+»), poi «Esporta».
+2. Si scarica il file immobili-AAAA-MM-GG.csv (separatore punto e virgola), da aprire con un foglio di calcolo. Contiene gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, tipologia, stato, indirizzo, CIN e il suo stato, codice regionale, capienze, camere, orari, arrivo tardi (con l'indicazione se è dell'immobile o dell'agenzia), valuta e fuso orario.
+3. Se lo scaricamento non riesce compare un avviso: riprova.
 
 #### Modificare i dati di un immobile in affitto breve
 
@@ -2278,11 +2304,11 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 
 ## Ospiti e check-in online
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM e marketing › Ospiti) · scheda «Check-in online» di una prenotazione · Per: Gestore, Amministratore, Ospite
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Prenotazioni › Ospiti (con la nuova navigazione: Servizi › CRM › Ospiti) · scheda «Check-in online» di una prenotazione · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
-Con la nuova navigazione l'elenco Ospiti è il primo tab di Servizi › CRM e marketing (se il modulo è attivo), con i tab «Elenco» e «Schede doppie»; senza il modulo resta una scheda di Prenotazioni. L'indirizzo non cambia.
+Con la nuova navigazione l'elenco Ospiti è il primo tab di Servizi › CRM (se il modulo è attivo), con i tab «Elenco» e «Schede doppie»; senza il modulo resta una scheda di Prenotazioni. L'indirizzo non cambia.
 Nella lista Ospiti cerca per nome, email o telefono e apri la scheda dal nome. Con la nuova navigazione la scheda si apre in un pannello sopra l'elenco: in alto la posizione nell'elenco («Ospiti · 2 di 45») con le frecce per l'ospite precedente e successivo, poi le pillole di stato (ospite ricorrente, in casa ora, consenso marketing, documento), i contatti, i soggiorni con il codice della prenotazione, i documenti e la privacy. Mentre l'ospite è in casa compare «Apri la prenotazione in corso». «Apri la scheda completa», in fondo al pannello, apre la pagina dell'ospite, che resta raggiungibile anche dal suo indirizzo. In Colonne, ordine ed esportazione → Scegli le colonne scegli quali dati vedere anche nelle righe su telefono. Nella prenotazione, Check-in online distingue lo stato del link dalla registrazione automatica dell’arrivo, quando prevista. Le routine attive della casa sono consultabili in base ai permessi.
 Il check-in online è un modulo che l'ospite compila dal telefono, con un link personale, prima di arrivare: i dati di tutte le persone che soggiornano, il documento di chi fa da capofamiglia o è ospite singolo e qualche consenso. Tu segui lo stato dalla prenotazione e, se mancano dati, li completi con il check-in guidato. Gli ospiti sono raccolti nell'elenco Ospiti, con una scheda per ognuno.
 Attenzione: il pulsante «Conferma e invia» del check-in guidato non invia nulla alla Questura. Se il mittente sei tu, la comunicazione la fai sul portale Alloggiati Web; se è il tuo channel manager, la fa lui; se è CasaZen con l'invio diretto attivo, la trasmette CasaZen con il suo processo automatico. Lo stato vero della comunicazione lo leggi in Adempimenti › Alloggiati. Come funziona la comunicazione lo spiega Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili.
@@ -2368,20 +2394,20 @@ Cartellino della scheda: Scaduto, oppure nessun link generato o e-mail con il li
 3. Premi «Dettagli» (o sul nome). La scheda ha quattro parti: «Soggiorni» (con «In casa ora», «Prossimo soggiorno» o «Ultimo soggiorno»), «Dati dell'ospite», «Documenti» e «Privacy».
 4. In «Documenti» il numero del documento è nascosto: premi «Mostra» per vederlo e «Nascondi» per coprirlo. Con «Scarica scansione documento» scarichi la copia, se l'ospite l'ha caricata.
 Il comando di esportazione salva l'elenco in un file CSV. Il CRM con tag e storico spesa è un'altra cosa: Routine AI, ospiti e marketing.
-Con il nuovo menu gli ospiti sono il primo tab di Affitti brevi › CRM e marketing, con i tab «Elenco», «Schede doppie» e «Consensi».
-Se le colonne degli ospiti sono attive, sopra l'elenco trovi le pillole con il numero di ospiti: «Tutti», «In casa», «Arrivi nei prossimi 7 giorni», «Ritornati» (almeno due soggiorni) e «Consenso al marketing». In «Filtri» scegli paese, lingua, immobile e «Ordina per» (di partenza «Prossimo arrivo»); le scelte restano nell'indirizzo della pagina. Le colonne sono «Paese e lingua», «Soggiorni», «Prossimo o ultimo soggiorno» (data, codice dell'immobile e «Arriva oggi», «Arriva domani», «Tra N giorni», «In casa» o «Partito oggi»), «Speso in totale» («Valute diverse» se i soggiorni sono in valute diverse) e «Consenso marketing» («Sì · email», «No» o «Da chiedere»). Le colonne di prima restano in «Scegli le colonne…». Chi non ha il permesso sui dati personali degli ospiti vede nome e soggiorni, senza email, telefono e consensi, e non apre la scheda.
+Con il nuovo menu gli ospiti sono il primo tab di Affitti brevi › CRM, con i tab «Elenco», «Schede doppie» e «Consensi».
+Se le colonne degli ospiti sono attive, sopra l'elenco trovi le pillole con il numero di ospiti: «Tutti», «In casa», «Arrivi nei prossimi 7 giorni», «Ritornati» (almeno due soggiorni) e «Consenso al marketing». In «Filtri» scegli paese, lingua, immobile e «Ordina per» (di partenza «Prossimo arrivo»); le scelte restano nell'indirizzo della pagina. Se puoi lavorare sul marketing, c'è anche «Gruppo»: l'elenco tiene solo gli ospiti che rientrano nelle regole di un gruppo di CRM, e i numeri delle pillole seguono il gruppo. Se il gruppo non esiste più, l'elenco torna a tutti gli ospiti e te lo dice. Le colonne sono «Paese e lingua», «Soggiorni», «Prossimo o ultimo soggiorno» (data, codice dell'immobile e «Arriva oggi», «Arriva domani», «Tra N giorni», «In casa» o «Partito oggi»), «Speso in totale» («Valute diverse» se i soggiorni sono in valute diverse) e «Consenso marketing» («Sì · email», «No» o «Da chiedere»). Le colonne di prima restano in «Scegli le colonne…». Chi non ha il permesso sui dati personali degli ospiti vede nome e soggiorni, senza email, telefono e consensi, e non apre la scheda.
 
 #### Aggiungere un ospite ed esportare l'elenco
 
 Serve il nuovo menu. «Nuovo ospite» richiede il permesso di modificare gli ospiti; «Esporta» quello di vedere i dati personali.
-1. Apri CRM e marketing › Ospiti.
+1. Apri CRM › Ospiti.
 2. Premi «Nuovo ospite», scrivi nome, cognome ed email (telefono, città e paese sono facoltativi) e premi «Aggiungi l'ospite». Si apre la scheda del nuovo ospite. I dati per la Polizia (nascita, documento) non si chiedono qui: arrivano dal check-in della prenotazione.
 3. Nel menu «…» premi «Esporta»: scarichi in CSV tutti gli ospiti che corrispondono alla ricerca, non solo la pagina sullo schermo. Il file contiene dati personali: trattalo con cura.
 4. Chi gestisce il marketing trova nello stesso menu «Importa ospiti», che apre l'importazione da file di Routine AI, ospiti e marketing.
 
 #### Vedere i consensi degli ospiti
 
-1. Apri CRM e marketing › Ospiti › Consensi.
+1. Apri CRM › Ospiti › Consensi.
 2. Per ogni ospite vedi lo stato dell'email, la base per le email («Consenso», «Cliente diretto», «Solo servizio» o «Nessuna») e quella per WhatsApp. Filtra con «Tutti», «Raggiungibili via e-mail» e «Non raggiungibili».
 3. Chi gestisce il marketing può premere «Chiedi la conferma» per un indirizzo ancora da confermare: l'ospite riceve un'email per confermarlo.
 4. Solo l'ospite dà il consenso al marketing. Lo revochi su sua richiesta dalla scheda dell'ospite › «Privacy» (vedi sotto).
@@ -2834,7 +2860,7 @@ Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (
 
 ## Routine AI, ospiti e marketing
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM e marketing, tab Ospiti, Contatti, Gruppi, Campagne, Social) · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM, tab Ospiti, Contatti, Gruppi, e Servizi › Marketing, tab Campagne, Modelli e Social) · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
 
 ### In breve
 
@@ -2888,7 +2914,7 @@ Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaio
 
 #### Ospiti e marketing
 
-Con la nuova navigazione la voce si divide in due, nel gruppo «Soggiorni»: Ospiti raccoglie l'elenco, la scheda dell'ospite, i dati e la privacy e «Schede doppie»; CRM e marketing raccoglie i contatti, «Gruppi», «Campagne» e «Social». In Ospiti il collegamento «Gruppi e campagne in CRM e marketing» porta ai gruppi; in CRM e marketing «Apri in Ospiti» riporta all'elenco degli ospiti. I percorsi qui sotto restano validi: «Ospiti e marketing › Schede doppie» diventa «Ospiti › Schede doppie», le altre schede sono in «CRM e marketing». Nei contatti di CRM e marketing la scheda di un ospite si apre in un pannello sopra l'elenco, con la posizione e le frecce per l'ospite precedente e successivo e un indice delle sezioni («In breve», «Contatti e tag», «Come prenota», «Storico dei soggiorni»); i vecchi indirizzi della scheda aprono lo stesso pannello e «Apri la scheda completa» apre la pagina.
+Con la nuova navigazione la sezione diventa due voci del gruppo «Servizi»: CRM raccoglie a chi scrivere, con i tab «Ospiti» (l'elenco, la scheda dell'ospite, i dati e la privacy, «Schede doppie» e «Consensi»), «Contatti» e «Gruppi»; Marketing raccoglie cosa scrivere, con i tab «Campagne» (e-mail e WhatsApp), «Modelli» (i modelli di e-mail, quando disponibili) e «Social». La configurazione di WhatsApp resta in Impostazioni. Ogni voce compare se puoi aprire almeno uno dei suoi tab e apre il primo: se il tuo piano comprende solo i social, «Marketing» apre direttamente «Social». In Ospiti il collegamento «Gruppi in CRM» porta ai gruppi; nei contatti di CRM «Apri in Ospiti» riporta all'elenco degli ospiti. I percorsi qui sotto restano validi: «Ospiti e marketing › Schede doppie» diventa «CRM › Ospiti › Schede doppie», «Gruppi» è in «CRM», «Campagne» in «Marketing». Nei contatti di CRM la scheda di un ospite si apre in un pannello sopra l'elenco, con la posizione e le frecce per l'ospite precedente e successivo e un indice delle sezioni («In breve», «Contatti e tag», «Come prenota», «Storico dei soggiorni»); i vecchi indirizzi della scheda aprono lo stesso pannello e «Apri la scheda completa» apre la pagina.
 La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso, gli ospiti importati per quegli immobili e chi ha lasciato l'indirizzo nella loro pagina di benvenuto; di ognuno vedi solo i contatti lasciati in quegli immobili: in un soggiorno, nella pagina di benvenuto della casa o in un elenco importato per quella casa. I contatti lasciati in case che non gestisci restano nascosti. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo. Nell'elenco e nella scheda di ogni ospite i portali compaiono con il loro logo (Airbnb, Booking.com e gli altri) e le case con la loro foto; la scheda mostra in alto il paese e la lingua dell'ospite.
 Raggiungibilità: cosa puoi scrivere a chi. Ogni scheda ha uno stato che dice se puoi scrivergli per novità e offerte:
 - Raggiungibile, con consenso: l'ospite ha dato il consenso e ha confermato l'email.
@@ -2950,7 +2976,7 @@ Ti serve: Routine AI attiva (modulo «AI: agenti e assistente messaggi»); il pe
 2. Scegli un modello: «Pulizia al check-out», «Promemoria documenti prima dell'arrivo», «Istruzioni prima dell'arrivo» o «Richiesta di recensione».
 3. Controlla l'evento e il momento, e personalizza le azioni. Dove serve scegli il modello del messaggio («Modello messaggio»); se non ce ne sono, vedi «Invia messaggio all'ospite vuole un modello».
 4. Premi «Salva in pausa». Se il modello contiene azioni non ancora disponibili puoi solo «Crea in modalità test».
-5. Per «Pulizia al check-out» servono prima, su ogni immobile, chi pulisce, il prezzo e l'ora: premi «Imposta chi pulisce». Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. Gli immobili senza chi pulisce restano come prima.
+5. Pulizia automatica (su attivazione). Se non hai nessuna routine di pulizia, basta impostare chi pulisce sull'immobile: CasaZen invia la richiesta 7 giorni prima di ogni partenza. Se hai una routine, anche in pausa, decide la routine. Per «Pulizia al check-out» servono prima, su ogni immobile, chi pulisce, il prezzo e l'ora: premi «Imposta chi pulisce». Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. Gli immobili senza chi pulisce restano come prima.
 La routine nasce in pausa: non fa nulla finché non la attivi.
 Attenzione: il promemoria documenti arriva a tutti gli ospiti, anche a chi li ha già mandati: le routine non controllano ancora se l'ospite ha già mandato i documenti.
 
@@ -3067,6 +3093,16 @@ Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua 
 7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma». Se gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, scegli una data dal mese prossimo: per una data di questo mese «Programma» resta spento.
 8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Non recapitate», «Visite dal link» (solo se l'e-mail contiene il link alla struttura) e «Disiscritti». CasaZen non registra chi apre l'e-mail e dei clic conta solo il totale, quindi non c'è una percentuale di aperture; una prenotazione fatta dal link dell'e-mail resta però collegata alla campagna.
 Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a metà»: «Riprendi» o «Ricomincia» (finché non ricarichi la pagina).
+
+#### Gestire i modelli di e-mail
+
+Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua offerta; i modelli di e-mail e lo studio dei contenuti attivi (su attivazione).
+1. Apri Marketing › Modelli (con la nuova navigazione). Gli stessi modelli si aprono anche da Campagne con «Scegli un modello».
+2. In «Pronti» trovi le e-mail già scritte da CasaZen, in «I miei modelli» quelle della tua organizzazione. Scegli la lingua dei modelli (Italiano o Inglese) e filtra per tema: Stagioni e feste, Offerte, Relazione con gli ospiti, Novità ed eventi. «Consigliato» e «Di stagione» segnalano i modelli adatti al momento; «Ti chiede: …» elenca i dettagli da completare.
+3. Premi «Usa»: si apre la procedura «Nuova campagna» con il testo del modello. Completa i dettagli richiesti (per esempio sconto o periodo dell'offerta), scegli il gruppo di ospiti e manda la campagna per l'approvazione come al solito.
+4. In «I miei modelli» premi «Crea con l'AI» (se l'AI è attiva) o «Crea a mano». Scegli lingua e tema, scrivi nome, oggetto, testo e pulsante e inserisci i dati che cambiano con i pulsanti; poi premi «Salva il modello». Il modello è salvato per tutta l'organizzazione.
+5. Su un modello tuo trovi «Modifica», «Duplica» ed «Elimina»; un modello pronto si può solo duplicare e poi modificare. Eliminare un modello non cambia le e-mail già create.
+Solo chi può modificare i modelli vede i pulsanti per crearli, modificarli ed eliminarli. Per ora i modelli sono solo per le e-mail: non ci sono modelli per WhatsApp.
 Una campagna inviata non si ritira. Le email partono solo agli ospiti che hanno dato il consenso e non hanno annullato l'iscrizione.
 
 #### Correggere un contenuto nello studio
@@ -3137,7 +3173,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 #### Perché non vedo «Routine AI» o «Ospiti e marketing» nel menu?
 
-«Routine AI» è in Impostazioni, che vedono solo il titolare e gli amministratori. Se non la trovi neanche lì, o non vedi «Ospiti e marketing» (con la nuova navigazione «CRM e marketing»), è perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente (Cosa significa «Su attivazione»?). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». Il modulo («AI: agenti e assistente messaggi», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
+«Routine AI» è in Impostazioni, che vedono solo il titolare e gli amministratori. Se non la trovi neanche lì, o non vedi «Ospiti e marketing» (con la nuova navigazione «CRM» e «Marketing»), è perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente (Cosa significa «Su attivazione»?). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». Il modulo («AI: agenti e assistente messaggi», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
 
 #### La routine non ha mandato il messaggio. Perché?
 
@@ -3259,6 +3295,7 @@ Pulsante: «Carica la prova» (Report Alloggiati); Cosa fa: Archivia la ricevuta
 Pulsante: «Gestisci con AI»; Cosa fa: Chiede i dati agli ospiti e chiude le partenze; Cosa non fa: Non invia nulla ad Alloggiati Web o all'ISTAT
 Pulsante: Check-in online dell'ospite; Cosa fa: L'ospite compila i suoi dati; Cosa non fa: Non comunica nulla alla Questura
 Per sapere se la Questura ha ricevuto i dati serve la ricevuta del portale, disponibile dal giorno dopo l'invio.
+Ricevute automatiche (su attivazione). Salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca le ricevute dei giorni di arrivo e le archivia, chiunque abbia inviato gli ospiti. Quando invia il tuo channel manager o CasaZen la ricevuta non ti viene più chiesta. In Adempimenti queste comunicazioni stanno in Ci pensa CasaZen e non devi fare nulla. Ti avvisiamo se il portale rifiuta le credenziali, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti: da sola non prova il singolo soggiorno, che resta «In corso». Se invii tu a mano e non hai salvato le credenziali, carica la ricevuta: dopo la prima premi Carica un'altra ricevuta per continuare con gli stessi immobili.
 
 #### Gli stati di una comunicazione
 
@@ -4120,6 +4157,7 @@ Funzionalità: Registro per prenotazione e periodo; Cosa fa: Una riga per ogni i
 Funzionalità: Dettaglio di un pagamento; Cosa fa: Importo, metodo, stato, rimborsi e cronologia; Dove si trova: Incassi › apri un pagamento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un pagamento
 Funzionalità: Recupero crediti; Cosa fa: Invia un sollecito o incassa da una carta in garanzia utilizzabile; Dove si trova: Incassi › apri un pagamento da incassare; Chi può usarla: gestore con permesso di incasso; Disponibilità: Se attivato; Come si usa: Recuperare un pagamento aperto
 Funzionalità: Registra incasso; Cosa fa: Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico); Dove si trova: Incassi › «Registra incasso» in alto, menu della riga › «Registra incasso», oppure dalla prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Registrare un incasso ricevuto fuori da CasaZen
+Funzionalità: Lista da incassare; Cosa fa: Con il filtro «Da incassare», una tabella per valuta di quanto devono ancora ospiti e canali, con totale, chi paga, scadenza, stato e un'azione per riga; Dove si trova: Incassi › filtro «Da incassare» › «Lista da incassare»; Chi può usarla: gestore, amministratore (serve poter leggere i pagamenti; le azioni chiedono di poterli registrare); Disponibilità: Su attivazione; Come si usa: Sapere chi deve ancora pagare
 Funzionalità: Link di pagamento; Cosa fa: Manda all'ospite un link per pagare il saldo con la carta; Dove si trova: Scheda della prenotazione › «Link di pagamento»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Inviare il link di pagamento a un ospite
 Funzionalità: Collegamento a Stripe; Cosa fa: Collega il conto che riceve i pagamenti online degli ospiti; Dove si trova: Impostazioni › Stripe Connect («Incassi online»); Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Collegare Stripe per ricevere i pagamenti online
 Funzionalità: Rimborso di un pagamento con carta; Cosa fa: Restituisce all'ospite tutto o parte di un pagamento fatto con carta, senza annullare la prenotazione; Dove si trova: Incassi › apri il pagamento › «Rimborsa»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rimborsare un pagamento fatto con carta
@@ -4155,7 +4193,7 @@ Il metodo è mostrato come: «Carta di credito», «Bonifico bancario», «Apple
 
 Sopra l'elenco vedi tre numeri, solo se hai già almeno un pagamento. Ognuno è un link che apre l'elenco già filtrato.
 - Incassato in [mese]: i pagamenti arrivati in quel mese, al netto di ciò che hai già restituito.
-- In attesa di incasso: i pagamenti non ancora arrivati, qualunque sia la data.
+- In attesa di incasso: i pagamenti non ancora arrivati, qualunque sia la data. Dove è attiva la lista da incassare, sotto compare anche «di cui scaduto …», una cifra per valuta.
 - Rimborsato in [mese]: quanto hai restituito sui pagamenti del mese.
 
 #### Che cosa c'è nell'elenco
@@ -4362,6 +4400,10 @@ Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno 
 1. Apri Incassi e premi il filtro «Da incassare».
 2. Se vuoi, aggiungi il filtro «Immobile» o «Metodo».
 3. Per un saldo da riscuotere online, apri la prenotazione e usa «Crea e invia il link» (o «Invia di nuovo»).
+Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
+1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+2. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
+3. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 
 ### Flussi completi
 
@@ -4862,7 +4904,7 @@ Sezione: Incassi e fisco · Si trova in: Affitti brevi › Incassi › Report e 
 
 ### In breve
 
-Con la nuova navigazione «Report» è una voce del gruppo «Contabilità» (Incassi ha «Apri Report»). La prima pillola è «Il mese»: le card del mese (occupazione, da incassare, ricavi per valuta), la nota per valuta, «Ricavi per settimana» e «I numeri essenziali» con periodo e valuta, che non sono più nel Cruscotto. Poi «Ricavi» e gli altri report.
+Con la nuova navigazione «Report» è una voce del gruppo «Contabilità» (Incassi ha «Apri Report»). La prima pillola è «Il mese»: le card del mese (occupazione, da incassare, ricavi per valuta), la nota per valuta, «Ricavi per settimana» e «I numeri essenziali» con periodo e valuta, che non sono più nel Cruscotto. «Il mese» è incluso in ogni piano; «Ricavi» e gli altri report compaiono solo se il piano li include.
 In Affitti brevi › Incassi › Report leggi come va la tua attività (ricavi, occupazione, ADR, cioè il prezzo medio per notte venduta, e RevPAR, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. Con la nuova navigazione Report ha in alto i report come pillole: «Ricavi» (l'analisi dei ricavi per periodo e, sotto, l'andamento dell'attività), «Incassato e da incassare», «Costi dei canali», «Report fiscali» e «Scarica report» (l'elenco dei report da scaricare); il vecchio indirizzo di «Analisi ricavi» apre «Ricavi». In Incassi › Commercialista scarichi in un solo file ZIP il pacchetto per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
 Il commercialista non emette niente: riceve soltanto questi dati. I documenti li emette CasaZen (Regime fiscale e documenti fiscali). A fine mese trovi l'elenco di cosa controllare in cosa fare a fine mese, fino al commercialista.
 Nota: il pacchetto per il commercialista e il suo invio sono su attivazione (Cosa significa «Su attivazione»?): li accende CasaZen. Per chiederli scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». I report, invece, sono disponibili.
@@ -6194,6 +6236,7 @@ Funzionalità: Portale del proprietario; Cosa fa: Rendiconti, calendario, docume
 Funzionalità: Commissioni dei canali; Cosa fa: Dice quanto trattiene un portale quando la prenotazione non riporta la commissione; Dove si trova: Amministrazione › Chiusura mensile › Commissioni dei canali; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare le commissioni dei canali
 Funzionalità: Messaggi, documenti e richieste di soggiorno dei proprietari, lato agenzia; Cosa fa: Leggere e rispondere, caricare documenti, decidere le richieste; Dove si trova: Nell'app, solo come avviso in «Da fare»; Chi può usarla: amministratore; Disponibilità: In arrivo; Come si usa: Vedi «Come funziona»
 Funzionalità: Prenotazioni nel portale; Cosa fa: Il proprietario vede ogni soggiorno nei suoi immobili con il netto proprietario, Stima o Definitivo, senza dati degli ospiti; Dove si trova: Portale proprietari › Prenotazioni; Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Leggere le prenotazioni e il netto nel portale (per il proprietario)
+Funzionalità: Estratto del mese nel portale; Cosa fa: Il proprietario legge l'estratto del mese con tutti i suoi immobili, il netto proprietario per valuta e, se l'agenzia gliene dà accesso, bonifici e saldo; senza dati degli ospiti; Dove si trova: Portale proprietari › Distinte e rendiconti › «Estratto del mese»; Chi può usarla: proprietario; Disponibilità: Su attivazione; Come si usa: Leggere l'estratto del mese nel portale (per il proprietario)
 
 ### Come funziona
 
@@ -6441,6 +6484,15 @@ Il portale si apre anche sull'indirizzo del sito dell'agenzia, se l'agenzia ha u
 5. Per fare una domanda su quel rendiconto premi «Chiedi informazioni su questo rendiconto».
 Se una versione più recente ha preso il posto di quella che guardi, vedi «Apri la versione più recente». Le fatture che il gestore ti ha emesso per i rendiconti stanno in «Fatture del gestore», ognuna con il suo PDF.
 
+#### Leggere l'estratto del mese nel portale (per il proprietario)
+
+Per chi: proprietario. Su attivazione.
+1. Nel portale apri Distinte e rendiconti e premi «Estratto del mese».
+2. Scegli il mese con «Mese precedente» e «Mese successivo».
+3. Per ogni immobile vedi i soggiorni (codice, canale, date, notti e importi, senza dati degli ospiti), le spese ed extra e il Netto proprietario. I tuoi soggiorni sono a parte e non contano come notti affittate.
+4. In fondo c'è un totale per valuta. Il Saldo e i bonifici compaiono solo se l'agenzia ti dà accesso a tutti gli immobili dell'estratto; altrimenti non sono mostrati.
+5. Per una domanda sull'estratto scrivi all'agenzia da Messaggi.
+
 #### Leggere le prenotazioni e il netto nel portale (per il proprietario)
 
 Per chi: proprietario.
@@ -6623,6 +6675,7 @@ Funzionalità: Rettifica; Cosa fa: Aggiunge una riga con il suo motivo, senza to
 Funzionalità: Cambio; Cosa fa: Aggiunge un cambio tra due valute per un giorno; Dove si trova: Anomalia «Manca un cambio» › «Aggiungi il cambio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere un cambio
 Funzionalità: Rendiconto di un proprietario; Cosa fa: Mostra le righe, i totali, le versioni e i file; Dove si trova: Chiusura mensile › nome del proprietario; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il rendiconto di un proprietario
 Funzionalità: Rendiconti; Cosa fa: Elenca i rendiconti per immobile con approvazione, pubblicazione, PDF e CSV; Dove si trova: Chiusura mensile › Rendiconti; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Usare la scheda Rendiconti
+Funzionalità: Estratto del proprietario; Cosa fa: Un estratto per proprietario e mese con tutti i suoi immobili: soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile, un totale per valuta e, dopo il netto, ritenuta, bonifici e saldo; Dove si trova: Chiusura mensile › Estratto del proprietario; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere l'estratto di un proprietario
 Funzionalità: Fatture ai proprietari; Cosa fa: Crea ed emette la fattura dell'agenzia al proprietario; Dove si trova: Chiusura mensile › Fatture ai proprietari; riquadro «Fattura del PM al proprietario» del rendiconto; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare ed emettere la fattura al proprietario
 Funzionalità: Fatture emesse fuori da CasaZen; Cosa fa: Collega al rendiconto una fattura emessa dal tuo sistema; Dove si trova: Rendiconto › «Fatture emesse fuori da CasaZen»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Collegare una fattura emessa fuori da CasaZen
 Funzionalità: Autofatture (TD17); Cosa fa: Prepara, controlla ed emette l'autofattura per le commissioni dei portali esteri; Dove si trova: Chiusura mensile › Autofatture (TD17); Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare ed emettere le autofatture
@@ -6630,6 +6683,8 @@ Funzionalità: Ritenute d'acconto; Cosa fa: Mostra le ritenute del mese, l'F24 e
 Funzionalità: Ritenute e invii fiscali; Cosa fa: Genera l'F24 e i dati annuali e segue invio e ricevuta; Dove si trova: In fondo alla Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Versare la ritenuta con il modello F24
 Funzionalità: Dati per il commercialista; Cosa fa: Scarica in CSV o Excel F24, Certificazione Unica, 770 e comunicazione dei contratti; Dove si trova: In fondo alla Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare i dati per il commercialista
 Funzionalità: Bonifici proprietari; Cosa fa: Crea il file per la banca che paga i proprietari; Dove si trova: Chiusura mensile › Bonifici proprietari; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare il file dei bonifici per la banca
+Funzionalità: Calendario dei bonifici; Cosa fa: I bonifici ai proprietari del mese con data prevista, stato e importo, una tabella per valuta; Dove si trova: Chiusura mensile › Calendario dei bonifici; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Seguire il calendario dei bonifici
+Funzionalità: Saldo per immobile; Cosa fa: Quanto l'agenzia deve a ogni proprietario, immobile per immobile, una tabella per valuta; «A debito» quando è il proprietario a dovere; Dove si trova: Chiusura mensile › Saldo per immobile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il saldo per immobile
 Funzionalità: Conduttore società; Cosa fa: Decide se un soggiorno con una società come conduttore ha la ritenuta; Dove si trova: Finestra «Registra un pagamento» › «Conduttori società»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Decidere il regime di un soggiorno con conduttore società
 Funzionalità: Rendicontazione immobili; Cosa fa: Per ogni immobile e periodo: percentuale del PM, ricavi per prenotazione, addebiti mensili in percentuale, commissioni dei canali e ricavi fissi; Dove si trova: Chiusura mensile › Rendicontazione immobili; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare la rendicontazione di un immobile
 Funzionalità: Società e numerazione; Cosa fa: Le società che emettono distinte e fatture, con logo, formato del numero e prossimi numeri per anno; Dove si trova: Chiusura mensile › Società e numerazione; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere una società e continuare la numerazione
@@ -6897,6 +6952,33 @@ Questa parte è su attivazione. Se il conduttore è una società e l'immobile è
 3. Scrivi «Perché hai deciso così» (una nota per chi controllerà: non scrivere dati del conduttore) e premi «Registra la decisione».
 Una nuova decisione prende il posto della precedente, che resta nello storico. La decisione vale per il soggiorno e per tutti i proprietari dell'immobile.
 
+#### Leggere l'estratto di un proprietario
+
+Su attivazione. La scheda «Estratto del proprietario» compare dove l'estratto mensile è attivo.
+1. Apri Chiusura mensile › Estratto del proprietario.
+2. Scegli il Proprietario e il Mese con «Mese precedente» e «Mese successivo».
+3. Leggi l'intestazione: mese, immobili, stato («Stima» finché il mese non è pubblicato o chiuso, poi «Definitivo») e notti affittate con l'occupazione. Le notti dei soggiorni del proprietario sono a parte e non contano come affittate.
+4. Per ogni immobile trovi i soggiorni (codice, canale, check-in, check-out, notti, lordo, commissione del canale, pulizie e costi, commissione dell'agenzia, netto), le spese ed extra e il Netto proprietario dell'immobile. Una riga «Intervento» è una spesa anticipata per conto del proprietario, fuori campo IVA (art. 15). Sul telefono ogni soggiorno è una scheda.
+5. In fondo c'è un totale per valuta: euro e franchi non si sommano mai. Il Netto proprietario è dopo commissioni, pulizie, provvigione, spese ed extra e prima della ritenuta. Sotto, «Dopo il netto», trovi ritenuta, bonifici del mese con il loro stato e il Saldo, cioè i bonifici al proprietario. Se nel mese non ci sono bonifici leggi «Nessun bonifico registrato per questo mese».
+6. «Apri nella chiusura mensile» porta al proprietario nella chiusura del mese.
+
+#### Seguire il calendario dei bonifici
+
+Su attivazione. La scheda «Calendario dei bonifici» compare dove l'estratto mensile è attivo.
+1. Apri Chiusura mensile › Calendario dei bonifici.
+2. Scegli il mese e, se vuoi, il proprietario e lo stato («Registrato», «Nel file per la banca», «File scaricato», «Pagato»). «Azzera filtri» li toglie.
+3. In alto, una scheda per valuta dice quanto c'è da pagare nel mese e una scheda il prossimo bonifico.
+4. Sotto trovi una tabella per valuta con proprietario, mese della distinta, data prevista, stato, ritenuta e importo, e il totale; i bonifici già passati sono in una sezione a parte. «Apri la chiusura» porta al proprietario nella chiusura mensile.
+5. Il file per la banca si crea sempre da Bonifici proprietari («Vai a Bonifici proprietari»), non da qui.
+
+#### Leggere il saldo per immobile
+
+Su attivazione. La scheda «Saldo per immobile» compare dove l'estratto mensile è attivo.
+1. Apri Chiusura mensile › Saldo per immobile e, se vuoi, scegli un proprietario.
+2. In alto una scheda per valuta dice quanto c'è da pagare ai proprietari e, se c'è, quanto è A debito.
+3. Sotto trovi una tabella per valuta con immobile, proprietario e saldo attuale, e il totale. Un saldo negativo ha «A debito»: il proprietario deve all'agenzia.
+4. La riga «Senza immobile · bonifici e ritenuta» raccoglie i movimenti del proprietario non legati a un immobile, soprattutto bonifici e ritenuta.
+
 #### Creare il file dei bonifici per la banca
 
 1. Apri Chiusura mensile › Bonifici proprietari.
@@ -7103,7 +7185,11 @@ Sezione: Fornitori e marketplace · Si trova in: Affitti brevi › Marketplace; 
 
 ### In breve
 
-Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
+In Affitti brevi › Servizi › Richieste ai fornitori trovi gli stessi interventi di Immobili › Interventi. Apri la richiesta per leggere la contestazione in Garanzia CasaZen. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a Chiusa con rimborso. La garanzia indica se il rimborso è in corso o già eseguito.
+Prima di inviare la richiesta controlla Inizio, Fine e Durata. Se l’escursione dura quattro ore, scegli «Inizio 17:00» per partire alle 17 e terminare alle 21. La fascia «Inizio 13:00 · Fine 17:00» termina alle 17.
+In Movimenti Stripe trovi l’addebito e gli eventuali rimborsi con data, importo e riferimenti Stripe. Il Rimborso netto sottrae la garanzia eventualmente pagata a parte. Nel portale fornitore il prezzo e il rimborso riguardano solo il servizio. La Spesa netta del cliente sottrae soltanto i rimborsi eseguiti. Per esempio, su 220 € pagati, il rimborso dell’intero servizio è 200 €. I 20 € di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile. Se una garanzia già restituita viene fatturata separatamente, la spesa netta cambia solo dopo il pagamento della fattura. Con Ricevuta Stripe apri la ricevuta del pagamento. Premi Fattura del fornitore o Nota di credito per aprire il PDF quando il documento è disponibile.
+Per un servizio con pagamento custodito da CasaZen, se il lavoro è ancora aperto dopo la fine prevista, il fornitore riceve un promemoria con la scadenza per registrare il completamento. Se il termine passa senza conferma, CasaZen apre una segnalazione. La mancata prestazione incide sul punteggio di affidabilità del fornitore quando la contestazione si chiude a favore del cliente.
+Da Marketplace puoi aprire «Interventi» o iniziare una richiesta se hai il permesso. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno. La dicitura «Routine AI · Pulizie» identifica le richieste create dalla routine. Lo stato accanto indica se il fornitore ha accettato. Se è disponibile un preventivo, «Valuta preventivo» apre la scheda prima di ogni decisione. La scadenza, quando presente, indica chi deve rispondere. Nel Marketplace trovi i fornitori CasaZen che lavorano nei comuni dei tuoi immobili: pulizie, idraulico, elettricista, manutenzione e altri lavori. Quando ti serve un lavoro apri Interventi e premi «Richiedi un intervento»: scegli la casa, il servizio, il fornitore e l'orario, e la richiesta parte solo quando premi «Invia la richiesta». Se hai già trovato il servizio nel Marketplace, «Richiedi» sulla sua scheda apre «Richiedi il servizio»: una sola pagina con quello che serve al fornitore. Un servizio a prezzo fisso pagato in app si prenota e si paga subito, con «Prenota e paga».
 Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, rifiuta o propone un altro orario; a lavoro finito paghi con la carta dentro CasaZen (quando è attivo) oppure segni tu che hai pagato. Annullare è sempre gratuito.
 Attenzione: CasaZen non è un servizio di pronto intervento. Se c'è un pericolo (acqua che allaga, odore di gas, scintille) chiama subito un tecnico o i soccorsi: leggi l'avviso in «Richiedere un intervento».
 
@@ -7133,7 +7219,7 @@ Funzionalità: Segnala un problema; Cosa fa: Ferma il pagamento al fornitore e a
 Funzionalità: Risposta al ritorno del fornitore; Cosa fa: Accetti o rifiuti che il fornitore torni a sistemare («Va bene, torni pure» / «No, preferisco il rimborso»); Dove si trova: Pagina dell'intervento › scheda «La tua segnalazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile, quando il fornitore lo propone; Come si usa: Rispondere al fornitore che propone di tornare
 Funzionalità: Etichetta della segnalazione; Cosa fa: «Problema segnalato» o «Contestazione chiusa» accanto allo stato, nell'elenco degli interventi; Dove si trova: Interventi (affitti brevi e lunghi); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il fornitore fuori da CasaZen; Dove si trova: Pagina dell'intervento › «Segna come pagato»; Chi può usarla: gestore, amministratore (anche collaboratori che possono richiedere interventi); Disponibilità: Disponibile; Come si usa: Segnare un intervento come pagato
-Funzionalità: Chi paga; Cosa fa: Registra sull'intervento chi paga il lavoro: proprietario, agenzia oppure ospite (solo con una prenotazione collegata); Dove si trova: Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Scegliere chi paga un intervento
+Funzionalità: Chi paga; Cosa fa: Registra sull'intervento chi paga il lavoro: proprietario o agenzia, come previsto dal mandato; i costi non si addebitano all'ospite; Dove si trova: Pannello e pagina dell'intervento › «Chi paga»; Richiedi un intervento › «Riepilogo»; Richiedi il servizio; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Scegliere chi paga un intervento
 Funzionalità: Cambia fornitore; Cosa fa: Manda a un altro fornitore una richiesta che nessuno ha ancora preso in carico; Dove si trova: Pannello e pagina dell'intervento › «Fornitore» › «Cambia»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Cambiare il fornitore di una richiesta inviata
 Funzionalità: Annulla intervento; Cosa fa: Chiude la richiesta e avvisa il fornitore; Dove si trova: Pagina dell'intervento › menu «⋯»; Chi può usarla: gestore, amministratore (serve poter modificare gli immobili); Disponibilità: Disponibile; Come si usa: Annullare un intervento
 Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso; Dove si trova: Pagina dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere di nuovo un intervento
@@ -7233,12 +7319,12 @@ Commissioni. Come gestore non vedi nessun importo di commissione né sulle sched
 
 #### Chi paga l'intervento
 
-Su attivazione. Dove è attiva, ogni intervento dice anche chi paga il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro), «Agenzia» oppure «Ospite · addebito sulla prenotazione». Se non scegli nulla vale «Agenzia».
+Su attivazione. Dove è attiva, ogni intervento dice anche chi paga il lavoro: «Proprietario · va nella distinta di…» (con il mese del lavoro) oppure «Agenzia». Se non scegli nulla vale «Agenzia».
 Le regole:
-- Ospite si sceglie solo se l'intervento è collegato a una prenotazione; senza, l'opzione resta spenta con il motivo. Negli affitti lunghi non c'è una prenotazione, quindi l'ospite non si sceglie mai.
+- Paga il proprietario o l'agenzia, come previsto dal mandato: i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno, fuori da questa scelta.
 - Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo; altrimenti un messaggio sotto la scelta te lo dice.
 - Puoi cambiare chi paga finché l'intervento è richiesto, preso in carico o in corso. Quando è concluso, rifiutato o annullato la scelta resta visibile ma non si modifica più.
-Attenzione: CasaZen per ora registra solo chi paga. Non aggiunge la riga nella distinta del proprietario e non crea l'addebito sulla prenotazione: preparali tu come fai oggi. Chi paga non cambia il prezzo del fornitore.
+Un intervento a carico del proprietario, concluso e con l'importo indicato o accettato dal fornitore, entra nella distinta del mese del lavoro come riga «Intervento», divisa tra i proprietari secondo le quote. Finché l'importo non è definito la riga non compare. Chi paga non cambia il prezzo del fornitore.
 
 #### La prova del lavoro e le contestazioni
 
@@ -7426,7 +7512,7 @@ Serve poter modificare gli immobili. Il sollecito non si può ritirare.
 
 Su attivazione.
 1. Apri l'intervento da Interventi (riquadro o pagina completa) e trova «Chi paga».
-2. Scegli «Proprietario», «Agenzia» oppure «Ospite». La scelta si salva subito.
+2. Scegli «Proprietario» oppure «Agenzia», come previsto dal mandato: i costi non si addebitano all'ospite. La scelta si salva subito.
 3. Se l'opzione non si può usare (per esempio l'immobile non ha un proprietario attivo), sotto compare il motivo e resta la scelta precedente.
 4. Puoi scegliere chi paga già quando chiedi il lavoro: in «Richiedi un intervento» la scelta è nel passo «Riepilogo», in «Richiedi il servizio» prima dell'invio.
 
@@ -8694,6 +8780,10 @@ Prima di condividere il link controlla tre cose:
 1. Stripe è «Attivo». Senza Stripe attivo il sito non prende prenotazioni: l'ospite vede «Le prenotazioni online sono in pausa». Prima di collegarlo (Impostazioni › Stripe Connect, solo l'amministratore) tieni pronti i dati che Stripe chiede per verificarti: di solito un documento d'identità e il conto bancario su cui ricevere i soldi (cosa serve davvero lo decide Stripe). Lo stato passa da «Non collegato» a «In verifica» e poi «Attivo»; finché non è «Attivo» il sito non prende prenotazioni. Passi: Collegare Stripe per ricevere i pagamenti online.
 2. Almeno una casa è «Pubblicata» (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi Quando una casa compare sul sito).
 3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito.
+
+### Prenotazione di prova
+
+Nella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri una casa e controlla il preventivo. Il riepilogo indica Prenotazione di prova. Dopo aver letto le condizioni puoi selezionare Conferma in test. CasaZen registra il soggiorno per Ospite Demo e occupa le date in calendario. Non vengono richiesti dati di pagamento né inviate email di conferma. Per ripetere la prova scegli altre date o annulla il soggiorno di prova dal gestionale.
 
 ### Funzionalità
 
@@ -10454,6 +10544,7 @@ In «Abbonamento CasaZen» (Amministrazione › Fatturazione) trovi il riepilogo
 - Piani e prezzi mostra a chi ha un contratto precedente i canoni del listino e il costo dei moduli facoltativi. Consultare il listino lascia invariato il contratto.
 - Metodo di pagamento: la carta si gestisce su Stripe; in CasaZen non la vediamo né la salviamo. Il pulsante è «Apri il portale di pagamento sicuro». Dal portale cambi piano, aggiorni la carta e scarichi le fatture dell'abbonamento.
 - Pagamenti dentro CasaZen (su attivazione): al posto del portale compaiono «Fatture da pagare» e «Metodo di pagamento». «Paga» o «Paga tutte» chiedono conferma con l'importo e la carta, poi addebitano la carta salvata; se la banca chiede l'autenticazione si apre la finestra di Stripe. L'esito è «Pagamento riuscito», «Pagamento in conferma» oppure il rifiuto della banca con «Cambia carta». «Aggiungi una carta» o «Cambia carta» apre il modulo sicuro di Stripe dentro la pagina: i dati della carta li riceve Stripe, non CasaZen. Salvata la carta, anche i rinnovi si pagano da soli («Rinnovi addebitati in automatico»). Per disdire o cambiare piano resta «Disdetta e cambio piano su Stripe». Lo stesso blocco compare in Impostazioni › Piano, nell'iscrizione e, per i fornitori, in Impostazioni › Piano del portale fornitori.
+- Pagamenti recenti su Stripe raccoglie i PDF dei pagamenti. Le fatture fiscali appaiono in «Fatture ricevute da CasaZen» dopo la consegna o l’emissione manuale.
 - Dati di fatturazione: Fatturazione elettronica, Codice fiscale, PEC e Codice SDI. Se mancano vedi «Da completare». Nel passaggio di pagamento puoi anche indicare Paese e Partita IVA: la Partita IVA viene verificata prima di essere usata in fattura.
 - Stato dei moduli mostra le funzioni incluse, gli extra attivi e quelli disponibili per il tuo piano. Dal Marketplace puoi aprire la stessa pagina per aggiungere un modulo Base.
 - Utilizzo dei moduli mostra il credito AI del mese e le eventuali ricariche. Per lo SDI Base puoi controllare i documenti disponibili per ogni partita IVA e, quando abilitato, acquistare un blocco di 50 fatture per quella partita IVA. Nei contratti precedenti trovi il conteggio degli invii inclusi e delle eccedenze.

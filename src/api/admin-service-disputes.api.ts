@@ -57,6 +57,7 @@ export interface AdminServiceDisputeDetail extends AdminServiceDispute {
   commissionCents: number;
   serviceName: string;
   requestStatus: string;
+  scheduledStartUtc?: string | null;
   scheduledEndUtc: string | null;
   customerText: string | null;
   supplierReply: string | null;

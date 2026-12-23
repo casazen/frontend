@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime, formatStayDate, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import type { ServiceRequestStatus, SupplierBackup, SupplierServiceRequest } from '@/types/service-request';
@@ -214,6 +215,7 @@ export function respondByText(
 }
 
 const REASON_KEYS: Record<string, string> = {
+  DisputeResolved: 'supplier.requests.reason.DisputeResolved',
   NoResponse: 'supplier.requests.reason.NoResponse',
   ProposalNotAnswered: 'supplier.requests.reason.ProposalNotAnswered',
   QuoteNotAnswered: 'supplier.requests.reason.QuoteNotAnswered',
@@ -259,4 +261,16 @@ const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g,
 export function clientNameMatches(request: Pick<SupplierServiceRequest, 'clientName'>, text: string): boolean {
   const wanted = fold(text.trim());
   return wanted.length > 0 && fold(request.clientName ?? '').includes(wanted);
+}
+
+export function supplierServicePrice(request: SupplierServiceRequest) {
+  const payment = request.payment;
+  if (payment?.serviceRefundedCents != null || closedWithRefund(request)) {
+    return payment?.netCents ?? request.price?.amountCents ?? null;
+  }
+  return null;
+}
+
+export function listedPrice(request: SupplierServiceRequest) {
+  return supplierServicePrice(request) ?? (phaseOf(request) === 'quotePending' && request.quote ? request.quote.totalCents : request.price?.amountCents);
 }

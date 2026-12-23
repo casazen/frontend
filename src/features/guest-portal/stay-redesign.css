@@ -581,3 +581,28 @@
   .sz-extras li, .sz-guide a { transition: transform .2s, box-shadow .2s; }
   .sz-extras li:hover, .sz-guide a:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(28, 26, 23, .10); }
 }
+
+.sz-portal[data-coastal] {
+  --sz-bg:#faf9f4;
+  --sz-ink:#123e43;
+  --sz-teal:#006966;
+  --sz-display:Georgia,serif;
+  --sz-line:#dce7e3;
+}
+.sz-portal[data-coastal] .sz-hero { height:auto; min-height:clamp(420px,51svh,620px); display:grid; }
+.sz-portal[data-coastal] .sz-hero::after {
+  background:linear-gradient(90deg,#032c3adb,#032c3a55 68%,transparent),linear-gradient(0deg,#072d4299,transparent 65%);
+}
+.sz-portal[data-coastal] .sz-hero-inner { width:100%; padding-top:110px; padding-bottom:54px; }
+.sz-portal[data-coastal] .sz-hero h1 {
+  font:400 clamp(2.6rem,5.2vw,5.4rem)/1.04 var(--sz-display);
+  letter-spacing:-.045em;
+  max-width:19ch;
+  overflow-wrap:anywhere;
+}
+.sz-portal[data-coastal] .sz-logo { background:#006966; padding:5px 9px; border-radius:10px; }
+.sz-portal[data-coastal] h2 { font-family:var(--sz-display); font-weight:400; letter-spacing:-.025em; }
+.sz-portal[data-coastal] :is(.sz-host,.sz-booking,.sz-tile,.sz-extra) {
+  border-radius:22px;
+  box-shadow:0 12px 34px #173d4510;
+}

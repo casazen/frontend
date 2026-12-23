@@ -1,4 +1,6 @@
 export type FeatureFlagKey =
+  | 'demoWorkspaces'
+  | 'demoBookingSite'
   | 'otaPartnerApi'
   | 'octorateConnector'
   | 'octorateOnboarding'
@@ -117,13 +119,20 @@ export type FeatureFlagKey =
   | 'publicSiteTokens'
   | 'propertyGeneralDetails'
   | 'marketplaceQuoteRequest'
-  | 'interventionPayer';
+  | 'interventionPayer'
+  | 'paymentReceivables'
+  | 'dashboardPlanner'
+  | 'dashboardCleaningAssign'
+  | 'hostTaskAutomation'
+  | 'ownerMonthlyStatement';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
 /** Used while the flags load and when they cannot be read: every flag off (fail closed). */
 export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   otaPartnerApi: false,
+  demoWorkspaces: false,
+  demoBookingSite: false,
   /**
    * The channel manager connector (backend `OctorateConnector`, ADR-023, E02/F01), off until the sandbox is validated: on in the test
    * environment only once the callback page is registered with the channel manager, unset in production. While it is off the wizard
@@ -196,9 +205,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   agencyTier: false,
   /**
    * The CRM and marketing module (backend `CrmMarketing`, E07): the guest profiles, the segments, the campaigns, the automations and their
-   * menu entries, off until the product owner turns it on. While it is off the entry «Ospiti e marketing» of «Altro» and the pages that hang from it
-   * are in no menu and their addresses lead to the home of the area. The pages the e-mails link to (the consent, the confirmation, the
-   * unsubscribe and the welcome pages) are never behind it: an e-mail already sent must keep working.
+   * menu entries, off until the product owner turns it on. While it is off their pages are in no menu and their addresses lead to the home
+   * of the area; the social page has its own flag and keeps the entry «Marketing». The pages the e-mails link to (the consent, the
+   * confirmation, the unsubscribe and the welcome pages) are never behind it: an e-mail already sent must keep working.
    */
   crmMarketing: false,
   marketingGuestInterestAi: false,
@@ -247,11 +256,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   marketingMediaLibrary: false,
   /**
    * The e-mail templates by theme (backend `MarketingEmailTemplates`): preset templates and the org's own, written by hand or by the AI, from
-   * which an e-mail starts. While it is off an e-mail starts from a blank text.
+   * which an e-mail starts, and the «Modelli» tab of «Marketing» (`/app/short-rent/crm/templates`, with `crmMarketing` and `marketingContentStudio`).
+   * While it is off an e-mail starts from a blank text and the tab is in no menu.
    */
   marketingEmailTemplates: false,
   /**
-   * The «Social» page of «Ospiti e marketing» (backend `MarketingSocialHub`): the connected accounts, the posts and their calendar, and the
+   * The «Social» page of «Marketing» (backend `MarketingSocialHub`): the connected accounts, the posts and their calendar, and the
    * step-by-step creation of a post or an ad. While it is off the page is in no menu, `/app/short-rent/crm/social` leads to the home and posts are
    * created in the window of the campaigns page.
    */
@@ -560,6 +570,19 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   marketplaceQuoteRequest: false,
   // «Chi paga» and «Cambia» on the panel of an intervention, and the payer chosen with a new request (backend `InterventionPayer`).
   interventionPayer: false,
+  // The list «Da incassare» of Incassi: one table per currency with its total, who pays, due date and state (backend `PaymentReceivables`).
+  paymentReceivables: false,
+  // The Cruscotto as one list, «Da fare oggi», with the work of every page, and the icons of the work on the Planner's bars
+  // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
+  dashboardPlanner: false,
+  // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
+  // Off, it opens the Interventions page as before.
+  dashboardCleaningAssign: false,
+  // What CasaZen can do alone is no longer asked: receipts looked for on Alloggiati Web, months entrusted to the channel manager, cleaning by the
+  // usual supplier, short iCal failures (backend `HostTaskAutomation`). Off, each one is a task as before.
+  hostTaskAutomation: false,
+  // One statement per owner and month across its properties, the calendar of the transfers and the balance per property (backend `OwnerMonthlyStatement`).
+  ownerMonthlyStatement: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

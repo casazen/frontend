@@ -124,6 +124,11 @@ export async function markServiceRequestChecklistItem(id: string, itemId: string
   return data;
 }
 
+export async function startServiceRequest(id: string): Promise<ServiceRequest> {
+  const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/start`);
+  return data;
+}
+
 export async function completeServiceRequest(id: string, notes?: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/complete`, { notes });
   return data;

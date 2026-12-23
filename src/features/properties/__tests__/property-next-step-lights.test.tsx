@@ -101,20 +101,17 @@ afterEach(() => {
 });
 
 describe('PropertyNextStep and the compliance lights of the property', () => {
-  it('PropertyNextStep_RedEnterMunicipalityTaxRate_SaysWhereTheRateIsEnteredAndOffersNoButton', async () => {
+  it('PropertyNextStep_RedEnterMunicipalityTaxRate_OpensTheFormOfTheRateOnThePage', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ connectionsToFix: section(item('EnterMunicipalityTaxRate', 'Red', 'municipality_rate_missing')) }));
     renderStep();
 
     const block = await screen.findByTestId('property-next-step');
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
     expect(block).toHaveTextContent("Inserisci l'imposta di soggiorno del comune: Casa Como");
-    // As the manual says: in the guided check-in of a stay, at the step «Imposta di soggiorno».
-    expect(block).toHaveTextContent("Non conosciamo l'imposta di soggiorno del comune: inseriscila nel check-in guidato di un soggiorno, al passo «Imposta di soggiorno» (non vale zero).");
+    expect(block).toHaveTextContent("Non conosciamo l'imposta di soggiorno del comune: inseriscila dalla pagina dell'immobile o nel check-in guidato di un soggiorno (non vale zero).");
     expect(block).toHaveAttribute('data-tone', 'warning');
-    expect(screen.queryByTestId('property-next-compliance')).not.toBeInTheDocument();
-    expect(within(block).queryByRole('link', { name: /Controlla l'invio|Inserisci l'imposta/ })).not.toBeInTheDocument();
-    expect(block).not.toHaveTextContent('Tocca a te');
-    expect(within(block).getByRole('link', { name: 'Torna agli immobili' })).toHaveAttribute('href', '/app/short-rent/properties');
+    expect(screen.getByTestId('property-next-compliance')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?taxRate=1`);
+    expect(block).toHaveTextContent('Tocca a te');
   });
 
   it('PropertyNextStep_RedActivateOctorateSend_OffersTheButtonThatOpensTheSenderWizard', async () => {
@@ -129,17 +126,17 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     expect(block).toHaveTextContent('Tocca a te');
   });
 
-  it('PropertyNextStep_ItemWhosePageIsAnotherOne_KeepsItsButtonAndSaysItIsTheHostsTurn', async () => {
+  it('PropertyNextStep_ItemWhosePlaceIsAnotherTab_KeepsItsButtonAndSaysItIsTheHostsTurn', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ connectionsToFix: section(item('RenewPoliceCredentials', 'Red', 'credentials_refused')) }));
     renderStep();
 
     const block = await screen.findByTestId('property-next-step');
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
-    expect(screen.getByTestId('property-next-compliance')).toHaveAttribute('href', '/app/short-rent/alloggiati');
+    expect(screen.getByTestId('property-next-compliance')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`);
     expect(block).toHaveTextContent('Tocca a te');
   });
 
-  it('PropertyNextStep_OtherLineOfTheSamePage_HasNoButtonWhileTheOnesOfOtherPagesKeepIt', async () => {
+  it('PropertyNextStep_OtherLines_HaveTheButtonThatOpensTheirPoint', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(
       summaryOf({
         periodItems: section(item('UploadIstatProof', 'Red', 'deadline_overdue', { period: '2026-08', dueAt: '2026-09-10T00:00:00Z' })),
@@ -153,8 +150,8 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     expect(rows).toHaveLength(2);
     const rate = rows.find((row) => row.getAttribute('data-action') === 'EnterMunicipalityTaxRate')!;
     const credentials = rows.find((row) => row.getAttribute('data-action') === 'RenewPoliceCredentials')!;
-    expect(within(rate).queryByTestId('compliance-line-action')).not.toBeInTheDocument();
-    expect(within(credentials).getByTestId('compliance-line-action')).toHaveAttribute('href', '/app/short-rent/alloggiati');
+    expect(within(rate).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?taxRate=1`);
+    expect(within(credentials).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`);
   });
 
   it('PropertyNextStep_OtherLineAboutThePoliceSend_KeepsItsButtonToTheSenderWizard', async () => {
@@ -184,7 +181,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     expect(block).toHaveAttribute('data-tone', 'danger');
     expect(screen.getByTestId('property-next-compliance')).toHaveAttribute(
       'href',
-      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08`,
+      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08&upload=1`,
     );
   });
 

@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Plus } from 'lucide-react';
 import { StaySummary } from './stay-summary';
+import { ConsentCheckbox } from '@/features/public-booking/components/consent-checkbox';
 import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
@@ -17,6 +18,7 @@ import '@/features/public-booking/checkout/checkout.css';
 const MODES = ['instant', 'request'] as const;
 
 interface StepStayProps {
+  demo?: { busy: boolean; consent: boolean; error?: string; onConsent: (value: boolean) => void };
   draft: CheckoutDraft;
   onDraft: (patch: Partial<CheckoutDraft>) => void;
   ages: (number | null)[];
@@ -24,7 +26,7 @@ interface StepStayProps {
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayProps) {
+export function StepStay({ demo, draft, onDraft, ages, onNext, titleRef }: StepStayProps) {
   const { t, i18n } = useTranslation();
   const model = useBooking();
   const { stay, setStay, calendar, property, petsAllowed, quote, nights, online, hostLabel } = model;
@@ -43,7 +45,9 @@ export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayPro
   else if (quote.status === 'error') waiting = quote.message;
   else if (quote.status === 'problem') waiting = t('publicCheckout.stay.fixStay');
   else if (agesMissing) waiting = t('publicBooking.childrenAgesMissing');
-  const ready = waiting === null;
+  else if (demo && nights > 14) waiting = t('siteHome.demo.limit');
+  else if (demo && !demo.consent) waiting = t('publicCheckout.pay.needConsent');
+  const ready = waiting === null && !demo?.busy;
 
   const dateLabel = stay.checkIn && stay.checkOut
     ? formatStayWithYear(stay.checkIn, stay.checkOut, locale, 'long')
@@ -97,49 +101,58 @@ export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayPro
           </div>
         ) : null}
 
-        <fieldset className="co-modes">
-          <legend className="public-display">{t('publicCheckout.stay.modeTitle')}</legend>
-          {MODES.map((mode) => (
-            <label key={mode}>
-              <input
-                type="radio"
-                name="checkout-mode"
-                value={mode}
-                checked={draft.mode === mode}
-                onChange={() => onDraft({ mode })}
-              />
-              <span>
-                <strong>{t(`publicCheckout.stay.${mode}.title`)}</strong>
-                <small>
-                  {mode === 'instant'
-                    ? t('publicCheckout.stay.instant.text')
-                    : t(requestCard ? 'publicCheckout.pay.requestCard' : 'publicCheckout.stay.request.text', { host: hostLabel })}
-                </small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        {demo ? (
+          <div className="mt-6 rounded-2xl border p-5">
+            <strong>{t('siteHome.demo.title')}</strong>
+            <p className="my-3">{t('siteHome.demo.hint')}</p>
+            <ConsentCheckbox checked={demo.consent} onCheckedChange={demo.onConsent} orgSlug={model.orgSlug} />
+            {demo.error && <p role="alert">{demo.error}</p>}
+          </div>
+        ) : <>
+          <fieldset className="co-modes">
+            <legend className="public-display">{t('publicCheckout.stay.modeTitle')}</legend>
+            {MODES.map((mode) => (
+              <label key={mode}>
+                <input
+                  type="radio"
+                  name="checkout-mode"
+                  value={mode}
+                  checked={draft.mode === mode}
+                  onChange={() => onDraft({ mode })}
+                />
+                <span>
+                  <strong>{t(`publicCheckout.stay.${mode}.title`)}</strong>
+                  <small>
+                    {mode === 'instant'
+                      ? t('publicCheckout.stay.instant.text')
+                      : t(requestCard ? 'publicCheckout.pay.requestCard' : 'publicCheckout.stay.request.text', { host: hostLabel })}
+                  </small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
 
-        <details open={draft.requests !== ''} className="group">
-          <summary className="co-message">
-            <Plus aria-hidden className="size-4 shrink-0 group-open:rotate-45" />
-            {t('publicCheckout.stay.requestsTitle')}
-          </summary>
-          <Field
-            label={t('publicCheckout.stay.requestsLabel')}
-            hint={t('publicCheckout.stay.requestsHint', { host: hostLabel })}
-            counter={`${draft.requests.length}/${SPECIAL_REQUESTS_MAX}`}
-          >
-            <Textarea
-              rows={3}
-              maxLength={SPECIAL_REQUESTS_MAX}
-              value={draft.requests}
-              onChange={(event) => onDraft({ requests: event.target.value })}
-              placeholder={t('publicCheckout.stay.requestsPlaceholder')}
-              data-testid="checkout-requests"
-            />
-          </Field>
-        </details>
+          <details open={draft.requests !== ''} className="group">
+            <summary className="co-message">
+              <Plus aria-hidden className="size-4 shrink-0 group-open:rotate-45" />
+              {t('publicCheckout.stay.requestsTitle')}
+            </summary>
+            <Field
+              label={t('publicCheckout.stay.requestsLabel')}
+              hint={t('publicCheckout.stay.requestsHint', { host: hostLabel })}
+              counter={`${draft.requests.length}/${SPECIAL_REQUESTS_MAX}`}
+            >
+              <Textarea
+                rows={3}
+                maxLength={SPECIAL_REQUESTS_MAX}
+                value={draft.requests}
+                onChange={(event) => onDraft({ requests: event.target.value })}
+                placeholder={t('publicCheckout.stay.requestsPlaceholder')}
+                data-testid="checkout-requests"
+              />
+            </Field>
+          </details>
+        </>}
       </div>
 
       <StaySummary mode={draft.mode} extras={draft.extras} variant="quote">
@@ -153,7 +166,7 @@ export function StepStay({ draft, onDraft, ages, onNext, titleRef }: StepStayPro
           }}
           data-testid="checkout-next"
         >
-          <span>{t('publicCheckout.stay.next')}</span>
+          <span>{t(demo ? 'siteHome.demo.confirm' : 'publicCheckout.stay.next')}</span>
           <ArrowRight aria-hidden />
         </button>
         <p className="co-submit__after" id="co-next-reason" role="status">

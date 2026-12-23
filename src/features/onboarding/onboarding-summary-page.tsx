@@ -36,7 +36,7 @@ export function OnboardingSummaryPage() {
           <>
             <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
               <FinalTestPanel />
-              <section className="min-w-0 space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-5 xl:sticky xl:top-5" aria-labelledby="summary-activate-title" data-testid="summary-activation">
+              <section className="min-w-0 space-y-3 rounded-2xl border border-primary/30 bg-primary/5 p-5 xl:sticky xl:top-5" aria-labelledby="summary-activate-title" data-testid="summary-activation" data-guide="resume">
                 <h2 id="summary-activate-title" className="text-lg font-semibold">
                   {t('onboardingPlan.summary.activate.title')}
                 </h2>

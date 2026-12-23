@@ -20,7 +20,7 @@ vi.mock('react-router-dom', async (importOriginal) => ({
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: ReactNode }) => createElement('div', null, children),
 }));
-vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getCalendar: vi.fn() } }));
+vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getCalendar: vi.fn(), getById: vi.fn() } }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: vi.fn() }));
 
 const BOOKING: CalendarItemDto = {
@@ -53,11 +53,11 @@ function calendarResponse(items: CalendarItemDto[]): CalendarResponseDto {
   return { timezone: 'Europe/Rome', utcOffsetMinutes: 120, bookings: [], items };
 }
 
-function renderPage() {
+function renderPage(address = '/') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[address]}>
         <CalendarPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -105,6 +105,16 @@ describe('CalendarPage navigation and entries (PC-08)', () => {
     await expectRange('2026-10-01', '2026-10-31');
     expect(bookingsApi.getCalendar).toHaveBeenCalledTimes(2);
     expect(screen.getByText(/ottobre 2026/i)).toBeInTheDocument();
+  });
+
+  it('CalendarPage_OnlyTheBookingInTheAddress_OpensOnItsArrivalAndTodayStillLeadsToToday', async () => {
+    freezeClock(NOON_UTC);
+    vi.mocked(bookingsApi.getById).mockResolvedValue({ id: 'b1', checkInDate: '2026-11-12T00:00:00Z' } as Awaited<ReturnType<typeof bookingsApi.getById>>);
+    renderPage('/?focus=b1');
+
+    await expectRange('2026-11-01', '2026-11-30');
+    fireEvent.click(screen.getByRole('button', { name: 'Oggi' }));
+    await expectRange('2026-09-01', '2026-09-30');
   });
 
   it('CalendarPage_WeekAndDayViews_AskForTheWeekAndTheDayShown', async () => {

@@ -99,8 +99,8 @@ function renderWithMenu(unifiedNavigation: boolean, marketing: boolean) {
   );
 }
 
-describe('GuestsPage: the way to CRM e marketing', () => {
-  it('links the groups and the campaigns of CRM e marketing with the unified menu', async () => {
+describe('GuestsPage: the way to the groups of CRM', () => {
+  it('links the groups of CRM with the unified menu', async () => {
     vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
     renderWithMenu(true, true);
     expect(await screen.findByTestId('guests-crm-link')).toHaveAttribute('href', '/app/short-rent/crm/segments');
@@ -118,7 +118,7 @@ describe('GuestsPage: the way to CRM e marketing', () => {
   });
 });
 
-describe('GuestsPage: the tabs of «Ospiti» in CRM e marketing', () => {
+describe('GuestsPage: the tabs of «Ospiti» in CRM', () => {
   it('shows «Elenco» and the duplicate cards under the tabs of the section with the unified menu', async () => {
     vi.mocked(guestsApi.getAll).mockResolvedValue(page([], 0));
     renderWithMenu(true, true);

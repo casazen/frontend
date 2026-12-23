@@ -251,6 +251,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
           primary={focusPrimary}
           className="rounded-none border-x-0 bg-transparent px-0 py-3 xl:col-start-1 xl:row-start-1"
           data-testid="statement-focus"
+          data-guide="owner-statement"
         />
 
         <Alert className="xl:col-start-2 xl:row-start-1" variant="info" data-testid="statement-non-fiscal">

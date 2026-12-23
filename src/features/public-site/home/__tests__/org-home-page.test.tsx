@@ -200,3 +200,20 @@ describe('OrgHomePage states (DB-07b)', () => {
     expect(screen.queryByTestId('home-categories')).not.toBeInTheDocument();
   });
 });
+
+it('renders the demo cover with a live search and the listings before the filters', async () => {
+  await i18n.changeLanguage('it');
+  mockStays({ data: result([card(), card({ id: 'p-2', name: 'Casa Blu' })]) });
+  renderHome({ demoCheckout: true, tagline: 'La tua estate sul mare' });
+  expect(screen.getByTestId('home-hero').querySelector('em')).toHaveTextContent('mare');
+  expect(screen.getByTestId('home-search')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Scegli la tua casa' })).toBeInTheDocument();
+  expect(screen.getAllByTestId('house-card')).toHaveLength(2);
+});
+
+it('keeps the coastal cover when the host enables payments', async () => {
+  await i18n.changeLanguage('it');
+  mockStays({ data: result([card(), card({ id: 'p-2', name: 'Casa Blu' })]) });
+  renderHome({ demoCheckout: false, publicThemeId: 'mare', publicFontId: 'editoriale', primaryColor: '#006C73', tagline: 'Casa sul mare' });
+  expect(screen.getByTestId('home-hero').querySelector('em')).toHaveTextContent('mare');
+});

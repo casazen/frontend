@@ -12,6 +12,12 @@ import { SupplierRequestDetailPage } from '../supplier-request-detail-page';
 import { emptyQuoteForm, payloadOf, problemsOf, totalCentsOf, type QuoteForm } from '../requests/quote-form';
 import { actionsOf, canBulkAccept } from '../requests/request-model';
 
+const fetchDispute = vi.hoisted(() => vi.fn());
+vi.mock('@/api/supplier-inquiry.api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/supplier-inquiry.api')>()),
+  fetchSupplierDispute: fetchDispute,
+}));
+
 const supplierApi = vi.hoisted(() => ({ fetchSupplierInboxItem: vi.fn(), fetchSupplierProfile: vi.fn() }));
 const requestsApi = vi.hoisted(() => ({
   takeServiceRequest: vi.fn(),
@@ -112,13 +118,13 @@ const COMPLETED_ONLINE: SupplierServiceRequestDetail = {
   },
 };
 
-function renderPage({ onlinePayments = false }: { onlinePayments?: boolean } = {}) {
+function renderPage({ onlinePayments = false, search = '' }: { onlinePayments?: boolean; search?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, supplierOnlinePayments: onlinePayments }, isLoading: false }}>
         <QueryClientProvider client={client}>
-          <MemoryRouter initialEntries={[`/app/supplier/inbox/${ID}`]}>
+          <MemoryRouter initialEntries={[`/app/supplier/inbox/${ID}${search}`]}>
             <Routes>
               <Route path="/app/supplier/inbox/:id" element={<SupplierRequestDetailPage />} />
             </Routes>
@@ -217,6 +223,28 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     const sheet = await screen.findByTestId('quote-sheet');
     fireEvent.change(within(sheet).getByTestId('quote-line-amount'), { target: { value: '70' } });
     expect(within(sheet).getByTestId('quote-total')).toHaveTextContent('CHF');
+  });
+
+  it.each([['Refunded', 22000], ['PartiallyRefunded', 20000]] as const)('focuses the resolved dispute and shows the service share (%s)', async (status, refundCents) => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...COMPLETED_ONLINE, payment: { status, amountCents: 22000, netCents: 20000, commissionCents: 2000, serviceRefundedCents: 20000,
+      hostDocuments: { grossCents: 22000, refundedCents: refundCents, commissionCents: 2000, commissionRefundedCents: 2000 } }, status: 'Annullato', phase: 'cancelled', cancelledBy: 'System', cancellationReason: 'DisputeResolved' });
+    fetchDispute.mockResolvedValueOnce({
+      status: 'ResolvedForCustomer', reason: 'not_done', openedBy: 'system', noShow: true, refundCents, canReply: false,
+    });
+    renderPage({ onlinePayments: true, search: '?section=dispute' });
+
+    const dispute = await screen.findByTestId('supplier-dispute');
+    expect(fetchDispute).toHaveBeenCalledWith(ID);
+    expect(document.activeElement).toContainElement(dispute);
+    expect(screen.getByTestId('supplier-request-now')).toHaveTextContent('Chiusa con rimborso');
+    expect(screen.getByTestId('supplier-dispute-money')).toHaveTextContent('Servizio rimborsato al cliente per 200 €');
+    expect(screen.getByTestId('supplier-request-price')).toHaveTextContent('Prezzo del servizio200 €');
+    expect(screen.getByTestId('supplier-request-payment-amount')).toHaveTextContent('200 €');
+    expect(screen.getByTestId('supplier-request-payment-state')).toHaveTextContent(/^Rimborsato$/);
+    expect(screen.getByTestId('supplier-request-payment')).not.toHaveTextContent('220 €');
+    expect(screen.queryByTestId('supplier-request-payment-commission')).not.toBeInTheDocument();
+    expect(screen.getByTestId('supplier-request-payment-net')).toHaveTextContent(/^0 €$/);
+    expect(screen.queryByTestId('supplier-dispute-form')).not.toBeInTheDocument();
   });
 
   it('SupplierRequestDetailPage_NewRequestWithoutPrice_SendsTheQuoteInCentsAndWaitsForTheCustomer', async () => {

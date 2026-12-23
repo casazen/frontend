@@ -296,6 +296,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
               onClick={() => void copy(issued.checkInLink, 'issued')}
               aria-label={t('checkin.copyLink')}
               data-testid="checkin-link-copy"
+              data-guide-step
             >
               {copied === 'issued' ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
             </Button>
@@ -315,6 +316,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
               disabled={busy}
               onClick={() => resend.mutate(undefined, { onSuccess: onIssued })}
               data-testid="checkin-resend-button"
+              data-guide-step
             >
               {resend.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
               {session.showCheckInFollowUp ? t('checkInFollowUp.sendReminder') : t(status ? 'checkin.resendLink' : 'checkin.link.sendByEmail')}

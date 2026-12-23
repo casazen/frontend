@@ -1,3 +1,5 @@
+import { CoastalCover } from '../coastal-cover';
+import { coastalSite } from '@/features/public-site/coastal-theme';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -371,6 +373,9 @@ export function ConfirmationScreen({
 
   return (
     <div className="bc" data-testid={testId} data-variant={variant}>
+      {coastalSite(org) && <CoastalCover enabled photo={property?.photoUrls?.[0]}>
+        <p>{days}</p><div className="coast-title">{outcome.propertyName}</div>
+      </CoastalCover>}
       {!online ? (
         <p className="bc-offline" role="status" data-testid="checkout-outcome-offline">
           <WifiOff aria-hidden />

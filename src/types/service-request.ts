@@ -13,7 +13,7 @@ export type ServiceRequestStatus =
 
 export type ServiceRequestUrgency = 'Normal' | 'High' | 'Emergency';
 
-export type ServiceRequestPayer = 'Agency' | 'Owner' | 'Guest';
+export type ServiceRequestPayer = 'Agency' | 'Owner';
 
 type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 
@@ -286,6 +286,7 @@ export interface SendServiceRequestQuoteDto {
 }
 
 interface SupplierRequestPayment {
+  serviceRefundedCents?: number | null;
   hostDocuments?: {
     grossCents: number;
     refundedCents: number;

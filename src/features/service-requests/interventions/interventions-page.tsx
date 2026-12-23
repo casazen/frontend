@@ -107,7 +107,7 @@ function InterventionsListPage() {
           <EmptyState icon={emptyIcon ?? Wrench} {...empty} />
         </div>
       ) : (
-        <ListView<ServiceRequest>
+        <div data-guide="interventions" className="min-w-0 rounded-xl"><ListView<ServiceRequest>
           list={list}
           mode="server"
           rows={rows.data?.items ?? NO_REQUESTS}
@@ -122,7 +122,7 @@ function InterventionsListPage() {
           onRetry={() => void rows.refetch()}
           viewsScope={viewsScope}
           testId="interventions-list"
-        />
+        /></div>
       )}
 
       {actions.dialogs}

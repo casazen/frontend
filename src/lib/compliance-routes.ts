@@ -2,9 +2,10 @@ import { arrivalActionsPath, verificationPath } from './arrival-routes';
 import { generatePath } from 'react-router-dom';
 import { getManifestEntry, type PermissionPredicate } from '@/config/route-manifest';
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
-import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
+import { CONNECTION_HEALTH_SECTION, POLICE_CREDENTIALS_SECTION } from '@/features/compliance/lib/connection-health-model';
 import { SWISS_LAYER_KIND, swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
 import { COMPLIANCE_COCKPIT_PATH, TICINO_LAYER_KIND, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
+import { TAX_RATE_PARAM } from '@/features/properties/lib/tax-rate-address';
 import type { ComplianceCockpitAction, ComplianceSummaryItem } from '@/types/compliance.types';
 
 type ComplianceArchiveKind = 'AlloggiatiReceipt' | 'IstatProof' | 'TouristTaxDeclaration' | 'TouristTaxPayment';
@@ -22,7 +23,11 @@ interface ComplianceActionQuery {
   kind?: ComplianceArchiveKind;
   property?: boolean;
   period?: boolean;
-  section?: typeof CONNECTION_HEALTH_SECTION;
+  section?: typeof CONNECTION_HEALTH_SECTION | typeof POLICE_CREDENTIALS_SECTION;
+  propertyTab?: 'documents';
+  /** The upload of the proof, open on the page. */
+  upload?: true;
+  taxRate?: true;
   layer?: typeof TICINO_LAYER_KIND | typeof SWISS_LAYER_KIND;
 }
 
@@ -37,7 +42,6 @@ export interface ComplianceActionTarget {
   route: ComplianceActionRoute;
   fallback?: ComplianceActionRoute;
   write: 'property.write' | 'booking.write' | 'payment.write' | 'alloggiati.submit';
-  noPage?: true;
 }
 
 /**
@@ -89,12 +93,12 @@ export const COMPLIANCE_ACTION_TARGETS: Record<ComplianceCockpitAction, Complian
     route: { path: '/app/short-rent/bookings/:id', tab: 'guest' },
     write: 'booking.write',
   },
-  // The receipt of a communication that was sent: the Alloggiati section of the booking, where the stay's communication is followed
+  // The receipt of a communication that was sent: the page of the booking with the upload open on the arrival day
   // (the item targets one stay, so it opens the stay and not the archive, which has no stay to filter on).
   UploadAlloggiatiReceipt: {
     target: 'booking',
-    route: { path: '/app/short-rent/bookings/:id', tab: 'alloggiati' },
-    write: 'booking.write',
+    route: { path: '/app/short-rent/bookings/:id', tab: 'alloggiati', query: { upload: true } },
+    write: 'alloggiati.submit',
   },
   ActivateOctorateSend: {
     target: 'property',
@@ -112,27 +116,26 @@ export const COMPLIANCE_ACTION_TARGETS: Record<ComplianceCockpitAction, Complian
   // (`alloggiati.submit`, the page itself asks it): whoever may only read the bookings is led to the page and told "Apri", never asked to upload what the page will not let them.
   UploadIstatProof: {
     target: 'property',
-    route: { path: '/app/short-rent/alloggiati/reports', query: { kind: 'IstatProof', property: true, period: true } },
+    route: { path: '/app/short-rent/alloggiati/reports', query: { kind: 'IstatProof', property: true, period: true, upload: true } },
     write: 'alloggiati.submit',
   },
-  // The rate of the municipality is entered in the guided check-in of a stay, at the step «Imposta di soggiorno»: the item is the property's and names no stay, and the page of the
-  // property has no field for it. So there is no button (INC-14); the reason of the item says where to enter it.
+  // The rate is the municipality's of the property: its page opens with the form of the rate, the same as in the guided check-in of a stay.
   EnterMunicipalityTaxRate: {
     target: 'property',
-    route: { path: '/app/short-rent/properties/:id' },
+    route: { path: '/app/short-rent/properties/:id', query: { taxRate: true } },
     write: 'property.write',
-    noPage: true,
   },
   DeclareTouristTax: {
     target: 'property',
-    route: { path: '/app/short-rent/alloggiati/reports', query: { kind: 'TouristTaxDeclaration', property: true, period: true } },
+    route: { path: '/app/short-rent/alloggiati/reports', query: { kind: 'TouristTaxDeclaration', property: true, period: true, upload: true } },
     write: 'payment.write',
   },
-  // The credentials of the police portal are those of Alloggiati Web: its dashboard.
+  // The credentials of the police portal are those of Alloggiati Web: where the property keeps them.
   RenewPoliceCredentials: {
     target: 'property',
-    route: { path: '/app/short-rent/alloggiati' },
-    write: 'booking.write',
+    route: { path: '/app/short-rent/properties/:id', query: { propertyTab: 'documents', section: POLICE_CREDENTIALS_SECTION } },
+    fallback: { path: '/app/short-rent/alloggiati' },
+    write: 'property.write',
   },
   // casazen/backend#979: the guided notification of a Ticino property to the cantonal police, on the arrival day of the item. It is a layer over the cockpit (E30/F02/US03/T02:
   // `?detail=ticino:<property>:<day>`), not a page: the cockpit asks what its own route asks (`property.read` and `booking.read`), and whoever may not declare the day
@@ -156,6 +159,7 @@ function buildRoute(
   route: ComplianceActionRoute,
   id: string,
   item: Pick<ComplianceSummaryItem, 'propertyId' | 'period'>,
+  write: ComplianceActionTarget['write'],
   hasPermission?: PermissionPredicate,
 ): string | null {
   const entry = getManifestEntry(route.path);
@@ -168,10 +172,14 @@ function buildRoute(
   const path = generatePath(entry.path, { id });
   const params = new URLSearchParams();
   if (route.tab && route.tab !== 'details') params.set('tab', route.tab);
+  if (route.query?.propertyTab) params.set('tab', route.query.propertyTab);
   if (route.query?.kind) params.set('kind', route.query.kind);
   if (route.query?.property && item.propertyId) params.set('property', item.propertyId);
   if (route.query?.period && item.period && PERIOD.test(item.period)) params.set('period', item.period);
   if (route.query?.section) params.set('section', route.query.section);
+  const mayWrite = !hasPermission || hasPermission('short-rent', write);
+  if (route.query?.upload && mayWrite) params.set('upload', '1');
+  if (route.query?.taxRate && mayWrite) params.set(TAX_RATE_PARAM, '1');
   const query = params.toString();
   return query ? `${path}?${query}` : path;
 }
@@ -181,7 +189,7 @@ export function complianceActionRoute(
   hasPermission?: PermissionPredicate,
 ): string | null {
   const target = Object.hasOwn(COMPLIANCE_ACTION_TARGETS, item.action) ? COMPLIANCE_ACTION_TARGETS[item.action] : undefined;
-  if (!target || target.noPage) return null;
+  if (!target) return null;
   const id = target.target === 'property' ? item.propertyId : item.bookingId;
   if (!id) return null;
   if (item.action === 'VerifyIdentity') {
@@ -192,8 +200,8 @@ export function complianceActionRoute(
       && (!hasPermission || hasPermission('short-rent', 'booking.read'))) return arrivalActionsPath(id);
   }
   return (
-    buildRoute(target.route, id, item, hasPermission) ??
-    (target.fallback ? buildRoute(target.fallback, id, item, hasPermission) : null)
+    buildRoute(target.route, id, item, target.write, hasPermission) ??
+    (target.fallback ? buildRoute(target.fallback, id, item, target.write, hasPermission) : null)
   );
 }
 

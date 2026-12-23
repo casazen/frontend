@@ -9,10 +9,13 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Segmented } from '@/components/ui/segmented';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useCommercialModule, useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { REPORTS_PATH } from '@/features/reports/reports-pills';
 import { usePayments } from '@/queries/use-payments';
+import { usePaymentReceivables } from '@/queries/use-payment-receivables';
+import { formatMoney } from '@/lib/money-format';
+import type { PaymentReceivableTotal } from '@/types/payment-receivables.types';
 import { useProperties } from '@/queries/use-properties';
 import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
@@ -20,6 +23,8 @@ import type { PaymentListItem } from '@/types';
 import { PaymentLedgerPeriod } from './components/payment-ledger-period';
 import { usePaymentsList, type PaymentPanelActions } from './payments-list';
 import { RecordPaymentPanel } from './components/record-payment-panel';
+import { TaxReceivables } from './receivables/tax-receivables';
+import { ReceivablesSection } from './receivables/receivables-section';
 import { PAYMENT_DRAWER_KIND, RECORD_PAYMENT_TASK, withoutRecordPanel } from './lib/payment-panels';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { PAYMENT_CREATE_PATH, PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
@@ -28,10 +33,14 @@ const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
 const SUMMARY_TILE = 'max-sm:py-2 max-sm:[&>span:last-child]:mt-0 max-sm:[&>span:last-child]:text-lg';
 
-type PaymentsView = 'payments' | 'ledger';
+type PaymentsView = 'payments' | 'ledger' | 'tax';
 
-function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; today: string }) {
+function PaymentsSummary({ months, today, overdue }: { months: readonly PaymentsMonth[]; today: string; overdue?: readonly PaymentReceivableTotal[] }) {
   const { t, i18n } = useTranslation();
+  const late = overdue?.filter((total) => total.overdueAmount > 0) ?? [];
+  const overdueLine = late.length
+    ? t('dashboard.kpi.ofWhichOverdue', { amount: late.map((total) => formatMoney(total.overdueAmount, total.currency, i18n.language, t)).join(' · ') })
+    : undefined;
   const monthName = formatStayDate(startOfMonth(today), i18n.language, { month: 'long' });
   const amounts = (cents: (month: PaymentsMonth) => number) => months.map((month) => formatCurrency(cents(month) / 100, month.currency)).join(' · ');
   const range = monthRange(today);
@@ -50,6 +59,7 @@ function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; 
         label={t('payment.list.summary.waiting')}
         value={amounts((month) => month.waitingCents)}
         href={`${PAYMENTS_PATH}?chip=toCollect`}
+        delta={overdueLine}
         data-testid="payments-summary-waiting"
       />
       <StatTile
@@ -99,6 +109,7 @@ export function PaymentsPage() {
   );
   const { flags } = useFeatureFlags();
   const drawer = useDetailDrawer();
+  const taxOn = useCommercialModule('compliance') && flags.touristTaxOnlinePayment && hasPermission('short-rent', 'booking.read');
   const canWrite = hasPermission('short-rent', 'payment.write');
   const openRecord = useCallback(
     (bookingId?: string) =>
@@ -127,6 +138,9 @@ export function PaymentsPage() {
     panels,
   });
   const recordOpen = Boolean(panels) && canWrite && params.get('task') === RECORD_PAYMENT_TASK;
+  const receivablesOn = flags.paymentReceivables === true;
+  const showReceivables = receivablesOn && params.get('chip') === 'toCollect';
+  const overdueTotals = usePaymentReceivables({ filter: 'overdue', page: 1, pageSize: 1 }, receivablesOn && view === 'payments').data?.totals;
 
   const payments = usePayments();
   const rows = Array.isArray(payments.data) ? payments.data : NO_PAYMENTS;
@@ -145,7 +159,7 @@ export function PaymentsPage() {
           title={t('nav.payments')}
           description={t('payment.list.description')}
           primary={
-            !canWrite
+            !canWrite || view === 'tax'
               ? undefined
               : panels
                 ? { label: t('payment.list.actions.record'), icon: Plus, onClick: () => openRecord(), testId: 'payments-record' }
@@ -160,16 +174,17 @@ export function PaymentsPage() {
           onValueChange={setView}
           options={[
             { value: 'payments', label: t('paymentLedger.switch.byPayment'), testId: 'payments-view-payments' },
+            ...(taxOn ? [{ value: 'tax' as const, label: t('checkin.wizard.steps.tax.label'), testId: 'payments-view-tax' }] : []),
             { value: 'ledger', label: t('paymentLedger.switch.byPeriod'), testId: 'payments-view-ledger' },
           ]}
           testId="payments-view-switch"
         />
 
-        {view === 'ledger' ? (
+        {view === 'tax' && taxOn ? <TaxReceivables canWrite={canWrite} /> : view === 'ledger' ? (
           <PaymentLedgerPeriod />
         ) : (
           <>
-            {rows.length > 0 && !payments.isError ? <PaymentsSummary months={months} today={today} /> : null}
+            {rows.length > 0 && !payments.isError ? <PaymentsSummary months={months} today={today} overdue={overdueTotals} /> : null}
 
             <ListView
               list={list}
@@ -182,6 +197,15 @@ export function PaymentsPage() {
               viewsScope={viewsScope}
               testId="payments-list"
             />
+
+            {showReceivables ? (
+              <ReceivablesSection
+                canRecord={canWrite}
+                canSendLinks={canWrite && hasPermission('short-rent', 'booking.write')}
+                onRecord={panels?.record}
+                recordHref={(bookingId) => `${PAYMENT_CREATE_PATH}?bookingId=${encodeURIComponent(bookingId)}`}
+              />
+            ) : null}
           </>
         )}
       </div>
