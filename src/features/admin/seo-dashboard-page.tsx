@@ -1,276 +1,165 @@
-import { SeoGrowth } from './components/seo-growth';
-import { SearchVisibility } from './components/search-visibility';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { ExternalLink, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink } from 'lucide-react';
-import { FilterPill, FilterRow } from '@/components/shared/filter-row';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { defineList } from '@/components/shared/list-view/define-list';
+import { ListView } from '@/components/shared/list-view/list-view';
+import { useListState } from '@/components/shared/list-view/use-list-state';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  useGenerateSeoPages,
-  usePlatformAiBudget,
-  useSeoComuni,
-  useSeoPages,
-} from '@/queries/use-admin-seo';
-import type { LegalReviewStatus, SeoPageAdmin } from '@/types/seo.types';
-import { SeoLatestRevisionStatus, SeoPublicationBadge } from './components/seo-status';
-import { SEO_PAGE_TYPE_KEY } from './components/seo-review-helpers';
-import { SeoAiSettingsCard } from './components/seo-ai-settings-card';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useSeoPages, useSeoStatusCounts } from '@/queries/use-admin-seo';
+import type { SeoPageAdmin } from '@/types/seo.types';
+import { SearchVisibility } from './components/search-visibility';
+import { SeoAiBudgetCard, SeoAiSettingsCard, SeoAiTiles } from './components/seo-ai-cards';
+import { SeoGenerateButton } from './components/seo-generate-button';
+import { SeoGrowth } from './components/seo-growth';
 import { SeoReviewDialog } from './components/seo-review-dialog';
+import { SEO_PAGE_TYPE_KEY } from './components/seo-review-helpers';
+import { SeoLatestRevisionStatus, SeoPublicationBadge } from './components/seo-status';
 import { SeoTopComuniWidget } from './components/seo-top-comuni-widget';
 import { SeoWithdrawDialog } from './components/seo-withdraw-dialog';
-import { formatDate } from '@/lib/utils';
-import i18n from '@/i18n/config';
 
-const SEO_PAGE_SIZE = 20;
-
-type StatusFilter = '' | LegalReviewStatus;
+const PAGE_SIZE = 20;
+const STATUSES = ['Draft', 'Reviewed'] as const;
 
 export function SeoDashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const navigate = useNavigate();
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<StatusFilter>('');
-  const { data, isLoading, isError, isPlaceholderData } = useSeoPages({
-    page,
-    pageSize: SEO_PAGE_SIZE,
-    ...(status ? { legalReviewStatus: status } : {}),
-  });
-  const { data: comuni } = useSeoComuni();
-  const budget = usePlatformAiBudget();
-  const generateMutation = useGenerateSeoPages();
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const counts = useSeoStatusCounts(flags.staffConsole);
+  const [generating, setGenerating] = useState(false);
   const [reviewPageId, setReviewPageId] = useState<string | null>(null);
   const [withdrawPage, setWithdrawPage] = useState<SeoPageAdmin | null>(null);
 
-  const comuneCount = comuni?.length ?? 0;
-  const totalPages = data ? Math.max(1, Math.ceil(data.totalCount / SEO_PAGE_SIZE)) : 1;
-
-  function handleGenerate() {
-    setConfirmOpen(false);
-    generateMutation.mutate({
-      comuneCodes: [],
-      pageTypes: ['ComplianceGuide', 'TouristTaxCalc'],
-      forceRegenerate: false,
+  const list = useMemo(() => {
+    const day = (value: string | null | undefined) => value ? formatRomeDateTime(value, i18n.language, { dateStyle: 'medium' }) : '—';
+    const short = (value: string) => formatRomeDateTime(value, i18n.language, { day: '2-digit', month: '2-digit' });
+    return defineList<SeoPageAdmin>({
+      key: 'seo-pages',
+      title: t('admin.seo.title'),
+      rowKey: (page) => page.id,
+      rowLabel: (page) => page.title,
+      singleRow: true,
+      wideDefaultColumns: true,
+      cardsUntil: 'lg',
+      csv: false,
+      chips: [
+        { id: 'all', label: t('admin.seo.filter.all') },
+        { id: 'Draft', label: t('admin.seo.filter.draft') },
+        { id: 'Reviewed', label: t('admin.seo.filter.reviewed') },
+      ],
+      columns: [
+        {
+          id: 'comune', label: t('admin.seo.table.comune'), always: true, rowHeader: true,
+          render: (page) => <>
+            <button type="button" className="rounded-sm text-start font-semibold hover:text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setReviewPageId(page.id)}>{page.comuneName}</button>
+            <span className="block text-xs font-normal text-muted-foreground" title={page.slug}>{page.regionCode} · {page.comuneCode}</span>
+          </>,
+        },
+        { id: 'type', label: t('admin.seo.table.type'), always: true, render: (page) => t(SEO_PAGE_TYPE_KEY[page.pageType]) },
+        { id: 'status', label: t('admin.seo.table.status'), always: true, cardStatus: true, render: (page) => <SeoPublicationBadge page={page} testId={`seo-publication-${page.id}`} /> },
+        { id: 'reviewed', label: t('admin.seo.table.content'), always: true, render: (page) => day(page.lastReviewEvent?.occurredAt) },
+        { id: 'generated', label: t('admin.seo.table.lastRefresh'), always: true, className: 'max-w-56', render: (page) => <>{day(page.lastRefreshedAt)}<SeoLatestRevisionStatus page={page} /></> },
+        {
+          id: 'actions', label: t('admin.seo.table.actions'), always: true, align: 'end',
+          render: (page) => (
+            <span className="inline-flex items-center justify-end gap-1">
+              <Button size="sm" variant="outline" onClick={() => setReviewPageId(page.id)} data-testid={`seo-review-${page.id}`}>{t('admin.seo.table.review')}</Button>
+              {page.isPublished && page.publicPath ? (
+                <Button size="icon" variant="ghost" className="size-9 pointer-coarse:size-11" asChild>
+                  <a href={page.publicUrl ?? page.publicPath} target="_blank" rel="noopener noreferrer" aria-label={`${t('admin.seo.table.openPublic')} ${t('listView.row.newTab')}`} data-testid={`seo-open-public-${page.id}`}>
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                  </a>
+                </Button>
+              ) : null}
+              {page.isPublished ? <Button size="sm" variant="ghost" onClick={() => setWithdrawPage(page)} data-testid={`seo-withdraw-${page.id}`}>{t('admin.seo.table.withdraw')}</Button> : null}
+            </span>
+          ),
+        },
+      ],
+      card: (page) => ({
+        title: (
+          <button type="button" className="text-start font-semibold text-primary-text [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setReviewPageId(page.id)}>
+            {page.comuneName} · {t(SEO_PAGE_TYPE_KEY[page.pageType])}
+          </button>
+        ),
+        sub: <>
+          {page.isPublished && page.lastReviewEvent ? t('admin.seo.table.reviewedOn', { date: short(page.lastReviewEvent.occurredAt) })
+            : page.lastRefreshedAt ? t('admin.seo.table.generatedOn', { date: short(page.lastRefreshedAt) }) : null}
+          <SeoLatestRevisionStatus page={page} />
+        </>,
+        status: <SeoPublicationBadge page={page} />,
+      }),
+      countLabel: (count) => t('admin.seo.count', { count }),
+      empty: {
+        icon: Search, title: t('admin.seo.table.empty'), description: t('admin.seo.table.emptyDescription'),
+        secondaryAction: { label: t('admin.seo.generateAll'), onClick: () => setGenerating(true) },
+      },
     });
-  }
+  }, [t, i18n.language]);
+  const { state } = useListState(list);
+  const status = STATUSES.find((value) => value === state.chip);
+  const query = useSeoPages({ page: state.page, pageSize: PAGE_SIZE, ...(status ? { legalReviewStatus: status } : {}) });
+
+  const rows = query.data?.items ?? [];
+  const at = reviewPageId ? rows.findIndex((page) => page.id === reviewPageId) : -1;
+  const generate = <SeoGenerateButton className="max-md:min-h-12 max-md:w-full" open={generating} onOpenChange={setGenerating} />;
 
   return (
-    <div className="space-y-6" data-testid="seo-dashboard-page">
-      <PageHeader
-        title={t('admin.seo.title')}
-        description={t('admin.seo.description')}
-        action={
-          <Button
-            onClick={() => setConfirmOpen(true)}
-            disabled={generateMutation.isPending}
-            data-testid="seo-regenerate-button"
-          >
-            {t('admin.seo.generateAll')}
-          </Button>
-        }
-      />
+    <div className="space-y-6 max-md:space-y-3" data-testid="seo-dashboard-page">
+      <PageHeader title={t('admin.seo.title')} description={t('admin.seo.description')} action={isPhone ? undefined : generate} />
 
+      {isPhone ? <>{generate}<SeoAiTiles /></> : (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <SeoAiBudgetCard />
+          <SeoAiSettingsCard />
+          <SeoTopComuniWidget scroll />
+        </div>
+      )}
+
+      <div id="seo-editor" tabIndex={-1} className="scroll-mt-24">
+        <ListView
+          list={list}
+          mode="server"
+          rows={rows}
+          totalCount={query.data?.totalCount}
+          pageSize={PAGE_SIZE}
+          chipCounts={{ all: counts.all, Draft: counts.Draft, Reviewed: counts.Reviewed }}
+          isLoading={query.isLoading}
+          isRefreshing={query.isPlaceholderData}
+          isError={query.isError}
+          error={query.error}
+          errorTitle={t('admin.seo.loadError')}
+          onRetry={() => void query.refetch()}
+          viewsScope={null}
+          testId="seo-pages"
+        />
+      </div>
+
+      {isPhone ? <SeoTopComuniWidget /> : null}
       <SearchVisibility />
       <SeoGrowth onReview={setReviewPageId} />
 
-      <Card id="seo-editor" tabIndex={-1}>
-        <CardContent className="space-y-4 pt-6">
-          <FilterRow
-            label={t('listView.filters.title')}
-            pillsLabel={t('admin.seo.filter.label')}
-            pillsTestId="seo-status-filter"
-            pills={(['', 'Draft', 'Reviewed'] as const).map((value) => (
-              <FilterPill
-                key={value || 'all'}
-                aria-pressed={status === value}
-                onClick={() => {
-                  setStatus(value);
-                  setPage(1);
-                }}
-                data-testid={`seo-status-${value || 'all'}`}
-              >
-                {t(value === 'Draft' ? 'admin.seo.filter.draft' : value === 'Reviewed' ? 'admin.seo.filter.reviewed' : 'admin.seo.filter.all')}
-              </FilterPill>
-            ))}
-          />
-
-          {isError ? (
-            <p className="py-8 text-center text-destructive" data-testid="seo-pages-error">
-              {t('admin.seo.loadError')}
-            </p>
-          ) : isLoading ? (
-            <p className="py-8 text-center text-muted-foreground">{t('admin.seo.loading')}</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm" data-testid="seo-pages-table" aria-busy={isPlaceholderData}>
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="pb-2 pr-4">{t('admin.seo.table.comune')}</th>
-                    <th className="pb-2 pr-4">{t('admin.seo.table.type')}</th>
-                    <th className="pb-2 pr-4">{t('admin.seo.table.status')}</th>
-                    <th className="pb-2 pr-4">{t('admin.seo.table.content')}</th>
-                    <th className="pb-2 pr-4">{t('admin.seo.table.lastRefresh')}</th>
-                    <th className="pb-2">{t('admin.seo.table.actions')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(data?.items ?? []).map((item) => (
-                    <tr key={item.id} className="border-b last:border-0" data-testid={`seo-page-row-${item.id}`}>
-                      <td className="py-3 pr-4">
-                        <div className="font-medium">{item.comuneName}</div>
-                        <div className="text-xs text-muted-foreground">{item.slug}</div>
-                      </td>
-                      <td className="py-3 pr-4">{t(SEO_PAGE_TYPE_KEY[item.pageType])}</td>
-                      <td className="py-3 pr-4">
-                        <SeoPublicationBadge page={item} />
-                      </td>
-                      <td className="py-3 pr-4">
-                        <SeoLatestRevisionStatus page={item} />
-                      </td>
-                      <td className="py-3 pr-4">{item.lastRefreshedAt ? formatDate(item.lastRefreshedAt) : '—'}</td>
-                      <td className="py-3">
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setReviewPageId(item.id)}
-                            data-testid={`seo-review-${item.id}`}
-                          >
-                            {t('admin.seo.table.review')}
-                          </Button>
-                          {item.isPublished && item.publicPath && (
-                            <Button size="sm" variant="ghost" asChild>
-                              <a
-                                href={item.publicUrl ?? item.publicPath}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                data-testid={`seo-open-public-${item.id}`}
-                              >
-                                <ExternalLink className="mr-1 h-4 w-4" aria-hidden />
-                                {t('admin.seo.table.openPublic')}
-                              </a>
-                            </Button>
-                          )}
-                          {item.isPublished && (
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => setWithdrawPage(item)}
-                              data-testid={`seo-withdraw-${item.id}`}
-                            >
-                              {t('admin.seo.table.withdraw')}
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {data && data.items.length === 0 && (
-                <p className="py-8 text-center text-muted-foreground">{t('admin.seo.table.empty')}</p>
-              )}
-              {data && data.totalCount > SEO_PAGE_SIZE && (
-                <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-                  <span data-testid="seo-pagination">
-                    {t('admin.seo.pagination', { page, totalPages, totalCount: data.totalCount })}
-                  </span>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={page <= 1 || isPlaceholderData}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      data-testid="seo-page-previous"
-                    >
-                      {t('admin.seo.previous')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={page >= totalPages || isPlaceholderData}
-                      onClick={() => setPage((p) => p + 1)}
-                      data-testid="seo-page-next"
-                    >
-                      {t('admin.seo.next')}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-      <SeoAiSettingsCard />
-
-      <Card data-testid="seo-ai-budget-card">
-        <CardHeader>
-          <CardTitle>{t('admin.seo.aiBudget')}</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          {budget.isLoading ? (
-            t('admin.seo.budgetLoading')
-          ) : budget.isError || !budget.data ? (
-            <span className="text-destructive" data-testid="seo-ai-budget-error">
-              {t('admin.seo.budgetError')}
-            </span>
-          ) : (
-            t('admin.seo.budgetTokens', {
-              used: budget.data.tokensUsedThisMonth.toLocaleString(i18n.language),
-              cap: budget.data.monthlyTokenCap.toLocaleString(i18n.language),
-            })
-          )}
-        </CardContent>
-      </Card>
-
-
-
-      </div>
-      <SeoTopComuniWidget />
-
       <SeoReviewDialog
-        key={reviewPageId ?? 'none'}
         pageId={reviewPageId}
         onClose={() => setReviewPageId(null)}
         asPanel={flags.staffConsole}
+        onPrevious={at > 0 ? () => setReviewPageId(rows[at - 1].id) : undefined}
+        onNext={at >= 0 && at < rows.length - 1 ? () => setReviewPageId(rows[at + 1].id) : undefined}
         onConfigureAi={() => {
           setReviewPageId(null);
           navigate('/app/admin/ai');
         }}
+        onWithdraw={(page) => {
+          setReviewPageId(null);
+          setWithdrawPage(page);
+        }}
       />
       <SeoWithdrawDialog key={withdrawPage?.id ?? 'none'} page={withdrawPage} onClose={() => setWithdrawPage(null)} />
-
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent data-testid="seo-regenerate-dialog">
-          <DialogHeader>
-            <DialogTitle>{t('admin.seo.confirmDialog.title')}</DialogTitle>
-            <DialogDescription>{t('admin.seo.confirmDialog.description', { count: comuneCount })}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-              {t('admin.seo.confirmDialog.cancel')}
-            </Button>
-            <Button onClick={handleGenerate} data-testid="seo-regenerate-confirm">
-              {t('admin.seo.confirmDialog.confirm')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

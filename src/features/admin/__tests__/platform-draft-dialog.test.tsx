@@ -125,7 +125,7 @@ describe('PlatformDraftDialog', { timeout: 20_000 }, () => {
     expect(api.save).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Prezzo unitario netto')).toHaveAttribute('aria-invalid', 'true');
     fireEvent.change(screen.getByLabelText('Prezzo unitario netto'), { target: { value: '12,50' } });
-    fireEvent.change(screen.getByLabelText('IVA (%)'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('IVA %'), { target: { value: '0' } });
     fireEvent.change(screen.getByLabelText('Natura IVA'), { target: { value: 'N1' } });
     await click('Salva e verifica');
     await waitFor(() => expect(api.save).toHaveBeenCalledWith(expect.objectContaining({

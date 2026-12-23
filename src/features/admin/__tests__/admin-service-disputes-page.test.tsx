@@ -14,6 +14,7 @@ vi.mock('@/api/admin-service-disputes.api', () => ({
   ADMIN_SERVICE_DISPUTE_VIEWS: ['to_decide', 'awaiting_supplier', 'ai', 'all'],
   AdminServiceDisputesApi: { list: vi.fn(), counts: vi.fn(), get: vi.fn(), resolve: vi.fn(), aiSettings: vi.fn(), saveAiSettings: vi.fn() },
 }));
+vi.mock('@/api/admin-service-payments.api', () => ({ AdminServicePaymentsApi: { get: vi.fn() } }));
 const flags = vi.hoisted(() => ({ value: {} as Record<string, boolean> }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: flags.value, isLoading: false }) }));
 vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => createElement('h1', null, title) }));
@@ -91,13 +92,16 @@ function renderPage(path = '/app/admin/service-disputes') {
 
 async function openDispute() {
   renderPage();
-  fireEvent.click(await screen.findByTestId('service-disputes-open'));
+  fireEvent.click(await findOpen());
   return screen.findByTestId('service-dispute-resolve');
 }
 
-function decide(form: HTMLElement) {
-  fireEvent.click(within(form).getByTestId('service-dispute-review'));
-  fireEvent.click(within(form).getByTestId('service-dispute-send'));
+const findRows = async () => (await screen.findAllByTestId(/^list-row-/)).filter((row) => row.tagName === 'TR');
+const findOpen = async () => (await screen.findAllByTestId('service-disputes-open'))[0];
+
+function decide() {
+  fireEvent.click(screen.getByTestId('service-dispute-review'));
+  fireEvent.click(screen.getByTestId('service-dispute-send'));
 }
 
 beforeEach(async () => {
@@ -120,7 +124,7 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
   it('AdminServiceDisputes_OpensOnTheDisputesToDecide_WithWhatCanStillBeRefunded', async () => {
     renderPage();
 
-    const rows = await screen.findAllByTestId('service-disputes-row');
+    const rows = await findRows();
     expect(AdminServiceDisputesApi.list).toHaveBeenCalledWith({ view: 'to_decide', page: 1, pageSize: 20 });
     expect(rows).toHaveLength(1);
     expect(within(rows[0]).getByText('TEST Pulizie')).toBeInTheDocument();
@@ -129,14 +133,11 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(rows[0]).toHaveTextContent(/100/);
   });
 
-  it('AdminServiceDisputes_Row_ShowsTheSupplierInitialsAndEachStateWithAnIconAndItsWords', async () => {
+  it('AdminServiceDisputes_Row_ShowsEachStateWithAnIconAndItsWords', async () => {
     vi.mocked(AdminServiceDisputesApi.list).mockResolvedValue({ items: [{ ...summary, overdue: true }], totalCount: 1, page: 1, pageSize: 20 });
     renderPage();
 
-    const [row] = await screen.findAllByTestId('service-disputes-row');
-    const initials = row.querySelector('[data-monogram]');
-    expect(initials).toHaveTextContent('TP');
-    expect(initials).toHaveAttribute('aria-hidden', 'true');
+    const [row] = await findRows();
     const state = within(row).getByText(i18n.t('admin.serviceDisputes.status.AwaitingDecision')).parentElement;
     expect(state?.querySelector('svg.lucide-scale')).not.toBeNull();
     const overdue = within(row).getByText(i18n.t('admin.serviceDisputes.overdue')).parentElement;
@@ -145,9 +146,9 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
 
   it('AdminServiceDisputes_AllShowsTheDecidedOnesToo', async () => {
     renderPage();
-    await screen.findAllByTestId('service-disputes-row');
+    await findRows();
 
-    fireEvent.click(screen.getByTestId('service-disputes-tab-all'));
+    fireEvent.click(screen.getByTestId('list-chip-all'));
 
     await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'all', page: 1, pageSize: 20 }));
   });
@@ -155,10 +156,10 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
   it('AdminServiceDisputes_AwaitingSupplierTab_CountsAndListsWhatWaitsForTheSupplier', async () => {
     vi.mocked(AdminServiceDisputesApi.counts).mockResolvedValue({ toDecide: 1, awaitingSupplier: 4, ai: 0, all: 9 });
     renderPage();
-    await screen.findAllByTestId('service-disputes-row');
+    await findRows();
 
-    await waitFor(() => expect(screen.getByTestId('service-disputes-tab-awaiting_supplier')).toHaveTextContent(/In attesa del fornitore.*4/));
-    fireEvent.click(screen.getByTestId('service-disputes-tab-awaiting_supplier'));
+    await waitFor(() => expect(screen.getByTestId('list-chip-awaiting_supplier')).toHaveTextContent(/In attesa del fornitore.*4/));
+    fireEvent.click(screen.getByTestId('list-chip-awaiting_supplier'));
 
     await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'awaiting_supplier', page: 1, pageSize: 20 }));
   });
@@ -172,7 +173,7 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     });
     renderPage();
 
-    const [row] = await screen.findAllByTestId('service-disputes-row');
+    const [row] = await findRows();
     const request = within(row).getByTestId('service-disputes-request');
     expect(request).toHaveTextContent('Casa del Lago');
     expect(request).toHaveTextContent(i18n.t('admin.serviceDisputes.payer.privateNamed', { name: 'Mario Bianchi' }));
@@ -198,10 +199,10 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
 
   it('AdminServiceDisputes_WithoutTheAi_HasNoAiTabNoSettingsAndNoAiColumns', async () => {
     renderPage();
-    await screen.findAllByTestId('service-disputes-row');
+    await findRows();
 
-    expect(screen.getByTestId('service-disputes-tab-to_decide')).toHaveTextContent('1');
-    expect(screen.queryByTestId('service-disputes-tab-ai')).not.toBeInTheDocument();
+    expect(screen.getByTestId('list-chip-to_decide')).toHaveTextContent('1');
+    expect(screen.queryByTestId('list-chip-ai')).not.toBeInTheDocument();
     expect(screen.queryByTestId('service-dispute-ai-settings')).not.toBeInTheDocument();
     expect(screen.queryByText(i18n.t('admin.serviceDisputes.table.aiProposal'))).not.toBeInTheDocument();
     expect(AdminServiceDisputesApi.aiSettings).not.toHaveBeenCalled();
@@ -219,20 +220,21 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.refundable'));
     expect(screen.getByTestId('service-dispute-request')).toHaveTextContent('Pulizia di fine soggiorno');
 
-    fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_customer'));
-    expect(within(form).getByTestId('service-dispute-amount')).toHaveValue('100');
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-partial'));
     expect(form).toHaveTextContent(/la garanzia resta a CasaZen/);
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-total'));
+    expect(within(form).getByTestId('service-dispute-preview')).toHaveTextContent(/Rimborsati al cliente100\s?€Restano a CasaZen10\s?€Totale pagato110\s?€/);
   });
 
   it('AdminServiceDisputes_ForTheCustomer_NeverMoreThanTheSupplierPrice', async () => {
     const form = await openDispute();
-    fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_customer'));
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-partial'));
     fireEvent.change(within(form).getByTestId('service-dispute-amount'), { target: { value: '110' } });
 
-    fireEvent.click(within(form).getByTestId('service-dispute-review'));
+    fireEvent.click(screen.getByTestId('service-dispute-review'));
 
     expect(await within(form).findByRole('alert')).toBeInTheDocument();
-    expect(within(form).queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
   });
 
@@ -240,14 +242,14 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     const decided: AdminServiceDisputeDetail = { ...detail, status: 'ResolvedForCustomer', decidedRefundCents: 4000 };
     vi.mocked(AdminServiceDisputesApi.get).mockResolvedValueOnce(detail).mockResolvedValue(decided);
     const form = await openDispute();
-    fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_customer'));
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-partial'));
     fireEvent.change(within(form).getByTestId('service-dispute-amount'), { target: { value: '40' } });
     fireEvent.change(within(form).getByTestId('service-dispute-note'), { target: { value: '  Foto del cliente chiare.  ' } });
 
-    fireEvent.click(within(form).getByTestId('service-dispute-review'));
-    expect(within(form).getByTestId('service-dispute-confirm')).toHaveTextContent(/40\s?€/);
+    fireEvent.click(screen.getByTestId('service-dispute-review'));
+    expect(screen.getByTestId('service-dispute-confirm')).toHaveTextContent(/40\s?€/);
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
-    fireEvent.click(within(form).getByTestId('service-dispute-send'));
+    fireEvent.click(screen.getByTestId('service-dispute-send'));
 
     await waitFor(() =>
       expect(AdminServiceDisputesApi.resolve).toHaveBeenCalledWith('d1', { outcome: 'for_customer', refundCents: 4000, note: 'Foto del cliente chiare.' }),
@@ -258,11 +260,20 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
   it('AdminServiceDisputes_ForTheSupplier_SendsNoRefund', async () => {
     vi.mocked(AdminServiceDisputesApi.resolve).mockResolvedValue({ ...detail, status: 'ResolvedForSupplier' });
     const form = await openDispute();
-    fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_supplier'));
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-none'));
 
-    decide(form);
+    decide();
 
     await waitFor(() => expect(AdminServiceDisputesApi.resolve).toHaveBeenCalledWith('d1', { outcome: 'for_supplier', refundCents: null, note: null }));
+  });
+
+  it('AdminServiceDisputes_FullRefund_SendsAllThatCanGoBack', async () => {
+    const form = await openDispute();
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-total'));
+
+    decide();
+
+    await waitFor(() => expect(AdminServiceDisputesApi.resolve).toHaveBeenCalledWith('d1', { outcome: 'for_customer', refundCents: 10000, note: null }));
   });
 
   it('AdminServiceDisputes_WhileTheSupplierHasTime_NothingCanBeDecided', async () => {
@@ -270,7 +281,7 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, status: 'AwaitingSupplier', supplierReply: null, supplierRepliedAt: null });
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+    fireEvent.click(await findOpen());
 
     expect(await screen.findByTestId('service-dispute-detail')).toHaveAttribute('data-status', 'AwaitingSupplier');
     expect(screen.queryByTestId('service-dispute-resolve')).not.toBeInTheDocument();
@@ -278,13 +289,13 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
   });
   it('AdminServiceDisputes_BackFromTheConfirmation_SendsNothing', async () => {
     const form = await openDispute();
-    fireEvent.click(within(form).getByTestId('service-dispute-outcome-for_supplier'));
-    fireEvent.click(within(form).getByTestId('service-dispute-review'));
+    fireEvent.click(within(form).getByTestId('service-dispute-outcome-none'));
+    fireEvent.click(screen.getByTestId('service-dispute-review'));
 
-    fireEvent.click(within(form).getByTestId('service-dispute-confirm-back'));
+    fireEvent.click(screen.getByTestId('service-dispute-confirm-back'));
 
-    expect(within(form).queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
-    expect(within(form).getByTestId('service-dispute-outcome-for_supplier')).toBeChecked();
+    expect(screen.queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
+    expect(within(form).getByTestId('service-dispute-outcome-none')).toBeChecked();
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
   });
 });
@@ -297,12 +308,12 @@ describe('«Contestazioni» with the first AI assessment', () => {
   it('AiTriage_Tabs_CountWhatIsLeftToDecideAndWhatTheAiDecided', async () => {
     vi.mocked(AdminServiceDisputesApi.counts).mockResolvedValue({ toDecide: 2, ai: 5, all: 9 });
     renderPage();
-    await screen.findAllByTestId('service-disputes-row');
+    await findRows();
 
-    await waitFor(() => expect(screen.getByTestId('service-disputes-tab-to_decide')).toHaveTextContent(/Da decidere.*2/));
-    expect(screen.getByTestId('service-disputes-tab-ai')).toHaveTextContent(/Decise dall’AI.*5/);
+    await waitFor(() => expect(screen.getByTestId('list-chip-to_decide')).toHaveTextContent(/Da decidere.*2/));
+    expect(screen.getByTestId('list-chip-ai')).toHaveTextContent(/Decise dall’AI.*5/);
 
-    fireEvent.click(screen.getByTestId('service-disputes-tab-ai'));
+    fireEvent.click(screen.getByTestId('list-chip-ai'));
 
     await waitFor(() => expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'ai', page: 1, pageSize: 20 }));
   });
@@ -320,7 +331,7 @@ describe('«Contestazioni» with the first AI assessment', () => {
     });
     renderPage();
 
-    const rows = await screen.findAllByTestId('service-disputes-row');
+    const rows = await findRows();
     expect(within(rows[0]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent(/Rimborso parziale 20\s?€/);
     expect(within(rows[0]).getByTestId('service-dispute-confidence')).toHaveTextContent('72%');
     expect(within(rows[0]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.open'));
@@ -372,7 +383,7 @@ describe('«Contestazioni» with the first AI assessment', () => {
     renderPage();
     await screen.findByTestId('service-dispute-ai-settings');
     await waitFor(() => expect(AdminServiceDisputesApi.aiSettings).toHaveBeenCalled());
-    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+    fireEvent.click(await findOpen());
 
     const ai = await screen.findByTestId('service-dispute-ai');
     expect(within(ai).getByTestId('service-dispute-ai-proposal')).toHaveTextContent(/Rimborso parziale 20\s?€/);
@@ -383,13 +394,10 @@ describe('«Contestazioni» with the first AI assessment', () => {
 
     fireEvent.click(within(ai).getByTestId('service-dispute-ai-use'));
 
-    const form = screen.getByTestId('service-dispute-resolve');
-    expect(within(form).getByTestId('service-dispute-outcome-for_customer')).toBeChecked();
-    expect(within(form).getByTestId('service-dispute-amount')).toHaveValue('20');
-    expect(within(form).getByTestId('service-dispute-confirm')).toHaveTextContent(/20\s?€/);
+    expect(screen.getByTestId('service-dispute-confirm')).toHaveTextContent(/20\s?€/);
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
 
-    fireEvent.click(within(form).getByTestId('service-dispute-send'));
+    fireEvent.click(screen.getByTestId('service-dispute-send'));
 
     await waitFor(() => expect(AdminServiceDisputesApi.resolve).toHaveBeenCalledWith('d1', { outcome: 'for_customer', refundCents: 2000, note: null }));
   });
@@ -397,16 +405,19 @@ describe('«Contestazioni» with the first AI assessment', () => {
   it('AiTriage_Detail_DecideDifferently_StartsFromAnEmptyForm', async () => {
     vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, ai: proposal });
     renderPage();
-    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+    fireEvent.click(await findOpen());
     const ai = await screen.findByTestId('service-dispute-ai');
     fireEvent.click(within(ai).getByTestId('service-dispute-ai-use'));
 
-    fireEvent.click(within(ai).getByTestId('service-dispute-ai-other'));
+    fireEvent.click(screen.getByTestId('service-dispute-confirm-back'));
+    expect(screen.getByTestId('service-dispute-outcome-partial')).toBeChecked();
+    expect(screen.getByTestId('service-dispute-amount')).toHaveValue('20');
+    fireEvent.click(screen.getByTestId('service-dispute-ai-other'));
 
     const form = screen.getByTestId('service-dispute-resolve');
-    expect(within(form).getByTestId('service-dispute-outcome-for_customer')).not.toBeChecked();
-    expect(within(form).getByTestId('service-dispute-outcome-for_supplier')).not.toBeChecked();
-    expect(within(form).queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
+    expect(within(form).getByTestId('service-dispute-outcome-partial')).not.toBeChecked();
+    expect(within(form).getByTestId('service-dispute-outcome-none')).not.toBeChecked();
+    expect(screen.queryByTestId('service-dispute-confirm')).not.toBeInTheDocument();
   });
 
   it('AiTriage_Detail_ShowsBothSidesPhotosTheOfferAndTheWorkProof', async () => {
@@ -433,7 +444,7 @@ describe('«Contestazioni» with the first AI assessment', () => {
       },
     });
     renderPage();
-    fireEvent.click(await screen.findByTestId('service-disputes-open'));
+    fireEvent.click(await findOpen());
 
     expect(await screen.findByTestId('service-dispute-offer')).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.offerRedo'));
     expect(screen.getByTestId('service-dispute-customer-photos-list')).toBeInTheDocument();

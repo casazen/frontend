@@ -46,14 +46,14 @@ describe('«Consumi SDI» of the staff console (decision of 2026-12-04)', () => 
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('TEST Agenzia')).toBeInTheDocument();
     expect(rows[0]).toHaveTextContent(i18n.t('admin.sdiUsage.channel.CasaZen'));
-    expect(screen.getByTestId('sdi-usage-total')).toHaveTextContent(i18n.t('admin.sdiUsage.total', { attempts: 3, accepted: 2 }));
+    expect(screen.getByTestId('sdi-usage-total')).toHaveTextContent(i18n.t('admin.sdiUsage.total', { attempts: 3, accepted: 2, refused: 1 }));
     expect(screen.getByTestId('sdi-usage-next')).toBeDisabled();
     const total = screen.getByTestId('sdi-usage-total-row');
     expect(within(total).getByRole('rowheader')).toHaveTextContent('Totale del mese');
     expect(Array.from(total.querySelectorAll('td')).map(cell => cell.textContent)).toEqual(['3', '2', '1']);
   });
 
-  it('AdminSdiUsage_Rows_ShowTheInitialsOfTheOrganizationAndAPictureNextToTheChannel', async () => {
+  it('AdminSdiUsage_Rows_NameTheChannelOfTheOrganization', async () => {
     vi.mocked(AdminApi.getSdiUsage).mockResolvedValue({
       year: 2027,
       month: 1,
@@ -68,15 +68,9 @@ describe('«Consumi SDI» of the staff console (decision of 2026-12-04)', () => 
     renderPage();
 
     const rows = await screen.findAllByTestId('sdi-usage-row');
-    expect(rows[0].querySelector('[data-monogram]')).toHaveTextContent('TA');
-    const casaZen = rows[0].querySelector('[data-sdi-channel="CasaZen"]');
-    expect(casaZen).toHaveTextContent(i18n.t('admin.sdiUsage.channel.CasaZen'));
-    expect(casaZen?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    const own = rows[1].querySelector('[data-sdi-channel="Own"]');
-    expect(own).toHaveTextContent(i18n.t('admin.sdiUsage.channel.Own'));
-    expect(own?.querySelector('svg')).not.toBeNull();
+    expect(rows[0]).toHaveTextContent(i18n.t('admin.sdiUsage.channel.CasaZen'));
+    expect(rows[1]).toHaveTextContent(i18n.t('admin.sdiUsage.channel.Own'));
     expect(rows[2]).toHaveTextContent('Other');
-    expect(rows[2].querySelector('[data-sdi-channel]')).toBeNull();
   });
 
   it('AdminSdiUsage_GoesBackAMonth_AcrossTheYear', async () => {

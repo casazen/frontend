@@ -1,21 +1,24 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
+import { REGISTER_LINK, RegisterEmpty, RegisterList, RegisterListRow, RegisterPill, RegisterRowActions, RegisterTable, type RegisterTone } from './components/register-table';
+import { RegisterSearch } from './components/register-search';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { PageHeader } from '@/components/layout/page-header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/shared/empty-state';
+import { ErrorState } from '@/components/shared/error-state';
+import { PanelSection } from '@/components/shared/panel-section';
+import { SkeletonLine } from '@/components/ui/skeleton';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { TaxRateForm } from './components/tax-rate-form';
 import { touristTaxApi } from '@/api/tourist-tax.api';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import { touristTaxAmountShort } from '@/lib/tourist-tax';
 import { getProblemMessage } from '@/lib/api-errors';
-import { Plus, Pencil, Trash2, Loader2, RefreshCw, Coins, ExternalLink } from 'lucide-react';
+import { Coins, Pencil, Plus, Search, X } from 'lucide-react';
 import type {
   TouristTaxRate,
   CreateTouristTaxRateDto,
@@ -23,11 +26,13 @@ import type {
   TouristTaxRateVerification,
 } from '@/types';
 
-const VERIFICATION_BADGE: Record<TouristTaxRateVerification, string> = {
-  Official: 'border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200',
-  Deduced: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200',
-  ThirdParty: 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200',
+const VERIFICATION_TONE: Record<TouristTaxRateVerification, RegisterTone> = {
+  Official: 'success',
+  Deduced: 'warning',
+  ThirdParty: 'neutral',
 };
+
+const season = (rate: TouristTaxRate) => rate.seasonStart && rate.seasonEnd ? `${rate.seasonStart} → ${rate.seasonEnd}` : null;
 
 function sourceLabel(url: string): string {
   try {
@@ -40,6 +45,7 @@ function sourceLabel(url: string): string {
 export function AdminTaxRatesPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingRate, setEditingRate] = useState<TouristTaxRate | null>(null);
@@ -50,7 +56,6 @@ export function AdminTaxRatesPage() {
     isLoading,
     isError,
     refetch,
-    isRefetching,
   } = useQuery({
     queryKey: ['tourist-tax-rates'],
     queryFn: () => touristTaxApi.getAll(),
@@ -103,192 +108,105 @@ export function AdminTaxRatesPage() {
   const visible = items.filter(rate => matchesSearch([rate.city, rate.regionCode, rate.accommodationCategory].filter(Boolean).join(' '), query));
   const isFormLoading = createMutation.isPending || updateMutation.isPending;
 
-  return (
-    <>
-    <div className="space-y-6">
-        <PageHeader
-          title={t('taxRates.title')}
-          description={t('taxRates.pageDescription')}
-          action={
-            <Button
-              onClick={() => {
-                setEditingRate(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              {t('taxRates.create')}
-            </Button>
-          }
-        />
+  const openForm = (rate: TouristTaxRate | null) => {
+    setEditingRate(rate);
+    setFormOpen(true);
+  };
+  const createButton = (
+    <Button className={isPhone ? 'min-h-12 w-full' : 'min-h-11'} onClick={() => openForm(null)}>
+      <Plus className="size-4" aria-hidden="true" />{t('taxRates.create')}
+    </Button>
+  );
+  const verification = (rate: TouristTaxRate) => rate.verificationLevel ? t(`taxRates.verificationLevels.${rate.verificationLevel}`) : null;
 
-        <Card>
-          <CardHeader className="space-y-3 border-b bg-surface-2">
-            <CardTitle>{t('taxRates.listTitle')}</CardTitle>
-            {items.length > 0 && <FilterRow label={t('listView.filters.title')} search={<FilterSearchInput label={t('taxRates.city') + ' / ' + t('taxRates.region')} placeholder={t('taxRates.city') + ' / ' + t('taxRates.region')} value={query} onChange={(event) => setQuery(event.target.value)} />} />}
-          </CardHeader>
-          <CardContent>
-            {isLoading && (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                <span className="ml-2 text-muted-foreground">{t('shared.loading.defaultMessage')}</span>
-              </div>
-            )}
-
-            {isError && !isLoading && (
-              <div className="py-12 text-center">
-                <p className="text-destructive mb-4">{t('taxRates.loadError')}</p>
-                <Button
-                  variant="outline"
-                  onClick={() => refetch()}
-                  disabled={isRefetching}
-                >
-                  <RefreshCw className={`mr-2 h-4 w-4 ${isRefetching ? 'animate-spin' : ''}`} />
-                  {t('taxRates.retry')}
+  let list: ReactNode;
+  if (isLoading) {
+    list = <SkeletonLine lines={6} label={t('shared.loading.defaultMessage')} />;
+  } else if (isError) {
+    list = <ErrorState title={t('taxRates.loadError')} onRetry={() => void refetch()} />;
+  } else if (items.length === 0) {
+    list = <RegisterEmpty icon={Coins} title={t('taxRates.empty')} action={isPhone ? undefined : <Button size="sm" variant="outline" className="pointer-coarse:min-h-11" onClick={() => openForm(null)}>{t('taxRates.create')}</Button>} />;
+  } else if (visible.length === 0) {
+    list = <RegisterEmpty icon={Search} title={t('listView.noResults.title')} />;
+  } else if (isPhone) {
+    list = (
+      <RegisterList label={t('taxRates.listTitle')}>
+        {visible.map(rate => (
+          <RegisterListRow key={rate.id} name={`${rate.city} · ${rate.regionCode}`} onOpen={() => openForm(rate)}
+            facts={[
+              rate.accommodationCategory,
+              touristTaxAmountShort(rate, t),
+              rate.maxNights != null && t('touristTaxRules.maxNights', { count: rate.maxNights }),
+              t('taxRates.from', { date: formatDate(String(rate.effectiveFrom).slice(0, 10)) }),
+              season(rate),
+              verification(rate),
+            ]}
+            action={<RegisterRowActions name={rate.city} actions={[
+              { label: t('taxRates.editAction'), icon: Pencil, onSelect: () => openForm(rate) },
+              { label: t('taxRates.deleteReversible'), icon: X, danger: true, onSelect: () => setDeletingRate(rate) },
+            ]} />} />
+        ))}
+      </RegisterList>
+    );
+  } else {
+    list = (
+      <RegisterTable caption={t('taxRates.listTitle')} columns={[
+        { label: t('taxRates.cityRegion') },
+        { label: t('taxRates.ratePerNight'), end: true },
+        { label: t('taxRates.maxNights'), end: true },
+        { label: t('taxRates.effectiveFrom') },
+        { label: t('taxRates.source') },
+        { label: t('taxRates.verification') },
+        { label: t('taxRates.season') },
+        { label: t('taxRates.actions'), end: true },
+      ]}>
+        {visible.map(rate => (
+          <tr key={rate.id} className={cn('hover:bg-surface-2', formOpen && editingRate?.id === rate.id && 'bg-primary-soft shadow-[inset_3px_0_0_var(--color-primary)] hover:bg-primary-soft')}>
+            <td>
+              <span className="font-semibold">{rate.city}</span>
+              <span className="block text-xs text-muted-foreground">
+                {[rate.regionCode, rate.istatCode && `ISTAT ${rate.istatCode}`, rate.accommodationCategory].filter(Boolean).join(' · ')}
+              </span>
+            </td>
+            <td className="whitespace-nowrap text-end">{touristTaxAmountShort(rate, t)}</td>
+            <td className="text-end">{rate.maxNights ?? '—'}</td>
+            <td>{formatDate(String(rate.effectiveFrom).slice(0, 10))}</td>
+            <td data-testid={`tax-rate-source-${rate.id}`}>
+              {rate.sourceUrl ? (
+                <a href={rate.sourceUrl} target="_blank" rel="noopener noreferrer" title={rate.sourceUrl} className={cn(REGISTER_LINK, 'whitespace-nowrap')}>
+                  {t('taxRates.source')} ›<span className="sr-only">{sourceLabel(rate.sourceUrl)}</span>
+                </a>
+              ) : <span className="text-muted-foreground">{t('taxRates.noSource')}</span>}
+            </td>
+            <td data-testid={`tax-rate-verification-${rate.id}`}>
+              {rate.verificationLevel ? (
+                <RegisterPill tone={VERIFICATION_TONE[rate.verificationLevel]} title={t(`taxRates.verificationHints.${rate.verificationLevel}`)}>{verification(rate)}</RegisterPill>
+              ) : <span className="text-muted-foreground">{t('taxRates.verificationLevels.none')}</span>}
+            </td>
+            <td>{season(rate) ?? '—'}</td>
+            <td>
+              <div className="flex justify-end">
+                <Button variant="ghost" size="icon" className="size-9 pointer-coarse:size-11" title={t('taxRates.editAction')} aria-label={`${t('taxRates.editAction')} ${rate.city}`} onClick={() => openForm(rate)}>
+                  <Pencil className="size-4" aria-hidden="true" />
+                </Button>
+                <Button variant="ghost" size="icon" className="size-9 pointer-coarse:size-11" title={t('taxRates.deleteAction')} aria-label={`${t('taxRates.deleteAction')} ${rate.city}`} onClick={() => setDeletingRate(rate)}>
+                  <X className="size-4" aria-hidden="true" />
                 </Button>
               </div>
-            )}
+            </td>
+          </tr>
+        ))}
+      </RegisterTable>
+    );
+  }
 
-            {!isLoading && !isError && items.length === 0 && (
-              <EmptyState
-                icon={Coins}
-                title={t('taxRates.title')}
-                description={t('taxRates.empty')}
-                action={{
-                  label: t('taxRates.create'),
-                  onClick: () => {
-                    setEditingRate(null);
-                    setFormOpen(true);
-                  },
-                }}
-              />
-            )}
-
-            {!isLoading && !isError && items.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/40">
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                        {t('taxRates.city')}
-                      </th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                        {t('taxRates.region')}
-                      </th>
-                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                        {t('taxRates.ratePerNight')}
-                      </th>
-                      <th className="px-4 py-3 text-center font-medium text-muted-foreground">
-                        {t('taxRates.maxNights')}
-                      </th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                        {t('taxRates.effectiveFrom')}
-                      </th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                        {t('taxRates.source')}
-                      </th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                        {t('taxRates.verification')}
-                      </th>
-                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                        {t('taxRates.actions')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.length === 0 && <tr><td colSpan={9} className="p-5 text-center text-muted-foreground" role="status">{t('listView.noResults.title')}</td></tr>}
-                    {visible.map((rate) => (
-                      <tr
-                        key={rate.id}
-                        className="border-b last:border-0 hover:bg-muted/30 transition-colors"
-                      >
-                        <td className="px-4 py-3 font-medium">
-                          {rate.city}
-                          {(rate.accommodationCategory || rate.seasonStart) && (
-                            <span className="block text-xs font-normal text-muted-foreground">
-                              {[
-                                rate.accommodationCategory,
-                                rate.seasonStart && rate.seasonEnd
-                                  ? t('touristTaxRules.season', {
-                                      from: rate.seasonStart.split('-').reverse().join('/'),
-                                      to: rate.seasonEnd.split('-').reverse().join('/'),
-                                    })
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">{rate.regionCode}</td>
-                        <td className="px-4 py-3 text-right font-medium">
-                          {touristTaxAmountShort(rate, t)}
-                        </td>
-                        <td className="px-4 py-3 text-center text-muted-foreground">
-                          {rate.maxNights ?? '—'}
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          {formatDate(String(rate.effectiveFrom).slice(0, 10))}
-                        </td>
-                        <td className="px-4 py-3" data-testid={`tax-rate-source-${rate.id}`}>
-                          {rate.sourceUrl ? (
-                            <a
-                              href={rate.sourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={rate.sourceUrl}
-                              className="inline-flex items-center gap-1 text-primary hover:underline"
-                            >
-                              {sourceLabel(rate.sourceUrl)}
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          ) : (
-                            <span className="text-muted-foreground">{t('taxRates.noSource')}</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3" data-testid={`tax-rate-verification-${rate.id}`}>
-                          {rate.verificationLevel ? (
-                            <span
-                              className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-medium ${VERIFICATION_BADGE[rate.verificationLevel]}`}
-                              title={t(`taxRates.verificationHints.${rate.verificationLevel}`)}
-                            >
-                              {t(`taxRates.verificationLevels.${rate.verificationLevel}`)}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">{t('taxRates.verificationLevels.none')}</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => {
-                                setEditingRate(rate);
-                                setFormOpen(true);
-                              }}
-                              title={t('taxRates.editAction')}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setDeletingRate(rate)}
-                              title={t('taxRates.deleteAction')}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+  return (
+    <>
+      <div className="space-y-5 max-md:space-y-3">
+        <PageHeader title={t('taxRates.title')} description={t('taxRates.pageDescription')} action={isPhone ? undefined : createButton} />
+        {isPhone && createButton}
+        {items.length > 0 && <RegisterSearch value={query} onChange={setQuery} label={`${t('taxRates.city')} / ${t('taxRates.region')}`} />}
+        {isPhone || isError ? list : <PanelSection level={2} title={t('taxRates.listTitle')} className={isLoading ? undefined : 'p-0'}>{list}</PanelSection>}
       </div>
 
       <TaxRateForm
@@ -297,6 +215,7 @@ export function AdminTaxRatesPage() {
         onSubmit={handleSubmit}
         isLoading={isFormLoading}
         existing={editingRate}
+        onDelete={editingRate ? () => { setFormOpen(false); setDeletingRate(editingRate); } : undefined}
       />
 
       <ConfirmationDialog

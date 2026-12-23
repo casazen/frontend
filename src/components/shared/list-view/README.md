@@ -13,7 +13,7 @@ and on the primitives of UI-07 and UI-11 (`Dialog` that is a sheet on a phone, `
 | File | What it is |
 |---|---|
 | `list-types.ts` | the types: `ListDefinition`, `ListColumn`, `ListChip`, `ListFilter`, `ListBulkAction`, `ListBoard`, ... |
-| `define-list.ts` | `defineList(definition)`: returns it, and fails early on a definition that does not hold (more than 5 default columns, or 6 with `wideDefaultColumns`, repeated ids, a default chip that does not exist...) |
+| `define-list.ts` | `defineList(definition)`: returns it, and fails early on a definition that does not hold (more than 5 default columns, or 7 with `wideDefaultColumns`, repeated ids, a default chip that does not exist...) |
 | `list-state.ts`, `use-list-state.ts` | the state in the address (`useListState`), pure parse and write functions |
 | `list-data.ts` | search, quick filter, filters, sort of the rows (client mode) |
 | `list-csv.ts` | the CSV (quotes, BOM, `;` for Italian, protection from formulas) |
@@ -111,6 +111,16 @@ of the definition.
 columns, order, export, "Azzera i filtri", the selection of rows on a phone) is inside the panel that «Filtri» opens: a popover,
 or a sheet on a phone. The number on «Filtri» says how many filters are on. On a phone the pills go to a second line, which
 scrolls. Do not add a second row, labelled selects or tags above a list.
+
+## The lists of the staff console
+
+`singleRow: true` gives the look of the staff boards: the search, the pills with their counts and «Filtri» in one row, with the
+views, the columns, the order and the CSV inside «Filtri»; on a phone the rows are compact and the main action goes in "⋯" (unless
+it has `onPhone`). `detail.eyebrow` puts the head of those boards on the panel, with the arrows (K and J) to the next row. A page that
+has no list takes the same row with `<FilterBar>`, the same panel with `<ListPanel eyebrow nav>` and its cards with `<PanelSection>`.
+A filter other pages already link to keeps its own name in the address with `param`, the quick filter with `chipParam`. A single pill
+to press and release is a chip next to a `hidden` one; `filterNote` is a few words after the pills.
+`<ListView notice>` puts a note of the page between that row and the rows.
 
 ## The state is in the address
 

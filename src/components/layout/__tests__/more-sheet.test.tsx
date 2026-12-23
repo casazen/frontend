@@ -83,6 +83,25 @@ describe('MoreSheet (UI-04b)', () => {
       expect(within(sheet()).getByRole('link', { name: 'Guida' })).toHaveAttribute('href', '/app/admin/help');
     });
 
+    it('MoreSheet_StaffConsole_ListsEveryPageWithItsCounterThenTheAccount', () => {
+      vi.mocked(useNavCounts).mockReturnValue({ staffInvoices: 2 });
+      arrange(['admin']);
+      renderSheet('admin', '/app/admin/users');
+      open();
+
+      const nav = within(sheet()).getByRole('navigation', { name: 'Menu Console staff' });
+      expect(within(sheet()).getByTestId('sheet-account')).toHaveTextContent('Console staff · Super admin');
+      expect(within(nav).getByRole('searchbox', { name: 'Cerca nella console staff' })).toBeInTheDocument();
+      expect(within(nav).getByRole('group', { name: 'Piattaforma' })).toHaveTextContent('Cruscotto');
+      expect(within(nav).getByRole('link', { name: 'Utenti' })).toHaveAttribute('aria-current', 'page');
+      expect(within(nav).getByRole('link', { name: /Fatturazione e SDI/ })).toHaveTextContent('2');
+      const other = within(nav).getByRole('group', { name: 'Altro' });
+      expect(tiles(other)).toEqual(['Impostazioni', 'Guida', 'Profilo']);
+      expect(within(other).getByRole('group', { name: 'Lingua' })).toBeInTheDocument();
+      fireEvent.click(within(other).getByRole('button', { name: 'Esci' }));
+      expect(logout).toHaveBeenCalledTimes(1);
+    });
+
     it('MoreSheet_Closed_ShowsNothing', () => {
       arrange(['short-rent']);
       renderSheet('short-rent');

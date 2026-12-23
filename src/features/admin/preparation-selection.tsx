@@ -37,11 +37,11 @@ export function PreparationSelectionForm({ row }: { row: PreparationRow }) {
     : getProblemMessage(error, t) ?? t('preparationChoice.failed');
   return (
     <div className="space-y-2">
-      <Button type="button" variant="outline" className="min-h-11" aria-expanded={expanded} aria-controls={expanded ? group : undefined}
+      <Button type="button" variant="outline" size="sm" aria-expanded={expanded} aria-controls={expanded ? group : undefined}
         onClick={() => setExpanded(value => !value)}>
         {t(isRoom ? 'preparationChoice.openRooms' : 'preparationChoice.openStructures')}
       </Button>
-      {expanded && <form id={group} className="space-y-2" onSubmit={event => {
+      {expanded && <form id={group} className="space-y-2 text-sm" onSubmit={event => {
         event.preventDefault();
         if (selected && !save.isPending) save.mutate(selected);
       }}>
@@ -66,12 +66,12 @@ export function PreparationSelectionForm({ row }: { row: PreparationRow }) {
             <Input value={typed} maxLength={64} disabled={save.isPending} onChange={event => { setTyped(event.target.value); save.reset(); }} />
           </label>}
         </div>}
-        <Button type="submit" variant="outline" className="min-h-11" loading={save.isPending} disabled={!selected || save.isPending || save.isSuccess}>
+        <Button type="submit" variant="ink" size="sm" loading={save.isPending} disabled={!selected || save.isPending || save.isSuccess}>
           {t(isRoom ? 'preparationChoice.confirmRoom' : 'preparationChoice.confirmStructure')}
         </Button>
         {!!error && <div role="alert">
           <p>{errorMessage}</p>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => {
+          <Button type="button" variant="outline" size="sm" onClick={() => {
             setChoice(''); save.reset(); void options.refetch();
           }}>{t('preparationChoice.retry')}</Button>
         </div>}

@@ -1,3 +1,5 @@
+import { useAdminServicePaymentCounts } from '@/queries/use-admin-service-payments';
+import { PAYMENT_GROUPS } from '@/features/admin/lib/service-payment';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useContext } from 'react';
@@ -36,7 +38,7 @@ interface NavSectionTabsProps {
  *
  * A page that hangs from the entry and has a counter (`navCount`: the messages not read yet on «Messaggi», NF-61) shows its number
  * beside its name, with the same words for a screen reader as the menu has; the counter is read from the query the app already makes for
- * it. The counter of the entry itself is in the menu, not on its tab.
+ * it. The counter of the entry itself is in the menu, not on its tab, except in the staff console, whose boards show both.
  *
  * Like `NavChildLinks` it can be rendered where there is no workspace or no router, as an isolated test of a page does: without a
  * router there is nowhere to go (nothing is shown), without a workspace every page counts, and without a query client there is no
@@ -102,16 +104,24 @@ function SectionTabs({ className, pathCounts }: NavSectionTabsProps) {
   if (hasQueryClient && workspace && head.path === '/app/short-rent') {
     return <DashboardSectionTabs section={section} className={className} />;
   }
-  return hasQueryClient && head.path !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
+  return hasQueryClient && head.path !== '/app/short-rent' && countedPages(head, pages).some((page) => page.navCount) ? (
     <CountedSectionTabs section={section} className={className} current={standsFor} />
   ) : (
     <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} pathCounts={pathCounts} />
   );
 }
 
+const countsItself = (head: RouteManifestEntry) => head.context === 'admin';
+const countedPages = (head: RouteManifestEntry, pages: RouteManifestEntry[]) => (countsItself(head) ? [head, ...pages] : pages);
+
+const NO_GROUPS = {} as Record<'check', null>;
+
 function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
-  const counts = useNavCounts(section.slice(1));
-  return <SectionTabStrip section={section} counts={counts} className={className} current={current} />;
+  const [head, ...pages] = section;
+  const counts = useNavCounts(countedPages(head, pages));
+  // Read here and not with the counts of the menu, which would ask for them on every page of the console.
+  const payments = useAdminServicePaymentCounts<'check'>(pages.some(page => page.navCount === 'staffPayments') ? { check: PAYMENT_GROUPS.check } : NO_GROUPS);
+  return <SectionTabStrip section={section} counts={payments.check === undefined ? counts : { ...counts, staffPayments: payments.check }} className={className} current={current} />;
 }
 
 function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
@@ -136,13 +146,13 @@ function SectionTabStrip({ section, counts, className, current, pathCounts }: { 
 
   const ordered = [...section].sort((a, b) => tabRank(a, head) - tabRank(b, head));
   const items: RouteTabItem[] = ordered.map((page) => {
-    const count = page !== head && page.navCount ? (counts[page.navCount] ?? 0) : 0;
+    const count = (page !== head || countsItself(head)) && page.navCount ? (counts[page.navCount] ?? 0) : 0;
     return {
       ...(current ? { current: page.path === current } : {}),
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
-      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' } : {}),
+      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: countsItself(head) ? 'staff' : page.navCount === 'guestRequests' } : {}),
       ...(pathCounts?.[page.path] !== undefined ? { count: pathCounts[page.path], tone: 'neutral' as const } : {}),
     };
   });
@@ -153,6 +163,7 @@ function SectionTabStrip({ section, counts, className, current, pathCounts }: { 
       items={items}
       className={className}
       selectTestId="nav-section-select"
+      selectLabel={head.context === 'admin' ? t('nav.section') : undefined}
     />
   );
 }

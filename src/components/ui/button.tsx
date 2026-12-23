@@ -5,7 +5,7 @@ import { PRESS_FEEDBACK } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "soft" | "ink" | "danger-outline";
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | "soft" | "danger-outline" | "ink";
   size?: "default" | "sm" | "lg" | "icon";
   asChild?: boolean;
   loading?: boolean;
@@ -23,11 +23,12 @@ const variantStyles = {
   default: "cz-primary-action bg-primary text-primary-foreground hover:bg-primary/90",
   destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
   outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground v2:border-[color:var(--stone-400)]",
+  /** The confirmation inside a panel of the staff boards: the page keeps its one accent button. */
+  ink: "bg-(--ink-700) text-white hover:bg-(--ink-600)",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
   ghost: "hover:bg-accent hover:text-accent-foreground",
   link: "text-primary underline-offset-4 hover:underline",
   soft: cn(SOFT_BG, SOFT_TEXT, SOFT_HOVER_BG),
-  ink: "bg-[var(--ink-700)] text-white hover:bg-[var(--ink-600)]",
   "danger-outline": cn("border border-destructive/40 bg-background hover:bg-destructive/10", DANGER_TEXT),
 };
 

@@ -1,85 +1,69 @@
 import { useState, type ReactNode } from 'react';
-import { ExternalLink, Pencil } from 'lucide-react';
+import type { TFunction } from 'i18next';
+import { Check, Clock, ExternalLink, Search, X, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
+import { REGISTER_LINK, RegisterEmpty, RegisterList, RegisterListRow, RegisterPill, RegisterTable, type RegisterTone } from '@/features/admin/components/register-table';
+import { RegisterSearch } from '@/features/admin/components/register-search';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { deadlineShown } from '@/features/compliance/lib/istat-coverage-model';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { isHttpsAddress } from '@/lib/onboarding-panel';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import { useIstatRegions, useRereadIstatRegions } from '@/queries/use-istat-regions';
 import { ISTAT_COVERAGES, type IstatCoverage, type IstatRegionRule } from '@/types/istat.types';
 import { IstatRegionDialog } from './istat-region-dialog';
 import { territoryName } from './istat-region-form';
 
-const COVERAGE_BADGE: Record<IstatCoverage, 'success' | 'secondary' | 'warning'> = {
-  Covered: 'success',
-  NotCovered: 'secondary',
-  Unknown: 'warning',
+const COVERAGE_PILL: Record<IstatCoverage, { tone: RegisterTone; icon: LucideIcon }> = {
+  Covered: { tone: 'success', icon: Check },
+  NotCovered: { tone: 'neutral', icon: X },
+  Unknown: { tone: 'neutral', icon: Clock },
 };
 
 const coverageOf = (value: string): IstatCoverage => ISTAT_COVERAGES.find((candidate) => candidate === value) ?? 'Unknown';
 
 const rowId = (row: Pick<IstatRegionRule, 'regionIstatCode' | 'provinceCode'>): string => (row.provinceCode ? `${row.regionIstatCode}-${row.provinceCode}` : row.regionIstatCode);
 
-function TableLink({ href, label, testId }: { href: string | null; label: string; testId: string }) {
-  const { t } = useTranslation();
-  if (!isHttpsAddress(href)) return null;
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-1 font-medium text-primary-text underline underline-offset-4"
-      data-testid={testId}
-    >
-      {label}
-      <ExternalLink aria-hidden="true" className="size-3.5" />
-      <span className="sr-only">{t('istatRegions.newTab')}</span>
-    </a>
-  );
+function deadlineText(row: IstatRegionRule, t: TFunction) {
+  const deadline = deadlineShown(row);
+  return deadline.kind === 'monthly' ? t('istatRegions.deadline.monthly', { day: deadline.day }) : t(`istatRegions.deadline.${deadline.kind}`);
 }
 
 function RegionRow({ row, onEdit, busy, reading }: { row: IstatRegionRule; onEdit: () => void; busy: boolean; reading: boolean }) {
   const { t } = useTranslation();
   const coverage = coverageOf(row.octorateCoverage);
-  const deadline = deadlineShown(row);
+  const { tone, icon } = COVERAGE_PILL[coverage];
+  const newTab = <span className="sr-only">{t('istatRegions.newTab')}</span>;
 
   return (
-    <tr className="border-b align-top last:border-0" data-testid={`istat-region-row-${rowId(row)}`} data-coverage={coverage}>
-      <th scope="row" className="px-3 py-2 text-left font-medium">
-        {territoryName(row)}
-      </th>
-      <td className="px-3 py-2">
+    <tr data-testid={`istat-region-row-${rowId(row)}`} data-coverage={coverage}>
+      <th scope="row" className="px-3 py-2.5 text-start font-normal">{territoryName(row)}</th>
+      <td>
         <span data-testid={`istat-region-system-${rowId(row)}`}>{row.system?.trim() ? row.system : t('istatRegions.notStated')}</span>
-        <span className="block">
-          <TableLink href={row.portalUrl} label={t('istatRegions.portal')} testId={`istat-region-portal-link-${rowId(row)}`} />
-        </span>
+        {isHttpsAddress(row.portalUrl) && (
+          <a href={row.portalUrl} target="_blank" rel="noopener noreferrer" className={cn(REGISTER_LINK, 'ms-1.5 pointer-coarse:px-2')} data-testid={`istat-region-portal-link-${rowId(row)}`}>
+            <span className="sr-only">{t('istatRegions.portal')}</span><ExternalLink aria-hidden="true" className="size-4" />{newTab}
+          </a>
+        )}
       </td>
-      <td className="px-3 py-2">{deadline.kind === 'monthly' ? t('istatRegions.deadline.monthly', { day: deadline.day }) : t(`istatRegions.deadline.${deadline.kind}`)}</td>
-      <td className="px-3 py-2">
-        <Badge variant={COVERAGE_BADGE[coverage]} data-testid={`istat-region-coverage-${rowId(row)}`}>
-          {t(`istatRegions.coverage.${coverage}`)}
-        </Badge>
+      <td>{deadlineText(row, t)}</td>
+      <td><RegisterPill tone={tone} icon={icon} testId={`istat-region-coverage-${rowId(row)}`}>{t(`istatRegions.coverage.${coverage}`)}</RegisterPill></td>
+      <td>
+        {isHttpsAddress(row.sourceUrl) && (
+          <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer" className={REGISTER_LINK} data-testid={`istat-region-source-link-${rowId(row)}`}>{t('istatRegions.source')}{newTab}</a>
+        )}
       </td>
-      <td className="px-3 py-2" data-testid={`istat-region-verified-${rowId(row)}`}>
+      <td className={row.verifiedAt ? undefined : 'text-muted-foreground'} data-testid={`istat-region-verified-${rowId(row)}`}>
         {row.verifiedAt ? formatDate(row.verifiedAt) : t('istatRegions.neverVerified')}
       </td>
-      <td className="px-3 py-2">
-        <TableLink href={row.sourceUrl} label={t('istatRegions.source')} testId={`istat-region-source-link-${rowId(row)}`} />
-      </td>
-      <td className="px-3 py-2 text-right">
-        <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={onEdit} loading={reading} disabled={busy} data-testid={`istat-region-edit-${rowId(row)}`}>
-          <Pencil aria-hidden="true" className="mr-1 size-4" />
-          {t('istatRegions.edit')}
-          <span className="sr-only"> {territoryName(row)}</span>
+      <td className="text-end">
+        <Button type="button" variant="ghost" size="sm" className="pointer-coarse:min-h-11" onClick={onEdit} loading={reading} disabled={busy} data-testid={`istat-region-edit-${rowId(row)}`}>
+          {t('istatRegions.edit')}<span className="sr-only"> {territoryName(row)}</span>
         </Button>
       </td>
     </tr>
@@ -90,12 +74,13 @@ function RegionRow({ row, onEdit, busy, reading }: { row: IstatRegionRule; onEdi
  * «Regioni ISTAT» (E21/F01/US02/T01, decision O6, NF-44, NF-52): the table the platform staff keeps of the ISTAT communication of each region, which the hosts read from their wizard and
  * their property page. For each region (and each of the two autonomous provinces of Trentino-Alto Adige): the system of its portal, the deadline, the statistical fields it requires,
  * whether the channel manager sends it, the source the values were read from and the day they were checked. Every row starts «da verificare» and only a save, with its source, says otherwise.
- * A tab of «Conformità» in the staff console: the platform administrator's only (the server answers 403 to anyone else). A read that failed shows the error, never the rows it held before:
+ * A page of the settings of the staff console: the platform administrator's only (the server answers 403 to anyone else). A read that failed shows the error, never the rows it held before:
  * a save replaces a whole row, so it is never made from an old read.
  */
 export function IstatRegionsPage() {
   const [query, setQuery] = useState('');
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const regions = useIstatRegions();
   const reread = useRereadIstatRegions();
   const [editing, setEditing] = useState<IstatRegionRule | null>(null);
@@ -126,9 +111,7 @@ export function IstatRegionsPage() {
     );
   } else if (regions.data.length === 0) {
     body = (
-      <p className="py-6 text-center text-sm text-muted-foreground" data-testid="istat-regions-empty">
-        {t('istatRegions.empty')}
-      </p>
+      <RegisterEmpty icon={Search} title={t('istatRegions.empty')} testId="istat-regions-empty" />
     );
   } else {
     const rows = regions.data;
@@ -136,56 +119,42 @@ export function IstatRegionsPage() {
     const toVerify = rows.filter((row) => !row.verifiedAt).length;
     body = (
       <>
-        <FilterRow label={t('listView.filters.title')} search={<FilterSearchInput label={t('istatRegions.columns.region') + ' / ' + t('istatRegions.columns.system')} placeholder={t('istatRegions.columns.region') + ' / ' + t('istatRegions.columns.system')} value={query} onChange={(event) => setQuery(event.target.value)} />} />
-        <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm font-medium" data-testid="istat-regions-summary">
-          {t('istatRegions.summary', { pending: toVerify, total: rows.length })}
+        <RegisterSearch value={query} onChange={setQuery} label={t('istatRegions.columns.region') + ' / ' + t('istatRegions.columns.system')} />
+        <p className="text-[13px] md:rounded-lg md:bg-surface-2 md:px-3 md:py-2" data-testid="istat-regions-summary">
+          {t('istatRegions.summary', { count: toVerify, total: rows.length })}
         </p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm" data-testid="istat-regions-table">
-            <caption className="sr-only">{t('istatRegions.title')}</caption>
-            <thead>
-              <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {t('istatRegions.columns.region')}
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {t('istatRegions.columns.system')}
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {t('istatRegions.columns.deadline')}
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {t('istatRegions.columns.coverage')}
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {t('istatRegions.columns.verified')}
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {t('istatRegions.columns.source')}
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">
-                  {t('istatRegions.columns.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.length === 0 && <tr><td colSpan={7} className="p-5 text-center text-muted-foreground" role="status">{t('listView.noResults.title')}</td></tr>}
+        {visible.length === 0 ? (
+          <RegisterEmpty icon={Search} title={t('listView.noResults.title')} />
+        ) : isPhone ? (
+          <RegisterList label={t('istatRegions.title')} testId="istat-regions-list">
+            {visible.map((row) => (
+              <RegisterListRow key={row.id} testId={`istat-region-row-${rowId(row)}`} name={territoryName(row)} onOpen={() => void edit(row)} disabled={opening !== null}
+                facts={[row.system?.trim(), deadlineText(row, t), t(`istatRegions.coverage.${coverageOf(row.octorateCoverage)}`), row.verifiedAt ? t('istatRegions.verifiedOn', { date: formatDate(row.verifiedAt) }) : t('istatRegions.neverVerified')]}
+                action={<Button type="button" variant="outline" size="sm" className="min-h-11 shrink-0" onClick={() => void edit(row)} loading={opening === row.id} disabled={opening !== null} data-testid={`istat-region-edit-${rowId(row)}`}>
+                  {t('istatRegions.edit')}<span className="sr-only"> {territoryName(row)}</span>
+                </Button>} />
+            ))}
+          </RegisterList>
+        ) : (
+          <div className="overflow-hidden rounded-lg border bg-card">
+            <RegisterTable testId="istat-regions-table" caption={t('istatRegions.title')} columns={[
+              ...(['region', 'system', 'deadline', 'coverage', 'source', 'verified'] as const).map((key) => ({ label: t(`istatRegions.columns.${key}`) })),
+              { label: t('istatRegions.columns.actions'), end: true },
+            ]}>
               {visible.map((row) => (
                 <RegionRow key={row.id} row={row} onEdit={() => void edit(row)} busy={opening !== null} reading={opening === row.id} />
               ))}
-            </tbody>
-          </table>
-        </div>
+            </RegisterTable>
+          </div>
+        )}
       </>
     );
   }
 
   return (
-    <div className="space-y-6" data-testid="istat-regions-page">
+    <div className="space-y-5 max-md:space-y-3" data-testid="istat-regions-page">
       <PageHeader title={t('istatRegions.title')} description={t('istatRegions.description')} />
-      <Card>
-        <CardContent className="space-y-3 pt-6">{body}</CardContent>
-      </Card>
+      {body}
       {editing ? (
         <IstatRegionDialog
           key={editing.id}

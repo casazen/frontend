@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AdminSeoApi } from '@/api/admin-seo.api';
 import type {
   ApproveSeoRevisionRequest,
@@ -20,6 +20,22 @@ export function useSeoPages(params?: SeoPagesQuery) {
     queryFn: () => AdminSeoApi.listPages(params),
     placeholderData: keepPreviousData,
   });
+}
+
+const SEO_STATUSES = ['all', 'Draft', 'Reviewed'] as const;
+
+/** How many pages each review status has: one request of a single row per status, which the API answers with its total. */
+export function useSeoStatusCounts(enabled: boolean): Partial<Record<(typeof SEO_STATUSES)[number], number>> {
+  const results = useQueries({
+    queries: SEO_STATUSES.map((status) => {
+      const params: SeoPagesQuery = { page: 1, pageSize: 1, ...(status === 'all' ? {} : { legalReviewStatus: status }) };
+      return { queryKey: [ADMIN_SEO_KEY, 'pages', params], queryFn: () => AdminSeoApi.listPages(params), enabled };
+    }),
+  });
+  return Object.fromEntries(SEO_STATUSES.flatMap((status, index) => {
+    const count = results[index].data?.totalCount;
+    return count === undefined ? [] : [[status, count]];
+  }));
 }
 
 export function useSeoPageDetail(pageId: string | null) {

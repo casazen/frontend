@@ -1,278 +1,46 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarCheck, FileText, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FileText, Inbox, CalendarCheck } from 'lucide-react';
-import { platformFiscalApi as api, type PlatformBill, type PlatformScope } from '@/api/platform-fiscal.api';
-import { ListPanel } from '@/components/shared/list-view/list-panels';
-import { Field } from '@/components/ui/field';
-import { Select } from '@/components/ui/select';
-import { PlatformIssuanceActions } from '@/features/admin/components/platform-issuance-actions';
-import { PlatformInvoiceStatus } from '@/features/admin/components/platform-invoice-status';
-import { invoiceKind } from '@/features/admin/lib/platform-invoice';
-import { FilterPill, FilterRow, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
+import { platformFiscalApi as api, type PlatformBill } from '@/api/platform-fiscal.api';
 import { PageHeader } from '@/components/layout/page-header';
+import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { ListRowBody } from '@/components/shared/list-view/list-card';
+import { FilterBar } from '@/components/shared/list-view/filter-bar';
+import { ListPagination } from '@/components/shared/list-view/list-pagination';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { saveBlobAs } from '@/lib/file-download';
+import { DataView } from '@/components/ui/data-view';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { PlatformBillingHeader } from '@/features/admin/components/platform-billing-header';
+import { PlatformInvoiceStatus } from '@/features/admin/components/platform-invoice-status';
+import { PlatformPanelFooter } from '@/features/admin/components/platform-panel-actions';
+import { invoiceKind } from '@/features/admin/lib/platform-invoice';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, todayInRome, utcStayDate } from '@/lib/stay-dates';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { SdiActionDialog } from '@/features/admin/components/sdi-action-dialog';
-import { ConfirmAdminActionDialog } from '@/features/admin/components/confirm-admin-action-dialog';
+import { billMoney } from './bill-money';
+import { PilotPreview, PlatformFiscalDetail, SaveXml } from './platform-bill-detail';
 
-const baseKey = ['platform-fiscal'] as const;
-const field = 'rounded-md border border-input bg-background px-3 py-2 text-sm';
-const section = 'min-w-0 space-y-4 rounded-xl border bg-card p-4 [overflow-wrap:anywhere] sm:p-6';
-const totals = (doc: PlatformBill) => [['base', doc.net], ['vat', doc.vat], ['total', doc.total]] as const;
-const kinds = ['', 'subscription', 'commission', 'manual', 'credit'];
-const dateOnly = { dateStyle: 'medium' } as const;
-const dateAndTime = { ...dateOnly, timeStyle: 'short' } as const;
-const statuses = [
-  'queued',
-  'ready',
-  'submitted',
-  'delivered',
-  'rejected',
-  'review',
-  'failed',
-  'manual_required',
-  'manual_issued',
-  'pending',
-];
-function money(value: number, currency: string | null, lang: string) {
-  if (!currency || !/^[a-z]{3}$/i.test(currency)) return new Intl.NumberFormat(lang).format(value);
-  return new Intl.NumberFormat(lang, { style: 'currency', currency }).format(value);
-}
-function PilotPreview({ bill }: { bill: PlatformBill }) {
-  const { t, i18n } = useTranslation();
-  return (
-    <div className="space-y-1 text-sm">
-      <strong>{t('platformFiscal.pilotTitle')}</strong>
-      <p>{bill.party} · {formatRomeDateTime(bill.createdAt, i18n.language, dateOnly)}</p>
-      {bill.pilotListAmount != null && (
-        <p>{t('platformFiscal.pilotDiscount', { amount: money(bill.pilotListAmount, bill.currency, i18n.language) })}</p>
-      )}
-      <p className="font-semibold">{t('platformFiscal.pilotTotal', { amount: money(bill.total, bill.currency, i18n.language) })}</p>
-      <p className="text-muted-foreground">{t('platformFiscal.pilotNote')}</p>
-    </div>
-  );
+const PAGE_SIZE = 25;
+const KINDS = ['subscription', 'commission', 'manual', 'credit'];
+const STATUSES = ['rejected', 'manual_required', 'pending', 'failed', 'submitted', 'manual_issued', 'queued', 'ready', 'review', 'delivered'];
+const NO_FILTERS = { kind: '', status: '' };
+
+function billAmount(bill: PlatformBill) {
+  return bill.commissionAmount !== null && bill.status === 'review' && !bill.total ? bill.commissionAmount : bill.total;
 }
 
 function previousMonth() {
   const [year, month] = todayInRome(new Date()).split('-').map(Number);
   return utcStayDate(new Date(Date.UTC(year, month - 2, 1))).slice(0, 7);
 }
-function SaveXml({ scope, id, revision }: { scope: PlatformScope; id: string; revision?: number }) {
-  const { t } = useTranslation();
-  const download = useMutation({
-    mutationFn: () => api.xml(scope, id, revision),
-    onSuccess: (file) => saveBlobAs(file, 'fattura-' + id + (revision ? '-v' + revision : '') + '.xml'),
-  });
-  return (
-    <span>
-      <Button variant="outline" size="sm" loading={download.isPending} disabled={download.isPending} onClick={() => download.mutate()}>
-        {t('platformFiscal.xml')}
-      </Button>
-      {download.isError && <small role="alert">{t('platformFiscal.error')}</small>}
-    </span>
-  );
-}
-export function PlatformFiscalDetail({ id }: { id: string }) {
-  const { t, i18n } = useTranslation();
-  const cache = useQueryClient();
-  const [manual, setManual] = useState(false);
-  const { flags } = useFeatureFlags();
-  const [input, setInput] = useState('');
-  const [vatNumber, setVatNumber] = useState('');
-  const [fiscalCode, setFiscalCode] = useState('');
-  const detail = useQuery({
-    queryKey: [...baseKey, 'detail', id],
-    queryFn: () => api.detail(id),
-    refetchInterval: 15000,
-    gcTime: 0,
-  });
-  const action = useMutation({
-    mutationFn: (op: 'claim' | 'correct' | 'retry') =>
-      api.action(id, op, input.trim().toUpperCase(), vatNumber.trim(), fiscalCode.trim()),
-    onSuccess: async () => {
-      setInput('');
-      setVatNumber('');
-      setFiscalCode('');
-      await Promise.all([
-        cache.invalidateQueries({ queryKey: baseKey }),
-        cache.invalidateQueries({ queryKey: ['admin', 'platform-invoices'] }),
-        cache.invalidateQueries({ queryKey: ['admin', 'overview'] }),
-      ]);
-    },
-  });
-  const doc = detail.data?.invoice;
-  if (doc?.status === 'pilot_preview') return <PilotPreview bill={doc} />;
-  const issuing = flags.platformFiscalAutomation || doc?.hasDraft;
-  return (
-    <section className={section} aria-label={t('platformFiscal.detail')}>
-      {detail.isError && <p role="alert">{t('platformFiscal.error')}</p>}
-      {detail.isLoading && <p role="status">{t('platformFiscal.loading')}</p>}
-      {doc && detail.data && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 break-words">{doc.party} · {t('platformFiscal.' + invoiceKind(doc.kind))}</span>
-            <PlatformInvoiceStatus invoice={doc} />
-          </div>
-          {doc.commissionAmount != null && !doc.total && ['review', 'queued'].includes(doc.status) ? (
-            <p>{t('admin.billing.pendingTotal')}</p>
-          ) : (
-            <dl className="grid gap-2 sm:grid-cols-3">
-              {totals(doc).map(([label, value]) => (
-                <div key={label} className="min-w-0">
-                  <dt className="text-sm text-muted-foreground">{t('platformFiscal.' + label)}</dt>
-                  <dd className="font-semibold">{money(value, doc.currency, i18n.language)}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {!issuing && doc.status === 'delivered' && doc.sdiPreservationReceipt?.trim() && doc.sdiPreservedAt && (
-            <p className="break-all text-sm">
-              {t('eInvoice.receipt', { receipt: doc.sdiPreservationReceipt })} ·{' '}
-              {formatRomeDateTime(doc.sdiPreservedAt, i18n.language, dateAndTime)}
-            </p>
-          )}
-          {doc.origin && (
-            <p className="break-all text-sm">
-              {t('platformFiscal.origin')} · {doc.origin}
-            </p>
-          )}
-          {doc.problem && (
-            <p className="rounded-lg bg-muted p-3" role="status">
-              {t('platformFiscal.problem')} ·{' '}
-              {t([`platformFiscal.problems.${doc.problem}`, `admin.billing.tax.${doc.problem}`, `admin.fiscalSettings.results.${doc.problem}`], {
-                defaultValue: doc.problem,
-              })}
-            </p>
-          )}
-          {issuing && <PlatformIssuanceActions invoice={doc} />}
-          {!issuing && doc.status === 'rejected' && !doc.assigned && (
-            <Button disabled={action.isPending} onClick={() => action.mutate('claim')}>
-              {t('platformFiscal.claim')}
-            </Button>
-          )}
-          {!issuing && doc.status === 'rejected' && doc.assigned && !detail.data.assignedToMe && (
-            <p>{t('platformFiscal.assigned')}</p>
-          )}
-          {!issuing && doc.status === 'rejected' && detail.data.assignedToMe && (
-            <form
-              className="space-y-2"
-              onSubmit={(ev) => {
-                ev.preventDefault();
-                action.mutate('correct');
-              }}
-            >
-              <label className="block" htmlFor="correct-code">
-                {t('platformFiscal.code')}
-              </label>
-              <input
-                id="correct-code"
-                className={field}
-                value={input}
-                onChange={(ev) => setInput(ev.target.value.toUpperCase())}
-                pattern="[A-Z0-9]{7}"
-                maxLength={7}
-              />
-              <label className="block" htmlFor="correct-vat">
-                {t('platformFiscal.vatNumber')}
-              </label>
-              <input
-                id="correct-vat"
-                className={field}
-                value={vatNumber}
-                onChange={(ev) => setVatNumber(ev.target.value.toUpperCase())}
-                pattern="(IT)?[0-9]{11}"
-                maxLength={13}
-              />
-              <label className="block" htmlFor="correct-cf">
-                {t('platformFiscal.fiscalCode')}
-              </label>
-              <input
-                id="correct-cf"
-                className={field}
-                value={fiscalCode}
-                onChange={(ev) => setFiscalCode(ev.target.value.toUpperCase())}
-                pattern="([0-9]{11}|[A-Z0-9]{16})"
-                maxLength={16}
-              />
-              <p className="text-sm">{t('platformFiscal.sameNumber')}</p>
-              <Button type="submit" disabled={action.isPending || !(input || fiscalCode || vatNumber)}>
-                {t('platformFiscal.resend')}
-              </Button>
-            </form>
-          )}
-          {!issuing && doc.automated && ['review', 'failed'].includes(doc.status) && (
-            <Button disabled={action.isPending} onClick={() => action.mutate('retry')}>
-              {t('platformFiscal.retry')}
-            </Button>
-          )}
-          {doc.automated === false && !doc.hasDraft && !doc.number && !doc.dispatchState && !detail.data.attempts.length && ['manual_required', 'pending', 'failed'].includes(doc.status) && (
-            <>
-              <Button variant="outline" onClick={() => setManual(true)}>{t(issuing ? 'admin.billing.reconcile' : 'platformFiscal.manual')}</Button>
-              {manual && (
-                <SdiActionDialog
-                  invoiceId={id}
-                  description={[doc.party, doc.number || doc.origin, money(doc.total, doc.currency, i18n.language)].join(' · ')}
-                  action="manual"
-                  onClose={() => setManual(false)}
-                />
-              )}
-            </>
-          )}
-          {action.isError && <p role="alert">{t('platformFiscal.actionError')}</p>}
-          {detail.data.movements.length > 0 && (
-            <details>
-              <summary className="cursor-pointer">
-                {t('platformFiscal.movements')} ({detail.data.movements.length})
-              </summary>
-              <ul>
-                {detail.data.movements.map((m, i) => (
-                  <li key={i} className="break-all border-b py-2 text-sm">
-                    {m.date} · {t('platformFiscal.sources.' + m.source)} · {m.reference} ·{' '}
-                    {money(m.commissionCents / 100, m.currency, i18n.language)}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          {detail.data.attempts.length > 0 && (
-            <div>
-              <h3 className="font-semibold">{t('platformFiscal.history')}</h3>
-              <ul>
-                {detail.data.attempts.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
-                    <div>
-                      <b>{t('platformFiscal.version', { revision: a.revision })}</b> · {t(
-                        doc.approvedSandbox && a.status === 'delivered' ? 'admin.billing.status.simulated' : 'platformFiscal.states.' + a.status,
-                      )}
-                      <p className="break-all text-sm">
-                        {[
-                          t('platformFiscal.prepared', { time: formatRomeDateTime(a.createdAt, i18n.language, dateAndTime) }),
-                          a.submittedAt && t('platformFiscal.sent', { time: formatRomeDateTime(a.submittedAt, i18n.language, dateAndTime) }),
-                          a.transmissionId,
-                          a.errorCode,
-                          a.outcomeAt && formatRomeDateTime(a.outcomeAt, i18n.language, dateAndTime),
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                    </div>
-                    <SaveXml scope="staff" id={id} revision={a.revision} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
+
 function MonthlyClose() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const cache = useQueryClient();
   const [month, setMonth] = useState(previousMonth);
   const [confirming, setConfirming] = useState(false);
@@ -280,208 +48,270 @@ function MonthlyClose() {
     mutationFn: () => api.closeMonth(month),
     onSettled: () => setConfirming(false),
     onSuccess: () => Promise.all([
-      cache.invalidateQueries({ queryKey: baseKey }),
+      cache.invalidateQueries({ queryKey: ['platform-fiscal'] }),
       cache.invalidateQueries({ queryKey: ['admin', 'platform-invoices'] }),
       cache.invalidateQueries({ queryKey: ['admin', 'overview'] }),
       cache.invalidateQueries({ queryKey: ['admin', 'workspaces'] }),
     ]),
   });
+  const monthName = month && new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
   return (
-    <details className={section}>
-      <summary className="cursor-pointer rounded font-semibold focus-visible:ring-2 focus-visible:ring-ring">
-        <CalendarCheck className="mx-2 inline size-5 text-primary-text" aria-hidden />{t('platformFiscal.monthly')}
-      </summary>
-      <p>{t('platformFiscal.monthlyHint')}</p>
-      <form
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(ev) => {
-          ev.preventDefault();
-          setConfirming(true);
-        }}
-      >
-        <label className="min-w-0 text-sm font-medium">
-          {t('platformFiscal.period')}
-          <input
-            className={'mt-1 block max-w-full ' + field}
-            type="month"
-            value={month}
-            max={previousMonth()}
-            disabled={close.isPending}
-            required
-            onChange={(ev) => {
-              setMonth(ev.target.value);
-              close.reset();
-            }}
-          />
-        </label>
-        <Button type="submit" loading={close.isPending} disabled={!month || close.isPending}>
-          {t('platformFiscal.runClose')}
-        </Button>
-      </form>
-      {confirming && (
-        <ConfirmAdminActionDialog
-          title={t('platformFiscal.confirmClose.title', { month })}
-          description={t('platformFiscal.confirmClose.description')}
-          confirmLabel={t('platformFiscal.runClose')}
-          isPending={close.isPending}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() => close.mutate()}
-        />
-      )}
-      {close.data && <p role="status">{t('platformFiscal.created', { count: close.data.created })}</p>}
-      {close.isError && <p role="alert">{t('platformFiscal.error')}</p>}
-    </details>
+    <section aria-labelledby="monthly-close-title" className="min-w-0 rounded-lg border bg-card">
+      <div className="flex items-center gap-3 border-b px-5 py-3 max-md:border-0 max-md:px-4 max-md:pb-0">
+        <span className="cz-icon-tile size-8 bg-primary-soft text-primary-text max-md:hidden" aria-hidden="true"><CalendarCheck className="size-4" /></span>
+        <h2 id="monthly-close-title" className="text-base font-semibold">{t('platformFiscal.monthly')}</h2>
+      </div>
+      <div className="space-y-3 px-5 py-4 max-md:px-4 max-md:pt-2">
+        <p className="text-sm">{t('platformFiscal.monthlyHint')}</p>
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); setConfirming(true); }}>
+          <Field label={t('platformFiscal.period')} className="w-55 max-md:w-full">
+            <Input type="month" value={month} max={previousMonth()} disabled={close.isPending} required
+              onChange={(event) => { setMonth(event.target.value); close.reset(); }} />
+          </Field>
+          <Button type="submit" variant="ink" className="max-md:w-full" loading={close.isPending} disabled={!month || close.isPending}>
+            {t('platformFiscal.runClose')}
+          </Button>
+        </form>
+        {close.data && <Alert variant="success">{t('platformFiscal.created', { count: close.data.created })}</Alert>}
+        {close.isError && <Alert variant="danger">{t('platformFiscal.error')}</Alert>}
+      </div>
+      <ConfirmationDialog
+        open={confirming}
+        variant="ink"
+        title={t('platformFiscal.confirmClose.title', { month: monthName })}
+        description={t('platformFiscal.confirmClose.description')}
+        confirmLabel={t('platformFiscal.runClose')}
+        isLoading={close.isPending}
+        onOpenChange={(open) => { if (!open && !close.isPending) setConfirming(false); }}
+        onConfirm={async () => { await close.mutateAsync(); }}
+      />
+    </section>
   );
 }
-function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) {
+
+function RegisterFilters({ value, onApply }: { value: typeof NO_FILTERS; onApply: (next: typeof NO_FILTERS) => void }) {
+  const { t } = useTranslation();
+  const [next, setNext] = useState(value);
+  return (
+    <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); onApply(next); }}>
+      <Field label={t('platformFiscal.kind')}>
+        <Select value={next.kind} onChange={(event) => setNext({ ...next, kind: event.target.value })}>
+          <option value="">{t('platformFiscal.allKinds')}</option>
+          {KINDS.map((kind) => <option key={kind} value={kind}>{t('platformFiscal.' + invoiceKind(kind))}</option>)}
+        </Select>
+      </Field>
+      <Field label={t('platformFiscal.status')}>
+        <Select value={next.status} onChange={(event) => setNext({ ...next, status: event.target.value })}>
+          <option value="">{t('platformFiscal.allStatuses')}</option>
+          {STATUSES.map((status) => <option key={status} value={status}>{statusName(status, t)}</option>)}
+        </Select>
+      </Field>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={() => onApply(NO_FILTERS)}>{t('listView.filters.clear')}</Button>
+        <Button type="submit" variant="ink" size="sm">{t('listView.filters.show')}</Button>
+      </div>
+    </form>
+  );
+}
+
+function statusName(status: string, t: (key: string) => string) {
+  return status === 'review' ? t('admin.billing.draftFilter') : t('admin.billing.status.' + status);
+}
+
+function StaffRegister() {
   const { t, i18n } = useTranslation();
-  const [page, setPage] = useState(1),
-    [kind, setKind] = useState(''),
-    [status, setStatus] = useState(''),
-    [selected, setSelected] = useState<string | null>(null);
-  const staff = scope === 'staff';
+  const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const [filtering, setFiltering] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
   const result = useQuery({
-    queryKey: [...baseKey, scope, orgKey, page, kind, status],
-    queryFn: () => api.list(scope, page, kind, status),
-    refetchInterval: staff ? 15000 : false,
+    queryKey: ['platform-fiscal', 'staff', page, filters.kind, filters.status],
+    queryFn: () => api.list('staff', page, filters.kind, filters.status),
+    refetchInterval: 15000,
     gcTime: 0,
     refetchOnMount: 'always',
   });
-  function filter(k: string, s: string) {
-    setKind(k);
-    setStatus(s);
+  const rows = result.data?.items ?? [];
+  const at = rows.findIndex((row) => row.id === selected);
+  const bill = rows[at];
+  const kindOf = (row: PlatformBill) => t('platformFiscal.' + invoiceKind(row.kind));
+  const nameOf = (row: PlatformBill) => row.number || row.origin || kindOf(row);
+  const amountOf = (row: PlatformBill) => billMoney(billAmount(row), row.currency, i18n.language);
+  const onlyRejected = filters.status === 'rejected' && !filters.kind;
+  const filtered = Boolean(filters.kind || filters.status);
+  const apply = (next: typeof NO_FILTERS) => {
+    setFilters(next);
     setPage(1);
     setSelected(null);
-  }
-  function row(b: PlatformBill) {
-    if (b.status === 'pilot_preview') {
-      return <li key={b.id} className="border-b py-3"><PilotPreview bill={b} /></li>;
-    }
-    return (
-      <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
-        <div className="min-w-0">
-          <strong>{b.number || b.origin || t('platformFiscal.' + invoiceKind(b.kind))}</strong>
-          <p className="break-all text-sm text-muted-foreground">
-            {staff ? b.party : 'CasaZen'} · {t('platformFiscal.' + invoiceKind(b.kind))} ·{' '}
-            {b.issueDate || formatRomeDateTime(b.createdAt, i18n.language, dateOnly)}
-          </p>
-        </div>
-        {staff ? <PlatformInvoiceStatus invoice={b} /> : <span className="text-sm">{t('platformFiscal.states.' + b.status)}</span>}
-        <span className="font-semibold">
-          {money(
-            b.commissionAmount !== null && b.status === 'review' && !b.total ? b.commissionAmount : b.total,
-            b.currency,
-            i18n.language,
-          )}
-        </span>
-        {staff ? (
-          <Button size="sm" variant="outline" onClick={() => setSelected(b.id)}>
-            {t('platformFiscal.open')}
-          </Button>
-        ) : (
-          b.automated && <SaveXml scope={scope} id={b.id} />
-        )}
-      </li>
-    );
-  }
+    setFiltering(false);
+  };
+  const rejections = (className: string) => (
+    <Button size="sm" variant={onlyRejected ? 'ink' : 'outline'} aria-pressed={onlyRejected} className={className}
+      onClick={() => apply(onlyRejected ? NO_FILTERS : { kind: '', status: 'rejected' })}>
+      <TriangleAlert className="size-4" aria-hidden="true" />{t('platformFiscal.rejections')}
+    </Button>
+  );
+  const opener = (row: PlatformBill) => (
+    <button type="button" onClick={() => setSelected(row.id)}
+      className="max-w-full rounded-sm text-start font-semibold [overflow-wrap:anywhere] hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {nameOf(row)}
+    </button>
+  );
+
   return (
-    <div className="space-y-4">
-      <section className={section}>
-        <h2 className="flex items-center gap-2 text-xl font-semibold">
-          <FileText aria-hidden size={20} />
-          {t(scope === 'supplier' ? 'platformFiscal.supplierInvoices' : staff ? 'platformFiscal.register' : 'platformFiscal.mine')}
-        </h2>
-        {scope === 'supplier' && <p className="text-sm text-muted-foreground">{t('platformFiscal.supplierHint')}</p>}
-        {staff && (
-          <FilterRow
-            label={t('listView.filters.title')}
-            pillsLabel={t('platformFiscal.status')}
-            pillsTestId="platform-fiscal-status"
-            pills={['', ...statuses].map((value) => (
-              <FilterPill key={value || 'all'} aria-pressed={status === value} onClick={() => filter(kind, value)} data-testid={`platform-fiscal-status-${value || 'all'}`}>
-                {t(value === '' ? 'platformFiscal.allStatuses' : value === 'review' ? 'admin.billing.draftFilter' : 'admin.billing.status.' + value)}
-              </FilterPill>
-            ))}
-            end={
-              <FiltersMenu count={kind ? 1 : 0} onClear={kind || status ? () => filter('', '') : undefined} triggerTestId="platform-fiscal-filters-button" panelTestId="platform-fiscal-filters-panel">
-                <Field label={t('platformFiscal.kind')}>
-                  <Select value={kind} onChange={(e) => filter(e.target.value, status)}>
-                    {kinds.map((k) => (
-                      <option key={k} value={k}>
-                        {t('platformFiscal.' + (k ? invoiceKind(k) : 'allKinds'))}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <FiltersSection title={t('listView.views.button')}>
-                  <FiltersItem icon={Inbox} aria-pressed={status === 'rejected' && kind === ''} onClick={() => filter('', 'rejected')}>
-                    {t('platformFiscal.rejections')}
-                  </FiltersItem>
-                </FiltersSection>
-              </FiltersMenu>
-            }
-          />
-        )}
-        {result.isError ? (
-          <p role="alert">
-            {t('platformFiscal.error')}{' '}
-            <Button variant="outline" onClick={() => void result.refetch()}>
-              {t('platformFiscal.reload')}
-            </Button>
-          </p>
-        ) : result.isLoading ? (
-          <p>{t('platformFiscal.loading')}</p>
-        ) : result.data?.items.length ? (
-          <ul>{result.data.items.map(row)}</ul>
-        ) : (
-          <p>{t('platformFiscal.empty')}</p>
-        )}
-        {(page > 1 || (result.data?.total ?? 0) > 25) && (
-          <div className="flex gap-3">
-            <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>
-              {t('platformFiscal.previous')}
-            </Button>
-            <Button
-              variant="outline"
-              disabled={page * 25 >= (result.data?.total ?? 0)}
-              onClick={() => setPage(page + 1)}
-            >
-              {t('platformFiscal.next')}
-            </Button>
+    <section aria-labelledby="register-title" className="min-w-0 rounded-lg border bg-card max-md:space-y-3 max-md:border-0 max-md:bg-transparent">
+      <div className="flex items-center justify-between gap-3 border-b px-5 py-3 max-md:hidden">
+        <h2 id="register-title" className="text-base font-semibold">{t('platformFiscal.register')}</h2>
+        {rejections('')}
+      </div>
+      <div className="px-5 py-3 max-md:p-0">
+        <FilterBar
+          testId="register-filters"
+          search={(
+            <p className="min-w-0 text-sm text-muted-foreground">
+              {filters.kind ? t('platformFiscal.' + invoiceKind(filters.kind)) : t('platformFiscal.allKinds')} · {filters.status ? statusName(filters.status, t) : t('platformFiscal.allStatuses').toLocaleLowerCase(i18n.language)}
+            </p>
+          )}
+          filterCount={Number(Boolean(filters.kind)) + Number(Boolean(filters.status))}
+          open={filtering}
+          onOpenChange={setFiltering}
+          panel={<RegisterFilters key={String(filtering)} value={filters} onApply={apply} />}
+        />
+      </div>
+      {rejections('h-12 w-full md:hidden')}
+      <div className="overflow-clip border-t max-md:rounded-lg max-md:border max-md:bg-card [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2">
+        <DataView<PlatformBill>
+          label={t('platformFiscal.register')}
+          bare
+          rows={rows}
+          rowKey={(row) => row.id}
+          rowLabel={nameOf}
+          onRowClick={(row) => setSelected(row.id)}
+          isLoading={result.isLoading}
+          isError={result.isError}
+          error={result.error}
+          errorTitle={t('platformFiscal.loadError')}
+          onRetry={() => void result.refetch()}
+          empty={{
+            icon: FileText, title: t('platformFiscal.noDocuments'), description: t('platformFiscal.empty'),
+            action: filtered ? { label: t('listView.clear'), onClick: () => apply(NO_FILTERS) } : undefined,
+          }}
+          cardClassName="p-0"
+          renderCard={(row) => (
+            <ListRowBody title={opener(row)} actions={null}
+              content={{ title: nameOf(row), sub: [row.party, kindOf(row), amountOf(row)].join(' · '), status: <PlatformInvoiceStatus invoice={row} environment="trials" /> }} />
+          )}
+          columns={[
+            {
+              key: 'document', header: t('platformFiscal.document'), rowHeader: true, className: 'w-2/5',
+              cell: (row) => <>{opener(row)}<span className="block text-xs font-normal text-muted-foreground">{row.party}</span></>,
+            },
+            { key: 'kind', header: t('platformFiscal.kind'), cell: kindOf },
+            { key: 'status', header: t('platformFiscal.status'), cell: (row) => <PlatformInvoiceStatus invoice={row} /> },
+            { key: 'total', header: t('platformFiscal.total'), align: 'end', className: 'whitespace-nowrap', cell: amountOf },
+          ]}
+        />
+        {(result.data?.total ?? 0) > PAGE_SIZE && (
+          <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">
+            <ListPagination page={page} pageSize={PAGE_SIZE} totalCount={result.data?.total ?? 0} total={t('platformFiscal.documents', { count: result.data?.total ?? 0 })} onPageChange={(next) => { setPage(next); setSelected(null); }} />
           </div>
         )}
-      </section>
-      {staff && selected && (
+      </div>
+      {bill && (
         <ListPanel
           open
-          wide
-          onOpenChange={open => { if (!open) setSelected(null); }}
-          title={result.data?.items.find(row => row.id === selected)?.number ?? t('platformFiscal.detail')}
-          description={t('platformFiscal.register')}
+          nav
+          eyebrow={t('platformFiscal.recordEyebrow')}
+          onOpenChange={(open) => { if (!open) setSelected(null); }}
+          title={nameOf(bill)}
+          status={<PlatformInvoiceStatus invoice={bill} environment="always" />}
+          description={[bill.party, kindOf(bill), formatRomeDateTime(bill.createdAt, i18n.language, { dateStyle: 'short' })].join(' · ')}
+          onPrevious={at > 0 ? () => setSelected(rows[at - 1].id) : undefined}
+          onNext={at < rows.length - 1 ? () => setSelected(rows[at + 1].id) : undefined}
+          footer={<PlatformPanelFooter onClose={() => setSelected(null)} slotRef={setFooterSlot} />}
         >
-          <PlatformFiscalDetail key={selected} id={selected} />
+          <PlatformFiscalDetail key={bill.id} id={bill.id} footerSlot={footerSlot} />
         </ListPanel>
       )}
-    </div>
+    </section>
   );
 }
+
 export function PlatformFiscalPage() {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
+  const cache = useQueryClient();
+  const refresh = useMutation({ mutationFn: () => cache.refetchQueries({ queryKey: ['platform-fiscal'], type: 'active' }) });
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {flags.staffConsole
-        ? <PageHeader title={t('admin.billing.title')} description={t('admin.billing.description')} />
+        ? <PlatformBillingHeader refreshing={refresh.isPending} onRefresh={() => refresh.mutate()} />
         : <PageHeader title={t('platformFiscal.title')} description={t('platformFiscal.intro')} crumbs="auto" />}
       <MonthlyClose />
-      <Registry scope="staff" />
+      <StaffRegister />
     </div>
   );
 }
+
+function Registry({ scope, orgKey }: { scope: 'customer' | 'supplier'; orgKey: string }) {
+  const { t, i18n } = useTranslation();
+  const [page, setPage] = useState(1);
+  const result = useQuery({
+    queryKey: ['platform-fiscal', scope, orgKey, page],
+    queryFn: () => api.list(scope, page, '', ''),
+    gcTime: 0,
+    refetchOnMount: 'always',
+  });
+  return (
+    <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 [overflow-wrap:anywhere] sm:p-6">
+      <h2 className="flex items-center gap-2 text-xl font-semibold">
+        <FileText aria-hidden size={20} />
+        {t(scope === 'supplier' ? 'platformFiscal.supplierInvoices' : 'platformFiscal.mine')}
+      </h2>
+      {scope === 'supplier' && <p className="text-sm text-muted-foreground">{t('platformFiscal.supplierHint')}</p>}
+      {result.isError ? (
+        <p role="alert">
+          {t('platformFiscal.error')}{' '}
+          <Button variant="outline" onClick={() => void result.refetch()}>{t('platformFiscal.reload')}</Button>
+        </p>
+      ) : result.isLoading ? (
+        <p>{t('platformFiscal.loading')}</p>
+      ) : result.data?.items.length ? (
+        <ul>
+          {result.data.items.map((bill) => bill.status === 'pilot_preview' ? (
+            <li key={bill.id} className="border-b py-3"><PilotPreview bill={bill} /></li>
+          ) : (
+            <li key={bill.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
+              <div className="min-w-0">
+                <strong>{bill.number || bill.origin || t('platformFiscal.' + invoiceKind(bill.kind))}</strong>
+                <p className="break-all text-sm text-muted-foreground">
+                  CasaZen · {t('platformFiscal.' + invoiceKind(bill.kind))} · {bill.issueDate || formatRomeDateTime(bill.createdAt, i18n.language, { dateStyle: 'medium' })}
+                </p>
+              </div>
+              <span className="text-sm">{t('platformFiscal.states.' + bill.status)}</span>
+              <span className="font-semibold">{billMoney(billAmount(bill), bill.currency, i18n.language)}</span>
+              {bill.automated && <SaveXml scope={scope} id={bill.id} />}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{t('platformFiscal.empty')}</p>
+      )}
+      {(page > 1 || (result.data?.total ?? 0) > PAGE_SIZE) && (
+        <div className="flex gap-3">
+          <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>{t('platformFiscal.previous')}</Button>
+          <Button variant="outline" disabled={page * PAGE_SIZE >= (result.data?.total ?? 0)} onClick={() => setPage(page + 1)}>{t('platformFiscal.next')}</Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function SupplierPlatformInvoices() {
   const { data: supplier } = useSupplierProfile();
   if (!supplier?.orgId) return null;
-  return <Registry scope="supplier" orgKey={supplier.orgId} key={supplier.orgId} />;
+  return <Registry key={supplier.orgId} scope="supplier" orgKey={supplier.orgId} />;
 }
 
 export function CustomerPlatformInvoices({ orgKey }: { orgKey?: string }) {

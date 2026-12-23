@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { WorkspaceSdiApi, type ServiceIssuer } from '@/api/workspace-sdi.api';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
-import { Alert } from '@/components/ui/alert';
+import { PanelSection } from '@/components/shared/panel-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { FilterRow, FilterSearchInput } from '@/components/shared/filter-row';
+import { Input } from '@/components/ui/input';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { SettingsActionCard } from './settings-action-card';
+import { SettingsNotice } from './settings-notice';
+
+const rowGrid = 'grid items-center gap-x-3 gap-y-1 px-3 grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_7rem_6.5rem_11.5rem]';
 
 const issuersKey = ['admin', 'workspace-sdi', 'issuers'] as const;
 
@@ -34,38 +37,52 @@ export function ServiceIssuers({ onChange }: { onChange: () => void }) {
   const target = selected && query.data?.find(item => item.id === selected.id && item.activatedAt === selected.activatedAt);
 
   return (
-    <Card className="space-y-4 p-4 sm:p-6">
-      <h2 className="text-lg font-semibold">{t('admin.sdiService.issuers')}</h2>
-      <FilterRow
-        label={t('listView.filters.title')}
-        search={<FilterSearchInput label={t('admin.sdiService.filter')} placeholder={t('admin.sdiService.filter')} value={filter} onChange={(event) => setFilter(event.target.value)} />}
-      />
-      {revoke.isError && <Alert variant="danger">{t('admin.sdiService.revokeFailed')}</Alert>}
-      {revoke.isSuccess && <Alert variant="success">{t('admin.sdiService.revoked')}</Alert>}
+    <PanelSection level={2} title={t('admin.sdiService.issuers')}>
+      <label className="relative block md:max-w-75">
+        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input type="search" className="min-h-11 ps-9" placeholder={t('admin.sdiService.filter')} aria-label={t('admin.sdiService.filter')}
+          value={filter} onChange={event => setFilter(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />
+      </label>
+      {revoke.isError && <SettingsNotice tone="danger">{t('admin.sdiService.revokeFailed')}</SettingsNotice>}
+      {revoke.isSuccess && <SettingsNotice tone="success">{t('admin.sdiService.revoked')}</SettingsNotice>}
       {query.isLoading ? <SkeletonLine lines={3} label={t('admin.sdiService.issuers')} />
         : query.isError || !issuers ? <ErrorState title={t('admin.sdiService.loadError')} onRetry={() => void query.refetch()} />
         : !issuers.length ? <p className="text-sm text-muted-foreground">{t(term ? 'workspaceView.noMatches' : 'admin.sdiService.noIssuers')}</p>
-        : <ul className="divide-y border-t">
+        : <div role="table" aria-label={t('admin.sdiService.issuers')} className="text-sm max-md:divide-y max-md:rounded-lg max-md:border">
+          <div role="row" className={`${rowGrid} bg-surface-2 py-2.5 text-xs font-semibold text-muted-foreground max-md:hidden`}>
+            <span role="columnheader">{t('admin.sdiService.issuer')}</span>
+            <span role="columnheader">{t('admin.sdiService.used')}</span>
+            <span role="columnheader">{t('admin.sdiService.status')}</span>
+            <span role="columnheader"><span className="sr-only">{t('admin.sdiService.revoke')}</span></span>
+          </div>
           {issuers.map(item => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-              <div className="min-w-0 flex-1 basis-56">
-                <p className="break-words font-medium">{item.orgName}</p>
-                <p className="text-muted-foreground">{t('admin.sdiService.activated', {
-                  suffix: item.vatSuffix || '—', date: formatRomeDateTime(item.activatedAt, i18n.language, { dateStyle: 'medium' }),
-                })}</p>
+            <div role="row" key={item.id} className={`${rowGrid} py-2.5 md:border-b`}>
+              <div role="cell" className="min-w-0">
+                <p className="break-words font-semibold">{item.orgName}</p>
+                <p className="text-xs text-muted-foreground">{t('admin.sdiService.activated', {
+                  suffix: item.vatSuffix || '—', date: formatRomeDateTime(item.activatedAt, i18n.language, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                })}<span className="md:hidden"> · {t('admin.sdiService.sentShort', { count: item.used })}</span></p>
               </div>
-              <p>{t('admin.sdiService.sent', { used: item.used })}</p>
-              <Badge variant={item.active ? 'success' : 'outline'}>{t(item.active ? 'admin.sdiService.active' : 'admin.sdiService.paused')}</Badge>
-              <Button className="min-h-11" type="button" variant="outline" disabled={revoke.isPending}
-                aria-label={t('admin.sdiService.revokeFor', { name: item.orgName, suffix: item.vatSuffix || '—' })}
-                onClick={() => { revoke.reset(); setSelected(item); }}>{t('admin.sdiService.revoke')}</Button>
-            </li>
+              <span role="cell" className="tabular-nums max-md:hidden">{item.used}</span>
+              <span role="cell" className="max-md:col-start-1"><Badge variant={item.active ? 'success' : 'outline'} className="rounded-full">{t(item.active ? 'admin.sdiService.active' : 'admin.sdiService.paused')}</Badge></span>
+              <span role="cell" className="text-end max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 max-md:self-center">
+                <Button size="sm" className="pointer-coarse:min-h-11" type="button" variant="danger-outline" disabled={revoke.isPending} aria-haspopup="dialog"
+                  aria-label={t('admin.sdiService.revokeFor', { name: item.orgName, suffix: item.vatSuffix || '—' })}
+                  onClick={() => { revoke.reset(); setSelected(item); }}><span className="max-md:hidden">{t('admin.sdiService.revoke')}</span><span className="md:hidden">{t('admin.sdiService.revokeShort')}</span></Button>
+              </span>
+            </div>
           ))}
-        </ul>}
-      {target && <ConfirmationDialog open onOpenChange={open => { if (!open) setSelected(null); }} title={t('admin.sdiService.revoke')}
-        description={t('admin.sdiService.revokeHint', { name: target.orgName, suffix: target.vatSuffix || '—' })}
-        confirmLabel={t('admin.sdiService.revoke')} isLoading={revoke.isPending} confirmDisabled={query.isError}
-        onConfirm={() => revoke.mutate(target.id)} />}
-    </Card>
+        </div>}
+      {target && (
+        <SettingsActionCard key={target.id} title={t('admin.sdiService.revoke')} busy={revoke.isPending} onClose={() => setSelected(null)}
+          description={t('admin.sdiService.revokeHint', { name: target.orgName, suffix: target.vatSuffix || '—' })}
+          footer={<>
+            <Button type="button" size="sm" variant="outline" className="pointer-coarse:min-h-11" disabled={revoke.isPending} onClick={() => setSelected(null)}>{t('shared.cancel')}</Button>
+            <Button type="button" size="sm" variant="danger-outline" className="pointer-coarse:min-h-11" disabled={query.isError} loading={revoke.isPending}
+              onClick={() => { revoke.mutate(target.id); setSelected(null); }}>{t('admin.sdiService.revoke')}</Button>
+          </>} />
+      )}
+    </PanelSection>
   );
 }

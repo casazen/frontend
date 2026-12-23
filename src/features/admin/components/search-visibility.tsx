@@ -46,10 +46,10 @@ export function SearchVisibility() {
   const report = example ? searchExample : data;
   return (
     <Card role="region" aria-labelledby="search-title">
-      <CardContent className="space-y-4 p-4 text-sm sm:p-6">
+      <CardContent className="space-y-4 p-4 text-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="search-title" className="text-lg font-semibold">{t('admin.seo.visibility.title')}</h2>
+            <h2 id="search-title" className="font-sans text-base font-semibold tracking-normal">{t('admin.seo.visibility.title')}</h2>
             {report?.updatedAt && <p className="text-muted-foreground">{t('admin.seo.visibility.updated')} {formatRomeDateTime(report.updatedAt, i18n.language, timestampStyle)}</p>}
           </div>
           <a className="text-primary underline underline-offset-4" href="#seo-editor">{t('admin.seo.visibility.editor')}</a>

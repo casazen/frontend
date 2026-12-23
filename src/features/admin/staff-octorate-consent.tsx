@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { KeyRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { isAxiosError } from 'axios';
 import { propertyPreparationApi, type PreparationRow } from '@/api/property-activation.api';
-import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { AuthTokenUnavailableError, getHttpStatus, getProblemCode, translateErrorCode, UnexpectedApiResponseError } from '@/lib/api-errors';
 import { isHttpsAddress } from '@/lib/onboarding-panel';
@@ -93,25 +93,23 @@ export function StaffOctorateConsent({ rows }: { rows: PreparationRow[] }) {
         {completedAgency && <strong className="block">{completedAgency}</strong>}
         <span>{outcome.text}</span>
       </p>}
+      {agencies.size === 0 && !checking && !outcome && <p className="text-sm text-muted-foreground">{t('activationStaff.consent.empty')}</p>}
       {[...agencies].map(([orgId, { name, properties }]) => {
         const verified = [...properties.values()].every(row => row.status === 'Ready' || (
           row.accommodationVerifiedAt && row.lastFailedOperation !== 'RefreshPropertyToken' && row.lastFailedOperation !== 'ReadAccommodation'
         ));
         const action = (
-          <Button type="button" variant={verified ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal" disabled={checking || start.isPending}
+          <Button type="button" variant="ink" size="sm" className="h-auto min-h-9 whitespace-normal max-md:min-h-12 max-md:w-full" disabled={checking || start.isPending}
             loading={start.isPending && start.variables === orgId} onClick={() => start.mutate(orgId)}>
-            {t(verified ? 'activationStaff.consent.renew' : 'activationStaff.consent.authorize')}
+            <KeyRound className="size-4" aria-hidden="true" />{t(verified ? 'activationStaff.consent.renew' : 'activationStaff.consent.authorize')}
           </Button>
         );
         return (
-          <section key={orgId} aria-label={name} className="min-w-0 space-y-2 rounded-lg border p-4">
-            <h3 className="flex min-w-0 items-center gap-2 font-semibold">
-              <Monogram name={name} className="size-8 rounded-lg text-xs" />
-              <span className="min-w-0 break-words">{name}</span>
-            </h3>
-            <p className="text-sm text-muted-foreground">{t(verified ? 'activationStaff.consent.accessVerified' : 'activationStaff.consent.help', { name })}</p>
-            <details className="text-sm">
-              <summary className="w-fit cursor-pointer py-2">{t('activationStaff.consent.recent', { count: properties.size })}</summary>
+          <section key={orgId} aria-label={name} className="min-w-0 space-y-2 border-t pt-3 first:border-t-0 first:pt-0">
+            <h4 className="break-words text-sm font-semibold">{name}</h4>
+            <p className="text-[13px]">{t(verified ? 'activationStaff.consent.accessVerified' : 'activationStaff.consent.help', { name })}</p>
+            <details className="text-xs text-muted-foreground">
+              <summary className="w-fit cursor-pointer py-1 pointer-coarse:py-3">{t('activationStaff.consent.recent', { count: properties.size })}</summary>
               <ul className="space-y-1 py-1">
                 {[...properties].map(([id, row]) => <li key={id} className="break-words">
                   {row.propertyName} · {t('activationStaff.externalIdValue', { id })}
@@ -120,8 +118,8 @@ export function StaffOctorateConsent({ rows }: { rows: PreparationRow[] }) {
             </details>
             {verified ? (
               <details className="text-sm">
-                <summary className="w-fit cursor-pointer py-2">{t('activationStaff.consent.manage')}</summary>
-                <p className="pb-2 text-muted-foreground">{t('activationStaff.consent.help', { name })}</p>
+                <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center justify-center rounded-md border border-input bg-card px-3 py-1.5 text-center text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 max-md:min-h-12 max-md:w-full [&::-webkit-details-marker]:hidden">{t('activationStaff.consent.manage')}</summary>
+                <p className="py-2 text-[13px] text-muted-foreground">{t('activationStaff.consent.help', { name })}</p>
                 {action}
               </details>
             ) : action}

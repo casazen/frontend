@@ -1,4 +1,5 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -25,23 +26,71 @@ interface ListPanelProps {
   onCloseAutoFocus?: (event: Event) => void;
   testId?: string;
   wide?: boolean;
+  /** Where the panel is, above the title («Utenti · gestisci ruoli»): with it the panel wears the look of the staff boards. */
+  eyebrow?: string;
+  status?: ReactNode;
+  /** The row before and the row after, also with K and J; leave both out when the panel is not opened from a list. */
+  onPrevious?: () => void;
+  onNext?: () => void;
+  nav?: boolean;
 }
 
-export function ListPanel({ open, onOpenChange, title, description, children, footer, onCloseAutoFocus, testId, wide = false }: ListPanelProps) {
+const TYPING = 'input, textarea, select, [contenteditable="true"]';
+
+export function ListPanel({ open, onOpenChange, title, description, children, footer, onCloseAutoFocus, testId, wide = false, eyebrow, status, onPrevious, onNext, nav = false }: ListPanelProps) {
+  const { t } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
+  const onKeyDown = !nav ? undefined : (event: KeyboardEvent<HTMLElement>) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || (event.target instanceof Element && event.target.closest(TYPING))) return;
+    // A dialog opened from the panel is its child in React, not in the page: its keys are not for the panel.
+    if (!(event.target instanceof Node && event.currentTarget.contains(event.target))) return;
+    const go = event.key.toLowerCase() === 'k' ? onPrevious : event.key.toLowerCase() === 'j' ? onNext : undefined;
+    if (!go) return;
+    event.preventDefault();
+    go();
+  };
+  const arrows = nav ? (
+    <>
+      <Button type="button" variant="outline" size="icon" className="size-9 pointer-coarse:size-11" disabled={!onPrevious} onClick={onPrevious} aria-label={t('listView.detail.previous')}><ChevronUp className="size-4" aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" size="icon" className="size-9 pointer-coarse:size-11" disabled={!onNext} onClick={onNext} aria-label={t('listView.detail.next')}><ChevronDown className="size-4" aria-hidden="true" /></Button>
+    </>
+  ) : null;
 
   if (isPhone) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent data-testid={testId} onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogContent data-testid={testId} onCloseAutoFocus={onCloseAutoFocus} onKeyDown={onKeyDown}>
           <DialogHeader>
+            {eyebrow ? <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{eyebrow}</p> : null}
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            {status ? <div className="flex flex-wrap gap-2">{status}</div> : null}
+            <DialogDescription className="[overflow-wrap:anywhere]">{description}</DialogDescription>
           </DialogHeader>
           <div className="min-w-0">{children}</div>
           {footer ? <DialogFooter className="gap-2 sm:space-x-0">{footer}</DialogFooter> : null}
         </DialogContent>
       </Dialog>
+    );
+  }
+  if (eyebrow) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent side="right" data-testid={testId} onCloseAutoFocus={onCloseAutoFocus} onKeyDown={onKeyDown} className="w-full max-w-155 gap-0 bg-card [&>button:last-child]:right-5.5 [&>button:last-child]:top-4.5 [&>button:last-child]:flex [&>button:last-child]:size-9 [&>button:last-child]:items-center [&>button:last-child]:justify-center [&>button:last-child]:rounded-md [&>button:last-child]:border [&>button:last-child]:border-input [&>button:last-child]:opacity-100 pointer-coarse:[&>button:last-child]:size-11">
+          <SheetHeader className="border-b px-5.5 py-4.5">
+            <div className="flex min-h-9 items-center gap-2 pr-11 pointer-coarse:pr-13">
+              <p className="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{eyebrow}</p>
+              {arrows}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <SheetTitle className="text-xl [overflow-wrap:anywhere]">{title}</SheetTitle>
+              {status}
+            </div>
+            <SheetDescription className="[overflow-wrap:anywhere]">{description}</SheetDescription>
+          </SheetHeader>
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5.5 py-4.5">{children}</div>
+          {footer ? <div className="flex flex-wrap items-center justify-end gap-2 border-t bg-surface-2 px-5.5 py-3.5">{footer}</div> : null}
+        </SheetContent>
+      </Sheet>
     );
   }
   return (
@@ -78,6 +127,7 @@ function FilterField<Row>({ filter, rows, value, onChange }: FilterFieldProps<Ro
       <Field label={filter.label} id={`${baseId}-${filter.id}`}>
         <Select value={value} onChange={(event) => onChange(event.target.value)}>
           <option value="">{filter.allLabel ?? t('listView.filters.all')}</option>
+          {value && !options.some((option) => option.value === value) ? <option value={value}>{value}</option> : null}
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -152,9 +202,10 @@ interface ListFilterFormProps<Row> {
   mode: ListMode;
   onApply: (filters: Record<string, string>) => void;
   onClose: () => void;
+  extra?: ReactNode;
 }
 
-export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose }: ListFilterFormProps<Row>) {
+export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose, extra }: ListFilterFormProps<Row>) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<Record<string, string>>({ ...state.filters });
 
@@ -182,11 +233,12 @@ export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose 
       {(list.filters ?? []).map((filter) => (
         <FilterField key={filter.id} filter={filter} rows={rows} value={draft[filter.id] ?? ''} onChange={(value) => setDraft((current) => ({ ...current, [filter.id]: value }))} />
       ))}
-      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-        <Button type="button" variant="ghost" onClick={() => apply({})}>
+      {extra}
+      <div className={extra === undefined ? 'flex flex-wrap items-center justify-end gap-2 pt-1' : 'grid grid-cols-2 gap-2 [&>button]:whitespace-normal'}>
+        <Button type="button" variant={extra === undefined ? 'ghost' : 'outline'} onClick={() => apply({})}>
           {t('listView.filters.clear')}
         </Button>
-        <Button type="submit" disabled={invalid} data-testid="list-filters-apply">
+        <Button type="submit" variant={extra === undefined ? 'default' : 'ink'} disabled={invalid} data-testid="list-filters-apply">
           {count === null ? t('listView.filters.show') : t('listView.filters.showCount', { count })}
         </Button>
       </div>
@@ -326,6 +378,64 @@ export function ListSortDialog<Row>({ list, state, open, onOpenChange, onApply, 
           <DialogDescription>{t('listView.sort.description')}</DialogDescription>
         </DialogHeader>
         <SortForm list={list} state={state} onApply={onApply} onClose={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface ViewChoice {
+  id: string;
+  name: string;
+  current: boolean;
+  onSelect: () => void;
+}
+
+interface ListViewsDialogProps {
+  presets: readonly ViewChoice[];
+  saved: readonly ViewChoice[];
+  onSave?: () => void;
+  onDelete: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+}
+
+/** The views when they are opened from «Filtri»: the same choices as the menu «Viste» of the full toolbar. */
+export function ListViewsDialog({ presets, saved, onSave, onDelete, open, onOpenChange, onCloseAutoFocus }: ListViewsDialogProps) {
+  const { t } = useTranslation();
+  const groups = [
+    { id: 'presets', label: t('listView.views.presets'), views: presets },
+    { id: 'mine', label: t('listView.views.mine'), views: saved },
+  ].filter((group) => group.views.length > 0);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-sm" onCloseAutoFocus={onCloseAutoFocus} data-testid="list-views-dialog">
+        <DialogHeader>
+          <DialogTitle>{t('listView.views.button')}</DialogTitle>
+          <DialogDescription>{groups.length > 0 ? t('listView.views.chooseDescription') : t('listView.views.none')}</DialogDescription>
+        </DialogHeader>
+        {groups.map((group) => (
+          <section key={group.id} aria-label={group.label}>
+            <p className="px-2 text-sm font-medium text-foreground/70">{group.label}</p>
+            <ul>
+              {group.views.map((view) => (
+                <li key={view.id}>
+                  <button type="button" aria-current={view.current || undefined} className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-start text-sm hover:bg-muted aria-[current]:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => { view.onSelect(); onOpenChange(false); }}>
+                    <span className="min-w-0 flex-1 break-words">{view.name}</span>
+                    {view.current ? <Check className="size-4 text-primary-text" aria-hidden="true" /> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {onSave ? (
+          <DialogFooter className="gap-2 sm:space-x-0">
+            {saved.length > 0 ? <Button type="button" variant="outline" onClick={onDelete}>{t('listView.views.deleteItem')}</Button> : null}
+            <Button type="button" onClick={onSave}>{t('listView.views.saveItem')}</Button>
+          </DialogFooter>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

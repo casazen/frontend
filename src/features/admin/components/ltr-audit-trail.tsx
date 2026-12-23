@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
+import { PanelSection } from '@/components/shared/panel-section';
 import { ltrReferenceDataApi } from '@/api/ltr-reference-data.api';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatDateTime } from '@/lib/utils';
@@ -14,8 +15,7 @@ export function LtrAuditTrail({ entityId }: { entityId: string }) {
   });
 
   return (
-    <section className="space-y-2" data-testid="ltr-audit-trail">
-      <h3 className="text-sm font-medium">{t('ltrReferenceData.audit.title')}</h3>
+    <PanelSection title={t('ltrReferenceData.audit.title')} testId="ltr-audit-trail">
       {audit.isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
       {audit.isError && (
         <p className="text-sm text-destructive" role="alert">
@@ -38,6 +38,6 @@ export function LtrAuditTrail({ entityId }: { entityId: string }) {
           ))}
         </ul>
       )}
-    </section>
+    </PanelSection>
   );
 }

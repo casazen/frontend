@@ -8,23 +8,22 @@ import { ErrorRow, LoadingRows, Pager } from '@/features/admin/components/admin-
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useHostInvites, useResendHostInvite, useRevokeHostInvite } from '@/queries/use-host-invites';
-import type { HostInviteScope } from '@/api/host-invites.api';
 import { HOST_INVITE_STATES, type HostInvite, type HostInviteState } from '@/types/host-invites';
 import { HostInvitesTable } from './host-invites-table';
 
 const PAGE_SIZE = 20;
 
-export function HostInvitesList({ scope }: { scope: HostInviteScope }) {
+export function HostInvitesList() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [state, setState] = useState<HostInviteState | ''>('');
   const { input, setInput, search } = useDebouncedSearch(setPage);
   const [resending, setResending] = useState<HostInvite | null>(null);
   const [revoking, setRevoking] = useState<HostInvite | null>(null);
-  const resend = useResendHostInvite(scope);
-  const revoke = useRevokeHostInvite(scope);
+  const resend = useResendHostInvite('host');
+  const revoke = useRevokeHostInvite('host');
 
-  const { data, isLoading, isError, error, refetch } = useHostInvites(scope, {
+  const { data, isLoading, isError, error, refetch } = useHostInvites('host', {
     search: search || undefined,
     state: state || undefined,
     page,
@@ -71,7 +70,6 @@ export function HostInvitesList({ scope }: { scope: HostInviteScope }) {
       <>
         <HostInvitesTable
           invites={data.items}
-          showInviter={scope === 'admin'}
           busyInviteId={busyInviteId}
           onResend={setResending}
           onRevoke={setRevoking}

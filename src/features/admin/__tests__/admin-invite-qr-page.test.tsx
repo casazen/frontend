@@ -1,15 +1,20 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import i18n from '@/i18n/config';
 import { AdminInviteQrPage } from '../admin-invite-qr-page';
 
 describe('AdminInviteQrPage', () => {
-  it('redirects legacy generic QR entry points to the personal agency invitation form', async () => {
-    render(<MemoryRouter initialEntries={['/app/admin/invite-qr']}><Routes>
-      <Route path="/app/admin/invite-qr" element={<AdminInviteQrPage />} />
-      <Route path="/app/admin/suppliers/invite" element={<div>Invita nuova agenzia</div>} />
-    </Routes></MemoryRouter>);
-    expect(await screen.findByText('Invita nuova agenzia')).toBeInTheDocument();
-    expect(screen.queryByTestId('qr-supplier')).not.toBeInTheDocument();
+  beforeEach(async () => { await i18n.changeLanguage('it'); });
+
+  it('offers a code for suppliers and one for hosts, and puts the campaign in the address of the hosts', async () => {
+    render(<MemoryRouter><AdminInviteQrPage /></MemoryRouter>);
+    expect(await screen.findByTestId('qr-supplier-image')).toBeInTheDocument();
+    expect(screen.getByTestId('qr-supplier-url')).toHaveTextContent(/\/register$/);
+
+    fireEvent.change(screen.getByLabelText(i18n.t('admin.inviteQr.campaign')), { target: { value: 'Volantino Test' } });
+
+    expect(screen.getByTestId('qr-host-url')).toHaveTextContent('utm_campaign=volantino-test');
+    expect(screen.getByTestId('qr-host-url')).toHaveTextContent('role=host');
   });
 });

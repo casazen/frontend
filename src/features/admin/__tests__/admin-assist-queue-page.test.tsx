@@ -86,7 +86,9 @@ beforeEach(async () => {
   workspace.hasPermission = () => true;
   answerQueue({ Requested: page([request(R1, 'Requested')]), InProgress: page([request(R2, 'InProgress', { assignedToUserId: STAFF, staffNote: 'Ho chiamato il titolare.' })]) });
   vi.mocked(onboardingApi.updateAssistRequest).mockReset();
-  vi.mocked(onboardingAssistApi.getRequestDetail).mockReset();
+  vi.mocked(onboardingAssistApi.getRequestDetail).mockReset().mockImplementation((id) =>
+    Promise.resolve({ request: id === R2 ? request(R2, 'InProgress', { assignedToUserId: STAFF }) : request(id, 'Requested'), checklist: [] }),
+  );
   vi.mocked(onboardingAssistApi.revealSecret).mockReset();
   vi.mocked(toast.success).mockReset();
   vi.mocked(toast.error).mockReset();
@@ -96,6 +98,18 @@ afterEach(() => {
   cleanup();
 });
 
+async function openRequest(id = R1) {
+  fireEvent.click(within(await screen.findByTestId(`assist-row-${id}`)).getByTestId('assist-row-open'));
+  return screen.findByTestId('assist-detail-dialog');
+}
+
+/** Presses an action of the open panel and gives back its confirmation. */
+function ask(key: 'take' | 'done' | 'cancel') {
+  fireEvent.click(screen.getByTestId(`assist-${key}`));
+  return screen.getByRole('dialog', { name: i18n.t(`onboardingPlan.assist.actions.${key}.title`) });
+}
+const confirmButton = (dialog: HTMLElement, key: 'take' | 'done' | 'cancel') => within(dialog).getByRole('button', { name: i18n.t(`onboardingPlan.assist.actions.${key}.confirm`) });
+
 describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests (E10/F03/US03/T03)', () => {
   it('AdminAssistQueuePage_WithoutThePermissionOfTheStaffQueue_SaysThereIsNoAccessAndSendsNoRequest', async () => {
     workspace.hasPermission = () => false;
@@ -104,7 +118,7 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     expect(await screen.findByTestId('assist-no-access')).toHaveTextContent(i18n.t('onboardingPlan.assist.noAccess'));
     expect(onboardingApi.listAssistQueue).not.toHaveBeenCalled();
     expect(onboardingApi.updateAssistRequest).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('assist-filter')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('assist-filters')).not.toBeInTheDocument();
   });
 
   it('AdminAssistQueuePage_ByDefault_ListsTheOpenRequestsToTakeAndInProgressPagedByTheServer', async () => {
@@ -123,17 +137,15 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     expect(within(row).getByTestId('assist-row-status')).toHaveTextContent(i18n.t('onboardingPlan.assist.status.requested'));
     expect(within(row).getByTestId('assist-row-when')).toHaveTextContent('2026');
     expect(screen.getByTestId('assist-notes')).toHaveTextContent(i18n.t('onboardingPlan.assist.hostSees'));
-    expect(screen.getByTestId('assist-notes')).toHaveTextContent(i18n.t('onboardingPlan.assist.askTheUser'));
     const taken = within(inProgress).getByTestId(`assist-row-${R2}`);
-    expect(within(taken).getByTestId('assist-row-id-assigned')).toHaveTextContent(STAFF.slice(0, 8));
-    expect(within(taken).getByTestId('assist-row-id-assigned')).not.toHaveTextContent(STAFF);
     expect(within(taken).getByTestId('assist-row-note')).toHaveTextContent('Ho chiamato il titolare.');
   });
 
   it('AdminAssistQueuePage_WithTheRowsAndADialogOpen_HasNoAccessibilityViolationAxeCanFind', async () => {
     const { container } = renderPage();
-    fireEvent.click(await screen.findByTestId('assist-row-take'));
-    await screen.findByTestId('assist-dialog-take');
+    await openRequest();
+    await screen.findByTestId('assist-checklist');
+    ask('take');
 
     await expectNoAxeViolations(container);
     await expectNoAxeViolations(document.body);
@@ -217,9 +229,10 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     expect(onboardingApi.listAssistQueue).toHaveBeenCalledWith({ status: 'Done', page: 1, pageSize: 25 });
     const row = within(rows).getByTestId(`assist-row-${R3}`);
     expect(within(row).getByTestId('assist-row-status')).toHaveTextContent(i18n.t('onboardingPlan.assist.status.done'));
-    expect(within(row).queryByRole('button', { name: i18n.t('onboardingPlan.assist.actions.take.label') })).not.toBeInTheDocument();
-    expect(within(row).queryByTestId('assist-row-done')).not.toBeInTheDocument();
-    expect(within(row).queryByTestId('assist-row-cancel')).not.toBeInTheDocument();
+    vi.mocked(onboardingAssistApi.getRequestDetail).mockResolvedValue({ request: request(R3, 'Done'), checklist: [] });
+    await openRequest(R3);
+    for (const key of ['take', 'done', 'cancel']) expect(screen.queryByTestId(`assist-${key}`)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('assist-note')).not.toBeInTheDocument();
   });
 
   it('AssistRequestRow_ADoneRequest_SaysHowItWasClosedAndOneWithNoOutcomeRecordedDoesNotGuess', async () => {
@@ -305,6 +318,10 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
 
       const panel = await screen.findByTestId('assist-detail-dialog');
       expect(await within(panel).findByTestId('assist-checklist')).toBeInTheDocument();
+      expect(within(panel).getByRole('button', { name: i18n.t('listView.detail.previous') })).toBeDisabled();
+      fireEvent.click(within(panel).getByRole('button', { name: i18n.t('listView.detail.next') }));
+      await waitFor(() => expect(onboardingAssistApi.getRequestDetail).toHaveBeenCalledWith(R2));
+      expect(within(await screen.findByTestId('assist-detail-dialog')).getByRole('button', { name: i18n.t('listView.detail.next') })).toBeDisabled();
     });
 
     it('AssistRequestRow_OpenTheRequest_ReadsItsChecklistFromTheServerAndOpensNoCredentialBeforeAReason', async () => {
@@ -365,108 +382,102 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
 
     const row = await screen.findByTestId(`assist-row-${R1}`);
     expect(within(row).getByTestId('assist-row-status')).toHaveAttribute('data-state', 'unknown');
-    expect(within(row).queryByTestId('assist-row-take')).not.toBeInTheDocument();
-    expect(within(row).queryByTestId('assist-row-done')).not.toBeInTheDocument();
+    vi.mocked(onboardingAssistApi.getRequestDetail).mockResolvedValue({ request: request(R1, 'Quarantined' as never), checklist: [] });
+    await openRequest();
+    expect(screen.queryByTestId('assist-take')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('assist-done')).not.toBeInTheDocument();
   });
 
-  it('AssistRequestRow_IdentifiersAreShortAndCopyWholeAndNothingMoreThanTheBackendSendsIsShown', async () => {
+  it('AssistRequestPanel_Identifiers_AreWholeAndCopiedWithAPress', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     renderPage();
+    expect((await screen.findByTestId(`assist-row-${R1}`)).textContent).not.toMatch(/password|token|secret|credenzial/i);
 
-    const row = await screen.findByTestId(`assist-row-${R1}`);
-    expect(within(row).getByTestId('assist-row-id-request')).toHaveTextContent(R1.slice(0, 8));
-    expect(within(row).getByTestId('assist-row-id-request')).not.toHaveTextContent(R1);
-    fireEvent.click(within(within(row).getByTestId('assist-row-id-request')).getByRole('button'));
+    await openRequest(R2);
+    const ids = await screen.findByTestId('assist-detail-ids');
+    fireEvent.click(within(ids).getByText(R2));
 
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(R1));
-    expect(toast.success).toHaveBeenCalledWith(i18n.t('onboardingPlan.assist.copied'));
-    expect(row.textContent).not.toMatch(/password|token|secret|credenzial/i);
-    expect(within(row).queryByTestId('assist-row-id-draft')).not.toBeInTheDocument();
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(R2));
+    expect(within(ids).getByText(ORG)).toBeInTheDocument();
+    expect(within(ids).getByText(STAFF)).toBeInTheDocument();
+    expect(ids).not.toHaveTextContent(i18n.t('onboardingPlan.assist.ids.draft'));
   });
 
-  it('AssistRequestRow_PrendiInCarico_OpensTheDialogWithTheCounterAndSendsTheStatusAndTheNote', async () => {
+  it('AssistRequestPanel_PrendiInCarico_AsksToConfirmThenSendsTheStatusAndTheNote', async () => {
     vi.mocked(onboardingApi.updateAssistRequest).mockResolvedValue(request(R1, 'InProgress'));
     renderPage();
+    const panel = await openRequest();
 
-    fireEvent.click(await screen.findByTestId('assist-row-take'));
-
-    const dialog = await screen.findByTestId('assist-dialog-take');
-    expect(within(dialog).getByTestId('assist-note-counter')).toHaveTextContent('0/500');
-    expect(dialog).toHaveTextContent(i18n.t('onboardingPlan.assist.note.hint'));
-    expect(within(dialog).getByTestId('assist-note')).toHaveAttribute('maxlength', '500');
-    fireEvent.change(within(dialog).getByTestId('assist-note'), { target: { value: 'Chiamo il titolare oggi.' } });
-    expect(within(dialog).getByTestId('assist-note-counter')).toHaveTextContent('24/500');
-    fireEvent.click(within(dialog).getByTestId('assist-dialog-confirm'));
+    expect(within(panel).getByTestId('assist-note-counter')).toHaveTextContent('0/500');
+    expect(panel).toHaveTextContent(i18n.t('onboardingPlan.assist.note.hint'));
+    expect(within(panel).getByTestId('assist-note')).toHaveAttribute('maxlength', '500');
+    fireEvent.change(within(panel).getByTestId('assist-note'), { target: { value: 'Chiamo il titolare oggi.' } });
+    expect(within(panel).getByTestId('assist-note-counter')).toHaveTextContent('24/500');
+    const dialog = ask('take');
+    expect(within(dialog).getByTestId('assist-confirm-note')).toHaveTextContent('Chiamo il titolare oggi.');
+    expect(onboardingApi.updateAssistRequest).not.toHaveBeenCalled();
+    fireEvent.click(confirmButton(dialog, 'take'));
 
     await waitFor(() => expect(onboardingApi.updateAssistRequest).toHaveBeenCalledWith(R1, { status: 'inProgress', note: 'Chiamo il titolare oggi.' }));
-    await waitFor(() => expect(screen.queryByTestId('assist-dialog-take')).not.toBeInTheDocument());
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
     expect(toast.success).toHaveBeenCalledWith(i18n.t('onboardingPlan.assist.updated'));
+    expect(screen.getByTestId('assist-note')).toHaveValue('');
     await waitFor(() => expect(vi.mocked(onboardingApi.listAssistQueue).mock.calls.length).toBeGreaterThan(2));
   });
 
-  it('AssistRequestRow_NoNote_SendsTheStatusAloneAndSegnaComeFattaAndAnnullaAreOfferedToo', async () => {
+  it('AssistRequestPanel_NoNote_SendsTheStatusAloneAndARequestInProgressIsNotTakenAgain', async () => {
     vi.mocked(onboardingApi.updateAssistRequest).mockResolvedValue(request(R2, 'Done'));
     renderPage();
-    const taken = await screen.findByTestId(`assist-row-${R2}`);
-    expect(within(taken).queryByTestId('assist-row-take')).not.toBeInTheDocument();
-    expect(within(taken).getByTestId('assist-row-cancel')).toBeInTheDocument();
+    await openRequest(R2);
+    expect(screen.queryByTestId('assist-take')).not.toBeInTheDocument();
+    expect(screen.getByTestId('assist-cancel')).toBeInTheDocument();
 
-    fireEvent.click(within(taken).getByTestId('assist-row-done'));
-    fireEvent.click(within(await screen.findByTestId('assist-dialog-done')).getByTestId('assist-dialog-confirm'));
+    fireEvent.click(confirmButton(ask('done'), 'done'));
 
     await waitFor(() => expect(onboardingApi.updateAssistRequest).toHaveBeenCalledWith(R2, { status: 'done' }));
   });
 
-  it('AssistRequestRow_ANoteWithAnEmailAddress_IsRefusedAndTheServerMessageIsShownUnderTheFieldWhileTheDialogStaysOpen', async () => {
+  it('AssistRequestPanel_ANoteWithAnEmailAddress_IsRefusedAndTheServerMessageIsShownUnderTheFieldWithTheNoteKept', async () => {
     vi.mocked(onboardingApi.updateAssistRequest).mockRejectedValue(problemError(422, { code: 'assist_note_invalid', detail: 'La nota non può contenere un indirizzo email.' }));
     renderPage();
+    await openRequest();
+    fireEvent.change(screen.getByTestId('assist-note'), { target: { value: 'scrivimi a mario@example.com' } });
+    fireEvent.click(confirmButton(ask('take'), 'take'));
 
-    fireEvent.click(await screen.findByTestId('assist-row-take'));
-    const dialog = await screen.findByTestId('assist-dialog-take');
-    fireEvent.change(within(dialog).getByTestId('assist-note'), { target: { value: 'scrivimi a mario@example.com' } });
-    fireEvent.click(within(dialog).getByTestId('assist-dialog-confirm'));
-
-    expect(await within(dialog).findByTestId('assist-note-error')).toHaveTextContent('La nota non può contenere un indirizzo email.');
-    expect(within(dialog).getByTestId('assist-note')).toHaveAttribute('aria-invalid', 'true');
-    expect(within(dialog).getByTestId('assist-note')).toHaveValue('scrivimi a mario@example.com');
+    expect(await screen.findByTestId('assist-note-error')).toHaveTextContent('La nota non può contenere un indirizzo email.');
+    expect(screen.getByTestId('assist-note')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByTestId('assist-note')).toHaveValue('scrivimi a mario@example.com');
     expect(toast.success).not.toHaveBeenCalled();
-    expect(within(dialog).getByTestId('assist-dialog-confirm')).toBeEnabled();
+    await waitFor(() => expect(screen.getByTestId('assist-take')).toBeEnabled());
   });
 
-  it('AssistRequestRow_WhileAnUpdateIsOnItsWay_EveryActionOfEveryRowIsOffAndASecondPressSendsNothing', async () => {
+  it('AssistRequestPanel_WhileAnUpdateIsOnItsWay_EveryActionIsOffAndASecondPressSendsNothing', async () => {
     let finish: (value: AdminAssistRequest) => void = () => undefined;
-    vi.mocked(onboardingApi.updateAssistRequest).mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    );
+    vi.mocked(onboardingApi.updateAssistRequest).mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
     renderPage();
-    fireEvent.click(await screen.findByTestId('assist-row-take'));
-    const dialog = await screen.findByTestId('assist-dialog-take');
-    const confirm = within(dialog).getByTestId('assist-dialog-confirm');
+    await openRequest();
+    const dialog = ask('take');
+    const confirm = confirmButton(dialog, 'take');
 
     fireEvent.click(confirm);
     fireEvent.click(confirm);
 
     await waitFor(() => expect(onboardingApi.updateAssistRequest).toHaveBeenCalledTimes(1));
-    expect(within(dialog).getByTestId('assist-dialog-cancel')).toBeDisabled();
-    expect(screen.getByTestId(`assist-row-${R2}`).querySelector('[data-testid="assist-row-done"]')).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: i18n.t('onboardingPlan.assist.dialogCancel') })).toBeDisabled();
+    expect(screen.getByTestId('assist-done')).toBeDisabled();
     finish(request(R1, 'InProgress'));
-    await waitFor(() => expect(screen.queryByTestId('assist-dialog-take')).not.toBeInTheDocument());
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
     expect(onboardingApi.updateAssistRequest).toHaveBeenCalledTimes(1);
   });
 
-  it('AssistRequestRow_SomebodyClosedItFirst_SaysSoUnderTheNoteAndTheQueueIsReadAgain', async () => {
+  it('AssistRequestPanel_SomebodyClosedItFirst_SaysSoAndTheQueueIsReadAgain', async () => {
     vi.mocked(onboardingApi.updateAssistRequest).mockRejectedValue(problemError(409, { code: 'assist_request_closed', detail: 'La richiesta è già chiusa.' }));
     renderPage();
-    fireEvent.click(await screen.findByTestId('assist-row-take'));
-    const dialog = await screen.findByTestId('assist-dialog-take');
+    await openRequest();
+    fireEvent.click(confirmButton(ask('take'), 'take'));
 
-    fireEvent.click(within(dialog).getByTestId('assist-dialog-confirm'));
-
-    expect(await within(dialog).findByTestId('assist-note-error')).toHaveTextContent('La richiesta è già chiusa.');
+    expect(await screen.findByText('La richiesta è già chiusa.')).toHaveAttribute('role', 'alert');
     await waitFor(() => expect(vi.mocked(onboardingApi.listAssistQueue).mock.calls.length).toBeGreaterThan(2));
   });
 });

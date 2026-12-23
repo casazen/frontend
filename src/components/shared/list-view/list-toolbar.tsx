@@ -1,69 +1,22 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ArrowUpDown, Bookmark, Check, Columns3, Download, LayoutList, ListChecks, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FilterPill, FilterRow, FilterSearchInput, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
+import { FilterPill, FilterRow, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { toastUndo } from '@/lib/toast-undo';
 import { chipCount } from './list-data';
 import { activeFilterCount, isRefined, isSameView, presetToState, readListState, viewQuery } from './list-state';
 import { ListColumnsDialog, ListDeleteViewsDialog, ListFilterForm, ListSaveViewDialog, ListSortDialog } from './list-panels';
+import { ListFilterRow } from './list-filter-row';
+import { ListSearchBox } from './list-search-box';
 import { useReturnFocus } from './use-return-focus';
 import type { ListDefinition, ListMode } from './list-types';
 import type { UseListState } from './use-list-state';
 import type { UseSavedViews } from './use-saved-views';
 
-export const SEARCH_DEBOUNCE_MS = 350;
 const VIEW_GROUP = 'pt-1 text-xs text-foreground/70';
-
-interface SearchBoxProps {
-  label: string;
-  placeholder: string;
-  value: string;
-  onCommit: (q: string) => void;
-}
-
-function SearchBox({ label, placeholder, value, onCommit }: SearchBoxProps) {
-  const [draft, setDraft] = useState(value);
-  const [sent, setSent] = useState(value);
-  const [seen, setSeen] = useState(value);
-  if (value !== seen) {
-    setSeen(value);
-    if (value !== sent) {
-      setDraft(value);
-      setSent(value);
-    }
-  }
-
-  const commit = useRef(onCommit);
-  useEffect(() => {
-    commit.current = onCommit;
-  });
-  useEffect(() => {
-    if (draft === sent) return;
-    const timer = setTimeout(() => {
-      setSent(draft);
-      commit.current(draft);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [draft, sent]);
-
-  return (
-    <form
-      role="search"
-      onSubmit={(event: FormEvent) => {
-        event.preventDefault();
-        if (draft !== sent) {
-          setSent(draft);
-          onCommit(draft);
-        }
-      }}
-    >
-      <FilterSearchInput label={label} name="q" value={draft} placeholder={placeholder} onChange={(event) => setDraft(event.target.value)} />
-    </form>
-  );
-}
 
 type PanelName = 'filters' | 'columns' | 'sort' | 'save-view' | 'delete-views';
 
@@ -84,7 +37,11 @@ export interface ListToolbarProps<Row> {
   onToggleSelectMode: () => void;
 }
 
-export function ListToolbar<Row>({
+export function ListToolbar<Row>(props: ListToolbarProps<Row>) {
+  return props.list.singleRow ? <ListFilterRow {...props} /> : <SharedFilterRow {...props} />;
+}
+
+function SharedFilterRow<Row>({
   list,
   listState,
   rows,
@@ -136,7 +93,7 @@ export function ListToolbar<Row>({
       <FilterRow
         label={t('listView.filters.title')}
         start={filterStart}
-        search={list.search ? <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} /> : null}
+        search={list.search ? <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} /> : null}
         pillsLabel={t('listView.chips.label')}
         pillsTestId="list-chips"
         pills={
