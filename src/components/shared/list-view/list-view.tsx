@@ -1,7 +1,7 @@
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, Inbox, ListFilter, SearchX } from 'lucide-react';
+import { Download, Inbox, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
@@ -15,7 +15,6 @@ import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
-import { isAccountList } from './account-lists';
 import { ListBoardView } from './list-board';
 import { ListBulkBar, type ListBulkBarAction } from './list-bulk-bar';
 import { ListCardBody, ListRowBody, SwipeSurface, type BuiltCard } from './list-card';
@@ -53,12 +52,12 @@ export interface ListViewProps<Row> {
   onRetry?: () => void;
   totalCount?: number;
   pageSize?: number;
+  filterStart?: ReactNode;
+  filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   viewsScope?: ListViewsScope | null;
   testId?: string;
   className?: string;
-  /** What the page adds to the row of the filters, before their button. */
-  toolbarExtra?: ReactNode;
   /** What the page has to say about the whole list, between the filters and the rows. */
   notice?: ReactNode;
 }
@@ -103,11 +102,12 @@ export function ListView<Row>({
   onRetry,
   totalCount,
   pageSize,
+  filterStart,
+  filterPills,
   chipCounts,
   viewsScope,
   testId,
   className,
-  toolbarExtra,
   notice,
 }: ListViewProps<Row>) {
   const { t, i18n } = useTranslation();
@@ -136,8 +136,7 @@ export function ListView<Row>({
   const detailRow = localDetail && detailKey !== null ? rows.find((row) => list.rowKey(row) === detailKey) : undefined;
   const singleRow = list.singleRow === true;
   const detailAt = detailRow ? shown.indexOf(detailRow) : -1;
-  const accountList = isAccountList(list.key);
-  const flat = list.key === 'bookings' || list.key === 'properties' || accountList;
+  const flat = list.key === 'bookings' || list.key === 'properties';
   const canOpen = Boolean(list.detail) || Boolean(list.rowHref);
 
   const openRow = (row: Row, from: HTMLElement | null) => {
@@ -164,14 +163,14 @@ export function ListView<Row>({
   const opener = (row: Row, children: ReactNode): ReactNode => {
     if (list.detail) {
       return (
-        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center py-2 -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
+        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
           {children}
         </button>
       );
     }
     const href = list.rowHref?.(row);
     return href ? (
-      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center py-2 -my-2')}>
+      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')}>
         {children}
       </Link>
     ) : (
@@ -445,10 +444,9 @@ export function ListView<Row>({
     <p
       role="status"
       aria-live="polite"
-      className={cn(accountList && shown.length === among && 'sr-only', 'flex items-center gap-2 border-b text-sm font-semibold tabular-nums', inCard ? 'px-4 py-3 md:px-5 md:py-4 md:text-base' : 'bg-surface-2 px-4 py-2')}
+      className={cn('tabular-nums', inCard ? 'border-b px-4 py-3 text-sm font-semibold md:px-5 md:py-4 md:text-base' : 'text-xs text-(--stone-600)')}
       data-testid="list-count"
     >
-      {inCard ? null : <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />}
       {countText}
     </p>
   ) : null;
@@ -458,16 +456,16 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 text-card-foreground', flat
-        ? '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11'
-        : singleRow ? 'space-y-4' : 'overflow-clip rounded-lg border bg-card', className)}
+      className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', singleRow && 'space-y-4', className)}
     >
-      {nothingAtAll ? null : (
+      {nothingAtAll && !filterStart && !filterPills ? null : (
         <ListToolbar
           list={list}
           listState={listState}
           rows={rows}
           chipRows={chipRows}
+          filterStart={filterStart}
+          filterPills={filterPills}
           chipCounts={chipCounts}
           mode={mode}
           savedViews={savedViews}
@@ -476,19 +474,17 @@ export function ListView<Row>({
           hasBulk={hasBulk}
           selectMode={selectMode}
           onToggleSelectMode={toggleSelectMode}
-          toolbarExtra={toolbarExtra}
         />
       )}
 
-      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : inCard ? null : count}
+      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : null}
 
       {notice}
 
-      {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
-
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', (inCard || accountList) && 'rounded-lg border', singleRow && 'overflow-clip rounded-lg border bg-card [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2', isRefreshing && 'opacity-60')}>
+      <div className={cn('min-w-0 overflow-clip rounded-lg border bg-card', singleRow && '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2')}>
+        {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
         {inCard ? count : null}
-        {content}
+        <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
         {singleRow && showCount && shown.length > 0 ? (
           <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">
             <ListPagination page={state.page} pageSize={mode === 'server' && pageSize ? pageSize : Math.max(total, 1)} totalCount={total} onPageChange={listState.setPage} total={countText} />
@@ -496,9 +492,10 @@ export function ListView<Row>({
         ) : null}
       </div>
 
-      {!singleRow && showCount && mode === 'server' && pageSize ? (
-        <div className="flex justify-end border-t bg-surface-2 px-4 py-3">
-          <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} />
+      {!singleRow && showCount && !(inCard && mode === 'client') ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+          {inCard ? null : count}
+          {mode === 'server' && pageSize ? <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} /> : null}
         </div>
       ) : null}
 

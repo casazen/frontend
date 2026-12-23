@@ -17,7 +17,8 @@ import {
 } from '@/features/public-booking/confirmation/confirmation-model';
 import { NextSteps } from '@/features/public-booking/confirmation/next-steps';
 import { ResumePayment } from '@/features/public-booking/confirmation/resume-payment';
-import { StayTicket } from '@/features/public-booking/confirmation/stay-ticket';
+import { BookingCode } from '@/features/public-booking/confirmation/booking-code';
+import { OutcomeChip, StayTicket } from '@/features/public-booking/confirmation/stay-ticket';
 import type { ClientPaymentStatus, OutcomeView } from '@/features/public-booking/checkout-outcome';
 import { useSiteMoney } from '@/features/public-site/hooks/use-site-money';
 import { buildGuestBookingsPath, buildPropertyPageUrl } from '@/lib/booking-url';
@@ -112,6 +113,11 @@ export function ConfirmationScreen({
       <ArrowRight aria-hidden />
     </Link>
   );
+  const manageButton = (
+    <Link to={manageHref} className={CTA} data-testid="checkout-outcome-manage">
+      {t('siteConfirm.action.manage')}
+    </Link>
+  );
   const writeAction = (primary: boolean) =>
     writeHref ? (
       <a href={writeHref} className={primary ? CTA : CTA_QUIET} data-testid="checkout-outcome-write">
@@ -182,11 +188,12 @@ export function ConfirmationScreen({
       );
       actions = (
         <>
-          <button type="button" className={CTA} onClick={() => setCalendarOpen(true)} data-testid="add-to-calendar">
+          <button type="button" className={CTA_QUIET} onClick={() => setCalendarOpen(true)} data-testid="add-to-calendar">
             <CalendarPlus aria-hidden />
             {t('siteConfirm.action.calendar')}
           </button>
-          {manageLink}
+          {writeAction(false)}
+          {manageButton}
         </>
       );
       break;
@@ -354,7 +361,7 @@ export function ConfirmationScreen({
       {writeLabel}
     </a>
   ) : null;
-  const showHost = steps.length > 0 && hostLabel !== '' && (hostWrite !== null || publicPhone !== null);
+  const showHost = steps.length > 0 && hostLabel !== '' && (publicPhone !== null || (hostWrite !== null && view !== 'confirmed'));
 
   const calendarStay: CalendarStay = {
     code: outcome.bookingCode,
@@ -385,11 +392,13 @@ export function ConfirmationScreen({
 
       <ConfirmationHero
         seal={seal}
+        badge={<OutcomeChip view={view} />}
+        reference={outcome.bookingCode ? <BookingCode code={outcome.bookingCode} /> : null}
         title={title}
         titleRef={titleRef}
         lead={lead}
         actions={actions}
-        aside={<StayTicket outcome={outcome} property={property} view={view} variant={variant} />}
+        aside={<StayTicket outcome={outcome} property={property} variant={variant} />}
       />
 
       <NextSteps

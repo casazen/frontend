@@ -108,6 +108,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function chooseSort(value: string) {
+  fireEvent.click(screen.getByTestId('search-filters-open'));
+  fireEvent.change(screen.getByTestId('search-sort'), { target: { value } });
+  fireEvent.click(screen.getByTestId('search-filters-apply'));
+}
+
 describe('the results in the frame (AC1)', () => {
   it('embedBooking_Renders_TheBarTheFiltersTheCardsAndTheMap_FromTheOneStaysCallOfTheSite', async () => {
     stubViewportWidth(1280);
@@ -119,10 +125,9 @@ describe('the results in the frame (AC1)', () => {
     const bar = screen.getByTestId('search-bar');
     expect(within(bar).getByRole('button', { name: 'Cerca' })).toBeInTheDocument();
     await waitFor(() => expect(bar.querySelector('[data-field="where"]')).not.toBeNull());
-    expect(bar.querySelector('[data-field="when"]')).toHaveTextContent('10 dic – 13 dic');
+    expect(bar.querySelector('[data-field="when"]')).toHaveTextContent('Arrivo10 dicPartenza13 dic');
     expect(bar.querySelector('[data-field="who"]')).toHaveTextContent('2 ospiti');
-    expect(screen.getByTestId('search-filters-open')).toBeInTheDocument();
-    expect(screen.getByTestId('search-sort')).toBeInTheDocument();
+    expect(screen.getByTestId('search-filters-open')).toHaveTextContent('Filtri · 1');
     expect(screen.getByTestId('region-map-stub')).toHaveAttribute('data-pins', '3');
     expect(getStays).toHaveBeenCalledWith(ORG_SLUG, expect.objectContaining({ checkIn: '2026-12-10', checkOut: '2026-12-13', adults: 2, bedrooms: 2, where: 'lugano' }));
   });
@@ -140,10 +145,10 @@ describe('the results in the frame (AC1)', () => {
     const categories = await screen.findByRole('list', { name: 'Categorie' });
     expect(within(categories).getByRole('button', { name: 'Mare' })).toBeInTheDocument();
     expect(within(categories).getByRole('button', { name: 'Con piscina' })).toBeInTheDocument();
-    expect(screen.getByTestId('search-sort')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('search-filters-open'));
     const panel = await screen.findByTestId('search-filters-panel');
+    expect(within(panel).getByTestId('search-sort')).toBeInTheDocument();
     for (const legend of ['Prezzo a notte', 'Camere', 'Bagni', 'Superficie', 'Servizi', 'Regole della casa']) {
       expect(within(panel).getByText(legend, { selector: 'legend span' })).toBeInTheDocument();
     }
@@ -159,7 +164,7 @@ describe('the results in the frame (AC1)', () => {
     const { router } = open(DATES);
     await screen.findAllByTestId('house-card');
 
-    fireEvent.change(screen.getByTestId('search-sort'), { target: { value: 'priceAsc' } });
+    chooseSort('priceAsc');
 
     await waitFor(() => expect(router.state.location.search).toContain('sort=priceAsc'));
     const address = new URLSearchParams(router.state.location.search);
@@ -192,7 +197,7 @@ describe('the results in the frame (AC1)', () => {
     expect(screen.queryByTestId('search-filters-panel')).not.toBeInTheDocument();
     expect(screen.getByTestId('search-filters-open')).toHaveAttribute('aria-expanded', 'false');
     expect(document.activeElement).toBe(screen.getByTestId('search-filters-open'));
-    expect(screen.getByTestId('search-active-filters')).toBeInTheDocument();
+    expect(screen.getByTestId('search-filters-open')).toHaveTextContent('Filtri · 1');
   });
 });
 
@@ -285,7 +290,7 @@ describe('no hearts, no storage, no fixed elements (AC3)', () => {
     fireEvent.click(screen.getByTestId('search-filters-open'));
     await screen.findByTestId('search-filters-panel');
     fireEvent.click(screen.getByTestId('search-filters-apply'));
-    fireEvent.change(screen.getByTestId('search-sort'), { target: { value: 'priceAsc' } });
+    chooseSort('priceAsc');
     fireEvent.click(screen.getByTestId('search-bar').querySelector('[data-field="when"]') as HTMLElement);
     await screen.findByTestId('stay-popover');
     fireEvent.keyDown(screen.getByTestId('stay-popover'), { key: 'Escape' });
@@ -487,7 +492,7 @@ describe('what is told to the page (AC5)', () => {
     expect(lists()).toHaveLength(1);
 
     getStays.mockResolvedValue(staysResult([stayCard(3), stayCard(2), stayCard(1)]));
-    fireEvent.change(screen.getByTestId('search-sort'), { target: { value: 'priceDesc' } });
+    chooseSort('priceDesc');
     await waitFor(() => expect(lists()).toHaveLength(2));
     expect(itemsOf(lists()[1])[0].item_id).toBe('home-003');
   });
@@ -503,7 +508,7 @@ describe('what is told to the page (AC5)', () => {
     await screen.findAllByTestId('house-card');
     await waitFor(() => expect(lists()).toHaveLength(1));
 
-    fireEvent.change(screen.getByTestId('search-sort'), { target: { value: 'priceDesc' } });
+    chooseSort('priceDesc');
     await waitFor(() => expect(pending).toHaveLength(1));
     expect(document.querySelector('[data-stale]')).not.toBeNull();
     expect(lists()).toHaveLength(1);

@@ -18,9 +18,18 @@ import { EmbedPluginSteps } from './embed-plugin-steps';
 import { resolveEmbedBase } from './embed-snippet';
 import { EmbedWidgetBlock } from './embed-widget-block';
 
+const METHODS = ['wordpress', 'html', 'gtm'] as const;
+type EmbedMethod = (typeof METHODS)[number];
+
+const METHOD_LABELS: Record<EmbedMethod, string> = {
+  wordpress: 'embed.settings.wordpress',
+  html: 'embed.settings.html',
+  gtm: 'embed.settings.gtm.title',
+};
+
 export function EmbedSettingsPage() {
   const { t } = useTranslation();
-  const [html, setHtml] = useState(false);
+  const [method, setMethod] = useState<EmbedMethod>('wordpress');
   const [widgetLoaded, setWidgetLoaded] = useState(false);
   const { org, user, isLoading: userLoading } = useCurrentUser();
   const bookingSite = useOrgBookingSite(org?.id, org?.slug ?? null);
@@ -28,6 +37,11 @@ export function EmbedSettingsPage() {
   if (user && needsOrgSetup(user)) {
     return <Navigate to="/onboarding" replace />;
   }
+
+  const choose = (next: EmbedMethod) => {
+    if (next === 'html') setWidgetLoaded(true);
+    setMethod(next);
+  };
 
   let body: React.ReactNode;
   if (userLoading) {
@@ -75,35 +89,45 @@ export function EmbedSettingsPage() {
     const origin = resolveEmbedBase(site);
     body = (
       <div className="space-y-5" data-testid="embed-content">
-        <div role="group" aria-label={t('embed.settings.method')}
-          className="flex gap-6 border-b text-sm font-medium *:min-h-11 *:cursor-pointer *:border-b-2 *:border-transparent *:aria-pressed:border-primary *:aria-pressed:text-primary-text">
-          <button type="button" aria-pressed={!html} onClick={() => setHtml(false)}>{t('embed.settings.wordpress')}</button>
-          <button type="button" aria-pressed={html} onClick={() => { setWidgetLoaded(true); setHtml(true); }}>{t('embed.settings.html')}</button>
+        <div
+          role="group"
+          aria-label={t('embed.settings.method')}
+          className="flex gap-1 overflow-x-auto border-b text-sm font-medium [scrollbar-width:none]"
+        >
+          {METHODS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={method === value}
+              onClick={() => choose(value)}
+              className="min-h-11 shrink-0 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:border-primary aria-pressed:font-semibold aria-pressed:text-primary-text"
+            >
+              {t(METHOD_LABELS[value])}
+            </button>
+          ))}
         </div>
-        <div className="space-y-4">
-          {widgetLoaded && (
-            <div hidden={!html}>
-              <EmbedWidgetBlock origin={origin} orgSlug={site.orgSlug} />
-            </div>
-          )}
-          {!html && <EmbedPluginSteps origin={origin} />}
-          <aside className="min-w-0 space-y-4 *:rounded-lg *:border *:bg-card *:px-4 *:py-4 sm:*:px-5">
-            {!html && <EmbedConnectedSites orgId={org.id} />}
+        {widgetLoaded && (
+          <div hidden={method !== 'html'}>
+            <EmbedWidgetBlock origin={origin} orgSlug={site.orgSlug} />
+          </div>
+        )}
+        {method === 'wordpress' && <EmbedPluginSteps origin={origin} />}
+        {method === 'gtm' ? (
+          <EmbedGtmField orgId={org.id} config={config} />
+        ) : (
+          <>
+            <EmbedConnectedSites orgId={org.id} />
             <EmbedDomainStatus site={site} config={config} />
-            <details className="text-sm">
-              <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('embed.settings.gtm.title')}</summary>
-              <EmbedGtmField orgId={org.id} config={config} />
-            </details>
-          </aside>
-        </div>
+          </>
+        )}
       </div>
     );
   }
 
   return (
     <AppShell>
-      <div className="space-y-2 sm:space-y-4" data-testid="embed-settings-page">
-        <PageHeader crumbs={[]} title={t('embed.settings.title')} />
+      <div className="max-w-[60rem] space-y-5" data-testid="embed-settings-page">
+        <PageHeader crumbs={[]} title={t('embed.settings.title')} description={t('embed.settings.description')} />
         {body}
       </div>
     </AppShell>

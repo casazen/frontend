@@ -150,6 +150,24 @@ export function usePauseProperty() {
   });
 }
 
+export function useSetPropertyOnSite() {
+  const queryClient = useQueryClient();
+  const write = async (id: string, onSite: boolean) => {
+    await propertiesApi.update(id, { publishedOnSite: onSite });
+    invalidatePropertyCaches(queryClient, id);
+  };
+
+  return useMutation({
+    mutationFn: ({ id, onSite }: { id: string; name: string; onSite: boolean }) => write(id, onSite),
+    onSuccess: (_, { id, name, onSite }) => {
+      toastUndo(i18n.t(onSite ? 'directBooking.shownToast' : 'directBooking.hiddenToast', { name }), { undo: () => write(id, !onSite) });
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('directBooking.publishFailed'));
+    },
+  });
+}
+
 export function useActivateProperty() {
   const queryClient = useQueryClient();
 

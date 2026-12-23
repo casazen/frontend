@@ -5,10 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Plus, Upload, Send, Search, RefreshCw } from 'lucide-react';
+import { Plus, Upload, Send, RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { FilterRow, FilterSearchInput, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { ApiClient } from '@/api/client';
 import { Editor } from './editor';
 import { Composer } from './composer';
@@ -16,7 +18,6 @@ import {
   endpoint,
   initial,
   exclusion,
-  selectClass,
   states,
   stages,
   type Prospect,
@@ -153,20 +154,22 @@ function Directory({ supplier }: { supplier: boolean }) {
     }
   });
   const selected = filtered.filter((p) => ids.includes(p.id));
+  const clearFilters = () => {
+    setFilter({});
+    go(0);
+    setIds([]);
+  };
   const picker = (key: string, label: string, items: string[]) => (
-    <select
-      aria-label={label}
-      className={selectClass}
-      value={filter[key] || ''}
-      onChange={(e) => update(key, e.target.value)}
-    >
-      <option value="">{label}</option>
-      {items.map((x) => (
-        <option key={x} value={x}>
-          {key === 'invitation' ? t('supplierCrm.' + x) : key === 'segment' ? category(x) : x}
-        </option>
-      ))}
-    </select>
+    <Field label={label}>
+      <Select value={filter[key] || ''} onChange={(e) => update(key, e.target.value)}>
+        <option value="">{t('listView.filters.all')}</option>
+        {items.map((x) => (
+          <option key={x} value={x}>
+            {key === 'invitation' ? t('supplierCrm.' + x) : key === 'segment' ? category(x) : x}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
   const current = Math.min(page, Math.max(0, Math.ceil(filtered.length / 25) - 1));
   const open = (p: Prospect) => {
@@ -281,17 +284,17 @@ function Directory({ supplier }: { supplier: boolean }) {
         </section>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
-            <div className="relative min-w-48 grow">
-              <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
-              <Input
-                className="pl-9"
-                placeholder="Cerca agenzia, zona o recapito"
-                aria-label="Cerca prospect"
-                value={filter.search || ''}
-                onChange={(e) => update('search', e.target.value)}
-              />
-            </div>
+          <FilterRow
+            label={t('listView.filters.title')}
+            search={<FilterSearchInput label="Cerca prospect" placeholder="Cerca agenzia, zona o recapito" value={filter.search || ''} onChange={(e) => update('search', e.target.value)} />}
+            end={
+              <FiltersMenu
+                count={Object.entries(filter).filter(([key, value]) => key !== 'search' && value).length}
+                onClear={Object.values(filter).some(Boolean) ? clearFilters : undefined}
+                triggerTestId="staff-crm-filters-button"
+                panelTestId="staff-crm-filters-panel"
+              >
+                <FiltersFields>
             {picker('country', 'Paese', ['IT', 'CH'])}
             {picker('priority', 'Priorità', options('priority'))}
             {picker('segment', supplier ? t('supplierCrm.category') : 'Segmento', options('segment'))}
@@ -306,20 +309,12 @@ function Directory({ supplier }: { supplier: boolean }) {
             {picker('stage', 'Stato', supplier ? supplierStages : stages)}
             {picker('language', 'Lingua', options('language'))}
             {picker('channel', 'Canale', ['Email', 'Chat WhatsApp disponibile', 'WhatsApp autorizzato', 'Telefono', 'Non contattare'])}
-          </div>
+                </FiltersFields>
+              </FiltersMenu>
+            }
+          />
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span>{filtered.length} risultati</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setFilter({});
-                go(0);
-                setIds([]);
-              }}
-            >
-              Azzera filtri
-            </Button>
             <Button className="ml-auto" disabled={!selected.length} onClick={() => compose(selected)}>
               <Send size={16} />
               {supplier

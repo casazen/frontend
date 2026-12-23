@@ -113,6 +113,7 @@ test('the agency searches numbered slips by payment month on the invoice registe
   await expect(page.getByTestId('agency-document-slip')).toContainText('Nora Riva');
   await expect(page.getByTestId('agency-document-slip')).toContainText('241,38');
   const filtered = page.waitForRequest((request) => new URL(request.url()).searchParams.get('ownerId') === ownerId);
+  await page.getByTestId('owner-invoices-filters-button').click();
   await page.getByTestId('owner-invoices-filter-owner').selectOption(ownerId);
   await filtered;
   await page.getByRole('button', { name: 'Fatture', exact: true }).click();

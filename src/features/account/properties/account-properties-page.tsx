@@ -153,7 +153,7 @@ export function AccountPropertiesPage() {
         onRetry={data.refetch}
         viewsScope={viewsScope}
         testId="account-properties-list"
-        toolbarExtra={<PropertyViewSwitch current="access" />}
+        filterStart={<PropertyViewSwitch current="access" />}
       />
 
       <PlanFoot />

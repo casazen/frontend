@@ -98,6 +98,7 @@ interface SettingsFrameProps {
   sectionTitle: string;
   pages: SettingsPageView[];
   current?: SettingsPageView;
+  sectionPath?: string;
   administration?: AdministrationLinkView;
   onChoose: (path: string) => void;
   children: ReactNode;

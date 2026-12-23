@@ -23,8 +23,8 @@ vi.mock('@/hooks/use-agency-plan', () => ({ useAgencyPlan: () => ({ isAgency: tr
 vi.mock('@/components/layout/page-header', async () => {
   const { Link } = await import('react-router-dom');
   return {
-    PageHeader: ({ title, primary }: { title: string; primary?: { label: string; to?: string } }) =>
-      createElement('div', null, createElement('h1', null, title), primary?.to ? createElement(Link, { to: primary.to }, primary.label) : null),
+    PageHeader: ({ title, primary, secondary = [] }: { title: string; primary?: { label: string; to?: string }; secondary?: { label: string; to?: string }[] }) =>
+      createElement('div', null, createElement('h1', null, title), primary?.to ? createElement(Link, { to: primary.to }, primary.label) : null, ...secondary.map(({ label, to }) => (to ? createElement(Link, { key: to, to }, label) : null))),
   };
 });
 
@@ -187,11 +187,11 @@ describe('adding and finding owners', () => {
   it('filters unassigned owners and links directly to the agreement and invitation steps', async () => {
     api.listOwners.mockResolvedValue([owner({ propertyCount: 1 }), owner({ id: UNSETTLED_ID, propertyCount: 0 })]);
     renderPage({ onboarding: true });
-    fireEvent.click(await screen.findByRole('button', { name: text('financeFlow.unassigned', { count: 1 }) }));
+    fireEvent.click(await screen.findByTestId('owners-filter-unassigned'));
     const row = screen.getByTestId('owner-row');
     expect(row).toHaveAttribute('data-owner', UNSETTLED_ID);
     expect(row.querySelector('a[href$="?tab=mandate"]')).not.toBeNull();
-    expect(screen.getByText(text('financeFlow.invites'))).toHaveAttribute('href', OWNER_ONBOARDING_PATH + '#phase-portal');
+    expect(screen.getByRole('link', { name: text('financeFlow.invites') })).toHaveAttribute('href', OWNER_ONBOARDING_PATH + '#phase-portal');
   });
 
   it('OwnersList_WithTheOwnerStepOfTheOnboarding_OffersToAddOwnersThere', async () => {

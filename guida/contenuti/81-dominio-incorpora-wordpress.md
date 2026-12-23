@@ -5,7 +5,7 @@ sezione: Sito e portali
 ordine: 81
 riassunto: Come dare al tuo sito di prenotazione un indirizzo tuo (sottodominio o dominio personalizzato), come metterlo dentro il sito che hai già con i widget da incollare o con il plugin per WordPress, e cosa passa dal tuo dominio. Ti serve? Non per cominciare.
 chi: [amministratore, gestore, ospite]
-dove: Impostazioni › Dominio pubblico · Impostazioni › Incorpora nel tuo sito
+dove: Impostazioni › Dominio · Impostazioni › Incorpora nel tuo sito
 parole_chiave: [dominio, mio dominio, dominio personalizzato, indirizzo del sito, www, sottodominio, registrar, DNS, CNAME, TXT, white label, area ospite, incorporare, widget, plugin, WordPress, shortcode, Elementor, Polylang, WPML, Google Tag Manager, GTM, iframe, barra di ricerca]
 copre: [/app/short-rent/settings/domain, /app/short-rent/settings/embed, /embed/:orgSlug/booking, /embed/:orgSlug/property/:propertySlugOrId, /embed/:orgSlug/guest-access, /embed/booking, /embed/property/:propertySlugOrId, /embed/guest-access, /embed/* (non-utente)]
 stato: disponibile
@@ -13,7 +13,7 @@ fonte_codice: [frontend/src/features/settings/domain/custom-domain-settings-page
 ---
 
 ## In breve
-Il tuo sito di prenotazione ([[sito-prenotazione]]) di solito si apre da un indirizzo di CasaZen. Da **Impostazioni › Dominio pubblico** puoi dargli un indirizzo tuo: un **sottodominio CasaZen** oppure, con il piano **Pro** o **Scale**, un **dominio personalizzato** (per esempio `prenota.latuaagenzia.it`). Se hai già un sito, da **Impostazioni › Incorpora nel tuo sito** copi un **widget** da incollare nelle tue pagine, oppure usi il **plugin per WordPress**.
+Il tuo sito di prenotazione ([[sito-prenotazione]]) di solito si apre da un indirizzo di CasaZen. Da **Impostazioni › Dominio** puoi dargli un indirizzo tuo: un **sottodominio CasaZen** oppure, con il piano **Pro** o **Scale**, un **dominio personalizzato** (per esempio `prenota.latuaagenzia.it`). Se hai già un sito, da **Impostazioni › Incorpora nel tuo sito** copi un **widget** da incollare nelle tue pagine, oppure usi il **plugin per WordPress**.
 
 **Ti serve?** Non per cominciare: il sito funziona già con l'indirizzo di CasaZen. Ti serve se vuoi un indirizzo tuo o se vuoi mostrare le prenotazioni dentro un sito che hai già. Per un dominio tuo devi: avere **già comprato** il dominio presso chi vende domini (in CasaZen non si compra), avere il piano Pro o Scale e poter modificare il **DNS**. Il DNS è l'elenco di istruzioni, tenuto da chi gestisce il tuo dominio, che dice a internet dove trovare il tuo sito: CasaZen ti mostra poche righe da copiare lì. Se non l'hai mai fatto, manda quei valori a chi gestisce il dominio o al supporto di chi te l'ha venduto: sa cosa farne.
 
@@ -22,10 +22,10 @@ Tutto questo lo gestisce l'**amministratore** dell'organizzazione. Il dominio pr
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
-| Indirizzo del sito: percorso, sottodominio o dominio proprio | Sceglie l'indirizzo con cui gli ospiti arrivano al sito | Impostazioni › Dominio pubblico | amministratore | Disponibile (dominio proprio con il piano Pro o Scale) | Scegliere l'indirizzo del sito |
-| Collegamento di un dominio proprio | Verifica il dominio con i record DNS e lo attiva | Impostazioni › Dominio pubblico | amministratore | Disponibile (piano Pro o Scale) | Collegare un dominio tuo |
-| Stato e controllo del dominio | Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora» | Impostazioni › Dominio pubblico › «Configurazione attuale» | amministratore | Disponibile | Controllare lo stato del dominio |
-| Cosa passa dal tuo dominio | Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo | Impostazioni › Dominio pubblico › «Cosa passa dal tuo dominio» | amministratore | Su attivazione | Far passare area ospite e link dal tuo dominio |
+| Indirizzo del sito: percorso, sottodominio o dominio proprio | Sceglie l'indirizzo con cui gli ospiti arrivano al sito | Impostazioni › Dominio | amministratore | Disponibile (dominio proprio con il piano Pro o Scale) | Scegliere l'indirizzo del sito |
+| Collegamento di un dominio proprio | Verifica il dominio con i record DNS e lo attiva | Impostazioni › Dominio | amministratore | Disponibile (piano Pro o Scale) | Collegare un dominio tuo |
+| Stato e controllo del dominio | Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora» | Impostazioni › Dominio › stato del dominio | amministratore | Disponibile | Controllare lo stato del dominio |
+| Dove usarlo | Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo | Impostazioni › Dominio › «Dove usarlo» | amministratore | Su attivazione | Far passare area ospite e link dal tuo dominio |
 | Widget da incollare | Prenotazione, un alloggio, area ospite, barra di ricerca | Impostazioni › Incorpora nel tuo sito | amministratore | Su attivazione | Incollare un widget nel tuo sito |
 | Plugin per WordPress | Blocchi, shortcode e pagine già pronte per un sito WordPress; con «Connetti a CasaZen» l'indirizzo si compila da solo e il dominio si gestisce da WordPress | Impostazioni › Incorpora nel tuo sito › «Plugin per WordPress» | amministratore | Su attivazione | Installare il plugin per WordPress |
 | Google Tag Manager | Carica il tuo contenitore sulle pagine di prenotazione del tuo dominio, con il consenso dell'ospite | Impostazioni › Incorpora nel tuo sito › «Google Tag Manager» | amministratore | Su attivazione | Collegare Google Tag Manager |
@@ -39,7 +39,7 @@ Nel menu **«Modalità di pubblicazione»** scegli una delle tre.
 |---|---|---|
 | **Percorso CasaZen** | L'indirizzo base di CasaZen seguito da `/book/` e dal nome del tuo sito | Tutti |
 | **Sottodominio CasaZen** | Un indirizzo del tipo `nome.indirizzo-di-casazen`, dove «nome» lo scegli tu | Tutti |
-| **Dominio personalizzato (Pro)** | Il tuo dominio, per esempio `prenota.latuaagenzia.it` | Pro o Scale |
+| **Il tuo dominio** | Il tuo dominio, per esempio `prenota.latuaagenzia.it` | Pro o Scale |
 
 In **Link per gli ospiti** trovi l’indirizzo da condividere. Durante la verifica puoi copiare il link CasaZen. Quando il dominio è attivo e disponibile sul tuo piano, la pagina mostra il nuovo indirizzo e conserva il percorso CasaZen. Vedi anche [[sito-prenotazione#controllare-il-tuo-sito-e-copiare-il-link]].
 
@@ -71,7 +71,7 @@ Se per 14 giorni dal salvataggio il dominio non si attiva, il controllo automati
 
 Sotto lo stato vedi **«Ultimo controllo»**, **«Attivo dal»** e se il controllo automatico è in corso. Se il motivo è noto, la pagina lo spiega: record TXT non trovato, dominio che non punta ancora a CasaZen, dominio già usato da un altro sito CasaZen, dominio già collegato a un altro progetto del fornitore, dominio rifiutato.
 
-### Cosa passa dal tuo dominio (su attivazione)
+### Dove usarlo (su attivazione)
 Con un dominio proprio **attivo** puoi decidere cosa serve dal tuo indirizzo, con tre interruttori che si salvano appena li sposti.
 
 | Interruttore | Effetto |
@@ -154,10 +154,10 @@ Se usi Google Tag Manager scrivi qui l'**identificativo del contenitore** (`GTM-
 
 ### Scegliere l'indirizzo del sito
 **Ti serve:** essere amministratore. Per il solo sottodominio non serve altro; per un dominio tuo vedi il compito successivo.
-1. Apri **Impostazioni › Dominio pubblico**. Se hai già configurato un dominio personalizzato, apri **Modifica indirizzo**.
-2. Nel menu **«Modalità di pubblicazione»** scegli **«Percorso CasaZen»**, **«Sottodominio CasaZen»** o **«Dominio personalizzato (Pro)»**.
+1. Apri **Impostazioni › Dominio**.
+2. In **«Indirizzo del sito»** scegli **«Percorso su CasaZen»**, **«Sottodominio»** o **«Il tuo dominio»**.
 3. Per il sottodominio scrivi il nome in **«Etichetta sottodominio»** (vuoto = nome del sito).
-4. Premi **«Salva impostazioni dominio»**. Compare «Impostazioni dominio salvate».
+4. Premi **«Salva»**. Compare «Impostazioni dominio salvate».
 5. Controlla l’indirizzo in **Link per gli ospiti**. Premi l’icona di copia per condividerlo.
 
 Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, già usato, non valido oppure piano non adatto.
@@ -165,8 +165,8 @@ Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, gi
 ### Collegare un dominio tuo
 **Ti serve:** il piano **Pro** o **Scale**; un dominio che hai **già comprato** (CasaZen non vende domini); l'accesso al DNS del dominio, oppure una persona che lo gestisce per te; essere amministratore; qualche ora di attesa. Il sito deve già funzionare con l'indirizzo di CasaZen ([[sito-prenotazione]]).
 1. Verifica di avere il piano **Pro** o **Scale** e di poter modificare il DNS del dominio (o di averne l'accesso tramite chi lo gestisce).
-2. Apri **Impostazioni › Dominio pubblico**. Se hai già un dominio personalizzato apri **Modifica indirizzo**. Scegli **«Dominio personalizzato (Pro)»** e scrivi il dominio nel campo **«Dominio personalizzato»**, per esempio `prenota.latuaagenzia.it`.
-3. Premi **«Salva impostazioni dominio»**. Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
+2. Apri **Impostazioni › Dominio**. Scegli **«Il tuo dominio»** e scrivi il dominio nel campo **«Dominio personalizzato»**, per esempio `prenota.latuaagenzia.it`.
+3. Premi **«Salva»**. Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
 4. Apri ciascun record e copia separatamente **Nome** e **Valore** con le icone accanto ai campi. Nel pannello DNS del tuo provider crea il **TXT** di proprietà e il **CNAME**. Per un dominio senza sottodominio usa i record **A** indicati al posto del CNAME.
 5. Se la pagina mostra anche il TXT del fornitore del servizio, creane uno anche per questo.
 6. Aspetta la propagazione (alcune ore) e premi **«Verifica ora»**. Quando vedi **«Il tuo dominio è attivo»** il dominio funziona.
@@ -176,13 +176,13 @@ Cosa succede dopo: gli ospiti che aprono il tuo dominio vedono il sito di prenot
 > **Attenzione:** se cambi dominio, quello vecchio smette di rispondere e il nuovo riparte da zero (nuovi record TXT).
 
 ### Controllare lo stato del dominio
-1. Apri **Impostazioni › Dominio pubblico**.
+1. Apri **Impostazioni › Dominio**.
 2. Accanto al nome del dominio guarda il segno (**«Attivo»**, **«In attesa del DNS»**, **«In attivazione»**, **«Non attivo»**) e la frase sotto.
 3. Premi **«Verifica ora»** per un controllo subito.
 
 ### Far passare area ospite e link dal tuo dominio
 **Ti serve:** un dominio proprio **attivo** e la funzione attiva sul tuo account (su attivazione: se non la vedi, scrivi all'assistenza di CasaZen).
-1. Apri **Impostazioni › Dominio pubblico**: in fondo compare **«Cosa passa dal tuo dominio»**.
+1. Apri **Impostazioni › Dominio**: in fondo compare **«Dove usarlo»**.
 2. Accendi gli interruttori che vuoi: **«Area ospite sul mio dominio»**, **«Portale proprietari sul mio dominio»**, **«Usa il mio dominio nei link che invio»**. Ognuno si salva da solo.
 3. Se vedi «registrazione non riuscita» alla voce **«Accesso dei proprietari»**, premi **«Riprova»**.
 
@@ -191,18 +191,18 @@ Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è att
 ### Incollare un widget nel tuo sito
 **Ti serve:** la funzione «Incorpora nel tuo sito» attiva (se non la vedi nel menu Impostazioni, scrivi all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza»), almeno una casa «Pubblicata» e un sito in **https** dove incollare il codice.
 1. Apri **Impostazioni › Incorpora nel tuo sito › Codice HTML**. In **Il tuo dominio** controlla quale indirizzo usa il widget. **Gestisci il dominio** apre le impostazioni del dominio.
-2. Sotto **«Cosa incorporare»** scegli il widget: **«Prenotazione»**, **«Un alloggio»**, **«Area ospite»** o **«Barra di ricerca»**.
+2. In **«Cosa mostrare»** scegli il widget: **«Prenotazione»**, **«Un alloggio»**, **«Area ospite»** o **«Barra di ricerca»**.
 3. Per **«Un alloggio»** scegli la casa dal menu **«Alloggio»** (solo le case pubblicate).
 4. Per **«Barra di ricerca»** scrivi l'indirizzo completo della pagina del tuo sito con il motore di prenotazione (**«Pagina del tuo sito con il motore di prenotazione»**, per esempio `https://www.esempio.it/prenota`): deve iniziare con `http://` o `https://`. La barra propone le località delle tue case così come sono oggi: se aggiungi case in un posto nuovo copia di nuovo il codice.
 5. Controlla l'**Anteprima**: è il widget vero. Se provi a prenotare, il pagamento si apre in una pagina intera.
-6. Premi **«Copia»** sopra il **«Codice da incollare»**. Il pulsante diventa «Copiato».
+6. Premi **«Copia il codice»** sotto il **«Codice da incollare»**. Il pulsante diventa «Copiato».
 7. Incolla il codice nella tua pagina, dove vuoi il widget. In WordPress usa un blocco **«HTML personalizzato»**.
 
 Finché la scelta non è completa (nessuna casa scelta, indirizzo mancante) non c'è codice da copiare.
 
 ### Installare il plugin per WordPress
 **Ti serve:** la funzione «Incorpora nel tuo sito» attiva sulla tua installazione, un sito WordPress 6.4 o successivo (PHP 7.4 o successivo) di cui sei amministratore, il file ZIP del plugin e l'accesso a CasaZen come amministratore della tua agenzia.
-1. In **Impostazioni › Incorpora nel tuo sito** trovi aperta la scheda **WordPress**. Premi **Scarica il plugin** per ottenere il file ZIP. La scheda mostra anche i requisiti, i siti collegati e la **Configurazione manuale**.
+1. In **Impostazioni › Incorpora nel tuo sito** trovi aperta la scheda **Plugin WordPress**. Premi **Scarica il plugin** per ottenere il file ZIP. La scheda mostra anche i requisiti, i siti collegati e la **Configurazione manuale**.
 2. In WordPress apri **Plugin › Aggiungi nuovo › Carica plugin**, scegli il file ZIP, premi **Installa ora** e poi **Attiva**.
 3. Apri **Impostazioni › CasaZen** e premi **«Connetti a CasaZen»**. In CasaZen controlla l'indirizzo del sito e premi **«Collega»**.
 4. Tornato su WordPress leggi **«Collegato a»** e il nome della tua agenzia: indirizzo e identificativo sono compilati e la connessione è provata. Se invece non vuoi collegare il sito, apri **«Avanzate: configurazione manuale»**, scrivi **«Indirizzo CasaZen»** (e lo slug se è l'indirizzo di CasaZen), salva e premi **«Prova la connessione»**. Se il test dice che l'incorporamento «non è ancora attivo per la tua agenzia», la funzione non è attiva: scrivi all'assistenza di CasaZen e chiedi di attivare «Incorpora nel tuo sito», poi riprova.
@@ -223,7 +223,7 @@ Il test di connessione può dire cose diverse: «L'indirizzo non è raggiungibil
 
 ### Flusso: dal sito di CasaZen al tuo dominio
 1. **Tu** compri il dominio (fuori da CasaZen) e passi al piano Pro o Scale ([[account-team-piano#piano-limiti-e-moduli]]).
-2. **Tu** scegli «Dominio personalizzato (Pro)» e scrivi il dominio in **Impostazioni › Dominio pubblico**.
+2. **Tu** scegli «Il tuo dominio» e scrivi il dominio in **Impostazioni › Dominio**.
 3. **Tu** (o chi gestisce il tuo dominio) crei i record TXT e CNAME o A.
 4. **CasaZen** ricontrolla ogni 30 minuti e attiva il dominio, poi crea il certificato.
 5. **Tu** controlli che sia «Attivo» e, se vuoi, accendi area ospite e link dal tuo dominio.
@@ -247,7 +247,7 @@ Il test di connessione può dire cose diverse: «L'indirizzo non è raggiungibil
 - Il campo del contenitore di Google Tag Manager accetta solo `GTM-` più 4-12 lettere o cifre.
 - Il plugin richiede WordPress 6.4+ e PHP 7.4+; le sue pagine create non vengono mai cancellate dal plugin.
 - Il plugin si collega a CasaZen solo da un sito in **https** con l'amministrazione di WordPress sullo stesso indirizzo, e il collegamento lo conferma un **amministratore** dell'agenzia.
-- Widget, plugin e «Cosa passa dal tuo dominio» sono su attivazione: li accende CasaZen.
+- Widget, plugin e «Dove usarlo» sono su attivazione: li accende CasaZen.
 
 ## Domande frequenti
 

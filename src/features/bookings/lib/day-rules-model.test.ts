@@ -140,6 +140,7 @@ describe('current values of a selection (E08/F05/US03/T02)', () => {
     minNights: 1,
     closedToArrival: false,
     closedToDeparture: false,
+    closedToSale: false,
     hasRule: false,
     taken: false,
     ...changes,

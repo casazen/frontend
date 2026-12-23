@@ -26,9 +26,9 @@ describe('StaffActivitiesPage', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1, name: 'Attività' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Filtri' }));
+    fireEvent.click(screen.getByTestId('staff-activities-filters-button'));
     const options = within(screen.getByTestId('property-filter-select')).getAllByRole('option').map((option) => option.textContent);
     expect(options).toContain('VUL Villa Ulivo');
-    expect(options).toContain('Immobile non disponibile');
+    expect(options).toContain('p-gone');
   });
 });

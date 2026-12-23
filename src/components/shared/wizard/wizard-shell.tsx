@@ -115,6 +115,10 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
   onExit?: () => void;
   finishFailedMessage?: string;
   aboveFooter?: React.ReactNode;
+  /** The way out of the flow at the start of the bar of the buttons, where a panel has no room for a second row. */
+  footerStart?: React.ReactNode;
+  /** The flow lives in a panel over a page: it never opens the side column, whatever the screen, and keeps its two buttons together at the end of the bar. */
+  panel?: boolean;
   /**
    * Something to show under the bar of the buttons, in the form's reach (`useFormContext`, `useOptionalWizard`) but outside the form: the way out of a flow ("Save and
    * exit"). It follows the bar and is never put between the message of a refused finish and the bar: on a phone the page scrolls that message in, the toast comes up
@@ -237,6 +241,8 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   draft: draftOption,
   onExit,
   finishFailedMessage,
+  footerStart,
+  panel = false,
   aboveFooter,
   belowFooter,
   navigationDisabled,
@@ -337,7 +343,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const viewKey = useAppShell()?.viewKey;
   const focusForms = useUiStore(state => Boolean(viewKey && state.workspaceViews[viewKey]?.focusForms));
   const wideScreen = useMediaQuery(FROM_WIDE_QUERY);
-  const wide = wideScreen && !focusForms;
+  const wide = wideScreen && !focusForms && !panel;
 
   const saveDraft = draft.save;
   React.useEffect(() => {
@@ -516,7 +522,9 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </Alert>
         )}
 
-        {cards ? null : focusForms ? (
+        {cards ? null : panel ? (
+          <Stepper orientation="inline" className="px-3 pt-4 sm:px-5" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />
+        ) : focusForms ? (
           <details key={step.id} className="rounded-t-2xl border-b px-4 py-2">
             <summary className="min-h-11 cursor-pointer content-center text-sm font-medium focus-visible:outline-ring">
               {t("ui.stepper.stepOf", { current: stepIndex + 1, total: steps.length })}
@@ -583,8 +591,10 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </WizardContext.Provider>
         </FormProvider>
 
-        <div className={cn(FOOTER, cards && "md:border-0 md:bg-transparent md:px-0 md:pb-0")}>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className={cn(FOOTER, cards && "md:border-0 md:bg-transparent md:px-0 md:pb-0")} data-wizard-footer="">
+          <div className={cn("flex flex-wrap items-center gap-2", panel && "[&>:last-child]:md:ml-0 [&>:last-child]:md:flex-initial")}>
+            {footerStart}
+            {panel ? <span className="max-md:hidden md:flex-1" /> : null}
             {stepIndex > 0 ? (
               <Button
                 type="button"

@@ -8,7 +8,7 @@ import { useEmbed } from '@/features/embed/embed-context';
 import { GuestsPicker } from '@/features/public-site/stay/guests-picker';
 import { StayCalendar } from '@/features/public-site/stay/stay-calendar';
 import { StaySheet } from '@/features/public-site/stay/stay-sheet';
-import { formatDayMonth, formatDayMonthShort, formatPrice, formatStayWithYear, guestsSummary } from '@/features/public-site/stay/stay-format';
+import { formatDayMonth, formatDayMonthShort, formatPrice, guestsSummary } from '@/features/public-site/stay/stay-format';
 import { useBooking } from '@/features/public-booking/booking/booking-context';
 import { PriceLines } from '@/features/public-booking/booking/price-lines';
 import { quoteTotalCents } from '@/features/public-booking/booking/quote-helpers';
@@ -70,10 +70,11 @@ function ModeLine() {
   if (!acceptsBookings || demo) return null;
   return (
     <p className="pp-mode">
-      <Zap aria-hidden />
-      <span>
-        <strong>{t('propertyBooking.mode.instant')}</strong> · {t('propertyBooking.mode.request')}
+      <span className="pp-mode__instant">
+        <Zap aria-hidden />
+        <strong>{t('propertyBooking.mode.instant')}</strong>
       </span>
+      <span>{t('propertyBooking.mode.request')}</span>
     </p>
   );
 }
@@ -131,38 +132,6 @@ function FieldButtons({ open, onOpenChange }: { open: OpenSheet; onOpenChange: (
         title={t('propertyBooking.fields.guestsTitle')}
       />
     </div>
-  );
-}
-
-function StayEditor({ open, onOpenChange }: { open: OpenSheet; onOpenChange: (next: OpenSheet) => void }) {
-  const { t, i18n } = useTranslation();
-  const { stay, setStay, calendar, property, petsAllowed, nights } = useBooking();
-  const locale = siteLocale(i18n.language);
-  const range = formatStayWithYear(stay.checkIn, stay.checkOut, locale);
-  return (
-    <StaySheet
-      section="both"
-      open={open !== null}
-      onOpenChange={(next) => onOpenChange(next ? 'dates' : null)}
-      value={stay}
-      onChange={setStay}
-      calendar={calendar}
-      maxGuests={property.maxGuests}
-      petsAllowed={petsAllowed}
-      title={t('propertyBooking.editStay')}
-      trigger={
-        <button type="button" className="pp-edit-stay" data-testid="booking-dates">
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <strong>{range || t('propertyBooking.fields.datesTitle')}</strong>
-            <span className="text-sm text-[var(--cz-public-muted)]" data-testid="booking-guests">
-              {guestsSummary(t, stay.adults, stay.children, stay.pets)}
-              {nights > 0 && <> · {t('siteSearch.sub.nights', { count: nights })}</>}
-            </span>
-          </span>
-          <span className="font-semibold underline underline-offset-4">{t('propertyBooking.bar.edit')}</span>
-        </button>
-      }
-    />
   );
 }
 
@@ -237,7 +206,7 @@ function Messages() {
 }
 
 /** «Prenota» when the quote of this stay is in; otherwise the one thing to do next. Never a button that leads to a wrong total. */
-function Cta({ onChoose, property = false }: { property?: boolean; onChoose: (what: Exclude<OpenSheet, null>) => void }) {
+function Cta({ onChoose }: { onChoose: (what: Exclude<OpenSheet, null>) => void }) {
   const { t } = useTranslation();
   const embed = useEmbed();
   const { quote, online, acceptsBookings, checkoutHref, hostLabel, contactEmail } = useBooking();
@@ -277,7 +246,7 @@ function Cta({ onChoose, property = false }: { property?: boolean; onChoose: (wh
         <EmbedCheckoutLink className={base} />
       ) : (
         <Link to={checkoutHref} className={base} data-testid="booking-cta">
-          {t(property ? 'propertyBooking.cta.continue' : 'propertyBooking.cta.book')}
+          {t('propertyBooking.cta.book')}
         </Link>
       );
     case 'loading':
@@ -403,19 +372,13 @@ export function BookingCard({ variant = 'aside' }: BookingCardProps) {
           : ''}
       </p>
 
-      {property && lines ? (
-        <h2 className="public-display text-2xl font-semibold">{t('propertyBooking.stay')}</h2>
-      ) : (
-        <>
-          <PriceHead />
-          <ModeLine />
-        </>
-      )}
-      {sheet ? <InlinePickers /> : property ? <StayEditor open={open} onOpenChange={setOpen} /> : <FieldButtons open={open} onOpenChange={setOpen} />}
+      <PriceHead />
+      <ModeLine />
+      {sheet ? <InlinePickers /> : <FieldButtons open={open} onOpenChange={setOpen} />}
       <Messages />
       {variant === 'aside' && <BookingCta onChoose={setOpen} />}
       {lines ? <PriceLines quote={lines.quote} estimatedTax={lines.estimatedTax} estimatedChildren={lines.estimatedChildren} stale={quote.status === 'loading'} /> : null}
-      {property && <Cta property onChoose={setOpen} />}
+      {property ? <BookingCta onChoose={setOpen} /> : null}
       <Trust />
       {sheet ? null : contactEmail ? (
         <p className="pp-ask">

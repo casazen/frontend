@@ -1,14 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Heart, List, Map as MapIcon } from 'lucide-react';
+import { List, Map as MapIcon } from 'lucide-react';
 import { useEmbed } from '@/features/embed/embed-context';
 import { SITE_TAG_ICONS, type SiteTag } from '@/features/public-site/cards/site-tags';
 import { destinationOptions } from '@/features/public-site/home/home-model';
 import { SearchBar } from '@/features/public-site/stay/search-bar';
 import { usePublicSiteCalendar } from '@/features/public-site/stay/use-public-site-calendar';
 import { cn } from '@/lib/utils';
-import type { PublicDestination, PublicStaysSort } from '@/types/public-stays.types';
-import { SORTS } from './search-state';
+import type { PublicDestination } from '@/types/public-stays.types';
 import { FiltersPanel, FiltersPanelButton, FiltersSheet } from './filters-sheet';
 import type { SearchFacets } from './search-facets';
 import type { SearchScope } from './search-scope';
@@ -73,28 +72,36 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
           onSearch={onSearch}
         />
       </div>
-      <div className="sr-bar__tools">
-        {embed ? (
-          <FiltersPanelButton ref={filtersButton} state={state} open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-        ) : (
-          <FiltersSheet scope={scope} state={state} facets={facets} />
-        )}
-        <label className="sr-only" htmlFor="sr-sort">
-          {t('siteSearch.sort.label')}
-        </label>
-        <select
-          id="sr-sort"
-          className="sr-sort"
-          value={search.sort}
-          onChange={(event) => setSearch({ sort: event.target.value as PublicStaysSort })}
-          data-testid="search-sort"
-        >
-          {SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t(`siteSearch.sort.${sort}`)}
-            </option>
-          ))}
-        </select>
+      <div className={cn('sr-bar__tools', showMapToggle && 'sr-bar__tools--map')}>
+        {tags.length > 0 ? (
+          <ul className="sr-cats" aria-label={t('siteSearch.categories')}>
+            <li>
+              <button
+                type="button"
+                className="sr-chip"
+                aria-pressed={search.filters.tags.length === 0}
+                onClick={() => setSearch({ filters: { tags: [] } })}
+                data-testid="search-all-categories"
+              >
+                {t('siteSearch.allCategories')}
+              </button>
+            </li>
+            {tags.map(({ tag, count }) => {
+              const Icon = SITE_TAG_ICONS[tag];
+              return (
+                <li key={tag}>
+                  <button type="button" className="sr-chip" aria-pressed={search.filters.tags.includes(tag)} onClick={() => toggleTag(tag)}>
+                    <Icon aria-hidden="true" />
+                    {t(`siteHome.tags.${tag}`)}
+                    <span className="sr-chip__n" aria-hidden="true">
+                      {count}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
         {showMapToggle ? (
           <button
             type="button"
@@ -106,34 +113,11 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
             {t(search.view === 'map' ? 'siteSearch.map.showList' : 'siteSearch.map.showMap')}
           </button>
         ) : null}
-        <ul className="sr-cats" aria-label={t('siteSearch.categories')}>
-          {!platform && !embed && (favoritesCount > 0 || search.onlyFavorites) ? (
-            <li>
-              <button
-                type="button"
-                className="sr-chip"
-                aria-pressed={search.onlyFavorites}
-                onClick={() => setSearch({ onlyFavorites: !search.onlyFavorites })}
-                data-testid="search-only-favorites"
-              >
-                <Heart aria-hidden="true" />
-                {t('siteSearch.onlyFavorites')}
-              </button>
-            </li>
-          ) : null}
-          {tags.map(({ tag }) => {
-            const Icon = SITE_TAG_ICONS[tag];
-            const on = search.filters.tags.includes(tag);
-            return (
-              <li key={tag}>
-                <button type="button" className={cn('sr-chip')} aria-pressed={on} onClick={() => toggleTag(tag)}>
-                  <Icon aria-hidden="true" />
-                  {t(`siteHome.tags.${tag}`)}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {embed ? (
+          <FiltersPanelButton ref={filtersButton} state={state} open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
+        ) : (
+          <FiltersSheet favoritesCount={favoritesCount} scope={scope} state={state} facets={facets} />
+        )}
       </div>
       {embed ? <FiltersPanel scope={scope} state={state} facets={facets} open={filtersOpen} onClose={closeFilters} /> : null}
     </div>

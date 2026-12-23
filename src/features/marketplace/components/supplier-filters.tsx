@@ -1,97 +1,52 @@
-import { useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
+import { FilterPill, FilterRow, FiltersMenu } from '@/components/shared/filter-row';
+import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
-import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
-import { cn } from '@/lib/utils';
 import type { SupplierPickerSort } from '@/types/service-request';
 import { SUPPLIER_SORTS, type SupplierFilters } from '../lib/use-supplier-filters';
 
-function FilterControls({ filters, idPrefix, inRow }: { filters: SupplierFilters; idPrefix: string; inRow: boolean }) {
+export function SupplierFiltersBar({ filters, total, verified }: { filters: SupplierFilters; total: number; verified: number }) {
   const { t } = useTranslation();
+  const count = filters.verifiedOnly ? verified : total;
 
   return (
-    <>
-      <div className={cn('min-w-0 space-y-1.5', inRow && 'w-52 max-w-full')}>
-        <Label htmlFor={`${idPrefix}-sort`}>{t('marketplace.sortLabel')}</Label>
-        <Select
-          id={`${idPrefix}-sort`}
-          value={filters.sort}
-          onChange={(event) => filters.setSort(event.target.value as SupplierPickerSort)}
-          data-testid="marketplace-sort"
-        >
-          {SUPPLIER_SORTS.map((value) => (
-            <option key={value} value={value}>
-              {t(`marketplace.sort.${value}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <div className="flex min-h-11 items-center gap-2">
-        <Checkbox
-          id={`${idPrefix}-verified`}
-          checked={filters.verifiedOnly}
-          onCheckedChange={(checked) => filters.setVerifiedOnly(checked === true)}
-          data-testid="marketplace-verified-only"
-        />
-        <Label htmlFor={`${idPrefix}-verified`} className="cursor-pointer">
-          {t('marketplace.verifiedOnly')}
-        </Label>
-      </div>
-    </>
-  );
-}
-
-export function SupplierFiltersBar({ filters, count }: { filters: SupplierFilters; count: number }) {
-  const { t } = useTranslation();
-  const isPhone = useMediaQuery(PHONE_QUERY);
-  const [open, setOpen] = useState(false);
-
-  const total = (
-    <p className="text-sm text-foreground/70" role="status" data-testid="marketplace-result-count">
-      {t('marketplace.results.count', { count })}
-    </p>
-  );
-
-  if (!isPhone) {
-    return (
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3" data-testid="marketplace-filters">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
-          <FilterControls filters={filters} idPrefix="marketplace" inRow />
-        </div>
-        {total}
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center justify-between gap-3" data-testid="marketplace-filters">
-      <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="marketplace-filters-open">
-        <SlidersHorizontal aria-hidden="true" className="size-4" />
-        {t('marketplace.filters.open')}
-        {filters.active > 0 ? <span className="tabular-nums text-primary-text">{filters.active}</span> : null}
-      </Button>
-      {total}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent data-testid="marketplace-filters-sheet">
-          <DialogHeader>
-            <DialogTitle>{t('marketplace.filters.title')}</DialogTitle>
-            <DialogDescription>{t('marketplace.filters.description')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <FilterControls filters={filters} idPrefix="marketplace-sheet" inRow={false} />
-          </div>
-          <DialogFooter>
-            <Button type="button" className="min-h-11" onClick={() => setOpen(false)}>
-              {t('marketplace.filters.done', { count })}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+    <div className="space-y-3">
+      <FilterRow
+        testId="marketplace-filters"
+        label={t('marketplace.filters.title')}
+        pillsLabel={t('listView.chips.label')}
+        pills={
+          <>
+            <FilterPill aria-pressed={!filters.verifiedOnly} count={total} onClick={() => filters.setVerifiedOnly(false)} data-testid="marketplace-all">
+              {t('listView.filters.all')}
+            </FilterPill>
+            <FilterPill aria-pressed={filters.verifiedOnly} count={verified} onClick={() => filters.setVerifiedOnly(true)} data-testid="marketplace-verified-only">
+              {t('marketplace.verifiedOnly')}
+            </FilterPill>
+          </>
+        }
+        end={
+          <FiltersMenu
+            count={filters.sort === SUPPLIER_SORTS[0] ? 0 : 1}
+            description={t('marketplace.filters.description')}
+            triggerTestId="marketplace-filters-open"
+            panelTestId="marketplace-filters-sheet"
+          >
+            <Field label={t('marketplace.sortLabel')}>
+              <Select value={filters.sort} onChange={(event) => filters.setSort(event.target.value as SupplierPickerSort)} data-testid="marketplace-sort">
+                {SUPPLIER_SORTS.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`marketplace.sort.${value}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FiltersMenu>
+        }
+      />
+      <p className="text-sm text-foreground/70" role="status" data-testid="marketplace-result-count">
+        {t('marketplace.results.count', { count })}
+      </p>
     </div>
   );
 }

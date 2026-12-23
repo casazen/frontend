@@ -170,7 +170,7 @@ describe('SiteAppearancePage', () => {
 
     expect(await screen.findByTestId('site-primary-color-input')).toHaveValue('#1a6b8f');
     expect(screen.getByTestId('site-theme-citta')).toBeChecked();
-    expect(screen.getByTestId('site-font-classico')).toBeChecked();
+    expect(screen.getByTestId('site-font-select')).toHaveValue('classico');
     expect(screen.getByTestId('site-tagline-input')).toHaveValue('Baite in quota');
     const preview = screen.getByTestId('site-preview-root');
     expect(preview).toHaveAttribute('data-theme', 'citta');
@@ -237,7 +237,7 @@ describe('SiteAppearancePage', () => {
     fireEvent.click(screen.getByTestId('site-theme-citta'));
     fireEvent.change(screen.getByTestId('site-primary-color-input'), { target: { value: '#ABC' } });
     fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: '  Nel cuore\n della città ' } });
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() =>
       expect(OrgsApi.updateBranding).toHaveBeenCalledWith({
@@ -259,7 +259,7 @@ describe('SiteAppearancePage', () => {
     expect(screen.queryByTestId('site-color-scheme')).not.toBeInTheDocument();
     expect(screen.getByTestId('site-preview-root')).not.toHaveAttribute('data-public-scheme');
     fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'Sul lago' } });
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.updateBranding).toHaveBeenCalled());
     expect(vi.mocked(OrgsApi.updateBranding).mock.calls[0][0]).not.toHaveProperty('publicColorScheme');
@@ -287,7 +287,7 @@ describe('SiteAppearancePage', () => {
 
     fireEvent.change(await screen.findByTestId('site-color-scheme'), { target: { value: 'dark' } });
     expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-public-scheme', 'dark');
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() =>
       expect(OrgsApi.updateBranding).toHaveBeenCalledWith({
@@ -305,10 +305,12 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     await screen.findByTestId('site-appearance-form');
-    expect(screen.getByTestId('site-font-editoriale')).toBeChecked();
-    fireEvent.click(screen.getByTestId('site-font-classico'));
+    const font = screen.getByTestId('site-font-select');
+    expect(font).toHaveValue('');
+    expect(within(font).getAllByRole('option').map((option) => option.textContent)).toEqual(['Del tema (Editoriale)', 'Editoriale', 'Moderno', 'Classico']);
+    fireEvent.change(font, { target: { value: 'classico' } });
     expect(screen.getByTestId('site-preview-root')).toHaveAttribute('data-font', 'classico');
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
     await waitFor(() =>
       expect(OrgsApi.updateBranding).toHaveBeenLastCalledWith({
         primaryColor: null,
@@ -318,9 +320,9 @@ describe('SiteAppearancePage', () => {
       }),
     );
 
-    fireEvent.click(screen.getByTestId('site-font-reset'));
+    fireEvent.change(screen.getByTestId('site-font-select'), { target: { value: '' } });
     expect(screen.getByTestId('site-preview-root')).not.toHaveAttribute('data-font');
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
     await waitFor(() =>
       expect(OrgsApi.updateBranding).toHaveBeenLastCalledWith({
         primaryColor: null,
@@ -337,7 +339,7 @@ describe('SiteAppearancePage', () => {
     renderPage();
 
     fireEvent.click(await screen.findByTestId('site-primary-color-reset'));
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() =>
       expect(OrgsApi.updateBranding).toHaveBeenCalledWith({
@@ -354,7 +356,7 @@ describe('SiteAppearancePage', () => {
 
     await screen.findByTestId('site-appearance-form');
     fireEvent.change(screen.getByTestId('site-primary-color-input'), { target: { value: 'rosso' } });
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     expect(await screen.findByTestId('site-primary-color-error')).toHaveTextContent(
       i18n.t('siteAppearance.errors.colorInvalid'),
@@ -367,7 +369,7 @@ describe('SiteAppearancePage', () => {
 
     await screen.findByTestId('site-appearance-form');
     fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'a'.repeat(161) } });
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     expect(await screen.findByTestId('site-tagline-error')).toHaveTextContent(
       i18n.t('siteAppearance.errors.taglineTooLong', { maxLength: 160 }),
@@ -383,14 +385,30 @@ describe('SiteAppearancePage', () => {
 
     await screen.findByTestId('site-appearance-form');
     fireEvent.change(screen.getByTestId('site-tagline-input'), { target: { value: 'Test' } });
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('siteAppearance.errors.themeInvalid')));
   });
 
+  it('SiteAppearancePage_Cancel_PutsBackEverythingThatWasNotSaved', async () => {
+    vi.mocked(OrgsApi.getBranding).mockResolvedValue(branding({ tagline: 'Sul lago' }));
+    renderPage();
+
+    fireEvent.change(await screen.findByTestId('site-tagline-input'), { target: { value: 'Altro' } });
+    pickFile('logo', new File(['draft'], 'draft.png', { type: 'image/png' }));
+    expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Logo, Frase sotto il nome');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common.cancel') }));
+
+    expect(screen.getByTestId('site-tagline-input')).toHaveValue('Sul lago');
+    expect(screen.queryByTestId('site-preview-logo')).not.toBeInTheDocument();
+    expect(screen.getByTestId('save-site-appearance')).toBeDisabled();
+    expect(OrgsApi.updateBranding).not.toHaveBeenCalled();
+    expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
+  });
+
   it('discards local image previews without a request and releases the blob URL', async () => {
     renderPage();
-    const save = await screen.findByTestId('sheet-save');
+    const save = await screen.findByTestId('save-site-appearance');
     expect(save).toBeDisabled();
     pickFile('logo', new File(['draft'], 'draft.png', { type: 'image/png' }));
     expect(save).toBeEnabled();
@@ -406,7 +424,7 @@ describe('SiteAppearancePage', () => {
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(branding({ logoUrl: 'https://cdn.test/logo.png', heroImageUrl: 'https://cdn.test/cover.png' }));
     renderPage();
-    const save = await screen.findByTestId('sheet-save');
+    const save = await screen.findByTestId('save-site-appearance');
     pickFile('logo', new File(['logo'], 'logo.png', { type: 'image/png' }));
     pickFile('hero', new File(['cover'], 'cover.png', { type: 'image/png' }));
     fireEvent.click(save);
@@ -427,7 +445,7 @@ describe('SiteAppearancePage', () => {
     pickFile('logo', file);
     expect(OrgsApi.uploadBrandingImage).not.toHaveBeenCalled();
     expect(screen.getByTestId('site-preview-logo')).toHaveAttribute('src', 'blob:preview');
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.uploadBrandingImage).toHaveBeenCalledWith('logo', file));
     await waitFor(() => expect(screen.getByTestId('branding-image-logo-current')).toHaveAttribute('src', 'https://cdn.test/new-logo.png'));
@@ -464,7 +482,7 @@ describe('SiteAppearancePage', () => {
 
     await screen.findByTestId('site-appearance-images');
     pickFile('hero', new File([new Uint8Array(2048)], 'hero.jpg', { type: 'image/jpeg' }));
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -480,7 +498,7 @@ describe('SiteAppearancePage', () => {
 
     fireEvent.click(await screen.findByTestId('branding-image-hero-remove'));
     expect(OrgsApi.removeBrandingImage).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId('sheet-save'));
+    fireEvent.click(screen.getByTestId('save-site-appearance'));
 
     await waitFor(() => expect(OrgsApi.removeBrandingImage).toHaveBeenCalledWith('hero'));
     await waitFor(() => expect(screen.queryByTestId('branding-image-hero-current')).not.toBeInTheDocument());

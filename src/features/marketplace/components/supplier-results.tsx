@@ -29,11 +29,12 @@ export function SupplierResults({ query, filters, emptyText, onClearSearch }: Su
   if (query.isError && !query.data) return <SuppliersError error={query.error} onRetry={() => void query.refetch()} />;
 
   const all = query.data?.items ?? [];
-  const items = all.filter((supplier) => !filters.verifiedOnly || supplier.verified === true);
+  const verified = all.filter((supplier) => supplier.verified === true);
+  const items = filters.verifiedOnly ? verified : all;
 
   return (
     <div className="space-y-4" aria-busy={query.isFetching}>
-      {all.length > 0 ? <SupplierFiltersBar filters={filters} count={items.length} /> : null}
+      {all.length > 0 ? <SupplierFiltersBar filters={filters} total={all.length} verified={verified.length} /> : null}
 
       {items.length > 0 ? (
         <SupplierGrid suppliers={items} />

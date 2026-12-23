@@ -7572,6 +7572,7 @@
         "fields": {
           "closedToArrival": "Arrivals",
           "closedToDeparture": "Departures",
+          "closedToSale": "Sale",
           "maxAdvanceDays": "Maximum advance",
           "maxNights": "Maximum stay",
           "minAdvanceDays": "Minimum advance",
@@ -7651,6 +7652,7 @@
           "what": {
             "closedToArrival": "the arrivals",
             "closedToDeparture": "the departures",
+            "closedToSale": "the sale",
             "maxAdvanceDays": "the maximum advance",
             "maxNights": "the maximum stay",
             "minAdvanceDays": "the minimum advance",
@@ -7722,6 +7724,8 @@
         "closedToArrivalShort": "no arrivals",
         "closedToDeparture": "departures closed",
         "closedToDepartureShort": "no departures",
+        "closedToSale": "closed to sale",
+        "closedToSaleShort": "not for sale",
         "gridLabel": "Days of {{property}}",
         "hasRule": "own rule",
         "loadError": "We cannot read the prices and rules of the days: the calendar goes on without them.",
@@ -7744,6 +7748,7 @@
         "clear": "Clear the rule",
         "closedToArrival": "Arrivals closed",
         "closedToDeparture": "Departures closed",
+        "closedToSale": "Closed to sale",
         "current": {
           "closed": "closed",
           "days_one": "{{count}} day",
@@ -7755,6 +7760,8 @@
           "nights_other": "{{count}} nights",
           "now": "Now: {{value}}",
           "open": "open",
+          "saleClosed": "closed",
+          "saleOpen": "open",
           "price": "Current price: {{price}} ({{source}})"
         },
         "errors": {
@@ -12557,10 +12564,6 @@
         "option_one": "At least {{count}} stay",
         "option_other": "At least {{count}} stays"
       },
-      "panel": {
-        "button": "Filters",
-        "buttonActive": "Filters ({{active}})"
-      },
       "region": "Search and filter the guests",
       "search": {
         "hint": "Type a part of the name, or the whole e-mail address or phone number.",
@@ -13269,11 +13272,12 @@
     },
     "ical": {
       "channels": "Channels and calendars of the property"
-    }
+    },
+    "openShort": "Open the page"
   },
   "directBooking": {
     "title": "Booking site",
-    "description": "Your direct booking site. Share it with guests to receive commission-free OTA bookings.",
+    "description": "Your direct booking site. Share it with your guests to receive bookings with no commission.",
     "yourSite": "Your booking site",
     "visitDescription": "Visit your public site to see how your guests experience it.",
     "visitSite": "Visit {{siteName}}",
@@ -13283,15 +13287,12 @@
     "previewMobile": "Mobile preview",
     "previewIframeTitle": "Booking site preview",
     "openFullscreen": "Open fullscreen",
-    "publicUrlTitle": "Public URL",
-    "publicUrlDescription": "Share this link with guests for direct bookings.",
-    "copyUrl": "Copy URL",
+    "publicUrlTitle": "Site address",
     "urlCopied": "URL copied to clipboard",
     "urlCopyError": "Could not copy URL",
     "propertiesLabel": "Properties",
-    "noProperties": "No properties found. Add a property to get started.",
+    "noProperties": "No properties found. Add one to get started.",
     "published": "Published",
-    "notPublished": "Not published",
     "copyPropertyUrl": "Copy property URL",
     "openPropertyPage": "Open property page",
     "orgUrlSectionTitle": "Org URL",
@@ -13320,7 +13321,7 @@
       "language": "Page language",
       "linkLabel": "Your link",
       "notPublished": "This home isn't published on the site yet: the link will work once it is.",
-      "open": "Link for the agency's website: {{name}}",
+      "open": "Link for your agency's website: {{name}}",
       "popupBlocked": "The browser blocked the print window. Allow it and try again.",
       "print": "Print the QR",
       "printLine": "Scan the code to book",
@@ -13329,7 +13330,8 @@
       "siteLoading": "Reading the address of your site…",
       "siteRestricted": "The link uses the CasaZen address: only whoever manages the account can see the address of your site.",
       "siteRetry": "Try again",
-      "title": "Link for your agency's website"
+      "qrTitle": "QR code",
+      "download": "Download PNG"
     },
     "sections": {
       "site": "Showcase",
@@ -13337,15 +13339,35 @@
       "documents": "Documents",
       "domain": "Domain"
     },
-    "copyLink": "Copy link",
-    "linksQr": "Link and QR",
-    "previewGuest": "Guest view",
-    "openSite": "Open site",
+    "copyLink": "Copy the link of {{name}}",
+    "openSite": "Open the site",
     "ready": "Bookings enabled",
     "publishedCount": "Properties · {{published}} published out of {{total}}",
     "openListing": "Open property",
     "paused": "Paused",
-    "loadFailed": "Unable to load properties."
+    "loadFailed": "Unable to load properties.",
+    "copyAddress": "Copy",
+    "copyAddressPhone": "Copy the site address",
+    "copied": "Copied",
+    "openAddress": "Open",
+    "openPage": "Open the page",
+    "organizationData": "Agency details",
+    "incomplete": "To complete: it cannot be published",
+    "hiddenFromSite": "Hidden from the site",
+    "publishSwitch": "Publish {{name}}",
+    "shownToast": "{{name}} is on the site again",
+    "hiddenToast": "{{name}} is no longer on the site",
+    "publishFailed": "We couldn't change what is published. Try again.",
+    "preview": "Preview",
+    "previewOf": "Preview · {{name}}",
+    "previewWholeSite": "the whole site",
+    "bookingLinkAction": "Booking link",
+    "bookingLinkShort": "Link",
+    "capacity": "{{guests}} · {{bedrooms}} · from {{price}} a night",
+    "guestCount_one": "{{count}} guest",
+    "guestCount_other": "{{count}} guests",
+    "bedroomCount_one": "{{count}} bedroom",
+    "bedroomCount_other": "{{count}} bedrooms"
   },
   "documentArchive": {
     "booking": "Booking",
@@ -13441,20 +13463,19 @@
   },
   "domain": {
     "modes": {
-      "path": "CasaZen path (/book/{slug})",
-      "subdomain": "CasaZen subdomain",
-      "custom": "Custom domain (Pro)"
+      "path": "Path on CasaZen",
+      "subdomain": "Subdomain",
+      "custom": "Your own domain",
+      "subdomainHelp": "Your own name in front of the CasaZen address",
+      "customHelp": "For example book.example.com"
     },
     "settings": {
-      "title": "Public domain",
-      "description": "Choose how guests reach your branded booking site.",
+      "title": "Domain",
+      "description": "Address and DNS.",
       "loading": "Loading domain settings...",
       "noOrg": "No organization found for your account.",
-      "modeTitle": "Publication mode",
-      "modeDescription": "Host Base supports path and subdomain. Custom domains require Pro.",
       "subdomainLabel": "Subdomain label",
       "customDomainLabel": "Custom domain",
-      "save": "Save domain settings",
       "saved": "Domain settings saved",
       "saveFailed": "Could not save domain settings",
       "verify": "Verify now",
@@ -13472,14 +13493,12 @@
       "retry": "Try again",
       "planLapsed": "Your plan no longer includes the custom domain: until you go back to Pro the site does not answer on this domain and your guests use the CasaZen path.",
       "copy": "Copy guest link",
-      "edit": "Edit address",
       "fallback": "Share the CasaZen link until your domain is active.",
       "guestLink": "Guest link",
-      "addressTitle": "Site address",
-      "customDomainHint": "Depending on the plan, see the price list"
+      "addressTitle": "Site address"
     },
     "dns": {
-      "title": "DNS records to create",
+      "title": "DNS records to set",
       "description": "Create these records at the provider of your domain (where you registered it). Then press Verify now.",
       "txt": "Ownership TXT record",
       "txtHint": "Proves the domain is yours. Type TXT.",
@@ -13499,7 +13518,8 @@
       "copyHost": "Copy name · {{record}}",
       "help": "DNS instructions and HTTPS certificate",
       "host": "Name",
-      "value": "Value"
+      "value": "Value",
+      "type": "Type"
     },
     "state": {
       "verified": "Active",
@@ -13581,7 +13601,7 @@
         "label": "Owner portal on my domain",
         "notActive": "For now the owner portal stays on the CasaZen address."
       },
-      "title": "What runs on your domain"
+      "title": "Where to use it"
     }
   },
   "emailVerified": {
@@ -13629,11 +13649,7 @@
       "openOnSite": "Open on the site"
     },
     "settings": {
-      "description": "Bring booking to the website you already have: choose the widget, copy the code or use the WordPress plugin.",
-      "focus": {
-        "description": "Copy the code into your site. The widget in the preview is the real one.",
-        "title": "Choose what to embed"
-      },
+      "description": "Widgets and WordPress.",
       "gtm": {
         "cleared": "Container ID removed",
         "description": "If you use Google Tag Manager, write your container here: the booking pages on your domain load it, only with the guest's consent. Leave it empty to use none.",
@@ -13652,7 +13668,7 @@
       "method": "Integration method",
       "noOrg": "No organization found for your account.",
       "picker": {
-        "label": "What to embed"
+        "label": "What to show"
       },
       "plugin": {
         "description": "If your site runs on WordPress you do not need to paste any code: the plugin connects to your account with one button.",
@@ -13729,7 +13745,7 @@
       },
       "snippet": {
         "copied": "Copied",
-        "copy": "Copy",
+        "copy": "Copy the code",
         "copyFailed": "We could not copy: select the text and copy it by hand.",
         "hint": "Paste it where you want the widget on the page. In WordPress, use a “Custom HTML” block.",
         "title": "Code to paste",
@@ -13774,7 +13790,7 @@
           "label": "Search bar"
         }
       },
-      "wordpress": "WordPress"
+      "wordpress": "WordPress plugin"
     },
     "title": "Book · {{name}}",
     "unavailable": {
@@ -13795,7 +13811,10 @@
     "savedHint": "You’ll find it under the heart at the top.",
     "seeHomes": "See the homes",
     "title": "Your favourites",
-    "undo": "Undo"
+    "undo": "Undo",
+    "nav": "Favourites",
+    "save": "Save to favourites",
+    "inSaved": "In favourites"
   },
   "finance": {
     "payments": "Payments",
@@ -18560,11 +18579,9 @@
       "buttonCount": "Filters · {{count}}",
       "clear": "Clear",
       "dateOrder": "The start date is after the end date.",
-      "description": "Narrow down the list. The quick filters stay on top.",
+      "description": "Narrow the list down, choose a view or change columns and order.",
+      "export": "Export",
       "from": "From",
-      "rangeBoth": "from {{from}} to {{to}}",
-      "rangeFrom": "from {{date}}",
-      "rangeTo": "until {{date}}",
       "show": "Show the results",
       "showCount_one": "Show {{count}} result",
       "showCount_other": "Show {{count}} results",
@@ -18611,17 +18628,12 @@
       "direction": "Direction",
       "title": "Sort by"
     },
-    "tags": {
-      "label": "Active filters",
-      "remove": "Remove the filter: {{text}}",
-      "search": "Search: “{{q}}”"
-    },
     "views": {
       "button": "Views",
       "chooseDescription": "Choose a view: it brings its search, filters, columns and order.",
       "delete": "Delete",
       "deleted": "View “{{name}}” deleted",
-      "deleteDescription": "Choose which one to take out of the “Views” menu.",
+      "deleteDescription": "Choose the one to take away from “Views”.",
       "deleteItem": "Delete a saved view…",
       "deleteOne": "Delete the view: {{name}}",
       "deleteTitle": "Delete a view",
@@ -18636,7 +18648,7 @@
       "presets": "Built in",
       "save": "Save the view",
       "saved": "View “{{name}}” saved",
-      "saveDescription": "You will find it in the “Views” menu, with the search, filters, columns and order as they are now. It stays on this computer.",
+      "saveDescription": "You find it in “Filters”, under “Views”, with the search, the filters, the columns and the order of now. It stays on this computer.",
       "saveItem": "Save this view…",
       "saveTitle": "Save this view"
     }
@@ -19430,7 +19442,6 @@
       "tabs": {
         "all": "All",
         "closed": "Closed",
-        "label": "Filter the jobs",
         "open": "Open"
       }
     },
@@ -20088,11 +20099,8 @@
       "count_other": "{{count}} suppliers"
     },
     "filters": {
-      "open": "Filters",
       "title": "Filters and order",
-      "description": "Choose how to order the suppliers and whether to see only the verified ones.",
-      "done_one": "Show {{count}} supplier",
-      "done_other": "Show {{count}} suppliers"
+      "description": "Choose how to order the suppliers."
     },
     "card": {
       "activate": "Activate",
@@ -27772,9 +27780,9 @@
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
-          "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
+          "In Settings › Domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
-          "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
+          "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy” next to the address for the whole site or “Booking link” next to a property: there you choose the dates and download the QR code as a PNG or print it, even before publication. The switch on the row shows or hides the property on the site. In Preview you can switch between computer and phone. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the status and the versions, then press “Publish the version”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
           "The property page shows the short code, status and CIN at the top. In Overview, «What to do now» names the next step; when compliance items are open there is a single row whose «Open» leads to them. Address, rooms, prices, description and amenities are at the bottom, in «Other property details». Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
           "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different name and unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are in Properties with the «Archived» filter: «Restore», on the row or on the property page, brings them back after you confirm.",
@@ -27787,7 +27795,7 @@
         "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner",
         "steps": [
           "With the check-out cleaning routine active and a supplier configured, CasaZen sends the request at check-in for the departure date. Stay history shows the request, followed by acceptance and completion as they are recorded. In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
-          "Open Bookings and select a status in the count bar. Counts follow your search and filters. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
+          "Open Bookings and select a status in the count bar. Counts follow your search and filters. Above every list there is a single row: search, statuses and, at the end, «Filters», which holds the other filters, the views, the columns and the export. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
           "Once you provide a paid extra, select Mark fulfilled even if no time was set. When agreed times are enabled, you can save a future time before early check-in or late check-out.Paid, agreed times remain valid even if new time agreements are disabled.",
           "Open Stay in the booking and check Stay history to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
           "From the Dashboard, under Today, choose one property or all assigned properties. In arrivals, select the check-in link to open Documents for the booking. Check the property, dates and status. If data is partial, open the source record before acting. Arrival dates use Rome time.",
@@ -27802,9 +27810,9 @@
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
           "With the queue dashboard on, the Dashboard sums up the day under its title and offers «Open the planner» and «New booking». A blocked arrival of today appears in a single alert at the top, with the action that opens the task panel. The queue tiles open the queue already filtered and «See everything in To do» opens the full list. The month's figures stay visible as cards, one per currency, with the weekly revenue chart and the link to Reports; «To collect» appears when the server sends its amounts, with how many bookings are waiting for the balance and how many are overdue; each revenue card says how much of it is still to collect and «of which overdue», in its own currency: currencies are never summed. In Today a departure with an open balance shows «Balance to collect» and, if you may record payments, «Record payment». Only people who may read payments see the amounts. A stay is a single row in «Today»: the cleaning of the stay shows its time, supplier and status under the departure. «To do today» lists only what needs you: no cleanings created by a routine or already with the supplier, check-in links sent automatically, automatic access codes or messages the assistant already answered.",
-          "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Search by name or code, use Arrivals today and Departures today and Full screen (F key). «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts and country and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, search and filters are in «Search and filters», the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
+          "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Above the calendar there is a single row: period, search by name or code, Arrivals today, Departures today, Alerts and, at the end, «Filters» with Days shown, Group, Property, Density and Full screen (F key). Month, Week and Day show every property, with the unit code beside the name; to see the prices and pick days choose a «Property» in «Filters». «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. When a change of prices or rules has not reached your channel manager, «Alerts» says so and takes you to the latest changes. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. With «Closed to sale» the chosen nights can no longer be booked from the site or the channels, but you can still enter a booking by hand. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts, country and language and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, arrivals, departures, alerts and «Filters» are in one row, the search opens from the magnifier, the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
           "If guest places are on, the Guests tab of the booking shows one row per expected guest, even without details, with type, birth, citizenship, masked document and status (Complete, To complete, Document to verify). «Complete» and «Add guest» open the guest details without leaving the page.",
-          "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
+          "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a phone «Move» opens from the bottom: choose the unit in «To» and confirm. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
           "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page. If automatic tasks are on, what CasaZen can do by itself does not appear: receipts of automatic sends, ISTAT entrusted to your channel manager, the cleaning with the supplier already set and iCal calendars stuck for less than 2 hours. If something fails, the item comes back here.",
@@ -27890,7 +27898,7 @@
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "If CasaZen turns on the Payments panels, «Record a payment» (at the top or from the row menu) opens the form in a panel over the list, which stays behind with its filters; on the phone the panel fills the screen. After recording, «Collected» opens. The detail of a payment also opens in a panel, with arrows for the previous and the next payment of the filtered list and «Open the full page» for the whole page; old links open the same panel.",
-          "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
+          "On the booking site, guests choose the dates and the party in the price box and press “Book”: nothing is sent or paid yet. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
           "When payment recovery is enabled, guests who choose to pay at the property on your site must authorize and verify a card before confirming their email. No charge is made at booking. After confirmation, record any amounts received first, then charge only the overdue balance within the authorized limit.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
@@ -27936,7 +27944,7 @@
           "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration (with the new navigation in Short-term rentals › Month-end close), open Owner invoices and choose Payout slips to filter by owner and payment month.",
           "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version.",
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
-          "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner filters with «From» and «To» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
+          "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner picks «From» and «To» in «Filters» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
           "With the new layout on, the Overview also shows, for each currency and never adding them up, the owner net of the last statement with the balance apart (paid on the transfer day or still to be paid), the next transfer as an estimate, the net of the year with its estimated part, the occupancy of the month (let nights only) and the nights let this year with the owner's own stays apart; the properties show occupancy and net of the month with «Estimate» or «Final». The Documents block says what is «To read», «Read» or «Downloaded»: opening or downloading a document marks it read, but does not mean signing it. In Bookings the owner's own stays appear as «Your stay» rows with no amounts, and the detail states the withholding of their tax regime. On a wide screen Messages shows the list and the conversation side by side.",
           "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%».",
           "With the monthly statement on, the month-end close has three more tabs. «Owner statement»: choose owner and month and read one statement with all their properties, stays (without guest data), expenses and extras, the Owner net per property and one total per currency; below, after the net, withholding, transfers and balance. «Transfer calendar»: the transfers of the month with planned date and status, one table per currency. «Balance per property»: what each owner is due, property by property; the «No property» row gathers the owner's transfers and withholding. The owner reads the same statement in the portal, in Statements and reports › «Monthly statement».",
@@ -28708,8 +28716,7 @@
       "nothingYet": "You don't pay anything yet",
       "offline": "You need a connection to book",
       "otherDates": "Choose other dates",
-      "retry": "Try again",
-      "continue": "Continue to booking"
+      "retry": "Try again"
     },
     "fields": {
       "add": "Add",
@@ -28801,9 +28808,7 @@
       "freeUntil": "Free cancellation until {{date}}",
       "noHiddenCosts": "No hidden costs",
       "stripe": "Secure payment with Stripe"
-    },
-    "editStay": "Edit dates and guests",
-    "stay": "Your stay"
+    }
   },
   "propertyCleaning": {
     "bulk": {
@@ -29991,8 +29996,6 @@
     "gdprConsentText": "I consent to the processing of my personal data to manage the booking, in accordance with the operator's <privacy>privacy notice</privacy>.",
     "emailValidation": "Invalid email",
     "emailPlaceholder": "name@example.com",
-    "checkoutDates_one": "Dates: {{checkIn}} → {{checkOut}} ({{count}} night)",
-    "checkoutDates_other": "Dates: {{checkIn}} → {{checkOut}} ({{count}} nights)",
     "nightsBreakdown_one": "{{count}} night x {{rate}}",
     "nightsBreakdown_other": "{{count}} nights x {{rate}}",
     "nightsTimesRateTotal_one": "{{count}} night × {{rate}} = {{total}}",
@@ -30197,7 +30200,12 @@
       "hostTitle": "Contacts",
       "hostContact": "For any question contact {{name}}:",
       "hostContactNoName": "For any question contact the host:",
-      "hostContactDirectly": "For any question contact the host of the property directly."
+      "hostContactDirectly": "For any question contact the host of the property directly.",
+      "homeLabel": "Home",
+      "stayDates_one": "{{checkIn}} → {{checkOut}} ({{count}} night)",
+      "stayDates_other": "{{checkIn}} → {{checkOut}} ({{count}} nights)",
+      "datesLabel": "Dates",
+      "guestsLabel": "Guests"
     },
     "guestMarketing": {
       "addressHint": "The address of the booking cannot be used for offers (for example, it is a temporary address of the booking channel): type here the one you really use.",
@@ -30308,7 +30316,7 @@
       "arrivalLate": "After {{time}}",
       "arrivalTitle": "Your arrival",
       "arrivalUnknown": "I don't know yet",
-      "back": "Back to your stay",
+      "back": "Back",
       "documentsNote": "We ask for the documents of the travellers later, with the online check-in: the law requires it.",
       "emailDidYouMean": "Did you mean {{email}}?",
       "emailHint": "We send the confirmation and the link for the online check-in here.",
@@ -30338,7 +30346,7 @@
       "afterLater": "We save your card securely: nothing is charged today. On {{date}} we charge {{total}}.",
       "afterNow": "After this step you enter your card details: the payment is secure with Stripe.",
       "afterRequest": "You pay nothing today: {{host}} accepts or declines the request.",
-      "back": "Back to your details",
+      "back": "Back",
       "consentTitle": "Terms and privacy",
       "ctaLater": "Book: charged on {{date}}",
       "ctaNow": "Book and pay {{total}}",
@@ -30602,9 +30610,6 @@
       "paySafely": "For your safety, always pay on this site: never by bank transfer or outside the payment page.",
       "write": "Write to {{host}}"
     },
-    "know": {
-      "title": "Good to know"
-    },
     "loadError": {
       "text": "The link is fine: loading did not work. Please try again in a moment.",
       "title": "We could not load this home"
@@ -30735,7 +30740,8 @@
         "exitFullscreen": "Exit full screen",
         "attribution": "Show or hide the map sources"
       }
-    }
+    },
+    "breadcrumb": "Breadcrumb"
   },
   "publicSeo": {
     "reader": {
@@ -32877,15 +32883,14 @@
       "ariaLabel": "Cookie Consent",
       "text": "We use the cookies needed to let you book and to remember your choices (the language, the homes you save). With your permission, also anonymous statistics to improve the site. No advertising cookies.",
       "title": "Your privacy",
-      "reject": "Decline",
-      "accept": "Accept",
+      "accept": "Accept all",
       "choose": "Let me choose",
       "preferencesTitle": "Your cookie choices",
       "necessary": "Necessary",
       "necessaryHint": "Needed to search, book and pay securely, and to remember on your device the language and the homes you save: always on.",
       "statistics": "Anonymous statistics",
       "statisticsHint": "They tell us which pages work best. No personal data.",
-      "onlyNecessary": "Only the necessary",
+      "onlyNecessary": "Only necessary",
       "save": "Save my choices",
       "saved": "Preferences saved",
       "savedHint": "You can change them from the “Cookies” link at the bottom of the page."
@@ -34529,8 +34534,8 @@
     }
   },
   "siteAppearance": {
-    "title": "Site appearance",
-    "description": "Logo, cover image, color, tagline and theme of your public booking site.",
+    "title": "Appearance",
+    "description": "Logo, colours and cover.",
     "adminRequired": "The site appearance is managed by your organization's administrator: contact them to change it.",
     "loadError": "Could not load the site appearance.",
     "save": "Save style",
@@ -34566,7 +34571,7 @@
       "description": "Theme, primary color and tagline. Changes show in the preview and must be saved."
     },
     "theme": {
-      "label": "Theme",
+      "label": "Palette",
       "options": {
         "terra": {
           "name": "Earth",
@@ -34583,9 +34588,8 @@
       }
     },
     "font": {
-      "label": "Fonts",
+      "label": "Font",
       "usingTheme": "You are using the theme's fonts.",
-      "useTheme": "Use the theme's fonts",
       "options": {
         "editoriale": {
           "name": "Editorial",
@@ -34599,7 +34603,8 @@
           "name": "Classic",
           "description": "Magazine elegance, high contrast."
         }
-      }
+      },
+      "ofTheme": "From the theme ({{name}})"
     },
     "color": {
       "label": "Primary color",
@@ -34623,7 +34628,7 @@
       }
     },
     "tagline": {
-      "label": "Tagline",
+      "label": "Line under the name",
       "placeholder": "For example: Holiday homes a short walk from the sea",
       "counter": "{{length}} of {{max}} characters"
     },
@@ -34644,14 +34649,10 @@
       "imageTooLarge": "The image exceeds the maximum size of {{maxMb}} MB.",
       "imageDimensions": "Invalid image size: it must be at least {{minWidth}}×{{minHeight}} pixels and at most {{maxWidth}}×{{maxHeight}}."
     },
-    "pending": "Unsaved changes",
-    "clean": "No changes",
     "review": "Changes will be published only when you save.",
-    "styleEdit": "Theme and fonts",
     "uploadHint": "Logo and cover · PNG, JPEG or WebP",
     "resetDraft": "Undo change",
     "stagedRemoval": "Removed on save",
-    "saveChanges": "Save",
     "contrastDetails": "Colour contrast",
     "partial": "Some changes have already been published. Save again to apply the remaining changes."
   },
@@ -34761,7 +34762,6 @@
         "done": "done",
         "todo": "to do"
       },
-      "title": "What happens now",
       "when": {
         "done": "Done",
         "later": "Later",
@@ -34835,7 +34835,7 @@
   },
   "siteDocuments": {
     "title": "Site documents",
-    "description": "The privacy notice and booking terms of your site: guests read them before they book.",
+    "description": "Terms and privacy.",
     "adminRequired": "The site documents are managed by your organization's administrator: contact the administrator to change them.",
     "loadError": "Unable to load the site documents.",
     "responsibility": {
@@ -34848,7 +34848,7 @@
         "description": "How you process your guests' personal data. The consent a guest gives when booking points to this page."
       },
       "terms": {
-        "title": "Booking terms",
+        "title": "Terms and conditions",
         "description": "The conditions of the booking: payment, cancellation, house rules."
       }
     },
@@ -34860,8 +34860,8 @@
     "source": {
       "label": "How do you want to provide it",
       "options": {
-        "Text": "I write the text here",
-        "ExternalUrl": "I already have a document online"
+        "Text": "Text written here",
+        "ExternalUrl": "Link to a page of your site"
       }
     },
     "content": {
@@ -34874,14 +34874,14 @@
       "body": "Separate paragraphs with a blank line. Use # for a title, ## for a subtitle, - for a bullet list, **bold**, *italic* and [text](https://address) for a link. HTML code is not allowed."
     },
     "url": {
-      "label": "Address of the document",
+      "label": "Address",
       "placeholder": "https://www.example.com/privacy",
       "hint": "It must start with https://. Guests see a button that opens it in a new tab."
     },
     "actions": {
-      "publishFirst": "Publish",
-      "publishNew": "Publish new version",
-      "withdraw": "Withdraw the document",
+      "publishFirst": "Publish the version",
+      "publishNew": "Publish the version",
+      "withdraw": "Withdraw",
       "withdrawConfirm": "Guests will no longer see this document: they will see a notice saying it has not been published. The versions stay in the history.",
       "withdrawYes": "Yes, withdraw",
       "withdrawCancel": "Cancel",
@@ -34889,15 +34889,19 @@
     },
     "history": {
       "title": "Versions",
-      "item": "Version {{version}} of {{date}}",
       "source": {
-        "Text": "text",
-        "ExternalUrl": "link to an external document"
+        "Text": "Text",
+        "ExternalUrl": "Link to a page"
       },
-      "inUse": "in use",
-      "withdrawn": "withdrawn",
-      "replaced": "replaced",
-      "useAsBase": "Use as a base"
+      "inUse": "In use",
+      "withdrawn": "Withdrawn",
+      "replaced": "Replaced",
+      "useAsBase": "Use as a base",
+      "document": "Document",
+      "version": "Version",
+      "publishedAt": "Published",
+      "state": "Status",
+      "useVersionAsBase": "Use as a base: {{document}}, version {{version}}"
     },
     "toasts": {
       "published": "Document published (version {{version}})",
@@ -34914,14 +34918,8 @@
       "urlRequired": "Enter the address of the document.",
       "urlInvalid": "The address is not valid: it must be a complete https:// address, without credentials."
     },
-    "editor": "Edit",
-    "closeEditor": "Close",
     "draft": "Unpublished changes",
-    "publishedCount": "{{published}} of {{total}} published",
-    "guestTerms": "Documents guests accept when booking",
-    "openLink": "Open document",
-    "showHistory": "Show version history",
-    "hideHistory": "Hide version history"
+    "openLink": "Open document"
   },
   "siteHome": {
     "demo": {
@@ -35242,10 +35240,7 @@
     },
     "filters": {
       "open": "Filters",
-      "active_one": "{{count}} active filter",
-      "active_other": "{{count}} active filters",
-      "activeLabel": "Active filters",
-      "remove": "Remove “{{name}}”",
+      "openCount": "Filters · {{count}}",
       "title": "Filters",
       "description": "Choose price, bedrooms, floor area, amenities and rules: the button at the bottom says how many homes are left.",
       "show": "Show the homes",
@@ -35265,8 +35260,6 @@
       "priceUpTo": "up to {{price}}",
       "bedrooms": "Bedrooms",
       "bathrooms": "Bathrooms",
-      "bedroomsChip": "{{n}}+ bedrooms",
-      "bathroomsChip": "{{n}}+ bathrooms",
       "area": "Floor area",
       "areaAtLeast": "at least {{n}} m²",
       "amenities": "Amenities",
@@ -35284,7 +35277,8 @@
       "note": "Approximate locations: the exact address arrives with your confirmation. Schematic maps: Natural Earth data.",
       "showMap": "Map",
       "showList": "List"
-    }
+    },
+    "allCategories": "All"
   },
   "statement": {
     "approve": {
@@ -36065,7 +36059,10 @@
       "when": "When",
       "whenPhone": "When do you arrive?",
       "where": "Where",
-      "who": "Who"
+      "who": "Guests",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "addDate": "Add"
     },
     "sheet": {
       "done": "Done"
@@ -43072,7 +43069,7 @@
   "financeFlow": {
     "findDocument": "Search by title, type or property",
     "completeSetting": "Complete {{label}}",
-    "unassigned": "No properties ({{count}})",
+    "unassigned": "No properties",
     "shares": "Properties and shares",
     "invites": "Portal invitations",
     "openMandate": "Agreement for {{owner}}",
@@ -44029,7 +44026,7 @@
       "after": "After",
       "outcome": "Outcome",
       "changes": "Changes",
-      "same": "Already so",
+      "same": "Already has this value",
       "apply_zero": "Nothing to change",
       "apply_one": "Apply to {{count}} property",
       "apply_other": "Apply to {{count}} properties",
@@ -44874,7 +44871,17 @@
       "done": "Booking moved to {{unit}}.",
       "openRequests_one": "{{count}} open intervention stays on {{unit}}: move or cancel it from Interventions.",
       "openRequests_other": "{{count}} open interventions stay on {{unit}}: move or cancel them from Interventions.",
-      "failed": "The booking could not be moved. Try again."
+      "failed": "The booking could not be moved. Try again.",
+      "phone": {
+        "from": "From",
+        "to": "To",
+        "title": "Move the booking",
+        "choose": "Choose the unit",
+        "free": "{{unit}} · free on the same dates",
+        "notFree": "{{unit}} · {{reason}}",
+        "checkIn": "Arrival",
+        "checkOut": "Departure"
+      }
     }
   },
   "checkinQueue": {
@@ -44959,7 +44966,10 @@
     "pageTitle": "Planner",
     "bar": {
       "guests_one": "{{count}} guest",
-      "guests_other": "{{count}} guests"
+      "guests_other": "{{count}} guests",
+      "ical": "iCal block {{source}}",
+      "owner": "Owner",
+      "ownerNote": "Owner: {{note}}"
     },
     "payment": {
       "Paid": "Paid",
@@ -44980,13 +44990,12 @@
       "label": "Search a booking in the planner",
       "placeholder": "Search booking",
       "searching": "Searching…",
-      "none": "No booking found"
+      "none": "No booking found",
+      "hint": "Name, CasaZen code or channel code"
     },
     "quick": {
-      "arrivals_one": "Arrivals today ({{count}})",
-      "arrivals_other": "Arrivals today ({{count}})",
-      "departures_one": "Departures today ({{count}})",
-      "departures_other": "Departures today ({{count}})"
+      "arrivals": "Arrivals today",
+      "departures": "Departures today"
     },
     "alerts_one": "Alerts ({{count}})",
     "alerts_other": "Alerts ({{count}})",
@@ -45023,7 +45032,14 @@
       "expectedAt": "expected {{time}}",
       "stepLine": "{{step}}: {{text}}",
       "checkinReminder": "Send reminder",
-      "more": "More actions"
+      "more": "More actions",
+      "copyCode": "Copy the OTA code",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "fromGuestTaxOnArrival": "from the guest · tourist tax on arrival",
+      "fromGuestTax": "from the guest · tourist tax",
+      "fromChannelAfterStay": "from the channel · {{channel}} after check-out",
+      "guestLanguage": "language {{language}}"
     },
     "legend": {
       "confirmed": "Confirmed",
@@ -45035,14 +45051,18 @@
       "block": "iCal block",
       "manualBlock": "Manual block / Owner",
       "cleaning": "Cleaning",
-      "clipped": "Continues outside the window"
+      "clipped": "Continues outside the window",
+      "cleaningGap": "Cleaning between two stays",
+      "owner": "Owner stay"
     },
     "filters": {
       "open": "Search and filters",
-      "title": "Search and filters",
+      "title": "View, period and filters",
       "quick": "Quick filters",
       "reset": "Reset",
-      "apply": "Apply"
+      "apply": "Apply",
+      "note": "Density: on touch it is always Comfortable. Rows of 44 px.",
+      "close": "Close"
     },
     "view": {
       "timeline": "By unit"
@@ -45054,7 +45074,52 @@
       "title_other": "Alerts · {{count}} to handle",
       "close": "Close alerts",
       "openAll": "Open To do and alerts for the visible period",
-      "itemTitle": "{{type}} · {{guest}}"
+      "itemTitle": "{{type}} · {{guest}}",
+      "channel": {
+        "day": "of {{day}}",
+        "days": "from {{from}} to {{to}}",
+        "waiting_one": "Channel manager · {{count}} change not received",
+        "waiting_other": "Channel manager · {{count}} changes not received",
+        "waitingDetail": "{{what}} awaiting confirmation",
+        "failed_one": "Channel manager · {{count}} change not sent",
+        "failed_other": "Channel manager · {{count}} changes not sent",
+        "failedDetail": "{{what}} to be sent again",
+        "what": {
+          "Block": "block",
+          "Bulk": "prices and rules",
+          "DayRules": "price and rules",
+          "Publication": "initial calendar"
+        }
+      }
+    },
+    "daysShown": "Days shown",
+    "daysShownView": "(By unit view)",
+    "alertsShort": "Alerts",
+    "alertsLegend": "Alerts and legend",
+    "minNightsShort": "{{count}}n",
+    "supplier": "supplier: {{name}}",
+    "phoneHint": "Scroll sideways for other days, down for the other units. Bars run from midday to midday; the arrow says that the stay continues. Price and minimum nights in the free cells.",
+    "bulk": {
+      "crumb": "Planner · Change several days",
+      "description": "Price and restrictions of several days and properties. You see what will happen before you apply.",
+      "keep": "Keep",
+      "clear": "Remove",
+      "day": "Day",
+      "property": "Property",
+      "before": "Before",
+      "after": "After",
+      "back": "Back to Planner",
+      "next": "Next"
+    },
+    "views": {
+      "connect": "Connect the calendar",
+      "payments": "Payment: {{states}}.",
+      "openDay": "Open {{day}}",
+      "arrivalOf": "Arrival of {{name}}",
+      "arrivals_one": "{{count}} arrival",
+      "arrivals_other": "{{count}} arrivals",
+      "arrivalAt": "arrives {{time}}",
+      "arrival": "arrival"
     }
   },
   "supplierMarketplace": {

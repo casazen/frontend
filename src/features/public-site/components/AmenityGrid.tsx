@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { AMENITY_GROUPS, listAmenities, type DescribedAmenity } from '@/lib/public-amenities';
 
 const COLLAPSE_FROM = 10;
-const SHOWN = 8;
+const SHOWN = 9;
 
 interface AmenityGridProps {
   amenities: string[];
@@ -13,7 +13,7 @@ interface AmenityGridProps {
 
 function AmenityList({ items, label }: { items: DescribedAmenity[]; label: (amenity: DescribedAmenity) => string }) {
   return (
-    <ul className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((amenity) => {
         const Icon = amenity.icon;
         return (

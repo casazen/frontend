@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { copySiteAddress } from '../domain/copy-site-address';
 import type { OrgBookingSite } from '../domain/use-org-domain';
 
@@ -28,10 +27,9 @@ function SiteAddressNote({ status }: { status: OrgBookingSite['status'] }) {
 interface VetrinaUrlCopyProps {
   url: string;
   status: OrgBookingSite['status'];
-  variant?: 'card' | 'inline';
 }
 
-export function VetrinaUrlCopy({ url, status, variant = 'card' }: VetrinaUrlCopyProps) {
+export function VetrinaUrlCopy({ url, status }: VetrinaUrlCopyProps) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
@@ -41,57 +39,43 @@ export function VetrinaUrlCopy({ url, status, variant = 'card' }: VetrinaUrlCopy
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (variant === 'inline') {
-    return (
-      <div className="w-full min-w-0 space-y-1.5 rounded-md border bg-card p-1.5" data-testid="vetrina-url-copy">
-        <div className="flex gap-2">
-          <span className="min-w-0 flex-1 self-center ps-2 text-sm wrap-anywhere select-all sm:hidden">{url}</span>
-          <Input
-            readOnly
-            value={url}
-            aria-label={t('directBooking.publicUrlTitle')}
-            className="hidden min-w-0 flex-1 border-transparent bg-transparent text-sm shadow-none sm:block"
-            data-testid="vetrina-public-url"
-          />
-          <Button
-            type="button"
-            onClick={handleCopy}
-            disabled={status === 'loading'}
-            className="min-h-11 shrink-0 self-center"
-            data-testid="vetrina-url-copy-button"
-          >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span>{t('directBooking.copyLink')}</span>
-          </Button>
-        </div>
-        <SiteAddressNote status={status} />
-      </div>
-    );
-  }
-
   return (
-    <Card data-testid="vetrina-url-copy">
-      <CardHeader>
-        <CardTitle className="text-base font-semibold">{t('directBooking.publicUrlTitle')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">{t('directBooking.publicUrlDescription')}</p>
-        <div className="flex gap-2">
-          <Input readOnly value={url} className="font-mono text-xs" data-testid="vetrina-public-url" />
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleCopy}
-            disabled={status === 'loading'}
-            className="shrink-0"
-            data-testid="vetrina-url-copy-button"
-          >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span className="ml-2 hidden sm:inline">{t('directBooking.copyUrl')}</span>
-          </Button>
-        </div>
-        <SiteAddressNote status={status} />
-      </CardContent>
-    </Card>
+    <div className="min-w-0 space-y-1.5" data-testid="vetrina-url-copy">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          readOnly
+          value={url}
+          aria-label={t('directBooking.publicUrlTitle')}
+          onFocus={(event) => event.currentTarget.select()}
+          className="h-11 min-w-0 flex-1 font-mono text-[13px] max-sm:basis-full md:text-[13px]"
+          data-testid="vetrina-public-url"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleCopy}
+          disabled={status === 'loading'}
+          className="max-sm:flex-1"
+          data-testid="vetrina-url-copy-button"
+        >
+          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+          {copied ? (
+            t('directBooking.copied')
+          ) : (
+            <>
+              <span className="sm:hidden">{t('directBooking.copyAddressPhone')}</span>
+              <span className="max-sm:hidden">{t('directBooking.copyAddress')}</span>
+            </>
+          )}
+        </Button>
+        <Button asChild variant="outline">
+          <a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('directBooking.openSite')} data-testid="vetrina-open-site">
+            <ExternalLink className="size-4" aria-hidden />
+            {t('directBooking.openAddress')}
+          </a>
+        </Button>
+      </div>
+      <SiteAddressNote status={status} />
+    </div>
   );
 }

@@ -26,6 +26,8 @@ import { PropertyRules } from '@/features/public-booking/components/property-rul
 import { FloorPlanSection } from '@/features/public-booking/components/floor-plan-section';
 import { ZoneSection } from '@/features/public-booking/components/zone-section';
 import { propertyHasRules, propertyHasZone, usableLevels } from '@/features/public-booking/lib/property-profile';
+import { FavoriteButton } from '@/features/public-site/favorites/favorite-button';
+import { ShareButton } from '@/features/public-booking/components/share-button';
 import { PropertyUtilBar } from '@/features/public-booking/components/property-util-bar';
 import { PropertyStructuredData } from '@/components/seo/PropertyStructuredData';
 import { AmenitySkeleton, PropertyLoadError, PropertyNotFound, PropertyPageSkeleton } from '@/features/public-booking/components/property-page-states';
@@ -143,30 +145,31 @@ function PropertyPageBody({ property, org, orgSlug, basePath, hostLabel }: Prope
     hasRules ? { id: 'regole', label: t('publicProperty.sections.rules') } : null,
   ].filter((section): section is PropertySection => section !== null);
 
+  const hasOtherHomes = (homes.data?.length ?? 0) > 1;
   const shareUrl = property.canonicalUrl || `${window.location.origin}${window.location.pathname}`;
 
   return (
     <div className="pp-stay" data-testid="public-property-page">
       <PropertyStructuredData property={property} org={org} />
       <CoastalCover enabled={coastalSite(org)} photo={property.photoUrls[0]}>
-        <PropertyUtilBar basePath={basePath} hasOtherHomes={(homes.data?.length ?? 0) > 1} shareTitle={property.name} shareUrl={shareUrl} />
-        <PropertyHeader property={property} />
+        <PropertyUtilBar basePath={basePath} hasOtherHomes={hasOtherHomes} name={property.name} />
+        <PropertyHeader
+          property={property}
+          actions={
+            <>
+              <ShareButton title={property.name} url={shareUrl} />
+              {hasOtherHomes ? <FavoriteButton labelled site={orgSlug} propertyId={property.id} propertyName={property.name} /> : null}
+            </>
+          }
+        />
       </CoastalCover>
-      <PropertyFacts property={property} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-x-8">
-        <div className="min-w-0">
-          <PropertyGallery photoUrls={property.photoUrls} alt={property.name} />
-        </div>
+      {coastalSite(org) ? <PropertyFacts property={property} /> : null}
+      <PropertyGallery photoUrls={property.photoUrls} alt={property.name} />
+      {sections.length >= 3 ? <PropertySectionBar sections={sections} /> : null}
+      <div className="pp-body">
         <BookingAside />
-        <div className="min-w-0 space-y-6">
-
-          {sections.length >= 3 ? <PropertySectionBar sections={sections} /> : null}
-
-          <PropertyOverview showFacts={false} property={property} description={description} hostLabel={hostLabel} hasHostCard={hasHostCard} />
-
-          {hasHostCard && hostLabel ? (
-            <HostCard name={hostLabel} phone={publicPhone} writeAction={writeAction} takesPayments={property.acceptsBookings === true && !org.demoCheckout} />
-          ) : null}
+        <div className="pp-main">
+          <PropertyOverview showFacts={!coastalSite(org)} property={property} description={description} hostLabel={hostLabel} hasHostCard={hasHostCard} />
 
           {amenities.length > 0 ? (
             <section id="servizi" aria-labelledby="property-amenities-title" className="scroll-mt-20 space-y-5">
@@ -190,6 +193,10 @@ function PropertyPageBody({ property, org, orgSlug, basePath, hostLabel }: Prope
           {hasZone ? <ZoneSection property={property} /> : null}
 
           {hasRules ? <PropertyRules property={property} /> : null}
+
+          {hasHostCard && hostLabel ? (
+            <HostCard name={hostLabel} phone={publicPhone} writeAction={writeAction} takesPayments={property.acceptsBookings === true && !org.demoCheckout} />
+          ) : null}
         </div>
       </div>
 
