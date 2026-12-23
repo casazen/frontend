@@ -53,6 +53,10 @@ export function hasActiveFilters(filters: DocumentFilters): boolean {
   return Object.values(filters).some((value) => value !== '');
 }
 
+export function secondaryFilterCount(filters: DocumentFilters): number {
+  return [filters.from || filters.to, filters.kind, filters.source].filter(Boolean).length;
+}
+
 export function criteriaOf(filters: DocumentFilters): FiscalDocumentCriteria {
   const criteria: FiscalDocumentCriteria = {};
   if (filters.from) criteria.from = filters.from;

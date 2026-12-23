@@ -104,7 +104,8 @@ describe('the planner on a computer', () => {
     const panel = await screen.findByTestId('calendar-bulk-panel');
     expect(panel).toHaveTextContent('Cambia più giorni');
     expect(screen.getByTestId('bulk-wizard')).toHaveAttribute('href', '/app/short-rent/bookings/calendar?zoom=14');
-    fireEvent.keyDown(panel, { key: 'Escape' });
+    expect(screen.getByTestId('calendar-bulk-back')).toHaveAccessibleName('Torna a Planner');
+    fireEvent.click(screen.getByTestId('calendar-bulk-back'));
     expect(screen.getByTestId('where')).toHaveTextContent('?zoom=14');
     expect(screen.getByTestId('where')).not.toHaveTextContent('panel');
   });

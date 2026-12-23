@@ -222,6 +222,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     expect(screen.getByTestId('todo-urgent-count')).toHaveTextContent('61 urgenti');
     expect(screen.getByTestId('todo-page-description')).toHaveTextContent('Le prime 50 cose da fare');
 
+    fireEvent.click(screen.getByTestId('todo-filters-button'));
     fireEvent.change(screen.getByTestId('todo-filter-property'), { target: { value: 'p-1' } });
     expect(screen.getByTestId('todo-summary')).toHaveTextContent('25 tra le prime 50 attività da fare');
     expect(screen.queryByTestId('todo-urgent-count')).not.toBeInTheDocument();
@@ -230,6 +231,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
   it('TodoListPage_FilterByType_LeavesItemsOutAndKeepsTheirOrder', () => {
     renderPage();
 
+    fireEvent.click(screen.getByTestId('todo-filters-button'));
     fireEvent.change(screen.getByTestId('todo-filter-type'), { target: { value: 'AlloggiatiDeadline' } });
     expect(cards().map((card) => within(card).getByTestId('todo-title').textContent)).toEqual(['Alloggiati Web in scadenza']);
 
@@ -240,6 +242,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
   it('TodoListPage_FilterByProperty_LeavesItemsOutAndKeepsTheirOrder', () => {
     renderPage();
 
+    fireEvent.click(screen.getByTestId('todo-filters-button'));
     fireEvent.change(screen.getByTestId('todo-filter-property'), { target: { value: 'p-1' } });
     expect(cards().map((card) => within(card).getByTestId('todo-title').textContent)).toEqual([
       'Check-in da completare',
@@ -253,13 +256,14 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
   it('TodoListPage_FiltersThatMatchNothing_SayItAndOfferToShowEverything', () => {
     renderPage();
 
+    fireEvent.click(screen.getByTestId('todo-filters-button'));
     fireEvent.change(screen.getByTestId('todo-filter-type'), { target: { value: 'ReconnectChannelManager' } });
     fireEvent.change(screen.getByTestId('todo-filter-property'), { target: { value: 'p-1' } });
 
     expect(screen.getByTestId('todo-no-match')).toHaveTextContent('Nessuna attività con questi filtri.');
     expect(screen.queryByTestId('todo-activity')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mostra tutte' }));
+    fireEvent.click(within(screen.getByTestId('todo-no-match')).getByRole('button', { name: 'Mostra tutte' }));
     expect(cards()).toHaveLength(4);
   });
 

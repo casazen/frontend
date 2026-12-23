@@ -1,7 +1,7 @@
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Inbox, ListFilter, SearchX } from 'lucide-react';
+import { Inbox, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
@@ -51,6 +51,8 @@ export interface ListViewProps<Row> {
   totalCount?: number;
   /** In `client` mode it splits the rows in pages; what is selected is of all the pages. */
   pageSize?: number;
+  filterStart?: ReactNode;
+  filterPills?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   viewsScope?: ListViewsScope | null;
   testId?: string;
@@ -99,6 +101,8 @@ export function ListView<Row>({
   onRetry,
   totalCount,
   pageSize,
+  filterStart,
+  filterPills,
   chipCounts,
   viewsScope,
   testId,
@@ -405,10 +409,9 @@ export function ListView<Row>({
     <p
       role="status"
       aria-live="polite"
-      className={cn('flex items-center gap-2 border-b text-sm font-semibold tabular-nums', inCard ? 'px-4 py-3 md:px-5 md:py-4 md:text-base' : 'bg-surface-2 px-4 py-2')}
+      className={cn('tabular-nums', inCard ? 'border-b px-4 py-3 text-sm font-semibold md:px-5 md:py-4 md:text-base' : 'text-xs text-(--stone-600)')}
       data-testid="list-count"
     >
-      {inCard ? null : <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />}
       {countText}
     </p>
   ) : null;
@@ -418,16 +421,16 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 text-card-foreground', flat
-        ? '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11'
-        : singleRow ? 'space-y-4' : 'overflow-clip rounded-lg border bg-card', className)}
+      className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', singleRow && 'space-y-4', className)}
     >
-      {nothingAtAll ? null : (
+      {nothingAtAll && !filterStart && !filterPills ? null : (
         <ListToolbar
           list={list}
           listState={listState}
           rows={rows}
           chipRows={chipRows}
+          filterStart={filterStart}
+          filterPills={filterPills}
           chipCounts={chipCounts}
           mode={mode}
           savedViews={savedViews}
@@ -439,15 +442,14 @@ export function ListView<Row>({
         />
       )}
 
-      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : inCard ? null : count}
+      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : null}
 
       {notice}
 
-      {hasBulk ? selection.bar : null}
-
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', inCard && 'rounded-lg border', singleRow && 'overflow-clip rounded-lg border bg-card [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2', isRefreshing && 'opacity-60')}>
+      <div className={cn('min-w-0 overflow-clip rounded-lg border bg-card', singleRow && '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2')}>
+        {hasBulk ? selection.bar : null}
         {inCard ? count : null}
-        {content}
+        <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
         {singleRow && showCount && shown.length > 0 ? (
           <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">
             <ListPagination page={page} pageSize={pageSize ?? Math.max(total, 1)} totalCount={total} onPageChange={listState.setPage} total={countText} />
@@ -455,9 +457,10 @@ export function ListView<Row>({
         ) : null}
       </div>
 
-      {!singleRow && showCount && pageSize ? (
-        <div className="flex justify-end border-t bg-surface-2 px-4 py-3">
-          <ListPagination page={page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} />
+      {!singleRow && showCount && !(inCard && !pageSize) ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+          {inCard ? null : count}
+          {pageSize ? <ListPagination page={page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} /> : null}
         </div>
       ) : null}
 

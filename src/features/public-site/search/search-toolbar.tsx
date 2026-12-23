@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Heart, List, Map as MapIcon } from 'lucide-react';
+import { List, Map as MapIcon } from 'lucide-react';
 import { useEmbed } from '@/features/embed/embed-context';
 import { SITE_TAG_ICONS, type SiteTag } from '@/features/public-site/cards/site-tags';
 import { destinationOptions } from '@/features/public-site/home/home-model';
 import { SearchBar } from '@/features/public-site/stay/search-bar';
 import { usePublicSiteCalendar } from '@/features/public-site/stay/use-public-site-calendar';
-import type { PublicDestination, PublicStaysSort } from '@/types/public-stays.types';
-import { SORTS } from './search-state';
+import { cn } from '@/lib/utils';
+import type { PublicDestination } from '@/types/public-stays.types';
 import { FiltersPanel, FiltersPanelButton, FiltersSheet } from './filters-sheet';
 import type { SearchFacets } from './search-facets';
 import type { SearchScope } from './search-scope';
@@ -72,7 +72,7 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
           onSearch={onSearch}
         />
       </div>
-      <div className="sr-bar__tools">
+      <div className={cn('sr-bar__tools', showMapToggle && 'sr-bar__tools--map')}>
         {tags.length > 0 ? (
           <ul className="sr-cats" aria-label={t('siteSearch.categories')}>
             <li>
@@ -102,52 +102,22 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
             })}
           </ul>
         ) : null}
-        <div className="sr-bar__order">
-          {!platform && !embed && (favoritesCount > 0 || search.onlyFavorites) ? (
-            <button
-              type="button"
-              className="sr-filter"
-              aria-pressed={search.onlyFavorites}
-              onClick={() => setSearch({ onlyFavorites: !search.onlyFavorites })}
-              data-testid="search-only-favorites"
-            >
-              <Heart aria-hidden="true" />
-              {t('siteSearch.onlyFavorites')}
-            </button>
-          ) : null}
-          {embed ? (
-            <FiltersPanelButton ref={filtersButton} state={state} open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          ) : (
-            <FiltersSheet scope={scope} state={state} facets={facets} />
-          )}
-          <label className="sr-only" htmlFor="sr-sort">
-            {t('siteSearch.sort.label')}
-          </label>
-          <select
-            id="sr-sort"
-            className="sr-sort"
-            value={search.sort}
-            onChange={(event) => setSearch({ sort: event.target.value as PublicStaysSort })}
-            data-testid="search-sort"
+        {showMapToggle ? (
+          <button
+            type="button"
+            className="sr-filter"
+            onClick={() => setSearch({ view: search.view === 'map' ? 'list' : 'map' })}
+            data-testid="search-view-toggle"
           >
-            {SORTS.map((sort) => (
-              <option key={sort} value={sort}>
-                {t(`siteSearch.sort.${sort}`)}
-              </option>
-            ))}
-          </select>
-          {showMapToggle ? (
-            <button
-              type="button"
-              className="sr-filter"
-              onClick={() => setSearch({ view: search.view === 'map' ? 'list' : 'map' })}
-              data-testid="search-view-toggle"
-            >
-              {search.view === 'map' ? <List aria-hidden /> : <MapIcon aria-hidden />}
-              {t(search.view === 'map' ? 'siteSearch.map.showList' : 'siteSearch.map.showMap')}
-            </button>
-          ) : null}
-        </div>
+            {search.view === 'map' ? <List aria-hidden /> : <MapIcon aria-hidden />}
+            {t(search.view === 'map' ? 'siteSearch.map.showList' : 'siteSearch.map.showMap')}
+          </button>
+        ) : null}
+        {embed ? (
+          <FiltersPanelButton ref={filtersButton} state={state} open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
+        ) : (
+          <FiltersSheet favoritesCount={favoritesCount} scope={scope} state={state} facets={facets} />
+        )}
       </div>
       {embed ? <FiltersPanel scope={scope} state={state} facets={facets} open={filtersOpen} onClose={closeFilters} /> : null}
     </div>

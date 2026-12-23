@@ -1795,14 +1795,15 @@ Il prezzo manuale di una data continua a prevalere anche se confermi una nuova t
 
 #### Cambiare prezzo e regole di più giorni e immobili
 
-Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto.
+Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto). Se il Planner è attivo si apre in un pannello largo sopra il Planner, che resta dietro e mostra le modifiche applicate; «Salva ed esci» o la chiusura del pannello riportano allo stesso punto. Sul telefono il pannello è a schermo intero: la freccia in alto torna al Planner, in basso trovi «Indietro» e «Avanti», e «Applica» nell'ultimo passo.
 1. Immobili. Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al tuo channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
 2. Periodo. Scegli «Dal giorno» e «Al giorno» (al massimo 366 giorni; non solo giorni già passati) e i «Giorni della settimana» da toccare. Di solito sono tutti.
-3. Cosa cambia. Per ciascuno di questi sette valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
+3. Cosa cambia. Per ciascuno di questi valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
    - Prezzo a notte (da € 0,01 a € 100.000, al massimo due decimali);
    - Soggiorno minimo e Soggiorno massimo (da 1 a 365 notti; il massimo non può essere sotto il minimo);
    - Arrivi e Partenze (si chiudono con «Chiudi» e si riaprono con «Riapri»);
-   - Anticipo minimo e Anticipo massimo (giorni di preavviso, da 0 a 730).
+   - Anticipo minimo e Anticipo massimo (giorni di preavviso, da 0 a 730);
+   - Vendita chiusa, se il Planner è attivo: le notti non si prenotano più dal tuo sito e dai canali. Puoi comunque inserirvi una prenotazione a mano. Con «Togli» tornano in vendita.
 4. Riepilogo. Controlla il periodo e i giorni della settimana. Ogni riga riporta la casa e i soli valori da cambiare. Con «Indietro» puoi correggere le regole conservando la selezione. L’anteprima indica quanti giorni cambiano per casa, le prime modifiche «prima e dopo», le notti già occupate («la regola non cambia le prenotazioni») e i giorni già passati (non si toccano).
 5. Verifica il numero di notti e premi «Conferma». Se l’anteprima è incompleta o nessuna notte cambierebbe, il comando resta disattivato. Il salvataggio è unico per tutte le case e se qualcosa va storto leggi «Nulla è stato salvato: riprova.».
 6. Vedi «Modifica salvata in CasaZen». Nel calendario i nuovi prezzi e le nuove restrizioni sono sui giorni.
@@ -2047,8 +2048,8 @@ Se l’ospite non arriva, apri Check-in online › Apri il check-in guidato il g
 1. Apri Affitti brevi › Prenotazioni. La lista si apre sulla scheda «In arrivo». Ogni scheda mostra il conteggio per quello stato, aggiornato in base alla ricerca e ai filtri.
 2. Scegli una scheda: «Tutte», «Da confermare», «In arrivo», «In corso», «Concluse» o «Cancellate». «Da confermare» mostra anche il numero delle richieste che aspettano te.
 3. Scrivi nel campo «Cerca ospite, codice o immobile». La ricerca guarda in tutte le prenotazioni, non solo nella pagina che vedi.
-4. Restringi con i filtri: «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in Capire a che punto è il check-in online).
-5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
+4. Sopra l'elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri». Premi «Filtri» per restringere con «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in Capire a che punto è il check-in online).
+5. Sempre in «Filtri» trovi le viste per ciò che cerchi spesso: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
@@ -2154,11 +2155,11 @@ Ti serve: il percorso del soggiorno attivo per la tua organizzazione.
 Ti serve: il Planner attivo per la tua organizzazione.
 1. Apri Calendario: la pagina si chiama «Planner». Le barre cominciano a metà del giorno d'arrivo e finiscono a metà di quello di partenza, così vedi il tempo per le pulizie tra due soggiorni.
 2. Ogni barra mostra, nell'ordine, stato, canale, ospiti, pagamento e nome. Un lucchetto rosso con la scritta «Arrivo bloccato» indica che check-in o identità non sono completi alla soglia scelta.
-3. Le unità sono raggruppate: premi il nome di un gruppo per chiuderlo o riaprirlo, oppure scegli un solo gruppo dal filtro. I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni.
-4. Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare, e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
-5. Con il mouse puoi scegliere la densità «Compatta»; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
-6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale, il percorso del soggiorno e i pulsanti «Apri la prenotazione», «Messaggio», «Registra incasso» e «Sposta». Lo spostamento chiede conferma e ricorda di aggiornare il canale; le barre non si trascinano. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
-7. Se lo spostamento tra unità è attivo, «Sposta» elenca le altre unità libere nelle stesse date (quelle occupate o non adatte dicono perché) e chiede «Spostare la prenotazione?» con «Sposta in» e il codice dell'unità: date, prezzo e ospiti restano gli stessi. Sullo schermo largo puoi anche trascinare la barra di una prenotazione inserita in CasaZen sulla riga di un'altra unità: la barra resta tratteggiata al suo posto finché non confermi. Sul telefono «Sposta» è nel menu «…» del riepilogo. Le prenotazioni dei canali e quelle già inviate ad Alloggiati non si spostano da CasaZen: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager. Gli interventi già richiesti restano sull'unità di prima: un avviso ti dice quanti sono.
+3. Le unità sono raggruppate: accanto al nome del gruppo leggi quante sono, la valuta e la città (o il Paese, se le città sono diverse). Premi il nome per chiuderlo o riaprirlo, oppure scegli un solo gruppo in «Filtri». I soggiorni del proprietario hanno l'icona della casa. Le viste sono Per unità, Mese, Settimana e Giorno; «Vista elenco», accanto alle viste, apre Prenotazioni. Mese, Settimana e Giorno mostrano tutti gli immobili: ogni voce ha il nome e il codice dell'unità, «+N altre» apre il giorno. Per vedere i prezzi e scegliere i giorni da bloccare o cambiare, indica un «Immobile» in «Filtri».
+4. Sopra il calendario c'è una sola riga: periodo, ricerca, «Arrivi oggi», «Partenze oggi», «Avvisi» e, in fondo, «Filtri» (Giorni mostrati, Gruppo, Immobile, Densità, Schermo intero). Cerca per nome, codice o codice del canale: il Planner si sposta sulle date della prenotazione e la apre. «Arrivi oggi» e «Partenze oggi» mettono in evidenza solo quei soggiorni. «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare. Se una modifica di prezzi o regole non è arrivata al tuo channel manager, l'ultima voce lo dice e porta alle «Ultime modifiche». Infine «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo.
+5. In «Filtri», con il mouse, puoi scegliere la densità «Compatta», che chiude anche il menu di sinistra per lasciare più spazio; sugli schermi touch resta «Comoda». «Schermo intero», o il tasto F, allarga il Planner.
+6. Premi una barra per il riepilogo: Totale, un solo «Da incassare» diviso tra ospite e canale (con la tassa di soggiorno all'arrivo e ciò che il canale versa dopo il check-out), i contatti e la lingua dell'ospite, il percorso del soggiorno e i pulsanti «Apri scheda», «Messaggio», «Registra incasso» e «Sposta». «Copia codice OTA» copia il codice del canale. Lo spostamento chiede conferma. Sul telefono il riepilogo si apre dal basso e le frecce «Precedente» e «Successiva» passano alle prenotazioni vicine senza chiuderlo.
+7. Se lo spostamento tra unità è attivo, «Sposta» elenca le altre unità libere nelle stesse date (quelle occupate o non adatte dicono perché) e chiede «Spostare la prenotazione?» con «Sposta in» e il codice dell'unità: date, prezzo e ospiti restano gli stessi. Sullo schermo largo puoi anche trascinare la barra di una prenotazione inserita in CasaZen sulla riga di un'altra unità: la barra resta tratteggiata al suo posto finché non confermi. Sul telefono «Sposta» è nel menu «…» del riepilogo e si apre dal basso: scegli l'unità in «A» e premi «Sposta in». Le prenotazioni dei canali e quelle già inviate ad Alloggiati non si spostano da CasaZen: cambia l'unità sul canale, la modifica arriva tramite il tuo channel manager. Gli interventi già richiesti restano sull'unità di prima: un avviso ti dice quanti sono.
 
 #### Aprire e leggere il calendario
 
@@ -3111,7 +3112,7 @@ Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a
 
 Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua offerta; i modelli di e-mail e lo studio dei contenuti attivi (su attivazione).
 1. Apri Marketing › Modelli (con la nuova navigazione). Gli stessi modelli si aprono anche da Campagne con «Scegli un modello».
-2. In «Pronti» trovi le e-mail già scritte da CasaZen, in «I miei modelli» quelle della tua organizzazione. Scegli la lingua dei modelli (Italiano o Inglese) e filtra per tema: Stagioni e feste, Offerte, Relazione con gli ospiti, Novità ed eventi. «Consigliato» e «Di stagione» segnalano i modelli adatti al momento; «Ti chiede: …» elenca i dettagli da completare.
+2. In «Pronti» trovi le e-mail già scritte da CasaZen, in «I miei modelli» quelle della tua organizzazione. Scegli la lingua dei modelli (Italiano o Inglese) in «Filtri» e filtra per tema: Stagioni e feste, Offerte, Relazione con gli ospiti, Novità ed eventi. «Consigliato» e «Di stagione» segnalano i modelli adatti al momento; «Ti chiede: …» elenca i dettagli da completare.
 3. Premi «Usa»: si apre la procedura «Nuova campagna» con il testo del modello. Completa i dettagli richiesti (per esempio sconto o periodo dell'offerta), scegli il gruppo di ospiti e manda la campagna per l'approvazione come al solito.
 4. In «I miei modelli» premi «Crea con l'AI» (se l'AI è attiva) o «Crea a mano». Scegli lingua e tema, scrivi nome, oggetto, testo e pulsante e inserisci i dati che cambiano con i pulsanti; poi premi «Salva il modello». Il modello è salvato per tutta l'organizzazione.
 5. Su un modello tuo trovi «Modifica», «Duplica» ed «Elimina»; un modello pronto si può solo duplicare e poi modificare. Eliminare un modello non cambia le e-mail già create.
@@ -3442,7 +3443,7 @@ Attenzione (su attivazione): quando CasaZen ha la ricevuta di un giorno, cancell
 4. Scegli l'immobile e il giorno (o il mese). Per una ricevuta Alloggiati vedi quanti soggiorni diventano in regola. Se usi un solo account del portale per più immobili, la ricevuta del giorno li comprende: spunta quelli che copre (tutti devono essere in Italia).
 5. Scegli il file (PDF, JPG o PNG) e premi «Carica la prova».
 La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta scaricabile per 30 giorni: se non l'hai ancora, la finestra ti spiega come recuperarla. Il file resta nel tuo archivio privato per cinque anni, poi viene cancellato.
-La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV. La scheda Prove elenca i file, con filtri per immobile, tipo e periodo, il pulsante «Scarica» e «Scarica l'archivio (ZIP)».
+La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV da «Filtri». La scheda Prove elenca i file con il pulsante «Scarica». Il periodo si sceglie sopra l'elenco; in «Filtri» trovi immobile, tipo e «Scarica l'archivio (ZIP)».
 Nel Riepilogo le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
 #### Comunicare l'ISTAT della tua Regione
@@ -3739,7 +3740,7 @@ Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già 
 
 1. Apri Adempimenti › Verifiche e scegli «Registro».
 2. Controlla il riquadro in alto: «Registro integro» significa che la catena delle impronte è stata ricalcolata e corrisponde. «Registro alterato dalla voce #N» indica una modifica successiva: contatta l'assistenza e conserva l'esportazione.
-3. Filtra per periodo o evento e premi «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
+3. Apri «Filtri» per scegliere periodo o evento e per premere «Esporta CSV». Il file contiene anche l'esito del controllo di integrità.
 
 #### Notificare gli ospiti alla polizia del Ticino
 
@@ -4403,9 +4404,9 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 
 Ti serve: il permesso di vedere i pagamenti.
 1. Apri Incassi › Ricavi (pagina «Analisi ricavi»). Con la nuova navigazione apri Incassi › Report: l'analisi è nella pillola «Ricavi».
-2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
+2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), poi in «Filtri» la «Data inizio», la «Data fine» e «Raggruppa per». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
-4. Per ricominciare premi «Reimposta filtri».
+4. Per ricominciare apri «Filtri» e premi «Reimposta filtri».
 Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno e con la data in cui sono stati creati, per mese. Non toglie i rimborsi e non conta i pagamenti «Rimborsato in parte». Per i ricavi per competenza (notti dei soggiorni) e per gli incassi al netto dei rimborsi usa Report e pacchetto per il commercialista.
 
 #### Sapere chi deve ancora pagare
@@ -4414,7 +4415,7 @@ Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno 
 2. Se vuoi, aggiungi il filtro «Immobile» o «Metodo».
 3. Per un saldo da riscuotere online, apri la prenotazione e usa «Crea e invia il link» (o «Invia di nuovo»).
 Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»: quanto devono ancora ospiti e canali, una riga per chi paga di ogni soggiorno confermato, in corso o concluso. C'è una tabella per valuta, con il suo totale e «di cui scaduto»: euro e franchi non si sommano mai.
-1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; premi di nuovo il filtro per toglierlo. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
+1. Usa i filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale»; «Tutti» mostra di nuovo tutte le righe. Accanto a ogni filtro può comparire il numero delle sue righe (per esempio «Scaduti 3»). Se le righe sono molte, scorri le pagine con «Precedente» e «Successiva».
 2. Leggi lo stato: «In scadenza» (l'arrivo è entro 7 giorni), «Scaduto» (l'ospite è già arrivato e non ha pagato), «Link inviato» (l'ospite ha già il link) o «Dal canale» (paga il canale: nessuna azione). La scadenza è il giorno di arrivo, perché l'ospite paga al più tardi quando arriva.
 3. Usa l'azione della riga: «Invia link» manda all'ospite il link per pagare il saldo (solo per le prenotazioni inserite da te); «Sollecita» gli rimanda il link; «Registra» apre «Registra incasso» sulla prenotazione. Per inviare il link o sollecitare serve poter modificare le prenotazioni e registrare gli incassi.
 
@@ -5252,7 +5253,7 @@ La quota del conduttore (acconto condominiale e conguaglio) si somma al canone n
 
 Gli Interventi sono i lavori di riparazione e manutenzione che affidi a un fornitore (idraulico, elettricista, pulizie). Dalla scheda di una casa, o dalla pagina degli interventi, premi «Richiedi intervento»: scegli la casa («Per quale immobile?») e poi indichi cosa serve e scegli il fornitore. Per chiedere un intervento serve almeno una casa in affitto lungo.
 Non è un servizio di pronto intervento: il fornitore ha un tempo per rispondere. Se c'è un'emergenza (perdita d'acqua, gas, corto circuito, pericolo per le persone) chiama subito un tecnico o i soccorsi (112); la richiesta la apri dopo, se serve.
-La pagina elenca gli interventi con le schede «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il prossimo passo e a chi tocca:
+La pagina elenca gli interventi con le pillole «Aperti», «Chiusi» e «Tutti», e una ricerca per tipo, casa o fornitore. Con il nuovo menu un intervento si apre in un pannello a lato, senza lasciare l'elenco: in alto vedi la posizione («Interventi · 2 di 9») e le frecce per passare al precedente o al successivo, lo stato, «Apri l'immobile» e, se si può ancora, l'annullamento. La pagina intera dell'intervento resta raggiungibile dal suo indirizzo. Aprendo un intervento vedi sempre il prossimo passo e a chi tocca:
 - In attesa che il fornitore risponda: ha un tempo per rispondere; puoi premere «Sollecita».
 - Il fornitore propone un altro orario: «Accetta l'orario» oppure «Rifiuta» (se rifiuti, la richiesta resta in attesa di un'altra risposta).
 - Il fornitore non è disponibile: «Invia a un altro fornitore»; i dati restano compilati.
@@ -6310,7 +6311,7 @@ Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
 - In alto a destra il menu con il nome del proprietario, l'agenzia, la Lingua, «Profilo e contatti» (preferenze dei messaggi e, per il proprietario, i contatti) ed «Esci». Sul telefono una barra in basso porta a Panoramica, Prenotazioni, Distinte (o Contabilità) e Messaggi; le altre voci sono in «Altro».
 - La Panoramica saluta il proprietario e mostra l'ultimo rendiconto con i bonifici già fatti, le prossime 14 notti di un immobile (ogni notte con una parola: Prenotato, Tuo soggiorno, Bloccato, Libero) e i prossimi soggiorni dei 30 giorni.
 - In Prenotazioni sul telefono ogni soggiorno è una scheda; «Dettaglio» apre il calcolo del netto a tutto schermo, con la prenotazione precedente e la successiva.
-- In Distinte e rendiconti scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
+- In Distinte e rendiconti apri «Filtri», scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
 - Nella Panoramica, per ogni valuta (euro e franchi non si sommano mai): il netto proprietario dell'ultima distinta e, a parte, il saldo (pagato il giorno del bonifico, oppure da pagare); il prossimo bonifico in stima, senza una data prevista; il netto dell'anno con la parte ancora in stima; l'occupazione del mese, che conta solo le notti affittate; le notti affittate dell'anno con i tuoi soggiorni a parte. Gli immobili sono in una tabella con occupazione e netto del mese e lo stato «Stima» o «Definitivo».
 - Il blocco Documenti della Panoramica e la pagina Documenti dicono per ogni documento se è «Da leggere», «Letto» o «Scaricato». Aprire o scaricare un documento lo segna come letto: scaricare non vuol dire firmare. Una nuova versione torna «Da leggere».
 - In Prenotazioni i tuoi soggiorni sono righe «Tuo soggiorno» senza importi, nella tabella del loro immobile; il riepilogo dice «più N tuoi soggiorni». Il dettaglio del netto indica la percentuale di ritenuta del tuo regime e se la trattiene già il canale; la ritenuta si applica comunque nella distinta mensile.
@@ -6354,7 +6355,7 @@ Ti serve: essere titolare o amministratore, il piano Agency Base e il percorso �
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
 6. Premi il nome per aprire i dati finanziari. In alto vedi gli immobili e le quote in corso alla data indicata e, quando disponibile, lo stato dell’accesso al portale. Per controllare subito la provvigione scegli «Mandato» nella riga.
-7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale» aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
+7. «Senza immobili» mostra chi non ha ancora immobili associati. Se hai accesso alla configurazione, «Immobili e quote» e «Inviti al portale», nel menu «⋯» in alto, aprono i passaggi corrispondenti. Prima di mandare un invito controlla il nominativo e l’indirizzo nella lista dei destinatari.
 Se non hai ancora nessun proprietario e puoi aggiungerne, la pagina ti porta da sola al passo «Proprietari e rendiconti».
 
 #### Aggiungere i proprietari da un file
@@ -7386,7 +7387,7 @@ Ti serve: almeno un immobile con il comune scelto dall'elenco ufficiale (Immobil
 1. Apri Affitti brevi › Marketplace: si apre la scheda «Scopri».
 2. Premi «Servizi per la casa» tra i pulsanti in alto, oppure scorri fino al gruppo.
 3. Premi la categoria che ti serve (per esempio «Pulizie»). Sotto il nome leggi quanti fornitori ci sono («3 fornitori») oppure «Ancora nessun fornitore».
-4. Nell'elenco usa «Ordina per» (Consigliati, Nome, Prezzo, Risposta più rapida) e, se vuoi, «Solo verificati».
+4. Nell'elenco apri «Filtri» e usa «Ordina per» (Consigliati, Nome, Prezzo, Risposta più rapida); se vuoi, premi «Solo verificati» sopra l'elenco.
 5. Premi un fornitore per vedere la sua scheda.
 Se non vedi nessun fornitore, controlla che i tuoi immobili abbiano il comune: senza comune CasaZen non sa quale zona cercare.
 Suggerimento: se tutti i fornitori sono nascosti da «Solo verificati», premi «Azzera i filtri».
@@ -7913,7 +7914,7 @@ Quando il servizio è disponibile, controlla il piano e completa il pagamento su
 Nel menu trovi Fatture con tutti i piani e Impostazioni in fondo. Apri Richieste e seleziona un lavoro pagato. In Fatturazione controlla numero, importo e stato della fattura collegata. Usa Scarica XML quando disponibile. Se il documento è scartato e l’invio è abilitato, correggi i dati consentiti e conferma il nuovo invio. Se manca il documento, verifica l’archivio prima di emettere un’altra fattura.
 Con il modulo attivo, in Servizi CasaZen segui i documenti degli ordini. In Fatture libere puoi fatturare anche senza un ordine. Premi Nuova fattura, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
 Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere Crea nota di credito. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SDI da sola non attesta la conservazione.
-Con Business e Pro, in Fatture › Scadenziario pagamenti seleziona il mese per controllare le scadenze. Per un pagamento scaduto premi Invia sollecito e conferma. Con Scarica CSV per il commercialista ottieni il report del mese selezionato.
+Con Business e Pro, in Fatture › Scadenziario pagamenti apri Filtri e scegli il Mese di riferimento per controllare le scadenze. Per un pagamento scaduto premi Invia sollecito e conferma. Con Filtri › Scarica CSV per il commercialista ottieni il report del mese selezionato.
 
 #### La commissione
 
@@ -8849,7 +8850,7 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
 #### Cosa vede l'ospite, pagina per pagina
 
 1. Pagina iniziale del sito. Copertina, nome, slogan e una barra di ricerca con Dove, Arrivo, Partenza e Ospiti. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), «Le nostre case», «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
-2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite ordina («Consigliate», «Prezzo più basso»…), filtra (prezzo, camere, bagni, superficie, servizi, regole della casa), apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
+2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite sceglie le categorie sopra i risultati e trova tutto il resto in «Filtri»: solo i preferiti, prezzo, camere, bagni, superficie, servizi, regole della casa e ordine («Consigliate», «Prezzo più basso»…). Apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
 3. Pagina della casa. In alto trovi nome, foto, Condividi e Salva nei preferiti. Nel riquadro del prezzo (a destra sul computer, sotto le foto sul telefono) l'ospite sceglie arrivo, partenza e ospiti. Quando le date sono disponibili il riquadro mostra le notti, gli eventuali supplementi per bambini e animali (vedi Far pagare bambini e animali), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto le foto trovi Panoramica, Servizi, Disponibilità, Zona, Regole e «Chi ti ospita». Prenota apre il primo passo senza inviare richieste o pagamenti.
 4. Prenotazione in tre passi:
    - Il soggiorno. In «Le date» l’ospite preme «Modifica» per cambiarle. In «Chi viaggia» può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
@@ -9777,7 +9778,7 @@ Il risultato è una stima: non è un conteggio ufficiale.
 Puoi cercare dal telefono o dal computer, senza creare un account.
 1. Scegli Cerca casa (/search) in alto. Sul telefono tocca la barra di ricerca per aprire le opzioni.
 2. In Dove scegli la destinazione, in Quando indica arrivo e partenza e in Chi indica il numero di ospiti.
-3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Usa Filtri e l’ordinamento per restringere i risultati. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi Servizi o Dettagli sotto la foto per confrontarli senza uscire dall’elenco. Mappa mostra la zona delle case. Elenco chiude la mappa.
+3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Apri Filtri per restringere i risultati e scegliere l’ordine: accanto al nome del pulsante vedi quanti filtri sono attivi. Confronta i totali per le date scelte e controlla se l’imposta di soggiorno è compresa o stimata. Se la casa ha servizi o caratteristiche in evidenza, premi Servizi o Dettagli sotto la foto per confrontarli senza uscire dall’elenco. Mappa mostra la zona delle case. Elenco chiude la mappa.
 4. Vedi casa apre il sito dell’host con le date e il numero di ospiti scelti. Torna ai risultati ritrova la ricerca quando hai aperto la scheda nella stessa finestra.
 5. Controlla il preventivo, poi scegli Vai alla prenotazione (Come prenota un ospite dal tuo sito). Se è richiesto un soggiorno di più notti, trovi il minimo accanto alle date nel primo passaggio.
 Se non trovi un alloggio, prova altre date, cambia destinazione o rimuovi un filtro.

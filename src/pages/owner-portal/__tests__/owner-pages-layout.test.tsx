@@ -127,6 +127,9 @@ describe('the statements with ownerPortalLayout', () => {
     expect(screen.getByTestId('owner-statements-count').textContent).toBe('1 distinta · dalla più recente');
     expect(within(screen.getByTestId('owner-statements-totals')).getByText(/Totale in CHF · 1 distinta/)).toBeTruthy();
     expect(screen.queryByTestId('owner-statements-total-EUR')).toBeNull();
+    fireEvent.click(screen.getByTestId('owner-statements-filters-button'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Azzera i filtri' }));
+    expect(await screen.findAllByTestId('owner-statement')).toHaveLength(2);
   });
 
   it('says so when no statement falls in the range', async () => {
@@ -137,7 +140,8 @@ describe('the statements with ownerPortalLayout', () => {
   it('refuses a range that ends before it starts', async () => {
     renderAt('/contabilita', '/contabilita', <OwnerStatements />, { ownerPortalLayout: true });
     await screen.findAllByTestId('owner-statement');
-    fireEvent.change(screen.getByTestId('owner-statements-from'), { target: { value: '2026-10-10' } });
+    fireEvent.click(screen.getByTestId('owner-statements-filters-button'));
+    fireEvent.change(await screen.findByTestId('owner-statements-from'), { target: { value: '2026-10-10' } });
     fireEvent.change(screen.getByTestId('owner-statements-to'), { target: { value: '2026-10-01' } });
     expect((screen.getByTestId('owner-statements-search') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText('La data «Al» viene prima della data «Dal».')).toBeTruthy();

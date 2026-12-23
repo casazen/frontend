@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { ApiClient } from '@/api/client';
 import { assetQueryKey, saveAssetDraft, type GeneratedContent } from '@/api/marketing-studio.api';
 import { TONE_STYLES } from '@/components/shared/calm/calm-tone';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { channelKind, type ChannelKind } from '@/features/marketing/channel-kind';
@@ -65,37 +66,25 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
 
   return (
     <section className="space-y-4" aria-labelledby={titleId} data-testid="content-library">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
-            <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-info-soft text-info-foreground">
-              <Images className="size-4" />
-            </span>
-            {t('marketingHub.library.title')}
-          </h2>
-          <p className="max-w-prose text-sm text-foreground/75">{t('marketingHub.library.intro')}</p>
-        </div>
-        {items.length > 0 ? (
-          <div role="group" aria-label={t('marketingHub.library.filterLabel')} className="flex flex-wrap gap-2">
-            {FILTERS.filter((value) => value === 'all' || countOf(value) > 0).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
-                data-testid={`content-filter-${value}`}
-                className={cn(
-                  'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 ring-inset pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  filter === value ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card ring-border hover:bg-muted',
-                )}
-              >
-                {t(`marketingHub.library.filters.${value}`)}
-                <span className="tabular-nums opacity-80">{countOf(value)}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
+      <div className="min-w-0 space-y-1">
+        <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-info-soft text-info-foreground">
+            <Images className="size-4" />
+          </span>
+          {t('marketingHub.library.title')}
+        </h2>
+        <p className="max-w-prose text-sm text-foreground/75">{t('marketingHub.library.intro')}</p>
       </div>
+      {items.length > 0 ? (
+        <FilterRow
+          label={t('marketingHub.library.filterLabel')}
+          pills={FILTERS.filter((value) => value === 'all' || countOf(value) > 0).map((value) => (
+            <FilterPill key={value} aria-pressed={filter === value} count={countOf(value)} onClick={() => setFilter(value)} data-testid={`content-filter-${value}`}>
+              {t(`marketingHub.library.filters.${value}`)}
+            </FilterPill>
+          ))}
+        />
+      ) : null}
       <MarketingError error={list.error} />
       {list.isLoading ? (
         <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

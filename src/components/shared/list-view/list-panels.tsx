@@ -195,20 +195,17 @@ function FilterField<Row>({ filter, rows, value, onChange }: FilterFieldProps<Ro
   );
 }
 
-interface ListFilterPanelProps<Row> {
+interface ListFilterFormProps<Row> {
   list: ListDefinition<Row>;
   rows: readonly Row[];
   state: ListState;
   mode: ListMode;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   onApply: (filters: Record<string, string>) => void;
-  onCloseAutoFocus?: (event: Event) => void;
-  /** What a list with one row of controls keeps here instead of in the toolbar: order, columns, saved views. */
+  onClose: () => void;
   extra?: ReactNode;
 }
 
-export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose, extra }: Pick<ListFilterPanelProps<Row>, 'list' | 'rows' | 'state' | 'mode' | 'onApply'> & { onClose: () => void; extra?: ReactNode }) {
+export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose, extra }: ListFilterFormProps<Row>) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<Record<string, string>>({ ...state.filters });
 
@@ -227,7 +224,7 @@ export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose,
 
   return (
     <form
-      className={extra === undefined ? 'space-y-5' : 'space-y-3'}
+      className="space-y-3"
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
         if (!invalid) apply(clean);
@@ -237,7 +234,7 @@ export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose,
         <FilterField key={filter.id} filter={filter} rows={rows} value={draft[filter.id] ?? ''} onChange={(value) => setDraft((current) => ({ ...current, [filter.id]: value }))} />
       ))}
       {extra}
-      <div className={extra === undefined ? 'flex flex-wrap items-center justify-end gap-2 border-t pt-4' : 'grid grid-cols-2 gap-2 [&>button]:whitespace-normal'}>
+      <div className={extra === undefined ? 'flex flex-wrap items-center justify-end gap-2 pt-1' : 'grid grid-cols-2 gap-2 [&>button]:whitespace-normal'}>
         <Button type="button" variant={extra === undefined ? 'ghost' : 'outline'} onClick={() => apply({})}>
           {t('listView.filters.clear')}
         </Button>
@@ -247,6 +244,12 @@ export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose,
       </div>
     </form>
   );
+}
+
+interface ListFilterPanelProps<Row> extends Omit<ListFilterFormProps<Row>, 'onClose'> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export function ListFilterPanel<Row>({ list, rows, state, mode, open, onOpenChange, onApply, onCloseAutoFocus, extra }: ListFilterPanelProps<Row>) {

@@ -7866,6 +7866,7 @@
         "fields": {
           "closedToArrival": "Arrivi",
           "closedToDeparture": "Partenze",
+          "closedToSale": "Vendita",
           "maxAdvanceDays": "Anticipo massimo",
           "maxNights": "Soggiorno massimo",
           "minAdvanceDays": "Anticipo minimo",
@@ -7892,7 +7893,7 @@
         "steps": {
           "changes": {
             "label": "Cosa cambia",
-            "purpose": "Per ogni valore: lascialo com'è, impostalo o toglila. Cambia almeno un valore.",
+            "purpose": "Per ogni valore: lascialo com'è, impostalo o toglilo. Cambia almeno un valore.",
             "title": "Cosa vuoi cambiare"
           },
           "period": {
@@ -7945,6 +7946,7 @@
           "what": {
             "closedToArrival": "gli arrivi",
             "closedToDeparture": "le partenze",
+            "closedToSale": "la vendita",
             "maxAdvanceDays": "l'anticipo massimo",
             "maxNights": "il soggiorno massimo",
             "minAdvanceDays": "l'anticipo minimo",
@@ -8016,6 +8018,8 @@
         "closedToArrivalShort": "no arrivi",
         "closedToDeparture": "partenze chiuse",
         "closedToDepartureShort": "no partenze",
+        "closedToSale": "vendita chiusa",
+        "closedToSaleShort": "non in vendita",
         "gridLabel": "Giorni di {{property}}",
         "hasRule": "regola propria",
         "loadError": "Non riusciamo a leggere prezzi e regole dei giorni: il calendario resta senza.",
@@ -8038,6 +8042,7 @@
         "clear": "Rimuovi la regola",
         "closedToArrival": "Arrivi chiusi",
         "closedToDeparture": "Partenze chiuse",
+        "closedToSale": "Vendita chiusa",
         "current": {
           "closed": "chiusi",
           "days_one": "{{count}} giorno",
@@ -8049,6 +8054,8 @@
           "nights_other": "{{count}} notti",
           "now": "Ora: {{value}}",
           "open": "aperti",
+          "saleClosed": "chiusa",
+          "saleOpen": "aperta",
           "price": "Prezzo attuale: {{price}} ({{source}})"
         },
         "errors": {
@@ -12850,10 +12857,6 @@
         "option_one": "Almeno {{count}} soggiorno",
         "option_other": "Almeno {{count}} soggiorni"
       },
-      "panel": {
-        "button": "Filtri",
-        "buttonActive": "Filtri ({{active}})"
-      },
       "region": "Cerca e filtra gli ospiti",
       "search": {
         "hint": "Scrivi una parte del nome, oppure l'e-mail o il telefono per intero.",
@@ -13562,7 +13565,8 @@
     },
     "ical": {
       "channels": "Canali e calendari dell'immobile"
-    }
+    },
+    "openShort": "Apri la scheda"
   },
   "directBooking": {
     "title": "Sito di prenotazione",
@@ -18903,11 +18907,9 @@
       "buttonCount": "Filtri · {{count}}",
       "clear": "Azzera",
       "dateOrder": "La data di inizio è dopo quella di fine.",
-      "description": "Restringi l’elenco. I filtri rapidi restano in alto.",
+      "description": "Restringi l’elenco, scegli una vista o cambia colonne e ordine.",
+      "export": "Esportazione",
       "from": "Dal",
-      "rangeBoth": "dal {{from}} al {{to}}",
-      "rangeFrom": "dal {{date}}",
-      "rangeTo": "fino al {{date}}",
       "show": "Mostra i risultati",
       "showCount_one": "Mostra {{count}} risultato",
       "showCount_other": "Mostra {{count}} risultati",
@@ -18954,17 +18956,12 @@
       "direction": "Direzione",
       "title": "Ordina per"
     },
-    "tags": {
-      "label": "Filtri attivi",
-      "remove": "Rimuovi il filtro: {{text}}",
-      "search": "Cerca: «{{q}}»"
-    },
     "views": {
       "button": "Viste",
       "chooseDescription": "Scegli una vista: porta con sé ricerca, filtri, colonne e ordine.",
       "delete": "Elimina",
       "deleted": "Vista «{{name}}» eliminata",
-      "deleteDescription": "Scegli quale vuoi togliere dal menu «Viste».",
+      "deleteDescription": "Scegli quale vuoi togliere dalle «Viste».",
       "deleteItem": "Elimina una vista salvata…",
       "deleteOne": "Elimina la vista: {{name}}",
       "deleteTitle": "Elimina una vista",
@@ -18979,7 +18976,7 @@
       "presets": "Predefinite",
       "save": "Salva la vista",
       "saved": "Vista «{{name}}» salvata",
-      "saveDescription": "La ritrovi nel menu «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
+      "saveDescription": "La ritrovi in «Filtri», sotto «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
       "saveItem": "Salva questa vista…",
       "saveTitle": "Salva questa vista"
     }
@@ -19773,7 +19770,6 @@
       "tabs": {
         "all": "Tutti",
         "closed": "Chiusi",
-        "label": "Filtra gli interventi",
         "open": "Aperti"
       }
     },
@@ -20431,11 +20427,8 @@
       "count_other": "{{count}} fornitori"
     },
     "filters": {
-      "open": "Filtri",
       "title": "Filtri e ordine",
-      "description": "Scegli come ordinare i fornitori e se vedere solo quelli verificati.",
-      "done_one": "Mostra {{count}} fornitore",
-      "done_other": "Mostra {{count}} fornitori"
+      "description": "Scegli come ordinare i fornitori."
     },
     "card": {
       "activate": "Attiva",
@@ -28105,7 +28098,7 @@
         "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner",
         "steps": [
           "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
-          "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
+          "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. Sopra ogni elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri», che raccoglie gli altri filtri, le viste, le colonne e l'esportazione. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
           "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata. Gli orari già concordati e pagati restano validi anche se si disattiva la scelta dei nuovi orari.",
           "Apri «Soggiorno» nella prenotazione e consulta lo «Storico del soggiorno» per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
           "Dal Cruscotto, in Oggi, scegli un immobile o tutti quelli assegnati. Negli arrivi seleziona Vedi check-in per aprire Documenti della prenotazione. Confronta immobile, date e stato. Se i dati sono incompleti, apri la scheda sorgente prima di intervenire. La data degli arrivi segue il fuso di Roma.",
@@ -28120,9 +28113,9 @@
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
           "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
           "Se il cruscotto delle code è attivo, il Cruscotto riassume la giornata sotto il titolo e offre «Apri il planner» e «Nuova prenotazione». Un arrivo di oggi bloccato compare in un solo avviso in cima, con l'azione che apre il pannello dell'attività. Le tessere delle code aprono la coda già filtrata e «Vedi tutto in Da fare» apre l'elenco completo. I numeri del mese restano visibili in card, una per valuta, con il grafico dei ricavi per settimana e il collegamento al Report; «Da incassare» compare quando il server ne invia gli importi, con quante prenotazioni aspettano il saldo e quante sono scadute; ogni card dei ricavi dice quanto ne resta da incassare e «di cui scaduto», nella sua valuta: le valute non si sommano mai. In Oggi una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, «Registra incasso». Gli importi li vede solo chi può leggere i pagamenti. Un soggiorno è una riga sola in «Oggi»: la pulizia legata al soggiorno mostra ora, fornitore e stato sotto la partenza. «Da fare oggi» elenca solo ciò che richiede il tuo intervento: niente pulizie create da una routine o già affidate al fornitore, link di check-in inviati in automatico, codici di accesso automatici o messaggi a cui l'assistente ha già risposto.",
-          "Se il Planner è attivo, la vista Per unità mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di unità richiudibili, il codice breve di ogni unità e la casa sui soggiorni del proprietario; accanto alle viste Per unità, Mese, Settimana e Giorno c'è «Vista elenco», che apre Prenotazioni. Cerca per nome o codice, usa Arrivi oggi e Partenze oggi e Schermo intero (tasto F). «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo. «Cambia più giorni» si apre in un pannello largo sopra il Planner, con gli stessi quattro passi: chiudendolo torni allo stesso punto. Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti e il paese dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, ricerca e filtri stanno in «Ricerca e filtri», la Legenda e «Vista elenco» nel menu ⋯, e nel pannello di una prenotazione le frecce Precedente e Successiva passano alle prenotazioni vicine senza chiuderlo.",
+          "Se il Planner è attivo, la vista Per unità mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di unità richiudibili, il codice breve di ogni unità e la casa sui soggiorni del proprietario; accanto alle viste Per unità, Mese, Settimana e Giorno c'è «Vista elenco», che apre Prenotazioni. Sopra il calendario c'è una sola riga: periodo, ricerca per nome o codice, Arrivi oggi, Partenze oggi, Avvisi e, in fondo, «Filtri» con Giorni mostrati, Gruppo, Immobile, Densità e Schermo intero (tasto F). Mese, Settimana e Giorno mostrano tutti gli immobili, con il codice dell'unità accanto al nome; per vedere i prezzi e scegliere i giorni indica un «Immobile» in «Filtri». «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo. Se una modifica di prezzi o regole non è arrivata al tuo channel manager, «Avvisi» lo dice e porta alle ultime modifiche. «Cambia più giorni» si apre in un pannello largo sopra il Planner, con gli stessi quattro passi: chiudendolo torni allo stesso punto. Con «Vendita chiusa» le notti scelte non si prenotano più dal sito e dai canali, ma puoi inserirvi una prenotazione a mano. Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti, il paese e la lingua dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, arrivi, partenze, avvisi e «Filtri» stanno in una riga, la ricerca si apre dalla lente, la Legenda e «Vista elenco» nel menu ⋯, e nel pannello di una prenotazione le frecce Precedente e Successiva passano alle prenotazioni vicine senza chiuderlo.",
           "Se gli ospiti per posto sono attivi, nel tab Ospiti della prenotazione trovi una riga per ogni ospite previsto, anche senza dati, con tipo, nascita, cittadinanza, documento mascherato e stato (Completo, Da completare, Documento da verificare). «Completa» e «Aggiungi ospite» aprono i dati degli ospiti senza cambiare pagina.",
-          "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
+          "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sul telefono «Sposta» si apre dal basso: scegli l'unità in «A» e conferma. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
           "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
           "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo.",
           "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Ogni voce dice cosa fare e per chi, poi immobile, ospiti, codice e canale della prenotazione, date del soggiorno, motivo e scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa, per esempio il caricamento della prova ISTAT con immobile e mese già scelti. Nella pagina una striscia dice cosa fare e il campo o il pulsante da toccare adesso ha un contorno e un'etichetta, per esempio «Compila qui» o «Carica qui il file», che passa da sola a quello dopo. Dove devi decidere tu leggi «Decidi qui». «Torna al Cruscotto» ti riporta all'elenco. Se dice «Apri» puoi solo consultare. Se una parte non si carica premi «Riprova». Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la richiesta già compilata con il soggiorno. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi. Se le attività automatiche sono attive, ciò che CasaZen può fare da sola non compare: ricevute degli invii automatici, ISTAT affidato al tuo channel manager, pulizia con il fornitore impostato e calendari iCal fermi da meno di 2 ore. Se qualcosa non riesce, la voce torna qui.",
@@ -28252,7 +28245,7 @@
           "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione (con la nuova navigazione in Affitti brevi › Chiusura mensile), apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento.",
           "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione.",
           "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta.",
-          "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) filtra con «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
+          "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) da «Filtri» sceglie «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
           "Con la nuova veste attiva, la Panoramica mostra anche, per ogni valuta e senza mai sommarle, il netto proprietario dell'ultima distinta con a parte il saldo (pagato il giorno del bonifico o da pagare), il prossimo bonifico in stima, il netto dell'anno con la parte in stima, l'occupazione del mese (solo notti affittate) e le notti affittate dell'anno con i soggiorni del proprietario a parte; gli immobili hanno occupazione e netto del mese con «Stima» o «Definitivo». Il blocco Documenti dice cosa è «Da leggere», «Letto» o «Scaricato»: aprire o scaricare un documento lo segna come letto, ma non vuol dire firmarlo. In Prenotazioni i soggiorni del proprietario compaiono come righe «Tuo soggiorno» senza importi, e il dettaglio indica la ritenuta del suo regime. Su schermo largo i Messaggi mostrano l'elenco e la conversazione affiancati.",
           "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%».",
           "Con l'estratto mensile attivo, in Chiusura mensile trovi tre schede in più. «Estratto del proprietario»: scegli proprietario e mese e leggi un solo estratto con tutti i suoi immobili, soggiorni (senza dati degli ospiti), spese ed extra, il Netto proprietario per immobile e un totale per valuta; sotto, dopo il netto, ritenuta, bonifici e saldo. «Calendario dei bonifici»: i bonifici del mese con data prevista e stato, una tabella per valuta. «Saldo per immobile»: quanto spetta a ogni proprietario, immobile per immobile; la riga «Senza immobile» raccoglie bonifici e ritenuta del proprietario. Il proprietario legge lo stesso estratto nel portale, in Distinte e rendiconti › «Estratto del mese»."
@@ -35543,10 +35536,7 @@
     },
     "filters": {
       "open": "Filtri",
-      "active_one": "{{count}} filtro attivo",
-      "active_other": "{{count}} filtri attivi",
-      "activeLabel": "Filtri attivi",
-      "remove": "Togli «{{name}}»",
+      "openCount": "Filtri · {{count}}",
       "title": "Filtri",
       "description": "Scegli prezzo, camere, metri quadri, servizi e regole: il pulsante in fondo dice quante case restano.",
       "show": "Mostra le case",
@@ -35566,8 +35556,6 @@
       "priceUpTo": "fino a {{price}}",
       "bedrooms": "Camere",
       "bathrooms": "Bagni",
-      "bedroomsChip": "{{n}} o più camere",
-      "bathroomsChip": "{{n}} o più bagni",
       "area": "Superficie",
       "areaAtLeast": "almeno {{n}} m²",
       "amenities": "Servizi",
@@ -43413,7 +43401,7 @@
   "financeFlow": {
     "findDocument": "Cerca per titolo, tipo o immobile",
     "completeSetting": "Completa {{label}}",
-    "unassigned": "Senza immobili ({{count}})",
+    "unassigned": "Senza immobili",
     "shares": "Immobili e quote",
     "invites": "Inviti al portale",
     "openMandate": "Mandato di {{owner}}",
@@ -44959,7 +44947,17 @@
       "done": "Prenotazione spostata in {{unit}}.",
       "openRequests_one": "{{count}} intervento aperto resta su {{unit}}: spostalo o annullalo da Interventi.",
       "openRequests_other": "{{count}} interventi aperti restano su {{unit}}: spostali o annullali da Interventi.",
-      "failed": "Non è stato possibile spostare la prenotazione. Riprova."
+      "failed": "Non è stato possibile spostare la prenotazione. Riprova.",
+      "phone": {
+        "from": "Da",
+        "to": "A",
+        "title": "Sposta la prenotazione",
+        "choose": "Scegli l'unità",
+        "free": "{{unit}} · libera nelle stesse date",
+        "notFree": "{{unit}} · {{reason}}",
+        "checkIn": "Arrivo",
+        "checkOut": "Partenza"
+      }
     }
   },
   "checkinQueue": {
@@ -45044,7 +45042,10 @@
     "pageTitle": "Planner",
     "bar": {
       "guests_one": "{{count}} ospite",
-      "guests_other": "{{count}} ospiti"
+      "guests_other": "{{count}} ospiti",
+      "ical": "Blocco iCal {{source}}",
+      "owner": "Proprietario",
+      "ownerNote": "Proprietario: {{note}}"
     },
     "payment": {
       "Paid": "Pagata",
@@ -45065,13 +45066,12 @@
       "label": "Cerca una prenotazione nel planner",
       "placeholder": "Cerca prenotazione",
       "searching": "Ricerca in corso…",
-      "none": "Nessuna prenotazione trovata"
+      "none": "Nessuna prenotazione trovata",
+      "hint": "Nome, codice CasaZen o codice del canale"
     },
     "quick": {
-      "arrivals_one": "Arrivi oggi ({{count}})",
-      "arrivals_other": "Arrivi oggi ({{count}})",
-      "departures_one": "Partenze oggi ({{count}})",
-      "departures_other": "Partenze oggi ({{count}})"
+      "arrivals": "Arrivi oggi",
+      "departures": "Partenze oggi"
     },
     "alerts_one": "Avvisi ({{count}})",
     "alerts_other": "Avvisi ({{count}})",
@@ -45108,7 +45108,14 @@
       "expectedAt": "previsto {{time}}",
       "stepLine": "{{step}}: {{text}}",
       "checkinReminder": "Invia promemoria",
-      "more": "Altre azioni"
+      "more": "Altre azioni",
+      "copyCode": "Copia codice OTA",
+      "arrival": "Arrivo",
+      "departure": "Partenza",
+      "fromGuestTaxOnArrival": "dall'ospite · tassa di soggiorno all'arrivo",
+      "fromGuestTax": "dall'ospite · tassa di soggiorno",
+      "fromChannelAfterStay": "dal canale · {{channel}} dopo il check-out",
+      "guestLanguage": "lingua {{language}}"
     },
     "legend": {
       "confirmed": "Confermata",
@@ -45120,14 +45127,18 @@
       "block": "Blocco iCal",
       "manualBlock": "Blocco manuale / Proprietario",
       "cleaning": "Pulizie",
-      "clipped": "Continua fuori dalla finestra"
+      "clipped": "Continua fuori dalla finestra",
+      "cleaningGap": "Pulizie tra due soggiorni",
+      "owner": "Soggiorno del proprietario"
     },
     "filters": {
       "open": "Ricerca e filtri",
-      "title": "Ricerca e filtri",
+      "title": "Vista, periodo e filtri",
       "quick": "Filtri rapidi",
       "reset": "Azzera",
-      "apply": "Applica"
+      "apply": "Applica",
+      "note": "Densità: su touch vale sempre Comoda. Righe da 44 px.",
+      "close": "Chiudi"
     },
     "view": {
       "timeline": "Per unità"
@@ -45139,7 +45150,52 @@
       "title_other": "Avvisi · {{count}} da gestire",
       "close": "Chiudi avvisi",
       "openAll": "Apri Da fare e avvisi sul periodo visibile",
-      "itemTitle": "{{type}} · {{guest}}"
+      "itemTitle": "{{type}} · {{guest}}",
+      "channel": {
+        "day": "del {{day}}",
+        "days": "dal {{from}} al {{to}}",
+        "waiting_one": "Channel manager · {{count}} modifica non ricevuta",
+        "waiting_other": "Channel manager · {{count}} modifiche non ricevute",
+        "waitingDetail": "{{what}} in attesa di conferma",
+        "failed_one": "Channel manager · {{count}} modifica non inviata",
+        "failed_other": "Channel manager · {{count}} modifiche non inviate",
+        "failedDetail": "{{what}} da inviare di nuovo",
+        "what": {
+          "Block": "blocco",
+          "Bulk": "prezzi e regole",
+          "DayRules": "prezzo e regole",
+          "Publication": "calendario iniziale"
+        }
+      }
+    },
+    "daysShown": "Giorni mostrati",
+    "daysShownView": "(vista Per unità)",
+    "alertsShort": "Avvisi",
+    "alertsLegend": "Avvisi e legenda",
+    "minNightsShort": "{{count}}n",
+    "supplier": "fornitore: {{name}}",
+    "phoneHint": "Scorri in orizzontale per altri giorni, in verticale per le altre unità. Barre a metà giornata; la freccia dice che il soggiorno continua. Prezzo e notti minime nelle celle libere.",
+    "bulk": {
+      "crumb": "Planner · Cambia più giorni",
+      "description": "Prezzo e restrizioni di più giorni e più immobili. Prima di applicare vedi cosa succederà.",
+      "keep": "Lascia",
+      "clear": "Togli",
+      "day": "Giorno",
+      "property": "Immobile",
+      "before": "Prima",
+      "after": "Dopo",
+      "back": "Torna a Planner",
+      "next": "Avanti"
+    },
+    "views": {
+      "connect": "Collega il calendario",
+      "payments": "Pagamento: {{states}}.",
+      "openDay": "Apri {{day}}",
+      "arrivalOf": "Arrivo di {{name}}",
+      "arrivals_one": "{{count}} arrivo",
+      "arrivals_other": "{{count}} arrivi",
+      "arrivalAt": "arrivo {{time}}",
+      "arrival": "arrivo"
     }
   },
   "supplierMarketplace": {

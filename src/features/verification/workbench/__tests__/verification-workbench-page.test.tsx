@@ -417,6 +417,7 @@ describe('VerificationWorkbenchPage', () => {
     expect(row).toHaveTextContent('Di persona');
     expect(row).toHaveTextContent('Documento visto');
 
+    fireEvent.click(screen.getByTestId('register-filters-button'));
     fireEvent.change(screen.getByLabelText('Evento'), { target: { value: 'rejected' } });
     await waitFor(() => expect(verificationApi.getRegister).toHaveBeenLastCalledWith(expect.objectContaining({ action: 'rejected', page: 1 })));
 
