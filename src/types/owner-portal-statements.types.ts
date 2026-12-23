@@ -38,7 +38,14 @@ export interface OwnerPortalStatement {
   supersededByStatementId?: string | null;
   hasPdf: boolean;
   payoutSlips?: ReadonlyArray<{ payoutId: string; number: number; paidOn: string; currency: string; netAmount: number }>;
+  properties?: ReadonlyArray<OwnerPortalStatementProperty>;
   totals: OwnerPortalStatementTotals;
+}
+
+export interface OwnerPortalStatementProperty {
+  propertyId: string;
+  name: string;
+  shortCode?: string | null;
 }
 
 export interface OwnerPortalStatementLine {

@@ -227,6 +227,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     expect(screen.getByTestId('channel-costs-total')).toHaveTextContent(/5\.?600,00\s€/);
     expect(screen.getByTestId('channel-costs-currency-note')).toHaveTextContent('immobili in EUR');
 
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     fireEvent.change(screen.getByTestId('channel-costs-currency'), { target: { value: 'CHF' } });
 
     await waitFor(() => expect(reads().at(-1)![1]).toMatchObject({ params: { currency: 'CHF' } }));
@@ -242,6 +243,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     );
     renderPage({ unifiedNavigation: true });
 
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     const select = await screen.findByTestId('channel-costs-currency');
     expect(within(select).getByRole('option', { name: 'Tutte le valute' })).toBeInTheDocument();
     fireEvent.change(select, { target: { value: 'all' } });
@@ -257,6 +259,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     serve(() => ok({ ...REPORT, currency: 'EUR', currencies: ['CHF', 'EUR'] }));
     renderPage();
 
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     const select = await screen.findByTestId('channel-costs-currency');
     expect(within(select).queryByRole('option', { name: 'Tutte le valute' })).toBeNull();
   });
@@ -266,6 +269,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     renderPage();
 
     expect(await screen.findByTestId('channel-costs-total')).toHaveTextContent(/5\.?600,00\sCHF/);
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     expect(screen.queryByTestId('channel-costs-currency')).toBeNull();
     expect(screen.queryByTestId('channel-costs-currency-note')).toBeNull();
   });
@@ -435,6 +439,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     expect(await screen.findByTestId('channel-costs-table')).toBeInTheDocument();
     expect(useProperties).toHaveBeenCalled();
     expect(useProperties.mock.calls.every(([, options]) => (options as { enabled?: boolean } | undefined)?.enabled === false)).toBe(true);
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     expect(screen.queryByTestId('channel-costs-property')).toBeNull();
     expect(reads()[0]![1]!.params).toEqual({ from: '2026-06-01', to: '2026-08-31' });
   });
@@ -478,6 +483,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     await screen.findByTestId('channel-costs-table');
     expect(reads()).toHaveLength(1);
 
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     fireEvent.change(screen.getByTestId('channel-costs-period'), { target: { value: 'custom' } });
     fireEvent.change(await screen.findByTestId('channel-costs-from'), { target: { value: '' } });
 
@@ -493,6 +499,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     renderPage();
     await screen.findByTestId('channel-costs-table');
 
+    fireEvent.click(await screen.findByTestId('channel-costs-filters-button'));
     fireEvent.change(screen.getByTestId('channel-costs-property'), { target: { value: 'p-1' } });
 
     await waitFor(() => expect(reads().at(-1)![1]).toMatchObject({ params: { propertyId: 'p-1' } }));

@@ -121,6 +121,22 @@ describe('the statements with ownerPortalLayout', () => {
     expect(screen.getAllByTestId('owner-statement-open')[0].getAttribute('href')).toContain('/st-chf');
   });
 
+  it('filters by home when the statements name more than one', async () => {
+    const lake = { propertyId: 'p1', name: 'TEST Villa', shortCode: 'VUL' };
+    const alps = { propertyId: 'p2', name: 'TEST Baita', shortCode: null };
+    api.listStatements.mockResolvedValue([{ ...CHF_STATEMENT, properties: [lake, alps] }, { ...EUR_STATEMENT, properties: [alps] }] as never);
+    renderAt('/contabilita', '/contabilita', <OwnerStatements />, { ownerPortalLayout: true });
+    fireEvent.click(await screen.findByTestId('owner-statements-filters-button'));
+    const choice = await screen.findByTestId('owner-statements-home');
+    expect(within(choice).getAllByRole('option').map((option) => option.textContent)).toEqual(['Tutti (2)', 'TEST Baita', 'VUL · TEST Villa']);
+    fireEvent.change(choice, { target: { value: 'p1' } });
+    fireEvent.click(screen.getByTestId('owner-statements-search'));
+    expect((await screen.findByTestId('owner-statements-count')).textContent).toBe('1 distinta · dalla più recente');
+    expect(screen.getByTestId('owner-statements-range').textContent).toBe('VUL · TEST Villa');
+    expect(screen.queryByTestId('owner-statements-total-EUR')).toBeNull();
+    expect(screen.getByTestId('owner-statements-filters-button').textContent).toBe('Filtri · 1');
+  });
+
   it('filters by the range of the address and counts the statements in it', async () => {
     renderAt('/contabilita?from=2026-10-01&to=2026-10-31', '/contabilita', <OwnerStatements />, { ownerPortalLayout: true });
     expect(await screen.findAllByTestId('owner-statement')).toHaveLength(1);

@@ -27,7 +27,7 @@ Il piano dei canoni di un contratto genera una rata per ogni periodo. Nella pagi
 | Importa estratto conto | Legge un file della banca e propone quali rate segnare incassate | Canoni › «Importa estratto conto» | chi può creare i contratti | Disponibile | Importare un estratto conto bancario |
 | Pagamento online ai conduttori | Il conduttore riceve un link per pagare con carta, qualche giorno prima | Contratto › «Canoni» › «Chiedi il pagamento online ai conduttori» | chi può creare i contratti | Disponibile con Stripe attivo | Chiedere il pagamento online ai conduttori |
 | Scadenze | Registrazioni, fine contratto, disdette, Questura, canoni | Panoramica › Scadenze › «Vedi tutte» | gestore, amministratore | Disponibile | Controllare le scadenze |
-| Scarica CSV | Le scadenze in un file | Scadenze › «Scarica CSV» | gestore, amministratore | Disponibile | Scaricare le scadenze in CSV |
+| Esporta | Le scadenze in un file CSV | Scadenze › «Esporta» | gestore, amministratore | Disponibile | Scaricare le scadenze in CSV |
 | Inquilini | Elenco e scheda di ogni inquilino, con contratti e puntualità | Immobile › «Apri l'elenco degli inquilini», o contratto › «Inquilini» | gestore, amministratore | Disponibile | Trovare un inquilino e leggere la sua scheda |
 | Dati dell'inquilino | Esporta o cancella i dati personali | Scheda dell'inquilino › Privacy | gestore, amministratore | Disponibile | Esportare o cancellare i dati di un inquilino |
 
@@ -99,7 +99,7 @@ Il bonifico deve avere lo **stesso importo** del canone e il canone non deve ess
 > **Attenzione:** CasaZen propone, tu decidi. Prima di «Conferma n incassi» controlla le righe già selezionate e, nel gruppo «Da controllare», scegli con cura il canone: un abbinamento sbagliato segna come pagato il canone sbagliato. Dopo i pochi secondi di «Annulla» non c'è un comando per correggere un incasso registrato.
 
 ### Le scadenze
-La pagina **Scadenze** (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. «Scarica CSV» sta accanto ai filtri. I tipi sono:
+La pagina **Scadenze** (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. In fondo alla riga dei filtri «Esporta» scarica le scadenze in CSV. I tipi sono:
 - **Registrazione del contratto** (30 giorni dalla firma o dall'inizio);
 - **Ultimo giorno per la disdetta** (6 mesi prima della fine, per canone libero e concordato);
 - **Fine del contratto**;
@@ -177,7 +177,7 @@ Se il sollecito è troppo vicino al precedente, CasaZen te lo dice: puoi mandarn
 
 ### Importare un estratto conto bancario
 **Ti serve:** il permesso di creare i contratti; il file dei movimenti scaricato dalla tua banca (Excel o CSV vanno bene).
-1. Apri **Canoni** e premi «Importa estratto conto».
+1. Apri **Canoni** e premi «Importa estratto conto», in alto accanto a «Registra un incasso» (sul telefono è l'icona con la freccia in su).
 2. Premi «Scegli il file» (o trascinalo) e scegli il file dei movimenti della banca.
 3. Se serve, indica le colonne di data, descrizione e importo e premi «Continua».
 4. Leggi i tre gruppi. Nel gruppo «Da controllare» scegli per ogni accredito il canone giusto («Scegli il canone…»). Controlla anche le righe già selezionate.
@@ -199,7 +199,7 @@ Cosa vedi dopo: «n canoni segnati come incassati». Gli incassi già pagati o c
 4. Premi una scadenza (o «Apri il contratto» nella tabella) per aprire il contratto interessato.
 
 ### Scaricare le scadenze in CSV
-1. Nella pagina **Scadenze** premi «Scarica CSV».
+1. Nella pagina **Scadenze** premi «Esporta», in fondo alla riga dei filtri.
 2. Ottieni un file con le colonne Scadenza, Data, Immobile, Conduttore, Importo e Stato («In ritardo» o «In arrivo»).
 
 ### Trovare un inquilino e leggere la sua scheda

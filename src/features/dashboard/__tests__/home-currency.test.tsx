@@ -74,6 +74,7 @@ describe('Home numbers in the currency of the homes', () => {
     const numbers = await screen.findByTestId('home-numbers');
     expect(numbers).toHaveTextContent(/CHF/);
     expect(numbers).not.toHaveTextContent(/€/);
+    fireEvent.click(await screen.findByTestId('numbers-filters-button'));
     expect(screen.queryByTestId('dashboard-currency')).not.toBeInTheDocument();
     expect(screen.queryByTestId('home-currency-note')).not.toBeInTheDocument();
   });
@@ -83,6 +84,7 @@ describe('Home numbers in the currency of the homes', () => {
     renderHome();
 
     expect(await screen.findByTestId('home-numbers')).toHaveTextContent(/€/);
+    fireEvent.click(await screen.findByTestId('numbers-filters-button'));
     expect(screen.queryByTestId('dashboard-currency')).not.toBeInTheDocument();
   });
 
@@ -92,6 +94,7 @@ describe('Home numbers in the currency of the homes', () => {
     );
     renderHome();
 
+    fireEvent.click(await screen.findByTestId('numbers-filters-button'));
     const choice = await screen.findByTestId('dashboard-currency');
     expect(choice).toHaveValue('EUR');
     expect(within(choice).getAllByRole('option').map((option) => option.textContent)).toEqual(['CHF', 'EUR']);
@@ -112,7 +115,7 @@ describe('Home numbers in the currency of the homes', () => {
     await screen.findByRole('heading', { level: 1 });
     await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
     expect(screen.queryByTestId('home-numbers')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('dashboard-currency')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('numbers-filters-button')).not.toBeInTheDocument();
   });
 
   it('keeps the numbers on the Cruscotto for who may not open Report', async () => {

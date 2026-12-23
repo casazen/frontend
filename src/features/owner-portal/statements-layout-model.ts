@@ -1,4 +1,4 @@
-import type { OwnerPortalStatement } from '@/types';
+import type { OwnerPortalStatement, OwnerPortalStatementProperty } from '@/types';
 import { monthOf } from './owner-bookings-model';
 import { currencyCode } from './owner-statement-model';
 
@@ -21,6 +21,18 @@ export function statementsInRange(statements: readonly OwnerPortalStatement[], r
     return (!range.from || month.to >= range.from) && (!range.to || month.from <= range.to);
   });
 }
+
+/** The homes of the statements, each once, by name; a server that does not send them yet gives none and the choice is not offered. */
+export function statementHomes(statements: readonly OwnerPortalStatement[]): OwnerPortalStatementProperty[] {
+  const homes = new Map(statements.flatMap((statement) => statement.properties ?? []).map((home) => [home.propertyId, home] as const));
+  return [...homes.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function statementsOfHome(statements: readonly OwnerPortalStatement[], propertyId: string): OwnerPortalStatement[] {
+  return propertyId ? statements.filter((statement) => statement.properties?.some((home) => home.propertyId === propertyId)) : [...statements];
+}
+
+export const homeLabel = (home: OwnerPortalStatementProperty) => (home.shortCode ? `${home.shortCode} · ${home.name}` : home.name);
 
 export interface StatementCurrencyTotal {
   currency: string;

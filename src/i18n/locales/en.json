@@ -18695,6 +18695,7 @@
         "tenant": "Tenant",
         "type": "Deadline"
       },
+      "export": "Export",
       "overdue": "Overdue",
       "upcoming": "Upcoming"
     },
@@ -19344,15 +19345,16 @@
       "collected": "Collected in {{month}}",
       "collectedDelta_one": "of {{expected}} expected · {{paid}} of {{count}} rent",
       "collectedDelta_other": "of {{expected}} expected · {{paid}} of {{count}} rents",
+      "collectedShort": "Collected",
       "label": "The numbers of the month",
       "noOverdue": "Nothing late",
       "nothingPending": "Nothing left to collect",
       "overdue": "Late",
       "overdueDelta_one": "{{count}} rent",
       "overdueDelta_other": "{{count}} rents",
-      "pending": "Still to collect",
       "pendingDelta_one": "{{count}} rent not yet due",
-      "pendingDelta_other": "{{count}} rents not yet due"
+      "pendingDelta_other": "{{count}} rents not yet due",
+      "toCollect": "To collect"
     }
   },
   "longRentRequests": {
@@ -26459,10 +26461,13 @@
         "privacy": "Only dates, channel and status: no guest data."
       },
       "statements": {
+        "allHomes": "All ({{count}})",
         "count_one": "{{count}} statement · most recent first",
         "count_other": "{{count}} statements · most recent first",
         "from": "From",
+        "home": "Property",
         "next": "Next statement",
+        "noneForHome": "No statement for this property in the chosen period.",
         "noneInRange": "No statements in this period.",
         "openPage": "Open the statement page",
         "panelTitle": "Statement",
@@ -27885,7 +27890,7 @@
           "In Account, open CasaZen subscription to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff prepare drafts in Billing and SDI and track submissions in Register and closing. Staff configure the issuer, submission and legal storage in Settings › CasaZen invoicing. Enter the customer’s recipient code or certified email address in the draft.",
           "With the new navigation, CasaZen subscription has the tabs Summary, Plan and modules, Billing details and Recommend CasaZen.",
           "In Payments the tabs are Payments, Reports (with the new navigation Reports is an entry under Accounting and Payments has «Open Reports»), Fiscal documents, Fiscal regime, Accountant and Document archive (the active ones you can open). With the permission to record payments, «Record a payment» at the top opens the recording of a payment received outside CasaZen.",
-          "With the new navigation open Accounting › Reports and choose the report from the pills: The month (the cards of the month, «Revenue by week» and «The numbers that matter», no longer on the Dashboard), Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports. With the new navigation «The month» comes with every plan and opens for whoever can read payments; the other pills appear only when the plan includes them.",
+          "With the new navigation open Accounting › Reports and choose the report from the pills: The month (the cards of the month, «Revenue by week» and «The numbers that matter», no longer on the Dashboard), Revenue (analysis by period and trend), Collected and still to collect, Channel costs, Fiscal reports and Download reports. Period, property and currency are under «Filters». With the new navigation «The month» comes with every plan and opens for whoever can read payments; the other pills appear only when the plan includes them.",
           "In Settings › Tax profile enter the VAT number (11 digits), if you have one, and the fiscal code (16 characters, or 11 digits for a company), then save from the bar at the foot of the page. With a VAT number, «Go to Fiscal regime» takes you to the business regimes.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
@@ -27936,7 +27941,7 @@
           "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration (with the new navigation in Short-term rentals › Month-end close), open Owner invoices and choose Payout slips to filter by owner and payment month.",
           "In Owners, open a name to check current shares and portal status, or go straight to the agreement. From Monthly close, open transactions, documents, withholding or the accountant package for the same month. Filter statement entries by source while keeping the totals of that version.",
           "When the agency turns it on, the owner finds Bookings in the portal: each stay with the owner net, «Estimate» until the month's statement is issued and then «Final», one table per currency and no guest data. «Detail» shows the calculation read-only; the withholding stays in the statement.",
-          "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner picks «From» and «To» in «Filters» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
+          "With the new portal layout (when turned on) the owner finds at the top the menu with name, language, «Profile and contacts» and «Sign out» and, on the phone, a bottom bar with Overview, Bookings, Statements and Messages (the other items are under «More»). The Overview shows the last statement with its transfers, the next 14 nights of the property and the upcoming stays. In Statements and reports (or Accounting) the owner picks «From», «To» and the property in «Filters» and opens each statement in a side panel, with the previous and the next one. On the property page the owner sees the occupied nights of the month, their own stays and the recent bookings with only dates, channel and status; the calendar also has the month grid.",
           "With the new layout on, the Overview also shows, for each currency and never adding them up, the owner net of the last statement with the balance apart (paid on the transfer day or still to be paid), the next transfer as an estimate, the net of the year with its estimated part, the occupancy of the month (let nights only) and the nights let this year with the owner's own stays apart; the properties show occupancy and net of the month with «Estimate» or «Final». The Documents block says what is «To read», «Read» or «Downloaded»: opening or downloading a document marks it read, but does not mean signing it. In Bookings the owner's own stays appear as «Your stay» rows with no amounts, and the detail states the withholding of their tax regime. On a wide screen Messages shows the list and the conversation side by side.",
           "In the Owners list, where CasaZen shows it, the «Properties and shares» column lists each owner's properties with their share, for example «VUL 100% · CAR 50%».",
           "With the monthly statement on, the month-end close has three more tabs. «Owner statement»: choose owner and month and read one statement with all their properties, stays (without guest data), expenses and extras, the Owner net per property and one total per currency; below, after the net, withholding, transfers and balance. «Transfer calendar»: the transfers of the month with planned date and status, one table per currency. «Balance per property»: what each owner is due, property by property; the «No property» row gathers the owner's transfers and withholding. The owner reads the same statement in the portal, in Statements and reports › «Monthly statement»."
@@ -27970,7 +27975,7 @@
           "Check registration statuses, available receipts and rent payments in the lease record. Generating a file does not complete registration; verify the actual outcome through the channel used.",
           "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases.",
           "Open an overdue rent to see its installment in the lease. If you have received a partial payment, check the balance before recording it.",
-          "Overview guides your first steps (property with energy certificate, lease, registration) and then shows overdue rent: from there you can send a reminder or record a payment. Deadlines groups dates by month and exports them to CSV.",
+          "Overview guides your first steps (property with energy certificate, lease, registration) and then shows overdue rent: from there you can send a reminder or record a payment. Deadlines groups dates by month; «Export» downloads them as CSV.",
           "With the new menu (when enabled) Long-term rentals has four groups (Every day, Leases, Properties and services, Tax), counters on Deadlines, Rent, Leases and Service requests, and a Leases page listing all of the organization’s leases. With the new menu tenants and work orders open in a side panel, with arrows to move to the previous or next one; on the phone the tenant finds the Contract, Payments, Documents, Maintenance and «More» bar at the bottom."
         ]
       },
@@ -31382,6 +31387,7 @@
       "basis": "Revenue on an accrual basis: the nights of the confirmed stays, lodging and cleaning, tourist tax excluded. ADR is the average revenue per night sold, RevPAR the revenue per night available.",
       "compare": "Compare with last year",
       "comparePeriod": "Compared with the same days last year: {{from}} to {{to}}.",
+      "comparedNow": "compared with last year",
       "delta": {
         "none": "No comparison with last year",
         "percent": "{{value}} on last year",

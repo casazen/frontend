@@ -5,37 +5,52 @@ import { FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { formatStayDate } from '@/lib/stay-dates';
-import type { OwnerPortalStatement } from '@/types';
+import type { OwnerPortalStatement, OwnerPortalStatementProperty } from '@/types';
 import { formatMoney } from './owner-statement-model';
-import { statementTotals } from './statements-layout-model';
+import { homeLabel, statementTotals, type StatementRange } from './statements-layout-model';
 import { StatementDetailView } from './statement-detail-view';
 import { TOUCH } from './portal-parts';
 
-export function StatementFilter({ from, to, onSearch }: StatementRangeProps) {
+interface StatementChoice extends StatementRange {
+  propertyId: string;
+}
+
+interface StatementFilterProps extends StatementChoice {
+  homes: readonly OwnerPortalStatementProperty[];
+  onSearch: (choice: StatementChoice) => void;
+}
+
+export function StatementFilter({ from, to, propertyId, homes, onSearch }: StatementFilterProps) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const chosen = [
+  const home = homes.find((item) => item.propertyId === propertyId);
+  const range = [
     from ? `${t('ownerPortal.layout.statements.from')} ${formatStayDate(from, i18n.language)}` : null,
     to ? `${t('ownerPortal.layout.statements.to')} ${formatStayDate(to, i18n.language)}` : null,
   ].filter(Boolean).join(' · ');
+  const chosen = [range, home ? homeLabel(home) : null].filter(Boolean).join(' · ');
+  const count = (range ? 1 : 0) + (home ? 1 : 0);
   return (
     <>
       {chosen ? <span className="hidden text-sm text-muted-foreground md:inline" data-testid="owner-statements-range">{chosen}</span> : null}
       <FiltersMenu
         open={open}
         onOpenChange={setOpen}
-        count={chosen ? 1 : 0}
-        onClear={chosen ? () => onSearch('', '') : undefined}
+        count={count}
+        onClear={count > 0 ? () => onSearch({ from: '', to: '', propertyId: '' }) : undefined}
         triggerTestId="owner-statements-filters-button"
         panelTestId="owner-statements-filters-panel"
       >
-        <StatementRangeForm
+        <StatementFilterForm
           from={from}
           to={to}
-          onSearch={(nextFrom, nextTo) => {
-            onSearch(nextFrom, nextTo);
+          propertyId={home ? propertyId : ''}
+          homes={homes}
+          onSearch={(choice) => {
+            onSearch(choice);
             setOpen(false);
           }}
         />
@@ -44,19 +59,13 @@ export function StatementFilter({ from, to, onSearch }: StatementRangeProps) {
   );
 }
 
-interface StatementRangeProps {
-  from: string;
-  to: string;
-  onSearch: (from: string, to: string) => void;
-}
-
-function StatementRangeForm({ from, to, onSearch }: StatementRangeProps) {
+function StatementFilterForm({ from, to, propertyId, homes, onSearch }: StatementFilterProps) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState({ from, to });
+  const [draft, setDraft] = useState<StatementChoice>({ from, to, propertyId });
   const wrong = Boolean(draft.from && draft.to && draft.to < draft.from);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!wrong) onSearch(draft.from, draft.to);
+    if (!wrong) onSearch(draft);
   };
   return (
     <form onSubmit={submit} data-testid="owner-statements-filter">
@@ -67,6 +76,14 @@ function StatementRangeForm({ from, to, onSearch }: StatementRangeProps) {
         <Field label={t('ownerPortal.layout.statements.to')} error={wrong ? t('ownerPortal.layout.statements.rangeError') : undefined}>
           <Input type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} data-testid="owner-statements-to" />
         </Field>
+        {homes.length > 1 ? (
+          <Field label={t('ownerPortal.layout.statements.home')}>
+            <Select value={draft.propertyId} onChange={(event) => setDraft({ ...draft, propertyId: event.target.value })} data-testid="owner-statements-home">
+              <option value="">{t('ownerPortal.layout.statements.allHomes', { count: homes.length })}</option>
+              {homes.map((item) => <option key={item.propertyId} value={item.propertyId}>{homeLabel(item)}</option>)}
+            </Select>
+          </Field>
+        ) : null}
         <Button type="submit" className={TOUCH} disabled={wrong} data-testid="owner-statements-search">
           <Search aria-hidden="true" className="size-4" />
           {t('ownerPortal.layout.statements.search')}

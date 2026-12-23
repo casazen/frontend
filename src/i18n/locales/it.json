@@ -18695,6 +18695,7 @@
         "tenant": "Conduttore",
         "type": "Scadenza"
       },
+      "export": "Esporta",
       "overdue": "In ritardo",
       "upcoming": "In arrivo"
     },
@@ -19344,15 +19345,16 @@
       "collected": "Incassati a {{month}}",
       "collectedDelta_one": "su {{expected}} attesi · {{paid}} di {{count}} canone",
       "collectedDelta_other": "su {{expected}} attesi · {{paid}} di {{count}} canoni",
+      "collectedShort": "Incassati",
       "label": "I numeri del mese",
       "noOverdue": "Nessun ritardo",
       "nothingPending": "Niente ancora da incassare",
       "overdue": "In ritardo",
       "overdueDelta_one": "{{count}} canone",
       "overdueDelta_other": "{{count}} canoni",
-      "pending": "Ancora da incassare",
       "pendingDelta_one": "{{count}} canone non ancora scaduto",
-      "pendingDelta_other": "{{count}} canoni non ancora scaduti"
+      "pendingDelta_other": "{{count}} canoni non ancora scaduti",
+      "toCollect": "Da incassare"
     }
   },
   "longRentRequests": {
@@ -26459,10 +26461,13 @@
         "privacy": "Solo date, canale e stato: nessun dato degli ospiti."
       },
       "statements": {
+        "allHomes": "Tutti ({{count}})",
         "count_one": "{{count}} distinta · dalla più recente",
         "count_other": "{{count}} distinte · dalla più recente",
         "from": "Dal",
+        "home": "Immobile",
         "next": "Distinta successiva",
+        "noneForHome": "Nessuna distinta per questo immobile nel periodo scelto.",
         "noneInRange": "Nessuna distinta in questo periodo.",
         "openPage": "Apri la pagina della distinta",
         "panelTitle": "Distinta",
@@ -27885,7 +27890,7 @@
           "In Account, apri Abbonamento CasaZen per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff prepara le bozze in Fatturazione e SDI e segue gli esiti in Registro e chiusure. In Impostazioni › Fatturazione CasaZen lo staff gestisce emittente, invio e conservazione. Il codice destinatario o la PEC del cliente si inserisce nella bozza.",
           "Con la nuova navigazione Abbonamento CasaZen ha le schede Riepilogo, Piano e moduli, Dati di fatturazione e Consiglia CasaZen.",
           "In Incassi le schede sono Pagamenti, Report (con la nuova navigazione Report è una voce di Contabilità e Incassi ha «Apri Report»), Documenti fiscali, Regime fiscale, Commercialista e Archivio documenti (compaiono quelle attive che puoi aprire). Con il permesso di registrare i pagamenti, «Registra incasso» in alto apre la registrazione di un pagamento ricevuto fuori da CasaZen.",
-          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report. Con la nuova navigazione «Il mese» è incluso in ogni piano e lo apre chi può leggere gli incassi; le altre pillole compaiono solo se il piano le include.",
+          "Con la nuova navigazione apri Contabilità › Report e scegli il report dalle pillole: Il mese (le card del mese, «Ricavi per settimana» e «I numeri essenziali», che non sono più nel Cruscotto), Ricavi (analisi per periodo e andamento), Incassato e da incassare, Costi dei canali, Report fiscali e Scarica report. Periodo, immobile e valuta si cambiano da «Filtri». Con la nuova navigazione «Il mese» è incluso in ogni piano e lo apre chi può leggere gli incassi; le altre pillole compaiono solo se il piano le include.",
           "In Impostazioni › Profilo fiscale inserisci la partita IVA (11 cifre), se ce l’hai, e il codice fiscale (16 caratteri, o 11 cifre per una società), poi salva dalla barra in fondo alla pagina. Con la partita IVA, «Vai a Regime fiscale» porta ai regimi d’impresa.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
@@ -27936,7 +27941,7 @@
           "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione (con la nuova navigazione in Affitti brevi › Chiusura mensile), apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento.",
           "In Proprietari apri il nome per controllare le quote valide oggi e lo stato del portale, oppure vai direttamente al mandato. Da Chiusura mensile apri i movimenti, i documenti, le ritenute o il pacchetto del commercialista per lo stesso mese. Nel rendiconto filtra le righe per origine senza cambiare i totali della versione.",
           "Se l'agenzia lo attiva, il proprietario trova nel portale la voce Prenotazioni: ogni soggiorno con il netto proprietario, «Stima» finché la distinta del mese non è emessa e poi «Definitivo», una tabella per valuta e nessun dato degli ospiti. «Dettaglio» mostra il calcolo in sola lettura; la ritenuta resta nella distinta.",
-          "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) da «Filtri» sceglie «Dal» e «Al» e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
+          "Con la nuova veste del portale (su attivazione) il proprietario trova in alto il menu con nome, lingua, «Profilo e contatti» ed «Esci» e, sul telefono, una barra in basso con Panoramica, Prenotazioni, Distinte e Messaggi (le altre voci sono in «Altro»). La Panoramica mostra l'ultimo rendiconto con i bonifici, le prossime 14 notti dell'immobile e i prossimi soggiorni. In Distinte e rendiconti (o Contabilità) da «Filtri» sceglie «Dal», «Al» e l'immobile e apre ogni distinta in un pannello laterale, con la precedente e la successiva. Nella pagina dell'immobile vede le notti occupate del mese, i suoi soggiorni e le prenotazioni recenti con solo date, canale e stato; nel calendario c'è anche la griglia del mese.",
           "Con la nuova veste attiva, la Panoramica mostra anche, per ogni valuta e senza mai sommarle, il netto proprietario dell'ultima distinta con a parte il saldo (pagato il giorno del bonifico o da pagare), il prossimo bonifico in stima, il netto dell'anno con la parte in stima, l'occupazione del mese (solo notti affittate) e le notti affittate dell'anno con i soggiorni del proprietario a parte; gli immobili hanno occupazione e netto del mese con «Stima» o «Definitivo». Il blocco Documenti dice cosa è «Da leggere», «Letto» o «Scaricato»: aprire o scaricare un documento lo segna come letto, ma non vuol dire firmarlo. In Prenotazioni i soggiorni del proprietario compaiono come righe «Tuo soggiorno» senza importi, e il dettaglio indica la ritenuta del suo regime. Su schermo largo i Messaggi mostrano l'elenco e la conversazione affiancati.",
           "Nell’elenco dei Proprietari, dove CasaZen lo mostra, la colonna «Immobili e quote» elenca gli immobili di ogni proprietario con la sua quota, per esempio «VUL 100% · CAR 50%».",
           "Con l'estratto mensile attivo, in Chiusura mensile trovi tre schede in più. «Estratto del proprietario»: scegli proprietario e mese e leggi un solo estratto con tutti i suoi immobili, soggiorni (senza dati degli ospiti), spese ed extra, il Netto proprietario per immobile e un totale per valuta; sotto, dopo il netto, ritenuta, bonifici e saldo. «Calendario dei bonifici»: i bonifici del mese con data prevista e stato, una tabella per valuta. «Saldo per immobile»: quanto spetta a ogni proprietario, immobile per immobile; la riga «Senza immobile» raccoglie bonifici e ritenuta del proprietario. Il proprietario legge lo stesso estratto nel portale, in Distinte e rendiconti › «Estratto del mese»."
@@ -27970,7 +27975,7 @@
           "Consulta nella scheda gli stati e le ricevute disponibili per la registrazione RLI e i canoni. Non considerare conclusa una registrazione solo perché il file è stato generato; verifica l’effettivo esito sul canale utilizzato.",
           "Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e sono disponibili solo per gli immobili in Italia: un immobile in Svizzera resta in affitto breve e non può avere contratti di locazione.",
           "Apri un canone in ritardo per vedere la rata nel contratto. Se hai ricevuto un acconto, prima di registrare il saldo controlla quanto manca.",
-          "La Panoramica guida i primi passi (immobile con APE, contratto, registrazione) e poi mostra i canoni in ritardo: da lì puoi inviare un sollecito o registrare un incasso. Scadenze raggruppa le date per mese e le scarica in CSV.",
+          "La Panoramica guida i primi passi (immobile con APE, contratto, registrazione) e poi mostra i canoni in ritardo: da lì puoi inviare un sollecito o registrare un incasso. Scadenze raggruppa le date per mese; «Esporta» le scarica in CSV.",
           "Con il nuovo menu (su attivazione) Affitti lunghi ha quattro gruppi (Ogni giorno, Contratti, Immobili e servizi, Fisco), contatori su Scadenze, Canoni, Contratti e Interventi e la pagina Contratti con tutti i contratti dell’organizzazione. Con il nuovo menu inquilini e interventi si aprono in un pannello a lato, con le frecce per passare al precedente o al successivo; sul telefono l'inquilino trova in basso la barra Contratto, Pagamenti, Documenti, Manutenzione e «Altro»."
         ]
       },
@@ -31382,6 +31387,7 @@
       "basis": "Ricavi per competenza: le notti dei soggiorni confermati, alloggio e pulizie, tassa di soggiorno esclusa. ADR è il ricavo medio per notte venduta, RevPAR il ricavo per ogni notte disponibile.",
       "compare": "Confronta con l'anno scorso",
       "comparePeriod": "Confronto con gli stessi giorni dell'anno scorso: dal {{from}} al {{to}}.",
+      "comparedNow": "confronto con l'anno scorso",
       "delta": {
         "none": "Nessun confronto con l'anno scorso",
         "percent": "{{value}} sull'anno scorso",

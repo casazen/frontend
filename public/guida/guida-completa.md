@@ -4918,7 +4918,7 @@ Sezione: Incassi e fisco · Si trova in: Affitti brevi › Incassi › Report e 
 
 ### In breve
 
-Con la nuova navigazione «Report» è una voce del gruppo «Contabilità» (Incassi ha «Apri Report»). La prima pillola è «Il mese»: le card del mese (occupazione, da incassare, ricavi per valuta), la nota per valuta, «Ricavi per settimana» e «I numeri essenziali» con periodo e valuta, che non sono più nel Cruscotto. «Il mese» è incluso in ogni piano; «Ricavi» e gli altri report compaiono solo se il piano li include.
+Con la nuova navigazione «Report» è una voce del gruppo «Contabilità» (Incassi ha «Apri Report»). La prima pillola è «Il mese»: le card del mese (occupazione, da incassare, ricavi per valuta), la nota per valuta, «Ricavi per settimana» e «I numeri essenziali» con periodo e valuta, che non sono più nel Cruscotto. In «Il mese», «Ricavi», «Incassato e da incassare» e «Costi dei canali» una riga dice che cosa stai guardando (periodo, immobile, valuta): per cambiarlo apri «Filtri». «Il mese» è incluso in ogni piano; «Ricavi» e gli altri report compaiono solo se il piano li include.
 In Affitti brevi › Incassi › Report leggi come va la tua attività (ricavi, occupazione, ADR, cioè il prezzo medio per notte venduta, e RevPAR, cioè il ricavo per ogni notte disponibile) e scarichi i report in CSV o Excel. Con la nuova navigazione Report ha in alto i report come pillole: «Ricavi» (l'analisi dei ricavi per periodo e, sotto, l'andamento dell'attività), «Incassato e da incassare», «Costi dei canali», «Report fiscali» e «Scarica report» (l'elenco dei report da scaricare); il vecchio indirizzo di «Analisi ricavi» apre «Ricavi». In Incassi › Commercialista scarichi in un solo file ZIP il pacchetto per il commercialista: documenti agli ospiti, IVA, incassi, imposta di soggiorno e un indice di tutti i file. Puoi anche far partire il pacchetto da solo ogni mese, per e-mail.
 Il commercialista non emette niente: riceve soltanto questi dati. I documenti li emette CasaZen (Regime fiscale e documenti fiscali). A fine mese trovi l'elenco di cosa controllare in cosa fare a fine mese, fino al commercialista.
 Nota: il pacchetto per il commercialista e il suo invio sono su attivazione (Cosa significa «Su attivazione»?): li accende CasaZen. Per chiederli scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». I report, invece, sono disponibili.
@@ -5944,7 +5944,7 @@ Funzionalità: Sollecito; Cosa fa: Manda un'e-mail al conduttore per una rata sc
 Funzionalità: Importa estratto conto; Cosa fa: Legge un file della banca e propone quali rate segnare incassate; Dove si trova: Canoni › «Importa estratto conto»; Chi può usarla: chi può creare i contratti; Disponibilità: Disponibile; Come si usa: Importare un estratto conto bancario
 Funzionalità: Pagamento online ai conduttori; Cosa fa: Il conduttore riceve un link per pagare con carta, qualche giorno prima; Dove si trova: Contratto › «Canoni» › «Chiedi il pagamento online ai conduttori»; Chi può usarla: chi può creare i contratti; Disponibilità: Disponibile con Stripe attivo; Come si usa: Chiedere il pagamento online ai conduttori
 Funzionalità: Scadenze; Cosa fa: Registrazioni, fine contratto, disdette, Questura, canoni; Dove si trova: Panoramica › Scadenze › «Vedi tutte»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare le scadenze
-Funzionalità: Scarica CSV; Cosa fa: Le scadenze in un file; Dove si trova: Scadenze › «Scarica CSV»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scaricare le scadenze in CSV
+Funzionalità: Esporta; Cosa fa: Le scadenze in un file CSV; Dove si trova: Scadenze › «Esporta»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scaricare le scadenze in CSV
 Funzionalità: Inquilini; Cosa fa: Elenco e scheda di ogni inquilino, con contratti e puntualità; Dove si trova: Immobile › «Apri l'elenco degli inquilini», o contratto › «Inquilini»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un inquilino e leggere la sua scheda
 Funzionalità: Dati dell'inquilino; Cosa fa: Esporta o cancella i dati personali; Dove si trova: Scheda dell'inquilino › Privacy; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Esportare o cancellare i dati di un inquilino
 
@@ -6011,7 +6011,7 @@ Attenzione: CasaZen propone, tu decidi. Prima di «Conferma n incassi» controll
 
 #### Le scadenze
 
-La pagina Scadenze (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. «Scarica CSV» sta accanto ai filtri. I tipi sono:
+La pagina Scadenze (titolo «Scadenze») ordina per data tutto ciò che il tuo contratto ti chiede, con la finestra «Fino al [data]». Le scadenze «Da fare subito» (già passate) stanno in cima, in un riquadro rosso; le altre sono raggruppate per mese, con il numero di scadenze del mese. Sul computer ogni gruppo è una tabella con Data, Scadenza, Conduttore e immobile, Importo, Stato e l'azione «Apri il contratto»; sul telefono è un elenco per giorno. In fondo alla riga dei filtri «Esporta» scarica le scadenze in CSV. I tipi sono:
 - Registrazione del contratto (30 giorni dalla firma o dall'inizio);
 - Ultimo giorno per la disdetta (6 mesi prima della fine, per canone libero e concordato);
 - Fine del contratto;
@@ -6086,7 +6086,7 @@ Se il sollecito è troppo vicino al precedente, CasaZen te lo dice: puoi mandarn
 #### Importare un estratto conto bancario
 
 Ti serve: il permesso di creare i contratti; il file dei movimenti scaricato dalla tua banca (Excel o CSV vanno bene).
-1. Apri Canoni e premi «Importa estratto conto».
+1. Apri Canoni e premi «Importa estratto conto», in alto accanto a «Registra un incasso» (sul telefono è l'icona con la freccia in su).
 2. Premi «Scegli il file» (o trascinalo) e scegli il file dei movimenti della banca.
 3. Se serve, indica le colonne di data, descrizione e importo e premi «Continua».
 4. Leggi i tre gruppi. Nel gruppo «Da controllare» scegli per ogni accredito il canone giusto («Scegli il canone…»). Controlla anche le righe già selezionate.
@@ -6110,7 +6110,7 @@ Ti serve: un account Stripe attivo (Incassi e pagamenti) e almeno un conduttore 
 
 #### Scaricare le scadenze in CSV
 
-1. Nella pagina Scadenze premi «Scarica CSV».
+1. Nella pagina Scadenze premi «Esporta», in fondo alla riga dei filtri.
 2. Ottieni un file con le colonne Scadenza, Data, Immobile, Conduttore, Importo e Stato («In ritardo» o «In arrivo»).
 
 #### Trovare un inquilino e leggere la sua scheda
@@ -6311,7 +6311,7 @@ Quando CasaZen la attiva, il portale cambia aspetto senza perdere nessuna voce:
 - In alto a destra il menu con il nome del proprietario, l'agenzia, la Lingua, «Profilo e contatti» (preferenze dei messaggi e, per il proprietario, i contatti) ed «Esci». Sul telefono una barra in basso porta a Panoramica, Prenotazioni, Distinte (o Contabilità) e Messaggi; le altre voci sono in «Altro».
 - La Panoramica saluta il proprietario e mostra l'ultimo rendiconto con i bonifici già fatti, le prossime 14 notti di un immobile (ogni notte con una parola: Prenotato, Tuo soggiorno, Bloccato, Libero) e i prossimi soggiorni dei 30 giorni.
 - In Prenotazioni sul telefono ogni soggiorno è una scheda; «Dettaglio» apre il calcolo del netto a tutto schermo, con la prenotazione precedente e la successiva.
-- In Distinte e rendiconti apri «Filtri», scegli «Dal» e «Al» e premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
+- In Distinte e rendiconti apri «Filtri», scegli «Dal», «Al» e, se hai più immobili, l'«Immobile», poi premi «Cerca»: vedi quante distinte ci sono e il totale per valuta. Ogni distinta si apre in un pannello laterale; «Apri la pagina della distinta» porta alla sua pagina, che sul telefono mostra il saldo in alto e le sezioni da aprire.
 - Nella Panoramica, per ogni valuta (euro e franchi non si sommano mai): il netto proprietario dell'ultima distinta e, a parte, il saldo (pagato il giorno del bonifico, oppure da pagare); il prossimo bonifico in stima, senza una data prevista; il netto dell'anno con la parte ancora in stima; l'occupazione del mese, che conta solo le notti affittate; le notti affittate dell'anno con i tuoi soggiorni a parte. Gli immobili sono in una tabella con occupazione e netto del mese e lo stato «Stima» o «Definitivo».
 - Il blocco Documenti della Panoramica e la pagina Documenti dicono per ogni documento se è «Da leggere», «Letto» o «Scaricato». Aprire o scaricare un documento lo segna come letto: scaricare non vuol dire firmare. Una nuova versione torna «Da leggere».
 - In Prenotazioni i tuoi soggiorni sono righe «Tuo soggiorno» senza importi, nella tabella del loro immobile; il riepilogo dice «più N tuoi soggiorni». Il dettaglio del netto indica la percentuale di ritenuta del tuo regime e se la trattiene già il canale; la ritenuta si applica comunque nella distinta mensile.

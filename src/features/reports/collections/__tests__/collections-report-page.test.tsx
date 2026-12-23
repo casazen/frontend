@@ -225,6 +225,7 @@ describe('CollectionsReportPage (NF-97)', () => {
 
     expect(await screen.findByTestId('collections-total-amount')).toHaveTextContent(/^1\.?234,56\s€$/);
     expect(screen.getByTestId('collections-currency-note')).toHaveTextContent('immobili in EUR');
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     const choice = screen.getByTestId('collections-currency');
     expect(within(choice).getAllByRole('option').map((option) => option.textContent)).toEqual(['CHF', 'EUR']);
     expect(choice).toHaveValue('EUR');
@@ -245,6 +246,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     renderPage();
 
     expect(await screen.findByTestId('collections-total-amount')).toHaveTextContent(/^1\.?234,56\sCHF$/);
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     expect(screen.queryByTestId('collections-currency')).toBeNull();
     expect(screen.queryByTestId('collections-currency-note')).toBeNull();
     expect(callsTo('/reports/collections')[0]![1]).not.toMatchObject({ params: { currency: expect.anything() } });
@@ -289,6 +291,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     expect(await screen.findByTestId('collections-total-amount')).toBeInTheDocument();
     expect(useProperties).toHaveBeenCalled();
     expect(useProperties.mock.calls.every(([, options]) => (options as { enabled?: boolean } | undefined)?.enabled === false)).toBe(true);
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     expect(screen.queryByTestId('collections-property')).toBeNull();
     expect(callsTo('/reports/collections')[0]![1]!.params).toEqual({ from: '2026-09-01', to: '2026-09-30' });
     expect(callsTo('/reports/balances-to-collect')[0]![1]!.params).toEqual({});
@@ -450,6 +453,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     await screen.findByTestId('collections-total-amount');
     expect(callsTo('/reports/collections')).toHaveLength(1);
 
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     fireEvent.change(screen.getByTestId('collections-period'), { target: { value: 'custom' } });
     fireEvent.change(await screen.findByTestId('collections-to'), { target: { value: '' } });
 
@@ -465,6 +469,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     renderPage();
     await screen.findByTestId('collections-total-amount');
 
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     fireEvent.change(screen.getByTestId('collections-period'), { target: { value: 'custom' } });
     fireEvent.change(await screen.findByTestId('collections-from'), { target: { value: '2023-01-01' } });
 
@@ -486,6 +491,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     renderPage();
     await screen.findByTestId('collections-total-amount');
 
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     if (preset !== 'thisMonth') fireEvent.change(screen.getByTestId('collections-period'), { target: { value: preset } });
 
     await waitFor(() => expect(callsTo('/reports/collections').at(-1)![1]).toMatchObject({ params: { from, to } }));
@@ -497,6 +503,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     renderPage();
     await screen.findByTestId('collections-total-amount');
 
+    fireEvent.click(await screen.findByTestId('collections-filters-button'));
     fireEvent.change(screen.getByTestId('collections-property'), { target: { value: 'p-2' } });
 
     await waitFor(() => expect(callsTo('/reports/collections').at(-1)![1]).toMatchObject({ params: { propertyId: 'p-2' } }));

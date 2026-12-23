@@ -19,8 +19,9 @@ for (const width of [1440, 390]) {
     await page.goto(demoUrl('/app/short-rent', 'short-stay'));
     const performance = page.getByTestId('home-performance');
     await expect(performance.getByRole('button')).toBeVisible();
-    await expect(page.getByTestId('dashboard-period')).toBeHidden();
+    await expect(page.getByTestId('numbers-filters-button')).toBeHidden();
     await performance.getByRole('button').click();
+    await page.getByTestId('numbers-filters-button').click();
     await expect(page.getByTestId('dashboard-period')).toBeVisible();
   });
 }

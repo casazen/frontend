@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ADMIN_SERVICE_PAYMENT_STATUSES, ADMIN_SERVICE_PAYMENT_VIEWS, type AdminServicePayment, type AdminServicePaymentCounts, type AdminServicePaymentStatus, type AdminServicePaymentView } from '@/api/admin-service-payments.api';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill } from '@/components/shared/filter-row';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { parseDateRange } from '@/components/shared/list-view/list-state';
 import { ListView } from '@/components/shared/list-view/list-view';
@@ -175,11 +176,13 @@ export function AdminServicePaymentsPage() {
         error={query.error}
         errorTitle={t('admin.servicePayments.loadError')}
         onRetry={() => void query.refetch()}
+        filterEnd={
+          <FilterPill icon={Download} className="max-md:size-11 max-md:px-0" title={t('admin.servicePayments.export.open')} onClick={() => setExporting(true)} data-testid="service-payments-export">
+            <span className="max-md:sr-only">{t('admin.servicePayments.export.open')}</span>
+          </FilterPill>
+        }
         testId="admin-service-payments"
       />
-      <Button variant="outline" size="sm" className="max-md:w-full" onClick={() => setExporting(true)} data-testid="service-payments-export">
-        <Download className="size-4" aria-hidden="true" />{t('admin.servicePayments.export.open')}
-      </Button>
       {exporting ? <ExportMonthDialog onClose={() => setExporting(false)} /> : null}
     </div>
   );
