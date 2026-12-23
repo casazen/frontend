@@ -67,6 +67,8 @@ function renderPage() {
   return { client, ...view };
 }
 
+const mode = (dialog: HTMLElement, value: string) => within(dialog).getByRole('radio', { name: text(`istatRegions.fieldsModes.${value}`) });
+
 async function openDialog(rowId: string) {
   fireEvent.click(await screen.findByTestId(`istat-region-edit-${rowId}`));
   return screen.findByTestId('istat-region-dialog');
@@ -120,7 +122,7 @@ describe('IstatRegionsPage', () => {
     expect(within(bolzano).getByTestId('istat-region-coverage-04-BZ')).toHaveTextContent(text('istatRegions.coverage.Covered'));
     expect(within(bolzano).getByTestId('istat-region-verified-04-BZ')).toHaveTextContent('10/11/2026');
     expect(within(bolzano).getByTestId('istat-region-system-04-BZ')).toHaveTextContent(text('istatRegions.notStated'));
-    expect(screen.getByTestId('istat-regions-summary')).toHaveTextContent(text('istatRegions.summary', { pending: 1, total: 2 }));
+    expect(screen.getByTestId('istat-regions-summary')).toHaveTextContent(text('istatRegions.summary', { count: 1, total: 2 }));
   });
 
   it('IstatRegionsPage_AddressThatIsNotHttps_IsNeverALink', async () => {
@@ -150,7 +152,7 @@ describe('IstatRegionsPage', () => {
     expect(within(dialog).getByTestId('istat-region-system')).toHaveValue('Ross1000');
     expect(within(dialog).getByTestId('istat-region-source')).toHaveValue('https://fonte.example.com/lombardia');
     expect(within(dialog).getByTestId('istat-region-verified-at')).toHaveValue('2026-11-15');
-    expect(within(dialog).getByTestId('istat-region-fields-mode')).toHaveValue('toVerify');
+    expect(mode(dialog, 'toVerify')).toBeChecked();
 
     fireEvent.change(within(dialog).getByTestId('istat-region-coverage'), { target: { value: 'NotCovered' } });
     fireEvent.click(within(dialog).getByTestId('istat-region-save'));
@@ -179,7 +181,7 @@ describe('IstatRegionsPage', () => {
     renderPage();
     const dialog = await openDialog('04-BZ');
 
-    expect(within(dialog).getByTestId('istat-region-fields-mode')).toHaveValue('some');
+    expect(mode(dialog, 'some')).toBeChecked();
     expect(within(dialog).getByTestId('istat-region-field-TourismType')).toBeChecked();
     expect(within(dialog).getByTestId('istat-region-field-TravelWay')).toBeChecked();
     expect(within(dialog).getByTestId('istat-region-field-EducationLevel')).not.toBeChecked();
@@ -225,7 +227,7 @@ describe('IstatRegionsPage', () => {
     const dialog = await openDialog('03');
 
     fireEvent.change(within(dialog).getByTestId('istat-region-deadline-day'), { target: { value: '' } });
-    fireEvent.change(within(dialog).getByTestId('istat-region-fields-mode'), { target: { value: 'some' } });
+    fireEvent.click(mode(dialog, 'some'));
     fireEvent.click(within(dialog).getByTestId('istat-region-save'));
 
     expect(await within(dialog).findByText(text('istatRegions.errors.dayInvalid'))).toBeInTheDocument();
@@ -333,7 +335,7 @@ describe('IstatRegionsPage', () => {
 
       expect(await within(dialog).findByTestId('istat-region-stale')).toHaveAttribute('data-reason', 'unreadable');
       expect(within(dialog).getByTestId('istat-region-save')).toBeDisabled();
-      fireEvent.submit(within(dialog).getByTestId('istat-region-save').closest('form') as HTMLFormElement);
+      fireEvent.submit(dialog.querySelector('form') as HTMLFormElement);
       expect(istatApi.saveRegion).not.toHaveBeenCalled();
     });
 

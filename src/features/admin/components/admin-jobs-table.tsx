@@ -1,101 +1,62 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { RegisterSearch } from './register-search';
-import { matchesSearch } from '@/components/shared/list-view/list-data';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
+import { Workflow } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import i18n from '@/i18n/config';
-import { JobStatusBadge } from './job-status-badge';
+import { defineList } from '@/components/shared/list-view/define-list';
+import { ListView } from '@/components/shared/list-view/list-view';
+import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { JobStatus } from '@/types';
+import { JobStatusBadge } from './job-status-badge';
 
 interface AdminJobsTableProps {
   jobs: JobStatus[];
   isLoading: boolean;
-  failedOnly?: boolean;
-  onFilter?: (failed: boolean) => void;
+  isError?: boolean;
+  error?: unknown;
+  onRetry?: () => void;
 }
 
-function formatDate(value: string | null): string {
-  if (!value) return '—';
-  return new Date(value).toLocaleString(i18n.language, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
+const isFailed = (job: JobStatus) => job.lastStatus === 'Failed';
 
-export function AdminJobsTable({ jobs, isLoading, failedOnly, onFilter }: AdminJobsTableProps) {
-  const { t } = useTranslation();
-
-  const [query, setQuery] = useState('');
-  const matched = jobs.filter(job => matchesSearch(job.jobName, query));
-  const failures = matched.filter(job => job.lastStatus === 'Failed');
-  const visible = failedOnly ? failures : [...failures, ...matched.filter(job => job.lastStatus !== 'Failed')];
-
-  if (isLoading) {
-    return (
-      <div className="space-y-2">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-10 w-full" />
-        ))}
-      </div>
-    );
-  }
+export function AdminJobsTable({ jobs, isLoading, isError, error, onRetry }: AdminJobsTableProps) {
+  const { t, i18n } = useTranslation();
+  const rows = useMemo(() => [...jobs.filter(isFailed), ...jobs.filter((job) => !isFailed(job))], [jobs]);
+  const list = useMemo(() => {
+    const when = (value: string | null) => value ? formatRomeDateTime(value, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+    const short = (value: string | null) => value
+      ? formatRomeDateTime(value, i18n.language, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') : '—';
+    const mono = (value: string) => <span className="font-mono text-[13px]">{value}</span>;
+    return defineList<JobStatus>({
+      key: 'admin-jobs',
+      title: t('admin.jobs.title'),
+      rowKey: (job) => job.jobName,
+      rowLabel: (job) => job.jobName,
+      singleRow: true,
+      csv: false,
+      search: { label: t('admin.jobs.search'), placeholder: t('admin.jobs.search'), text: (job) => job.jobName },
+      chipParam: 'result',
+      chips: [
+        { id: 'all', label: t('listView.filters.all'), hidden: true },
+        { id: 'failed', label: t('admin.staff.failedJobs'), counted: true, test: isFailed },
+      ],
+      filterNote: t('admin.jobs.refreshInterval'),
+      columns: [
+        { id: 'job', label: t('admin.jobs.table.job'), always: true, rowHeader: true, className: '[overflow-wrap:anywhere]', render: (job) => job.jobName },
+        { id: 'cron', label: t('admin.jobs.table.cron'), always: true, render: (job) => mono(job.cronExpression) },
+        { id: 'lastRun', label: t('admin.jobs.table.lastRun'), always: true, render: (job) => when(job.lastRun) },
+        { id: 'nextRun', label: t('admin.jobs.table.nextRun'), always: true, render: (job) => when(job.nextRun) },
+        { id: 'status', label: t('admin.jobs.table.status'), always: true, cardStatus: true, render: (job) => <JobStatusBadge status={job.lastStatus} /> },
+      ],
+      card: (job) => ({
+        title: job.jobName,
+        sub: <>{mono(job.cronExpression)} · {t('admin.jobs.runs', { last: short(job.lastRun), next: short(job.nextRun) })}</>,
+        status: <JobStatusBadge status={job.lastStatus} />,
+      }),
+      countLabel: (count) => t('admin.jobs.count', { count }),
+      empty: { icon: Workflow, title: t('admin.jobs.table.empty'), description: t('admin.jobs.table.emptyDescription') },
+    });
+  }, [t, i18n.language]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {jobs.length > 0 && <RegisterSearch value={query} onChange={setQuery} label={t('admin.jobs.table.job')} />}
-        {onFilter && (
-          <Button variant={failedOnly ? 'default' : 'outline'} aria-pressed={failedOnly} onClick={() => onFilter(!failedOnly)}>
-            {t('admin.staff.failedJobs')} · {failures.length}
-          </Button>
-        )}
-        <p className="text-sm text-muted-foreground">{t('admin.jobs.refreshInterval')}</p>
-      </div>
-      <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm max-md:block">
-        <thead className="max-md:sr-only">
-          <tr className="border-b bg-surface-2 text-left text-muted-foreground">
-            <th className="px-3 py-2 font-medium">{t('admin.jobs.table.job')}</th>
-            <th className="px-3 py-2 font-medium">{t('admin.jobs.table.cron')}</th>
-            <th className="px-3 py-2 font-medium">{t('admin.jobs.table.lastRun')}</th>
-            <th className="px-3 py-2 font-medium">{t('admin.jobs.table.nextRun')}</th>
-            <th className="pb-2 font-medium">{t('admin.jobs.table.status')}</th>
-          </tr>
-        </thead>
-        <tbody className="max-md:block">
-          {visible.map((job) => (
-            <tr key={job.jobName} className="border-b last:border-0 max-md:grid max-md:grid-cols-2 max-md:items-center max-md:gap-x-2 max-md:p-3 max-md:[&>td]:p-1 max-md:[overflow-wrap:anywhere]">
-              <td className="px-3 py-3 font-medium max-md:col-span-2">{job.jobName}</td>
-              <td className="px-3 py-3 font-mono text-xs text-muted-foreground max-md:col-start-2 max-md:row-start-2">
-                {job.cronExpression}
-              </td>
-              <td className="px-3 py-3 text-muted-foreground">
-                <span className="block text-xs md:hidden">{t('admin.jobs.table.lastRun')}</span>
-                {formatDate(job.lastRun)}
-              </td>
-              <td className="px-3 py-3 text-muted-foreground">
-                <span className="block text-xs md:hidden">{t('admin.jobs.table.nextRun')}</span>
-                {formatDate(job.nextRun)}
-              </td>
-              <td className="py-3 max-md:col-start-1 max-md:row-start-2">
-                <JobStatusBadge status={job.lastStatus} />
-              </td>
-            </tr>
-          ))}
-          {visible.length === 0 && (
-            <tr>
-              <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                {t(jobs.length ? 'listView.noResults.title' : 'admin.jobs.table.empty')}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-      </div>
-    </div>
+    <ListView list={list} rows={rows} isLoading={isLoading} isError={isError} error={error} errorTitle={t('admin.jobs.loadError')} onRetry={onRetry} viewsScope={null} testId="admin-jobs" />
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -38,13 +39,9 @@ export function SuspendSupplierDialog({
           <DialogDescription>{t('admin.suppliers.suspendDialog.description')}</DialogDescription>
         </DialogHeader>
         {supplier.openRequests > 0 && (
-          <p
-            className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
-            role="status"
-            data-testid="suspend-open-requests"
-          >
+          <Alert variant="warning" data-testid="suspend-open-requests">
             {t('admin.suppliers.suspendDialog.openRequests', { count: supplier.openRequests })}
-          </p>
+          </Alert>
         )}
         <div className="space-y-2">
           <Label htmlFor="suspend-reason">{t('admin.suppliers.suspendDialog.reason')}</Label>
@@ -65,7 +62,7 @@ export function SuspendSupplierDialog({
             {t('admin.suppliers.cancel')}
           </Button>
           <Button
-            variant="destructive"
+            variant="danger-outline"
             onClick={() => onConfirm(trimmed)}
             disabled={!trimmed || isPending}
             data-testid="suspend-confirm"

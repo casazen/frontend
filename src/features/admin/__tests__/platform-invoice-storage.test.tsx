@@ -7,7 +7,7 @@ import type { PlatformInvoiceStorageStatus } from '@/api/platform-invoice-storag
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
-import { PlatformIssuanceActions } from '../components/platform-issuance-actions';
+import { InvoicePreservation, PlatformIssuanceActions } from '../components/platform-issuance-actions';
 
 const client = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/api/client', () => ({ ApiClient: client }));
@@ -31,6 +31,7 @@ function setup(data: PlatformInvoiceStorageStatus, changes: Partial<PlatformBill
       <QueryClientProvider client={cache}>
         <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, sdiSubmission }, isLoading: false }}>
           <PlatformIssuanceActions invoice={{ ...invoice, approvedSandbox: data.sandbox, ...changes }} />
+          <InvoicePreservation invoice={{ ...invoice, approvedSandbox: data.sandbox, ...changes }} />
         </FeatureFlagsContext.Provider>
       </QueryClientProvider>
     </MemoryRouter>,

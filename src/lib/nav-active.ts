@@ -2,6 +2,12 @@ import type { RouteManifestEntry } from '@/config/route-manifest';
 
 const EXACT_MATCH_PATHS = new Set(['/app/short-rent', '/app/long-rent', '/app/admin', '/app/account']);
 
+/** Pages in no menu that keep lit the entry they are opened from. */
+const OPENED_FROM: Record<string, string> = {
+  '/app/admin/invite-qr': '/app/admin/suppliers/invite',
+  '/app/admin/profile': '/app/admin/settings',
+};
+
 function matchesPathname(pathname: string, entry: RouteManifestEntry): boolean {
   if (pathname === entry.path) return true;
   if (EXACT_MATCH_PATHS.has(entry.path)) return false;
@@ -20,9 +26,10 @@ export function resolveActiveNavEntry(
   pathname: string,
   navEntries: RouteManifestEntry[],
 ): RouteManifestEntry | undefined {
+  const page = OPENED_FROM[pathname] ?? pathname;
   let best: RouteManifestEntry | undefined;
   for (const entry of navEntries) {
-    if (matchesPathname(pathname, entry) && (!best || entry.path.length > best.path.length)) {
+    if (matchesPathname(page, entry) && (!best || entry.path.length > best.path.length)) {
       best = entry;
     }
   }

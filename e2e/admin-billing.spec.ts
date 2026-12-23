@@ -32,8 +32,8 @@ test('staff billing opens the invoice on mobile, confirms one XML submission and
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(demoUrl('/app/admin/billing', 'admin'));
   await page.getByRole('button', { name: 'CZ-001' }).click();
-  await page.getByRole('button', { name: 'Invia allo SDI' }).click();
-  const confirm = page.getByRole('button', { name: 'Conferma invio' });
+  await page.getByRole('button', { name: 'Invia allo SDI con XML…' }).click();
+  const confirm = page.getByRole('button', { name: 'Invia allo SDI', exact: true });
   await expect(confirm).toBeDisabled();
   await page.getByLabel('File XML FatturaPA').setInputFiles({
     name: 'test.xml', mimeType: 'application/xml', buffer: Buffer.from('<Invoice />'),
@@ -86,11 +86,12 @@ test('staff sees the next action on mobile and checks an uncertain Openapi resul
   await page.goto(demoUrl('/app/admin/billing', 'admin'));
   await expect(page.getByRole('button', { name: 'Nuova fattura' })).toBeVisible();
   await expect(page.locator('a[href="/app/admin/settings/invoicing"]').first()).toHaveAttribute('href', '/app/admin/settings/invoicing');
-  await expect(page.getByRole('button', { name: 'Completa dati' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Verifica IVA' })).toBeVisible();
+  await page.getByRole('button', { name: 'TEST-001' }).click();
+  await expect(page.getByRole('dialog', { name: 'TEST-001' }).getByRole('button', { name: 'Prepara fattura' })).toBeVisible();
+  await page.keyboard.press('Escape');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  await page.getByRole('button', { name: 'Vedi esito' }).click();
-  const panel = page.getByRole('dialog', { name: 'Pratica TEST/2026/01' });
+  await page.getByRole('button', { name: 'TEST/2026/01' }).click();
+  const panel = page.getByRole('dialog', { name: 'TEST/2026/01' });
   await panel.getByRole('button', { name: 'Cerca invio su Openapi' }).click();
   await expect(panel.getByText(/Controllo completato/)).toBeVisible();
   await expect(panel.getByRole('button', { name: /Riprova|Ripeti simulazione/ })).toHaveCount(0);

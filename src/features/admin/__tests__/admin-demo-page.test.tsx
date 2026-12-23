@@ -52,8 +52,8 @@ describe('AdminDemoPage', () => {
     renderPage();
 
     expect(await screen.findByRole('option', { name: /Luca La Malfa/ })).toBeInTheDocument();
-    expect(screen.getByText(status.scenarios[0]).closest('details')).toHaveAttribute('open');
-    fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
+    expect(screen.getByText(status.scenarios[0])).toBeVisible();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Organizzazione' }), { target: { value: 'org-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Completa conformità di test' }));
 
     expect(await screen.findByText('Pubblicati 4 annunci. Dati di test scritti su 4.')).toBeInTheDocument();
@@ -69,7 +69,7 @@ describe('AdminDemoPage', () => {
     });
     renderPage();
     await screen.findByRole('option', { name: /Luca La Malfa/ });
-    fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Organizzazione' }), { target: { value: 'org-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Crea una verifica con foto da validare' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Verifica da validare creata: LARIO SUITE, arrivo il 26 dicembre 2026.');
@@ -88,7 +88,7 @@ describe('AdminDemoPage', () => {
     });
     renderPage();
     await screen.findByRole('option', { name: /Luca La Malfa/ });
-    fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Organizzazione' }), { target: { value: 'org-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Crea una verifica con foto da validare' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
@@ -98,9 +98,7 @@ describe('AdminDemoPage', () => {
   it('asks for RESET before rebuilding the showcase', async () => {
     renderPage();
     expect(await screen.findByRole('option', { name: /Luca La Malfa/ })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Reimposta la vetrina' }));
-
+    fireEvent.change(screen.getByRole('combobox', { name: 'Organizzazione' }), { target: { value: 'org-1' } });
     const confirm = screen.getByTestId('demo-reset-confirm');
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByPlaceholderText('RESET'), { target: { value: 'RESET' } });
@@ -108,18 +106,22 @@ describe('AdminDemoPage', () => {
   });
 });
 
-it('requires a fresh confirmation for a reset after cancelling', async () => {
+it('requires a fresh confirmation for a reset after cancelling or choosing another organization', async () => {
   vi.mocked(AdminApi.getDemoStatus).mockResolvedValue(status);
-  vi.mocked(AdminApi.listDemoOrgs).mockResolvedValue([{ id: 'org-2', name: 'Aurora', slug: 'aurora' }]);
+  vi.mocked(AdminApi.listDemoOrgs).mockResolvedValue([{ id: 'org-1', name: 'Test', slug: 'test' }, { id: 'org-2', name: 'Aurora', slug: 'aurora' }]);
   renderPage();
   await screen.findByRole('option', { name: /Aurora/ });
-  fireEvent.change(screen.getByLabelText('Organizzazione'), { target: { value: 'org-2' } });
-  const button = screen.getByRole('button', { name: 'Reimposta la vetrina' });
-  fireEvent.click(button);
-  expect(screen.getByRole('dialog')).toHaveTextContent('Aurora (aurora)');
-  fireEvent.change(screen.getByPlaceholderText('RESET'), { target: { value: 'RESET' } });
-  fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.click(button);
-  expect(screen.getByTestId('demo-reset-confirm')).toBeDisabled();
+  const choose = (id: string) => fireEvent.change(screen.getByRole('combobox', { name: 'Organizzazione' }), { target: { value: id } });
+  const confirm = screen.getByTestId('demo-reset-confirm');
+  const type = () => fireEvent.change(screen.getByPlaceholderText('RESET'), { target: { value: 'RESET' } });
+  choose('org-2');
+  expect(screen.getByTestId('demo-reset')).toHaveTextContent('Aurora (aurora)');
+  type();
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
+  expect(confirm).toBeDisabled();
+  type();
+  expect(confirm).toBeEnabled();
+  choose('org-1');
+  expect(confirm).toBeDisabled();
   expect(AdminApi.resetDemoShowcase).not.toHaveBeenCalled();
 });
