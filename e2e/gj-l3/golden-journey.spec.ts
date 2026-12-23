@@ -101,12 +101,12 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
       // The onboarding guard keeps a new host in the property wizard until the first property exists.
       // This journey deliberately verifies manual registration via the booking menu.
       await host.goto('/app/short-rent/bookings/flow');
-      const arrivalMode = host.getByTestId('booking-flow-switch-arrival');
-      await expect(arrivalMode).toBeVisible({ timeout: 20_000 });
-      if (await arrivalMode.isChecked()) {
-        await arrivalMode.click();
+      const manualArrival = host.getByTestId('booking-flow-arrival-Manual');
+      await expect(manualArrival).toBeVisible({ timeout: 20_000 });
+      if ((await manualArrival.getAttribute('aria-pressed')) !== 'true') {
+        await manualArrival.click();
         const saved = host.waitForResponse((response) => response.url().endsWith('/settings/booking-flow') && response.request().method() === 'PUT');
-        await host.getByTestId('booking-flow-save').click();
+        await host.getByTestId('sheet-save').click();
         expect((await saved).ok()).toBe(true);
       }
       await host.goto('/app/short-rent/settings/organization');

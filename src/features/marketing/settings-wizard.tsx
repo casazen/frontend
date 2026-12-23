@@ -13,19 +13,20 @@ import { LayerWizard } from './layer-wizard';
 import { marketingErrorText } from './marketing-error';
 import { propertyOption } from './property-options';
 import { SegmentWizard } from './segment-wizard';
-import { CADENCE_KEYS, addLine, cleanEntries, isPublicHttpsUrl } from './settings-rules';
+import { marketingChoices, type MarketingChoiceId } from './marketing-choices';
+import { addLine, cleanEntries, isPublicHttpsUrl } from './settings-rules';
 import { HousesStep, NewsletterStep, ReviewStep, RulesStep, SettingsDone, VoiceStep, type ReviewRow, type VoiceHelp } from './settings-steps';
 
 type StepId = 'voice' | 'houses' | 'rules' | 'newsletter' | 'review';
 
 const STEP_IDS: readonly StepId[] = ['voice', 'houses', 'rules', 'newsletter', 'review'];
 const base = 'marketingHub.settingsWizard';
-const SUMMARY_LENGTH = 140;
 
 export interface SettingsWizardProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onWriteCampaign?: () => void;
+  initialStep?: MarketingChoiceId;
 }
 
 export function SettingsWizard(props: SettingsWizardProps) {
@@ -38,12 +39,12 @@ function FooterBar({ children }: { children: ReactNode }) {
   );
 }
 
-function SettingsWizardGate({ onOpenChange, onWriteCampaign }: SettingsWizardProps) {
+function SettingsWizardGate({ onOpenChange, onWriteCampaign, initialStep }: SettingsWizardProps) {
   const { t } = useTranslation();
   const settings = useMarketingSettings();
 
   if (settings.data && settings.data.canEdit !== false) {
-    return <SettingsEditor initial={settings.data} onOpenChange={onOpenChange} onWriteCampaign={onWriteCampaign} />;
+    return <SettingsEditor initial={settings.data} onOpenChange={onOpenChange} onWriteCampaign={onWriteCampaign} initialStep={initialStep} />;
   }
 
   const locked = settings.data !== undefined;
@@ -94,16 +95,17 @@ interface EditorProps {
   initial: MarketingSettings;
   onOpenChange: (open: boolean) => void;
   onWriteCampaign?: () => void;
+  initialStep?: MarketingChoiceId;
 }
 
-function SettingsEditor({ initial, onOpenChange, onWriteCampaign }: EditorProps) {
+function SettingsEditor({ initial, onOpenChange, onWriteCampaign, initialStep = 'voice' }: EditorProps) {
   const { t } = useTranslation();
   const properties = useProperties({ mode: 'short' });
   const segments = useSegments();
   const save = useSaveMarketingSettings();
   const propertyOptions = useMemo(() => (properties.data ?? []).map(propertyOption), [properties.data]);
 
-  const [step, setStep] = useState<StepId>('voice');
+  const [step, setStep] = useState<StepId>(initialStep);
   const [draft, setDraft] = useState<MarketingSettings>(initial);
   const [help, setHelp] = useState<VoiceHelp>({ examples: '', website: '' });
   const [fromAi, setFromAi] = useState(false);
@@ -174,45 +176,12 @@ function SettingsEditor({ initial, onOpenChange, onWriteCampaign }: EditorProps)
     );
   }
 
-  const cadenceText = (days: number) =>
-    days in CADENCE_KEYS ? t(`${base}.newsletter.cadenceOptions.${CADENCE_KEYS[days as keyof typeof CADENCE_KEYS]}`) : t(`${base}.newsletter.cadenceCustom`, { count: days });
-  const voiceText = draft.voice.trim();
-  const detailed = propertyOptions.filter((item) => (draft.propertyUrls[item.id] ?? '').trim() !== '' || (draft.propertyNotes[item.id] ?? '').trim() !== '').length;
-  const group = segments.data?.find((item) => item.id === draft.newsletter.segmentId);
-  const house = propertyOptions.find((item) => item.id === newsletterProperty);
-
-  const rows: ReviewRow[] = [
-    {
-      id: 'voice',
-      label: t(`${base}.steps.voice`),
-      value: voiceText === '' ? t(`${base}.review.voiceEmpty`) : voiceText.length > SUMMARY_LENGTH ? `${voiceText.slice(0, SUMMARY_LENGTH).trimEnd()}…` : voiceText,
-      onChange: () => setStep('voice'),
-    },
-    {
-      id: 'houses',
-      label: t(`${base}.steps.houses`),
-      value: detailed > 0 ? t(`${base}.review.housesValue`, { count: detailed }) : t(`${base}.review.housesNone`),
-      onChange: () => setStep('houses'),
-    },
-    {
-      id: 'rules',
-      label: t(`${base}.steps.rules`),
-      value: [
-        t(`${base}.rules.limit.summary.${draft.monthlyEmailLimit}`),
-        t(`${base}.review.loyalLine`, { count: draft.loyalStays }),
-        t(`${base}.review.lostLine`, { count: draft.lostMonths }),
-      ].join('\n'),
-      onChange: () => setStep('rules'),
-    },
-    {
-      id: 'newsletter',
-      label: t(`${base}.steps.newsletter`),
-      value: draft.newsletter.enabled
-        ? `${cadenceText(draft.newsletter.cadenceDays)}\n${t(`${base}.review.newsletterTo`, { house: house?.name ?? '—', group: group?.name ?? '—' })}`
-        : t(`${base}.review.newsletterOff`),
-      onChange: () => setStep('newsletter'),
-    },
-  ];
+  const rows: ReviewRow[] = marketingChoices(
+    { ...draft, newsletter: { ...draft.newsletter, propertyId: newsletterProperty || null } },
+    propertyOptions,
+    segments.data ?? [],
+    t,
+  ).map((choice) => ({ ...choice, onChange: () => setStep(choice.id) }));
 
   const next =
     step === 'review'

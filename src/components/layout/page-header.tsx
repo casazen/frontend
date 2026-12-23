@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { BackLink } from '@/components/shared/back-link';
 import { getArea } from '@/config/areas';
 import { getDefaultRoute, getManifestEntry } from '@/config/route-manifest';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
+import { SettingsPageHeadingContext } from '@/contexts/settings-page-heading-context';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePageTitle } from '@/hooks/use-page-title';
@@ -57,7 +59,27 @@ interface PageHeaderProps {
  * section right under its head (`NavSectionTabs`): the page does not have to ask for them, and a page that is in no section is
  * unchanged.
  */
-export function PageHeader({ title, titleAside, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, sectionCounts }: PageHeaderProps) {
+export function PageHeader(props: PageHeaderProps) {
+  const settingsHeading = useContext(SettingsPageHeadingContext);
+  if (settingsHeading) {
+    return settingsHeading.aside ? createPortal(<SettingsHeadingAside {...props} />, settingsHeading.aside) : null;
+  }
+  return <PageHeading {...props} />;
+}
+
+function SettingsHeadingAside({ titleAside, status, action, primary, secondary }: PageHeaderProps) {
+  return (
+    <>
+      {titleAside}
+      {status}
+      {action}
+      {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
+      {primary ? <PageHeaderPrimary action={primary} mode="none" /> : null}
+    </>
+  );
+}
+
+function PageHeading({ title, titleAside, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true, sectionCounts }: PageHeaderProps) {
   usePageTitle(title);
   const shell = useAppShell();
 

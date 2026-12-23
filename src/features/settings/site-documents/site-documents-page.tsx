@@ -5,6 +5,7 @@ import { CheckCircle2, ExternalLink, Info, Loader2, ShieldAlert, TriangleAlert }
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { BookingSiteNav } from '../components/booking-site-nav';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { Input } from '@/components/ui/input';
@@ -97,8 +98,7 @@ export function SiteDocumentsContent() {
 
     return (
       <div className="space-y-4">
-        <h2 className="font-semibold">{t('siteDocuments.guestTerms')}</h2>
-        <div className="divide-y rounded-md border bg-card">
+        <SettingsCard title={t('siteDocuments.guestTerms')} bodyClassName="divide-y p-0 space-y-0 sm:px-0">
           {documentsQuery.data.map((state) => (
             <SiteDocumentCard
               key={state.kind}
@@ -109,7 +109,7 @@ export function SiteDocumentsContent() {
               historyOpen={historyOpen}
             />
           ))}
-        </div>
+        </SettingsCard>
         {documentsQuery.data.some((state) => state.history.length > 0) && (
           <Button
             type="button"

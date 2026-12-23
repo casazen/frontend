@@ -69,6 +69,7 @@ import { BookingPaymentsWorkspace } from './workspace/booking-payments-workspace
 import { BookingNotesTab } from './workspace/booking-notes-tab';
 import { BookingHistoryTab } from './workspace/booking-history-tab';
 import { BookingChannelNotes } from './workspace/booking-channel-notes';
+import { BookingLabelsRow } from './components/booking-labels-menu';
 import { MoveBookingDialog } from './workspace/move-booking-dialog';
 import { BookingGuestsSummary } from './workspace/booking-guests-summary';
 import { BookingGuestSlotsSection } from './workspace/booking-guest-slots';
@@ -378,6 +379,7 @@ export function BookingDetailPage() {
               ? { label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }
               : undefined}
           >
+            <BookingLabelsRow bookingId={booking.id} canWrite={canWrite} />
             {stayStrip}
           </BookingWorkspaceHeader>
         ) : <PageHeader
@@ -390,6 +392,7 @@ export function BookingDetailPage() {
           description={showMessages || activeTab === 'guest' ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           secondary={menu}
         />}
+        {!workspace && <BookingLabelsRow bookingId={booking.id} canWrite={canWrite} />}
         {!workspace && stayStrip}
 
         {canWrite && canReadFlow && flowSettings.isError && (canCheckIn || canOpenCheckOut(booking)) && (

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, Search, SlidersHorizontal, ArrowUpDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -19,6 +19,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { toastUndo } from '@/lib/toast-undo';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
+import { isAccountList } from './account-lists';
 import { chipCount, resolveOptions } from './list-data';
 import { activeFilterCount, isSameView, parseDateRange, parseMultiValue, presetToState, readListState, viewQuery } from './list-state';
 import { ListColumnsDialog, ListDeleteViewsDialog, ListFilterPanel, ListSaveViewDialog, ListSortDialog } from './list-panels';
@@ -123,6 +124,7 @@ export interface ListToolbarProps<Row> {
   hasBulk: boolean;
   selectMode: boolean;
   onToggleSelectMode: () => void;
+  toolbarExtra?: ReactNode;
 }
 
 export function ListToolbar<Row>({
@@ -138,6 +140,7 @@ export function ListToolbar<Row>({
   hasBulk,
   selectMode,
   onToggleSelectMode,
+  toolbarExtra,
 }: ListToolbarProps<Row>) {
   const { t, i18n } = useTranslation();
   const { state } = listState;
@@ -168,7 +171,7 @@ export function ListToolbar<Row>({
     observer.observe(bar);
     return () => observer.disconnect();
   }, [state.chip, i18n.language]);
-  const oneRow = list.key === 'properties';
+  const oneRow = list.key === 'properties' || isAccountList(list.key);
   const compact = oneRow || bookings;
   const nFilters = activeFilterCount(state);
   const presets = list.views ?? [];
@@ -197,12 +200,13 @@ export function ListToolbar<Row>({
 
   return (
     <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5', oneRow && 'border-b-0 md:flex-row md:flex-wrap md:items-center')} data-testid="list-toolbar">
-      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28", oneRow && "md:contents md:[&>form]:max-w-[18.75rem]")}>
+      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28", oneRow && "md:contents", oneRow && (toolbarExtra ? "md:[&>form]:max-w-36" : "md:[&>form]:max-w-[18.75rem]"))}>
         {list.search ? (
           <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
         ) : null}
 
-        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2", oneRow && "md:order-2")}>
+        <div className={cn("flex w-full items-center gap-2 md:ml-auto md:w-auto", compact && "max-md:w-auto max-md:gap-2 max-md:[&>button]:px-2", oneRow && "md:order-2", toolbarExtra && "max-md:w-full max-md:flex-wrap max-md:[&>nav]:w-full")}>
+          {toolbarExtra}
           {list.filters && list.filters.length > 0 ? (
             <Button
               ref={filtersButton}

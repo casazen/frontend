@@ -56,12 +56,14 @@ export function CompanyCounters({ company }: { company: SettlementCompany }) {
   const format = (number: number) =>
     data ? invoiceNumberExample(data.ownerInvoiceSeries, company.ownerInvoiceNumberDigits, company.ownerInvoiceSeriesPlacement, number, year) : String(number);
 
+  const last = (number: number, text = String(number)) => (number > 0 ? text : t('ownerSettlement.counters.none'));
+
   return (
-    <form onSubmit={(event) => void onSubmit(event)} noValidate className="space-y-3 rounded-lg border border-border p-3" data-testid={`company-counters-${company.id}`}>
-      <div className="flex flex-wrap items-end gap-3">
-        <h4 className="min-w-0 flex-1 text-sm font-semibold">{t('ownerSettlement.counters.title')}</h4>
-        <Field label={t('ownerSettlement.counters.year')} className="w-32">
-          <Select size="sm" value={String(year)} onChange={(event) => setYear(Number(event.target.value))} data-testid="counters-year">
+    <form onSubmit={(event) => void onSubmit(event)} noValidate className="space-y-3" data-testid={`company-counters-${company.id}`}>
+      {counters.isError ? <Alert variant="danger">{messageOf(counters.error, t)}</Alert> : null}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-busy={counters.isPending}>
+        <Field label={t('ownerSettlement.counters.year')}>
+          <Select value={String(year)} onChange={(event) => setYear(Number(event.target.value))} data-testid="counters-year">
             {years.map((option) => (
               <option key={option} value={option}>
                 {option}
@@ -69,46 +71,34 @@ export function CompanyCounters({ company }: { company: SettlementCompany }) {
             ))}
           </Select>
         </Field>
-      </div>
-      {counters.isPending ? (
-        <p role="status" className="text-sm text-foreground/70">
-          {t('ownerSettlement.counters.loading')}
-        </p>
-      ) : counters.isError || !data ? (
-        <Alert variant="danger">{messageOf(counters.error, t)}</Alert>
-      ) : (
-        <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-foreground/70">{t('ownerSettlement.counters.lastSlip')}</dt>
-            <dd className="font-medium tabular-nums" data-testid="counters-last-slip">
-              {data.slipLastNumber > 0 ? data.slipLastNumber : t('ownerSettlement.counters.none')}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-foreground/70">{t('ownerSettlement.counters.lastInvoice')}</dt>
-            <dd className="font-medium tabular-nums" data-testid="counters-last-invoice">
-              {data.ownerInvoiceLastNumber > 0 ? format(data.ownerInvoiceLastNumber) : t('ownerSettlement.counters.none')}
-            </dd>
-          </div>
-        </dl>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2">
+        <Last label={t('ownerSettlement.counters.lastSlip')} testId="counters-last-slip" value={data && last(data.slipLastNumber)} />
         <Field label={t('ownerSettlement.counters.nextSlip')} optional error={slipNext === 'invalid' ? 'ownerSettlement.errors.nextNumber' : undefined}>
           <Input inputMode="numeric" value={slip} autoComplete="off" onChange={(event) => setSlip(event.target.value)} data-testid="counters-next-slip" />
         </Field>
+        <Last label={t('ownerSettlement.counters.lastInvoice')} testId="counters-last-invoice" value={data && last(data.ownerInvoiceLastNumber, format(data.ownerInvoiceLastNumber))} />
         <Field label={t('ownerSettlement.counters.nextInvoice')} optional error={invoiceNext === 'invalid' ? 'ownerSettlement.errors.nextNumber' : undefined}>
           <Input inputMode="numeric" value={invoice} autoComplete="off" onChange={(event) => setInvoice(event.target.value)} data-testid="counters-next-invoice" />
         </Field>
       </div>
-      <p className="break-words text-sm text-foreground/70">{t('ownerSettlement.counters.hint')}</p>
       {error ? (
         <Alert variant="danger" data-testid="counters-error">
           {error}
         </Alert>
       ) : null}
-      <Button type="submit" size="sm" variant="outline" loading={save.isPending} disabled={!valid} data-testid="counters-save">
+      <Button type="submit" className="w-full" loading={save.isPending} disabled={!valid} data-testid="counters-save">
         {t('ownerSettlement.counters.save')}
       </Button>
     </form>
+  );
+}
+
+function Last({ label, value, testId }: { label: string; value: string | undefined; testId: string }) {
+  return (
+    <dl className="min-w-0 space-y-1.5 text-sm">
+      <dt className="font-medium">{label}</dt>
+      <dd className="flex min-h-11 items-center break-words tabular-nums" data-testid={value === undefined ? undefined : testId}>
+        {value ?? '…'}
+      </dd>
+    </dl>
   );
 }

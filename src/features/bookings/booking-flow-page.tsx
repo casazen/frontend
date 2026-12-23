@@ -1,14 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import { Lock, Settings } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
+import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
@@ -26,7 +30,7 @@ const MODE_OF: Record<SwitchableStep, keyof Pick<BookingFlowSettings, 'checkInLi
 };
 
 /**
- * Every step of a booking, in the order a stay goes through them: the ones CasaZen can do by itself carry a switch (and the parameter the step needs), the others say who
+ * Every step of a booking, in the order a stay goes through them: the ones CasaZen can do by itself carry a choice (and the parameter the step needs), the others say who
  * does them and why. The legal steps (the guest data, Alloggiati Web) are never CasaZen's to do in the host's place.
  */
 const STEPS: readonly { key: string; switchable?: SwitchableStep }[] = [
@@ -53,10 +57,12 @@ function formOf(settings: BookingFlowSettings): Form {
   };
 }
 
-function isChanged(form: Form, settings: BookingFlowSettings): boolean {
-  const saved = formOf(settings);
-  return (Object.keys(saved) as (keyof Form)[]).some((key) => saved[key] !== form[key]);
-}
+const FIELDS_OF: Partial<Record<string, readonly (keyof Form)[]>> = {
+  checkInLink: ['checkInLinkMode', 'checkInLinkDaysBefore'],
+  arrival: ['arrivalMode'],
+  departure: ['departureMode'],
+  propertyReady: ['propertyReadyMode', 'propertyReadyTrigger'],
+};
 
 export function BookingFlowPage() {
   const { t } = useTranslation();
@@ -65,7 +71,7 @@ export function BookingFlowPage() {
   const settings = useBookingFlowSettings();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader title={t('bookingFlow.title')} description={t('bookingFlow.intro')} crumbs="auto" />
       {settings.isLoading ? (
         <div className="max-w-3xl space-y-3" data-testid="booking-flow-loading">
@@ -94,8 +100,7 @@ function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings;
   const max = settings.maxCheckInLinkDaysBefore;
   const daysInvalid = !Number.isInteger(form.checkInLinkDaysBefore) || form.checkInLinkDaysBefore < 0 || form.checkInLinkDaysBefore > max;
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const save = () => {
     if (!canEdit || daysInvalid) return;
     update.mutate(form);
   };
@@ -108,7 +113,7 @@ function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings;
     }
     return t(`bookingFlow.steps.${step}.automatic`);
   };
-  const setMode = (step: SwitchableStep, on: boolean) => edit({ [MODE_OF[step]]: (on ? 'Automatic' : 'Manual') satisfies BookingFlowMode });
+  const setMode = (step: SwitchableStep, mode: BookingFlowMode) => edit({ [MODE_OF[step]]: mode });
 
   const parameterOf = (step: SwitchableStep) => {
     if (step === 'checkInLink' && automatic('checkInLink')) {
@@ -151,78 +156,80 @@ function BookingFlowForm({ settings, canEdit }: { settings: BookingFlowSettings;
     return null;
   };
 
+  const saved = formOf(settings);
+  const changes = STEPS.filter(({ key }) =>
+    (FIELDS_OF[key] ?? []).some((field) => form[field] !== saved[field]),
+  ).map(({ key }) => t(`bookingFlow.steps.${key}.title`));
+
   return (
-    <form className="max-w-5xl space-y-6" onSubmit={submit} data-testid="booking-flow-form">
-      <div className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav aria-label={t('bookingFlow.title')} className="hidden rounded-2xl border bg-muted/30 p-3 lg:sticky lg:top-6 lg:block">
-          <ul className="space-y-1">
-            {STEPS.map(({ key }, index) => (
-              <li key={key}>
-                <a href={`#flow-${key}`} className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm hover:bg-muted focus-visible:outline-primary">
-                  <span aria-hidden className="text-xs font-semibold tabular-nums text-muted-foreground">{index + 1}</span>
-                  {t(`bookingFlow.steps.${key}.title`)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <ol className="space-y-3 border-s-2 border-primary/25 ps-4 sm:ps-6">
+    <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); save(); }} data-testid="booking-flow-form">
+      <SettingsCard title={t('bookingFlow.stepsTitle')} bodyClassName="py-0 sm:py-0">
+        <ol className="divide-y">
           {STEPS.map(({ key, switchable }, index) => (
-            <li key={key} id={`flow-${key}`} tabIndex={-1} className="relative scroll-mt-20 space-y-3 rounded-2xl border bg-card px-4 py-4 sm:p-5" data-testid={`booking-flow-step-${key}`}>
-              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
-                <div className="min-w-0 space-y-1">
-                  <h2 className="font-semibold">
-                    <span className="me-2 inline-grid size-7 place-items-center rounded-full bg-primary/10 text-sm font-semibold tabular-nums text-primary">{index + 1}</span>
-                    {switchable ? <Label htmlFor={`booking-flow-${key}`}>{t(`bookingFlow.steps.${key}.title`)}</Label> : t(`bookingFlow.steps.${key}.title`)}
-                  </h2>
-                  <p id={`booking-flow-${key}-help`} className="break-words text-sm text-foreground/70">
-                    {switchable
-                      ? explanation(switchable)
-                      : t(`bookingFlow.steps.${key}.fixed`)}
-                  </p>
-                  {switchable === 'arrival' && automatic(switchable) && (
-                    <p className="text-sm text-foreground/70">{t('bookingFlow.noShowHelp')}</p>
+            <li key={key} id={`flow-${key}`} tabIndex={-1} className="flex scroll-mt-20 gap-3 py-4" data-testid={`booking-flow-step-${key}`}>
+              <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--ink-700)] text-xs font-semibold tabular-nums text-white">{index + 1}</span>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold">{t(`bookingFlow.steps.${key}.title`)}</h3>
+                  {!switchable && (
+                    <Badge variant="outline" className="gap-1">
+                      <Lock aria-hidden="true" className="size-3" />
+                      {t(key === 'cleaning' ? 'bookingFlow.steps.cleaning.who' : 'bookingFlow.fixed')}
+                    </Badge>
                   )}
-                  {key === 'arrival' && flags.scheduledArrivalAccess && (
-                    <p className="text-sm text-foreground/70">{t('bookingFlow.scheduledCode')}</p>
-                  )}
+                  {key === 'alloggiati' && <Badge variant="warning">{t('bookingFlow.steps.alloggiati.who')}</Badge>}
                 </div>
-                {switchable ? (
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-sm text-foreground/70" aria-hidden="true">
-                      {t(automatic(switchable) ? 'bookingFlow.mode.Automatic' : 'bookingFlow.mode.Manual')}
-                    </span>
-                    <Switch
-                      id={`booking-flow-${key}`}
-                      aria-describedby={`booking-flow-${key}-help`}
-                      data-testid={`booking-flow-switch-${key}`}
-                      checked={automatic(switchable)}
-                      disabled={disabled}
-                      onCheckedChange={(checked) => setMode(switchable, checked)}
+                {switchable && (
+                  <div className="flex flex-wrap items-start gap-3">
+                    <Segmented<BookingFlowMode>
+                      label={t(`bookingFlow.steps.${key}.title`)}
+                      testId={`booking-flow-mode-${key}`}
+                      value={form[MODE_OF[switchable]]}
+                      onValueChange={(mode) => setMode(switchable, mode)}
+                      options={(['Automatic', 'Manual'] as const).map((mode) => ({
+                        value: mode,
+                        label: t(`bookingFlow.mode.${mode}`),
+                        disabled,
+                        testId: `booking-flow-${key}-${mode}`,
+                      }))}
                     />
+                    {parameterOf(switchable)}
                   </div>
-                ) : (
-                  <span className="shrink-0 text-sm text-foreground/70">{t(`bookingFlow.steps.${key}.who`)}</span>
+                )}
+                <p className="break-words text-sm text-muted-foreground">
+                  {switchable ? explanation(switchable) : t(`bookingFlow.steps.${key}.fixed`)}
+                </p>
+                {switchable === 'arrival' && automatic(switchable) && (
+                  <p className="text-sm text-muted-foreground">{t('bookingFlow.noShowHelp')}</p>
+                )}
+                {key === 'arrival' && flags.scheduledArrivalAccess && (
+                  <p className="text-sm text-muted-foreground">{t('bookingFlow.scheduledCode')}</p>
+                )}
+                {key === 'cleaning' && (
+                  <Link to={`${SETTINGS_ROOT}/operations/cleaning`} className="inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-primary-text hover:underline">
+                    <Settings aria-hidden="true" className="size-4" />
+                    {t('bookingFlow.setCleaning')}
+                  </Link>
                 )}
               </div>
-              {switchable && parameterOf(switchable)}
             </li>
           ))}
         </ol>
-      </div>
-
-      {update.isError && (
-        <Alert variant="danger" data-testid="booking-flow-save-error">
-          {getProblemMessage(update.error, t) ?? t('bookingFlow.saveFailed')}
-        </Alert>
-      )}
+      </SettingsCard>
 
       {canEdit ? (
-        <Button className="w-full sm:w-auto" type="submit" loading={update.isPending} disabled={update.isPending || daysInvalid || !isChanged(form, settings)} data-testid="booking-flow-save">
-          {t('bookingFlow.save')}
-        </Button>
+        <SheetSaveBar
+          changes={changes}
+          saving={update.isPending}
+          onCancel={() => { update.reset(); setForm(saved); }}
+          onSave={save}
+          saveLabel={t('bookingFlow.save')}
+          saveBlocked={daysInvalid}
+          error={update.isError ? getProblemMessage(update.error, t) ?? t('bookingFlow.saveFailed') : null}
+        />
       ) : (
-        <p className="text-sm text-foreground/70" data-testid="booking-flow-read-only">
+        <p className="flex items-center gap-2 rounded-lg border bg-muted/60 px-4 py-3 text-sm" data-testid="booking-flow-read-only">
+          <Lock aria-hidden="true" className="size-4 shrink-0" />
           {t('bookingFlow.readOnly')}
         </p>
       )}

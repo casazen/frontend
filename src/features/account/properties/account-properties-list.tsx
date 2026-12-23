@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRightLeft, BookOpen, Building2, CircleCheck, Expand, Home, Settings2, Sun, Trash2, UserCheck, Users } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Building2, CircleCheck, Expand, Settings2, Trash2, UserCheck, Users } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListEmpty, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -9,10 +9,9 @@ import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyModePath, propertyDetailPath } from '@/features/properties/mode/paths';
 import { propertyActivationPath } from '@/features/properties/properties-paths';
 import { formatPropertyLocation } from '@/features/properties/property-location';
-import { PersonAvatar } from '@/features/team/person-avatar';
 import type { LongRentPropertyStatus, PropertyStatus } from '@/lib/status-dictionary';
 import { areaKeyOf, missingText, type AccountPropertyRights, type AccountPropertyRow, type AccountPropertyState } from './account-properties-model';
-import { ModeTag, PeopleButton, ScheduledChange, StateCell, Unknown } from './account-property-cells';
+import { CompletenessCell, ModeTag, PeopleButton, PropertyCode, ScheduledChange, StateCell, Unknown } from './account-property-cells';
 import { ACCOUNT_PROPERTY_DRAWER_KIND } from './account-property-drawer';
 
 export interface AccountPropertiesListOptions {
@@ -76,7 +75,9 @@ export function useAccountPropertiesList({
 
     const primaryAction = (row: AccountPropertyRow): ListRowAction | null =>
       row.needsCompleting && shortWrite
-        ? { id: 'complete', label: t('accountProperties.list.actions.complete'), icon: CircleCheck, href: propertyActivationPath(row.property.id), variant: 'default', testId: 'account-property-complete' }
+        ? { id: 'complete', label: t('accountProperties.list.actions.complete'), icon: CircleCheck, href: propertyActivationPath(row.property.id), variant: 'outline', testId: 'account-property-complete' }
+        : configure && row.mode === 'Short'
+          ? { id: 'configure', label: t('accountProperties.list.actions.configure'), icon: Settings2, href: configure.sheet(row.property.id), variant: 'outline', testId: 'account-property-configure' }
         : canRead(row)
           ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(areaKeyOf(row.mode), row.property.id) }
           : null;
@@ -95,6 +96,7 @@ export function useAccountPropertiesList({
 
     return defineList<AccountPropertyRow>({
       key: 'account-properties',
+      wideDefaultColumns: true,
       title: t('accountProperties.list.title'),
       rowKey: (row) => row.property.id,
       rowLabel: (row) => row.property.name,
@@ -110,9 +112,12 @@ export function useAccountPropertiesList({
             <div className="flex min-w-0 items-center gap-3">
               <PropertyThumb hideFallback photoUrls={row.property.photoUrls} />
               <div className="min-w-0">
-                {cell.open(row.property.name)}
-                <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(row.property)}</span>
-                {!canRead(row) && <span className="block text-sm">{t('teamView.denied')}</span>}
+                <span className="flex min-w-0 items-baseline gap-1.5">
+                  {row.property.shortCode && <PropertyCode code={row.property.shortCode} />}
+                  {cell.open(row.property.name)}
+                </span>
+                <span className="block break-words text-xs font-normal text-muted-foreground">{row.property.city?.trim() || formatPropertyLocation(row.property)}</span>
+                {!canRead(row) && <span className="block text-xs font-normal text-muted-foreground">{t('teamView.denied')}</span>}
               </div>
             </div>
           ),
@@ -132,16 +137,31 @@ export function useAccountPropertiesList({
           render: (row) => <StateCell row={row} />,
         },
         {
+          id: 'completeness',
+          label: t('accountProperties.list.columns.completeness'),
+          default: true,
+          sort: (row) => row.completeness,
+          render: (row) => <CompletenessCell row={row} />,
+        },
+        {
           id: 'responsible',
           label: t('accountProperties.list.columns.responsible'),
           default: true,
           sort: (row) => row.responsible?.name ?? null,
           render: (row) =>
             membersKnown ? (
-              <span className="inline-flex min-w-0 items-center gap-2 break-words">
-                {row.responsible ? <PersonAvatar name={row.responsible.name} /> : null}
-                {personInCharge(row)}
-              </span>
+              row.responsible || !canWrite(row) ? (
+                <span className="break-words">{personInCharge(row)}</span>
+              ) : (
+                <button
+                  type="button"
+                  className="inline-flex min-h-8 items-center rounded-sm font-medium text-primary-text underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={t('accountProperties.list.assignLabel', { name: row.property.name })}
+                  onClick={() => onAssignOne(row)}
+                >
+                  {t('accountProperties.list.assign')}
+                </button>
+              )
             ) : (
               <Unknown />
             ),
@@ -160,10 +180,10 @@ export function useAccountPropertiesList({
         text: (row) => [row.property.name, row.property.city, row.property.address, row.property.postalCode, row.property.unit, row.responsible?.name].filter(Boolean).join(' '),
       },
       chips: [
-        { id: 'all', label: t('accountProperties.list.chips.all'), test: () => true },
-        { id: 'short', label: t('accountProperties.list.chips.short'), icon: Sun, test: (row) => row.mode === 'Short' },
-        { id: 'long', label: t('accountProperties.list.chips.long'), icon: Home, test: (row) => row.mode === 'Long' },
-        { id: 'todo', label: t('accountProperties.list.chips.todo'), hint: t('accountProperties.list.chips.todoHint'), urgent: true, test: (row) => row.needsCompleting },
+        { id: 'all', counted: 'always', label: t('accountProperties.list.chips.all'), test: () => true },
+        { id: 'short', counted: 'always', label: t('accountProperties.list.chips.short'), test: (row) => row.mode === 'Short' },
+        { id: 'long', counted: 'always', label: t('accountProperties.list.chips.long'), test: (row) => row.mode === 'Long' },
+        { id: 'todo', counted: 'always', label: t('accountProperties.list.chips.todo'), hint: t('accountProperties.list.chips.todoHint'), urgent: true, test: (row) => row.needsCompleting },
       ],
       filters: [
         ...(membersKnown
@@ -207,7 +227,7 @@ export function useAccountPropertiesList({
             ? { id: 'page', label: t('accountProperties.list.actions.page'), icon: Expand, href: propertyDetailPath(area, row.property.id), testId: 'account-property-page' }
             : null,
           { id: 'who', label: t('accountProperties.list.actions.who'), icon: Users, onSelect: () => onWho(row), testId: 'account-property-who' },
-          configure && row.mode === 'Short'
+          configure && row.mode === 'Short' && primaryAction(row)?.id !== 'configure'
             ? { id: 'configure', label: t('accountProperties.list.actions.configure'), icon: Settings2, href: configure.sheet(row.property.id), testId: 'account-property-configure' }
             : null,
           configure?.houseGuide && row.mode === 'Short'

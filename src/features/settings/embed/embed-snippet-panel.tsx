@@ -37,8 +37,8 @@ export function EmbedSnippetPanel({ plan }: { plan: SnippetPlan }) {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start" data-testid="embed-snippet-panel" data-state={plan.state}>
-      <section className="min-w-0 space-y-3" aria-labelledby={snippetTitleId}>
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start" data-testid="embed-snippet-panel" data-state={plan.state}>
+      <section className="min-w-0 space-y-3 rounded-lg border bg-card p-4 sm:p-5" aria-labelledby={snippetTitleId}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 id={snippetTitleId} className="text-sm font-semibold">
             {t('embed.settings.snippet.title')}
@@ -67,7 +67,7 @@ export function EmbedSnippetPanel({ plan }: { plan: SnippetPlan }) {
         )}
       </section>
 
-      <section className="min-w-0 space-y-3" aria-labelledby={previewTitleId}>
+      <section className="min-w-0 space-y-3 rounded-lg border bg-card p-4 sm:p-5" aria-labelledby={previewTitleId}>
         <h3 id={previewTitleId} className="text-sm font-semibold">
           {t('embed.settings.preview.title')}
         </h3>

@@ -134,8 +134,6 @@ export function AccountPropertiesPage() {
         primary={onAdd ? { label: t('accountProperties.add.button'), icon: Plus, onClick: onAdd, testId: 'account-property-add' } : undefined}
       />
 
-      <PropertyViewSwitch current="access" />
-
       {unavailable ? (
         <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-foreground/70" data-testid="account-properties-unavailable">
           <p className="min-w-0 break-words">{t('accountProperties.unavailable')}</p>
@@ -155,6 +153,7 @@ export function AccountPropertiesPage() {
         onRetry={data.refetch}
         viewsScope={viewsScope}
         testId="account-properties-list"
+        toolbarExtra={<PropertyViewSwitch current="access" />}
       />
 
       <PlanFoot />

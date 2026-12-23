@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ExternalLink, Loader2, ShieldAlert } from 'lucide-react';
+import { ChevronDown, ExternalLink, ShieldAlert } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 import { Button } from '@/components/ui/button';
 import { BookingSiteNav } from '../components/booking-site-nav';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
@@ -141,6 +143,14 @@ export function SiteAppearanceContent() {
     }
   };
 
+  const discard = () => {
+    logo.select(undefined);
+    hero.select(undefined);
+    setDraft(undefined);
+    setSubmitted(false);
+    setSaveError(undefined);
+  };
+
   const renderContent = () => {
     if (!isAdmin) {
       return (
@@ -197,21 +207,42 @@ export function SiteAppearanceContent() {
 
     return (
       <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <fieldset disabled={saving} className="min-w-0 space-y-5">
-          <section id="appearance-images" className="space-y-2" data-testid="site-appearance-images">
-            <h2 className="font-semibold">{t('siteAppearance.images.title')}</h2>
-            <div className="divide-y rounded-md border bg-card px-3">
+        <fieldset disabled={saving} className="min-w-0 space-y-4">
+          <SettingsCard title={t('siteAppearance.images.title')} testId="site-appearance-images">
+            <div className="divide-y">
               <BrandingImageField image={logo} url={branding.logoUrl} resetError={() => setSaveError(undefined)} />
               <BrandingImageField image={hero} url={branding.heroImageUrl} resetError={() => setSaveError(undefined)} />
             </div>
-          </section>
-          <details className="text-xs text-muted-foreground">
-            <summary className="cursor-pointer">{t('siteAppearance.uploadHint')}</summary>
-            <p>{t('siteAppearance.images.logo.hint', imageLimitParams('logo'))}</p>
-            <p>{t('siteAppearance.images.hero.hint', imageLimitParams('hero'))}</p>
-          </details>
-          <section id="appearance-style" data-testid="site-appearance-form" className="min-w-0 space-y-3">
-            <h2 className="font-semibold">{t('siteAppearance.style.title')}</h2>
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">{t('siteAppearance.uploadHint')}</summary>
+              <p>{t('siteAppearance.images.logo.hint', imageLimitParams('logo'))}</p>
+              <p>{t('siteAppearance.images.hero.hint', imageLimitParams('hero'))}</p>
+            </details>
+            <div className="space-y-2">
+              <Label htmlFor="site-tagline">{t('siteAppearance.tagline.label')}</Label>
+              <Textarea
+                id="site-tagline"
+                rows={2}
+                value={form.tagline}
+                placeholder={t('siteAppearance.tagline.placeholder')}
+                aria-invalid={fieldErrors.tagline ? true : undefined}
+                onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
+                data-testid="site-tagline-input"
+              />
+              <p className="text-sm text-muted-foreground">
+                {t('siteAppearance.tagline.counter', {
+                  length: form.tagline.trim().replace(/\s+/g, ' ').length,
+                  max: TAGLINE_MAX_LENGTH,
+                })}
+              </p>
+              {fieldErrors.tagline ? (
+                <p className="text-sm text-destructive" data-testid="site-tagline-error">
+                  {t(fieldErrors.tagline, { maxLength: TAGLINE_MAX_LENGTH })}
+                </p>
+              ) : null}
+            </div>
+          </SettingsCard>
+          <SettingsCard title={t('siteAppearance.style.title')} testId="site-appearance-form">
             <div className="space-y-2">
               <Label htmlFor="site-primary-color">{t('siteAppearance.color.label')}</Label>
               <div className="flex flex-wrap items-center gap-2">
@@ -377,30 +408,14 @@ export function SiteAppearanceContent() {
                 </div>
               </div>
             </details>
-            <div className="space-y-2">
-              <Label htmlFor="site-tagline">{t('siteAppearance.tagline.label')}</Label>
-              <Textarea
-                id="site-tagline"
-                rows={2}
-                value={form.tagline}
-                placeholder={t('siteAppearance.tagline.placeholder')}
-                aria-invalid={fieldErrors.tagline ? true : undefined}
-                onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
-                data-testid="site-tagline-input"
-              />
-              <p className="text-sm text-muted-foreground">
-                {t('siteAppearance.tagline.counter', {
-                  length: form.tagline.trim().replace(/\s+/g, ' ').length,
-                  max: TAGLINE_MAX_LENGTH,
-                })}
-              </p>
-              {fieldErrors.tagline ? (
-                <p className="text-sm text-destructive" data-testid="site-tagline-error">
-                  {t(fieldErrors.tagline, { maxLength: TAGLINE_MAX_LENGTH })}
-                </p>
-              ) : null}
-            </div>
-          </section>
+          </SettingsCard>
+          <SheetSaveBar
+            changes={dirty ? [t('siteAppearance.title')] : []}
+            saving={saving}
+            onCancel={discard}
+            onSave={handleSave}
+            error={saveError ? t(saveError) : null}
+          />
         </fieldset>
         <SitePreview
           branding={branding}
@@ -420,26 +435,8 @@ export function SiteAppearanceContent() {
         <PageHeader
           title={t('siteAppearance.title')}
           description={brandingQuery.data?.displayName}
-          action={
-            isAdmin && brandingQuery.isSuccess ? (
-              <div className="flex items-center gap-3">
-                <span role="status" className="text-sm text-muted-foreground">
-                  {t(dirty ? 'siteAppearance.pending' : 'siteAppearance.clean')}
-                </span>
-                <Button type="button" onClick={handleSave} disabled={saving || !dirty} data-testid="save-site-appearance">
-                  {saving && <Loader2 size={16} className="animate-spin" aria-hidden />}
-                  {t('siteAppearance.saveChanges')}
-                </Button>
-              </div>
-            ) : undefined
-          }
         />
         <BookingSiteNav />
-        {saveError && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {t(saveError)}
-          </p>
-        )}
       </div>
       {renderContent()}
     </div>
@@ -630,8 +627,7 @@ function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagli
       className="order-first min-w-0 lg:order-last lg:sticky lg:top-[calc(var(--header-height)+1rem)]"
       data-testid="site-appearance-preview"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t('siteAppearance.preview.title')}</h2>
+      <SettingsCard title={t('siteAppearance.preview.title')} action={
         <a
           href={publicPath}
           target="_blank"
@@ -642,8 +638,7 @@ function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagli
           {t('siteAppearance.preview.openSite')}
           <ExternalLink className="h-4 w-4" aria-hidden />
         </a>
-      </div>
-      <div className="space-y-3">
+      }>
         <div
           className="public-site-root min-h-0 overflow-hidden rounded-md border wrap-anywhere"
           inert
@@ -682,7 +677,7 @@ function SitePreview({ branding, themeId, fontId, colorScheme, colorStyle, tagli
             {t('siteAppearance.preview.identityLink')}
           </Link>
         </p>
-      </div>
+      </SettingsCard>
     </section>
   );
 }

@@ -15,6 +15,7 @@ import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
+import { isAccountList } from './account-lists';
 import { ListBoardView } from './list-board';
 import { ListBulkBar, type ListBulkBarAction } from './list-bulk-bar';
 import { ListCardBody, SwipeSurface, type BuiltCard } from './list-card';
@@ -56,6 +57,8 @@ export interface ListViewProps<Row> {
   viewsScope?: ListViewsScope | null;
   testId?: string;
   className?: string;
+  /** What the page adds to the row of the filters, before their button. */
+  toolbarExtra?: ReactNode;
 }
 
 const OPENER =
@@ -102,6 +105,7 @@ export function ListView<Row>({
   viewsScope,
   testId,
   className,
+  toolbarExtra,
 }: ListViewProps<Row>) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -127,7 +131,8 @@ export function ListView<Row>({
   const drawerDetail = isDrawerDetail(list.detail) ? list.detail : undefined;
   const [detailKey, setDetailKey] = useState<string | null>(null);
   const detailRow = localDetail && detailKey !== null ? rows.find((row) => list.rowKey(row) === detailKey) : undefined;
-  const flat = list.key === 'bookings' || list.key === 'properties';
+  const accountList = isAccountList(list.key);
+  const flat = list.key === 'bookings' || list.key === 'properties' || accountList;
   const canOpen = Boolean(list.detail) || Boolean(list.rowHref);
 
   const openRow = (row: Row, from: HTMLElement | null) => {
@@ -154,14 +159,14 @@ export function ListView<Row>({
   const opener = (row: Row, children: ReactNode): ReactNode => {
     if (list.detail) {
       return (
-        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
+        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center py-2 -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
           {children}
         </button>
       );
     }
     const href = list.rowHref?.(row);
     return href ? (
-      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')}>
+      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center py-2 -my-2')}>
         {children}
       </Link>
     ) : (
@@ -423,7 +428,7 @@ export function ListView<Row>({
     <p
       role="status"
       aria-live="polite"
-      className={cn('flex items-center gap-2 border-b text-sm font-semibold tabular-nums', inCard ? 'px-4 py-3 md:px-5 md:py-4 md:text-base' : 'bg-surface-2 px-4 py-2')}
+      className={cn(accountList && shown.length === among && 'sr-only', 'flex items-center gap-2 border-b text-sm font-semibold tabular-nums', inCard ? 'px-4 py-3 md:px-5 md:py-4 md:text-base' : 'bg-surface-2 px-4 py-2')}
       data-testid="list-count"
     >
       {inCard ? null : <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />}
@@ -454,6 +459,7 @@ export function ListView<Row>({
           hasBulk={hasBulk}
           selectMode={selectMode}
           onToggleSelectMode={toggleSelectMode}
+          toolbarExtra={toolbarExtra}
         />
       )}
 
@@ -461,7 +467,7 @@ export function ListView<Row>({
 
       {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
 
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', inCard && 'rounded-lg border', isRefreshing && 'opacity-60')}>
+      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', (inCard || accountList) && 'rounded-lg border', isRefreshing && 'opacity-60')}>
         {inCard ? count : null}
         {content}
       </div>

@@ -36,7 +36,7 @@ export function PropertyInstitutionalPortals({ property, canWrite, section }: { 
   const hasRossPanel = property.comuneIstatCode?.startsWith('013');
   return (
     <>
-      {routes.isError && (
+      {routes.isError && section !== 'istat' && section !== 'tax' && (
         <p role="alert" className="text-sm @3xl:col-span-2">
           {t('institutionalPortals.routeError')} <Button variant="ghost" onClick={() => void routes.refetch()}>{t('questuraCredentials.retry')}</Button>
         </p>

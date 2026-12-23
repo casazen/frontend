@@ -7,12 +7,12 @@ import { ListRowActions } from '@/components/shared/list-view/list-row-actions';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { RoutineEditor } from '@/components/routines/RoutineEditor';
@@ -247,17 +247,26 @@ export function RoutinesPage() {
 
       {list && list.length > 0 && (
         <div className="space-y-4">
-          <Segmented<RoutineFilter>
-            label={t('routines.filterLabel')}
-            value={filter}
-            onValueChange={setFilter}
-            options={[
-              { value: 'all', label: `${t('routines.flow.all')} (${list.length})`, testId: 'all-tab' },
-              { value: 'active', label: `${t('routines.activeTab')} (${activeRoutines.length})`, testId: 'active-tab' },
-              { value: 'test', label: `${t('routines.testTab')} (${testRoutines.length})`, testId: 'test-tab' },
-              { value: 'inactive', label: `${t('routines.inactiveTab')} (${inactiveRoutines.length})`, testId: 'inactive-tab' },
-            ]}
-          />
+          <div role="group" aria-label={t('routines.filterLabel')} className="flex gap-1 overflow-x-auto border-b">
+            {([
+              ['all', 'routines.flow.all', list.length],
+              ['active', 'routines.activeTab', activeRoutines.length],
+              ['test', 'routines.testTab', testRoutines.length],
+              ['inactive', 'routines.inactiveTab', inactiveRoutines.length],
+            ] as const).map(([value, label, count]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 border-transparent px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:font-semibold aria-pressed:text-primary-text"
+                data-testid={`${value}-tab`}
+              >
+                {t(label)}
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-semibold tabular-nums text-primary-foreground">{count}</span>
+              </button>
+            ))}
+          </div>
 
           {shown.length === 0 ? (
             <Card data-testid={`${filter}-empty`}>
@@ -267,7 +276,7 @@ export function RoutinesPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="divide-y border-y">
+            <SettingsCard title={t('routines.listTitle')} bodyClassName="divide-y py-0 space-y-0">
               {shown.map((routine) => (
                 <RoutineCard
                   key={routine.id}
@@ -282,7 +291,7 @@ export function RoutinesPage() {
                   onShowLog={(target) => setLogRoutineId(target.id)}
                 />
               ))}
-            </div>
+            </SettingsCard>
           )}
         </div>
       )}
@@ -407,7 +416,7 @@ function RoutineCard({ routine, availability, busy, onEdit, onSimulate, onDelete
   });
 
   return (
-    <article data-testid={`routine-card-${routine.id}`} className="grid min-w-0 items-center gap-3 py-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] xl:gap-6">
+    <article data-testid={`routine-card-${routine.id}`} className="grid min-w-0 items-center gap-3 py-4 sm:grid-cols-2 sm:gap-x-6">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
             <Badge variant={routine.active && !routine.testMode ? 'success' : 'secondary'} data-testid={!routine.active ? 'paused-badge' : routine.testMode ? 'test-mode-badge' : 'active-badge'}>
@@ -429,7 +438,7 @@ function RoutineCard({ routine, availability, busy, onEdit, onSimulate, onDelete
           </div>
         )}
       </dl>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
         <Button type="button" className="min-h-11" variant="outline" disabled={busy} onClick={() => onSimulate(routine)} data-testid={`simulate-${routine.id}`}>
           <FlaskConical aria-hidden="true" className="size-4" />{t('routines.flow.simulate')}
         </Button>

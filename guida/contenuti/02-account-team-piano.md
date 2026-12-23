@@ -58,7 +58,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - Dove CasaZen ha i dettagli, «Da controllare» li scrive riga per riga: la data del rinnovo del piano, gli immobili da completare con quello che manca (per esempio «TOR Torretta · mancano CIN e documenti») e gli immobili senza credenziali di Alloggiati Web; oltre i primi vedi «e altri N».
 
 ### Persone
-La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona** (con le iniziali), **Ruolo** (con la sua icona), **Aree e immobili** e **Stato**. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
+La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona** (con le iniziali), **Ruolo**, **Aree e immobili** e **Stato**. Stati: attiva, invitata (con la data in cui scade l'invito), invito scaduto e disattivata (con la data). In alto leggi i posti occupati; «Ruoli e permessi» è accanto a «Invita». In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Inviti in attesa», «Inviti scaduti» o «Disattivate».
 
 Aprendo una persona vedi chi è (email, data di ingresso, chi l'ha invitata, scadenza del link), il ruolo e gli immobili. Le azioni dipendono dal caso:
 
@@ -153,7 +153,7 @@ In «Abbonamento CasaZen» (Amministrazione › Fatturazione) trovi il riepilogo
 In **Impostazioni › Consiglia CasaZen** (voce in fondo al menu) puoi invitare un altro host. Con la nuova navigazione la trovi in **Amministrazione › Fatturazione**, scheda «Consiglia CasaZen», e il vecchio indirizzo porta lì. L'invito non gli assegna ruoli: si registra come tutti gli altri. Scrivi l'email del tuo amico, un messaggio facoltativo e, se vuoi, la lingua dell'email (Predefinita, Italiano o Inglese). Hai un numero massimo di inviti al giorno: sopra l'elenco vedi «Inviti di oggi: X di Y» e, quando li finisci, da quando potrai inviarne altri. L'elenco «I tuoi inviti» mostra lo stato: In attesa, Usato, Scaduto o Revocato.
 
 ### Profilo e preferenze di notifica
-Il **Profilo** mostra il tuo nome, l'email, il tuo ruolo, il tuo tipo di operatore («Modifica tipo») e il collegamento «Gestisci le notifiche». Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
+Il **Profilo** mostra il tuo nome, l'email, il tuo ruolo e l'ID utente. Per il titolare c'è il tipo di operatore («Modifica tipo»). «Apri le notifiche» porta alle tue preferenze. Il ruolo che vedi nel Profilo descrive il tuo tipo di utente; il ruolo nel team (Titolare, Amministratore…) lo vedi in Persone.
 
 Le **Notifiche** sono una tabella: per ogni evento scegli i canali. Le scelte valgono solo per te e si salvano da sole.
 - **Eventi:** Nuova prenotazione, Prenotazione annullata, Nuovo messaggio di un ospite, Messaggio urgente, Risposta da approvare, Scadenza di legge, Errore di sincronizzazione, Problema con un messaggio programmato. Se le richieste degli ospiti sono attive sul tuo account compaiono anche «Richieste extra degli ospiti» (nuova richiesta da approvare, promemoria dopo 12 ore) ed «Extra pagati o annullati» (l'ospite ha pagato, oppure non ha pagato in tempo).
@@ -163,11 +163,11 @@ Le **Notifiche** sono una tabella: per ogni evento scegli i canali. Le scelte va
 - **Ore di silenzio:** imposti «Dalle» e «Alle» (orario italiano). In quelle ore le notifiche sul telefono e le email aspettano la fine del silenzio; la campanella si aggiorna sempre; le scadenze di legge ti avvisano comunque. Inizio e fine uguali significano nessun silenzio.
 
 ### Immobili dell'account
-La pagina **Amministrazione › Immobili** mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile, Modalità, Responsabile, Accesso e Stato. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
-- **Due viste dello stesso elenco** (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): sopra l'elenco scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
-- **Stato**: se manca qualcosa vedi «Manca: …» (per esempio CIN, foto, prezzo, calendario, sicurezza, documenti, dati di base o conferma dell'attivazione).
-- **Responsabile**: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Senza responsabile viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
-- **Configura** e **Guida della casa** (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): nel menu della riga aprono la scheda dell'immobile in Impostazioni e la sua guida della casa.
+La pagina **Amministrazione › Immobili** mostra tutti gli immobili, in affitto breve e lungo. Colonne: Immobile (con il codice breve), Modalità, Stato, Completezza, Responsabile e Accesso. Filtri: «Tutti», «Affitto breve», «Affitto lungo», «Da completare» (quelli che non possono ancora ricevere prenotazioni) e filtri per responsabile e stato.
+- **Due viste dello stesso elenco** (con la nuova navigazione, per chi apre sia Affitti brevi sia Amministrazione): accanto ai filtri scegli «Elenco» (l'elenco di lavoro di Affitti brevi) o «Responsabili e accessi» (questa pagina).
+- **Completezza**: per gli affitti brevi una barra con la percentuale e quello che manca (per esempio «67% · manca foto, calendario»). Contano dati di base, CIN, documenti, sicurezza, foto e calendario.
+- **Responsabile**: è la persona avvisata, insieme agli amministratori, quando succede qualcosa sull'immobile (prenotazioni, interventi, scadenze). Se manca premi «Assegna»: finché non c'è viene avvisato chi ha creato l'immobile. Compare solo chi può già accedere a quell'immobile.
+- **Configura** e **Guida della casa** (con la nuova navigazione, per titolare e amministratori, solo per gli immobili in affitto breve): «Configura» è il pulsante della riga e apre la scheda dell'immobile in Impostazioni; la guida della casa è nel menu della riga. Se l'immobile non può ancora ricevere prenotazioni il pulsante è «Completa».
 - **Passa ad affitto breve/lungo**: cambia la modalità dell'immobile; l'anteprima ti dice cosa va sistemato prima.
 - **Elimina l'immobile**: per confermare scrivi ELIMINA. Non si può ripristinare da qui. Non compare più negli elenchi, nel calendario e sul sito; libera un posto nel piano; documenti e dati fiscali restano archiviati per obbligo di conservazione. Non puoi eliminarlo se ha prenotazioni in corso o future o un contratto attivo: prima vanno spostate, annullate o concluse.
 

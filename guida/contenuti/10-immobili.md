@@ -174,6 +174,20 @@ Serve il permesso di modifica degli immobili.
 3. Premi «Aggiorna immobile». Per tornare indietro senza salvare premi «Annulla».
 4. Per cambiare un solo passo della procedura (per esempio le foto) puoi anche usare «Completa» o «Riprendi configurazione».
 
+### Scegliere i valori da cui parte un immobile nuovo
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri **Impostazioni › Immobili e annunci › Valori predefiniti**.
+2. Compila i valori comuni, per esempio orari di arrivo e partenza, deposito, costo delle pulizie e politica di cancellazione. Un campo vuoto non propone niente.
+3. Premi «Salva».
+
+I valori si applicano agli immobili che crei da quel momento. Quelli che hai già non cambiano: per loro usa «Configura in blocco».
+
+### Dare lo stesso valore a più immobili
+1. Apri **Impostazioni › Immobili e annunci › Configura in blocco**.
+2. **Immobili**: scegli quelli da cambiare, anche per gruppo.
+3. **Campo e valore**: scegli il campo e scrivi il nuovo valore.
+4. **Anteprima**: per ogni immobile leggi il valore di oggi e quello nuovo, oppure che ha già quel valore. Niente viene salvato finché non confermi.
+
 ### Completare l'attivazione di un immobile
 **Ti serve:** il permesso di modifica degli immobili, il prezzo base, il CIN (se la casa è in Italia), i documenti richiesti dalla tua regione e la scelta di chi invia i dati degli ospiti.
 1. Apri la procedura sull'ultimo passo: da Immobili premi «Completa» sulla riga, oppure «Completa l'attivazione» nel pannello della casa.

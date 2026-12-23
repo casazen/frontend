@@ -1,17 +1,18 @@
-import { Suspense, lazy, useMemo, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
+import { Suspense, lazy, useMemo, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { ContextRouteGuard } from '@/components/auth/context-route-guard';
 import { getManifestEntry } from '@/config/route-manifest';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
+import { SettingsPageHeadingContext } from '@/contexts/settings-page-heading-context';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { cn } from '@/lib/utils';
 import { AdministrationLine, NotIncludedPill } from './settings-hub-page';
 import { NotIncludedPage } from './not-included-page';
-import { SETTINGS_PAGES, findSettingsPage, isSettingsSection, type SettingsPageDef } from './settings-catalog';
+import { SETTINGS_PAGES, findSettingsPage, isSettingsSection, settingsPageKeys, type SettingsPageDef, type SettingsSectionId } from './settings-catalog';
 import { useSettingsCenter, type AdministrationLinkView, type SettingsPageView } from './use-settings-center';
 
 const LAZY_PAGES: Record<string, LazyExoticComponent<ComponentType>> = Object.fromEntries(
@@ -28,6 +29,14 @@ export function SettingsSectionPage() {
 
 export function PropertyGroupsSettingsPage() {
   return <SettingsSection section="properties" page="groups" />;
+}
+
+export function PropertyDefaultsSettingsPage() {
+  return <SettingsSection section="properties" page="defaults" />;
+}
+
+export function PropertyBulkSettingsPage() {
+  return <SettingsSection section="properties" page="bulk" />;
 }
 
 function SettingsSection({ section, page }: { section?: string; page?: string }) {
@@ -55,7 +64,7 @@ function SettingsSection({ section, page }: { section?: string; page?: string })
 
   const sectionTitle = t(`settingsCenter.sections.${sectionId}.title`);
   return (
-    <SettingsFrame sectionTitle={sectionTitle} pages={pages} current={current} administration={administration} onChoose={(path) => navigate(path)}>
+    <SettingsFrame sectionId={sectionId} sectionTitle={sectionTitle} pages={pages} current={current} administration={administration} onChoose={(path) => navigate(path)}>
       {current.state === 'notIncluded' ? <NotIncludedPage page={current} /> : <SettingsPageBody def={def} />}
     </SettingsFrame>
   );
@@ -85,6 +94,7 @@ function SettingsPageBody({ def }: { def: SettingsPageDef }) {
 }
 
 interface SettingsFrameProps {
+  sectionId: SettingsSectionId;
   sectionTitle: string;
   pages: SettingsPageView[];
   current?: SettingsPageView;
@@ -93,44 +103,55 @@ interface SettingsFrameProps {
   children: ReactNode;
 }
 
-/** The common frame of Impostazioni: the way back to the hub, the menu of the section (a select under 1280 px) and the page. */
-export function SettingsFrame({ sectionTitle, pages, current, administration, onChoose, children }: SettingsFrameProps) {
+/** The common frame of Impostazioni: the way back to the hub, the menu of the section (a select under 1280 px), the title and the page. */
+export function SettingsFrame({ sectionId, sectionTitle, pages, current, administration, onChoose, children }: SettingsFrameProps) {
   const { t } = useTranslation();
+  const [aside, setAside] = useState<HTMLElement | null>(null);
+  const heading = useMemo(() => ({ aside }), [aside]);
   usePageTitle(current ? `${current.title} · ${sectionTitle}` : sectionTitle);
   return (
     <div className="min-w-0 space-y-4" data-testid="settings-frame">
-      <nav aria-label={t('breadcrumb.ariaLabel')} className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Link className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-foreground hover:underline" to={SETTINGS_ROOT}>
-          <ArrowLeft className="size-4" aria-hidden="true" />{t('settingsCenter.title')}
+      <nav aria-label={t('breadcrumb.ariaLabel')} className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+        <Link className="inline-flex min-h-11 items-center gap-1 rounded-sm underline underline-offset-4 hover:text-foreground" to={SETTINGS_ROOT}>
+          <ChevronLeft className="size-4" aria-hidden="true" />{t('settingsCenter.title')}
         </Link>
-        <ChevronRight className="size-4" aria-hidden="true" />
-        <span aria-current={current ? undefined : 'page'}>{sectionTitle}</span>
+        <span aria-hidden="true">›</span>
+        {current
+          ? <Link className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 hover:text-foreground" to={`${SETTINGS_ROOT}/${sectionId}`}>{sectionTitle}</Link>
+          : <span aria-current="page">{sectionTitle}</span>}
         {current && <>
-          <ChevronRight className="size-4" aria-hidden="true" />
-          <span aria-current="page" className="text-foreground">{current.title}</span>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page" className="font-medium text-foreground">{current.title}</span>
         </>}
       </nav>
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[15rem_minmax(0,1fr)]">
-        <nav aria-label={sectionTitle} className="hidden rounded-xl border bg-card p-2 xl:block" data-testid="settings-section-menu">
-          <p className="px-3 py-2 text-sm font-semibold">{sectionTitle}</p>
-          <ul>
-            {pages.map((item) => (
-              <li key={item.def.id}>
-                <Link
-                  to={item.path}
-                  aria-current={current?.def.id === item.def.id ? 'page' : undefined}
-                  className={cn(
-                    'flex min-h-11 flex-col justify-center rounded-lg border-s-2 border-transparent px-3 py-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    current?.def.id === item.def.id && 'border-s-primary bg-muted font-semibold',
-                  )}
-                >
-                  <span className="flex items-center gap-2">{item.title}{item.state === 'notIncluded' && <NotIncludedPill />}</span>
-                  <span className="text-xs font-normal text-muted-foreground">{item.description}</span>
-                </Link>
-              </li>
-            ))}
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[16.25rem_minmax(0,60rem)] xl:gap-6">
+        <nav aria-label={sectionTitle} className="hidden rounded-[10px] border bg-card p-2 xl:block" data-testid="settings-section-menu">
+          <p className="px-2.5 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{sectionTitle}</p>
+          <ul className="space-y-0.5">
+            {pages.map((item) => {
+              const active = current?.def.id === item.def.id;
+              return (
+                <li key={item.def.id}>
+                  <Link
+                    to={item.path}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex min-h-11 flex-wrap items-center gap-2 rounded-md px-2.5 py-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      active && 'bg-primary-soft font-semibold text-primary-text shadow-[inset_3px_0_0_var(--color-primary)] hover:bg-primary-soft',
+                    )}
+                  >
+                    {item.title}{item.state === 'notIncluded' && <NotIncludedPill />}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-          {administration && <div className="mt-1 border-t px-2 pt-2 text-sm"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
+          {administration && <div className="mt-1.5 border-t px-1.5 pt-2 text-xs leading-relaxed"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
+          <div className="mt-1.5 border-t pt-1.5">
+            <Link to={SETTINGS_ROOT} className="flex min-h-11 items-center gap-2 rounded-md px-2.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ChevronLeft className="size-4" aria-hidden="true" />{t('settingsCenter.allSettings')}
+            </Link>
+          </div>
         </nav>
         <label className="grid gap-1 text-sm font-medium xl:hidden">
           {sectionTitle}
@@ -145,9 +166,20 @@ export function SettingsFrame({ sectionTitle, pages, current, administration, on
         </label>
         {administration && <div className="text-sm xl:hidden"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
         <AgencySettingsLayoutContext.Provider value>
-          <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 md:p-5" aria-label={current?.title ?? sectionTitle}>
-            {children}
-          </section>
+          <SettingsPageHeadingContext.Provider value={heading}>
+            <section className="settings-page min-w-0 space-y-5" aria-label={current?.title ?? sectionTitle}>
+              {current && (
+                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3" data-testid="settings-page-heading">
+                  <div className="min-w-0 grow basis-56">
+                    <h1 className="workspace-title settings-page-title">{t(settingsPageKeys(current.def).headingKey)}</h1>
+                    <p className="workspace-description">{t(settingsPageKeys(current.def).introKey)}</p>
+                  </div>
+                  <div ref={setAside} className="flex min-w-0 max-w-full flex-wrap items-center gap-2 empty:hidden" />
+                </div>
+              )}
+              {children}
+            </section>
+          </SettingsPageHeadingContext.Provider>
         </AgencySettingsLayoutContext.Provider>
       </div>
     </div>

@@ -80,17 +80,17 @@ export function EmbedSettingsPage() {
           <button type="button" aria-pressed={!html} onClick={() => setHtml(false)}>{t('embed.settings.wordpress')}</button>
           <button type="button" aria-pressed={html} onClick={() => { setWidgetLoaded(true); setHtml(true); }}>{t('embed.settings.html')}</button>
         </div>
-        <div className={html ? 'space-y-6' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]'}>
+        <div className="space-y-4">
           {widgetLoaded && (
             <div hidden={!html}>
               <EmbedWidgetBlock origin={origin} orgSlug={site.orgSlug} />
             </div>
           )}
           {!html && <EmbedPluginSteps origin={origin} />}
-          <aside className="min-w-0 space-y-5">
+          <aside className="min-w-0 space-y-4 *:rounded-lg *:border *:bg-card *:px-4 *:py-4 sm:*:px-5">
             {!html && <EmbedConnectedSites orgId={org.id} />}
             <EmbedDomainStatus site={site} config={config} />
-            <details className="border-t text-sm">
+            <details className="text-sm">
               <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('embed.settings.gtm.title')}</summary>
               <EmbedGtmField orgId={org.id} config={config} />
             </details>

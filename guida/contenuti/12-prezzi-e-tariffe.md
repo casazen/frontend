@@ -165,6 +165,14 @@ Puoi uscire in ogni momento con «Salva ed esci»: la scelta resta salvata come 
 
 > **Attenzione:** cambiare un valore non modifica le prenotazioni già fatte. «Togli la regola» riporta il valore a quello consueto della casa.
 
+### Scegliere le regole di prezzo comuni
+Serve essere titolare o amministratore. La pagina compare quando la funzione è attiva per la tua organizzazione.
+1. Apri **Impostazioni › Prenotazioni e prezzi › Prezzi e regole**.
+2. Compila weekend, sconto da 7 notti, sconto da 28 notti, soggiorno minimo, supplemento animale e ospite in più. Un campo vuoto non applica niente.
+3. Premi «Salva».
+
+Un immobile nuovo parte da queste regole. Ogni immobile può averne di proprie nella sua scheda e gli immobili che hai già non cambiano.
+
 ### Impostare la politica di cancellazione
 **Ti serve:** il permesso di modifica degli immobili. Fallo prima di condividere il sito: senza una politica l'ospite che annulla non riceve indietro il prezzo del soggiorno.
 1. Apri il passo «Regole» della procedura (o il modulo «Modifica immobile»).

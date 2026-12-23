@@ -19,10 +19,10 @@ export function EmbedPluginSteps({ origin }: { origin: EmbedBase }) {
   const downloadUrl = pluginDownloadUrl(import.meta.env.VITE_WORDPRESS_PLUGIN_URL, deployEnv);
 
   return (
-    <section className="min-w-0 space-y-3 sm:rounded-md sm:border sm:bg-card sm:p-6" aria-labelledby={titleId} data-testid="embed-plugin">
+    <section className="min-w-0 space-y-3 rounded-lg border bg-card p-4 sm:p-5" aria-labelledby={titleId} data-testid="embed-plugin">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div>
-          <h2 id={titleId} className="text-xl font-semibold">{t('embed.settings.plugin.title')}</h2>
+          <h2 id={titleId} className="text-base font-semibold">{t('embed.settings.plugin.title')}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t('embed.settings.plugin.requirements')}</p>
         </div>
         <Button asChild className="min-h-11">

@@ -166,9 +166,9 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       renderPage();
 
       expect(await screen.findByTestId('routine-card-r1')).toHaveTextContent('Pulizia al check-out');
-      expect(screen.getByTestId('active-tab')).toHaveTextContent('Attive (1)');
-      expect(screen.getByTestId('test-tab')).toHaveTextContent('Test (1)');
-      expect(screen.getByTestId('inactive-tab')).toHaveTextContent('Inattive (1)');
+      expect(screen.getByTestId('active-tab')).toHaveTextContent(/Attive\s*1/);
+      expect(screen.getByTestId('test-tab')).toHaveTextContent(/Test\s*1/);
+      expect(screen.getByTestId('inactive-tab')).toHaveTextContent(/Inattive\s*1/);
       expect(screen.getByTestId('routine-card-r1')).toHaveTextContent('Check-out effettuato');
       expect(screen.getByTestId('routine-card-r1')).toHaveTextContent('Crea un promemoria manuale');
       expect(screen.getByTestId('all-tab')).toHaveAttribute('aria-pressed', 'true');

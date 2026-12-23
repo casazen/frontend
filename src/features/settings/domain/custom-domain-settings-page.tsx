@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { BookingSiteNav } from '../components/booking-site-nav';
+import { ChoiceRow } from '@/components/shared/choice-row';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,6 +19,12 @@ import { DomainStatusBadge } from './domain-status-badge';
 import { DomainStatusPanel } from './domain-status-panel';
 import { DomainSurfacesPanel } from './domain-surfaces-panel';
 import { useOrgDomain, useSetOrgDomain, useVerifyOrgDomain } from './use-org-domain';
+
+const HOST_MODES: readonly { mode: PublicHostMode; label: string }[] = [
+  { mode: 'CasazenPath', label: 'domain.modes.path' },
+  { mode: 'CasazenSubdomain', label: 'domain.modes.subdomain' },
+  { mode: 'CustomDomain', label: 'domain.modes.custom' },
+];
 
 export function CustomDomainSettingsPage() {
   const { t } = useTranslation();
@@ -71,6 +79,11 @@ export function CustomDomainSettingsPage() {
     });
   };
 
+  const addressOf = (mode: PublicHostMode) =>
+    mode === 'CasazenPath' ? urls?.pathUrl
+      : mode === 'CasazenSubdomain' ? urls?.subdomainUrl ?? undefined
+        : domainConfig?.customDomain ?? t('domain.settings.customDomainHint');
+
   return (
     <AppShell>
       <div className="space-y-2 sm:space-y-4" data-testid="custom-domain-settings-page">
@@ -91,37 +104,23 @@ export function CustomDomainSettingsPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-6 pt-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
-            <section className="min-w-0 space-y-1 sm:space-y-3 sm:rounded-md sm:border sm:bg-card sm:p-6" data-testid="domain-current-config">
-              {own && (
-                <header className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="break-all text-lg font-semibold">{own}</h2>
-                  <DomainStatusBadge status={domainConfig.domainVerificationStatus} detail={domainConfig.status?.detail} />
-                </header>
-              )}
-              <details key={savedMode} open={!own}>
-                <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-primary-text">
-                  {own ? t('domain.settings.edit') : t('domain.settings.modeTitle')}
-                </summary>
-                <div className="space-y-4 pb-4">
-                  <p className="text-sm text-muted-foreground">{t('domain.settings.modeDescription')}</p>
-                  <div className="space-y-2">
-                    <Label htmlFor="host-mode">{t('domain.settings.modeTitle')}</Label>
-                    <select
-                      id="host-mode"
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      value={hostMode}
-                      onChange={(e) => setHostMode(e.target.value as PublicHostMode)}
-                      data-testid="host-mode-radio"
-                    >
-                      <option value="CasazenPath">{t('domain.modes.path')}</option>
-                      <option value="CasazenSubdomain">{t('domain.modes.subdomain')}</option>
-                      <option value="CustomDomain" disabled={!canUseCustomDomain}>
-                        {t('domain.modes.custom')}
-                      </option>
-                    </select>
-                  </div>
-
+          <div className="space-y-4" data-testid="domain-current-config">
+            <SettingsCard title={t('domain.settings.addressTitle')} description={t('domain.settings.modeDescription')}>
+              <div className="space-y-2" role="radiogroup" aria-label={t('domain.settings.addressTitle')} data-testid="host-mode">
+                {HOST_MODES.map(({ mode, label }) => (
+                  <ChoiceRow
+                    key={mode}
+                    name="host-mode"
+                    value={mode}
+                    testId={`host-mode-${mode}`}
+                    checked={hostMode === mode}
+                    disabled={mode === 'CustomDomain' && !canUseCustomDomain}
+                    onChange={() => setHostMode(mode)}
+                    title={t(label)}
+                    description={addressOf(mode)}
+                  />
+                ))}
+              </div>
                   {!canUseCustomDomain && (
                     <p className="text-sm text-muted-foreground" data-testid="upgrade-cta">
                       {t('domain.settings.upgradeCta')}{' '}
@@ -157,16 +156,15 @@ export function CustomDomainSettingsPage() {
                     </div>
                   )}
 
-                  <Button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={setDomain.isPending}
-                    data-testid="save-domain-settings"
-                  >
-                    {t('domain.settings.save')}
-                  </Button>
-                </div>
-              </details>
+              <Button type="button" onClick={handleSave} disabled={setDomain.isPending} data-testid="save-domain-settings">
+                {t('domain.settings.save')}
+              </Button>
+            </SettingsCard>
+            {domainConfig?.publicHostMode === 'CustomDomain' && (
+              <SettingsCard
+                title={own || t('domain.modes.custom')}
+                action={own ? <DomainStatusBadge status={domainConfig.domainVerificationStatus} detail={domainConfig.status?.detail} /> : undefined}
+              >
               {domainConfig && (
                 <div className="space-y-3 text-sm">
                   {domainConfig.publicHostMode === 'CustomDomain' && !canUseCustomDomain && (
@@ -188,11 +186,10 @@ export function CustomDomainSettingsPage() {
                   )}
                 </div>
               )}
-            </section>
-
+              </SettingsCard>
+            )}
             {urls && shareUrl && (
-              <aside className="min-w-0 space-y-3 text-sm lg:pt-6">
-                <h2 className="text-base font-semibold">{t('domain.settings.guestLink')}</h2>
+              <SettingsCard title={t('domain.settings.guestLink')} bodyClassName="text-sm">
                 {own && !verified && <p>{t('domain.settings.fallback')}</p>}
                 <div className="flex items-center justify-between gap-2 rounded-md border bg-card pl-3">
                   <a href={shareUrl} target="_blank" rel="noreferrer" className="break-all underline">{shareUrl}</a>
@@ -201,7 +198,7 @@ export function CustomDomainSettingsPage() {
                 {shareUrl !== urls.pathUrl && (
                   <p className="break-all">{t('domain.settings.pathUrl')} <a className="underline" target="_blank" rel="noreferrer" href={urls.pathUrl}>{urls.pathUrl}</a></p>
                 )}
-              </aside>
+              </SettingsCard>
             )}
             {domainConfig && <DomainSurfacesPanel orgId={org.id} config={domainConfig} />}
           </div>

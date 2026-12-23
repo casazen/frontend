@@ -2,6 +2,7 @@ import type { AlloggiatiWebStatus } from './alloggiati.types';
 import type { PaymentMethod, PaymentRefund, PaymentRefundStatus } from './payment.types';
 import type { HostExtraOrder } from '@/features/guest-portal/guest-host-extra-model';
 import type { RoutineActionOutcome } from './routine.types';
+import type { BookingLabel } from './booking-label.types';
 import type { OtaReviewReason } from './calendar.types';
 
 export type BookingStatus = 'Pending' | 'Confirmed' | 'CheckedIn' | 'CheckedOut' | 'Cancelled';
@@ -181,6 +182,7 @@ export interface BookingListItem extends Booking {
   paymentState: BookingPaymentState;
   paidAmount?: number | null;
   respondBy?: string | null;
+  labels?: BookingLabel[];
 }
 
 export interface BookingCounts {
@@ -198,6 +200,7 @@ export interface BookingFilterParams {
   channel?: string;
   origin?: string;
   checkInStatus?: string;
+  labelId?: string;
   arrivalFrom?: string;
   arrivalTo?: string;
 }

@@ -69,7 +69,7 @@ describe('BookingFlowPage (casazen/backend#978)', () => {
     expect(arrival).toHaveTextContent(i18n.t('bookingFlow.scheduledCode'));
     expect(arrival).toHaveTextContent(i18n.t('bookingFlow.noShowHelp'));
     expect(screen.getByTestId('booking-flow-step-departure')).toHaveTextContent(i18n.t('bookingFlow.steps.departure.agreed'));
-    fireEvent.click(screen.getByTestId('booking-flow-switch-arrival'));
+    fireEvent.click(screen.getByTestId('booking-flow-arrival-Manual'));
     expect(arrival).toHaveTextContent(i18n.t('bookingFlow.steps.arrival.manual'));
     expect(arrival).not.toHaveTextContent(i18n.t('bookingFlow.noShowHelp'));
   });
@@ -83,19 +83,19 @@ describe('BookingFlowPage (casazen/backend#978)', () => {
       expect(screen.getByTestId(`booking-flow-step-${step}`)).toBeInTheDocument();
     }
     for (const step of ['checkInLink', 'arrival', 'departure', 'propertyReady']) {
-      expect(screen.getByTestId(`booking-flow-switch-${step}`)).toHaveAttribute('data-state', 'checked');
+      expect(screen.getByTestId(`booking-flow-${step}-Automatic`)).toHaveAttribute('aria-pressed', 'true');
     }
-    expect(screen.queryByTestId('booking-flow-switch-alloggiati')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('booking-flow-mode-alloggiati')).not.toBeInTheDocument();
     expect(screen.getByTestId('booking-flow-days')).toHaveValue(3);
-    expect(screen.getByTestId('booking-flow-save')).toBeDisabled();
+    expect(screen.getByTestId('sheet-save')).toBeDisabled();
   });
 
   it('BookingFlowPage_LinkSwitchedToManual_SavesItAndHidesTheDays', async () => {
     renderPage();
 
-    fireEvent.click(await screen.findByTestId('booking-flow-switch-checkInLink'));
+    fireEvent.click(await screen.findByTestId('booking-flow-checkInLink-Manual'));
     expect(screen.queryByTestId('booking-flow-days')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('booking-flow-save'));
+    fireEvent.click(screen.getByTestId('sheet-save'));
 
     await waitFor(() => expect(bookingFlowSettingsApi.update).toHaveBeenCalledWith(expect.objectContaining({ checkInLinkMode: 'Manual', arrivalMode: 'Automatic' })));
   });
@@ -105,7 +105,7 @@ describe('BookingFlowPage (casazen/backend#978)', () => {
 
     fireEvent.change(await screen.findByTestId('booking-flow-days'), { target: { value: '9' } });
 
-    expect(screen.getByTestId('booking-flow-save')).toBeDisabled();
+    expect(screen.getByTestId('sheet-save')).toBeDisabled();
     expect(bookingFlowSettingsApi.update).not.toHaveBeenCalled();
   });
 
@@ -113,7 +113,7 @@ describe('BookingFlowPage (casazen/backend#978)', () => {
     renderPage([contextOf('short-rent', 'property_manager')]);
 
     expect(await screen.findByTestId('booking-flow-read-only')).toBeInTheDocument();
-    expect(screen.queryByTestId('booking-flow-save')).not.toBeInTheDocument();
-    expect(screen.getByTestId('booking-flow-switch-arrival')).toBeDisabled();
+    expect(screen.queryByTestId('sheet-save')).not.toBeInTheDocument();
+    expect(screen.getByTestId('booking-flow-arrival-Manual')).toBeDisabled();
   });
 });

@@ -385,8 +385,8 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
   }
   return (
     <div className="space-y-4">
-      <section className={section}>
-        <h2 className="flex items-center gap-2 text-xl font-semibold">
+      <section className={scope === 'customer' ? 'space-y-3 rounded-lg border bg-card px-4 pb-4 sm:px-5' : section}>
+        <h2 className={scope === 'customer' ? '-mx-4 flex items-center gap-2 border-b px-4 py-3.5 text-base font-semibold sm:-mx-5 sm:px-5' : 'flex items-center gap-2 text-xl font-semibold'}>
           <FileText aria-hidden size={20} />
           {t(scope === 'supplier' ? 'platformFiscal.supplierInvoices' : staff ? 'platformFiscal.register' : 'platformFiscal.mine')}
         </h2>

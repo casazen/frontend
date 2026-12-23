@@ -1,11 +1,16 @@
+import { useContext } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { SettingsPageHeadingContext } from '@/contexts/settings-page-heading-context';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { isOrgBillingAdmin, ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 
 export function BookingSiteNav() {
   const { t } = useTranslation();
   const { contexts, hasPermission } = useWorkspace();
+  const inSettings = useContext(SettingsPageHeadingContext) !== null;
+  // The menu of the section, inside Impostazioni, already lists the same pages.
+  if (inSettings) return null;
   if (!isOrgBillingAdmin(contexts) || !hasPermission?.('short-rent', ORG_BILLING_ADMIN_PERMISSION)) return null;
   const links = [
     ['vetrina', 'directBooking.sections.site'],

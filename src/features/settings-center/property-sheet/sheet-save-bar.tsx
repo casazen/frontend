@@ -11,6 +11,7 @@ interface SheetSaveBarProps {
   error?: string | null;
   lastChange?: SettingsLastChange | null;
   saveBlocked?: boolean;
+  saveLabel?: string;
 }
 
 function useLastChangeText(lastChange: SettingsLastChange | null | undefined) {
@@ -22,7 +23,7 @@ function useLastChangeText(lastChange: SettingsLastChange | null | undefined) {
   return name ? t('propertySheet.save.lastChangeBy', { name, date }) : t('propertySheet.save.lastChange', { date });
 }
 
-export function SheetSaveBar({ changes, saving, onCancel, onSave, error, lastChange, saveBlocked = false }: SheetSaveBarProps) {
+export function SheetSaveBar({ changes, saving, onCancel, onSave, error, lastChange, saveBlocked = false, saveLabel }: SheetSaveBarProps) {
   const { t } = useTranslation();
   const dirty = changes.length > 0;
   const lastChangeText = useLastChangeText(lastChange);
@@ -49,7 +50,7 @@ export function SheetSaveBar({ changes, saving, onCancel, onSave, error, lastCha
       <div className="flex w-full gap-2 sm:w-auto">
         <Button type="button" variant="outline" className="flex-1 sm:flex-none" disabled={!dirty || saving} onClick={onCancel}>{t('common.cancel')}</Button>
         <Button type="button" className="flex-1 sm:flex-none" disabled={!dirty || saving || saveBlocked} onClick={onSave} data-testid="sheet-save">
-          {t(saving ? 'propertySheet.save.saving' : 'propertySheet.save.save')}
+          {saving ? t('propertySheet.save.saving') : saveLabel ?? t('propertySheet.save.save')}
         </Button>
       </div>
     </div>

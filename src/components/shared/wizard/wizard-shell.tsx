@@ -18,6 +18,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Stepper } from "@/components/ui/stepper";
+import { StepChips } from "./step-chips";
 import { SaveIndicator } from "@/components/shared/save-indicator";
 import { WizardConflictDialog } from "@/components/shared/wizard-conflict-dialog";
 import { FROM_WIDE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
@@ -131,6 +132,8 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
    * screen, where the last step has the summary.
    */
   aside?: (stepId: string) => React.ReactNode;
+  /** `cards` draws the steps as chips over the card of the step, the buttons under it and `aside` in a column beside, from `lg`. */
+  layout?: "page" | "cards";
   testIds?: Partial<WizardTestIds>;
   className?: string;
 }
@@ -238,6 +241,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   belowFooter,
   navigationDisabled,
   aside,
+  layout = "page",
   testIds,
   className,
   draftState: draft,
@@ -471,11 +475,14 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const showSummary = failedStepId === step.id && problems.length > 0;
   const finishMessage = finishError ? (getProblemMessage(finishError, t) ?? finishFailedMessage ?? t("wizard.errors.finishFailed")) : null;
   const stepperSteps = steps.map(({ id: stepId, label }) => ({ id: stepId, label }));
+  const cards = layout === "cards";
   const selectStep = navigationDisabled ? undefined : (index: number) => goTo(steps[index].id);
 
   return (
-    <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", wide && WIDE_COLUMNS, className)}>
-      <div data-guide="wizard" className="min-w-0 rounded-lg border bg-card text-card-foreground">
+    <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", cards ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : wide && WIDE_COLUMNS, className)}>
+      <div className={cn(cards && "min-w-0 space-y-3")}>
+      {cards && <StepChips steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
+      <div data-guide="wizard" className={cn("min-w-0 text-card-foreground", !cards && "rounded-lg border bg-card")}>
         {showResume && draft.restored && (
           <Alert
             variant="info"
@@ -509,7 +516,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </Alert>
         )}
 
-        {focusForms ? (
+        {cards ? null : focusForms ? (
           <details key={step.id} className="rounded-t-2xl border-b px-4 py-2">
             <summary className="min-h-11 cursor-pointer content-center text-sm font-medium focus-visible:outline-ring">
               {t("ui.stepper.stepOf", { current: stepIndex + 1, total: steps.length })}
@@ -518,14 +525,14 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </details>
         ) : wide ? null : <Stepper className="rounded-t-2xl border-b bg-muted/45 px-3 py-3 sm:px-6 sm:py-4" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
 
-        <div className="min-w-0 space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8">
+        <div className={cn("min-w-0", cards ? "space-y-1 rounded-t-lg border bg-card px-4 py-3.5 sm:px-5" : "space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8")}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-3xl">
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className={cn("break-words font-semibold outline-none", cards ? "text-base" : "text-2xl leading-tight tracking-tight sm:text-3xl")}>
               {step.title}
             </h2>
             {step.headingAction}
           </div>
-          {step.purpose && <p className="max-w-prose break-words text-base leading-relaxed text-muted-foreground">{step.purpose}</p>}
+          {step.purpose && <p className={cn("break-words text-muted-foreground", cards ? "text-sm" : "max-w-prose text-base leading-relaxed")}>{step.purpose}</p>}
         </div>
 
         <FormProvider {...form}>
@@ -534,7 +541,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
               id={formId}
               noValidate
               aria-labelledby={titleId}
-              className="mx-3 min-w-0 space-y-6 pb-6 sm:mx-6 max-md:[&_[aria-invalid=true]]:scroll-mb-40"
+              className={cn("min-w-0 space-y-6", cards ? "rounded-b-lg border border-t-0 bg-card p-4 sm:p-5" : "mx-3 pb-6 sm:mx-6", "max-md:[&_[aria-invalid=true]]:scroll-mb-40")}
               onBlur={serverOn ? draft.onBlur : undefined}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -576,7 +583,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </WizardContext.Provider>
         </FormProvider>
 
-        <div className={FOOTER}>
+        <div className={cn(FOOTER, cards && "md:border-0 md:bg-transparent md:px-0 md:pb-0")}>
           <div className="flex flex-wrap items-center gap-2">
             {stepIndex > 0 ? (
               <Button
@@ -593,7 +600,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
             ) : onExit ? (
               <Button
                 type="button"
-                variant="ghost"
+                variant={cards ? "outline" : "ghost"}
                 data-testid={ids.exit}
                 className={BUTTON}
                 onClick={() => {
@@ -646,8 +653,15 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </FormProvider>
         ) : null}
       </div>
+      </div>
 
-      {wide ? (
+      {cards ? (
+        aside && (
+          <FormProvider {...form}>
+            <WizardContext.Provider value={context}><div className="min-w-0 space-y-4">{aside(step.id)}</div></WizardContext.Provider>
+          </FormProvider>
+        )
+      ) : wide ? (
         <div className={STEPS_COLUMN}>
           <Stepper orientation="vertical" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />
           {aside ? (
