@@ -1,18 +1,14 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { RefreshCw } from 'lucide-react';
+import { CalendarDays, RefreshCw } from 'lucide-react';
 import { ChannelChip as SharedChannelChip } from '@/components/shared/channel-chip';
 import { Button } from '@/components/ui/button';
-import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/compliance-row';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
-import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyTabPath } from '@/features/properties/properties-paths';
 import { translateErrorCode } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import type { PropertyIcalFeedChannel } from '@/types/property-ical';
 import { feedHealth, needsCheck, updatedWhen, type CalendarRow, type FeedRow } from './lib/calendar-rows';
-
-const THUMB = 'size-9 rounded-xl [&_svg]:size-[18px]';
 
 function ChannelChip({ channel }: { channel: PropertyIcalFeedChannel }) {
   const { t } = useTranslation();
@@ -21,40 +17,36 @@ function ChannelChip({ channel }: { channel: PropertyIcalFeedChannel }) {
 
 interface CalendarRowItemProps {
   row: CalendarRow;
-  photoUrls?: readonly string[];
   staleAfterMinutes: number;
   now: Date;
   canWrite: boolean;
   requested: boolean;
   onSync: (row: FeedRow) => void;
-  grouped?: boolean;
 }
 
-export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWrite, requested, onSync, grouped }: CalendarRowItemProps) {
+export function CalendarRowItem({ row, staleAfterMinutes, now, canWrite, requested, onSync }: CalendarRowItemProps) {
   const { t, i18n } = useTranslation();
 
   if (row.kind === 'none') {
     const connect = t('channels.connect');
     return (
-      <ComplianceRow
-        media={<PropertyThumb photoUrls={photoUrls} className={THUMB} />}
-        title={row.propertyName}
-        sub={t('channels.none')}
-        testId="channels-row"
-        action={
-          canWrite ? (
-            <Button asChild variant="outline" size="sm" className={ROW_BUTTON}>
-              <Link
-                to={propertyTabPath(row.propertyId, 'ical')}
-                aria-label={t('dashboard.row.actionFor', { action: connect, name: row.propertyName })}
-                data-testid="channels-connect"
-              >
-                {connect}
-              </Link>
-            </Button>
-          ) : undefined
-        }
-      />
+      <li className="flex min-w-0 flex-wrap items-center gap-3 px-4 py-3 sm:px-5" data-testid="channels-row">
+        <p className="flex min-w-0 items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+          <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+          {t('channels.none')}
+        </p>
+        {canWrite && (
+          <Button asChild size="sm" className="min-h-11">
+            <Link
+              to={propertyTabPath(row.propertyId, 'ical')}
+              aria-label={t('dashboard.row.actionFor', { action: connect, name: row.propertyName })}
+              data-testid="channels-connect"
+            >
+              {connect}
+            </Link>
+          </Button>
+        )}
+      </li>
     );
   }
 
@@ -71,12 +63,10 @@ export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWri
   const check = !paused && needsCheck(health);
 
   return (
-    <li className={cn('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-s-2 border-transparent px-4 py-3',
+    <li className={cn('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-s-2 border-transparent px-4 py-3 sm:px-5',
       check && 'border-s-warning bg-warning-soft/40')} data-testid="channels-row">
       <div className="flex min-w-0 items-center gap-3">
-        {!grouped && <PropertyThumb photoUrls={photoUrls} className={THUMB} />}
         <div className="min-w-0 space-y-1">
-          {!grouped && <p className="font-semibold">{row.propertyName}</p>}
           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
             <ChannelChip channel={feed.channel} />
             <span className="break-words">{feed.label}</span>
@@ -101,7 +91,7 @@ export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWri
               </Link>
             </Button>
           )}
-          <Button type="button" variant="ghost" size="sm" className="min-h-11" disabled={syncing} onClick={() => onSync(row)}
+          <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={syncing} onClick={() => onSync(row)}
             aria-label={t('dashboard.row.actionFor', { action: syncLabel, name })} data-testid="channels-sync">
             <RefreshCw aria-hidden="true" className={cn('mr-2 size-4 shrink-0', syncing && 'animate-spin motion-reduce:animate-none')} />
             {syncLabel}

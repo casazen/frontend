@@ -2,17 +2,20 @@ import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
-import { PageHeader } from '@/components/layout/page-header';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { useProperties } from '@/queries/use-properties';
-import { useDeletePropertyGroup, usePropertyGroups, useSavePropertyGroup } from '@/queries/use-property-sheet';
+import { useDeletePropertyGroup, usePropertyGroups, useSavePlannerIdentities, useSavePropertyGroup } from '@/queries/use-property-sheet';
 import type { Property } from '@/types';
 import type { PropertyGroup } from '@/types/property-sheet.types';
-import { propertySheetPath } from '../property-sheet/property-sheet-model';
+import { SettingsTable } from '../components/settings-table';
+import { SHORT_CODE_PATTERN, normalizeShortCode, propertySheetPath } from '../property-sheet/property-sheet-model';
+import { SheetSaveBar } from '../property-sheet/sheet-save-bar';
 import { isAxiosError } from 'axios';
 
 const DEFAULT_COLOR = '#2F6F73';
@@ -45,78 +48,125 @@ export function PropertyGroupsPage() {
   const sorted = [...(groups.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
 
   return (
-    <div className="space-y-6" data-testid="settings-property-groups">
-      <PageHeader title={t('settingsCenter.pages.properties_groups.title')} description={t('settingsCenter.groups.description')} />
+    <div className="space-y-4" data-testid="settings-property-groups">
+      <SettingsCard title={t('settingsCenter.groups.title')}>
+        {groups.isPending ? (
+          <p role="status" className="text-sm text-muted-foreground">{t('settingsCenter.groups.loading')}</p>
+        ) : groups.isError ? (
+          <Alert variant="danger" data-testid="property-groups-error"
+            action={<Button variant="outline" size="sm" onClick={() => void groups.refetch()}>{t('settingsCenter.groups.retry')}</Button>}>
+            {t('settingsCenter.groups.loadError')}
+          </Alert>
+        ) : (
+          <>
+            {sorted.length === 0 && !creating ? (
+              <p className="text-sm text-muted-foreground" data-testid="property-groups-empty">{t('settingsCenter.groups.empty')}</p>
+            ) : (
+              <ul className="divide-y">
+                {sorted.map((group) => (
+                  <GroupRow key={group.id} group={group} properties={list.filter((property) => property.groupId === group.id)} canWrite={canWrite} />
+                ))}
+              </ul>
+            )}
+            {creating && <GroupForm onDone={() => setCreating(false)} />}
+          </>
+        )}
+        {canWrite && !creating && (
+          <Button variant="outline" onClick={() => setCreating(true)} data-testid="property-groups-new">
+            <Plus aria-hidden="true" className="size-4" />
+            {t('settingsCenter.groups.new')}
+          </Button>
+        )}
+      </SettingsCard>
 
-      <section aria-labelledby="property-groups-title" className="rounded-xl border bg-card">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
-          <div>
-            <h2 id="property-groups-title" className="text-base font-semibold">{t('settingsCenter.groups.title')}</h2>
-            <p className="text-sm text-muted-foreground">{t('settingsCenter.groups.hint')}</p>
-          </div>
-          {canWrite && !creating && (
-            <Button variant="outline" onClick={() => setCreating(true)} data-testid="property-groups-new">
-              <Plus aria-hidden="true" className="size-4" />
-              {t('settingsCenter.groups.new')}
-            </Button>
-          )}
-        </header>
-        <div className="space-y-3 px-5 py-4">
-          {groups.isPending ? (
-            <p role="status" className="text-sm text-muted-foreground">{t('settingsCenter.groups.loading')}</p>
-          ) : groups.isError ? (
-            <Alert variant="danger" data-testid="property-groups-error"
-              action={<Button variant="outline" size="sm" onClick={() => void groups.refetch()}>{t('settingsCenter.groups.retry')}</Button>}>
-              {t('settingsCenter.groups.loadError')}
-            </Alert>
-          ) : (
-            <>
-              {creating && <GroupForm onDone={() => setCreating(false)} />}
-              {sorted.length === 0 && !creating ? (
-                <p className="text-sm text-muted-foreground" data-testid="property-groups-empty">{t('settingsCenter.groups.empty')}</p>
-              ) : (
-                <ul className="divide-y">
-                  {sorted.map((group) => (
-                    <GroupRow key={group.id} group={group} properties={list.filter((property) => property.groupId === group.id)} canWrite={canWrite} />
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
-        </div>
-      </section>
-
-      <section aria-labelledby="property-codes-title" className="rounded-xl border bg-card">
-        <header className="border-b px-5 py-4">
-          <h2 id="property-codes-title" className="text-base font-semibold">{t('settingsCenter.groups.codesTitle')}</h2>
-          <p className="text-sm text-muted-foreground">{t('settingsCenter.groups.codesHint')}</p>
-        </header>
-        <div className="px-5 py-4">
-          {properties.isPending ? (
-            <p role="status" className="text-sm text-muted-foreground">{t('settingsCenter.groups.loading')}</p>
-          ) : list.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('settingsCenter.groups.noProperties')}</p>
-          ) : (
-            <ul className="divide-y" data-testid="property-codes">
-              {list.map((property) => (
-                <li key={property.id} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm">
-                  <span className="min-w-0 truncate font-medium">{property.name}</span>
-                  <span className="flex shrink-0 items-center gap-3">
-                    {property.shortCode
-                      ? <span className="rounded-md border px-2 py-0.5 font-mono text-xs font-semibold">{property.shortCode}</span>
-                      : <span className="text-muted-foreground">{t('settingsCenter.groups.noCode')}</span>}
-                    <Link to={propertySheetPath(property.id)} className="inline-flex min-h-11 items-center font-medium text-primary-text hover:underline"
-                      aria-label={t('settingsCenter.groups.configureAria', { name: property.name })}>
-                      {t('settingsCenter.configure')}
-                    </Link>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+      {properties.isPending ? (
+        <p role="status" className="text-sm text-muted-foreground">{t('settingsCenter.groups.loading')}</p>
+      ) : properties.isError ? (
+        <Alert variant="danger" action={<Button variant="outline" size="sm" onClick={() => void properties.refetch()}>{t('settingsCenter.groups.retry')}</Button>}>
+          {t('settingsCenter.cleaning.loadError')}
+        </Alert>
+      ) : (
+        <PropertyCodes properties={list} groups={sorted} canWrite={canWrite} />
+      )}
     </div>
+  );
+}
+
+function PropertyCodes({ properties, groups, canWrite }: { properties: Property[]; groups: PropertyGroup[]; canWrite: boolean }) {
+  const { t } = useTranslation();
+  const errorText = useGroupError();
+  const save = useSavePlannerIdentities();
+  const [draft, setDraft] = useState<Record<string, { shortCode?: string; groupId?: string }>>({});
+  const codeOf = (property: Property) => draft[property.id]?.shortCode ?? property.shortCode ?? '';
+  const groupOf = (property: Property) => draft[property.id]?.groupId ?? property.groupId ?? '';
+  const changed = properties.filter((property) => codeOf(property) !== (property.shortCode ?? '') || groupOf(property) !== (property.groupId ?? ''));
+  const errorOf = (property: Property) => {
+    const code = codeOf(property);
+    if (code === '') return undefined;
+    if (!SHORT_CODE_PATTERN.test(code)) return t('settingsCenter.groups.errors.code');
+    return properties.some((other) => other.id !== property.id && codeOf(other) === code) ? t('settingsCenter.groups.errors.codeTaken', { code }) : undefined;
+  };
+  const edit = (id: string, patch: { shortCode?: string; groupId?: string }) => setDraft((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
+  const submit = () => save.mutate(changed.map((property) => ({
+    id: property.id,
+    body: { shortCode: codeOf(property) || null, plannerName: property.plannerName ?? null, groupId: groupOf(property) || null },
+  })));
+
+  return (
+    <>
+      <SettingsCard title={t('settingsCenter.groups.codesTitle')} description={t('settingsCenter.groups.codesHint')}>
+        {properties.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('settingsCenter.groups.noProperties')}</p>
+        ) : (
+          <SettingsTable
+            label={t('settingsCenter.groups.codesTitle')}
+            testId="property-codes"
+            rows={properties}
+            rowKey={(property) => property.id}
+            columns={[
+              { id: 'property', label: t('settingsCenter.cleaning.columns.property'), render: (property) => <Link to={propertySheetPath(property.id)} className="hover:underline">{property.name}</Link> },
+              {
+                id: 'code',
+                label: t('settingsCenter.groups.code'),
+                render: (property) => {
+                  const error = errorOf(property);
+                  return (
+                    <span className="grid gap-1">
+                      <Input value={codeOf(property)} maxLength={4} disabled={!canWrite} className="w-28 font-mono uppercase"
+                        aria-label={t('settingsCenter.groups.codeAria', { name: property.name })} aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? `code-error-${property.id}` : undefined}
+                        onChange={(event) => edit(property.id, { shortCode: normalizeShortCode(event.target.value) })} data-testid={`property-code-${property.id}`} />
+                      {error && <span id={`code-error-${property.id}`} className="text-xs text-destructive">{error}</span>}
+                    </span>
+                  );
+                },
+              },
+              {
+                id: 'group',
+                label: t('settingsCenter.groups.group'),
+                render: (property) => (
+                  <Select value={groupOf(property)} disabled={!canWrite} wrapperClassName="max-w-64" aria-label={t('settingsCenter.groups.groupAria', { name: property.name })}
+                    onChange={(event) => edit(property.id, { groupId: event.target.value })} data-testid={`property-group-of-${property.id}`}>
+                    <option value="">{t('settingsCenter.groups.noGroup')}</option>
+                    {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+                  </Select>
+                ),
+              },
+            ]}
+          />
+        )}
+      </SettingsCard>
+      {canWrite && properties.length > 0 && (
+        <SheetSaveBar
+          changes={changed.map((property) => property.name)}
+          saving={save.isPending}
+          saveBlocked={changed.some((property) => errorOf(property))}
+          onCancel={() => setDraft({})}
+          onSave={submit}
+          error={save.isError ? errorText(save.error) : null}
+        />
+      )}
+    </>
   );
 }
 

@@ -178,7 +178,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
       expect(screen.getByTestId('assistant-hours-from')).toHaveValue('09:00');
 
       fireEvent.change(screen.getByTestId('assistant-signature'), { target: { value: 'Sofia e Luca' } });
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
       await waitFor(() =>
         expect(assistantSettingsApi.saveRules).toHaveBeenCalledWith({
@@ -209,7 +209,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
       renderPage();
 
       fireEvent.click(await screen.findByTestId('assistant-any-time'));
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
       await waitFor(() => expect(assistantSettingsApi.saveRules).toHaveBeenCalledWith(expect.objectContaining({ hoursFrom: null, hoursTo: null })));
     });
@@ -219,7 +219,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
 
       fireEvent.click(await screen.findByTestId('assistant-language-it'));
       fireEvent.click(screen.getByTestId('assistant-language-en'));
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
       expect(await screen.findByText('Scegli almeno una lingua.')).toBeInTheDocument();
       expect(assistantSettingsApi.saveRules).not.toHaveBeenCalled();
@@ -232,7 +232,7 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
       expect(await screen.findByTestId('assistant-rules-read-only')).toHaveTextContent('le cambia solo l’amministratore dell’organizzazione');
       expect(screen.getByTestId('assistant-signature')).toBeDisabled();
       expect(screen.getByTestId('assistant-enabled-switch')).toBeDisabled();
-      expect(screen.queryByTestId('assistant-rules-save')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('sheet-save')).not.toBeInTheDocument();
       expect(assistantSettingsApi.saveRules).not.toHaveBeenCalled();
     });
 
@@ -258,9 +258,9 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
       renderPage();
 
       fireEvent.change(await screen.findByTestId('assistant-signature'), { target: { value: 'Altro' } });
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
-      expect(await screen.findByTestId('assistant-rules-save-error')).toHaveTextContent('Qualcuno ha cambiato le istruzioni dell’assistente');
+      await waitFor(() => expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Qualcuno ha cambiato le istruzioni dell’assistente'));
     });
 
     it('rulesForm_RulesChangedBySomebodyElseWhileTheFormWasOpen_AreNotOverwrittenInSilence', async () => {
@@ -269,13 +269,13 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
 
       fireEvent.change(await screen.findByTestId('assistant-signature'), { target: { value: 'Sofia e Luca' } });
       vi.mocked(assistantSettingsApi.getRules).mockResolvedValue(other);
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
-      expect(await screen.findByTestId('assistant-rules-save-error')).toHaveTextContent('non è stato salvato nulla');
+      await waitFor(() => expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('non è stato salvato nulla'));
       expect(assistantSettingsApi.saveRules).not.toHaveBeenCalled();
       await waitFor(() => expect(screen.getByTestId('assistant-tone-Formal')).toHaveAttribute('aria-pressed', 'true'));
       expect(screen.getByTestId('assistant-signature')).toHaveValue('Sofia');
-      expect(screen.getByTestId('assistant-rules-save-error')).toBeInTheDocument();
+      expect(within(screen.getByTestId('sheet-save-bar')).getByRole('alert')).toBeInTheDocument();
     });
 
     it('rulesForm_TwoSavesThatMeetAtTheSameMoment_KeepTheRefusalOnTheScreenAfterTheReadingAgainBringsOtherValues', async () => {
@@ -286,11 +286,11 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
 
       fireEvent.change(await screen.findByTestId('assistant-signature'), { target: { value: 'Sofia e Luca' } });
       vi.mocked(assistantSettingsApi.getRules).mockResolvedValueOnce(RULES).mockResolvedValue(other);
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
       await waitFor(() => expect(assistantSettingsApi.saveRules).toHaveBeenCalledTimes(1));
       await waitFor(() => expect(screen.getByTestId('assistant-signature')).toHaveValue('Altro amministratore'));
-      expect(screen.getByTestId('assistant-rules-save-error')).toHaveTextContent('Qualcuno ha cambiato le istruzioni dell’assistente');
+      expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Qualcuno ha cambiato le istruzioni dell’assistente');
     });
 
     it('rulesForm_OnlyTheVersionOfTheInstructionsMoved_IsNoConflictAndTheSaveGoesOut', async () => {
@@ -299,10 +299,10 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
 
       fireEvent.change(await screen.findByTestId('assistant-signature'), { target: { value: 'Sofia e Luca' } });
       vi.mocked(assistantSettingsApi.getRules).mockResolvedValue({ ...RULES, instructionVersion: 9 });
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
       await waitFor(() => expect(assistantSettingsApi.saveRules).toHaveBeenCalledWith(expect.objectContaining({ signature: 'Sofia e Luca' })));
-      expect(screen.queryByTestId('assistant-rules-save-error')).not.toBeInTheDocument();
+      expect(within(screen.getByTestId('sheet-save-bar')).queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('rulesForm_RulesThatCannotBeReadAgainBeforeTheSave_AreNotSavedOver', async () => {
@@ -310,9 +310,9 @@ describe('the settings of the assistant (E05/F05/US04/T02)', () => {
 
       fireEvent.change(await screen.findByTestId('assistant-signature'), { target: { value: 'Sofia e Luca' } });
       vi.mocked(assistantSettingsApi.getRules).mockRejectedValue(httpError(500));
-      fireEvent.click(screen.getByTestId('assistant-rules-save'));
+      fireEvent.click(screen.getByTestId('sheet-save'));
 
-      expect(await screen.findByTestId('assistant-rules-save-error')).toHaveTextContent('Non è stato possibile salvare le regole');
+      await waitFor(() => expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Non è stato possibile salvare le regole'));
       expect(assistantSettingsApi.saveRules).not.toHaveBeenCalled();
     });
 

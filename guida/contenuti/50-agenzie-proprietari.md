@@ -123,6 +123,8 @@ Cosa fa CasaZen da sola: quando l'agenzia pubblica un rendiconto, il proprietari
 
 Quello che il proprietario non può fare: modificare un rendiconto, vedere i dati di altri proprietari o degli ospiti, o aprire pagine dell'agenzia.
 
+**Cosa vede il proprietario.** Se la funzione è attiva, in **Impostazioni › Proprietari e rendicontazione › Portale proprietari** titolare e amministratori accendono o spengono quattro voci: prenotazioni, rendiconti e distinte, documenti dell'immobile, messaggi con l'agenzia. Una voce spenta sparisce subito dal portale di tutti i proprietari e dei loro contatti; i documenti restano in archivio. Lì scegli anche la lingua del portale per chi inviti.
+
 ### Il lato dell'agenzia di messaggi, documenti e soggiorni dei proprietari
 Il proprietario può scrivere all'agenzia, chiedere un soggiorno nel proprio immobile e ricevere documenti. Nell'app dell'agenzia, per ora, questa parte si vede solo come avviso nel «Da fare» (per esempio «Soggiorno del proprietario da decidere» o «Documento del proprietario in scadenza»). Una schermata dove l'agenzia legge e risponde ai messaggi, carica documenti o decide le richieste dentro CasaZen **non è ancora disponibile**.
 

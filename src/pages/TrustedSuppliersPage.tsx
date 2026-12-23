@@ -1,4 +1,4 @@
-import { MailPlus, UserCog } from 'lucide-react';
+import { MailPlus, Pencil, Search, UserCog } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Monogram } from '@/components/shared/monogram';
@@ -64,6 +64,7 @@ function SupplierSettingsDialog({ supplier, delegationAvailable }: { supplier: T
     }}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" data-testid={`edit-supplier-${supplier.id}`}>
+          <Pencil aria-hidden="true" className="size-4" />
           {t('common.edit')}
         </Button>
       </DialogTrigger>
@@ -199,6 +200,13 @@ export function TrustedSuppliersPage() {
         title={flags.supplierPortalLayout ? t('nav.trustedSuppliers') : t('supplier.trusted.title')}
         description={t('supplier.trusted.description')}
         action={
+          <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/app/short-rent/marketplace/search">
+              <Search aria-hidden="true" className="size-4" />
+              {t('supplier.trusted.browseMarketplace')}
+            </Link>
+          </Button>
           <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
             <DialogTrigger asChild>
               <Button ref={inviteButton} data-testid="invite-supplier-button"><MailPlus aria-hidden="true" className="size-4" />{t('supplier.trusted.invite')}</Button>
@@ -280,12 +288,9 @@ export function TrustedSuppliersPage() {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         }
       />
-
-      <Button variant="outline" asChild>
-        <a href="/app/short-rent/marketplace/search">{t('supplier.trusted.browseMarketplace')}</a>
-      </Button>
 
       {!suppliers || suppliers.length === 0 ? (
         <Card data-testid="trusted-suppliers-empty">
@@ -294,14 +299,14 @@ export function TrustedSuppliersPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="space-y-4">
           {suppliers.map((supplier) => (
             <Card key={supplier.id} data-testid={`supplier-card-${supplier.id}`}>
               <CardHeader>
-                <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <Monogram name={supplier.supplierName || supplier.supplierOrgId} className="mb-2 size-9 rounded-xl text-xs" />
-                    <CardTitle className="break-words text-lg">
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
+                  <Monogram name={supplier.supplierName || supplier.supplierOrgId} className="size-9 shrink-0 rounded-full text-xs" />
+                  <div className="min-w-0 flex-1 basis-48 space-y-0.5">
+                    <CardTitle className="break-words text-base">
                       {supplier.supplierName || t('supplier.trusted.supplierLabel', { id: supplier.supplierOrgId })}
                     </CardTitle>
                     <CardDescription>
@@ -334,23 +339,23 @@ export function TrustedSuppliersPage() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">
+              <CardContent className="space-y-3">
+                <p className="text-sm">
                   {t(supplier.autoAcceptEnabled ? 'supplier.trusted.autoAcceptOn' : 'supplier.trusted.autoAcceptOff')}
                 </p>
                 {delegationAvailable && (
-                  <p className="text-sm text-muted-foreground" data-testid={`delegated-access-status-${supplier.id}`}>
+                  <p className="text-sm" data-testid={`delegated-access-status-${supplier.id}`}>
                     {t(supplier.delegatedAccessEnabled ? 'supplier.trusted.delegatedAccessOn' : 'supplier.trusted.delegatedAccessOff')}
                   </p>
                 )}
                 {supplier.assignedPropertyIds.length > 0 && (
                   <div className="space-y-2">
-                    <Label>{t('supplier.trusted.assignedProperties')}</Label>
+                    <p className="sr-only">{t('supplier.trusted.assignedProperties')}</p>
                     <div className="flex flex-wrap gap-2">
                       {supplier.assignedPropertyIds.map((propertyId) => (
                         <span
                           key={propertyId}
-                          className="inline-flex max-w-full items-center gap-1 break-all rounded-md bg-muted px-2 py-1 text-xs"
+                          className="inline-flex max-w-full items-center gap-1 break-words rounded-full border px-3 py-1 text-xs font-medium"
                           data-testid={`property-${propertyId}`}
                         >
                           <PropertyThumb photoUrls={propertiesById.get(propertyId)?.photoUrls} className="h-4 w-5 rounded-sm [&_svg]:size-3" />

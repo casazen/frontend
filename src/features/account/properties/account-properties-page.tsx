@@ -8,6 +8,7 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { Button } from '@/components/ui/button';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { houseGuidePath } from '@/features/properties/properties-paths';
@@ -99,6 +100,8 @@ export function AccountPropertiesPage() {
     [setResponsible],
   );
   const onAdd = useMemo(() => (rights.shortWrite || rights.longWrite ? () => setAdding(true) : undefined), [rights.shortWrite, rights.longWrite]);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const viewSwitch = <PropertyViewSwitch current="access" />;
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const canOpen = useCommercialRouteAccess();
@@ -134,8 +137,6 @@ export function AccountPropertiesPage() {
         primary={onAdd ? { label: t('accountProperties.add.button'), icon: Plus, onClick: onAdd, testId: 'account-property-add' } : undefined}
       />
 
-      <PropertyViewSwitch current="access" />
-
       {unavailable ? (
         <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-foreground/70" data-testid="account-properties-unavailable">
           <p className="min-w-0 break-words">{t('accountProperties.unavailable')}</p>
@@ -145,6 +146,7 @@ export function AccountPropertiesPage() {
         </div>
       ) : null}
 
+      {isPhone && viewSwitch}
       <ListView
         list={list}
         rows={data.rows ?? []}
@@ -155,6 +157,7 @@ export function AccountPropertiesPage() {
         onRetry={data.refetch}
         viewsScope={viewsScope}
         testId="account-properties-list"
+        filterStart={isPhone ? undefined : viewSwitch}
       />
 
       <PlanFoot />

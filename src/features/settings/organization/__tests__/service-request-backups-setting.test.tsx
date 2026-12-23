@@ -49,6 +49,8 @@ describe('the org switch for backup suppliers (SP-BKP)', () => {
     expect(toggle).toBeChecked();
 
     fireEvent.click(toggle);
+    expect(OrgsApi.updateServiceRequestSettings).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('sheet-save'));
 
     await waitFor(() => expect(OrgsApi.updateServiceRequestSettings).toHaveBeenCalledWith({ useBackupSuppliers: false }));
     await waitFor(() => expect(screen.getByTestId('org-backups-switch')).not.toBeChecked());

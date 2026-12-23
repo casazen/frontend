@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { ChevronDown, ScanFace } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -118,12 +120,19 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
     if (update.isError) update.reset();
   };
 
-  const save = (event: FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     setTried(true);
     if (busy || Object.keys(errors).length > 0 || !isChanged(form, settings)) return;
     update.mutate(requestOf(form));
   };
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    submit();
+  };
+  const initial = formOf(settings);
+  const changes = (['enabled', 'accept', 'escalate', 'attempts'] as const)
+    .filter((key) => form[key] !== initial[key])
+    .map((key) => t(`biometricSettings.${key}.label`));
 
   const errorText = (field: keyof BiometricFormErrors) => {
     const error = shown[field];
@@ -132,8 +141,14 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
   const calibrated = settings.provisional ? undefined : calibratedOn(settings.calibratedAt, i18n.language);
 
   return (
-    <form onSubmit={save} noValidate className="space-y-5" data-testid="biometric-settings-form">
-      <div className="flex items-start justify-between gap-4 rounded-xl bg-muted/40 p-4">
+    <form onSubmit={save} noValidate className="space-y-4" data-testid="biometric-settings-form">
+      {settings.provisional && (
+        <Alert variant="warning" title={t('biometricSettings.provisional.title')} data-testid="biometric-provisional">
+          <span data-testid="biometric-provisional-explain">{t('biometricSettings.provisional.explain')}</span>
+        </Alert>
+      )}
+      <SettingsCard title={t('biometricSettings.cardTitle')}>
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <Label htmlFor="biometric-enabled">{t('biometricSettings.enabled.label')}</Label>
           <p id="biometric-enabled-help" className="break-words text-sm text-foreground/70">
@@ -149,8 +164,7 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
           onCheckedChange={(checked) => edit({ enabled: checked })}
         />
       </div>
-
-      <div className="grid items-start gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-3">
         <Field label={t('biometricSettings.accept.label')} hint={t('biometricSettings.accept.help')} error={errorText('accept')}>
           <Input
             data-testid="biometric-accept"
@@ -164,7 +178,6 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
             onChange={(event) => edit({ accept: event.target.value })}
           />
         </Field>
-
         <Field label={t('biometricSettings.escalate.label')} hint={t('biometricSettings.escalate.help')} error={errorText('escalate')}>
           <Input
             data-testid="biometric-escalate"
@@ -178,13 +191,7 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
             onChange={(event) => edit({ escalate: event.target.value })}
           />
         </Field>
-
-      </div>
-      <p className="text-sm text-foreground/70">
-        {t('biometricSettings.thresholdsRange', { min: boundText(BIOMETRIC_ESCALATE_MIN, i18n.language), max: boundText(BIOMETRIC_ACCEPT_MAX, i18n.language) })}
-      </p>
-
-      <Field label={t('biometricSettings.attempts.label')} hint={t('biometricSettings.attempts.help', { min: BIOMETRIC_ATTEMPTS_MIN, max: BIOMETRIC_ATTEMPTS_MAX })} error={errorText('attempts')}>
+        <Field label={t('biometricSettings.attempts.label')} hint={t('biometricSettings.attempts.help', { min: BIOMETRIC_ATTEMPTS_MIN, max: BIOMETRIC_ATTEMPTS_MAX })} error={errorText('attempts')}>
         <Input
           data-testid="biometric-attempts"
           type="number"
@@ -197,32 +204,29 @@ function BiometricSettingsForm({ settings }: { settings: BiometricSettings }) {
           onChange={(event) => edit({ attempts: event.target.value })}
         />
       </Field>
-
-      {settings.provisional ? (
-        <p className="text-sm text-foreground/70" data-testid="biometric-provisional-explain">
-          {t('biometricSettings.provisional.explain')}
-        </p>
-      ) : calibrated ? (
+      </div>
+      <p className="text-sm text-foreground/70">
+        {t('biometricSettings.thresholdsRange', { min: boundText(BIOMETRIC_ESCALATE_MIN, i18n.language), max: boundText(BIOMETRIC_ACCEPT_MAX, i18n.language) })}
+      </p>
+      {calibrated && (
         <p className="text-sm text-foreground/70" data-testid="biometric-calibrated">
           {t('biometricSettings.calibrated', { date: calibrated })}
         </p>
-      ) : null}
-
+      )}
       {settings.isDefault && (
         <p className="text-sm text-foreground/70" data-testid="biometric-default">
           {t('biometricSettings.defaults')}
         </p>
       )}
-
-      {update.isError && (
-        <Alert variant="danger" data-testid="biometric-save-error">
-          {getProblemMessage(update.error, t) ?? t('biometricSettings.saveFailed')}
-        </Alert>
-      )}
-
-      <Button type="submit" loading={update.isPending} disabled={busy || !isChanged(form, settings)} data-testid="biometric-save">
-        {t('biometricSettings.save')}
-      </Button>
+      </SettingsCard>
+      <SheetSaveBar
+        changes={changes}
+        saving={update.isPending}
+        saveBlocked={busy}
+        onCancel={() => { update.reset(); setForm(formOf(settings)); setTried(false); }}
+        onSave={submit}
+        error={update.isError ? getProblemMessage(update.error, t) ?? t('biometricSettings.saveFailed') : null}
+      />
     </form>
   );
 }
@@ -246,7 +250,7 @@ export function BiometricSettingsCard({ compact = false }: { compact?: boolean }
   if (!available) return null;
 
   const controls = (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       {settings.isError ? (
         <Alert
           variant="danger"
@@ -273,26 +277,21 @@ export function BiometricSettingsCard({ compact = false }: { compact?: boolean }
     </div>
   );
 
+  if (!compact) return <div data-testid="biometric-settings-card">{controls}</div>;
+
   return (
-    <section className="min-w-0 space-y-3 rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="biometric-settings-title" data-testid="biometric-settings-card">
-      <div className="flex flex-wrap items-center gap-2">
-        <ScanFace aria-hidden="true" className="size-5 text-primary-text" />
-        <h2 id="biometric-settings-title" className="font-semibold">{t('biometricSettings.title')}</h2>
-        {!settings.isError && settings.data?.provisional ? (
-          <Badge variant="warning" data-testid="biometric-provisional">{t('biometricSettings.provisional.badge')}</Badge>
-        ) : null}
-      </div>
-      {settings.data && !settings.isError && compact ? (
-        <p className="text-sm">{t(settings.data.enabled ? 'aiSettings.enabledSummary' : 'aiSettings.manualSummary')}</p>
-      ) : <p className="max-w-prose text-sm text-muted-foreground">{t('biometricSettings.description')}</p>}
-      {compact && settings.data && !settings.isError ? (
-        <details className="group">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-primary-text focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-            {t('aiSettings.advancedVerification')}<ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
-          </summary>
-          {controls}
-        </details>
+    <SettingsCard title={t('biometricSettings.title')} testId="biometric-settings-card">
+      {settings.data && !settings.isError ? (
+        <>
+          <p className="text-sm">{t(settings.data.enabled ? 'aiSettings.enabledSummary' : 'aiSettings.manualSummary')}</p>
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-primary-text focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+              {t('aiSettings.advancedVerification')}<ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+            </summary>
+            {controls}
+          </details>
+        </>
       ) : controls}
-    </section>
+    </SettingsCard>
   );
 }

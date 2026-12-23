@@ -18,11 +18,12 @@ export interface ListBulk {
   dialog: ReactNode;
 }
 
-/** The rows chosen together and what is done to them: a selection lasts as long as the search, the filters and the page it was made on. */
-export function useListBulk<Row>(list: ListDefinition<Row>, shown: readonly Row[], state: ListState, onExport?: (rows: Row[]) => void): ListBulk {
+/** The rows chosen together and what is done to them: a selection lasts as long as the search, the filters and the page it was made on.
+ * With `everyPage` the rows of all the pages are here, so turning the page keeps it. */
+export function useListBulk<Row>(list: ListDefinition<Row>, shown: readonly Row[], state: ListState, onExport?: (rows: Row[]) => void, everyPage = false): ListBulk {
   const { t } = useTranslation();
   const bulk = list.bulk ?? [];
-  const scope = JSON.stringify([state.q, state.chip, state.filters, state.page]);
+  const scope = JSON.stringify([state.q, state.chip, state.filters, everyPage ? 1 : state.page]);
   const [selection, setSelection] = useState<{ scope: string; keys: string[] }>({ scope, keys: [] });
   if (selection.scope !== scope) setSelection({ scope, keys: [] });
   const present = new Set(shown.map(list.rowKey));
@@ -32,6 +33,10 @@ export function useListBulk<Row>(list: ListDefinition<Row>, shown: readonly Row[
   const [confirming, setConfirming] = useState<{ action: ListBulkAction<Row>; rows: Row[] } | null>(null);
 
   const run = async (action: ListBulkAction<Row>, on: Row[]) => {
+    if (action.opensPanel) {
+      void action.run(on);
+      return;
+    }
     let outcome: Awaited<ReturnType<ListBulkAction<Row>['run']>>;
     try {
       outcome = await action.run(on);

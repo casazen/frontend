@@ -68,6 +68,8 @@ Per un immobile in Svizzera la tassa di soggiorno non segue le tariffe dei comun
 - **Il comune dell'immobile** si sceglie dall'elenco ufficiale dei comuni nei dati dell'immobile. Senza comune scelto dall'elenco non si applicano le regole della tua regione, l'imposta per codice e il controllo del CIN.
 - **Esenzioni e come è stata riscossa** si indicano per soggiorno (check-in e check-out guidati).
 
+In **Impostazioni › Adempimenti › Imposta di soggiorno** titolare e amministratori vedono le aliquote in uso per ogni comune dei loro immobili, con esenzioni, numero massimo di notti e fonte. Le aliquote si aggiornano con la delibera del comune e non si modificano da lì: se ne manca una puoi segnalarla all'assistenza. Nella stessa pagina leggi chi incassa su ogni canale; dove non è certo, CasaZen lo chiede su ogni prenotazione.
+
 ### Come viene incassata
 Dipende dal soggiorno. Nel **check-out** ti viene chiesto «Come è stata riscossa l'imposta?» con quattro risposte:
 - **Riscossa online, con il pagamento della prenotazione**: nelle prenotazioni dirette pagate tramite CasaZen l'imposta è compresa nel totale pagato (sul sito di prenotazione l'ospite vede «Tassa di soggiorno (inclusa nel totale)»).

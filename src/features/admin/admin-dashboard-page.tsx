@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Building2, ChevronDown, ChevronRight, CreditCard, RefreshCw, TriangleAlert, Users, Wallet,
 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { AdminBillingApi, type InvoiceState } from '@/api/admin-billing.api';
 import { AdminOtaReport } from './admin-ota-report';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
@@ -19,9 +21,11 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { AdminKpiCard } from './components/admin-kpi-card';
+import { stateCount } from './lib/platform-invoice';
 import { StaffDashboardPanels } from './components/staff-dashboard-panels';
 
 const billing = '/app/admin/billing';
+const REFINED = ['uncertain', 'non_delivery', 'sending', 'simulated'] as const;
 const workspaces = '/app/admin/workspaces';
 
 interface StatusRow {
@@ -99,20 +103,31 @@ function Overview({ stats }: { stats: AdminOverview }) {
   const allowed = useStaffAccess();
   const { flags } = useFeatureFlags();
   const phone = useMediaQuery(PHONE_QUERY);
+  // A row opens the register on that state: the number is the one its pill has there.
+  const counts = useQuery({
+    queryKey: ['admin', 'platform-invoices', 'counts', {}],
+    queryFn: ({ signal }) => AdminBillingApi.counts({}, signal),
+    enabled: flags.staffConsole && allowed(billing),
+  });
+  const inState = (state: InvoiceState, fallback: number) => counts.data ? stateCount(counts.data, state) : fallback;
   const automatic: StatusRow[] = [
-    { label: t('admin.billing.status.rejected'), count: stats.sdiRejected, to: billing + '?chip=rejected', color: 'bg-danger', priority: 1 },
-    { label: t('admin.billing.status.review'), count: stats.sdiReview, to: billing + '?chip=review', color: 'bg-warning', priority: 2 },
-    { label: t('admin.billing.status.ready'), count: stats.sdiReady, to: billing + '?chip=ready', color: 'bg-info' },
-    { label: t('admin.billing.status.queued'), count: stats.sdiQueued, to: billing + '?chip=queued', color: 'bg-info' },
-    { label: t('admin.billing.status.delivered'), count: stats.sdiDelivered, to: billing + '?chip=delivered', color: 'bg-success' },
+    { label: t('admin.billing.status.rejected'), count: inState('rejected', stats.sdiRejected), to: billing + '?chip=rejected', color: 'bg-danger', priority: 1 },
+    { label: t('admin.billing.status.review'), count: inState('review', stats.sdiReview), to: billing + '?chip=review', color: 'bg-warning', priority: 2 },
+    { label: t('admin.billing.status.ready'), count: inState('ready', stats.sdiReady), to: billing + '?chip=ready', color: 'bg-info' },
+    { label: t('admin.billing.status.queued'), count: inState('queued', stats.sdiQueued), to: billing + '?chip=queued', color: 'bg-info' },
+    { label: t('admin.billing.status.delivered'), count: inState('delivered', stats.sdiDelivered), to: billing + '?chip=delivered', color: 'bg-success' },
+    ...REFINED.map((state) => ({
+      label: t(`admin.billing.status.${state}`), count: inState(state, 0), to: `${billing}?chip=${state}`,
+      ...(state === 'uncertain' ? { color: 'bg-danger', priority: 1 as const } : { color: 'bg-info' }),
+    })),
   ];
   const invoices: StatusRow[] = [
-    { label: t('admin.dashboard.failed'), count: stats.sdiFailed, to: billing + '?chip=failed', color: 'bg-danger', priority: 1 },
-    { label: t('admin.dashboard.manual'), count: stats.sdiManualRequired, to: billing + '?chip=manual_required', color: 'bg-warning', priority: 2 },
+    { label: t('admin.dashboard.failed'), count: inState('failed', stats.sdiFailed), to: billing + '?chip=failed', color: 'bg-danger', priority: 1 },
+    { label: t('admin.dashboard.manual'), count: inState('manual_required', stats.sdiManualRequired), to: billing + '?chip=manual_required', color: 'bg-warning', priority: 2 },
     ...automatic.filter(({ count }) => count > 0),
-    { label: t('admin.dashboard.pending'), count: stats.sdiPending, to: billing + '?chip=pending', color: 'bg-info' },
-    { label: t('admin.dashboard.submitted'), count: stats.sdiSubmitted, to: billing + '?chip=submitted', color: 'bg-success' },
-    { label: t('admin.dashboard.issued'), count: stats.sdiManualIssued, to: billing + '?chip=manual_issued', color: 'bg-primary' },
+    { label: t('admin.dashboard.pending'), count: inState('pending', stats.sdiPending), to: billing + '?chip=pending', color: 'bg-info' },
+    { label: t('admin.dashboard.submitted'), count: inState('submitted', stats.sdiSubmitted), to: billing + '?chip=submitted', color: 'bg-success' },
+    { label: t('admin.dashboard.issued'), count: inState('manual_issued', stats.sdiManualIssued), to: billing + '?chip=manual_issued', color: 'bg-primary' },
   ];
   const subscriptions: StatusRow[] = [
     { label: t('admin.dashboard.unpaid'), count: stats.unpaidSubscriptions, to: workspaces + '?f_subscriptionStatus=Unpaid', color: 'bg-danger', priority: 1 },

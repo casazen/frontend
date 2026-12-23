@@ -4,8 +4,12 @@ import { Check, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ApiClient } from '@/api/client';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { HostExtrasEditor } from '@/features/bookings/components/host-extras-editor';
 import { GuestHouseGuideEditor } from '@/features/bookings/components/guest-house-guide-editor';
 import { GuestSupplierOperations } from '@/features/guest-portal/guest-supplier-operations';
@@ -15,6 +19,7 @@ import { GUEST_PORTAL_STEPS, type GuestPortalStep } from './guest-portal-steps';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { cn } from '@/lib/utils';
 import { useProperties } from '@/queries/use-properties';
 
 type Suggestion = {
@@ -103,16 +108,41 @@ export function PropertySetupSelection({ initialPropertyId, initialStep, focusFi
   const propertyId = selected || properties.data.find(property => property.id === initialPropertyId)?.id || properties.data[0].id;
   return (
     <div className="grid gap-4">
-      <label className="grid gap-1 text-sm font-medium">
-        {t('guestPortal.setup.property')}
-        <select className="min-h-11 rounded-md border bg-background px-3"
-          value={propertyId} onChange={(event) => setSelected(event.target.value)}>
-          {properties.data.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
-        </select>
-      </label>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <Field label={t('guestPortal.setup.property')} className={cn('w-full', visibleSteps.length > 1 && 'sm:max-w-xs')}>
+          <Select value={propertyId} onChange={(event) => setSelected(event.target.value)}>
+            {properties.data.map((property) => <option key={property.id} value={property.id}>{property.shortCode ? `${property.shortCode} · ${property.name}` : property.name}</option>)}
+          </Select>
+        </Field>
+        {!visibleSteps.includes('guide') && visibleSteps.length > 1 && (
+          <Button asChild variant="outline"><Link to={houseGuidePath(propertyId)}>{t('houseGuideSettings.open')}</Link></Button>
+        )}
+      </div>
       <PropertySetup key={propertyId} propertyId={propertyId} visibleSteps={visibleSteps}
         {...(propertyId === initialPropertyId || !initialPropertyId ? { initialStep, focusField } : {})} />
     </div>
+  );
+}
+
+const STEP_ROW = 'flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-sm hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-60';
+
+function StepText({ step }: { step: Step }) {
+  const { t } = useTranslation();
+  return (
+    <span className="min-w-0">
+      <span className="block font-semibold">{t(`guestPortal.setup.${step}`)}</span>
+      <span className="block text-xs text-muted-foreground">{t(`guestPortal.setup.summary.${step}`)}</span>
+    </span>
+  );
+}
+
+function StepState({ done, current }: { done: boolean; current: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Badge variant={done ? 'success' : current ? 'warning' : 'outline'} className="shrink-0 gap-1">
+      {done && <Check aria-hidden="true" className="size-3.5" />}
+      {t(done ? 'guestPortal.setup.done' : 'guestPortal.setup.todo')}
+    </Badge>
   );
 }
 
@@ -178,29 +208,33 @@ function PropertySetup({ propertyId, initialStep, focusField, visibleSteps }: { 
 
   return (
     <div className="grid gap-4">
-      {!single && <ol className="flex flex-wrap gap-2" aria-label={t('guestPortal.setup.steps')}>
-        {visibleSteps.map((item, index) => (
-          <li key={item}>
-            <Button type="button" variant={step === item ? 'default' : 'outline'} size="sm" className="min-h-11"
-              aria-current={step === item ? 'step' : undefined} disabled={save.isPending} onClick={() => choose(item)}>
-              {done[item] ? <Check aria-label={t('guestPortal.setup.confirmed')} size={16} /> : <span>{index + 1}</span>}
-              {t(`guestPortal.setup.${item}`)}
-            </Button>
-          </li>
-        ))}
-      </ol>}
-      {guideElsewhere && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border p-3 text-sm" data-testid="guest-portal-guide-moved">
-          {done.guide ? <Check aria-hidden="true" size={16} /> : null}
-          <span>{t(done.guide ? 'guestPortal.setup.guideMovedDone' : 'guestPortal.setup.guideMoved')}</span>
-          <Link className="font-medium underline underline-offset-4" to={houseGuidePath(propertyId)}>{t('houseGuideSettings.open')}</Link>
-        </p>
+      {!single && (
+        <SettingsCard title={t('guestPortal.setup.steps')}>
+          <ol className="divide-y rounded-lg border" aria-label={t('guestPortal.setup.steps')}>
+            {guideElsewhere && (
+              <li data-testid="guest-portal-guide-moved">
+                <Link to={houseGuidePath(propertyId)} className={STEP_ROW}>
+                  <StepText step="guide" />
+                  <StepState done={done.guide} current={false} />
+                </Link>
+              </li>
+            )}
+            {visibleSteps.map((item) => (
+              <li key={item}>
+                <button type="button" className={cn(STEP_ROW, step === item && 'bg-muted/60')}
+                  aria-current={step === item ? 'step' : undefined} disabled={save.isPending} onClick={() => choose(item)}>
+                  <StepText step={item} />
+                  <StepState done={done[item]} current={step === item} />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </SettingsCard>
       )}
       {!single && complete && <p role="status" className="rounded-md border bg-muted p-3 font-medium">{t('guestPortal.setup.complete')}</p>}
       {step && (
-        <section data-setup-step={step} className="grid min-w-0 gap-3" aria-labelledby="guest-portal-step">
-          <h3 id="guest-portal-step" className="text-lg font-semibold">{t(`guestPortal.setup.${step}`)}</h3>
-          <p className="text-sm text-muted-foreground">{t(`guestPortal.setup.${step}Note`)}</p>
+        <div data-setup-step={step} className="min-w-0">
+        <SettingsCard title={t(`guestPortal.setup.${step}`)} description={t(`guestPortal.setup.${step}Note`)} bodyClassName="grid min-w-0 gap-3 space-y-0">
           {step === 'brand' && (
             <div className="flex items-center gap-3 rounded-lg border p-3">
               {brand.logoUrl && <img src={brand.logoUrl} alt="" className="size-12 rounded-md object-contain" />}
@@ -297,7 +331,8 @@ function PropertySetup({ propertyId, initialStep, focusField, visibleSteps }: { 
             onClick={() => save.mutate({ step, value: needsAcknowledgement ? true : value ?? undefined })}>
             {t('guestPortal.setup.save')}
           </Button>
-        </section>
+        </SettingsCard>
+        </div>
       )}
     </div>
   );

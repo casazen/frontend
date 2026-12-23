@@ -33,15 +33,17 @@ export function AdminCinPage() {
       ...STATUSES.map((id) => ({ id, label: t(`admin.cin.filter.${id}`) })),
     ],
     columns: [
-      { id: 'property', label: t('admin.cin.table.property'), always: true, rowHeader: true, render: (item) => item.propertyName },
+      { id: 'property', label: t('admin.cin.table.property'), always: true, rowHeader: true, render: (item) => <>{item.propertyName}{item.orgName ? <span className="block text-xs font-normal text-muted-foreground">{item.orgName}</span> : null}</> },
       { id: 'city', label: t('admin.cin.table.city'), always: true, render: (item) => item.city || '—' },
-      { id: 'owner', label: t('admin.cin.table.owner'), always: true, className: '[overflow-wrap:anywhere]', render: (item) => item.ownerEmail || '—' },
+      { id: 'owner', label: t('admin.cin.table.owner'), always: true, className: '[overflow-wrap:anywhere]', render: (item) => item.ownerName
+        ? <>{item.ownerName}<span className="block text-xs text-muted-foreground">{item.ownerEmail}</span></>
+        : item.ownerEmail || '—' },
       { id: 'cin', label: t('admin.cin.table.cin'), always: true, render: (item) => item.cinCode ? <span className="font-mono text-[13px]">{item.cinCode}</span> : '—' },
       { id: 'status', label: t('admin.cin.table.status'), always: true, cardStatus: true, render: (item) => <StatusBadge kind="cin" status={item.cinStatus} /> },
     ],
     card: (item) => ({
       title: item.propertyName,
-      sub: [item.city, item.ownerEmail, item.cinCode ?? '—'].filter(Boolean).join(' · '),
+      sub: [item.orgName, item.city, item.ownerName || item.ownerEmail, item.cinCode ?? '—'].filter(Boolean).join(' · '),
       status: <StatusBadge kind="cin" status={item.cinStatus} />,
     }),
     countLabel: (count) => t('admin.cin.count', { count }),
