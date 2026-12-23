@@ -2000,6 +2000,10 @@
           "title": "Imposta di soggiorno da inserire",
           "why": "Non conosciamo l'imposta di soggiorno del comune: inseriscila, non la consideriamo mai pari a zero."
         },
+        "PoliceNotificationDue": {
+          "title": "Arrivi da notificare alla polizia",
+          "why": "Gli arrivi del giorno vanno notificati alla polizia cantonale del Ticino."
+        },
         "OwnerDocumentExpiring": {
           "title": "Documento del proprietario in scadenza",
           "why": "Un documento condiviso con il proprietario (un'assicurazione, un mandato) scade entro 30 giorni o è già scaduto: carica quello nuovo."
@@ -2119,7 +2123,8 @@
         "GuestDataErasureRequested": "Rispondi alla richiesta",
         "RoutineTask": "Apri la prenotazione",
         "ReviewOwnerStay": "Decidi",
-        "EnterMunicipalityTaxRate": "Inserisci l'imposta"
+        "EnterMunicipalityTaxRate": "Inserisci l'imposta",
+        "NotifyTicinoPolice": "Notifica gli arrivi"
       }
     },
     "staff": {

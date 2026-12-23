@@ -2000,6 +2000,10 @@
           "title": "Tourist tax rate to enter",
           "why": "We do not know the tourist tax rate of the municipality: enter it, we never take it as zero."
         },
+        "PoliceNotificationDue": {
+          "title": "Arrivals to notify to the police",
+          "why": "The arrivals of the day must be notified to the Ticino cantonal police."
+        },
         "OwnerDocumentExpiring": {
           "title": "Owner document expiring",
           "why": "A document shared with the owner (an insurance, a mandate) expires within 30 days or already has: upload the new one."
@@ -2119,7 +2123,8 @@
         "GuestDataErasureRequested": "Answer the request",
         "RoutineTask": "Open the booking",
         "ReviewOwnerStay": "Decide",
-        "EnterMunicipalityTaxRate": "Enter the tax"
+        "EnterMunicipalityTaxRate": "Enter the tax",
+        "NotifyTicinoPolice": "Notify the arrivals"
       }
     },
     "staff": {

@@ -105,7 +105,7 @@ const clock = (instant: string): string => {
   return wall ? `${String(wall.hour).padStart(2, '0')}:${String(wall.minute).padStart(2, '0')}` : '';
 };
 
-function stayRange(from: string, to: string, locale: string): string {
+export function stayRange(from: string, to: string, locale: string): string {
   const short: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
   return `${formatStayDate(from.slice(0, 10), locale, short)}–${formatStayDate(to.slice(0, 10), locale, short)}`;
 }
