@@ -282,7 +282,8 @@ export function balanceRows(
     if (!payment || payment.toCollect <= 0 || stay.status === 'CheckedOut' || seen.has(stay.bookingId)) return [];
     seen.add(stay.bookingId);
     // A portal collects by itself: its stay has no payment to record, only the balance to look at.
-    const source = options.calendar?.items.find((item) => item.id === stay.bookingId)?.channel as Booking['source'] | undefined;
+    const booked = options.calendar?.items.find((item): item is CalendarBooking => item.type === 'Booking' && item.id === stay.bookingId);
+    const source = booked?.channel as Booking['source'] | undefined;
     const records = options.canRecord && canRecordPayment({ status: stay.status as Booking['status'], source: source ?? 'Manual' });
     const to = `${bookingPath(stay.bookingId)}?tab=payment${records ? '&record=1' : ''}`;
     const leaves = departing.has(stay.bookingId);

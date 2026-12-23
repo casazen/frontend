@@ -129,13 +129,13 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     expect(block).toHaveTextContent('Tocca a te');
   });
 
-  it('PropertyNextStep_ItemWhosePageIsAnotherOne_KeepsItsButtonAndSaysItIsTheHostsTurn', async () => {
+  it('PropertyNextStep_ItemWhosePlaceIsAnotherTab_KeepsItsButtonAndSaysItIsTheHostsTurn', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ connectionsToFix: section(item('RenewPoliceCredentials', 'Red', 'credentials_refused')) }));
     renderStep();
 
     const block = await screen.findByTestId('property-next-step');
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
-    expect(screen.getByTestId('property-next-compliance')).toHaveAttribute('href', '/app/short-rent/alloggiati');
+    expect(screen.getByTestId('property-next-compliance')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`);
     expect(block).toHaveTextContent('Tocca a te');
   });
 
@@ -154,7 +154,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     const rate = rows.find((row) => row.getAttribute('data-action') === 'EnterMunicipalityTaxRate')!;
     const credentials = rows.find((row) => row.getAttribute('data-action') === 'RenewPoliceCredentials')!;
     expect(within(rate).queryByTestId('compliance-line-action')).not.toBeInTheDocument();
-    expect(within(credentials).getByTestId('compliance-line-action')).toHaveAttribute('href', '/app/short-rent/alloggiati');
+    expect(within(credentials).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`);
   });
 
   it('PropertyNextStep_OtherLineAboutThePoliceSend_KeepsItsButtonToTheSenderWizard', async () => {
