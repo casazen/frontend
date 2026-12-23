@@ -5,6 +5,11 @@ import { aiPmsFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 
+const PROFILE_URLS = [
+   'https://www.instagram.com/casazenpms/',
+  'https://www.linkedin.com/company/casazenpms/',
+  'https://www.facebook.com/1571781939341242/',
+];
 const NO_LEGAL: SiteLegal = { name: null, vatId: null, address: null, email: null };
 const LEGAL: SiteLegal = {
   name: 'Esempio S.r.l.',
@@ -83,6 +88,7 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'CasaZen',
+      sameAs: PROFILE_URLS,
       url: 'https://site.example.test/',
       '@id': 'https://site.example.test/#organization',
       logo: 'https://site.example.test/icon-512.png',
@@ -95,11 +101,13 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'CasaZen',
+      sameAs: PROFILE_URLS,
     });
     expect(buildOrganizationJsonLd('https://site.example.test', LEGAL)).toEqual({
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'CasaZen',
+      sameAs: PROFILE_URLS,
       url: 'https://site.example.test/',
       '@id': 'https://site.example.test/#organization',
       logo: 'https://site.example.test/icon-512.png',
@@ -164,11 +172,7 @@ it('links the company profile to the existing software and website and verified 
   expect(head).toContain('"@id":"https://www.example.test/#organization"');
   expect(head).toContain('"@id":"https://www.example.test/#software"');
   expect(head).toContain('"@id":"https://www.example.test/#website"');
-  expect(head).toContain('"sameAs":' + JSON.stringify([
-    'https://www.instagram.com/casazenpms/',
-    'https://www.linkedin.com/company/casazenpms/',
-    'https://www.facebook.com/1571781939341242/',
-  ]));
+  expect(head).toContain('"sameAs":' + JSON.stringify(PROFILE_URLS));
   expect(buildWebSiteJsonLd(origin).alternateName).toBe('example.test');
 });
 
