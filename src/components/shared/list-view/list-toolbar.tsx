@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowUpDown, Bookmark, Check, Columns3, Download, LayoutList, ListChecks, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -72,6 +72,7 @@ export interface ListToolbarProps<Row> {
   listState: UseListState;
   rows: readonly Row[];
   chipRows: readonly Row[];
+  filterStart?: ReactNode;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   mode: ListMode;
   savedViews: UseSavedViews;
@@ -87,6 +88,7 @@ export function ListToolbar<Row>({
   listState,
   rows,
   chipRows,
+  filterStart,
   chipCounts,
   mode,
   savedViews,
@@ -131,6 +133,7 @@ export function ListToolbar<Row>({
     <div className="flex flex-col gap-3 pb-4" data-testid="list-toolbar">
       <FilterRow
         label={t('listView.filters.title')}
+        start={filterStart}
         search={list.search ? <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} /> : null}
         pillsLabel={t('listView.chips.label')}
         pillsTestId="list-chips"

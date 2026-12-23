@@ -19,7 +19,6 @@ import { cn } from '@/lib/utils';
 import { useOrgStays, usePlatformStays } from '@/queries/use-public-stays';
 import type { PublicOrgDto } from '@/types';
 import type { PublicStayAlternative, PublicStayCard } from '@/types/public-stays.types';
-import { ActiveFilterChips } from './active-filter-chips';
 import { ExampleHomes } from '@/features/search/example-homes';
 import { NoResults, type NoResultsReason } from './no-results';
 import { ResultsMapPane } from './results-map-pane';
@@ -190,7 +189,6 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE, compact = false }: {
                   : sub}
               </p>
             </header>
-            <ActiveFilterChips filters={search.filters} facets={facets} onChange={(filters) => setSearch({ filters })} />
 
             {stays.isPending ? (
               <div role="status" aria-busy="true" data-testid="search-loading" className="sr-cards">

@@ -283,9 +283,9 @@ I soggiorni di 28 notti o più restano sulla politica di CasaZen, senza queste m
 ### Vedere i ricavi
 **Ti serve:** il permesso di vedere i pagamenti.
 1. Apri **Incassi › Ricavi** (pagina «Analisi ricavi»). Con la nuova navigazione apri **Incassi › Report**: l'analisi è nella pillola «Ricavi».
-2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), la «Data inizio» e la «Data fine». Il periodo parte dal primo del mese e arriva a oggi.
+2. Scegli l'«Immobile» (all'apertura c'è il primo della lista), poi in «Filtri» la «Data inizio», la «Data fine» e «Raggruppa per». Il periodo parte dal primo del mese e arriva a oggi.
 3. Leggi i numeri in alto («Ricavi totali», «Prenotazioni totali», «Valore medio prenotazione», «Periodi»), i due grafici e la tabella «Dettaglio analitico».
-4. Per ricominciare premi «Reimposta filtri».
+4. Per ricominciare apri «Filtri» e premi «Reimposta filtri».
 
 Questa pagina somma i **pagamenti «Completato»** del periodo, con l'importo pieno e con la data in cui sono stati creati, per mese. Non toglie i rimborsi e non conta i pagamenti «Rimborsato in parte». Per i ricavi per competenza (notti dei soggiorni) e per gli incassi al netto dei rimborsi usa [[report-commercialista]].
 

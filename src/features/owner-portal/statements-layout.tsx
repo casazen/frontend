@@ -1,17 +1,56 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { formatStayDate } from '@/lib/stay-dates';
 import type { OwnerPortalStatement } from '@/types';
 import { formatMoney } from './owner-statement-model';
 import { statementTotals } from './statements-layout-model';
 import { StatementDetailView } from './statement-detail-view';
 import { TOUCH } from './portal-parts';
 
-/** Dal · Al and «Cerca» (board 13, note 1): the range is applied when the person searches, and stays in the address. Sticky on the phone, so the list scrolls under it. */
-export function StatementFilter({ from, to, onSearch }: { from: string; to: string; onSearch: (from: string, to: string) => void }) {
+export function StatementFilter({ from, to, onSearch }: StatementRangeProps) {
+  const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const chosen = [
+    from ? `${t('ownerPortal.layout.statements.from')} ${formatStayDate(from, i18n.language)}` : null,
+    to ? `${t('ownerPortal.layout.statements.to')} ${formatStayDate(to, i18n.language)}` : null,
+  ].filter(Boolean).join(' · ');
+  return (
+    <>
+      {chosen ? <span className="hidden text-sm text-muted-foreground md:inline" data-testid="owner-statements-range">{chosen}</span> : null}
+      <FiltersMenu
+        open={open}
+        onOpenChange={setOpen}
+        count={chosen ? 1 : 0}
+        onClear={chosen ? () => onSearch('', '') : undefined}
+        triggerTestId="owner-statements-filters-button"
+        panelTestId="owner-statements-filters-panel"
+      >
+        <StatementRangeForm
+          from={from}
+          to={to}
+          onSearch={(nextFrom, nextTo) => {
+            onSearch(nextFrom, nextTo);
+            setOpen(false);
+          }}
+        />
+      </FiltersMenu>
+    </>
+  );
+}
+
+interface StatementRangeProps {
+  from: string;
+  to: string;
+  onSearch: (from: string, to: string) => void;
+}
+
+function StatementRangeForm({ from, to, onSearch }: StatementRangeProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState({ from, to });
   const wrong = Boolean(draft.from && draft.to && draft.to < draft.from);
@@ -20,20 +59,19 @@ export function StatementFilter({ from, to, onSearch }: { from: string; to: stri
     if (!wrong) onSearch(draft.from, draft.to);
   };
   return (
-    <form onSubmit={submit} className="sticky top-0 z-10 flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-3 md:static" data-testid="owner-statements-filter">
-      <label className="space-y-1 text-sm">
-        <span className="block text-xs font-medium text-muted-foreground">{t('ownerPortal.layout.statements.from')}</span>
-        <Input type="date" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} className="min-h-11" data-testid="owner-statements-from" />
-      </label>
-      <label className="space-y-1 text-sm">
-        <span className="block text-xs font-medium text-muted-foreground">{t('ownerPortal.layout.statements.to')}</span>
-        <Input type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} className="min-h-11" aria-invalid={wrong || undefined} aria-describedby={wrong ? 'owner-statements-range-error' : undefined} data-testid="owner-statements-to" />
-      </label>
-      <Button type="submit" className={TOUCH} disabled={wrong} data-testid="owner-statements-search">
-        <Search aria-hidden="true" className="size-4" />
-        {t('ownerPortal.layout.statements.search')}
-      </Button>
-      {wrong ? <p id="owner-statements-range-error" className="w-full text-sm text-destructive">{t('ownerPortal.layout.statements.rangeError')}</p> : null}
+    <form onSubmit={submit} data-testid="owner-statements-filter">
+      <FiltersFields>
+        <Field label={t('ownerPortal.layout.statements.from')}>
+          <Input type="date" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} data-testid="owner-statements-from" />
+        </Field>
+        <Field label={t('ownerPortal.layout.statements.to')} error={wrong ? t('ownerPortal.layout.statements.rangeError') : undefined}>
+          <Input type="date" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} data-testid="owner-statements-to" />
+        </Field>
+        <Button type="submit" className={TOUCH} disabled={wrong} data-testid="owner-statements-search">
+          <Search aria-hidden="true" className="size-4" />
+          {t('ownerPortal.layout.statements.search')}
+        </Button>
+      </FiltersFields>
     </form>
   );
 }

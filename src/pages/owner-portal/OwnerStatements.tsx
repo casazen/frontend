@@ -354,11 +354,11 @@ export function OwnerStatements() {
             {t(labelKey)}
           </FilterPill>
         ))}
+        end={layout && view !== 'invoices' ? <StatementFilter from={range.from} to={range.to} onSearch={setRange} /> : null}
       />
 
       {view !== 'invoices' && <section aria-labelledby="owner-statements-title" className="space-y-3">
         <SectionHeading id="owner-statements-title" title={t('ownerPortal.accounting.statementsTitle')} agency={statementAgency} />
-        {layout ? <StatementFilter key={`${range.from}|${range.to}`} from={range.from} to={range.to} onSearch={setRange} /> : null}
         {statements.isLoading ? (
           <PortalLoading label={t('ownerPortal.accounting.loading')} />
         ) : statements.isError ? (
