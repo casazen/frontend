@@ -308,12 +308,13 @@ export function ListView<Row>({
   };
 
   const refined = isRefined(list, state) || state.page > 1;
+  const among = list.countedAmong ? rows.filter((row) => list.countedAmong?.(row, state.chip)).length : rows.length;
   const nothingAtAll = !isLoading && !isError && (mode === 'client' ? rows.length === 0 : shown.length === 0 && !refined);
   const noResults = !isLoading && !isError && !nothingAtAll && shown.length === 0;
 
   const countText = (() => {
-    const base = list.countLabel ? list.countLabel(total) : t('listView.count', { count: total });
-    return mode === 'client' && shown.length !== rows.length ? t('listView.countOf', { base, total: rows.length }) : base;
+    const base = list.countLabel ? list.countLabel(total, state.chip) : t('listView.count', { count: total });
+    return mode === 'client' && shown.length !== among ? t('listView.countOf', { base, total: among }) : base;
   })();
 
   const dataColumns: DataColumn<Row>[] = columns.map((column) => ({
@@ -387,19 +388,21 @@ export function ListView<Row>({
         renderCard={(row) => {
           const swipe = list.swipe?.(row);
           const built = card(row);
-          const primary = hasRowActions ? primaryOf(row) : null;
-          const menu = hasRowActions ? menuOf(row) : [];
+          const first = hasRowActions ? primaryOf(row) : null;
+          const primary = list.cardMenuOnly ? null : first;
+          const rest = hasRowActions ? menuOf(row) : [];
+          const menu = list.cardMenuOnly && first ? [first, ...rest] : rest;
           const hasMenu = menu.some((entry) => entry !== 'separator');
           const actions = <ListRowActions primary={primary} menu={menu} name={list.rowLabel(row)} card />;
           return (
             <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
               {/* With "⋯" alone the card keeps it at the side of its last line instead of a row of its own. */}
               {!primary && hasMenu ? (
-                <div className={cn('flex items-end gap-2 p-4', flat && 'py-3')} data-card-menu-only="">
+                <div className={cn('flex items-end gap-2 p-4', flat && 'py-3', list.cardMenuOnly && 'items-center gap-1 px-3 py-2')} data-card-menu-only="">
                   <div className="min-w-0 flex-1">
                     <ListCardBody content={built.content} title={built.title} />
                   </div>
-                  <div className="-mb-1.5 -me-2 shrink-0">{actions}</div>
+                  <div className={cn('shrink-0', !list.cardMenuOnly && '-mb-1.5 -me-2')}>{actions}</div>
                 </div>
               ) : (
                 <div className={cn('p-4', flat && 'py-3')}>
@@ -415,6 +418,18 @@ export function ListView<Row>({
   }
 
   const showCount = !isLoading && !isError && !nothingAtAll;
+  const inCard = list.key === 'properties';
+  const count = showCount ? (
+    <p
+      role="status"
+      aria-live="polite"
+      className={cn('flex items-center gap-2 border-b text-sm font-semibold tabular-nums', inCard ? 'px-4 py-3 md:px-5 md:py-4 md:text-base' : 'bg-surface-2 px-4 py-2')}
+      data-testid="list-count"
+    >
+      {inCard ? null : <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />}
+      {countText}
+    </p>
+  ) : null;
 
   return (
     <section
@@ -442,16 +457,14 @@ export function ListView<Row>({
         />
       )}
 
-      {showCount ? (
-        <p role="status" aria-live="polite" className="flex items-center gap-2 border-b bg-surface-2 px-4 py-2 text-sm font-semibold tabular-nums" data-testid="list-count">
-          <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
-          {countText}
-        </p>
-      ) : null}
+      {inCard ? null : count}
 
       {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
 
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', isRefreshing && 'opacity-60')}>{content}</div>
+      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', inCard && 'rounded-lg border', isRefreshing && 'opacity-60')}>
+        {inCard ? count : null}
+        {content}
+      </div>
 
       {showCount && mode === 'server' && pageSize ? (
         <div className="flex justify-end border-t bg-surface-2 px-4 py-3">

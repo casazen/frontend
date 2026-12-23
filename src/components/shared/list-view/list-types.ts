@@ -101,10 +101,11 @@ export interface ListRowAction {
   id?: string;
   label: string;
   icon?: LucideIcon;
+  plainButton?: boolean;
   href?: string;
   external?: boolean;
   onSelect?: () => void;
-  variant?: 'default' | 'secondary' | 'soft' | 'outline';
+  variant?: 'default' | 'secondary' | 'soft' | 'outline' | 'ink';
   danger?: boolean;
   disabled?: boolean;
   testId?: string;
@@ -152,6 +153,7 @@ export interface ListCardContent {
   cover?: ReactNode;
   lead?: ReactNode;
   hideLeadOnPhone?: boolean;
+  oneLine?: boolean;
   title: ReactNode;
   sub?: ReactNode;
   status?: ReactNode;
@@ -249,13 +251,16 @@ export interface ListDefinition<Row> {
   detail?: ListDetail<Row> | ListDrawerDetail<Row>;
   board?: ListBoard<Row>;
 
+  cardMenuOnly?: boolean;
+  /** The rows the count is out of, when one chip shows rows that all the others leave out. */
+  countedAmong?: (row: Row, chip: string) => boolean;
   rowTone?: (row: Row) => 'urgent' | 'done' | undefined;
   cardsUntil?: 'md' | 'lg' | 'xl' | 'always';
   csv?: false | { fileName?: string; separator?: ';' | ',' };
 
   empty: ListEmpty;
   noResults?: { title: string; description?: string; byChip?: Readonly<Record<string, ListNoResultsOfChip>> };
-  countLabel?: (count: number) => string;
+  countLabel?: (count: number, chip: string) => string;
 }
 
 export interface ListNoResultsOfChip {

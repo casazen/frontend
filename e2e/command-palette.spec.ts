@@ -271,8 +271,10 @@ test.describe('Command palette (UI-06)', () => {
     test('what the pages have loaded is found: properties, then bookings and guests, and the only request is the server search', async ({ page }) => {
       await mockPropertiesApi(page, [LAGO, MARE]);
       await mockBookingsAndGuests(page);
+      await page.route('**/api/service-requests/counts**', (route) => route.fulfill({ json: { all: 3, pending: 1, active: 2, toPay: 0, done: 0 } }));
       await openPage(page, '/app/short-rent/properties', 'short-stay');
       await expect(page.getByText('Casa del Lago').first()).toBeVisible();
+      await expect(page.getByTestId('nav-section-tab-interventions')).toContainText('3');
 
       const requests: string[] = [];
       page.on('request', (request) => {

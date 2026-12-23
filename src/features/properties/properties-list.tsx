@@ -1,19 +1,19 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArchiveRestore, BedDouble, Building2, CalendarDays, CircleCheck, Euro, Expand, Pause, Pencil, Power, Settings2, Trash2, Wrench } from 'lucide-react';
+import { Archive, ArchiveRestore, Building2, CalendarDays, CircleCheck, Expand, Pause, Pencil, Power, Settings2, Trash2, Wrench } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
+import { PropertyCode } from './components/property-code';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { propertyStatus, type PropertyStatus } from '@/lib/status-dictionary';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { ListingPropertySummary, Property } from '@/types';
 import { ChannelsCell } from './components/multi-channel-status';
-import { PropertyThumb } from './components/property-thumb';
 import './components/property-drawer';
 import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
-import { formatPropertyLocation } from './property-location';
 import {
   PROPERTY_CREATE_PATH,
   PROPERTY_DRAWER_KIND,
@@ -28,6 +28,8 @@ const needsAttention = (property: Property) => {
   const status = propertyStatus(property);
   return status === 'Pending' || status === 'Suspended';
 };
+
+export const ARCHIVED_CHIP = 'archived';
 
 const STATUS_RANK: Record<PropertyStatus, number> = { Suspended: 0, Pending: 1, Paused: 2, Active: 3 };
 const MISSING_LABELS: Record<string, string> = {
@@ -44,20 +46,12 @@ export interface PropertiesListOptions {
   onDelete: (property: Property) => void;
   channelSummaries?: ReadonlyMap<string, ListingPropertySummary> | null;
   channelsKnown?: boolean;
-  /** The archived properties (`?archived=true`): no drawer, since the list of the drawer leaves them out; each row opens its sheet and is restored. */
+  /** Set while the chip «Archiviati» is chosen: no drawer then, since the list of the drawer leaves the archived ones out. */
   archived?: { onRestore: (property: Property) => void } | null;
+  withArchive?: boolean;
 }
 
-/**
- * The list of the properties of Affitti brevi (SR-07), in the words of the person: the unified list (UI-14) with one state for
- * each property, the one thing to do about it and the rest in "⋯". All the rows are in the page (`GET /properties?mode=short`),
- * so the list searches, filters and sorts them itself.
- *
- * The columns are the ones the API has data for. The design also has "what is missing", the occupancy of the last 30 days and
- * "on the site": they need what the property records do not carry (the list of what is missing for each property, the
- * bookings of the month, the host's own switch for the site), so they are not here and not made up.
- */
-export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries = null, channelsKnown = true, archived = null }: PropertiesListOptions) {
+export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries = null, channelsKnown = true, archived = null, withArchive = false }: PropertiesListOptions) {
   const operations = useCommercialModule('operations');
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -76,6 +70,27 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
       return day ? t('property.list.pausedSince', { date: day }) : null;
     };
 
+    const archivedSince = (property: Property): string | null => {
+      const day = property.archivedAt ? formatStayDate(romeDateOf(property.archivedAt), language, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+      return day ? t('property.list.archived.since', { date: day }) : null;
+    };
+
+    const missingOf = (property: Property): string | null => {
+      const blocking = property.missing?.filter((item) => item.blocking) ?? [];
+      if (blocking.length === 0) return null;
+      return t('accountProperties.list.missing', {
+        items: blocking.map((item) => t(`accountProperties.missing.${MISSING_LABELS[item.code] ?? item.code}`, { defaultValue: item.code })).join(', '),
+      });
+    };
+
+    const stateOf = (property: Property) =>
+      property.archivedAt ? <StatusPill icon={Archive}>{t('propertySheet.archivedPill')}</StatusPill> : <StatusBadge kind="property" status={propertyStatus(property)} />;
+
+    const placeOf = (property: Property) => {
+      const street = [property.address, property.unit?.trim()].filter(Boolean).join(', ');
+      return [property.city, street].filter(Boolean).join(' · ');
+    };
+
     const priceOf = (property: Property) => (property.nightlyRate > 0 ? formatCurrency(property.nightlyRate, property.currency) : null);
 
     const channelsOf = (property: Property) => (
@@ -85,7 +100,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     const primaryAction = (property: Property): ListRowAction | null => {
       if (archived) {
         return canWrite
-          ? { id: 'restore', label: t('property.list.archived.restore'), icon: ArchiveRestore, onSelect: () => archived.onRestore(property), disabled: busy, testId: 'property-restore' }
+          ? { id: 'restore', label: t('property.list.archived.restore'), icon: ArchiveRestore, variant: 'outline', onSelect: () => archived.onRestore(property), disabled: busy, testId: 'property-restore' }
           : null;
       }
       const status = propertyStatus(property);
@@ -95,8 +110,9 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
               id: 'complete',
               label: t('property.list.actions.complete'),
               icon: CircleCheck,
+              plainButton: true,
               href: propertyWizardPath(property.id),
-              variant: 'default',
+              variant: 'ink',
               testId: 'property-complete',
             }
           : null;
@@ -107,6 +123,8 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
               id: 'reactivate',
               label: t('property.list.actions.reactivate'),
               icon: Power,
+              plainButton: true,
+              variant: 'outline',
               onSelect: () => onActivate(property),
               disabled: busy,
               testId: 'property-reactivate',
@@ -118,6 +136,8 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
             id: 'calendar',
             label: t('property.list.actions.calendar'),
             icon: CalendarDays,
+            plainButton: true,
+            variant: 'outline',
             href: propertyCalendarPath(property.id),
             testId: 'property-calendar',
           }
@@ -152,12 +172,12 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           rowHeader: true,
           sort: (property) => property.name,
           render: (property, cell) => (
-            <div className="flex min-w-0 items-center gap-3">
-              <PropertyThumb hideFallback photoUrls={property.photoUrls} />
-              <div className="min-w-0">
+            <div className="min-w-0">
+              <span className="flex min-w-0 items-center gap-2">
+                <PropertyCode code={property.shortCode} />
                 {cell.open(property.name)}
-                <span className="block break-words text-sm font-normal text-foreground/70">{formatPropertyLocation(property)}</span>
-              </div>
+              </span>
+              <span className="block break-words text-[0.8125rem] font-normal text-foreground/70">{placeOf(property)}</span>
             </div>
           ),
         },
@@ -167,19 +187,13 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           default: true,
           sort: (property) => STATUS_RANK[propertyStatus(property)],
           render: (property) => {
-            const since = pausedSince(property);
+            const since = archivedSince(property) ?? pausedSince(property);
+            const missing = property.archivedAt ? null : missingOf(property);
             return (
               <div className="flex min-w-0 flex-col items-start gap-1">
-                <StatusBadge kind="property" status={propertyStatus(property)} />
-                {since ? <span className="text-sm font-normal text-foreground/70">{since}</span> : null}
-                {property.missing?.some((item) => item.blocking) ? (
-                  <span className="text-sm font-normal text-foreground/70">
-                    {t('accountProperties.list.missing', {
-                      items: property.missing.filter((item) => item.blocking)
-                        .map((item) => t(`accountProperties.missing.${MISSING_LABELS[item.code] ?? item.code}`, { defaultValue: item.code })).join(', '),
-                    })}
-                  </span>
-                ) : null}
+                {stateOf(property)}
+                {since ? <span className="text-xs font-normal text-foreground/70">{since}</span> : null}
+                {missing ? <span className="text-xs font-normal text-foreground/70">{missing}</span> : null}
               </div>
             );
           },
@@ -204,7 +218,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
                 <span className="block text-sm font-normal text-foreground/70">{t('property.list.perNight')}</span>
               </>
             ) : (
-              <span className="text-foreground/70">{t('property.table.noRate')}</span>
+              <span className="text-foreground/70">{t('property.list.priceMissing')}</span>
             );
           },
         },
@@ -215,11 +229,12 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
         placeholder: t('property.list.searchPlaceholder'),
         text: (property) => [property.name, property.city, property.address, property.postalCode, property.unit].filter(Boolean).join(' '),
       },
-      chips: archived ? undefined : [
-        { id: 'all', label: t('property.list.chips.all'), test: () => true },
-        { id: 'active', label: t('property.list.chips.active'), test: (property) => propertyStatus(property) === 'Active' },
-        { id: 'todo', label: t('property.list.chips.todo'), hint: t('property.list.chips.todoHint'), urgent: true, test: needsAttention },
-        { id: 'paused', label: t('property.list.chips.paused'), test: (property) => propertyStatus(property) === 'Paused' },
+      chips: [
+        { id: 'all', label: t('property.list.chips.all'), counted: 'always', test: (property) => !property.archivedAt },
+        { id: 'active', label: t('property.list.chips.active'), counted: 'always', test: (property) => !property.archivedAt && propertyStatus(property) === 'Active' },
+        { id: 'todo', label: t('property.list.chips.todo'), hint: t('property.list.chips.todoHint'), counted: 'always', test: (property) => !property.archivedAt && needsAttention(property) },
+        { id: 'paused', label: t('property.list.chips.paused'), counted: 'always', test: (property) => !property.archivedAt && propertyStatus(property) === 'Paused' },
+        ...(withArchive ? [{ id: ARCHIVED_CHIP, label: t('property.list.archived.show'), counted: 'always' as const, test: (property: Property) => Boolean(property.archivedAt) }] : []),
       ],
       filters: [
         {
@@ -236,17 +251,20 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
       ],
       primaryAction,
       menu: (property): ListMenuEntry[] => {
-        if (archived) return [{ id: 'sheet', label: t('property.list.archived.sheet'), icon: Settings2, href: propertySheetPath(property.id), testId: 'property-sheet' }];
+        const page: ListMenuEntry = { id: 'page', label: t('property.list.actions.page'), icon: Expand, href: propertyPath(property.id), testId: 'property-page' };
+        if (archived) {
+          return [page, { id: 'sheet', label: t('property.list.archived.sheet'), icon: Settings2, href: propertySheetPath(property.id), testId: 'property-sheet' }];
+        }
         const request = requestService(property);
         const status = propertyStatus(property);
         const entries: (ListMenuEntry | null)[] = [
-          { id: 'page', label: t('property.list.actions.page'), icon: Expand, href: propertyPath(property.id), testId: 'property-page' },
-          canWrite ? { id: 'edit', label: t('property.list.actions.edit'), icon: Pencil, href: propertyEditPath(property.id), testId: 'property-edit' } : null,
           request,
-          canWrite ? 'separator' : null,
+          page,
+          canWrite ? { id: 'edit', label: t('property.list.actions.edit'), icon: Pencil, href: propertyEditPath(property.id), testId: 'property-edit' } : null,
           canWrite && status === 'Active'
             ? { id: 'pause', label: t('property.list.actions.pause'), icon: Pause, onSelect: () => onPause(property), disabled: busy, testId: 'property-pause' }
             : null,
+          canWrite ? 'separator' : null,
           canWrite
             ? { id: 'delete', label: t('property.list.actions.delete'), icon: Trash2, danger: true, onSelect: () => onDelete(property), disabled: busy, testId: 'property-delete' }
             : null,
@@ -255,41 +273,39 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
       },
       swipe: (property) => archived ? { left: toSwipe(primaryAction(property), 'accent') } : ({ left: toSwipe(primaryAction(property), 'accent'), right: toSwipe(requestService(property), 'neutral') }),
       card: (property): ListCardContent => {
-        const price = priceOf(property);
-        const since = pausedSince(property);
+        const missing = missingOf(property);
+        const line = archivedSince(property)
+          ? [property.city, archivedSince(property)]
+          : [missing ?? pausedSince(property) ?? [property.city, t('property.list.guestsCount', { count: property.maxGuests }), priceOf(property)].filter(Boolean).join(' · ')];
+        const summary = channelSummaries?.get(property.id);
+        const channelProblem = !property.archivedAt && summary && (summary.worstStatus === 'ToFix' || summary.syncAlert);
         return {
-          hideLeadOnPhone: true,
-          lead: <PropertyThumb hideFallback photoUrls={property.photoUrls} className="h-16 w-20" />,
+          oneLine: true,
+          lead: <PropertyCode code={property.shortCode} />,
           title: property.name,
-          sub: formatPropertyLocation(property),
-          status: <StatusBadge kind="property" status={propertyStatus(property)} />,
-          meta: [
-            { icon: BedDouble, text: spacesOf(property), label: t('property.list.columns.spaces') },
-            ...(price ? [{ icon: Euro, text: `${price} ${t('property.list.perNight')}`, label: t('property.list.columns.price') }] : []),
-          ],
-          foot:
-            since || channelSummaries ? (
-              <div className="space-y-1">
-                {since ? <p className="text-sm text-foreground/70">{since}</p> : null}
-                {channelSummaries ? channelsOf(property) : null}
-              </div>
-            ) : undefined,
+          sub: line.filter(Boolean).join(' · '),
+          status: stateOf(property),
+          foot: channelProblem ? channelsOf(property) : undefined,
         };
       },
       detail: archived ? undefined : { drawerKind: PROPERTY_DRAWER_KIND },
-      rowHref: (property) => (archived ? propertySheetPath(property.id) : propertyPath(property.id)),
+      rowHref: (property) => propertyPath(property.id),
+      cardMenuOnly: true,
+      countedAmong: (property, chip) => Boolean(property.archivedAt) === (chip === ARCHIVED_CHIP),
       cardsUntil: 'xl',
       csv: false,
-      empty: archived
-        ? { icon: Building2, title: t('property.list.archived.empty'), description: t('property.list.archived.emptyHint') }
-        : {
-            icon: Building2,
-            title: t('property.page.emptyTitle'),
-            description: t('property.page.emptyDescription'),
-            action: canWrite ? { label: t('property.page.emptyCta'), href: PROPERTY_CREATE_PATH } : undefined,
-          },
-      noResults: { title: t('property.list.noResults.title'), description: t('property.list.noResults.description') },
-      countLabel: (count) => t('property.list.count', { count }),
+      empty: {
+        icon: Building2,
+        title: t('property.page.emptyTitle'),
+        description: t('property.page.emptyDescription'),
+        action: canWrite ? { label: t('property.page.emptyCta'), href: PROPERTY_CREATE_PATH } : undefined,
+      },
+      noResults: {
+        title: t('property.list.noResults.title'),
+        description: t('property.list.noResults.description'),
+        byChip: withArchive ? { [ARCHIVED_CHIP]: { title: t('property.list.archived.empty'), description: t('property.list.archived.emptyHint') } } : undefined,
+      },
+      countLabel: (count, chip) => t(chip === ARCHIVED_CHIP ? 'property.list.archived.count' : 'property.list.count', { count }),
     });
-  }, [t, language, operations, canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries, channelsKnown, archived]);
+  }, [t, language, operations, canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries, channelsKnown, archived, withArchive]);
 }
