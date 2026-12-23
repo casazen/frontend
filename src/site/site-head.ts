@@ -1,3 +1,4 @@
+import { CASAZEN_PROFILES } from './site-social';
 import { SEARCH_PATH, sitePageById, sitePageUrl, type SitePage } from './site-pages';
 import type { SiteLegal } from './site-config';
 import type { SiteFaqItem } from './site-faq';
@@ -38,6 +39,7 @@ export function buildOrganizationJsonLd(origin: string | null, legal: SiteLegal)
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'CasaZen',
+    sameAs: CASAZEN_PROFILES.map(profile => profile.url),
     ...(origin ? { '@id': `${origin}/#organization`, url: `${origin}/`, logo: `${origin}${LOGO_PATH}` } : {}),
     // A legal entity only: a holder without a partita IVA (a person) is shown in the page, not declared as an organization.
     ...(legal.name && legal.vatId ? { legalName: legal.name, vatID: legal.vatId } : {}),
