@@ -168,11 +168,17 @@ export function ConfirmationScreen({
       seal = 'tick';
       title = guestFirstName ? t('siteConfirm.title.confirmedNamed', { name: guestFirstName }) : t('siteConfirm.title.confirmed');
       let payLine = '';
-      if (variant === 'later') {
+      if (variant === 'later' && outcome.depositAmount) {
+        payLine = t('siteConfirm.lead.deposit', {
+          amount: money(outcome.depositAmount, outcome.currency),
+          balance: money(outcome.totalPrice - outcome.depositAmount, outcome.currency),
+          date: formatStayDate(outcome.deferredChargeDate ?? '', locale),
+        });
+      } else if (variant === 'later') {
         payLine = t('siteConfirm.lead.later', { date: formatStayDate(outcome.deferredChargeDate ?? '', locale), total });
       } else if (outcome.paymentOption === 'OnSite') {
         payLine = t('siteConfirm.lead.onSite', { total });
-      } else if (outcome.paymentOption === 'Immediate') {
+      } else if (outcome.paymentOption === 'Immediate' || outcome.paymentOption === 'Deposit') {
         payLine = guestEmail ? t('siteConfirm.lead.paidEmail', { email: guestEmail }) : t('siteConfirm.lead.paid');
       }
       lead = (

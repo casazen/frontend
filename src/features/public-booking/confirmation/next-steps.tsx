@@ -35,12 +35,16 @@ function describe(step: NextStep, context: StepContext): { title: string; text: 
           ? t('siteConfirm.steps.confirmed.onSite')
           : outcome.paymentOption === 'OnCancellationDeadline'
             ? t('siteConfirm.steps.confirmed.later')
+            : outcome.paymentOption === 'Deposit' && outcome.deferredChargeDate && outcome.depositAmount
+              ? t('siteConfirm.steps.confirmed.deposit', { amount: money(outcome.depositAmount, outcome.currency) })
             : t('siteConfirm.steps.confirmed.paid');
       return { title: t('siteConfirm.steps.confirmed.title'), text };
     }
     case 'charge':
       return {
-        title: t('siteConfirm.steps.charge.title', { total: money(outcome.totalPrice, outcome.currency) }),
+        title: outcome.depositAmount
+          ? t('siteConfirm.steps.charge.balanceTitle', { total: money(outcome.totalPrice - outcome.depositAmount, outcome.currency) })
+          : t('siteConfirm.steps.charge.title', { total: money(outcome.totalPrice, outcome.currency) }),
         text: t('siteConfirm.steps.charge.text'),
       };
     case 'email': {

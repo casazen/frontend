@@ -911,6 +911,60 @@ a.co-steps__a:hover .co-steps__label {
   }
 }
 
+.co-pay-choice {
+  border: 1px solid var(--cz-public-border);
+  border-radius: var(--cz-public-radius-sm);
+  background: var(--cz-public-surface);
+}
+
+.co-pay-choice button {
+  min-height: 44px;
+  color: var(--cz-public-ink);
+}
+
+.co-pay-choice button[aria-pressed='true'] {
+  background: var(--cz-public-ink);
+  color: var(--cz-public-surface);
+}
+
+.co-pay-split {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.co-pay-split > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.co-pay-split dt {
+  color: var(--cz-public-muted);
+}
+
+.co-pay-split dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-pay-split .is-today {
+  font-weight: 700;
+}
+
+.co-pay-policy {
+  margin: 12px 0 0;
+  color: var(--cz-public-muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 479.98px) {
+  .co-pay-choice {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 /* --------------------------------------------------------- Payment panel */
 .co-pay {
   display: flex;

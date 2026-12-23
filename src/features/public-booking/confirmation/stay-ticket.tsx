@@ -70,6 +70,8 @@ function noteText(t: TFunction, note: TicketNote, outcome: CheckoutOutcome, lang
       return t('siteConfirm.note.onSite');
     case 'later':
       return t('siteConfirm.note.later', { date: formatStayDate(outcome.deferredChargeDate ?? '', siteLocale(language)) });
+    case 'deposit':
+      return t('siteConfirm.note.deposit', { date: formatStayDate(outcome.deferredChargeDate ?? '', siteLocale(language)) });
     case 'request':
       return t('siteConfirm.note.request');
     case 'processing':
