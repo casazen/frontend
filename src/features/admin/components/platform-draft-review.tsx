@@ -6,11 +6,13 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/money-format';
 import { formatStayDate } from '@/lib/stay-dates';
+import { DraftPreview } from './platform-draft-preview';
 
 interface Props {
   view: PlatformDraftView;
   onEdit: (step: number) => void;
   confirmed: boolean;
+  /** The supplier who issues; without it the document is of CasaZen, with the preview of the staff boards. */
   supplierIssuer?: string;
   onConfirm: (value: boolean) => void;
 }
@@ -53,7 +55,7 @@ export function DraftReview({ view, onEdit, confirmed, onConfirm, supplierIssuer
           </ul>
         </Alert>
       )}
-      <article className="space-y-4 rounded-xl border bg-card p-4 text-sm sm:p-5">
+      {supplierIssuer === undefined ? <DraftPreview view={view} issuer={issuer} /> : <article className="space-y-4 rounded-xl border bg-card p-4 text-sm sm:p-5">
         <div className="flex flex-wrap justify-between gap-2">
           <h3 className="font-semibold">{t(view.kind === 'credit' ? 'admin.draft.credit' : 'admin.draft.invoice')} · {view.kind === 'credit' ? 'TD04' : 'TD01'}</h3>
           <span>{formatStayDate(draft.date, i18n.language)}</span>
@@ -62,7 +64,7 @@ export function DraftReview({ view, onEdit, confirmed, onConfirm, supplierIssuer
         <div className="grid gap-3 border-y py-4 sm:grid-cols-2">
           <div>
             <p className="mb-1 text-xs text-foreground/70">{t('admin.draft.issuer')}</p>
-            <p className="font-semibold">{issuer?.querySelector('Denominazione')?.textContent || supplierIssuer || t('admin.draft.issuerName')}</p>
+            <p className="font-semibold">{issuer?.querySelector('Denominazione')?.textContent || supplierIssuer}</p>
             <p>{issuer?.querySelector('IdFiscaleIVA IdCodice')?.textContent}</p>
             <p>{issuerAddress}</p>
           </div>
@@ -87,17 +89,25 @@ export function DraftReview({ view, onEdit, confirmed, onConfirm, supplierIssuer
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t pt-4 tabular-nums sm:ml-auto sm:max-w-80">
           <dt>{t('admin.billing.net')}</dt><dd className="text-right">{money(view.net)}</dd>
           <dt>{t('admin.billing.vat')}</dt><dd className="text-right">{money(view.vat)}</dd>
-          {draft.stamp > 0 && <><dt>{t(stampIncluded ? 'admin.draft.stamp' : supplierIssuer ? 'supplierInvoices.absorbed' : 'admin.draft.stampAbsorbed')}</dt><dd className="text-right">{money(draft.stamp)}</dd></>}
+          {draft.stamp > 0 && <><dt>{t(stampIncluded ? 'admin.draft.stamp' : 'supplierInvoices.absorbed')}</dt><dd className="text-right">{money(draft.stamp)}</dd></>}
           <dt className="pt-2 text-lg font-semibold">{t('admin.billing.total')}</dt><dd className="pt-2 text-right text-lg font-semibold">{money(view.total)}</dd>
         </dl>
-      </article>
-      {previewXml && (
+      </article>}
+      {supplierIssuer !== undefined && previewXml && (
         <details className="rounded-xl border bg-card px-4 text-sm">
           <summary className="min-h-11 cursor-pointer py-3 font-medium text-primary">{t('admin.draft.showXml')}</summary>
           <pre className="mb-4 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted p-3 text-xs [overflow-wrap:anywhere]">{previewXml}</pre>
         </details>
       )}
-      {canIssue && previewHash && previewXml && (
+      {canIssue && previewHash && previewXml && supplierIssuer === undefined ? (
+        <>
+          <Alert variant={sandbox ? 'info' : 'warning'} title={sandbox ? undefined : t('admin.draft.liveTitle')}>{t(sandbox ? 'admin.draft.testHint' : 'admin.draft.liveHint')}</Alert>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--ink-700)" checked={confirmed} onChange={(event) => onConfirm(event.target.checked)} />
+            {t(sandbox ? 'admin.draft.confirmTest' : 'admin.draft.confirmLive')}
+          </label>
+        </>
+      ) : canIssue && previewHash && previewXml && (
         <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 text-sm">
           <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={confirmed}
             onChange={(event) => onConfirm(event.target.checked)} />

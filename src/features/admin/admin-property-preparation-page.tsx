@@ -1,7 +1,7 @@
-import { useDeferredValue, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, AlertTriangle, Ban, CheckCircle2, Clock, Hourglass, KeyRound, type LucideIcon } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Ban, Building2, CheckCircle2, Clock, Hourglass, KeyRound, Layers, Lock, RefreshCw, type LucideIcon } from 'lucide-react';
 import {
   propertyActivationApi, propertyPreparationApi, type PreparationRow, type PreparationSelection, type PropertyImportSnapshot,
 } from '@/api/property-activation.api';
@@ -9,14 +9,19 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { ErrorState } from '@/components/shared/error-state';
-import { Monogram } from '@/components/shared/monogram';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListSearchBox } from '@/components/shared/list-view/list-search-box';
+import { PanelFacts, PanelSection } from '@/components/shared/panel-section';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
 import type { StatusTone } from '@/lib/status-dictionary';
 import { PropertyPreparationFacts } from '@/features/integrations/octorate/property-preparation-facts';
+import { SectionTitle } from './components/section-title';
 import { PreparationSelectionForm } from './preparation-selection';
 import { StaffOctorateConsent } from './staff-octorate-consent';
 
@@ -55,8 +60,9 @@ function ImportInventory({ onSaved }: { onSaved: () => void }) {
   });
 
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4">
-      <h2 className="text-lg font-semibold">{t('activationStaff.importTitle')}</h2>
+    <details className="text-sm">
+      <summary className="w-fit cursor-pointer py-1 text-[13px] font-semibold pointer-coarse:py-3">{t('activationStaff.importTitle')}</summary>
+      <div className="space-y-3 py-2">
       <label className="block space-y-2">
         <span>{t('activationStaff.importFile')}</span>
         <Input type="file" accept=".json,application/json" disabled={upload.isPending} onChange={async (event) => {
@@ -78,13 +84,14 @@ function ImportInventory({ onSaved }: { onSaved: () => void }) {
       </label>
       {invalid && <p role="alert">{t('activationStaff.invalidImport')}</p>}
       {rows.length > 0 && <p role="status" className="font-medium tabular-nums">{t('activationStaff.selection', { count: rows.length })}</p>}
-      <Button type="button" disabled={rows.length === 0 || upload.isPending} onClick={() => upload.mutate()}>
+      <Button type="button" size="sm" variant="outline" disabled={rows.length === 0 || upload.isPending} onClick={() => upload.mutate()}>
         {t(upload.isPending ? 'activationStaff.importing' : 'activationStaff.importAction')}
       </Button>
       {outcomes.length > 0 && <ul className="max-h-72 space-y-1 overflow-y-auto" aria-live="polite">
         {outcomes.map((row) => <li key={row.propertyId} className="break-words text-sm">{row.propertyId} · {row.problem ?? t('activationStaff.imported')}</li>)}
       </ul>}
-    </section>
+      </div>
+    </details>
   );
 }
 
@@ -154,6 +161,8 @@ const STATUS_VIEW: Record<PreparationStatus, { tone: StatusTone; icon: LucideIco
   NeedsReview: { tone: 'warning', icon: AlertTriangle },
 };
 
+const PHONE_WIDE = 'max-md:min-h-12 max-md:w-full';
+
 type PreparationAction =
   | { kind: 'resume' }
   | { kind: 'reference'; reference: string };
@@ -161,6 +170,7 @@ type PreparationAction =
 function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }) {
   const { t, i18n } = useTranslation();
   const cache = useQueryClient();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const referenceHelpId = useId();
   const batchId = rows[0].batchId;
   const savedReference = rows.find((row) => row.supplierReference)?.supplierReference ?? '';
@@ -169,6 +179,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
   const readyCount = rows.filter((row) => row.status === 'Ready').length;
   const allReady = readyCount === rows.length;
   const showReference = !allReady && rows.every((row) => row.accommodationId);
+  const canRun = rows.some(canResume);
   const canCheckLicenses = rows.some((row) => row.status !== 'Ready' && row.accommodationId);
   const dateFormatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' });
   const job = useMutation({
@@ -183,12 +194,12 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
   });
 
   return (
-    <section className="space-y-4 rounded-lg border p-4">
+    <section className="space-y-3 border-t pt-4 first:border-t-0 first:pt-0">
       <header className="space-y-1">
-        <h3 className="break-words font-semibold">{t('activationStaff.batch', { id: batchId })}</h3>
-        <p className="text-sm text-muted-foreground">{t('activationStaff.readyCount', { ready: readyCount, total: rows.length })}</p>
+        <h4 className="break-words text-sm font-semibold">{t('activationStaff.batch', { id: batchId })}</h4>
+        <p className="text-[13px]">{t('activationStaff.readyCount', { ready: readyCount, total: rows.length })}</p>
       </header>
-      <ul className="divide-y">
+      <ul className="space-y-3">
         {rows.map((row) => {
           const status = rowStatus(row);
           const nextAction = t(`activationStaff.nextAction.${status}`, { defaultValue: '' });
@@ -198,38 +209,29 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
           const lastChangeAt = row.lastCheckedAt ?? row.updatedAt;
           const lastChange = new Date(lastChangeAt);
           return (
-            <li key={row.id} className="space-y-2 py-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h4 className="min-w-0 break-words font-medium">{row.propertyName || row.propertyId}</h4>
+            <li key={row.id} className="space-y-1.5 rounded-md border p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h5 className="min-w-0 break-words text-sm font-semibold">{row.propertyName || row.propertyId}</h5>
                 <StatusPill tone={STATUS_VIEW[status].tone} icon={STATUS_VIEW[status].icon} data-preparation-status={status}>
                   {t(`activationStaff.status.${status}`)}
                 </StatusPill>
               </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {row.accommodationId && <span>{t('activationStaff.externalIdValue', { id: row.accommodationId })}</span>}
                 {Number.isFinite(lastChange.getTime()) && (
                   <span>{t(row.lastCheckedAt ? 'activationStaff.lastChecked' : 'activationStaff.updated')} <time dateTime={lastChangeAt}>{dateFormatter.format(lastChange)}</time></span>
                 )}
               </div>
-              {!!(problem || nextAction) && <p className="break-words text-sm">{problem || nextAction}</p>}
+              {!!(problem || nextAction) && <p className="break-words text-[13px]">{problem || nextAction}</p>}
               <PropertyPreparationFacts evidence={row} />
               {!!(row.lastFailedOperation || row.lastUpstreamStatusCode || row.errorCode) && (
-                <details className="text-sm">
-                  <summary className="w-fit cursor-pointer font-medium">{t('activationStaff.diagnostics.title')}</summary>
-                  <dl className="grid gap-2 py-2 sm:grid-cols-3">
-                    {row.lastFailedOperation && <div>
-                      <dt className="text-muted-foreground">{t('activationStaff.diagnostics.operation')}</dt>
-                      <dd>{t(`activationStaff.diagnostics.operations.${row.lastFailedOperation}`)}</dd>
-                    </div>}
-                    {row.lastUpstreamStatusCode && <div>
-                      <dt className="text-muted-foreground">{t('activationStaff.diagnostics.http')}</dt>
-                      <dd>{row.lastUpstreamStatusCode}</dd>
-                    </div>}
-                    {row.errorCode && <div className="min-w-0">
-                      <dt className="text-muted-foreground">{t('activationStaff.diagnostics.code')}</dt>
-                      <dd className="break-all">{row.errorCode}</dd>
-                    </div>}
-                  </dl>
+                <details className="text-[13px]" open={!isPhone}>
+                  <summary className="w-fit cursor-pointer py-1 font-semibold pointer-coarse:py-3">{t('activationStaff.diagnostics.title')}</summary>
+                  <PanelFacts items={[
+                    ...(row.lastFailedOperation ? [[t('activationStaff.diagnostics.operation'), t(`activationStaff.diagnostics.operations.${row.lastFailedOperation}`)] as const] : []),
+                    ...(row.lastUpstreamStatusCode ? [[t('activationStaff.diagnostics.http'), row.lastUpstreamStatusCode] as const] : []),
+                    ...(row.errorCode ? [[t('activationStaff.diagnostics.code'), <span key="code" className="font-mono text-xs">{row.errorCode}</span>] as const] : []),
+                  ]} />
                 </details>
               )}
               {!readOnly && (needsReconciliation(row) || (row.status === 'NeedsReview' && !!row.accommodationId && row.errorCode === 'octorate_preparation_product_required')) && (
@@ -239,38 +241,38 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
           );
         })}
       </ul>
-      {!readOnly && showReference && (
-        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
-          <p id={referenceHelpId} className="text-sm">
-            {t(savedReference ? 'activationStaff.referenceSavedHelp' : 'activationStaff.referenceHelp')}
-          </p>
-          {!savedReference && <a className="inline-block text-sm font-medium underline underline-offset-4" href="mailto:openapi@octorate.com">
-            {t('activationStaff.contactOctorate')}
-          </a>}
-          <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
-            event.preventDefault();
-            if (!job.isPending && reference.trim() && reference.trim() !== savedReference) {
-              job.mutate({ kind: 'reference', reference: reference.trim() });
-            }
-          }}>
-            <label className="w-full space-y-1 text-sm font-medium sm:w-auto">
+      {!readOnly && (showReference || canRun) && (
+        <form className="space-y-2" onSubmit={(event) => {
+          event.preventDefault();
+          if (!job.isPending && reference.trim() && reference.trim() !== savedReference) {
+            job.mutate({ kind: 'reference', reference: reference.trim() });
+          }
+        }}>
+          {showReference && <>
+            <label className="block space-y-1.5 text-sm font-semibold">
               <span>{t('activationStaff.reference')}</span>
               <Input value={reference} maxLength={120} aria-describedby={referenceHelpId} disabled={job.isPending}
-                onChange={(event) => setReferenceDraft(event.target.value)} />
+                className="font-normal" onChange={(event) => setReferenceDraft(event.target.value)} />
             </label>
-            <Button type="submit" variant="outline"
+            <p id={referenceHelpId} className="text-xs text-muted-foreground">
+              {t(savedReference ? 'activationStaff.referenceSavedHelp' : 'activationStaff.referenceHelp')}
+            </p>
+          </>}
+          <div className="flex flex-wrap gap-2">
+            {showReference && <Button type="submit" variant="outline" size="sm" className={PHONE_WIDE}
               loading={job.isPending && job.variables?.kind === 'reference'}
               disabled={job.isPending || !reference.trim() || reference.trim() === savedReference}>
               {t('activationStaff.save')}
-            </Button>
-          </form>
-        </div>
-      )}
-      {!readOnly && rows.some(canResume) && (
-        <Button type="button" disabled={job.isPending} loading={job.isPending && job.variables?.kind === 'resume'}
-          onClick={() => job.mutate({ kind: 'resume' })}>
-          {t(canCheckLicenses ? 'activationStaff.checkLicenses' : 'activationStaff.resume')}
-        </Button>
+            </Button>}
+            {canRun && <Button type="button" variant="ink" size="sm" className={PHONE_WIDE} disabled={job.isPending} loading={job.isPending && job.variables?.kind === 'resume'}
+              onClick={() => job.mutate({ kind: 'resume' })}>
+              {t(canCheckLicenses ? 'activationStaff.checkLicenses' : 'activationStaff.resume')}
+            </Button>}
+          </div>
+          {showReference && <a className="inline-flex min-h-9 items-center text-[13px] text-primary-text underline underline-offset-4 pointer-coarse:min-h-11" href="mailto:openapi@octorate.com">
+            {t('activationStaff.contactOctorate')}
+          </a>}
+        </form>
       )}
       {job.isError && <p role="alert" className="text-sm">{getProblemMessage(job.error, t) ?? t('activationStaff.importFailure')}</p>}
       {job.isSuccess && job.variables && (
@@ -280,15 +282,26 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
   );
 }
 
+function LoadingRows({ label }: { label: string }) {
+  return (
+    <div role="status" className="space-y-3">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-9 w-full" />
+    </div>
+  );
+}
+
 export function AdminPropertyPreparationPage() {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const cache = useQueryClient();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const readOnly = isGuidedDemo();
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('propertyId') ?? '');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const deferredSearch = useDeferredValue(search.trim());
-  const candidates = useQuery({ queryKey: [...candidateKey, deferredSearch], queryFn: () => propertyPreparationApi.candidates(deferredSearch), enabled: !readOnly });
+  const candidates = useQuery({ queryKey: [...candidateKey, search], queryFn: () => propertyPreparationApi.candidates(search), enabled: !readOnly });
   const available = candidates.data?.items ?? [];
   const selected = available.filter((row) => row.missingFields.length === 0 && selectedIds.includes(row.propertyId))
     .map(({ orgId, propertyId }) => ({ orgId, propertyId }));
@@ -307,57 +320,70 @@ export function AdminPropertyPreparationPage() {
     batches.set(row.batchId, bucket);
   }
 
+  const refresh = () => void cache.invalidateQueries({ queryKey: preparationKey });
+  const row = 'grid grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-3 px-3 md:grid-cols-[1.25rem_repeat(3,minmax(0,1fr))]';
+
   return (
     <AppShell>
-      <div className="space-y-5">
+      <div className="space-y-5 max-md:space-y-3">
         {flags.staffConsole
-          ? <PageHeader title={t('admin.jobs.title')} description={t('admin.jobs.description')} />
+          ? <PageHeader
+              crumbs={[]}
+              title={t('admin.jobs.title')}
+              description={t('admin.jobs.description')}
+              action={isPhone ? undefined : <Button variant="outline" disabled={recent.isPending} onClick={refresh}><RefreshCw className="size-4" aria-hidden="true" />{t('admin.dashboard.refresh')}</Button>}
+            />
           : <PageHeader title={t('activationStaff.title')} />}
-        {!readOnly && <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-6">
-          <h2 className="text-lg font-semibold">{t('activationStaff.candidatesTitle')}</h2>
-          <label className="block space-y-1">
-            <span>{t('activationStaff.search')}</span>
-            <Input type="search" value={search} maxLength={120} onChange={(event) => { setSearch(event.target.value); setSelectedIds([]); }} />
-          </label>
-          {candidates.isPending && <p role="status">{t('activationStaff.loadingCandidates')}</p>}
+        <div className={readOnly ? undefined : 'grid items-start gap-5 max-md:gap-3 xl:grid-cols-2 xl:grid-rows-[auto_1fr]'}>
+        {!readOnly && <PanelSection title={<SectionTitle icon={Building2}>{t('activationStaff.candidatesTitle')}</SectionTitle>}>
+          <ListSearchBox label={t('activationStaff.search')} placeholder={t('activationStaff.search')} value={search}
+            onCommit={(value) => { setSearch(value.trim()); setSelectedIds([]); }} />
+          {candidates.isPending && <LoadingRows label={t('activationStaff.loadingCandidates')} />}
           {candidates.isError && <ErrorState title={t('activationStaff.candidatesError')} onRetry={() => void candidates.refetch()} />}
-          {candidates.isSuccess && available.length === 0 && <p>{t('activationStaff.emptyCandidates')}</p>}
-          {candidates.data?.hasMore && <p>{t('activationStaff.moreCandidates')}</p>}
-          {available.length > 0 && <fieldset className="max-h-96 divide-y overflow-y-auto rounded-lg border px-3">
-            <legend className="px-1">{t('activationStaff.selectProperties')}</legend>
-            {available.map((row) => (
-              <label key={row.propertyId} className="flex items-start gap-3 rounded-lg p-3 has-checked:bg-muted">
-                <input type="checkbox" className="mt-1" disabled={row.missingFields.length > 0 || start.isPending}
-                  checked={row.missingFields.length === 0 && selectedIds.includes(row.propertyId)} onChange={(event) => {
+          {candidates.isSuccess && available.length === 0 && <p className="text-sm text-muted-foreground">{t('activationStaff.emptyCandidates')}</p>}
+          {available.length > 0 && <fieldset className="max-h-96 min-w-0 overflow-y-auto">
+            <legend className="sr-only">{t('activationStaff.selectProperties')}</legend>
+            <div aria-hidden="true" className={`${row} bg-surface-2 py-2.5 text-xs font-semibold text-muted-foreground max-md:hidden`}>
+              <span />
+              <span>{t('activationStaff.property')}</span>
+              <span>{t('activationStaff.organization')}</span>
+              <span>{t('activationStaff.toComplete')}</span>
+            </div>
+            {available.map((item) => (
+              <label key={item.propertyId} className={`${row} min-h-11 border-b border-s-3 border-s-transparent py-2.5 text-sm has-checked:border-s-primary has-checked:bg-primary-soft`}>
+                <input type="checkbox" className="mt-0.5 size-4 accent-primary" disabled={item.missingFields.length > 0 || start.isPending}
+                  checked={item.missingFields.length === 0 && selectedIds.includes(item.propertyId)} onChange={(event) => {
                     const checked = event.target.checked;
-                    setSelectedIds((previous) => checked ? [...previous, row.propertyId] : previous.filter((id) => id !== row.propertyId));
+                    setSelectedIds((previous) => checked ? [...previous, item.propertyId] : previous.filter((id) => id !== item.propertyId));
                   }} />
-                <Monogram name={row.organizationName} className="size-8 rounded-lg text-xs" />
-                <span className="min-w-0">
-                  <span className="block break-words font-medium">{row.propertyName}</span>
-                  <span className="block break-words text-sm text-muted-foreground">{row.organizationName}</span>
-                  {row.missingFields.length > 0 && <span className="block text-sm text-muted-foreground">
-                    {t('activationStaff.missingFields', { fields: row.missingFields.map((field) => t(`activationStaff.fields.${field}`, { defaultValue: field })).join(', ') })}
-                  </span>}
-                </span>
+                <span className="min-w-0 break-words">{item.propertyName}</span>
+                <span className="min-w-0 break-words max-md:col-start-2 max-md:text-xs max-md:text-muted-foreground">{item.organizationName}</span>
+                {item.missingFields.length > 0 ? <span className="min-w-0 text-xs text-warning-foreground max-md:col-start-2">
+                  {t('activationStaff.missingFields', { fields: item.missingFields.map((field) => t(`activationStaff.fields.${field}`, { defaultValue: field })).join(', ') })}
+                </span> : <span aria-hidden="true" className="max-md:hidden">—</span>}
               </label>
             ))}
           </fieldset>}
-          <p role="status" className="font-medium tabular-nums">{t('activationStaff.selection', { count: selected.length })}</p>
-          <Button disabled={!selected.length || search.trim() !== deferredSearch || start.isPending} onClick={() => start.mutate()}>{t('activationStaff.start')}</Button>
-          {start.isError && <p role="alert">{getProblemMessage(start.error, t) ?? t('activationStaff.importFailure')}</p>}
-        </section>
-        <ImportInventory onSaved={() => { void cache.invalidateQueries({ queryKey: candidateKey }); }} />
-        </div>}
-        <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-6">
-          <h2 className="text-lg font-semibold">{t('activationStaff.prepareTitle')}</h2>
-          {!readOnly && <StaffOctorateConsent rows={recent.data ?? []} />}
-          {recent.isPending && <p role="status">{t('activationStaff.loadingBatches')}</p>}
-          {recent.isError && <ErrorState title={t('activationStaff.loadError')} error={recent.error} onRetry={() => void recent.refetch()} />}
-          {recent.isSuccess && batches.size === 0 && <p>{t('activationStaff.emptyBatches')}</p>}
-          {[...batches].map(([id, rows]) => <Batch key={id} rows={rows} readOnly={readOnly} />)}
-        </section>
+          {candidates.data?.hasMore && <p className="text-xs text-muted-foreground">{t('activationStaff.moreCandidates')}</p>}
+          <ImportInventory onSaved={() => { void cache.invalidateQueries({ queryKey: candidateKey }); }} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-[13px] tabular-nums">{t('activationStaff.selection', { count: selected.length })}</p>
+            <Button variant="ink" className={PHONE_WIDE} disabled={!selected.length || start.isPending} loading={start.isPending} onClick={() => start.mutate()}>{t('activationStaff.start')}</Button>
+          </div>
+          {start.isError && <p role="alert" className="text-sm">{getProblemMessage(start.error, t) ?? t('activationStaff.importFailure')}</p>}
+        </PanelSection>}
+        <div className="min-w-0 xl:row-span-2">
+          <PanelSection className="space-y-4" title={<SectionTitle icon={Layers}>{t('activationStaff.prepareTitle')}</SectionTitle>}>
+            {recent.isPending && <LoadingRows label={t('activationStaff.loadingBatches')} />}
+            {recent.isError && <ErrorState title={t('activationStaff.loadError')} error={recent.error} onRetry={() => void recent.refetch()} />}
+            {recent.isSuccess && batches.size === 0 && <EmptyState icon={Layers} title={t('activationStaff.emptyBatches')} description={t('activationStaff.emptyBatchesDescription')} />}
+            {[...batches].map(([id, rows]) => <Batch key={id} rows={rows} readOnly={readOnly} />)}
+          </PanelSection>
+        </div>
+        {!readOnly && <PanelSection title={<SectionTitle icon={Lock}>{t('activationStaff.consent.title')}</SectionTitle>}>
+          <StaffOctorateConsent rows={recent.data ?? []} />
+        </PanelSection>}
+        </div>
       </div>
     </AppShell>
   );

@@ -35,7 +35,7 @@ export function ErrorState({ title, error, onRetry, showSupport = false, testId 
       <p className="font-medium">{title}</p>
       {detail && <p className="max-w-md text-sm text-muted-foreground">{detail}</p>}
       {onRetry && (
-        <Button variant="outline" size="sm" onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           {t('shared.errorState.retry')}
         </Button>
       )}

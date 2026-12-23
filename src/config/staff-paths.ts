@@ -4,7 +4,7 @@ import { getManifestEntry, isEntryAvailable } from './route-manifest';
 // staff tasks across menu sections, including pages that have no sidebar entry.
 export const STAFF_PATHS = {
   support: ['users', 'workspaces', 'invite-qr', 'property-preparation', 'onboarding-assist'],
-  suppliers: ['suppliers', 'suppliers/invite', 'service-disputes'],
+  suppliers: ['suppliers', 'suppliers/payments', 'suppliers/invite', 'service-disputes'],
   fiscal: ['settings/invoicing', 'platform-invoices', 'billing', 'sdi-usage', 'settings/e-invoicing-service'],
   rules: ['cin', 'compliance/tax-rates', 'compliance/ltr-reference-data', 'compliance/istat-regions'],
   operations: ['jobs', 'integrations', 'settings', 'profile'],

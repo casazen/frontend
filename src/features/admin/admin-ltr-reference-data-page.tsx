@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { BadgeCheck, Loader2, Pencil, RefreshCw } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Check, Pencil, RefreshCw, Search } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ErrorState } from '@/components/shared/error-state';
+import { PanelSection } from '@/components/shared/panel-section';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { SkeletonLine } from '@/components/ui/skeleton';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import {
   ltrReferenceDataApi,
   type AdminAgreementDetail,
@@ -22,12 +22,13 @@ import type { DataCompleteness } from '@/types';
 import { LtrAgreementDialog } from './components/ltr-agreement-dialog';
 import { LtrImuChannelDialog } from './components/ltr-imu-channel-dialog';
 import { LtrVerifyDialog } from './components/ltr-verify-dialog';
+import { REGISTER_LINK, RegisterEmpty, RegisterList, RegisterListRow, RegisterPill, RegisterRowActions, RegisterTable, type RegisterTone } from './components/register-table';
 import { LTR_AGREEMENTS_KEY, LTR_IMU_CHANNELS_KEY, ltrAuditKey } from './lib/ltr-query-keys';
 
-const COMPLETENESS_BADGE: Record<DataCompleteness, string> = {
-  Complete: 'border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200',
-  Partial: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200',
-  Missing: 'border-muted bg-muted/40 text-muted-foreground',
+const COMPLETENESS_TONE: Record<DataCompleteness, RegisterTone> = {
+  Complete: 'success',
+  Partial: 'warning',
+  Missing: 'neutral',
 };
 
 type VerifyTarget =
@@ -35,10 +36,11 @@ type VerifyTarget =
   | { kind: 'imu'; id: string; comune: string };
 
 export function AdminLtrReferenceDataPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const queryClient = useQueryClient();
   const [onlyWithData, setOnlyWithData] = useState(true);
-  const [openAgreement, setOpenAgreement] = useState<string | null>(null);
+  const [openAgreement, setOpenAgreement] = useState<AdminAgreementSummary | null>(null);
   const [editingChannel, setEditingChannel] = useState<AdminImuChannel | null>(null);
   const [verifyTarget, setVerifyTarget] = useState<VerifyTarget | null>(null);
 
@@ -67,125 +69,138 @@ export function AdminLtrReferenceDataPage() {
   const agreementRows = (agreements.data ?? []).filter(
     (a) => !onlyWithData || a.dataCompleteness !== 'Missing' || a.bandCount > 0,
   );
+  const channelRows = channels.data ?? [];
+  const refreshing = agreements.isFetching || channels.isFetching;
+  const refreshButton = (
+    <Button type="button" variant="outline" className={isPhone ? 'min-h-12 w-full' : 'min-h-11'} disabled={refreshing}
+      onClick={() => { void agreements.refetch(); void channels.refetch(); }}>
+      <RefreshCw className="size-4" aria-hidden="true" />{t('admin.dashboard.refresh')}
+    </Button>
+  );
+  const internalOnly = (
+    <span className="inline-flex items-center rounded-sm border border-info-border bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-foreground max-md:flex">{t('ltrReferenceData.internalOnly')}</span>
+  );
+  const actionsOf = (onEdit: () => void, onVerify: () => void) => [
+    { label: t('ltrReferenceData.edit'), icon: Pencil, onSelect: onEdit },
+    { label: t('ltrReferenceData.markVerified'), icon: Check, onSelect: onVerify },
+  ];
+  const verifiedText = (row: { lastVerifiedAt: string | null; verificationSource: string | null }) =>
+    row.lastVerifiedAt
+      ? t('ltrReferenceData.lastVerified', { date: formatDate(row.lastVerifiedAt), source: row.verificationSource ?? '—' })
+      : t('ltrReferenceData.neverVerified');
+  const expiryText = (row: AdminAgreementSummary) =>
+    row.expiresAt
+      ? t(row.remainsInForceUntilReplaced ? 'ltrReferenceData.expiryUntilReplaced' : 'ltrReferenceData.expiry', { date: formatDate(row.expiresAt) })
+      : t('ltrReferenceData.expiryUnknown');
+  const rateText = (channel: AdminImuChannel) =>
+    channel.ratePercent != null && channel.rateYear != null
+      ? t(`ltrReferenceData.imu.rate.${channel.rateKind ?? 'Official'}`, { rate: channel.ratePercent.toLocaleString(i18n.language), year: channel.rateYear })
+      : t('ltrReferenceData.imu.rateUnknown');
+  const addresses = (channel: AdminImuChannel) => [channel.email, channel.pec, channel.recipientOffice].filter(Boolean) as string[];
+
+  const agreementsBody = (
+    <QueryState query={agreements} testId="ltr-agreements">
+      {agreementRows.length === 0 ? (
+        <RegisterEmpty icon={Search} title={t('ltrReferenceData.agreementsEmpty')} testId="ltr-agreements-empty" />
+      ) : isPhone ? (
+        <RegisterList label={t('ltrReferenceData.agreementsTitle')}>
+          {agreementRows.map((row) => {
+            const onVerify = () => setVerifyTarget({ kind: 'agreement', id: row.id, comune: row.comune });
+            const onEdit = () => setOpenAgreement(row);
+            return (
+              <RegisterListRow key={row.id} testId="ltr-agreement-row" name={row.comune} onOpen={onEdit}
+                facts={[t(`ltrReferenceData.completeness.${row.dataCompleteness}`), t('ltrReferenceData.zoneCount', { count: row.zoneNames.length }), expiryText(row)]}
+                action={<RegisterRowActions name={row.comune} actions={actionsOf(onEdit, onVerify)} />} />
+            );
+          })}
+        </RegisterList>
+      ) : (
+        <RegisterTable caption={t('ltrReferenceData.agreementsTitle')} columns={[
+          { label: t('ltrReferenceData.columns.comune') }, { label: t('ltrReferenceData.columns.status') },
+          { label: t('ltrReferenceData.columns.zones'), end: true }, { label: t('ltrReferenceData.columns.expiry') },
+          { label: t('ltrReferenceData.columns.verification') }, { label: t('ltrReferenceData.columns.actions'), end: true },
+        ]}>
+          {agreementRows.map((row) => (
+            <tr key={row.id} data-testid="ltr-agreement-row">
+              <td>{row.comune}<span className="block text-xs text-muted-foreground">{row.agreementName}</span></td>
+              <td><CompletenessPill value={row.dataCompleteness} /></td>
+              <td className="text-end" title={row.zoneNames.join(', ')}>{row.zoneNames.length}</td>
+              <td>{expiryText(row)}</td>
+              <td className={row.lastVerifiedAt ? undefined : 'text-muted-foreground'}>{verifiedText(row)}</td>
+              <td>
+                <RowActions name={row.comune} onEdit={() => setOpenAgreement(row)} onVerify={() => setVerifyTarget({ kind: 'agreement', id: row.id, comune: row.comune })} />
+              </td>
+            </tr>
+          ))}
+        </RegisterTable>
+      )}
+    </QueryState>
+  );
+
+  const channelsBody = (
+    <QueryState query={channels} testId="ltr-imu-channels">
+      {channelRows.length === 0 ? (
+        <RegisterEmpty icon={Search} title={t('ltrReferenceData.imuEmpty')} testId="ltr-imu-empty" />
+      ) : isPhone ? (
+        <RegisterList label={t('ltrReferenceData.imuTitle')}>
+          {channelRows.map((channel) => {
+            const onVerify = () => setVerifyTarget({ kind: 'imu', id: channel.id, comune: channel.comune });
+            const onEdit = () => setEditingChannel(channel);
+            return (
+              <RegisterListRow key={channel.id} testId="ltr-imu-row" name={channel.comune} onOpen={onEdit}
+                facts={[addresses(channel)[0], rateText(channel), t(`ltrReferenceData.completeness.${channel.dataCompleteness}`), verifiedText(channel)]}
+                action={<RegisterRowActions name={channel.comune} actions={actionsOf(onEdit, onVerify)} />} />
+            );
+          })}
+        </RegisterList>
+      ) : (
+        <RegisterTable caption={t('ltrReferenceData.imuTitle')} columns={[
+          { label: t('ltrReferenceData.columns.comune') }, { label: t('ltrReferenceData.columns.recipient') },
+          { label: t('ltrReferenceData.columns.rate') }, { label: t('ltrReferenceData.columns.status') },
+          { label: t('ltrReferenceData.columns.verification') }, { label: t('ltrReferenceData.columns.actions'), end: true },
+        ]}>
+          {channelRows.map((channel) => (
+            <tr key={channel.id} data-testid="ltr-imu-row">
+              <td>{channel.comune}</td>
+              <td>
+                {addresses(channel).map((address, index) => <span key={address} className={index ? 'block text-xs text-muted-foreground' : 'block'}>{address}</span>)}
+              </td>
+              <td>{rateText(channel)}</td>
+              <td><CompletenessPill value={channel.dataCompleteness} /></td>
+              <td className={channel.lastVerifiedAt ? undefined : 'text-muted-foreground'}>{verifiedText(channel)}</td>
+              <td>
+                <RowActions name={channel.comune} onEdit={() => setEditingChannel(channel)} onVerify={() => setVerifyTarget({ kind: 'imu', id: channel.id, comune: channel.comune })} />
+              </td>
+            </tr>
+          ))}
+        </RegisterTable>
+      )}
+    </QueryState>
+  );
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={t('ltrReferenceData.title')} description={t('ltrReferenceData.description')} status={<Badge variant="outline">{t('ltrReferenceData.internalOnly')}</Badge>} />
+    <div className="space-y-5 max-md:space-y-3">
+      <PageHeader title={t('ltrReferenceData.title')} description={t('ltrReferenceData.description')} action={isPhone ? undefined : <>{internalOnly}{refreshButton}</>} />
+      {isPhone && <>{internalOnly}{refreshButton}</>}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <label className="flex min-h-9 cursor-pointer items-center gap-3 text-sm pointer-coarse:min-h-11">
+          <input type="checkbox" className="size-4.5 shrink-0 accent-(--ink-700)" checked={onlyWithData} onChange={(event) => setOnlyWithData(event.target.checked)} />
+          {t('ltrReferenceData.onlyWithData')}
+        </label>
+        <a href="#ltr-imu-register" className={REGISTER_LINK}>{t('ltrReferenceData.imuTitle')} ›</a>
+      </div>
 
-      <nav aria-label={t('ltrReferenceData.title')} className="flex flex-wrap gap-2">
-        <a href="#ltr-agreements-register" className="inline-flex min-h-11 items-center rounded-lg border bg-card px-4 text-sm font-medium hover:bg-muted">{t('ltrReferenceData.agreementsTitle')}</a>
-        <a href="#ltr-imu-register" className="inline-flex min-h-11 items-center rounded-lg border bg-card px-4 text-sm font-medium hover:bg-muted">{t('ltrReferenceData.imuTitle')}</a>
-      </nav>
-      <Card id="ltr-agreements-register" tabIndex={-1} className="scroll-mt-24">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t('ltrReferenceData.agreementsTitle')}</CardTitle>
-          <div className="flex items-center gap-2">
-            <Checkbox id="ltr-only-with-data" checked={onlyWithData} onCheckedChange={(v) => setOnlyWithData(v === true)} />
-            <Label htmlFor="ltr-only-with-data">{t('ltrReferenceData.onlyWithData')}</Label>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <QueryState query={agreements} testId="ltr-agreements">
-            {agreementRows.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground" data-testid="ltr-agreements-empty">
-                {t('ltrReferenceData.agreementsEmpty')}
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.comune')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.status')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.zones')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.expiry')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.verification')}</th>
-                      <th className="px-3 py-2 text-right font-medium">{t('ltrReferenceData.columns.actions')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {agreementRows.map((row) => (
-                      <AgreementRow
-                        key={row.id}
-                        row={row}
-                        onOpen={() => setOpenAgreement(row.id)}
-                        onVerify={() => setVerifyTarget({ kind: 'agreement', id: row.id, comune: row.comune })}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </QueryState>
-        </CardContent>
-      </Card>
+      {isPhone ? <>
+        <h2 className="font-sans text-[13px] font-semibold tracking-normal text-muted-foreground">{t('ltrReferenceData.agreementsTitle')}</h2>
+        {agreementsBody}
+        <h2 id="ltr-imu-register" tabIndex={-1} className="scroll-mt-20 font-sans text-[13px] font-semibold tracking-normal text-muted-foreground">{t('ltrReferenceData.imuTitle')}</h2>
+        {channelsBody}
+      </> : <>
+        <PanelSection level={2} title={t('ltrReferenceData.agreementsTitle')}>{agreementsBody}</PanelSection>
+        <PanelSection level={2} id="ltr-imu-register" title={t('ltrReferenceData.imuTitle')}>{channelsBody}</PanelSection>
+      </>}
 
-      <Card id="ltr-imu-register" tabIndex={-1} className="scroll-mt-24">
-        <CardHeader>
-          <CardTitle>{t('ltrReferenceData.imuTitle')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <QueryState query={channels} testId="ltr-imu-channels">
-            {(channels.data ?? []).length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground" data-testid="ltr-imu-empty">
-                {t('ltrReferenceData.imuEmpty')}
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b bg-muted/40 text-left text-muted-foreground">
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.comune')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.recipient')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.rate')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.status')}</th>
-                      <th className="px-3 py-2 font-medium">{t('ltrReferenceData.columns.verification')}</th>
-                      <th className="px-3 py-2 text-right font-medium">{t('ltrReferenceData.columns.actions')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(channels.data ?? []).map((channel) => (
-                      <tr key={channel.id} className="border-b last:border-0" data-testid="ltr-imu-row">
-                        <td className="px-3 py-2 font-medium">{channel.comune}</td>
-                        <td className="px-3 py-2">
-                          {channel.recipientOffice}
-                          {[channel.email, channel.pec].filter(Boolean).map((address) => (
-                            <span key={address} className="block text-xs text-muted-foreground">
-                              {address}
-                            </span>
-                          ))}
-                        </td>
-                        <td className="px-3 py-2">
-                          {channel.ratePercent != null && channel.rateYear != null
-                            ? t(`ltrReferenceData.imu.rate.${channel.rateKind ?? 'Official'}`, {
-                                rate: channel.ratePercent,
-                                year: channel.rateYear,
-                              })
-                            : t('ltrReferenceData.imu.rateUnknown')}
-                        </td>
-                        <td className="px-3 py-2">
-                          <CompletenessBadge value={channel.dataCompleteness} />
-                        </td>
-                        <td className="px-3 py-2 text-xs">
-                          <Verification lastVerifiedAt={channel.lastVerifiedAt} source={channel.verificationSource} />
-                        </td>
-                        <td className="px-3 py-2 text-right">
-                          <RowActions
-                            onEdit={() => setEditingChannel(channel)}
-                            onVerify={() => setVerifyTarget({ kind: 'imu', id: channel.id, comune: channel.comune })}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </QueryState>
-        </CardContent>
-      </Card>
-
-      {openAgreement && <LtrAgreementDialog agreementId={openAgreement} onClose={() => setOpenAgreement(null)} />}
+      {openAgreement && <LtrAgreementDialog key={openAgreement.id} agreementId={openAgreement.id} comune={openAgreement.comune} onClose={() => setOpenAgreement(null)} />}
       {editingChannel && (
         <LtrImuChannelDialog key={editingChannel.id} channel={editingChannel} onClose={() => setEditingChannel(null)} />
       )}
@@ -193,7 +208,8 @@ export function AdminLtrReferenceDataPage() {
         <LtrVerifyDialog
           key={`${verifyTarget.kind}-${verifyTarget.id}`}
           open
-          subject={t(`ltrReferenceData.verify.subject.${verifyTarget.kind}`, { comune: verifyTarget.comune })}
+          comune={verifyTarget.comune}
+          subject={t(`ltrReferenceData.verify.subject.${verifyTarget.kind}`)}
           isSubmitting={verify.isPending}
           onOpenChange={(open) => !open && setVerifyTarget(null)}
           onConfirm={(input) => verify.mutateAsync({ target: verifyTarget, input })}
@@ -203,106 +219,28 @@ export function AdminLtrReferenceDataPage() {
   );
 }
 
-function AgreementRow({
-  row,
-  onOpen,
-  onVerify,
-}: {
-  row: AdminAgreementSummary;
-  onOpen: () => void;
-  onVerify: () => void;
-}) {
+function RowActions({ name, onEdit, onVerify }: { name: string; onEdit: () => void; onVerify: () => void }) {
   const { t } = useTranslation();
   return (
-    <tr className="border-b last:border-0" data-testid="ltr-agreement-row">
-      <td className="px-3 py-2 font-medium">
-        {row.comune}
-        <span className="block text-xs font-normal text-muted-foreground">{row.agreementName}</span>
-      </td>
-      <td className="px-3 py-2">
-        <CompletenessBadge value={row.dataCompleteness} />
-      </td>
-      <td className="px-3 py-2 text-xs">{row.zoneNames.length > 0 ? row.zoneNames.join(', ') : '—'}</td>
-      <td className="px-3 py-2 text-xs">
-        {row.expiresAt
-          ? t(row.remainsInForceUntilReplaced ? 'ltrReferenceData.expiryUntilReplaced' : 'ltrReferenceData.expiry', {
-              date: formatDate(row.expiresAt),
-            })
-          : t('ltrReferenceData.expiryUnknown')}
-      </td>
-      <td className="px-3 py-2 text-xs">
-        <Verification lastVerifiedAt={row.lastVerifiedAt} source={row.verificationSource} />
-      </td>
-      <td className="px-3 py-2 text-right">
-        <RowActions onEdit={onOpen} onVerify={onVerify} />
-      </td>
-    </tr>
-  );
-}
-
-function RowActions({ onEdit, onVerify }: { onEdit: () => void; onVerify: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex justify-end gap-1">
-      <Button type="button" variant="ghost" size="sm" onClick={onEdit}>
-        <Pencil className="mr-1 h-4 w-4" />
-        {t('ltrReferenceData.edit')}
-      </Button>
-      <Button type="button" variant="ghost" size="sm" onClick={onVerify}>
-        <BadgeCheck className="mr-1 h-4 w-4" />
-        {t('ltrReferenceData.markVerified')}
-      </Button>
+    <div className="-me-2 flex justify-end">
+      <Button type="button" variant="ghost" size="sm" className="px-2 pointer-coarse:min-h-11" onClick={onEdit}>{t('ltrReferenceData.edit')}<span className="sr-only"> {name}</span></Button>
+      <Button type="button" variant="ghost" size="sm" className="px-2 pointer-coarse:min-h-11" onClick={onVerify}>{t('ltrReferenceData.markVerified')}<span className="sr-only"> {name}</span></Button>
     </div>
   );
 }
 
-function Verification({ lastVerifiedAt, source }: { lastVerifiedAt: string | null; source: string | null }) {
+function CompletenessPill({ value }: { value: DataCompleteness }) {
   const { t } = useTranslation();
-  if (!lastVerifiedAt) return <span className="text-muted-foreground">{t('ltrReferenceData.neverVerified')}</span>;
-  return (
-    <span>
-      {formatDate(lastVerifiedAt)}
-      {source && <span className="block text-muted-foreground">{source}</span>}
-    </span>
-  );
+  return <RegisterPill tone={COMPLETENESS_TONE[value]}>{t(`ltrReferenceData.completeness.${value}`)}</RegisterPill>;
 }
 
-function CompletenessBadge({ value }: { value: DataCompleteness }) {
-  const { t } = useTranslation();
-  return (
-    <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-medium ${COMPLETENESS_BADGE[value]}`}>
-      {t(`ltrReferenceData.completeness.${value}`)}
-    </span>
-  );
-}
-
-function QueryState({
-  query,
-  testId,
-  children,
-}: {
-  query: { isLoading: boolean; isError: boolean; error: unknown; isRefetching: boolean; refetch: () => unknown };
+function QueryState({ query, testId, children }: {
+  query: { isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown };
   testId: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (query.isLoading) {
-    return (
-      <div className="flex items-center justify-center py-8" data-testid={`${testId}-loading`}>
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-  if (query.isError) {
-    return (
-      <div className="py-8 text-center" role="alert" data-testid={`${testId}-error`}>
-        <p className="mb-3 text-sm text-destructive">{getProblemMessage(query.error, t) ?? t('ltrReferenceData.loadError')}</p>
-        <Button type="button" variant="outline" onClick={() => void query.refetch()} disabled={query.isRefetching}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${query.isRefetching ? 'animate-spin' : ''}`} />
-          {t('ltrReferenceData.retry')}
-        </Button>
-      </div>
-    );
-  }
+  if (query.isLoading) return <div data-testid={`${testId}-loading`}><SkeletonLine lines={4} label={t('shared.loading.defaultMessage')} /></div>;
+  if (query.isError) return <ErrorState testId={`${testId}-error`} title={t('ltrReferenceData.loadError')} error={query.error} onRetry={() => void query.refetch()} />;
   return <>{children}</>;
 }

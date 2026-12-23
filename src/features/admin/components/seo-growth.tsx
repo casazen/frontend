@@ -30,10 +30,10 @@ export function SeoGrowth({ onReview }: { onReview: (id: string) => void }) {
   const matches = (url: string) => url.toLowerCase().includes(path.toLowerCase().trim());
   const filtered = actions?.rows.filter(r => (!group || r.group === group) && (!source || r.source === source) && matches(r.path));
   return <Card>
-    <CardContent className="space-y-4 p-4 text-sm [overflow-wrap:anywhere] sm:p-6">
-      <h2 className="text-lg font-semibold">{t('admin.seo.growth.title')}</h2>
+    <CardContent className="space-y-4 p-4 text-sm [overflow-wrap:anywhere] sm:p-5">
+      <h2 className="font-sans text-base font-semibold tracking-normal">{t('admin.seo.growth.title')}</h2>
       <div className="flex flex-wrap gap-2">
-        {panels.map(k => <Button key={k} aria-expanded={panel === k} aria-controls="seo-reports" variant={panel === k ? 'default' : 'outline'}
+        {panels.map(k => <Button key={k} aria-expanded={panel === k} aria-controls="seo-reports" size="sm" variant={panel === k ? 'ink' : 'outline'}
           onClick={() => { setPanel(panel === k ? '' : k); setPath(''); }}>{t('admin.seo.growth.' + k)}</Button>)}
       </div>
       <div id="seo-reports" hidden={!panel} className="space-y-3">

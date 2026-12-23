@@ -79,6 +79,16 @@ export interface Routine {
   active: boolean;
 }
 
+/** The steps read in the words of the host; null for what they do not say. */
+export interface RoutineDraft {
+  eventType: RoutineEventType | null;
+  days: number | null;
+  action: RoutineActionType | null;
+  minNights: number | null;
+  minGuests: number | null;
+  directOnly: boolean;
+}
+
 export interface CreateRoutineDto {
   agentObjective?: string | null;
   name: string;

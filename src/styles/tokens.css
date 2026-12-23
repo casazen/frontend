@@ -329,3 +329,8 @@ html[data-ui='v2'][data-area='account'] {
 html:where([data-ui='v2']) * {
   border-color: revert-layer;
 }
+
+/* The states of the staff boards are pills, those of the other areas have small corners. */
+html[data-ui='v2'][data-area='admin'] [data-status-kind] {
+  border-radius: 9999px;
+}

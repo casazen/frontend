@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -31,6 +32,7 @@ export function AdminWorkspacesPage() {
     rowLabel: (row) => row.name,
     search: { label: t('admin.workspaces.search'), placeholder: t('admin.workspaces.search') },
     cardsUntil: 'xl',
+    singleRow: true,
     wideDefaultColumns: flags.longRentInternal,
     csv: false,
     filters: [
@@ -59,7 +61,7 @@ export function AdminWorkspacesPage() {
           <span className="block [overflow-wrap:anywhere]">
             <span className="font-semibold">{row.name}</span>
             {!row.isActive && <span className="ml-2 text-xs text-danger-foreground">{t('admin.workspaces.inactive')}</span>}
-            <span className="block text-sm font-normal text-foreground/70">{t(`admin.users.directory.${row.orgType === 'Supplier' ? 'Supplier' : row.isAgency ? 'Agency' : 'Host'}`)} · {row.contactEmail || row.slug}</span>
+            <span className="block text-xs font-normal text-muted-foreground">{t(`admin.users.directory.${row.orgType === 'Supplier' ? 'Supplier' : row.isAgency ? 'Agency' : 'Host'}`)} · {row.contactEmail || row.slug}</span>
           </span>
         ),
       },
@@ -116,8 +118,26 @@ export function AdminWorkspacesPage() {
       }] : []),
     ],
     primaryAction: (row) => ({
-      icon: Settings2, variant: 'soft', label: t('admin.workspaces.manage'), onSelect: () => setSelectedId(row.id),
+      icon: Settings2, variant: 'outline', opensRow: true, label: t('admin.workspaces.manage'), onSelect: () => setSelectedId(row.id),
     }),
+    card: (row) => ({
+      lead: <Monogram name={row.name} className="size-10 rounded-full bg-(--ink-600) text-xs text-white" />,
+      title: <button type="button" className="text-start font-semibold text-primary-text [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setSelectedId(row.id)}>{row.name}</button>,
+      sub: [
+        t(`admin.users.directory.${row.orgType === 'Supplier' ? 'Supplier' : row.isAgency ? 'Agency' : 'Host'}`),
+        (flags.planCatalogV38 && row.planName) || getPlanTierLabel(row.planTier, t),
+        row.managedByStripe && t('admin.workspaces.stripe'),
+        !row.isActive && t('admin.workspaces.inactive'),
+        row.subscriptionStatus === 'Active' && !row.isActive && t('admin.workspaces.checkActivation'),
+        row.subscriptionStatus === 'Active' && row.activeMembers === 0 && row.orgType !== 'Supplier'
+          ? t('admin.workspaces.noMembers')
+          : `${row.activeMembers} ${t('admin.workspaces.membersShort', { count: row.activeMembers })}`,
+        t('admin.workspaces.invoiceCount', { count: row.invoiceCount }),
+      ].filter(Boolean).join(' · '),
+      status: <StatusBadge kind="subscription" status={SUBSCRIPTION_CODES[row.subscriptionStatus]} />,
+    }),
+    countLabel: (count) => t('admin.workspaces.count', { count }),
+    noResults: { title: t('admin.workspaces.empty'), description: t('admin.users.noResults') },
     empty: { icon: Building2, title: t('admin.workspaces.empty'), description: t('admin.workspaces.emptyDescription') },
   }), [t, i18n.language, users, billing, flags.planCatalogV38, flags.longRentInternal]);
 
@@ -130,7 +150,9 @@ export function AdminWorkspacesPage() {
     page: state.page,
     pageSize: PAGE_SIZE,
   });
-  const selected = query.data?.items.find((row) => row.id === selectedId);
+  const rows = query.data?.items ?? [];
+  const at = rows.findIndex((row) => row.id === selectedId);
+  const selected = rows[at];
 
   return (
     <div className="space-y-6">
@@ -138,7 +160,7 @@ export function AdminWorkspacesPage() {
       <ListView
         list={list}
         mode="server"
-        rows={query.data?.items ?? []}
+        rows={rows}
         totalCount={query.data?.totalCount}
         pageSize={PAGE_SIZE}
         isLoading={query.isLoading}
@@ -146,11 +168,12 @@ export function AdminWorkspacesPage() {
         error={query.error}
         errorTitle={t('admin.workspaces.loadError')}
         onRetry={() => void query.refetch()}
-        className="[&_nav]:flex-wrap"
         testId="admin-workspaces"
       />
       {selected && (
-        <ChangeOrgPlanDialog workspace={selected} onClose={() => setSelectedId(null)} asPanel={flags.staffConsole} />
+        <ChangeOrgPlanDialog key={selected.id} workspace={selected} onClose={() => setSelectedId(null)} asPanel={flags.staffConsole}
+          onPrevious={at > 0 ? () => setSelectedId(rows[at - 1].id) : undefined}
+          onNext={at < rows.length - 1 ? () => setSelectedId(rows[at + 1].id) : undefined} />
       )}
     </div>
   );

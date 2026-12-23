@@ -122,6 +122,7 @@ export type FeatureFlagKey =
   | 'interventionPayer'
   | 'paymentReceivables'
   | 'dashboardPlanner'
+  | 'dashboardTodayCards'
   | 'dashboardCleaningAssign'
   | 'hostTaskAutomation'
   | 'ownerMonthlyStatement'
@@ -578,6 +579,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The Cruscotto as one list, «Da fare oggi», with the work of every page, and the icons of the work on the Planner's bars
   // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
   dashboardPlanner: false,
+  // With `dashboardPlanner`, the Cruscotto is one page of cards in the order of the person, and what comes back every day can be given to the AI or
+  // to CasaZen from a card, from «Automatizza» and from «Chiedi a CasaZen» (backend `DashboardTodayCards`). Off, the list of before.
+  dashboardTodayCards: false,
   // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
   // Off, it opens the Interventions page as before.
   dashboardCleaningAssign: false,

@@ -1,41 +1,39 @@
+import { TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Info, TrendingUp } from 'lucide-react';
-import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PageHeader } from '@/components/layout/page-header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PanelSection } from '@/components/shared/panel-section';
+import { Alert } from '@/components/ui/alert';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { SectionTitle } from './components/section-title';
+import { SeoGenerateButton } from './components/seo-generate-button';
 import { SeoTopComuniWidget } from './components/seo-top-comuni-widget';
 import { SignupAttributionsTable } from './components/signup-attributions-table';
 
 export function MarketingPage() {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  // On a computer it is a tab of «SEO e contenuti» and shares its head; the bar of a phone says which tab it is.
+  const sharesHead = flags.staffConsole && !isPhone;
 
   return (
-    <div className="space-y-6" data-testid="marketing-page">
+    <div className="space-y-5 max-md:space-y-3" data-testid="marketing-page">
       <PageHeader
-        title={t(flags.staffConsole ? 'admin.seo.title' : 'admin.marketing.title')}
-        description={t(flags.staffConsole ? 'admin.seo.description' : 'admin.marketing.description')}
+        crumbs={flags.staffConsole ? [] : undefined}
+        title={t(sharesHead ? 'admin.seo.title' : 'admin.marketing.title')}
+        description={t(sharesHead ? 'admin.seo.description' : 'admin.marketing.description')}
+        action={sharesHead ? <SeoGenerateButton /> : undefined}
       />
 
+      <Alert variant="info" className="p-3" data-testid="marketing-scope-notice">{t('admin.marketing.scopeNotice')}</Alert>
+
+      <PanelSection testId="marketing-attributions" title={<SectionTitle icon={TrendingUp}>{t('admin.marketing.attributions.title')}</SectionTitle>}>
+        <p className="text-[13px]">{t('admin.marketing.attributions.description')}</p>
+        <SignupAttributionsTable />
+      </PanelSection>
+
       <SeoTopComuniWidget />
-
-      <p className="flex items-start gap-3 rounded-lg bg-surface-2 px-4 py-3 text-sm text-muted-foreground" data-testid="marketing-scope-notice">
-        <Info className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden />
-        {t('admin.marketing.scopeNotice')}
-      </p>
-
-      <Card data-testid="marketing-attributions">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TrendingUp className="h-4 w-4" aria-hidden />
-            {t('admin.marketing.attributions.title')}
-          </CardTitle>
-          <CardDescription>{t('admin.marketing.attributions.description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SignupAttributionsTable />
-        </CardContent>
-      </Card>
     </div>
   );
 }
