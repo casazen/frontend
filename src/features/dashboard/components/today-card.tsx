@@ -16,6 +16,7 @@ const KIND_ICONS: Record<TodayKind, LucideIcon> = { arrivals: LogIn, departures:
 const KINDS: readonly TodayKind[] = ['arrivals', 'departures', 'cleaning', 'jobs'];
 
 interface TodayCardProps {
+  compact?: boolean;
   rows: HomeRow[];
   onFindIncomplete?: () => void;
   today: DashboardToday;
@@ -28,7 +29,7 @@ function omitted({ arrivals, departures, services }: DashboardToday, kind: Today
   return lists.some(list => list.count > list.items.length);
 }
 
-export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyPhotos }: TodayCardProps) {
+export function TodayCard({ compact, rows, onFindIncomplete, today, propertyId, propertyPhotos }: TodayCardProps) {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find(value => value === params.get('today')) ?? 'all';
@@ -85,7 +86,7 @@ export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyP
 
       <div className="overflow-hidden rounded-md border bg-card">
         {shown.length > 0 ? (
-          <ul role="list" className="divide-y divide-border">
+          <ul role="list" className={cn("divide-y divide-border", compact && "max-h-60 overflow-y-auto")}>
             {shown.map(row => <HomeRowItem key={row.id} row={row} icon={row.kind ? KIND_ICONS[row.kind] : undefined} className="px-3 sm:px-5" propertyPhotos={propertyPhotos} />)}
           </ul>
         ) : !partial ? (

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BedDouble, BrushCleaning, CalendarRange, ChevronRight, Clock, X, type LucideIcon } from 'lucide-react';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { Button } from '@/components/ui/button';
+import { HOME_ACTION } from './home-action';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { channelLabel } from '@/features/bookings/lib/host-timeline';
 import type { CalendarActivity } from '@/features/bookings/use-calendar-activities';
@@ -133,20 +134,20 @@ function WorkContextBody({ subject, today, calendar }: Omit<WorkContextProps, 'o
           </Fact>
         ) : null}
       </dl>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-stretch gap-2 *:flex-[1_1_10rem]">
         {item?.row.action ? <RowActionControl action={item.row.action} name={item.row.subject ?? item.row.title} /> : null}
         {activity && !bookingId ? (
-          <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-9">
+          <Button asChild variant="outline" size="sm" className={HOME_ACTION}>
             <Link to={activity.href}>{t('calendarAgenda.open')}<ChevronRight aria-hidden="true" className="size-4" /></Link>
           </Button>
         ) : null}
         {bookingId ? (
-          <Button type="button" variant="outline" size="sm" className="min-h-11 sm:min-h-9" data-testid="home-work-open-booking"
+          <Button type="button" variant="outline" size="sm" className={HOME_ACTION} data-testid="home-work-open-booking"
             onClick={(event) => { if (!drawer.open('booking', bookingId, { opener: event.currentTarget })) navigate(`${BOOKINGS_PATH}/${bookingId}`); }}>
             <BedDouble aria-hidden="true" className="size-4" />{t('dashboard.work.context.openBooking')}
           </Button>
         ) : null}
-        <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-9">
+        <Button asChild variant="outline" size="sm" className={HOME_ACTION}>
           <Link to={plannerHrefOf(day, bookingId, propertyId)} data-testid="home-work-open-planner">
             <CalendarRange aria-hidden="true" className="size-4" />{t('dashboard.work.context.openPlanner')}
           </Link>

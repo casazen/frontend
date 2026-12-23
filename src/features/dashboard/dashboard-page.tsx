@@ -140,11 +140,10 @@ export function DashboardPage() {
   const priorities = onlyCheckIn ? todoRows : day.tasks;
   const incomplete = threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError);
   const noActivePropertyYet = canReadBookings && overview.data?.propertyCount === 0 && !propertyId && canWriteProperty;
-  // «Su cosa lavorare» takes the place of «Da fare oggi» and «Oggi» stays below it, full width.
   const workHere = flags.dashboardPlanner && canReadBookings && !noActivePropertyYet && !analytics && today.data !== undefined && !today.isError;
   const loading = threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading);
   // The card of the stay tasks has its own «Tutto in ordine»: with the tiles it stays, so the blocked arrival can open its panel.
-  const sections = workHere ? ['today'] : onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete && !queueTiles
+  const sections = onlyCheckIn ? ['tasks'] : !priorities.length && !loading && !incomplete && !queueTiles
     ? ['today'] : tasksFirst ? ['tasks', 'today'] : ['today', 'tasks'];
 
   const createBooking = canWrite
@@ -165,6 +164,18 @@ export function DashboardPage() {
   const activationRoute = pendingActivation
     ? complianceActionRoute({ action: 'ActivateProperty', propertyId: pendingActivation.propertyId, bookingId: null }, hasPermission)
     : null;
+
+  const agenda = today.data && !today.isError ? (
+    <TodayCard
+      key="today"
+      compact={workHere}
+      rows={day.rows}
+      today={today.data}
+      propertyId={propertyId}
+      propertyPhotos={propertyPhotos}
+      onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined}
+    />
+  ) : null;
 
   return (
     <AppShell>
@@ -225,10 +236,10 @@ export function DashboardPage() {
             onlyCheckIn={onlyCheckIn}
             onClearCheckIn={() => setQuery({ todo: null })}
             canReadProperties={canReadProperties}
-          />
-        ) : null}
-
-        {noActiveProperty ? (
+          >
+            {agenda}
+          </HomeWork>
+        ) : noActiveProperty ? (
           <FocusBlock
             kicker={t('dashboard.first.kicker')}
             title={t(activationRoute ? 'dashboard.first.titleResume' : 'dashboard.first.titleNew')}
@@ -243,14 +254,7 @@ export function DashboardPage() {
           <div className={sections.length === 2 || !today.data || today.isError ? TWO_COLUMNS : undefined}>
             {today.data && !today.isError ? (
               sections.map(section => section === 'today' ? (
-                <TodayCard
-                  key="today"
-                  rows={day.rows}
-                  today={today.data}
-                  propertyId={propertyId}
-                  propertyPhotos={propertyPhotos}
-                  onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined}
-                />
+                agenda
               ) : flags.stayJourney ? (
                 <StayTodayCard key="tasks" />
               ) : (

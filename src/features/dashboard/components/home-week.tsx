@@ -5,6 +5,7 @@ import { CalendarRange, X } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
+import { HOME_ACTION } from './home-action';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { ActivityIcon } from '@/features/bookings/components/calendar-activities';
 import { HostTimeline } from '@/features/bookings/components/host-timeline';
@@ -16,8 +17,10 @@ import { formatStayDate } from '@/lib/stay-dates';
 import type { HostCalendarItem, HostCalendarResponse } from '@/types/host-calendar.types';
 import { plannerHrefOf } from '../lib/work-model';
 
+import './home-week.css';
+
 export const WEEK_DAYS = 7;
-const LEGEND: readonly CalendarActivity['kind'][] = ['cleaning', 'identity', 'payment', 'alloggiati', 'approval', 'maintenance'];
+const LEGEND: readonly CalendarActivity['kind'][] = ['cleaning', 'identity', 'payment', 'alloggiati', 'approval', 'maintenance', 'guest'];
 const NO_GROUPS = new Set<string>();
 
 interface HomeWeekProps {
@@ -39,10 +42,16 @@ export function HomeWeek({ start, calendar, highlight, selectedLabel, onClear, o
   const [showAll, setShowAll] = useState(false);
   const days = useMemo(() => timelineDays(start, WEEK_DAYS), [start]);
   const { data } = calendar;
-  const busyProperties = useMemo(() => {
+  const { busyProperties, kinds } = useMemo(() => {
     const ids = new Set<string>();
-    for (const list of agenda?.byDay.values() ?? []) for (const activity of list) ids.add(activity.propertyId);
-    return ids;
+    const kinds = new Set<CalendarActivity['kind']>();
+    for (const list of agenda?.byDay.values() ?? []) {
+      for (const activity of list) {
+        ids.add(activity.propertyId);
+        kinds.add(activity.kind);
+      }
+    }
+    return { busyProperties: ids, kinds };
   }, [agenda]);
   const allRows = useMemo(() => {
     if (!data) return [];
@@ -58,7 +67,7 @@ export function HomeWeek({ start, calendar, highlight, selectedLabel, onClear, o
 
   return (
     <PlainSection title={t('dashboard.week.title')} data-testid="home-week">
-      <div className="overflow-hidden rounded-md border bg-card">
+      <div className="home-week overflow-hidden rounded-md border bg-card">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 sm:px-4">
           <span className="text-sm text-muted-foreground">{range}</span>
           {selectedLabel ? (
@@ -70,11 +79,11 @@ export function HomeWeek({ start, calendar, highlight, selectedLabel, onClear, o
               </button>
             </span>
           ) : null}
-          <label className="ms-auto inline-flex min-h-11 items-center gap-2 text-sm">
+          <label className="sm:ms-auto inline-flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-(--ink-700)" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} />
             {t('dashboard.week.showAll')}
           </label>
-          <Button asChild variant="outline" size="sm" className="min-h-11 sm:min-h-9">
+          <Button asChild variant="outline" size="sm" className={`${HOME_ACTION} max-sm:w-full`}>
             <Link to={plannerHrefOf(start)}><CalendarRange aria-hidden="true" className="size-4" />{t('dashboard.queues.openPlanner')}</Link>
           </Button>
         </div>
@@ -96,12 +105,14 @@ export function HomeWeek({ start, calendar, highlight, selectedLabel, onClear, o
             onOpen={(item) => onPickItem(item)}
           />
         )}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground sm:px-4" data-testid="home-week-legend">
-          {LEGEND.map((kind) => (
-            <span key={kind} className="inline-flex items-center gap-1.5"><ActivityIcon kind={kind} />{t(`calendarAgenda.${kind}`)}</span>
-          ))}
-          <span>{t('dashboard.week.legendNote')}</span>
-        </div>
+        {kinds.size > 0 && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground sm:px-4" data-testid="home-week-legend">
+            {LEGEND.filter(kind => kinds.has(kind)).map((kind) => (
+              <span key={kind} className="inline-flex items-center gap-1.5"><ActivityIcon kind={kind} />{t(`calendarAgenda.${kind}`)}</span>
+            ))}
+            <span>{t('dashboard.week.legendNote')}</span>
+          </div>
+        )}
       </div>
     </PlainSection>
   );
