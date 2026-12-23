@@ -1,6 +1,6 @@
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, configure, render, screen } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicSiteSearchApi } from '@/api/public-site-search.api';
 import i18n from '@/i18n/config';
@@ -89,7 +89,13 @@ function renderPage() {
   );
 }
 
-describe('the chip of the price of the results of a site', () => {
+async function openFilters() {
+  await screen.findAllByTestId('house-card');
+  fireEvent.click(screen.getByTestId('search-filters-open'));
+  return screen.findByTestId('search-filters-form');
+}
+
+describe('the price range of the results of a site', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     freezeClock('2026-10-05T10:00:00Z');
@@ -116,44 +122,44 @@ describe('the chip of the price of the results of a site', () => {
   it.each([
     ['euros', 'EUR', /da 100 € a 300 €/, 'CHF'],
     ['francs', 'CHF', /da 100 CHF a 300 CHF/, '€'],
-  ] as const)('SiteSearchPage_HomesOfTheControlsAfterTheList_%s_NoChipUntilTheyAreInThenTheCurrencyOfTheHomes', async (_name, currency, chip, other) => {
+  ] as const)('SiteSearchPage_HomesOfTheControlsAfterTheList_%s_CountOnlyUntilTheyAreInThenTheCurrencyOfTheHomes', async (_name, currency, chip, other) => {
     const homes = deferred<PublicStaysResult>();
     vi.mocked(publicSiteSearchApi.getStays).mockImplementation((_slug, query) => (isTheList(query) ? Promise.resolve(found([stay('a', currency)])) : homes.promise));
     renderPage();
 
     await screen.findAllByTestId('house-card');
-    expect(screen.queryByTestId('search-active-filters')).not.toBeInTheDocument();
+    expect(screen.getByTestId('search-filters-open')).toHaveTextContent('Filtri · 1');
     expect(document.body).not.toHaveTextContent('valuta non disponibile');
 
     await act(async () => {
       homes.resolve(found([stay('a', currency), stay('b', currency)]));
     });
 
-    const chips = await screen.findByTestId('search-active-filters');
+    const chips = await openFilters();
     expect(chips).toHaveTextContent(chip);
     expect(chips).not.toHaveTextContent(other);
     expect(document.body).not.toHaveTextContent('valuta non disponibile');
   });
 
-  it('SiteSearchPage_HomesOfTwoCurrencies_ChipWithTheNumbersAloneAndNoPhrase', async () => {
+  it('SiteSearchPage_HomesOfTwoCurrencies_FiltersWithTheNumbersAloneAndNoPhrase', async () => {
     vi.mocked(publicSiteSearchApi.getStays).mockImplementation((_slug, query) =>
       Promise.resolve(isTheList(query) ? found([stay('a', 'EUR')]) : found([stay('a', 'EUR'), stay('b', 'CHF')])),
     );
     renderPage();
 
-    const chips = await screen.findByTestId('search-active-filters');
+    const chips = await openFilters();
     expect(chips).toHaveTextContent('da 100 a 300');
     expect(chips).not.toHaveTextContent(/€|EUR|CHF|disponibile/);
   });
 
-  it('SiteSearchPage_HomesOfTheControlsThatCouldNotBeRead_EndTheWaitAndTheChipSaysTheCurrencyIsNotAvailable', async () => {
+  it('SiteSearchPage_HomesOfTheControlsThatCouldNotBeRead_FiltersSayTheCurrencyIsNotAvailable', async () => {
     vi.mocked(publicSiteSearchApi.getStays).mockImplementation((_slug, query) =>
       isTheList(query) ? Promise.resolve(found([stay('a', 'EUR')])) : Promise.reject(new Error('offline')),
     );
     renderPage();
 
     await screen.findAllByTestId('house-card');
-    const chips = await screen.findByTestId('search-active-filters');
-    expect(chips).toHaveTextContent('da 100 (valuta non disponibile) a 300 (valuta non disponibile)');
+    expect(screen.getByTestId('search-filters-open')).toHaveTextContent('Filtri · 1');
+    expect(await openFilters()).toHaveTextContent('da 100 (valuta non disponibile) a 300 (valuta non disponibile)');
   });
 });

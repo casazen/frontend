@@ -45,6 +45,9 @@ interface UiState {
   sidebarCollapsed: boolean;
   toggleSidebarCollapsed: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  /** A page that needs the width asks for the rail while it is open. The choice of the person is not touched, so it is not persisted. */
+  compactRail: boolean;
+  setCompactRail: (compact: boolean) => void;
   bottomBarVisible: boolean;
   setBottomBarVisible: (visible: boolean) => void;
   mobilePrimaryVisible: boolean;
@@ -76,8 +79,10 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: false,
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
       sidebarCollapsed: false,
-      toggleSidebarCollapsed: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+      toggleSidebarCollapsed: () => set((state) => state.compactRail ? { compactRail: false, sidebarCollapsed: false } : { sidebarCollapsed: !state.sidebarCollapsed }),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+      compactRail: false,
+      setCompactRail: (compact) => set({ compactRail: compact }),
       bottomBarVisible: false,
       setBottomBarVisible: (visible) => set({ bottomBarVisible: visible }),
       mobilePrimaryVisible: false,

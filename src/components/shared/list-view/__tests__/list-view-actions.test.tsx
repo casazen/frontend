@@ -9,7 +9,7 @@ import { saveBlobAs } from '@/lib/file-download';
 import { ListView } from '../list-view';
 import { savedViewsKey } from '../saved-views';
 import { STAYS, stayList, type Stay } from './list-fixtures';
-import { SCOPE, addressNow, namesInTable, openMenu, pretendToBeAPhone, renderList, settle, stayCards, stayTable } from './list-harness';
+import { SCOPE, addressNow, namesInTable, openMenu, pretendToBeAPhone, renderList, settle, stayCards, stayTable, openFilterMenu } from './list-harness';
 
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),
@@ -70,10 +70,10 @@ describe('ListView, selecting rows', () => {
     fireEvent.click(checkbox('Mario Rossi'));
     expect(bulkBar()).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Done/ }));
 
     expect(screen.queryByRole('region', { name: 'Actions on the selected rows' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(checkbox('Mario Rossi')).not.toBeChecked();
   });
 
@@ -143,18 +143,18 @@ describe('ListView, selecting rows', () => {
     expect(within(stayTable()).queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
-  it('keeps the boxes of the cards for the person who asks to select, on a phone, and a swipe is off meanwhile', () => {
+  it('keeps the boxes of the cards for the person who asks to select, on a phone, and a swipe is off meanwhile', async () => {
     renderList({ initial: ALL });
     const cards = screen.getByRole('list', { name: 'Stays' });
     expect(within(cards).queryByRole('checkbox')).not.toBeInTheDocument();
 
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Select more rows' }));
+    await openFilterMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Select more rows' }));
 
     expect(screen.getByTestId('list-select-hint')).toHaveTextContent('Tap the rows you want to select.');
     expect(within(cards).getAllByRole('checkbox').length).toBeGreaterThan(1);
 
-    fireEvent.click(within(screen.getByTestId('list-select-hint')).getByRole('button', { name: 'Done' }));
+    fireEvent.click(within(screen.getByTestId('list-select-hint')).getByRole('button', { name: /^Done/ }));
     expect(screen.queryByTestId('list-select-hint')).not.toBeInTheDocument();
     expect(within(cards).queryByRole('checkbox')).not.toBeInTheDocument();
   });
@@ -163,9 +163,9 @@ describe('ListView, selecting rows', () => {
 describe('ListView, the CSV', () => {
   it('saves the rows that are on the screen, with the columns that are on, in a file named after the list and the day', async () => {
     renderList({ initial: ALL });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    expect(await screen.findByRole('menuitem', { name: 'Export 6 rows (CSV)' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Export 6 rows (CSV)' }));
+    await openFilterMenu();
+    expect(await screen.findByRole('button', { name: 'Export 6 rows (CSV)' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Export 6 rows (CSV)' }));
 
     const csv = await savedCsv();
     expect(csv.mark).toEqual([0xef, 0xbb, 0xbf]);
@@ -180,8 +180,8 @@ describe('ListView, the CSV', () => {
 
   it('writes what could be read as a formula as text', async () => {
     renderList({ initial: ALL });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Export 6 rows (CSV)' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Export 6 rows (CSV)' }));
 
     const { text } = await savedCsv();
 
@@ -191,8 +191,8 @@ describe('ListView, the CSV', () => {
 
   it('follows the filters and the columns that are on', async () => {
     renderList({ initial: `${ALL}&f_property=trullo&cols=guest,email` });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Export 3 rows (CSV)' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Export 3 rows (CSV)' }));
 
     const { text } = await savedCsv();
 
@@ -201,8 +201,8 @@ describe('ListView, the CSV', () => {
 
   it('follows the search', async () => {
     renderList({ initial: `${ALL}&q=zoe` });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Export 1 row (CSV)' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Export 1 row (CSV)' }));
 
     const { text } = await savedCsv();
 
@@ -213,8 +213,8 @@ describe('ListView, the CSV', () => {
   it('uses `;` and the decimal comma in Italian, where Excel wants them', async () => {
     await i18n.changeLanguage('it');
     renderList({ initial: ALL });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Colonne, ordine ed esportazione' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Esporta 6 righe (CSV)' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Esporta 6 righe (CSV)' }));
 
     const { text } = await savedCsv();
 
@@ -233,23 +233,23 @@ describe('ListView, the CSV', () => {
     expect(text.split('\r\n').slice(1)).toEqual(['"Zoë Müller","2026-10-07 → 2026-10-11","booking","In progress","520"', '"Mario Rossi","2026-10-12 → 2026-10-15","direct","Pending","450"']);
   });
 
-  it('has no export where the list has none, or nothing to export', () => {
+  it('has no export where the list has none, or nothing to export', async () => {
     const { unmount } = renderList({ initial: ALL, list: stayList({ extra: { csv: false } }) });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    expect(screen.queryByRole('menuitem', { name: /Export/ })).not.toBeInTheDocument();
+    await openFilterMenu();
+    expect(screen.queryByRole('button', { name: /Export/ })).not.toBeInTheDocument();
     unmount();
     cleanup();
 
     renderList({ initial: '/app/short-rent/bookings?chip=done&f_property=trullo' });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    expect(screen.queryByRole('menuitem', { name: /Export/ })).not.toBeInTheDocument();
+    await openFilterMenu();
+    expect(screen.queryByRole('button', { name: /Export/ })).not.toBeInTheDocument();
   });
 
   it('says that it is the page, not the whole list, when a server pages it', async () => {
     renderList({ rows: [STAYS[0], STAYS[1]], props: { mode: 'server', totalCount: 45, pageSize: 20 } });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
+    await openFilterMenu();
 
-    expect(await screen.findByRole('menuitem', { name: 'Export this page (2 rows, CSV)' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Export this page (2 rows, CSV)' })).toBeInTheDocument();
   });
 });
 
@@ -408,23 +408,23 @@ describe('ListView, opening a row', () => {
 });
 
 describe('ListView, the views', () => {
-  const openViews = async () => openMenu(screen.getByTestId('list-views-button'));
+  const openViews = async () => openFilterMenu();
 
   it('lists the views of the list, applies one, and ticks the one the list is in', async () => {
     renderList();
 
-    fireEvent.click(within(await openViews()).getByRole('menuitemradio', { name: 'Arrivals this week' }));
+    fireEvent.click(within(await openViews()).getByRole('button', { name: 'Arrivals this week' }));
     expect(addressNow()).toBe('?chip=all&f_arrival=2026-10-07..2026-10-14');
     expect(namesInTable()).toEqual(['Zoë Müller', 'Anna Bianchi', 'Mario Rossi']);
 
     const again = within(await openViews());
-    expect(again.getByRole('menuitemradio', { name: 'Arrivals this week' })).toBeChecked();
+    expect(again.getByRole('button', { name: 'Arrivals this week' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('keeps the view the person saves, under a name, where they will find it', async () => {
     renderList({ initial: '/app/short-rent/bookings?chip=pending&f_property=casa-bianca' });
 
-    fireEvent.click(within(await openViews()).getByRole('menuitem', { name: 'Save this view…' }));
+    fireEvent.click(within(await openViews()).getByRole('button', { name: 'Save this view…' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Save this view' }));
     fireEvent.change(dialog.getByRole('textbox', { name: 'Name of the view' }), { target: { value: 'My requests' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Save the view' }));
@@ -434,16 +434,16 @@ describe('ListView, the views', () => {
     const stored = JSON.parse(window.localStorage.getItem(savedViewsKey('stays', SCOPE)) ?? '{}');
     expect(stored).toMatchObject({ version: 1, views: [{ name: 'My requests', query: 'chip=pending&f_property=casa-bianca' }] });
 
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(addressNow()).toBe('?chip=all&f_property=casa-bianca');
-    fireEvent.click(within(await openViews()).getByRole('menuitemradio', { name: 'My requests' }));
+    fireEvent.click(within(await openViews()).getByRole('button', { name: 'My requests' }));
     expect(addressNow()).toBe('?chip=pending&f_property=casa-bianca');
   });
 
   it('does not save a view without a name, and says so', async () => {
     renderList();
 
-    fireEvent.click(within(await openViews()).getByRole('menuitem', { name: 'Save this view…' }));
+    fireEvent.click(within(await openViews()).getByRole('button', { name: 'Save this view…' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Save this view' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Save the view' }));
 
@@ -468,9 +468,9 @@ describe('ListView, the views', () => {
 
     const menu = within(await openViews());
 
-    expect(menu.getByRole('menuitemradio', { name: 'Mine here' })).toBeInTheDocument();
-    expect(menu.queryByRole('menuitemradio', { name: 'Not mine' })).not.toBeInTheDocument();
-    expect(menu.queryByRole('menuitemradio', { name: 'Other area' })).not.toBeInTheDocument();
+    expect(menu.getByRole('button', { name: 'Mine here' })).toBeInTheDocument();
+    expect(menu.queryByRole('button', { name: 'Not mine' })).not.toBeInTheDocument();
+    expect(menu.queryByRole('button', { name: 'Other area' })).not.toBeInTheDocument();
   });
 
   it('deletes a saved view, and brings it back with "Undo"', async () => {
@@ -480,7 +480,7 @@ describe('ListView, the views', () => {
     );
     renderList();
 
-    fireEvent.click(within(await openViews()).getByRole('menuitem', { name: 'Delete a saved view…' }));
+    fireEvent.click(within(await openViews()).getByRole('button', { name: 'Delete a saved view…' }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Delete a view' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Delete the view: First' }));
 
@@ -494,14 +494,10 @@ describe('ListView, the views', () => {
     expect(JSON.parse(window.localStorage.getItem(savedViewsKey('stays', SCOPE)) ?? '{}').views.map((view: { name: string }) => view.name)).toEqual(['First', 'Second']);
   });
 
-  it('keeps the menu for the views of the list when there is nobody to save for, and has no menu when there are none at all', () => {
-    const { unmount } = renderList({ props: { viewsScope: null } });
-    expect(screen.getByTestId('list-views-button')).toBeInTheDocument();
-    unmount();
-    cleanup();
-
+  it('has no views at all when the list has none and there is nobody to save for', async () => {
     renderList({ list: stayList({ extra: { views: [] } }), props: { viewsScope: null } });
-    expect(screen.queryByTestId('list-views-button')).not.toBeInTheDocument();
+
+    expect(within(await openViews()).queryByRole('region', { name: 'Views' })).not.toBeInTheDocument();
   });
 
   it('does not offer to save a view when there is nobody to keep it for', async () => {
@@ -509,8 +505,8 @@ describe('ListView, the views', () => {
 
     const menu = within(await openViews());
 
-    expect(menu.getByRole('menuitemradio', { name: 'Arrivals this week' })).toBeInTheDocument();
-    expect(menu.queryByRole('menuitem', { name: 'Save this view…' })).not.toBeInTheDocument();
+    expect(menu.getByRole('button', { name: 'Arrivals this week' })).toBeInTheDocument();
+    expect(menu.queryByRole('button', { name: 'Save this view…' })).not.toBeInTheDocument();
   });
 });
 
@@ -523,11 +519,11 @@ describe('ListView, the layout', () => {
     expect(addressNow()).toBe('?view=board');
     expect(screen.getByTestId('list-board')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'List' }));
     expect(addressNow()).toBe('');
-    expect(screen.getByRole('button', { name: 'Upcoming' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Upcoming/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('has no such buttons for a list with no columns view', () => {

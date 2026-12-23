@@ -19,7 +19,7 @@ export function ListPagination({ page, pageSize, totalCount, onPageChange, total
   const word = total ? 'max-md:sr-only' : undefined;
 
   return (
-    <nav aria-label={t('listView.pagination.label')} className={cn('flex items-center gap-2', total && 'w-full justify-end')} data-testid="list-pagination">
+    <nav aria-label={t('listView.pagination.label')} className={cn('flex flex-wrap items-center gap-2', total && 'w-full justify-end')} data-testid="list-pagination">
       <span className={total ? 'tabular-nums max-md:flex-1' : 'text-sm text-foreground/70'}>
         {t('listView.pagination.page', { page, pageCount })}
         {total ? <span aria-hidden="true"> · {total}</span> : null}

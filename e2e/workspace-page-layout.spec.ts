@@ -45,16 +45,16 @@ for (const width of [390, 1920]) {
       await expectShellEdges(header);
       const tabBar = page.locator('main nav').filter({ has: width < 768 ? page.getByTestId('nav-section-select') : page.getByTestId('nav-section-tab-' + segment) });
       await expectShellEdges(tabBar);
-      await expectShellEdges(page.locator('#type-filter'), false);
+      await expectShellEdges(page.getByTestId('approval-filter-row'), false);
       expect(Math.abs((await header.boundingBox())!.y - initialY)).toBeLessThan(2);
     }
     await page.goto(demoUrl('/app/short-rent/verifications', 'short-stay'), { waitUntil: 'domcontentloaded' });
     await expectShellEdges(header);
-    await expectShellEdges(page.locator('#reason-filter'), false);
+    await expectShellEdges(page.getByTestId('verification-filter-row'), false);
     await page.route('**/api/approval-queue', route => route.fulfill({ json: [] }));
     await page.goto(demoUrl('/app/short-rent/approval-queue', 'short-stay'), { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Nessun elemento', { exact: true })).toBeVisible();
-    await expect(page.locator('#type-filter')).toHaveCount(0);
+    await expect(page.getByTestId('approval-filter-row')).toHaveCount(0);
     await expectShellEdges(header);
 
   });

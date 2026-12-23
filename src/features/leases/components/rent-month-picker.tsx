@@ -20,11 +20,12 @@ export function RentMonthPicker({ month, currentMonth, onChange }: RentMonthPick
   const next = months[index + 1];
 
   return (
-    <div role="group" aria-label={t('longRentRents.month.group')} className="flex min-w-0 flex-wrap items-center gap-2" data-testid="rent-month-picker">
+    <div role="group" aria-label={t('longRentRents.month.group')} className="flex min-w-0 items-center gap-1" data-testid="rent-month-picker">
       <Button
         type="button"
         variant="outline"
         size="icon"
+        className="shrink-0"
         aria-label={t('longRentRents.month.previous')}
         disabled={previous === undefined}
         onClick={() => previous !== undefined && onChange(previous)}
@@ -35,7 +36,7 @@ export function RentMonthPicker({ month, currentMonth, onChange }: RentMonthPick
       <label htmlFor={selectId} className="sr-only">
         {t('longRentRents.month.label')}
       </label>
-      <Select id={selectId} value={month} wrapperClassName="w-52" onChange={(event) => onChange(event.target.value)} data-testid="rent-month-select">
+      <Select id={selectId} value={month} wrapperClassName="min-w-0 max-md:flex-1 md:w-44" onChange={(event) => onChange(event.target.value)} data-testid="rent-month-select">
         {months.map((value) => (
           <option key={value} value={value}>
             {monthName(value, i18n.language)}
@@ -46,6 +47,7 @@ export function RentMonthPicker({ month, currentMonth, onChange }: RentMonthPick
         type="button"
         variant="outline"
         size="icon"
+        className="shrink-0"
         aria-label={t('longRentRents.month.next')}
         disabled={next === undefined}
         onClick={() => next !== undefined && onChange(next)}

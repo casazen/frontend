@@ -213,7 +213,7 @@ export function OtaStayForm({ blockId, channel, onCreated, onCancel }: OtaStayFo
         </p>
       )}
 
-      <div className="flex justify-end gap-2">
+      <div className="planner-panel__foot flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={createStay.isPending}>
           {t('booking.otaStay.cancel')}
         </Button>

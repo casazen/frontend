@@ -110,12 +110,12 @@ describe('visibleColumns', () => {
 });
 
 describe('chipCount', () => {
-  it('counts only for the chips that need attention, with the rows that pass the test', () => {
+  it('counts for every chip the rows that pass its test', () => {
     const [all, pending] = list.chips!;
 
-    expect(chipCount(all, STAYS)).toBe(0);
+    expect(chipCount(all, STAYS)).toBe(6);
     expect(chipCount(pending, STAYS)).toBe(1);
-    expect(chipCount({ ...pending, urgent: false }, STAYS)).toBe(0);
+    expect(chipCount({ ...pending, urgent: false }, STAYS)).toBe(1);
   });
 
   it('counts another way when the chip says so, and counts every row when there is no test', () => {

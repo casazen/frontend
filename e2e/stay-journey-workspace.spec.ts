@@ -105,7 +105,7 @@ test('Planner: groups, short codes, half-day bars and the quick filters', async 
   await expect(page.getByRole('heading', { level: 1, name: 'Planner' })).toBeVisible();
   await expect(page.getByTestId('planner-group-TEST-G1')).toContainText('Mare');
   await expect(page.getByTestId('planner-bar-lock')).toBeVisible();
-  await expect(page.getByTestId('planner-quick-arrivals')).toContainText('Arrivi oggi (1)');
+  await expect(page.getByTestId('planner-quick-arrivals')).toHaveAccessibleName(/^Arrivi oggi\b.*1/);
   await shot(page, 'planner-1440');
 
   await page.getByTestId('planner-quick-arrivals').click();

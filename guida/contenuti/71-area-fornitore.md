@@ -180,7 +180,7 @@ Con il modulo attivo, in **Servizi CasaZen** segui i documenti degli ordini. In 
 
 Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere **Crea nota di credito**. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SDI da sola non attesta la conservazione.
 
-Con **Business** e **Pro**, in **Fatture › Scadenziario pagamenti** seleziona il mese per controllare le scadenze. Per un pagamento scaduto premi **Invia sollecito** e conferma. Con **Scarica CSV per il commercialista** ottieni il report del mese selezionato.
+Con **Business** e **Pro**, in **Fatture › Scadenziario pagamenti** apri **Filtri** e scegli il **Mese di riferimento** per controllare le scadenze. Per un pagamento scaduto premi **Invia sollecito** e conferma. Con **Filtri › Scarica CSV per il commercialista** ottieni il report del mese selezionato.
 
 ### La commissione
 Quando è attiva la fatturazione elettronica di CasaZen, in **Impostazioni › Pagamenti** puoi completare indirizzo e recapito SDI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In **Impostazioni › Incassi** trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in **Account › Abbonamento CasaZen**. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
