@@ -15,7 +15,15 @@ import { useBooking } from '@/features/public-booking/booking/booking-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { quoteTotalCents } from '@/features/public-booking/booking/quote-helpers';
 import { PaymentPanel } from '@/features/public-booking/checkout/payment-panel';
-import { buildBookingPayload, checkoutExtraLines, type CheckoutDraft } from '@/features/public-booking/checkout/checkout-model';
+import { Segmented } from '@/components/ui/segmented';
+import {
+  buildBookingPayload,
+  checkoutExtraLines,
+  depositCents,
+  resolvePay,
+  type CheckoutDraft,
+  type PayChoice,
+} from '@/features/public-booking/checkout/checkout-model';
 import { detailsSchema } from '@/features/public-booking/checkout/details-schema';
 import { formatDayMonth, formatPrice } from '@/features/public-site/stay/stay-format';
 import { getProblemCode, getProblemMessage } from '@/lib/api-errors';
@@ -24,9 +32,12 @@ import { buildCheckoutOutcomePath } from '@/lib/booking-url';
 import { hasConsent } from '@/lib/cookie-consent';
 import { findPendingCheckout, savePendingCheckout, type PendingCheckout } from '@/lib/pending-checkout';
 import { siteLocale } from '@/lib/site-language';
+import { formatStayDate } from '@/lib/stay-dates';
 import { completeChildrenAges } from '@/lib/tourist-tax';
 import type { DirectBookingResponse, PublicOrgDto } from '@/types';
 import '@/features/public-booking/checkout/checkout.css';
+
+const DAY_WITH_WEEKDAY = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 
 interface StepPaymentProps {
   org: PublicOrgDto;
@@ -71,19 +82,24 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
     offers.some((offer) => offer.id === selection.id && offer.unitPrice === selection.expectedUnitPrice));
   const hasChangedExtras = !!ready && selections.length !== (draft.extras?.length ?? 0);
   const extrasCents = checkoutExtraLines(offers, selections, draft.mode).reduce((sum, line) => sum + line.cents, 0);
-  const total = ready ? formatPrice(quoteTotalCents(ready.quote) + extrasCents, currency, locale, t) : '';
+  const totalCents = ready ? quoteTotalCents(ready.quote) + extrasCents : 0;
+  const total = ready ? formatPrice(totalCents, currency, locale, t) : '';
+  const depositPercent = deferredDate ? (paymentOptions?.depositPercent ?? null) : null;
   const request = draft.mode === 'request';
   const requiresCard = request && paymentOptions?.onSiteCardRequired === true;
   const [authorizedStay, setAuthorizedStay] = useState<string | null>(null);
   const authorization = ready && requiresCard
     ? [property.id, stay.checkIn, stay.checkOut, currency, quoteTotalCents(ready.quote)].join('|') : null;
   const authorized = !!authorization && authorization === authorizedStay;
-  const pay = !request && draft.pay === 'deadline' && deferredDate ? 'deadline' : 'now';
+  const pay = resolvePay(draft.mode, draft.pay, { chargeDate: deferredDate, depositPercent });
+  const todayCents = pay === 'deposit' && depositPercent !== null ? depositCents(totalCents, depositPercent) : pay === 'deadline' ? 0 : totalCents;
+  const today = formatPrice(todayCents, currency, locale, t);
+  const balance = formatPrice(totalCents - todayCents, currency, locale, t);
   const detailsOk = detailsSchema.safeParse(draft.details).success;
   const details = draft.details;
 
   useEffect(() => {
-    if (draft.pay === 'deadline' && ready && !deferredDate) onDraft({ pay: 'now' });
+    if (draft.pay && draft.pay !== 'now' && ready && !deferredDate) onDraft({ pay: 'now' });
   }, [draft.pay, ready, deferredDate, onDraft]);
 
   const outcomePath = (result: DirectBookingResponse) => buildCheckoutOutcomePath(orgSlug, result.bookingId, result.checkoutToken);
@@ -172,11 +188,15 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
     ? requiresCard ? t('publicCheckout.pay.ctaGuarantee') : t('publicCheckout.pay.ctaRequest', { host: hostLabel })
     : pay === 'deadline' && deferredDate
       ? t('publicCheckout.pay.ctaLater', { date: formatDayMonth(deferredDate, locale) })
-      : t('publicCheckout.pay.ctaNow', { total });
+      : pay === 'deposit'
+        ? t('publicCheckout.pay.ctaDeposit', { amount: today })
+        : t('publicCheckout.pay.ctaNow', { total });
   const after = request
     ? requiresCard ? t('publicCheckout.pay.guaranteeNote') : t('publicCheckout.pay.afterRequest', { host: hostLabel })
     : pay === 'deadline' && deferredDate
       ? t('publicCheckout.pay.afterLater', { date: formatDayMonth(deferredDate, locale), total })
+      : pay === 'deposit' && deferredDate
+        ? t('publicCheckout.pay.afterDeposit', { date: formatDayMonth(deferredDate, locale), amount: today, balance })
       : t('publicCheckout.pay.afterNow');
 
   return (
@@ -245,31 +265,64 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
       ) : (
         <section className="co-section" aria-labelledby="co-pay-title">
           <h2 id="co-pay-title">{t('publicCheckout.pay.howTitle')}</h2>
-          <ChoiceGroup legend={t('publicCheckout.pay.howTitle')} minCardWidth={14}>
-            <ChoiceCard
-              name="checkout-pay"
-              value="now"
-              checked={pay === 'now'}
-              onChange={() => onDraft({ pay: 'now' })}
-              icon={CreditCard}
-              title={t('publicCheckout.pay.nowTitle')}
-              description={t('publicCheckout.pay.nowText', { total })}
-            />
-            <ChoiceCard
-              name="checkout-pay"
-              value="deadline"
-              checked={pay === 'deadline'}
-              disabled={!deferredDate}
-              onChange={() => onDraft({ pay: 'deadline' })}
-              icon={CalendarClock}
-              title={t('publicCheckout.pay.laterTitle')}
-              description={
-                deferredDate
-                  ? t('publicCheckout.pay.laterText', { date: formatDayMonth(deferredDate, locale) })
-                  : t('publicCheckout.pay.laterUnavailable')
-              }
-            />
-          </ChoiceGroup>
+          {ready && depositPercent !== null && deferredDate ? (
+            <div data-testid="checkout-pay-deposit">
+              <Segmented<PayChoice>
+                label={t('publicCheckout.pay.howTitle')}
+                value={pay}
+                onValueChange={(choice) => onDraft({ pay: choice })}
+                className="co-pay-choice"
+                options={[
+                  { value: 'deposit', label: t('publicCheckout.pay.depositTitle', { percent: depositPercent }), testId: 'checkout-pay-choice-deposit' },
+                  { value: 'now', label: t('publicCheckout.pay.allNowTitle'), testId: 'checkout-pay-choice-now' },
+                  { value: 'deadline', label: t('publicCheckout.pay.laterTitle'), testId: 'checkout-pay-choice-deadline' },
+                ]}
+              />
+              <dl className="co-pay-split" data-testid="checkout-pay-split">
+                <div>
+                  <dt>{t('publicCheckout.pay.splitToday')}</dt>
+                  <dd className="is-today">{today}</dd>
+                </div>
+                {todayCents < totalCents ? (
+                  <div>
+                    <dt>{t('publicCheckout.pay.splitLater', { date: formatStayDate(deferredDate, locale, DAY_WITH_WEEKDAY) })}</dt>
+                    <dd>{balance}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              {paymentOptions?.freeCancellationUntil ? (
+                <p className="co-pay-policy">
+                  {t('publicCheckout.pay.depositPolicy', { date: formatStayDate(paymentOptions.freeCancellationUntil, locale, DAY_WITH_WEEKDAY) })}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <ChoiceGroup legend={t('publicCheckout.pay.howTitle')} minCardWidth={14}>
+              <ChoiceCard
+                name="checkout-pay"
+                value="now"
+                checked={pay === 'now'}
+                onChange={() => onDraft({ pay: 'now' })}
+                icon={CreditCard}
+                title={t('publicCheckout.pay.nowTitle')}
+                description={t('publicCheckout.pay.nowText', { total })}
+              />
+              <ChoiceCard
+                name="checkout-pay"
+                value="deadline"
+                checked={pay === 'deadline'}
+                disabled={!deferredDate}
+                onChange={() => onDraft({ pay: 'deadline' })}
+                icon={CalendarClock}
+                title={t('publicCheckout.pay.laterTitle')}
+                description={
+                  deferredDate
+                    ? t('publicCheckout.pay.laterText', { date: formatDayMonth(deferredDate, locale) })
+                    : t('publicCheckout.pay.laterUnavailable')
+                }
+              />
+            </ChoiceGroup>
+          )}
         </section>
       )}
 
