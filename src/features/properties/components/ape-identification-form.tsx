@@ -1,6 +1,6 @@
 import { useId, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ScanText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,6 +8,8 @@ import { apeReadFoundNothing } from '@/lib/ape-documents';
 import { useApeAutoRead, useReadApeIdentification, useUpdateApeIdentification } from '@/queries/use-properties';
 import { cn } from '@/lib/utils';
 import type { PropertyDocumentDto } from '@/types';
+import { QUIET_ACTION } from '@/components/shared/overview-card';
+import { ApeIdentificationText } from './ape-identification-text';
 
 interface Props {
   propertyId: string;
@@ -58,12 +60,12 @@ export function ApeIdentificationForm({
 
   if (!editing) {
     const card = look === 'card';
-    const buttonClass = card ? undefined : 'h-auto p-0';
+    const buttonClass = card ? 'max-md:flex-1' : 'h-auto p-0';
     return (
-      <div className={cn('flex flex-wrap items-center gap-2', card ? 'text-sm' : 'text-xs')} data-testid={`ape-identification-${document.id}`}>
+      <div className={cn('flex flex-wrap items-center gap-2', card ? 'gap-y-3.5 text-[0.8125rem] max-md:gap-y-2' : 'text-xs')} data-testid={`ape-identification-${document.id}`}>
         {hasIdentification ? (
           <span className={card ? 'w-full' : undefined}>
-            {t('property.documents.apeIdentification', { code: document.apeCode, energyClass: document.apeEnergyClass })}
+            {card ? <ApeIdentificationText code={document.apeCode} energyClass={document.apeEnergyClass} /> : t('property.documents.apeIdentification', { code: document.apeCode, energyClass: document.apeEnergyClass })}
           </span>
         ) : reading ? (
           <span role="status" className="inline-flex items-center gap-1">
@@ -77,10 +79,11 @@ export function ApeIdentificationForm({
         )}
         {hasIdentification || reading || readHere ? null : (
           <Button type="button" variant={card ? 'outline' : 'link'} size="sm" className={buttonClass} onClick={() => read.mutate({ propertyId, docId: document.id })}>
+            {card ? <ScanText aria-hidden="true" className="size-4" /> : null}
             {t('property.documents.apeReadFromDocument')}
           </Button>
         )}
-        <Button type="button" variant={card ? 'ghost' : 'link'} size="sm" className={buttonClass} disabled={reading} onClick={() => setEditing(true)}>
+        <Button type="button" variant={card ? 'ghost' : 'link'} size="sm" className={cn(buttonClass, card && QUIET_ACTION)} disabled={reading} onClick={() => setEditing(true)}>
           {hasIdentification ? t('property.documents.apeIdentificationCorrect') : t('property.documents.apeIdentificationEdit')}
         </Button>
       </div>

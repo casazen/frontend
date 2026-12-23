@@ -185,7 +185,7 @@ function SectionBody({ property, completeness, section }: { property: Property; 
   return <SheetEditorSection property={property} section={section} state={sectionState(completeness, key)} />;
 }
 
-export function SectionStatus({ status, count, missing }: { status: string | null; count: number | null; missing: number }) {
+function SectionStatus({ status, count, missing }: { status: string | null; count: number | null; missing: number }) {
   const { t } = useTranslation();
   if (status === 'Complete') return <span className="inline-flex items-center gap-1 text-xs text-success-foreground"><Check aria-hidden="true" className="size-3.5" />{t('propertySheet.status.complete')}</span>;
   if (status === 'ToComplete') {

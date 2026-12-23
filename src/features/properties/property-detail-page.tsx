@@ -198,7 +198,7 @@ export function PropertyDetailPage() {
   const photoCount = displayableMediaUrls(property.photoUrls).length;
   const tabs: TabItem<PropertyPanel>[] = [
     { value: 'info', label: t('property.detail.tabs.info'), testId: 'property-tab-info' },
-    { value: 'photos', label: t('property.detail.tabs.photos'), count: photoCount, countLabel: t('property.detail.tabs.photoCount', { count: photoCount }), tone: 'neutral', testId: 'property-tab-photos' },
+    { value: 'photos', label: t('property.detail.tabs.photos'), count: photoCount, countLabel: t('property.detail.tabs.photoCount', { count: photoCount }), testId: 'property-tab-photos' },
     { value: 'activity', label: t('property.detail.tabs.activity'), testId: 'property-tab-activity' },
     { value: 'ical', label: otaEnabled ? t('property.detail.tabs.ota') : t('property.detail.tabs.ical'), testId: 'property-tab-ical' },
     { value: 'documents', label: t('property.detail.tabs.documents'), testId: 'property-tab-documents' },
@@ -214,7 +214,7 @@ export function PropertyDetailPage() {
 
   return (
     <AppShell>
-      <div className="min-w-0 space-y-6" data-testid="property-detail-page">
+      <div className="min-w-0 space-y-6 max-md:space-y-2.5" data-testid="property-detail-page">
         <PageHeader
           crumbs="auto"
           title={property.name}
@@ -234,10 +234,12 @@ export function PropertyDetailPage() {
 
         <ScheduledChangeNotice area="short-rent" propertyId={property.id} />
         {archivedAt ? (
-          <Alert icon={Archive} data-testid="property-archived-notice">{t('property.detail.archivedNotice', { date: formatDate(archivedAt) })}</Alert>
+          <Alert icon={Archive} className="items-center px-3.5 py-2.5 md:bg-muted md:ring-border md:[&_svg]:text-foreground" data-testid="property-archived-notice">
+            <strong className="font-semibold">{t('property.detail.archivedOn', { date: formatDate(archivedAt) })}</strong> {t('property.detail.archivedNotice')}
+          </Alert>
         ) : null}
 
-        <Tabs label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select">
+        <Tabs label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select" selectLabel={t('property.detail.sheetStatus.section')}>
           {panel === 'info' && (
             <PropertyOverviewTab
               property={property}

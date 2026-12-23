@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArchiveRestore, CalendarRange, CheckCircle2, ExternalLink, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Archive, ArchiveRestore, Calendar, CheckCircle2, ExternalLink, Settings, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { PageHeaderBar } from '@/components/layout/page-header-actions';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { StatusPill } from '@/components/shared/status/status-pill';
@@ -15,7 +15,8 @@ import type { Property, PropertyDetailDto } from '@/types';
 import { propertyCalendarPath } from '../properties-paths';
 import { PropertyCode } from './property-code';
 
-const BAR_BUTTON = 'max-md:pointer-events-auto max-md:h-12 max-md:flex-1 max-md:rounded-xl max-md:shadow-lg';
+const SMALL = 'text-[0.8125rem]';
+const BAR_BUTTON = 'max-md:pointer-events-auto max-md:h-12 max-md:flex-1 max-md:text-sm';
 
 interface PropertyTitleAsideProps {
   property: PropertyDetailDto;
@@ -30,15 +31,15 @@ export function PropertyTitleAside({ property, record, status, archived, publish
   const { t } = useTranslation();
   return (
     <>
-      <PropertyCode code={record.shortCode} />
+      <PropertyCode code={record.shortCode} className="max-md:order-first" />
       {archived ? (
         <StatusPill icon={Archive} data-testid="property-status">{t('propertySheet.archivedPill')}</StatusPill>
       ) : published ? (
         <StatusPill tone="success" icon={CheckCircle2} data-testid="property-status">{t('property.detail.published')}</StatusPill>
       ) : (
-        <StatusBadge kind="property" status={status} data-testid="property-status" />
+        <StatusBadge kind="property" status={status} look="pill" data-testid="property-status" />
       )}
-      {requiresItalianCin(property.country) ? <CinPill property={property} onEdit={onEditCin} /> : null}
+      {requiresItalianCin(property.country) && !archived ? <CinPill property={property} onEdit={onEditCin} /> : null}
     </>
   );
 }
@@ -85,11 +86,11 @@ export function PropertyHeaderFacts({ property, record, onEditCin }: { property:
   return (
     <>
       {[property.city, group && t('propertySheet.groupLabel', { name: group.name }), guests].filter(Boolean).join(' · ')}
-      {italian && property.cinCode ? <> · <span className="break-all font-mono text-[0.8125rem]">{property.cinCode}</span></> : null}
+      {italian && property.cinCode ? <><span className="max-md:hidden"> · </span><br className="md:hidden" /><span className="break-all font-mono text-[0.8125rem]">{property.cinCode}</span></> : null}
       {italian && onEditCin ? (
         <>
           {' · '}
-          <button type="button" onClick={onEditCin} className="font-medium text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11" data-testid="property-header-edit-cin">
+          <button type="button" onClick={onEditCin} className="text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11" data-testid="property-header-edit-cin">
             {t('property.detail.editCin')}
           </button>
         </>
@@ -111,7 +112,7 @@ export function PropertyHeaderActions({ propertyId, publicPath, canOpenPlanner, 
   if (onRestore) {
     return (
       <PageHeaderBar mode="bar" className="flex gap-2">
-        <Button type="button" size="sm" onClick={onRestore} className={BAR_BUTTON} data-testid="property-restore">
+        <Button type="button" size="sm" onClick={onRestore} className={cn(SMALL, BAR_BUTTON)} data-testid="property-restore">
           <ArchiveRestore aria-hidden="true" className="size-4" />
           {t('propertySheet.actions.unarchive')}
         </Button>
@@ -121,7 +122,7 @@ export function PropertyHeaderActions({ propertyId, publicPath, canOpenPlanner, 
   return (
     <>
       {publicPath ? (
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="outline" size="sm" className={cn(SMALL, 'bg-card max-md:h-auto max-md:flex-row-reverse max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:text-primary-text')}>
           <a href={publicPath} target="_blank" rel="noopener noreferrer" data-testid="host-public-site-link">
             <ExternalLink aria-hidden="true" className="size-4" />
             {t('property.detail.viewOnPublicSite')}
@@ -131,17 +132,17 @@ export function PropertyHeaderActions({ propertyId, publicPath, canOpenPlanner, 
       {canOpenPlanner || canConfigure ? (
         <PageHeaderBar mode="bar" className="flex gap-2">
           {canOpenPlanner ? (
-            <Button asChild variant="outline" size="sm" className={cn(BAR_BUTTON, 'max-md:bg-card')}>
+            <Button asChild variant="outline" size="sm" className={cn(SMALL, 'bg-card', BAR_BUTTON)}>
               <Link to={propertyCalendarPath(propertyId)} data-testid="property-planner">
-                <CalendarRange aria-hidden="true" className="size-4" />
+                <Calendar aria-hidden="true" className="size-4" />
                 {t('propertySheet.planner')}
               </Link>
             </Button>
           ) : null}
           {canConfigure ? (
-            <Button asChild variant="ink" size="sm" className={BAR_BUTTON}>
+            <Button asChild variant="ink" size="sm" className={cn(SMALL, BAR_BUTTON, 'max-md:bg-primary')}>
               <Link to={propertySheetPath(propertyId)} data-testid="property-configure">
-                <Settings2 aria-hidden="true" className="size-4" />
+                <Settings aria-hidden="true" className="size-4" />
                 {t('property.detail.configure')}
               </Link>
             </Button>

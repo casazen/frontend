@@ -30,6 +30,8 @@ export interface RouteTabsProps {
   items: readonly RouteTabItem[];
   className?: string;
   selectTestId?: string;
+  /** Two or three short names fit a phone: they stay links, in a line that scrolls, instead of a menu. */
+  phoneChips?: boolean;
 }
 
 const trimmed = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
@@ -67,7 +69,7 @@ function currentTab(items: readonly RouteTabItem[], pathname: string, search: st
  *
  *     <RouteTabs label="Sezioni di Prenotazioni" items={[{ label: 'Prenotazioni', href: '/app/short-rent/bookings' }, …]} />
  */
-export function RouteTabs({ label, items, className, selectTestId }: RouteTabsProps) {
+export function RouteTabs({ label, items, className, selectTestId, phoneChips = false }: RouteTabsProps) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -79,7 +81,26 @@ export function RouteTabs({ label, items, className, selectTestId }: RouteTabsPr
 
   return (
     <nav aria-label={label} className={cn('min-w-0', className)}>
-      {isPhone ? (
+      {isPhone && phoneChips ? (
+        <ul role="list" className="-mx-4 flex list-none gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none]">
+          {items.map((item, index) => (
+            <li key={item.href} className="shrink-0">
+              <Link
+                to={item.href}
+                aria-current={index === current ? 'page' : undefined}
+                data-testid={item.testId}
+                className={cn(
+                  'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  index === current ? 'border-(--ink-700) bg-(--ink-700) text-white' : 'border-(--stone-400) bg-card text-foreground',
+                )}
+              >
+                {item.label}
+                {item.count ? <span className="tabular-nums">{item.count}</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : isPhone ? (
         <div className="mb-4 max-w-sm">
           <label htmlFor={`${baseId}-select`} className="sr-only">
             {label}

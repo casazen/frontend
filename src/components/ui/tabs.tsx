@@ -35,6 +35,8 @@ export interface TabsProps<T extends string> {
   panelClassName?: string;
   panelTestId?: string;
   selectTestId?: string;
+  /** The word written beside the menu of a phone; without it the menu has its name for screen readers only. */
+  selectLabel?: string;
 }
 
 /**
@@ -65,6 +67,7 @@ export function Tabs<T extends string>({
   panelClassName,
   panelTestId,
   selectTestId,
+  selectLabel,
 }: TabsProps<T>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const sidebar = layout === 'sidebar' && !isPhone;
@@ -114,9 +117,9 @@ export function Tabs<T extends string>({
   return (
     <div className={cn('min-w-0', sidebar && 'grid grid-cols-[minmax(10rem,13rem)_minmax(0,1fr)] items-start gap-5 xl:gap-8', className)}>
       {isPhone ? (
-        <div className="mb-4">
-          <label htmlFor={`${baseId}-select`} className="sr-only">
-            {label}
+        <div className={selectLabel ? 'mb-2.5 flex items-center gap-2.5' : 'mb-4'}>
+          <label htmlFor={`${baseId}-select`} className={selectLabel ? 'text-[0.8125rem] font-semibold' : 'sr-only'}>
+            {selectLabel ?? label}
           </label>
           <select
             id={`${baseId}-select`}

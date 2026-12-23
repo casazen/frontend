@@ -11883,7 +11883,19 @@
       "Alloggiati": "Alloggiati Web (police)",
       "Istat": "ISTAT (tourism statistics)"
     },
-    "intro": "Choose who sends the guest data to the State police every day: CasaZen with the direct submission, your channel manager, or you from the portal."
+    "intro": "Choose who sends the guest data to the State police every day: CasaZen with the direct submission, your channel manager, or you from the portal.",
+    "card": {
+      "Alloggiati": "Alloggiati Web",
+      "Istat": "ISTAT",
+      "monthly": "Sent monthly",
+      "daily": "Sent daily",
+      "direct": "CasaZen direct filing",
+      "senderShort": {
+        "CasaZen": "Direct filing",
+        "ChannelManager": "Channel manager",
+        "Manual": "Manual"
+      }
+    }
   },
   "comune": {
     "picker": {
@@ -27815,18 +27827,19 @@
         "signLine": "Scan the code to leave us a contact and receive news and offers. It is optional.",
         "signTitle": "Welcome!",
         "title": "Welcome QR",
-        "intro": "Whoever scans it can leave you a contact and choose whether to receive your offers."
+        "intro": "Whoever scans it can leave you a contact and choose whether to receive your offers.",
+        "renewNote": "A new QR replaces the old one: the printed one stops working."
       },
       "noDescription": "No description yet: guests read it on the booking site, write it from «Edit».",
       "configure": "Set up the property",
       "sheetStatus": {
         "title": "State of the sheet",
-        "summary": "{{complete}} of {{total}} sections complete",
         "section": "Section",
         "state": "State",
         "actions": "Actions",
         "configure": "Set up",
-        "configureSection": "Set up {{section}}"
+        "configureSection": "Set up {{section}}",
+        "where": "“Set up” opens the sheet in Settings › Properties and listings, at the right section."
       },
       "header": {
         "guests_one": "{{count}} guest",
@@ -27834,8 +27847,9 @@
         "guestsWithMax_one": "{{count}} guest (max {{max}})",
         "guestsWithMax_other": "{{count}} guests (max {{max}})"
       },
-      "archivedNotice": "Archived on {{date}}. It is not in the lists or on the site. Bookings, documents and statements stay available.",
-      "published": "Published"
+      "archivedNotice": "It is not in the lists or on the site. Bookings, documents and statements stay available.",
+      "published": "Published",
+      "archivedOn": "Archived on {{date}}."
     },
     "info": {
       "timezone": "Timezone",
@@ -28214,16 +28228,17 @@
     "ape": {
       "title": "Energy certificate (APE)",
       "missing": "The energy certificate of this property is not among the documents yet: the contract needs it.",
-      "upload": "Upload the certificate"
+      "upload": "Upload the certificate",
+      "identification": "Code <mono>{{code}}</mono> · energy class {{energyClass}}"
     },
     "more": {
       "title": "Other property details",
       "address": "Address"
     },
     "police": {
-      "credentialsSince": "Credentials set on {{date}}",
-      "credentialsSet": "Credentials set",
-      "credentialsMissing": "Alloggiati Web credentials not set",
+      "credentialsSince": "credentials set on {{date}}",
+      "credentialsSet": "credentials set",
+      "credentialsMissing": "credentials not set",
       "setCredentials": "Set the credentials",
       "municipality": "Municipality of {{city}}",
       "perNight": "{{amount}} per person per night",

@@ -10,6 +10,7 @@ import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { getManifestCrumbs, type PageCrumb } from '@/lib/page-crumbs';
+import { cn } from '@/lib/utils';
 import { useAppShell } from './app-shell-context';
 import { NavSectionTabs } from './nav-section-tabs';
 import { NavIcon } from './nav-icon';
@@ -21,6 +22,9 @@ import {
   type PageHeaderAction,
   type PageHeaderMenuItem,
 } from './page-header-actions';
+
+/** «…» as small as the buttons beside it; on a phone it goes up beside the link back, out of the card of the title. */
+const HEAD_CARD_MENU = 'md:h-9! md:w-9! md:bg-card max-md:absolute max-md:right-0 max-md:top-0 max-md:border-0 max-md:bg-transparent';
 
 interface PageHeaderProps {
   title: string;
@@ -139,7 +143,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
   const hasActions = Boolean(action) || Boolean(secondary?.length) || primary !== undefined;
 
   return (
-    <div className="workspace-page-heading flex flex-col gap-2" data-testid="page-header">
+    <div className={cn('workspace-page-heading flex flex-col gap-2', titleAside && 'max-md:relative max-md:gap-1')} data-testid="page-header">
       {items.length > 0 && (
         <div className="hidden items-center gap-2 md:flex">
           {shell && !Icon && !media && (
@@ -151,8 +155,13 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
         </div>
       )}
       {back?.to ? <BackLink to={back.to} label={back.label} /> : null}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex min-w-0 grow basis-56 items-start gap-3 sm:gap-4">
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-x-4 gap-y-3',
+          titleAside && 'md:items-end max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:rounded-[10px] max-md:border max-md:bg-card max-md:px-3.5 max-md:py-3',
+        )}
+      >
+        <div className={cn('flex min-w-0 grow basis-56 items-start gap-3 sm:gap-4', titleAside && 'max-md:basis-auto')}>
           {media ? (
             <span aria-hidden="true" className="flex shrink-0" data-testid="page-header-media">
               {media}
@@ -164,8 +173,8 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
           ) : null}
           <div className="min-w-0">
             {titleAside ? (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="workspace-title">{title}</h1>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-md:gap-x-1.5 max-md:gap-y-1">
+                <h1 className="workspace-title max-md:font-sans max-md:text-base max-md:font-semibold max-md:tracking-normal max-md:text-foreground">{title}</h1>
                 {titleAside}
               </div>
             ) : (
@@ -177,7 +186,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
                 {description ? <p className="workspace-description mt-0">{description}</p> : null}
               </div>
             ) : description ? (
-              <p className="workspace-description">{description}</p>
+              <p className={cn('workspace-description', titleAside && 'max-md:text-[0.8125rem]')}>{description}</p>
             ) : null}
           </div>
         </div>
@@ -192,7 +201,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
               </>
             ) : (
               <>
-                {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
+                {secondary?.length ? <PageHeaderMenu items={secondary} className={titleAside ? HEAD_CARD_MENU : undefined} /> : null}
                 {primary ? <PageHeaderPrimary action={primary} mode={mobilePrimary} /> : null}
               </>
             )}

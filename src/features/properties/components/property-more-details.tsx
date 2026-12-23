@@ -26,8 +26,8 @@ export function PropertyMoreDetails({ property, canWrite, id, defaultOpen = fals
   ] as const;
 
   return (
-    <details id={id} open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="group min-w-0 scroll-mt-6 rounded-lg border border-border bg-card" data-testid="property-more-details">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+    <details id={id} open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="group min-w-0 scroll-mt-6 rounded-lg border border-border bg-card max-md:rounded-[10px]" data-testid="property-more-details">
+      <summary className="flex min-h-14 cursor-pointer max-md:min-h-12 list-none items-center justify-between gap-3 rounded-lg px-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-ring sm:px-5 [&::-webkit-details-marker]:hidden">
         <h2 className="text-base font-semibold">{t('property.more.title')}</h2>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
       </summary>

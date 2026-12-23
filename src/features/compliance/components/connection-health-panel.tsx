@@ -1,23 +1,28 @@
 import type { ReactNode } from 'react';
-import { Archive, ArrowDown, CheckCircle2, CircleHelp, Globe, Hand, History, RefreshCw, XCircle, type LucideIcon } from 'lucide-react';
+import { Archive, CheckCircle2, CircleHelp, Globe, Hand, History, RefreshCw, XCircle, type LucideIcon } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { IconFact, IconFacts } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
-import { OverviewCard } from '@/components/shared/overview-card';
+import { OverviewActions, OverviewCard, OverviewFact } from '@/components/shared/overview-card';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/shared/error-state';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import type { StatusTone } from '@/lib/status-dictionary';
 import { cn } from '@/lib/utils';
 import { useConnectionHealth } from '@/queries/compliance-health';
-import type { ConnectionHealthLine, ConnectionHealthState } from '@/types';
+import { useIstatCoverage } from '@/queries/use-istat-regions';
+import type { ConnectionHealthLine, ConnectionHealthSender, ConnectionHealthState } from '@/types';
 import type { ComplianceHandoffTopic } from '@/types/compliance-handoff.types';
 import { ComplianceDrawerButton } from '../compliance-drawer/compliance-drawer-button';
 import { CONNECTION_HEALTH_SECTION, describeHealthLine, formatRunTime, healthInstructionsKey, senderWizardPath } from '../lib/connection-health-model';
+import { deadlineShown, regionShown } from '../lib/istat-coverage-model';
 import { useIstatClaim } from '../lib/use-istat-claim';
 import { IstatCoverageNotice } from './istat-coverage-notice';
 
@@ -33,41 +38,58 @@ function StatePill({ topic, state }: { topic: ComplianceHandoffTopic; state: Con
   const { icon, tone } = STATE_LOOK[state];
 
   return (
-    <StatusPill tone={tone} icon={icon} data-testid={`connection-health-${topic}-state`}>
+    <StatusPill tone={tone} icon={state === 'Active' ? undefined : icon} data-testid={`connection-health-${topic}-state`}>
       {t(`connectionHealth.state.${state}`)}
     </StatusPill>
   );
 }
 
+/** Who sends, in the words of the row on a computer and in the few of the line on a phone. */
+function senderText(sender: ConnectionHealthSender | null, short: boolean, t: TFunction): string {
+  if (sender === null) return t('connectionHealth.sender.unknown');
+  if (short) return t(`connectionHealth.card.senderShort.${sender}`);
+  return t(sender === 'CasaZen' ? 'connectionHealth.card.direct' : `connectionHealth.sender.${sender}`);
+}
+
 interface HealthRowProps {
   topic: ComplianceHandoffTopic;
+  title: string;
   line: ConnectionHealthLine;
   applies: boolean;
   propertyId: string;
   timeZone: string | undefined;
   wizardPath: string | null;
-  children?: ReactNode;
+  detail?: string;
+  cadence?: string;
+  action?: ReactNode;
 }
 
-function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath, children }: HealthRowProps) {
+function HealthRow({ topic, title, line, applies, propertyId, timeZone, wizardPath, detail, cadence, action }: HealthRowProps) {
   const { t, i18n } = useTranslation();
+  const phone = useMediaQuery(PHONE_QUERY);
   const view = describeHealthLine(line, applies);
   const lastRun = view.lastRunAt ? formatRunTime(view.lastRunAt, i18n.language, timeZone) : '';
   const instructions = healthInstructionsKey(view);
+  const failing = view.state === 'Inactive' || view.state === 'Unknown';
+  const says = [cadence ?? (view.state === 'Manual' ? null : senderText(view.sender, false, t)), detail].filter(Boolean).join(' · ');
+  // The action at the right of the row stands where the state would: only «Attivo» can go, the line already says who sends.
+  const pill = view.state !== 'Active' || !action ? <StatePill topic={topic} state={view.state} /> : null;
 
   return (
-    <li className="space-y-1.5" data-testid={`connection-health-${topic}`} data-state={view.state}>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <h3 className="min-w-0 break-words text-sm font-semibold">{t(`connectionHealth.topic.${topic}`)}</h3>
-        <StatePill topic={topic} state={view.state} />
-      </div>
-
-      {view.state !== 'Manual' ? (
-        <p className="text-[0.8125rem] text-foreground/70" data-testid={`connection-health-${topic}-sender`}>
-          {view.sender ? t(`connectionHealth.sender.${view.sender}`) : t('connectionHealth.sender.unknown')}
-        </p>
-      ) : null}
-      {view.reasonCode ? <p className="text-sm text-foreground/70">{t(`connectionHealth.reason.${view.reasonCode}`)}</p> : null}
+    <li className="min-w-0 space-y-1.5 border-b border-border/70 py-1 max-md:border-b-0 max-md:py-0" data-testid={`connection-health-${topic}`} data-state={view.state}>
+      {phone ? (
+        <OverviewFact label={title}>{failing ? pill : topic === 'Istat' ? t(`connectionHealth.state.${view.state}`) : senderText(view.sender, true, t)}</OverviewFact>
+      ) : (
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="break-words text-sm font-semibold">{title}</h3>
+            {says ? <p className="break-words text-[0.8125rem] text-foreground/70" data-testid={`connection-health-${topic}-sender`}>{says}</p> : null}
+          </div>
+          {pill}
+          {action}
+        </div>
+      )}
+      {view.reasonCode ? <p className="text-[0.8125rem] text-foreground/70">{t(`connectionHealth.reason.${view.reasonCode}`)}</p> : null}
       {lastRun ? (
         <IconFacts>
           <IconFact icon={History} data-testid={`connection-health-${topic}-last-run`}>
@@ -79,7 +101,7 @@ function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath, chi
       {view.needsAction ? (
         <div className="flex flex-wrap items-start gap-2" data-testid={`connection-health-${topic}-actions`}>
           {wizardPath ? (
-            <Button asChild size="sm" variant="outline">
+            <Button asChild size="sm" variant="outline" className="max-md:w-full">
               <Link to={wizardPath} data-testid={`connection-health-${topic}-activate`}>
                 {t('connectionHealth.activate')}
               </Link>
@@ -90,27 +112,38 @@ function HealthRow({ topic, line, applies, propertyId, timeZone, wizardPath, chi
             </p>
           ) : null}
           {view.checkInChannelManager ? (
-            <ComplianceDrawerButton target={{ topic, propertyId }} subject={t(`connectionHealth.topic.${topic}`)} className="min-h-11" testId={`connection-health-${topic}-verify`} />
+            <ComplianceDrawerButton target={{ topic, propertyId }} subject={title} className="min-h-11" testId={`connection-health-${topic}-verify`} />
           ) : null}
         </div>
       ) : null}
-      {children}
     </li>
   );
 }
 
-function IstatSeeNoticeRow() {
+function IstatSeeNoticeRow({ title }: { title: string }) {
   const { t } = useTranslation();
 
   return (
-    <li className="space-y-1" data-testid="connection-health-Istat" data-state="Unknown">
-      <h3 className="min-w-0 break-words text-sm font-semibold">{t('connectionHealth.topic.Istat')}</h3>
-      <p className="flex items-center gap-1.5 text-sm text-foreground/70" data-testid="connection-health-Istat-detail">
-        <ArrowDown aria-hidden="true" className="size-4 shrink-0" />
-        {t('connectionHealth.istatSeeNotice')}
-      </p>
+    <li className="min-w-0 border-b border-border/70 py-1 max-md:border-b-0 max-md:py-0" data-testid="connection-health-Istat" data-state="Unknown">
+      <h3 className="break-words text-sm font-semibold max-md:font-normal max-md:text-foreground/70">{title}</h3>
+      <p className="text-[0.8125rem] text-foreground/70" data-testid="connection-health-Istat-detail">{t('connectionHealth.istatSeeNotice')}</p>
     </li>
   );
+}
+
+/** «ISTAT · ROSS1000» and «Invio mensile», where the table of the regions says them. */
+function useIstatRow(propertyId: string, enabled: boolean): { title: string; cadence?: string } {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const coverage = useIstatCoverage(propertyId, enabled && flags.octorateOnboarding === true).data;
+  const plain = t('connectionHealth.card.Istat');
+  if (!coverage?.applies) return { title: plain };
+  const region = regionShown(coverage);
+  const { kind } = deadlineShown(coverage);
+  return {
+    title: region.kind === 'named' ? `${plain} · ${region.system.toUpperCase()}` : plain,
+    cadence: kind === 'toVerify' ? undefined : t(`connectionHealth.card.${kind}`),
+  };
 }
 
 function CredentialsLine({ usable, archivePath }: { usable: boolean; archivePath: string }) {
@@ -132,18 +165,21 @@ function CredentialsLine({ usable, archivePath }: { usable: boolean; archivePath
 interface ConnectionHealthPanelProps {
   propertyId: string;
   timeZone?: string;
-  policeDetail?: ReactNode;
+  policeDetail?: string;
+  policeAction?: ReactNode;
   extraRow?: ReactNode;
   children?: ReactNode;
 }
 
-export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, extraRow, children }: ConnectionHealthPanelProps) {
+export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, policeAction, extraRow, children }: ConnectionHealthPanelProps) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const canRead = hasPermission('short-rent', 'property.read');
   const health = useConnectionHealth(propertyId, canRead);
   // The row of the ISTAT is computed from the state of the police connection alone (it says «Attivo» whatever the region): it may only say that the channel manager sends the ISTAT where the table does.
   const istatClaim = useIstatClaim(propertyId, { channelManagerSends: true, enabled: canRead });
+  const istatText = useIstatRow(propertyId, canRead);
+  const phone = useMediaQuery(PHONE_QUERY);
   if (!canRead) return null;
 
   const archivePath = `/app/short-rent/alloggiati/reports?${new URLSearchParams({ property: propertyId, tab: 'proofs' }).toString()}`;
@@ -177,23 +213,34 @@ export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, extr
     const data = health.data;
     const wizardPath = senderWizardPath(propertyId, hasPermission);
     const istatRow = istatClaim !== 'seeNotice';
+    const istatWorks = istatRow && data.istat.state === 'Active';
     body = (
       <>
-        <p className="text-sm">{t('connectionHealth.intro')}</p>
-        <ul className="space-y-3.5">
-          <HealthRow topic="Alloggiati" line={data.alloggiati} applies={data.applies} propertyId={propertyId} timeZone={timeZone} wizardPath={wizardPath}>
-            {policeDetail}
-          </HealthRow>
+        <p className="text-[0.8125rem]">{t('connectionHealth.intro')}</p>
+        <ul className="space-y-3.5 max-md:space-y-1.5">
+          <HealthRow
+            topic="Alloggiati"
+            title={t('connectionHealth.card.Alloggiati')}
+            line={data.alloggiati}
+            applies={data.applies}
+            propertyId={propertyId}
+            timeZone={timeZone}
+            wizardPath={wizardPath}
+            detail={policeDetail}
+            action={policeAction}
+          />
           {istatRow ? (
-            <HealthRow topic="Istat" line={data.istat} applies={data.applies} propertyId={propertyId} timeZone={timeZone} wizardPath={wizardPath} />
+            <HealthRow topic="Istat" title={istatText.title} cadence={istatText.cadence} line={data.istat} applies={data.applies} propertyId={propertyId} timeZone={timeZone} wizardPath={wizardPath} />
           ) : (
-            <IstatSeeNoticeRow />
+            <IstatSeeNoticeRow title={istatText.title} />
           )}
         </ul>
         {/* What the region table says of the ISTAT of this property (E21/F01/US02/T01): whether the channel manager sends it, the deadline, the one thing to do next and the upload of the proof of the month. Behind the flag of the activation. */}
-        <IstatCoverageNotice propertyId={propertyId} showProof compact />
-        {extraRow}
+        {istatWorks ? extraRow : null}
+        <IstatCoverageNotice propertyId={propertyId} showProof compact proofOnly={istatWorks} />
+        {istatWorks ? null : extraRow}
         <CredentialsLine usable={data.credentialsUsable} archivePath={archivePath} />
+        {phone && policeAction ? <OverviewActions>{policeAction}</OverviewActions> : null}
       </>
     );
   }

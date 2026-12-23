@@ -82,11 +82,12 @@ export function SwipeSurface({ right, left, enabled = true, children }: SwipeSur
   if (!right && !left) return <>{children}</>;
   return (
     <div className="relative overflow-hidden" data-testid="swipe-card">
-      <div aria-hidden="true" className="absolute inset-0 flex items-stretch justify-between">
+      {/* A little inside the card, or its colours show around the rounded corners at rest. */}
+      <div aria-hidden="true" className="absolute inset-[3px] flex items-stretch justify-between">
         <UnderAction action={right} />
         <UnderAction action={left} />
       </div>
-      <div ref={surfaceRef} className="relative touch-pan-y bg-background" {...handlers}>
+      <div ref={surfaceRef} className="relative touch-pan-y bg-card" {...handlers}>
         {children}
       </div>
     </div>

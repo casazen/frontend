@@ -36,6 +36,8 @@ interface IstatCoverageNoticeProps {
    */
   senderOpen?: boolean;
   compact?: boolean;
+  /** The row above already says how the ISTAT is sent and that it works: only the proof of the month is left to draw. */
+  proofOnly?: boolean;
 }
 
 /**
@@ -46,15 +48,15 @@ interface IstatCoverageNoticeProps {
  * where it also leads to the upload of the proof of the month. It never names the channel manager. Behind the flag `octorateOnboarding`, like the endpoint: with the flag off nothing is
  * drawn and nothing is asked.
  */
-export function IstatCoverageNotice({ propertyId, showProof = false, inWizard = false, senderOpen = false, compact = false }: IstatCoverageNoticeProps) {
+export function IstatCoverageNotice({ propertyId, showProof = false, inWizard = false, senderOpen = false, compact = false, proofOnly = false }: IstatCoverageNoticeProps) {
   const { flags } = useFeatureFlags();
 
   return flags.octorateOnboarding && propertyId !== '' ? (
-    <Notice propertyId={propertyId} showProof={showProof} inWizard={inWizard} senderOpen={senderOpen} compact={compact} />
+    <Notice propertyId={propertyId} showProof={showProof} inWizard={inWizard} senderOpen={senderOpen} compact={compact} proofOnly={proofOnly} />
   ) : null;
 }
 
-function Notice({ propertyId, showProof, inWizard, senderOpen, compact }: Required<IstatCoverageNoticeProps>) {
+function Notice({ propertyId, showProof, inWizard, senderOpen, compact, proofOnly }: Required<IstatCoverageNoticeProps>) {
   const { t, i18n } = useTranslation();
   const { contexts, hasPermission } = useWorkspace();
   const coverage = useIstatCoverage(propertyId);
@@ -145,6 +147,8 @@ function Notice({ propertyId, showProof, inWizard, senderOpen, compact }: Requir
   // The archive opens for whoever may read the bookings, but only who may submit the Alloggiati can upload to it: the others are told «Apri», as the cockpit does, never asked to upload.
   const canUploadProof = hasPermission('short-rent', COMPLIANCE_ACTION_TARGETS.UploadIstatProof.write);
 
+  if (proofOnly && !proofRoute) return null;
+
   if (compact) {
     const title = t(`istatCoverage.title.${shown}`);
     const explanation = [
@@ -157,7 +161,7 @@ function Notice({ propertyId, showProof, inWizard, senderOpen, compact }: Requir
 
     return (
       <div className="min-w-0 space-y-2" data-testid="istat-coverage-notice" data-coverage={shown}>
-        <Alert variant={shown === 'covered' || shown === 'otherSender' ? 'info' : 'warning'} title={title} action={step}>
+        {proofOnly ? null : <Alert variant={shown === 'covered' || shown === 'otherSender' ? 'info' : 'warning'} title={title} action={step}>
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <p data-testid="istat-coverage-region">
               {region.kind === 'named'
@@ -173,7 +177,7 @@ function Notice({ propertyId, showProof, inWizard, senderOpen, compact }: Requir
           <p className="mt-1" data-testid="istat-coverage-deadline">
             {deadline.kind === 'monthly' ? t('istatCoverage.deadline.monthly', { day: deadline.day }) : t(`istatCoverage.deadline.${deadline.kind}`)}
           </p>
-        </Alert>
+        </Alert>}
         {proofRoute ? (
           <p className="flex items-center gap-2 text-sm" data-testid="istat-coverage-proof">
             <Archive aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />

@@ -41,7 +41,7 @@ export function ChannelSummary({ propertyId, worstStatus, syncAlert, canWrite }:
   return (
     <div className="flex min-w-0 flex-col items-start gap-1" data-testid="channel-summary" data-status={worstStatus}>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <StatusBadge kind="channel" status={worstStatus} />
+        <StatusBadge kind="channel" status={worstStatus} look="pill" />
         {syncAlert ? <SyncDelayedBadge /> : null}
       </div>
       {canWrite && worstStatus === 'ToFix' ? (
@@ -75,7 +75,10 @@ export function ChannelsCell({ propertyId, summary, known, canWrite }: ChannelsC
   return summary ? (
     <ChannelSummary propertyId={propertyId} worstStatus={summary.worstStatus} syncAlert={summary.syncAlert} canWrite={canWrite} />
   ) : (
-    <span className="text-foreground/70">{t('property.list.noChannels')}</span>
+    <span className="text-foreground/70">
+      <span aria-hidden="true">—</span>
+      <span className="sr-only">{t('property.list.noChannels')}</span>
+    </span>
   );
 }
 

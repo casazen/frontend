@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, Search, SlidersHorizontal, ArrowUpDown, X } from 'lucide-react';
+import { Bookmark, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, Search, SlidersHorizontal, ArrowUpDown, Funnel, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
@@ -29,6 +29,8 @@ import type { UseSavedViews } from './use-saved-views';
 
 /** The title of a group in a menu: `foreground/70`, because the `muted-foreground` of the label is 4.36:1 on white and a text needs 4.5:1. */
 const MENU_LABEL = 'text-foreground/70';
+
+const ROUND_CONTROL = 'rounded-full h-10! bg-card px-3.5 max-md:h-11! max-md:text-[0.8125rem]';
 
 export const SEARCH_DEBOUNCE_MS = 350;
 
@@ -149,6 +151,7 @@ export function ListToolbar<Row>({
 
   const chips = list.chips ?? [];
   const bookings = list.key === 'bookings';
+  const oneRow = list.key === 'properties';
   const invoiceStatus = list.key === 'platform-invoices';
   const statusBar = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -168,7 +171,6 @@ export function ListToolbar<Row>({
     observer.observe(bar);
     return () => observer.disconnect();
   }, [state.chip, i18n.language]);
-  const oneRow = list.key === 'properties';
   const compact = oneRow || bookings;
   const nFilters = activeFilterCount(state);
   const presets = list.views ?? [];
@@ -196,8 +198,8 @@ export function ListToolbar<Row>({
   ];
 
   return (
-    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5', oneRow && 'border-b-0 md:flex-row md:flex-wrap md:items-center')} data-testid="list-toolbar">
-      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28", oneRow && "md:contents md:[&>form]:max-w-[18.75rem]")}>
+    <div className={cn('flex flex-col gap-3 border-b', compact ? 'pb-3 max-md:gap-2' : 'bg-card px-3 py-4 sm:px-5', oneRow && 'border-b-0 md:pb-5 md:flex-row md:flex-wrap md:items-center')} data-testid="list-toolbar">
+      <div className={cn("flex flex-wrap items-center gap-2", compact && "max-md:[&>form]:basis-28", oneRow && "md:contents md:[&>form]:max-w-[18.75rem] md:[&_input]:h-10 md:[&_input]:min-h-10")}>
         {list.search ? (
           <SearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} />
         ) : null}
@@ -211,18 +213,19 @@ export function ListToolbar<Row>({
               size="sm"
               aria-haspopup="dialog"
               data-testid="list-filters-button"
+              className={oneRow ? cn(ROUND_CONTROL, nFilters > 0 && 'bg-primary-soft') : undefined}
               onClick={(event) => open('filters', event.currentTarget)}
             >
-              <SlidersHorizontal className="size-4" aria-hidden="true" />
-              <span className={compact ? 'max-md:sr-only' : undefined}>{nFilters > 0 ? t('listView.filters.buttonCount', { count: nFilters }) : t('listView.filters.button')}</span>
-              {compact && nFilters > 0 && <span aria-hidden="true" className="md:hidden">{nFilters}</span>}
+              {oneRow ? <Funnel className="size-3.5" aria-hidden="true" /> : <SlidersHorizontal className="size-4" aria-hidden="true" />}
+              <span className={bookings ? 'max-md:sr-only' : undefined}>{nFilters > 0 ? t('listView.filters.buttonCount', { count: nFilters }) : t('listView.filters.button')}</span>
+              {bookings && nFilters > 0 && <span aria-hidden="true" className="md:hidden">{nFilters}</span>}
             </Button>
           ) : null}
 
           {presets.length > 0 || savedViews.enabled ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button ref={viewsButton} type="button" variant="outline" size="sm" aria-label={t('listView.views.button')} data-testid="list-views-button" className="pointer-coarse:min-w-11">
+                <Button ref={viewsButton} type="button" variant="outline" size="sm" aria-label={t('listView.views.button')} data-testid="list-views-button" className={cn('pointer-coarse:min-w-11', oneRow && ROUND_CONTROL)}>
                   <Bookmark className="size-4" aria-hidden="true" />
                   <span className="max-w-48 truncate max-md:sr-only">{presetNow?.label ?? savedNow?.name ?? t('listView.views.button')}</span>
                 </Button>
@@ -275,7 +278,7 @@ export function ListToolbar<Row>({
           {canChooseColumns || sortable || exportLabel || hasBulk ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button ref={moreButton} type="button" variant="outline" size="icon" aria-label={t('listView.more.button')} data-testid="list-more-button" className="shrink-0">
+                <Button ref={moreButton} type="button" variant="outline" size="icon" aria-label={t('listView.more.button')} data-testid="list-more-button" className={cn('shrink-0', oneRow && 'rounded-full bg-card md:h-10! md:w-10!')}>
                   <MoreHorizontal className="size-4" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
@@ -328,7 +331,7 @@ export function ListToolbar<Row>({
       </div>
 
       {chips.length > 0 ? (
-        <div ref={invoiceStatus ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', oneRow && 'md:order-1', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
+        <div ref={invoiceStatus || oneRow ? statusBar : undefined} role="group" aria-label={t(invoiceStatus ? 'admin.billing.sdiStatus' : 'listView.chips.label')} className={cn('flex flex-wrap gap-1.5 py-0.5', oneRow && 'relative gap-2 md:order-1 max-md:-mx-4 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none]', invoiceStatus && 'max-md:flex-nowrap max-md:overflow-x-auto max-md:p-1', bookings && 'gap-3 max-md:grid max-md:grid-cols-2 min-[390px]:max-md:grid-cols-[1fr_1.25fr_1fr]')} data-testid="list-chips">
           {chips.map((chip) => {
             const active = state.chip === chip.id;
             const alarm = chip.urgent === true;
@@ -348,8 +351,9 @@ export function ListToolbar<Row>({
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   compact && 'max-md:min-h-11 max-md:gap-1 max-md:px-1.5 max-md:text-[13px]',
                   bookings && 'max-md:px-1 md:px-3.5',
+                  oneRow && 'px-3.5 font-semibold max-md:shrink-0 max-md:gap-1.5 max-md:px-3.5 md:min-h-10',
                   invoiceStatus && 'max-md:min-h-11 max-md:shrink-0',
-                  active ? 'border-(--ink-700) bg-(--ink-700) text-white' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
+                  active ? 'border-(--ink-700) bg-(--ink-700) text-white' : oneRow ? 'border-(--stone-400) bg-card text-foreground hover:bg-muted' : 'bg-background text-foreground/80 hover:bg-muted hover:text-foreground',
                 )}
               >
                 {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
@@ -361,7 +365,7 @@ export function ListToolbar<Row>({
                       className={cn(
                         'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-none ring-1 ring-inset',
                         always && (!alarm || count === 0)
-                          ? 'min-w-0 bg-transparent px-0 tabular-nums ring-0'
+                          ? cn('min-w-0 bg-transparent px-0 tabular-nums ring-0', oneRow && 'text-[length:inherit]')
                           : alarm
                           ? 'bg-danger-soft text-danger-foreground ring-danger-border'
                           : active

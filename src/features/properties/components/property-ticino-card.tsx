@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
-import { OverviewCard } from '@/components/shared/overview-card';
+import { OverviewActions, OverviewCard } from '@/components/shared/overview-card';
 import { Button } from '@/components/ui/button';
 import { TICINO_LAYER_KIND, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 
@@ -10,8 +10,9 @@ export function PropertyTicinoCard({ propertyId }: { propertyId: string }) {
   const drawer = useDetailDrawer();
   return (
     <OverviewCard title={t('swiss.property.title')} data-testid="property-ticino-card">
-      <p className="text-sm">{t('swiss.property.description')}</p>
-      <Button asChild variant="ink" size="sm" className="self-start">
+      <p className="text-[0.8125rem]">{t('swiss.property.description')}</p>
+      <OverviewActions>
+      <Button asChild variant="ink" size="sm">
         <Link
           to={ticinoLayerPath(propertyId)}
           onClick={(event) => {
@@ -22,6 +23,7 @@ export function PropertyTicinoCard({ propertyId }: { propertyId: string }) {
           {t('swiss.property.open')}
         </Link>
       </Button>
+      </OverviewActions>
     </OverviewCard>
   );
 }

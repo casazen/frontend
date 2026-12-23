@@ -143,7 +143,7 @@ function SectionTabStrip({ section, counts, className, current, pathCounts }: { 
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
       ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' } : {}),
-      ...(pathCounts?.[page.path] !== undefined ? { count: pathCounts[page.path], tone: 'neutral' as const } : {}),
+      ...(pathCounts?.[page.path] !== undefined ? { count: pathCounts[page.path] } : {}),
     };
   });
 
@@ -153,6 +153,7 @@ function SectionTabStrip({ section, counts, className, current, pathCounts }: { 
       items={items}
       className={className}
       selectTestId="nav-section-select"
+      phoneChips={head.path === '/app/short-rent/properties'}
     />
   );
 }

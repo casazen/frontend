@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders } from 'axios';
@@ -64,7 +64,7 @@ const handoff = (topic: ComplianceHandoff['topic']): ComplianceHandoff => ({
   guide: { code: topic === 'Istat' ? 'istat_period' : 'alloggiati_daily', menuPath: 'Strutture, poi Questura', check: "Controlla l'invio." },
 });
 
-function renderPanel(connector = false, timeZone: string | undefined = 'Europe/Rome', initial = '/') {
+function renderPanel(connector = false, timeZone: string | undefined = 'Europe/Rome', initial = '/', card: Partial<ComponentProps<typeof ConnectionHealthPanel>> = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     createElement(
@@ -73,7 +73,7 @@ function renderPanel(connector = false, timeZone: string | undefined = 'Europe/R
       createElement(
         FeatureFlagsContext.Provider,
         { value: { flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: connector }, isLoading: false } },
-        createElement(MemoryRouter, { initialEntries: [initial] }, createElement(ConnectionHealthPanel, { propertyId: PROPERTY_ID, timeZone })),
+        createElement(MemoryRouter, { initialEntries: [initial] }, createElement(ConnectionHealthPanel, { propertyId: PROPERTY_ID, timeZone, ...card })),
       ),
     ),
   );
@@ -147,6 +147,20 @@ describe('ConnectionHealthPanel', () => {
     expect(state('Alloggiati')).toHaveTextContent('Non attivo');
     expect(screen.getByTestId('connection-health-Alloggiati')).toHaveTextContent("L'invio automatico giornaliero è spento nel tuo channel manager.");
     expect(screen.getByTestId('connection-health-Alloggiati-instructions')).toHaveTextContent("Accendi l'invio automatico");
+  });
+
+  it.each([
+    ['Active', false],
+    ['Inactive', true],
+    ['Manual', true],
+  ] as const)('ConnectionHealthPanel_ActionInTheRow_TakesThePlaceOfTheStateOnlyWhenItWorks_%s', async (value, told) => {
+    vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValue(health({ alloggiati: line({ sender: value === 'Manual' ? 'Manual' : 'CasaZen', state: value }) }));
+    renderPanel(false, 'Europe/Rome', '/', { policeDetail: 'credenziali impostate', policeAction: createElement('button', { type: 'button' }, 'Verifica') });
+
+    const row = await screen.findByTestId('connection-health-Alloggiati');
+    expect(row).toHaveTextContent('credenziali impostate');
+    expect(screen.getByRole('button', { name: 'Verifica' })).toBeInTheDocument();
+    expect(screen.queryByTestId('connection-health-Alloggiati-state') !== null).toBe(told);
   });
 
   it('ConnectionHealthPanel_ManualSender_SaysTheHostSendsInOneWordAndAsksNothing', async () => {

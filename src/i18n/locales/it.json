@@ -11883,7 +11883,19 @@
       "Alloggiati": "Alloggiati Web (Polizia)",
       "Istat": "ISTAT (statistiche del turismo)"
     },
-    "intro": "Scegli chi invia ogni giorno i dati degli ospiti alla Polizia di Stato: CasaZen con l'invio diretto, il tuo channel manager oppure tu dal portale."
+    "intro": "Scegli chi invia ogni giorno i dati degli ospiti alla Polizia di Stato: CasaZen con l'invio diretto, il tuo channel manager oppure tu dal portale.",
+    "card": {
+      "Alloggiati": "Alloggiati Web",
+      "Istat": "ISTAT",
+      "monthly": "Invio mensile",
+      "daily": "Invio giornaliero",
+      "direct": "Invio diretto CasaZen",
+      "senderShort": {
+        "CasaZen": "Invio diretto",
+        "ChannelManager": "Channel manager",
+        "Manual": "Manuale"
+      }
+    }
   },
   "comune": {
     "picker": {
@@ -27815,18 +27827,19 @@
         "signLine": "Inquadra il codice per lasciarci un contatto e ricevere novità e offerte. È facoltativo.",
         "signTitle": "Benvenuto!",
         "title": "QR di benvenuto",
-        "intro": "Chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte."
+        "intro": "Chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte.",
+        "renewNote": "Un nuovo QR sostituisce il vecchio: quello stampato smette di funzionare."
       },
       "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica».",
       "configure": "Configura l'immobile",
       "sheetStatus": {
         "title": "Stato della scheda",
-        "summary": "{{complete}} sezioni complete su {{total}}",
         "section": "Sezione",
         "state": "Stato",
         "actions": "Azioni",
         "configure": "Configura",
-        "configureSection": "Configura {{section}}"
+        "configureSection": "Configura {{section}}",
+        "where": "«Configura» apre la scheda in Impostazioni › Immobili e annunci, alla sezione giusta."
       },
       "header": {
         "guests_one": "{{count}} ospite",
@@ -27834,8 +27847,9 @@
         "guestsWithMax_one": "{{count}} ospite (max {{max}})",
         "guestsWithMax_other": "{{count}} ospiti (max {{max}})"
       },
-      "archivedNotice": "Archiviato il {{date}}. Non compare negli elenchi né sul sito. Prenotazioni, documenti e distinte restano consultabili.",
-      "published": "Pubblicato"
+      "archivedNotice": "Non compare negli elenchi né sul sito. Prenotazioni, documenti e distinte restano consultabili.",
+      "published": "Pubblicato",
+      "archivedOn": "Archiviato il {{date}}."
     },
     "info": {
       "timezone": "Fuso orario",
@@ -28214,16 +28228,17 @@
     "ape": {
       "title": "APE",
       "missing": "L'APE di questo immobile non è ancora tra i documenti: serve per il contratto.",
-      "upload": "Carica l'APE"
+      "upload": "Carica l'APE",
+      "identification": "Codice <mono>{{code}}</mono> · classe energetica {{energyClass}}"
     },
     "more": {
       "title": "Altri dati dell'immobile",
       "address": "Indirizzo"
     },
     "police": {
-      "credentialsSince": "Credenziali impostate il {{date}}",
-      "credentialsSet": "Credenziali impostate",
-      "credentialsMissing": "Credenziali Alloggiati Web non impostate",
+      "credentialsSince": "credenziali impostate il {{date}}",
+      "credentialsSet": "credenziali impostate",
+      "credentialsMissing": "credenziali non impostate",
       "setCredentials": "Imposta le credenziali",
       "municipality": "Comune di {{city}}",
       "perNight": "{{amount}} a persona per notte",
@@ -43415,7 +43430,7 @@
     "notIncludedHelp": "Questa sezione fa parte di un modulo non incluso nel piano.",
     "openEditor": "Apri l'editor",
     "status": {
-      "complete": "Completa",
+      "complete": "Completo",
       "toComplete_one": "{{count}} da completare",
       "toComplete_other": "{{count}} da completare",
       "notIncluded": "Non incluso"
