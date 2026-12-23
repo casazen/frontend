@@ -206,7 +206,7 @@ export function FiltersFields({ children, testId }: { children: ReactNode; testI
 export function FiltersSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="mt-4 border-t pt-3">
-      <h3 className="mb-1 text-xs font-semibold text-foreground/70">{title}</h3>
+      <p aria-hidden="true" className="mb-1 text-xs font-semibold text-foreground/70">{title}</p>
       <div className="flex flex-col">{children}</div>
     </section>
   );
