@@ -92,21 +92,18 @@ function SharedFilterRow<Row>({
     closeFilters();
   };
 
-  const menuProps = (name: MenuName, button: RefObject<HTMLButtonElement | null>) => ({
-    open: panel === name,
-    onOpenChange: (next: boolean) => {
-      if (next) remember(button.current);
-      setPanel(next ? name : null);
-    },
-    onCloseAutoFocus: (event: Event) => {
-      if (openingAnother.current) {
-        openingAnother.current = false;
-        event.preventDefault();
-        return;
-      }
-      onCloseAutoFocus(event);
-    },
-  });
+  const toggleMenu = (name: MenuName, button: RefObject<HTMLButtonElement | null>, next: boolean) => {
+    if (next) remember(button.current);
+    setPanel(next ? name : null);
+  };
+  const onMenuClosed = (event: Event) => {
+    if (openingAnother.current) {
+      openingAnother.current = false;
+      event.preventDefault();
+      return;
+    }
+    onCloseAutoFocus(event);
+  };
 
   const viewItems = (
     <>
@@ -186,7 +183,7 @@ function SharedFilterRow<Row>({
             {hasFilters || (!apart && (hasViews || hasListActions)) ? (
               <FiltersMenu
                 ref={filtersButton}
-                {...menuProps('filters', filtersButton)}
+                open={panel === 'filters'} onOpenChange={(next) => toggleMenu('filters', filtersButton, next)} onCloseAutoFocus={onMenuClosed}
                 count={activeFilterCount(state)}
                 triggerTestId="list-filters-button"
                 panelTestId="list-filters-panel"
@@ -202,12 +199,12 @@ function SharedFilterRow<Row>({
               </FiltersMenu>
             ) : null}
             {apart && hasViews ? (
-              <FiltersMenu ref={viewsButton} {...menuProps('views', viewsButton)} menu={{ title: t('listView.views.button'), icon: Bookmark, label: presetNow?.label ?? savedNow?.name ?? t('listView.views.button') }} triggerTestId="list-views-button">
+              <FiltersMenu ref={viewsButton} open={panel === 'views'} onOpenChange={(next) => toggleMenu('views', viewsButton, next)} onCloseAutoFocus={onMenuClosed} menu={{ title: t('listView.views.button'), icon: Bookmark, label: presetNow?.label ?? savedNow?.name ?? t('listView.views.button') }} triggerTestId="list-views-button">
                 <div className="flex flex-col">{viewItems}</div>
               </FiltersMenu>
             ) : null}
             {apart && hasListActions ? (
-              <FiltersMenu ref={moreButton} {...menuProps('actions', moreButton)} menu={{ title: t('listView.more.button'), icon: MoreHorizontal }} triggerTestId="list-more-button">
+              <FiltersMenu ref={moreButton} open={panel === 'actions'} onOpenChange={(next) => toggleMenu('actions', moreButton, next)} onCloseAutoFocus={onMenuClosed} menu={{ title: t('listView.more.button'), icon: MoreHorizontal }} triggerTestId="list-more-button">
                 <div className="flex flex-col">{actionItems}</div>
               </FiltersMenu>
             ) : null}

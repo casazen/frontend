@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { useAmenityLabels } from '@/queries/use-amenity-catalog';
@@ -31,12 +31,12 @@ export function PropertyMoreDetails({ property, canWrite, id, defaultOpen = fals
         <h2 className="text-base font-semibold">{t('property.more.title')}</h2>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
-      <div className="grid min-w-0 gap-5 border-t border-border/70 px-4 py-4 sm:px-5">
-        <dl className="grid min-w-0 gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid min-w-0 gap-3.5 border-t border-border/70 px-4 py-4 text-[0.8125rem] max-md:gap-2.5 max-md:px-3.5 max-md:pb-3.5 max-md:pt-2.5 sm:px-5">
+        <dl className="grid min-w-0 gap-x-6 gap-y-3 max-md:gap-y-1.5 max-md:text-sm md:grid-cols-2 lg:grid-cols-4">
           {facts.map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-foreground/70">{label}</dt>
-              <dd className="break-words font-medium tabular-nums">{value}</dd>
+            <div key={label} className="min-w-0 max-md:flex max-md:justify-between max-md:gap-3">
+              <dt className="text-foreground/70 md:text-xs">{label}</dt>
+              <dd className="min-w-0 break-words font-medium tabular-nums max-md:text-right md:font-semibold">{value}</dd>
             </div>
           ))}
         </dl>
@@ -44,8 +44,8 @@ export function PropertyMoreDetails({ property, canWrite, id, defaultOpen = fals
         {rules ? <TextBlock title={t('property.form.houseRules')}>{rules}</TextBlock> : null}
         {property.amenities.length > 0 ? <TextBlock title={t('property.form.amenities.title')}>{property.amenities.map(amenityLabel).join(' · ')}</TextBlock> : null}
         {canWrite ? (
-          <Button asChild variant="outline" size="sm" className="justify-self-start">
-            <Link to={propertyEditPath(property.id)} data-testid="property-edit-description">{t('property.detail.edit')}</Link>
+          <Button asChild variant="outline" size="sm" className="justify-self-start max-md:w-full">
+            <Link to={propertyEditPath(property.id)} data-testid="property-edit-description"><Pencil aria-hidden="true" className="size-4" />{t('property.detail.edit')}</Link>
           </Button>
         ) : null}
       </div>
@@ -56,8 +56,8 @@ export function PropertyMoreDetails({ property, canWrite, id, defaultOpen = fals
 function TextBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="min-w-0 max-w-prose">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <p className="whitespace-pre-line break-words text-sm text-foreground/80">{children}</p>
+      <h3 className="font-semibold">{title}</h3>
+      <p className="whitespace-pre-line break-words">{children}</p>
     </div>
   );
 }

@@ -307,7 +307,7 @@ export function DataView<Row>({
                           type="button"
                           onClick={() => requestSort(column.key)}
                           className={cn(
-                            '-mx-2 inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-left font-medium hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            '-mx-2 inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-left font-semibold hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             direction && 'bg-primary-soft text-primary-text',
                             column.align === 'end' && 'flex-row-reverse',
                           )}

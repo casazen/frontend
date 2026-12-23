@@ -86,7 +86,7 @@ export function PropertyHeaderFacts({ property, record, onEditCin }: { property:
   return (
     <>
       {[record.provinceCode ? `${property.city} (${record.provinceCode})` : property.city, group && t('propertySheet.groupLabel', { name: group.name }), guests].filter(Boolean).join(' · ')}
-      {italian && property.cinCode ? <><span className="max-md:hidden"> · </span><br className="md:hidden" /><span className="break-all font-mono text-[0.8125rem]">{property.cinCode}</span></> : null}
+      {italian && property.cinCode ? <><span className="max-md:hidden"> · </span><br className="md:hidden" /><span className="break-all font-mono text-[0.8125rem] max-md:text-foreground">{property.cinCode}</span></> : null}
       {italian && onEditCin ? (
         <>
           {' · '}
