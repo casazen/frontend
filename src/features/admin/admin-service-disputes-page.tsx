@@ -5,13 +5,13 @@ import type { TFunction } from 'i18next';
 import { AlertTriangle, CheckCircle2, Hourglass, Scale, Sparkles, Undo2, type LucideIcon } from 'lucide-react';
 import { ADMIN_SERVICE_DISPUTE_VIEWS, type AdminServiceDispute, type AdminServiceDisputeStatus, type AdminServiceDisputeView } from '@/api/admin-service-disputes.api';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs } from '@/components/ui/tabs';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -71,6 +71,16 @@ export function AdminServiceDisputesPage() {
       },
       { replace: id === null },
     );
+  const setView = (nextView: AdminServiceDisputeView) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (nextView === 'to_decide') next.delete('view');
+        else next.set('view', nextView);
+        return next;
+      },
+      { replace: true },
+    );
   const list = useAdminServiceDisputes({ view, page, pageSize: PAGE_SIZE });
   const counts = useAdminServiceDisputeCounts();
   const settings = useServiceDisputeAiSettings(withAi);
@@ -88,7 +98,7 @@ export function AdminServiceDisputesPage() {
   };
   const aiTabs = withAi ? [{ value: 'ai' as const, label: t('admin.serviceDisputes.tabs.ai'), count: counts.data?.ai, testId: 'service-disputes-tab-ai' }] : [];
   const tabs = [
-    { value: 'to_decide' as const, label: t('admin.serviceDisputes.tabs.to_decide'), count: counts.data?.toDecide, tone: 'warning' as const, testId: 'service-disputes-tab-to_decide' },
+    { value: 'to_decide' as const, label: t('admin.serviceDisputes.tabs.to_decide'), count: counts.data?.toDecide, testId: 'service-disputes-tab-to_decide' },
     ...(flags.staffConsole ? [...aiTabs, awaitingTab] : [awaitingTab, ...aiTabs]),
     { value: 'all' as const, label: t('admin.serviceDisputes.tabs.all'), testId: 'service-disputes-tab-all' },
   ];
@@ -103,7 +113,15 @@ export function AdminServiceDisputesPage() {
 
       {withAi && !sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
 
-      <Tabs<AdminServiceDisputeView> label={t('admin.serviceDisputes.filter.label')} items={tabs} param="view" defaultValue="to_decide" value={view} panelTestId="service-disputes-panel">
+      <FilterRow
+        label={t('admin.serviceDisputes.filter.label')}
+        pills={tabs.map(({ value, label, testId, ...tab }) => (
+          <FilterPill key={value} aria-pressed={view === value} count={'count' in tab ? tab.count : undefined} onClick={() => setView(value)} data-testid={testId}>
+            {label}
+          </FilterPill>
+        ))}
+      />
+      <div data-testid="service-disputes-panel">
         <Card>
           <CardContent className="pt-6">
             {list.isPending ? (
@@ -219,7 +237,7 @@ export function AdminServiceDisputesPage() {
             )}
           </CardContent>
         </Card>
-      </Tabs>
+      </div>
 
       {withAi && sectionHead ? <ServiceDisputeAiSettingsPanel /> : null}
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FilterRow, FilterSearchInput, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
@@ -51,7 +52,21 @@ export function SeoGrowth({ onReview }: { onReview: (id: string) => void }) {
           </div>;
         })}</div>}
         {(panel === 'actions' || panel === 'bing' || panel === 'reviews') &&
-          <label className="block">{t('admin.seo.growth.pathFilter')}<input className={field} type="search" value={path} onChange={e => setPath(e.target.value)} /></label>}
+          <FilterRow label={t('listView.filters.title')}
+            search={<FilterSearchInput label={t('admin.seo.growth.pathFilter')} placeholder={t('admin.seo.growth.pathFilter')} value={path} onChange={e => setPath(e.target.value)} />}
+            end={panel === 'actions' && <FiltersMenu count={[days !== 28, source, group].filter(Boolean).length} triggerTestId="seo-growth-filters-button" panelTestId="seo-growth-filters-panel"
+              onClear={days !== 28 || source || group ? () => { setDays(28); setSource(''); setGroup(''); } : undefined}>
+              <FiltersFields>
+                <label className="block">{t('admin.seo.growth.days')}<select className={field} value={days} onChange={e => setDays(Number(e.target.value))}>
+                  {[7,14,28,90].map(d => <option key={d}>{d}</option>)}</select></label>
+                <label className="block">{t('admin.seo.growth.source')}<select value={source} className={field} onChange={e => setSource(e.target.value)}>
+                  <option value="">{t('admin.seo.growth.all')}</option>{[...new Set(actions?.rows.map(r => r.source))].map(s => <option key={s} value={s}>{t('admin.seo.growth.channels.' + s)}</option>)}
+                </select></label>
+                <label className="block">{t('admin.seo.growth.group')}<select value={group} className={field} onChange={e => setGroup(e.target.value)}>
+                  <option value="">{t('admin.seo.growth.all')}</option>{[...new Set(actions?.rows.map(r => r.group))].map(g => <option key={g} value={g}>{t('admin.seo.growth.groups.' + g)}</option>)}
+                </select></label>
+              </FiltersFields>
+            </FiltersMenu>} />}
         {panel === 'reviews' && reviews && <>
           <p>{t('admin.seo.growth.reviewNote')}</p>
           {!reviews.length && <p>{t('admin.seo.growth.clear')}</p>}
@@ -81,16 +96,6 @@ export function SeoGrowth({ onReview }: { onReview: (id: string) => void }) {
           {bing.pages.filter(r => matches(r.path)).map((r,i) => <p key={i} className="border-t py-2">{r.path} · {date(r.date)} · {t('admin.seo.visibility.clicks')} {r.clicks ?? '—'} · {t('admin.seo.visibility.impressions')} {r.impressions ?? '—'}</p>)}
         </>}
         {panel === 'actions' && <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label>{t('admin.seo.growth.days')}<select className={field} value={days} onChange={e => setDays(Number(e.target.value))}>
-              {[7,14,28,90].map(d => <option key={d}>{d}</option>)}</select></label>
-            <label>{t('admin.seo.growth.source')}<select value={source} className={field} onChange={e => setSource(e.target.value)}>
-              <option value="">{t('admin.seo.growth.all')}</option>{[...new Set(actions?.rows.map(r => r.source))].map(s => <option key={s} value={s}>{t('admin.seo.growth.channels.' + s)}</option>)}
-            </select></label>
-            <label>{t('admin.seo.growth.group')}<select value={group} className={field} onChange={e => setGroup(e.target.value)}>
-              <option value="">{t('admin.seo.growth.all')}</option>{[...new Set(actions?.rows.map(r => r.group))].map(g => <option key={g} value={g}>{t('admin.seo.growth.groups.' + g)}</option>)}
-            </select></label>
-          </div>
           {actions && <>
             <p>{time(actions.from)} – {time(actions.to)} · {t('admin.seo.growth.consent', { days: actions.retention })}</p>
             <p className="rounded-lg bg-surface-2 p-3">{t('admin.seo.growth.confirmed')} · {actions.confirmed ?? t('admin.seo.growth.unmeasured')}</p>
