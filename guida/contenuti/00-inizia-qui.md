@@ -127,7 +127,7 @@ Trova chi sei in «Quale percorso è il tuo?» e segui i passi.
 
 1. **Trova la casa.** Apri il link dell'host oppure, sul sito pubblico di CasaZen, usa «Cerca una casa» (Dove, Arrivo, Partenza, Ospiti). *Cosa ottieni:* le case libere con il prezzo di tutto il soggiorno. Vedi [[pagine-pubbliche]].
 2. **Controlla il totale** nella scheda «Prenota questa casa»: notti, pulizia e, dove c'è, imposta di soggiorno.
-3. **Scegli come prenotare.** «Prenotazione immediata» (paghi online con «Paga ora» o «Paga alla scadenza») oppure «Su richiesta» («Paga in struttura», se l'host accetta). Vedi [[sito-prenotazione#prenotare-una-casa-dal-sito-dell-host-guida-per-l-ospite]].
+3. **Scegli come prenotare.** «Prenotazione immediata» (paghi online con «Paga ora», «Paga alla scadenza» o, se il sito lo propone, «Acconto 30% ora») oppure «Su richiesta» («Paga in struttura», se l'host accetta). Vedi [[sito-prenotazione#prenotare-una-casa-dal-sito-dell-host-guida-per-l-ospite]].
 4. **Completa entro 30 minuti:** dopo aver confermato i dati le date restano tue per 30 minuti, poi tornano libere. *Cosa ottieni:* «Prenotazione confermata!» e un'e-mail con il **codice prenotazione**. Con «Paga in struttura» apri l'e-mail e premi «Conferma e invia la richiesta»: senza, l'host non riceve nulla.
 5. **Salva il codice.** Con il codice e l'e-mail (o le ultime 4 cifre del telefono) ritrovi la prenotazione da «Le mie prenotazioni». Vedi [[sito-prenotazione#ritrovare-la-tua-prenotazione-dal-sito-dell-host-guida-per-l-ospite]].
 6. **Prima dell'arrivo fai il check-in online** dal link dell'e-mail. Vedi [[portale-ospite]].

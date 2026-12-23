@@ -13916,6 +13916,11 @@
       "loadError": "We cannot load the address of your site."
     },
     "surfaces": {
+      "bookingSite": {
+        "help": "Guests see the homes and book from your address.",
+        "label": "Booking site",
+        "off": "Anyone who opens your domain goes to the site on the CasaZen address: links you have already shared keep working."
+      },
       "description": "Choose what runs on your address. Anything you leave off stays on the CasaZen address.",
       "guestArea": {
         "help": "Your guests manage their booking and check in from your address, under your brand.",
@@ -28173,7 +28178,7 @@
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
-          "In Settings › Domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
+          "In Settings › Domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget. Under “Where to use it” choose what your domain serves: with “Booking site” off, anyone opening the domain goes to the site on the CasaZen address.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy” next to the address for the whole site or “Booking link” next to a property: there you choose the dates and download the QR code as a PNG or print it, even before publication. The switch on the row shows or hides the property on the site. In Preview you can switch between computer and phone. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the status and the versions, then press “Publish the version”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
@@ -28292,7 +28297,7 @@
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "If CasaZen turns on the Payments panels, «Record a payment» (at the top or from the row menu) opens the form in a panel over the list, which stays behind with its filters; on the phone the panel fills the screen. After recording, «Collected» opens. The detail of a payment also opens in a panel, with arrows for the previous and the next payment of the filtered list and «Open the full page» for the whole page; old links open the same panel.",
-          "On the booking site, guests choose the dates and the party in the price box and press “Book”: nothing is sent or paid yet. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
+          "On the booking site, guests choose the dates and the party in the price box and press “Book”: nothing is sent or paid yet. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance. When the site offers the deposit, “30% deposit now” charges 30% today and the balance on the day shown, to the same card.",
           "When payment recovery is enabled, guests who choose to pay at the property on your site must authorize and verify a card before confirming their email. No charge is made at booking. After confirmation, record any amounts received first, then charge only the overdue balance within the authorized limit.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
@@ -30607,7 +30612,8 @@
       "stayDates_one": "{{checkIn}} → {{checkOut}} ({{count}} night)",
       "stayDates_other": "{{checkIn}} → {{checkOut}} ({{count}} nights)",
       "datesLabel": "Dates",
-      "guestsLabel": "Guests"
+      "guestsLabel": "Guests",
+      "paymentBalanceOn": "Deposit paid. The balance of {{amount}} will be charged on {{date}} to the same card."
     },
     "guestMarketing": {
       "addressHint": "The address of the booking cannot be used for offers (for example, it is a temporary address of the booking channel): type here the one you really use.",
@@ -30787,7 +30793,14 @@
       "trustNoHidden": "No hidden costs: the total is {{total}}",
       "trustRequest": "No online payment: you pay at the property, only if {{host}} accepts.",
       "trustStripe": "Payment protected by Stripe, over an encrypted connection",
-      "trustTitle": "Why you can trust it"
+      "trustTitle": "Why you can trust it",
+      "depositTitle": "{{percent}}% deposit now",
+      "allNowTitle": "All now",
+      "splitToday": "Today",
+      "splitLater": "By {{date}}",
+      "ctaDeposit": "Pay {{amount}} and book",
+      "afterDeposit": "Today we charge {{amount}} and save the card securely. On {{date}} we charge the balance of {{balance}} to the same card.",
+      "depositPolicy": "Free cancellation until {{date}}. After that, the cancellation policy applies."
     },
     "payNothingYet": "You don't pay anything yet.",
     "paymentsOff": {
@@ -35121,7 +35134,8 @@
       "paid": "The confirmation with your code is in your email.",
       "paidEmail": "The confirmation with your code is in your email, {{email}}.",
       "stay_one": "{{home}} is waiting for you: {{range}}.",
-      "stay_other": "{{home}} is waiting for you: {{range}}."
+      "stay_other": "{{home}} is waiting for you: {{range}}.",
+      "deposit": "You have paid the deposit of {{amount}}. On {{date}} we charge the balance of {{balance}} to the same card."
     },
     "mail": {
       "subject": "My booking {{code}}"
@@ -35132,7 +35146,8 @@
       "paid": "Paid online",
       "processing": "Payment being processed",
       "request": "A request, not a booking yet",
-      "unpaid": "Still to pay"
+      "unpaid": "Still to pay",
+      "deposit": "Deposit paid, balance on {{date}}"
     },
     "offline": "You are offline: the status updates again when you are back online.",
     "offlineAction": "This needs a connection: try again when you are back online.",
@@ -35144,13 +35159,15 @@
       },
       "charge": {
         "text": "To the saved card: you don't need to do anything.",
-        "title": "Charge of {{total}}"
+        "title": "Charge of {{total}}",
+        "balanceTitle": "Balance of {{total}}"
       },
       "confirmed": {
         "later": "You have paid nothing today.",
         "onSite": "You will pay at the property, on arrival.",
         "paid": "The confirmation with your code is in your email.",
-        "title": "Booking confirmed"
+        "title": "Booking confirmed",
+        "deposit": "You have paid the deposit of {{amount}}."
       },
       "departure": {
         "text": "{{day}}, by {{time}}",
@@ -35546,7 +35563,7 @@
       "chosen": "{{value}} of {{max}}",
       "counter": "{{length}}/{{max}}",
       "error": "We could not publish the review. Please try again shortly.",
-      "howItWorks": "The review is published at once on the booking site and cannot be edited; the host can reply. These are verified reviews: only from guests who stayed after booking on this site, one per stay (draft text).",
+      "howItWorks": "The review is published at once on the booking site and cannot be edited; the host can reply. These are verified reviews: only from guests who stayed after booking on this site, one per stay.",
       "ratingLegend": "How was your stay?",
       "ratingRequired": "Choose a rating from 1 to 5 stars.",
       "sending": "Publishing…",
@@ -35570,7 +35587,7 @@
       "pageTitle": "Your review",
       "thanksText": "The review is published on the booking site.",
       "thanksTitle": "Thank you: the review is published",
-      "title": "How was your stay?"
+      "title": "Your review"
     },
     "listLabel": "Guest reviews",
     "loadError": "We cannot load the reviews.",

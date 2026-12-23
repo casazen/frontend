@@ -117,7 +117,11 @@
   letter-spacing:-.035em;
 }
 [data-demo-site] .co-stay > div:first-child { padding:clamp(16px,2.4vw,40px); }
-[data-demo-site] .co-stay .co-dates { background:#f0f7f5; border-radius:16px; }
+[data-demo-site] .co-stay .co-dates { background:#f0f7f5; border-radius:16px; padding:14px 18px; }
+/* The cover already shows the name of the home: the heading stays for screen readers and for the focus of the step. */
+[data-demo-site] .coast-cover + .co:not([data-testid="direct-checkout-page"]) [data-testid="checkout-step-stay"] > .co-head {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
 [data-demo-site] :is(.pp-stay,.co-stay,.coast-receipt) .public-site-cta {
   border-radius:50px; background:#006966; color:white; font-weight:650;
 }
@@ -151,7 +155,7 @@
   background:white; padding:18px 12px; gap:16px 0; margin-bottom:2rem;
 }
 [data-demo-site] .pp-stay .pp-spec { align-items:center; justify-content:center; color:#123e43; }
-[data-demo-site] .pp-stay .pp-spec__icon { display:inline-flex; color:#006966; margin-right:5px; }
+[data-demo-site] .pp-stay .pp-spec__icon { display:inline-flex; align-items:center; justify-content:center; color:#006966; }
 [data-demo-site] .pp-stay .pp-spec__value { font-weight:700; }
 [data-demo-site] .co-stay .co-sum--quote { margin-top:0; }
 @media(max-width:420px) {

@@ -968,7 +968,7 @@ Se qualcosa non va: se il link dice «Invito non utilizzabile» (scaduto, già u
 Ti serve: nome, cognome, un'e-mail vera (ci arriva il codice della prenotazione) e, se paghi online, una carta. Non serve un account.
 1. Trova la casa. Apri il link dell'host oppure, sul sito pubblico di CasaZen, usa «Cerca una casa» (Dove, Arrivo, Partenza, Ospiti). Cosa ottieni: le case libere con il prezzo di tutto il soggiorno. Vedi Sito pubblico di CasaZen, cercare una casa, guide per comune, demo e documenti legali.
 2. Controlla il totale nella scheda «Prenota questa casa»: notti, pulizia e, dove c'è, imposta di soggiorno.
-3. Scegli come prenotare. «Prenotazione immediata» (paghi online con «Paga ora» o «Paga alla scadenza») oppure «Su richiesta» («Paga in struttura», se l'host accetta). Vedi Prenotare una casa dal sito dell'host (guida per l'ospite).
+3. Scegli come prenotare. «Prenotazione immediata» (paghi online con «Paga ora», «Paga alla scadenza» o, se il sito lo propone, «Acconto 30% ora») oppure «Su richiesta» («Paga in struttura», se l'host accetta). Vedi Prenotare una casa dal sito dell'host (guida per l'ospite).
 4. Completa entro 30 minuti: dopo aver confermato i dati le date restano tue per 30 minuti, poi tornano libere. Cosa ottieni: «Prenotazione confermata!» e un'e-mail con il codice prenotazione. Con «Paga in struttura» apri l'e-mail e premi «Conferma e invia la richiesta»: senza, l'host non riceve nulla.
 5. Salva il codice. Con il codice e l'e-mail (o le ultime 4 cifre del telefono) ritrovi la prenotazione da «Le mie prenotazioni». Vedi Ritrovare la tua prenotazione dal sito dell'host (guida per l'ospite).
 6. Prima dell'arrivo fai il check-in online dal link dell'e-mail. Vedi Portale ospite.
@@ -4216,9 +4216,10 @@ Funzionalità: Ricavi; Cosa fa: Somma i pagamenti completati per periodo; Dove s
 #### Come pagano gli ospiti
 
 Ci sono quattro modi, a seconda di come arriva la prenotazione.
-- Dal tuo sito di prenotazione. L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte e tre le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
+- Dal tuo sito di prenotazione. L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
    - Paga ora: paga subito tutto l'importo.
    - Paga alla scadenza: oggi non paga nulla. CasaZen salva la carta e addebita l'importo nel giorno in cui scade la cancellazione gratuita. Si può scegliere solo se quel giorno è ancora nel futuro; senza una politica di cancellazione quel giorno è 7 giorni prima dell'arrivo, quindi l'opzione c'è solo per arrivi a più di 7 giorni di distanza. Se l'addebito non riesce (per esempio la carta è scaduta o rifiutata), l'ospite riceve una e-mail con il link per pagare e tu un avviso; CasaZen riprova un numero limitato di volte e, se il pagamento non arriva in tempo, annulla da sola la prenotazione e libera le date (all'ospite non viene addebitato nulla).
+   - Acconto 30% ora (su attivazione): paga subito il 30% del totale. CasaZen salva la carta e addebita da sola il saldo nel giorno in cui scade la cancellazione gratuita. C'è negli stessi casi di «Paga alla scadenza» e, se il saldo non riesce, valgono gli stessi avvisi e tentativi: se la prenotazione viene annullata, l'acconto è rimborsato secondo la tua politica di cancellazione.
    - Paga in struttura: l'ospite non paga alla prenotazione. Con il recupero crediti attivo deve prima verificare una carta a garanzia. È una richiesta: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
 - Prenotazione inserita da te. Nel passo «Pagamento» della nuova prenotazione scegli tra «Link di pagamento» (l'ospite riceve una e-mail e paga il saldo con la carta; l'incasso si registra da solo), «Bonifico» (l'ospite ti paga con un bonifico e quando arriva registri tu l'incasso) e «Paga in struttura» (registri tu l'incasso quando l'ospite paga).
 - Da un portale (Airbnb, Booking.com e simili). Il portale incassa per te. Non registrare l'incasso anche in CasaZen: lo conteresti due volte nei tuoi ricavi. CasaZen non te lo permette neppure: «Registra incasso» non accetta prenotazioni arrivate da un portale. Nel registro per periodo queste righe compaiono come «Dal canale» o «Incassato dal canale».
@@ -4248,7 +4249,8 @@ L'elenco si apre su «In arrivo»: i pagamenti dei soggiorni in arrivo o in cors
 
 #### Acconto e saldo
 
-Non c'è una percentuale di acconto da impostare. Sul tuo sito l'ospite paga tutto l'importo (subito o alla scadenza). Se vuoi un acconto, puoi:
+Su attivazione, il tuo sito propone all'ospite «Acconto 30% ora»: vede quanto paga oggi e quanto entro il giorno del saldo, che CasaZen addebita da sola sulla stessa carta. La percentuale non si cambia. Se registri tu il saldo prima di quel giorno, la carta non viene addebitata.
+Per le prenotazioni inserite da te, o se il sito non propone l'acconto, puoi:
 1. registrare con «Registra incasso» la somma ricevuta (qualsiasi importo, fino a ciò che resta da incassare);
 2. mandare poi all'ospite il «Link di pagamento» per il saldo, cioè il totale della prenotazione meno quanto è già arrivato (rimborsi esclusi).
 In «Registra incasso» vedi sempre la scritta «Resta da incassare» con la cifra del saldo.
@@ -4488,9 +4490,9 @@ Su attivazione. Dove è attiva, sotto l'elenco compare la «Lista da incassare»
 - Un incasso registrato a mano: importo maggiore di zero con al massimo due decimali, data non futura, mai oltre il saldo, mai su prenotazioni annullate o arrivate da un portale. Solo contanti e bonifico. Non si modifica e non si toglie da CasaZen.
 - Il rimborso con carta non può superare l'importo rimborsabile; i rimborsi in attesa di Stripe sono già tolti dal rimborsabile. Un rimborso non si ritira.
 - Quando annulli tu una prenotazione, il rimborso è sempre tutto ciò che resta rimborsabile sui pagamenti con carta.
-- Senza Stripe «Attivo» il sito non prende prenotazioni, in nessuna delle tre opzioni di pagamento.
+- Senza Stripe «Attivo» il sito non prende prenotazioni, in nessuna delle opzioni di pagamento.
 - Il «Link di pagamento» esiste solo per prenotazioni inserite da te; un nuovo link sostituisce il precedente.
-- «Paga alla scadenza» richiede che il giorno dell'addebito sia dopo oggi.
+- «Paga alla scadenza» e «Acconto 30% ora» richiedono che il giorno dell'addebito sia dopo oggi.
 - I soggiorni di 28 notti o più non accettano le modifiche alla politica.
 - La cauzione non è gestita da CasaZen.
 - Le prenotazioni dei portali non si incassano da CasaZen; la loro cancellazione passa dal tuo channel manager e non muove soldi.
@@ -4536,7 +4538,7 @@ L'ospite riceve una e-mail con il link per pagare e tu un avviso. CasaZen riprov
 
 #### Posso chiedere un acconto all'ospite?
 
-Non c'è una percentuale di acconto da impostare. Puoi registrare con «Registra incasso» la somma che ricevi (contanti o bonifico) e poi mandare il «Link di pagamento» per il saldo. Vedi «Acconto e saldo».
+Sì. Su attivazione il tuo sito propone «Acconto 30% ora» e CasaZen addebita il saldo da sola. Per le prenotazioni inserite da te puoi registrare con «Registra incasso» la somma che ricevi (contanti o bonifico) e poi mandare il «Link di pagamento» per il saldo. Vedi «Acconto e saldo».
 
 #### L'ospite ha pagato su Airbnb o Booking.com: devo registrare l'incasso?
 
@@ -8893,10 +8895,11 @@ Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «
 5. Conferma. Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con il codice da copiare, arrivo, partenza e totale. Accanto, «I prossimi passi» dice cosa succede fino alla partenza. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. Le mie prenotazioni. Vedi più sotto.
 
-#### Le tre opzioni di pagamento
+#### Le opzioni di pagamento
 
 Opzione: Paga ora; Cosa succede: Addebito subito dell'intero importo con la carta. La prenotazione è confermata appena il pagamento va a buon fine; Cosa fai tu: Niente: la prenotazione compare già confermata
 Opzione: Paga alla scadenza; Cosa succede: Oggi non si addebita nulla: CasaZen salva la carta e addebita nel giorno in cui scade la cancellazione gratuita; Cosa fai tu: Niente. Disponibile solo se quel giorno è ancora nel futuro: vedi Come pagano gli ospiti
+Opzione: Acconto 30% ora (su attivazione); Cosa succede: Oggi l'ospite paga il 30%: la prenotazione è confermata, CasaZen salva la carta e addebita il saldo nel giorno in cui scade la cancellazione gratuita; Cosa fai tu: Niente. Disponibile negli stessi casi di «Paga alla scadenza»: vedi Acconto e saldo
 Opzione: Paga in struttura; Cosa succede: È una richiesta: con il recupero crediti attivo l’ospite lascia una carta a garanzia. Conferma la sua e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo; Cosa fai tu: Rispondi entro il termine (per impostazione predefinita 24 ore): Rispondere a una richiesta di prenotazione. Se non rispondi la richiesta scade e le date tornano libere
 Dopo aver confermato i dati, le date restano riservate all'ospite per 30 minuti: se non completa il pagamento, tornano libere. Se l'ospite apre di nuovo la stessa prenotazione, il sito gli propone di riprenderla invece di crearne un'altra.
 Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in Incassi e pagamenti: CasaZen non trattiene i tuoi incassi.
@@ -9002,7 +9005,7 @@ Per spiegarlo a un ospite o provarlo tu stesso (la versione scritta per l'ospite
 2. Apre la casa e controlla il totale nella scheda «Prenota questa casa». Se le date non vanno, il sito dice perché e propone alternative.
 3. Passa alla prenotazione, controlla il preventivo e sceglie «Prenotazione immediata» oppure «Paga in struttura». Preme «Continua con i tuoi dati».
 4. Scrive nome, cognome, e-mail e telefono, e se vuole l'orario di arrivo. Preme «Continua: pagamento» oppure «Controlla la richiesta».
-5. Sceglie come pagare, spunta il consenso a termini e privacy e preme «Prenota e paga …» (oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
+5. Sceglie come pagare, spunta il consenso a termini e privacy e preme «Prenota e paga …» (oppure «Paga … e prenota» con l'acconto, oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
 6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
 7. Alla fine vede «Prenotazione confermata!» e riceve l'e-mail.
 Per una richiesta «Paga in struttura» con il recupero crediti attivo, Stripe deve verificare la carta prima dell’invio dell’e-mail. L’ospite deve aprire l'e-mail che riceve e premere «Conferma e invia la richiesta»: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
@@ -9021,7 +9024,7 @@ Questa guida è scritta per te se sei un ospite: non serve nessun account. Ti se
 2. Apri la casa che ti piace e controlla il totale nella scheda «Prenota questa casa»: comprende notti, pulizia e, dove c'è, imposta di soggiorno. Se le date non vanno, il sito ti dice perché e propone alternative.
 3. Passa alla prenotazione e controlla «Il tuo preventivo». Per cambiare le date usa «Modifica». Regola il numero di ospiti con i pulsanti accanto ad adulti e bambini. Scegli «Prenotazione immediata» per pagare online oppure «Paga in struttura» per inviare una richiesta all’host. Premi «Continua con i tuoi dati».
 4. Scrivi nome, cognome, e-mail e, se vuoi, telefono e orario di arrivo. Premi «Continua: pagamento» oppure «Controlla la richiesta».
-5. Scegli come pagare: «Paga ora», «Paga alla scadenza» (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita) oppure la richiesta «Paga in struttura». Spunta il consenso a termini e privacy e conferma.
+5. Scegli come pagare: «Paga ora», «Paga alla scadenza» (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita), «Acconto 30% ora» se il sito lo propone (paghi oggi il 30% e il saldo viene addebitato sulla stessa carta nel giorno indicato) oppure la richiesta «Paga in struttura». Spunta il consenso a termini e privacy e conferma.
 6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. Hai 30 minuti dopo aver confermato i dati: poi le date tornano libere.
 7. Con «Paga in struttura» apri l’e-mail e premi «Conferma e invia la richiesta». Ora la richiesta arriva all’host. «In attesa dell’host» indica che il soggiorno deve ancora essere accettato. Se disponibile, vedi anche la scadenza della risposta. Inserisci l’e-mail accanto al codice e premi «Apri la tua richiesta». Se il codice manca, inserisci anche quello ricevuto via e-mail.
 
@@ -9186,7 +9189,8 @@ Sotto lo stato vedi «Ultimo controllo», «Attivo dal» e se il controllo autom
 
 #### Dove usarlo (su attivazione)
 
-Con un dominio proprio attivo puoi decidere cosa serve dal tuo indirizzo, con tre interruttori che si salvano appena li sposti.
+Con un dominio proprio attivo puoi decidere cosa serve dal tuo indirizzo, con gli interruttori che si salvano appena li sposti.
+Interruttore: Sito di prenotazione; Effetto: Gli ospiti vedono le case e prenotano dal tuo indirizzo. È acceso all'inizio: se lo spegni, chi apre il tuo dominio passa alla stessa pagina sull'indirizzo di CasaZen e i link già condivisi continuano a funzionare
 Interruttore: Area ospite sul mio dominio; Effetto: I tuoi ospiti gestiscono la prenotazione e fanno il check-in dal tuo indirizzo, con il tuo marchio e la scritta «Powered by CasaZen»
 Interruttore: Portale proprietari sul mio dominio; Effetto: I proprietari che gestisci accedono dal tuo indirizzo (Agenzie e proprietari, dati finanziari e portale del proprietario). I loro link si spostano solo quando l'accesso è attivo
 Interruttore: Usa il mio dominio nei link che invio; Effetto: Check-in, gestione della prenotazione, conferme e inviti partono dal tuo indirizzo e non da quello di CasaZen
@@ -9275,7 +9279,7 @@ Attenzione: se cambi dominio, quello vecchio smette di rispondere e il nuovo rip
 
 Ti serve: un dominio proprio attivo e la funzione attiva sul tuo account (su attivazione: se non la vedi, scrivi all'assistenza di CasaZen).
 1. Apri Impostazioni › Dominio: in fondo compare «Dove usarlo».
-2. Accendi gli interruttori che vuoi: «Area ospite sul mio dominio», «Portale proprietari sul mio dominio», «Usa il mio dominio nei link che invio». Ognuno si salva da solo.
+2. Accendi gli interruttori che vuoi: «Sito di prenotazione», «Area ospite sul mio dominio», «Portale proprietari sul mio dominio», «Usa il mio dominio nei link che invio». Ognuno si salva da solo.
 3. Se vedi «registrazione non riuscita» alla voce «Accesso dei proprietari», premi «Riprova».
 Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è attiva sulla tua installazione.
 
@@ -10889,7 +10893,7 @@ Scrivi all'assistenza dalla pagina Privacy e dati.
 
 #### Come ricevo un'e-mail quando arriva una prenotazione?
 
-Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online («Paga ora») oppure sceglie «Paga alla scadenza», CasaZen ti manda subito un'e-mail di avviso. Va all'«Email di contatto» dell'organizzazione e, se sono persone diverse, anche al responsabile dell'immobile e agli amministratori. Per cambiare l'indirizzo cambia l'«Email di contatto» (Modificare i dati dell'organizzazione). L'avviso non dipende dall'interruttore «Email» della riga «Nuova prenotazione» in Profilo › Notifiche e non aspetta le ore di silenzio. Con «Paga in struttura» non parte alla conferma, perché la richiesta l'hai accettata tu. Se la prenotazione arriva da Airbnb o Booking.com tramite il tuo channel manager, CasaZen non manda nessuna e-mail: la trovi in Prenotazioni.
+Non devi accendere niente: quando un ospite prenota dal tuo sito e paga online («Paga ora» o l'acconto) oppure sceglie «Paga alla scadenza», CasaZen ti manda subito un'e-mail di avviso. Va all'«Email di contatto» dell'organizzazione e, se sono persone diverse, anche al responsabile dell'immobile e agli amministratori. Per cambiare l'indirizzo cambia l'«Email di contatto» (Modificare i dati dell'organizzazione). L'avviso non dipende dall'interruttore «Email» della riga «Nuova prenotazione» in Profilo › Notifiche e non aspetta le ore di silenzio. Con «Paga in struttura» non parte alla conferma, perché la richiesta l'hai accettata tu. Se la prenotazione arriva da Airbnb o Booking.com tramite il tuo channel manager, CasaZen non manda nessuna e-mail: la trovi in Prenotazioni.
 
 ### Glossario
 
