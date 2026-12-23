@@ -69,6 +69,7 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
   const shown: SetDomainSurfacesRequest = save.isPending && save.variables ? save.variables : surfaces;
   const change = (patch: Partial<SetDomainSurfacesRequest>) =>
     save.mutate({
+      ...(surfaces.bookingSiteOnOwnDomain === undefined ? {} : { bookingSiteOnOwnDomain: surfaces.bookingSiteOnOwnDomain }),
       guestAreaOnOwnDomain: surfaces.guestAreaOnOwnDomain,
       ownerPortalOnOwnDomain: surfaces.ownerPortalOnOwnDomain,
       useOwnDomainForLinks: surfaces.useOwnDomainForLinks,
@@ -76,7 +77,10 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
     });
 
   const ownerPortalOn = effective.ownerPortal && effective.ownerLoginReady;
-  const linksAddress = effective.linksOnOwnDomain ? config.publicUrls.customDomainUrl : null;
+  // With the booking site kept on CasaZen the public address of the site is no longer the domain, the links still are.
+  const linksAddress = effective.linksOnOwnDomain
+    ? (config.publicUrls.customDomainUrl ?? (surfaces.bookingSiteOnOwnDomain === false && config.customDomain ? `https://${config.customDomain}` : null))
+    : null;
   let linksNote: string | undefined;
   if (linksAddress) linksNote = t('domain.surfaces.links.address', { url: linksAddress });
   else if (surfaces.useOwnDomainForLinks && !effective.linksOnOwnDomain) linksNote = t('domain.surfaces.links.notActive');
@@ -87,6 +91,17 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
   return (
     <SettingsCard title={t('domain.surfaces.title')} description={t('domain.surfaces.description')} testId="domain-surfaces-panel">
         <ul role="list" className="space-y-3 divide-y divide-border/60 *:not-first:pt-3">
+          {shown.bookingSiteOnOwnDomain === undefined ? null : (
+            <SurfaceSwitch
+              id="domain-surface-booking-site"
+              label={t('domain.surfaces.bookingSite.label')}
+              help={t('domain.surfaces.bookingSite.help')}
+              note={shown.bookingSiteOnOwnDomain ? undefined : t('domain.surfaces.bookingSite.off')}
+              checked={shown.bookingSiteOnOwnDomain}
+              disabled={busy}
+              onCheckedChange={(checked) => change({ bookingSiteOnOwnDomain: checked })}
+            />
+          )}
           <SurfaceSwitch
             id="domain-surface-guest-area"
             label={t('domain.surfaces.guestArea.label')}

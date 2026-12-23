@@ -72,10 +72,11 @@ Se per 14 giorni dal salvataggio il dominio non si attiva, il controllo automati
 Sotto lo stato vedi **«Ultimo controllo»**, **«Attivo dal»** e se il controllo automatico è in corso. Se il motivo è noto, la pagina lo spiega: record TXT non trovato, dominio che non punta ancora a CasaZen, dominio già usato da un altro sito CasaZen, dominio già collegato a un altro progetto del fornitore, dominio rifiutato.
 
 ### Dove usarlo (su attivazione)
-Con un dominio proprio **attivo** puoi decidere cosa serve dal tuo indirizzo, con tre interruttori che si salvano appena li sposti.
+Con un dominio proprio **attivo** puoi decidere cosa serve dal tuo indirizzo, con gli interruttori che si salvano appena li sposti.
 
 | Interruttore | Effetto |
 |---|---|
+| **Sito di prenotazione** | Gli ospiti vedono le case e prenotano dal tuo indirizzo. È acceso all'inizio: se lo spegni, chi apre il tuo dominio passa alla stessa pagina sull'indirizzo di CasaZen e i link già condivisi continuano a funzionare |
 | **Area ospite sul mio dominio** | I tuoi ospiti gestiscono la prenotazione e fanno il check-in dal tuo indirizzo, con il tuo marchio e la scritta «Powered by CasaZen» |
 | **Portale proprietari sul mio dominio** | I proprietari che gestisci accedono dal tuo indirizzo ([[agenzie-proprietari]]). I loro link si spostano solo quando l'accesso è attivo |
 | **Usa il mio dominio nei link che invio** | Check-in, gestione della prenotazione, conferme e inviti partono dal tuo indirizzo e non da quello di CasaZen |
@@ -183,7 +184,7 @@ Cosa succede dopo: gli ospiti che aprono il tuo dominio vedono il sito di prenot
 ### Far passare area ospite e link dal tuo dominio
 **Ti serve:** un dominio proprio **attivo** e la funzione attiva sul tuo account (su attivazione: se non la vedi, scrivi all'assistenza di CasaZen).
 1. Apri **Impostazioni › Dominio**: in fondo compare **«Dove usarlo»**.
-2. Accendi gli interruttori che vuoi: **«Area ospite sul mio dominio»**, **«Portale proprietari sul mio dominio»**, **«Usa il mio dominio nei link che invio»**. Ognuno si salva da solo.
+2. Accendi gli interruttori che vuoi: **«Sito di prenotazione»**, **«Area ospite sul mio dominio»**, **«Portale proprietari sul mio dominio»**, **«Usa il mio dominio nei link che invio»**. Ognuno si salva da solo.
 3. Se vedi «registrazione non riuscita» alla voce **«Accesso dei proprietari»**, premi **«Riprova»**.
 
 Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è attiva sulla tua installazione.

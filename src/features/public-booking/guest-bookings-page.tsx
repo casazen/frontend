@@ -229,6 +229,7 @@ function GuestBooking({
   knownEmail: string | null;
 }) {
   const { t, i18n } = useTranslation();
+  const money = useSiteMoney();
   const nights = nightsBetween(booking.checkInDate, booking.checkOutDate);
   const guests = booking.numberOfAdults + booking.numberOfChildren;
   const statusTone = POSITIVE_STATUSES.includes(booking.status)
@@ -312,6 +313,11 @@ function GuestBooking({
                       date: formatStayDate(booking.deferredChargeDate, i18n.language),
                     })
                   : t('publicBooking.guestBookings.paymentDeferred')
+                : booking.paymentOption === 'Deposit' && booking.deferredChargeDate
+                  ? t('publicBooking.guestBookings.paymentBalanceOn', {
+                      amount: money(booking.totalPrice - booking.paidAmount, booking.currency),
+                      date: formatStayDate(booking.deferredChargeDate, i18n.language),
+                    })
                 : t('publicBooking.guestBookings.paymentImmediate')}
           </p>
         </Section>

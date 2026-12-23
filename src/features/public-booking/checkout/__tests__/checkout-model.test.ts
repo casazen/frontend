@@ -7,8 +7,10 @@ import {
   SPECIAL_REQUESTS_MAX,
   arrivalSlots,
   buildBookingPayload,
+  depositCents,
   parseStep,
   paymentOptionOf,
+  resolvePay,
   suggestEmail,
   type CheckoutDraft,
 } from '../checkout-model';
@@ -32,6 +34,37 @@ describe('paymentOptionOf', () => {
     expect(paymentOptionOf('instant', 'deadline')).toBe('OnCancellationDeadline');
     expect(paymentOptionOf('request', 'now')).toBe('OnSite');
     expect(paymentOptionOf('request', 'deadline')).toBe('OnSite');
+    expect(paymentOptionOf('instant', 'deposit')).toBe('Deposit');
+    expect(paymentOptionOf('request', 'deposit')).toBe('OnSite');
+    expect(paymentOptionOf('instant', null)).toBe('Immediate');
+  });
+});
+
+describe('resolvePay', () => {
+  const offered = { chargeDate: '2026-12-20', depositPercent: 30 };
+
+  it('resolvePay_DepositOffered_IsTheFirstChoiceAndKeepsWhatTheGuestPicks', () => {
+    expect(resolvePay('instant', null, offered)).toBe('deposit');
+    expect(resolvePay('instant', 'now', offered)).toBe('now');
+    expect(resolvePay('instant', 'deadline', offered)).toBe('deadline');
+  });
+
+  it('resolvePay_DepositNotOffered_NeverChargesADeposit', () => {
+    expect(resolvePay('instant', null, { ...offered, depositPercent: null })).toBe('now');
+    expect(resolvePay('instant', 'deposit', { ...offered, depositPercent: null })).toBe('now');
+    expect(resolvePay('instant', 'deposit', { chargeDate: null, depositPercent: null })).toBe('now');
+    expect(resolvePay('request', 'deposit', offered)).toBe('now');
+  });
+});
+
+describe('depositCents', () => {
+  it.each([
+    [174000, 30, 52200],
+    [50250, 30, 15075],
+    [10005, 30, 3002],
+    [10015, 30, 3005],
+  ])('depositCents_%iAt%iPercent_RoundsHalfUpLikeTheServer', (total, percent, expected) => {
+    expect(depositCents(total, percent)).toBe(expected);
   });
 });
 
