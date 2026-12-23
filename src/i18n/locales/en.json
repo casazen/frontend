@@ -11878,11 +11878,12 @@
       "Manual": "Manual",
       "Unknown": "Cannot be verified"
     },
-    "title": "Submission to the police and ISTAT",
+    "title": "State police, ISTAT and tourist tax",
     "topic": {
       "Alloggiati": "Alloggiati Web (police)",
       "Istat": "ISTAT (tourism statistics)"
-    }
+    },
+    "intro": "Choose who sends the guest data to the State police every day: CasaZen with the direct submission, your channel manager, or you from the portal."
   },
   "comune": {
     "picker": {
@@ -27346,9 +27347,9 @@
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
-          "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
-          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back.",
-          "When the feature is on for your organisation, in Properties «⋯» at the top (on a phone «+») › «Export» downloads the file immobili-YYYY-MM-DD.csv with the properties you can see, archived ones included: name, short code, group, status, address, CIN and its status, capacities, times, late arrival with where it comes from (property or agency), currency and time zone."
+          "The property page shows the short code, status and CIN at the top. In Overview, «What to do now» names the next step; when compliance items are open there is a single row whose «Open» leads to them. Address, rooms, prices, description and amenities are at the bottom, in «Other property details». Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
+          "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different name and unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are in Properties with the «Archived» filter: «Restore», on the row or on the property page, brings them back after you confirm.",
+          "When the feature is on for your organisation, in Properties «Export» at the top (on a phone «Export CSV» below the list) downloads the file immobili-YYYY-MM-DD.csv with the properties you can see, archived ones included: name, short code, group, status, address, CIN and its status, capacities, times, late arrival with where it comes from (property or agency), currency and time zone."
         ]
       },
       "bookings": {
@@ -27672,17 +27673,20 @@
       "searchPlaceholder": "Search by name, city or address",
       "archived": {
         "show": "Archived",
-        "title": "Archived properties",
-        "back": "Back to the properties",
         "empty": "No archived properties.",
         "restore": "Restore",
-        "sheet": "Open the sheet",
-        "emptyHint": "The properties you archive from their sheet show here and are restored with «Restore»."
+        "sheet": "Configure",
+        "emptyHint": "The properties you archive from their sheet show here and are restored with «Restore».",
+        "since": "Archived on {{date}}",
+        "count_one": "{{count}} archived property",
+        "count_other": "{{count}} archived properties"
       },
       "export": {
         "action": "Export",
-        "failed": "The properties could not be exported. Try again."
-      }
+        "failed": "The properties could not be exported. Try again.",
+        "phone": "Export CSV"
+      },
+      "priceMissing": "Not set"
     },
     "drawer": {
       "address": "Address",
@@ -27711,7 +27715,10 @@
       "compliance": {
         "waiting": {
           "title": "An obligation is in progress"
-        }
+        },
+        "open": "Open",
+        "several": "{{count}} compliance items to follow",
+        "where": "They are all in Compliance, with deadlines and the next step."
       },
       "heading": "What to do now",
       "paused": {
@@ -27763,7 +27770,9 @@
         "activity": "Bookings and interventions",
         "ota": "OTA Channels",
         "ical": "iCal calendars",
-        "documents": "Documents and compliance"
+        "documents": "Documents and compliance",
+        "photoCount_one": "{{count}} photo",
+        "photoCount_other": "{{count}} photos"
       },
       "edit": "Edit",
       "description": "Description",
@@ -27771,16 +27780,12 @@
       "cinDescription": "The National Identification Code (CIN) is mandatory under D.L. 145/2023 for all accommodation facilities in Italy. Format: IT + ISTAT municipality code (6 digits) + category (2 characters) + alphanumeric code (up to 8 characters), e.g. IT015146C2ABCDEFGH.",
       "editCin": "Edit CIN",
       "managePricing": "Manage suggestions",
-      "amenitiesMore": "Show {{count}} more",
-      "amenitiesLess": "Show fewer",
       "viewOnPublicSite": "View on public site",
       "newBooking": "New booking",
       "allBookings": "See the bookings",
       "fallbackTitle": "Property",
-      "onSite": "On the booking site",
       "sections": {
         "channels": "Channels",
-        "data": "Property details",
         "pricing": "Prices"
       },
       "tabsLabel": "Sections of the property",
@@ -27791,7 +27796,7 @@
         "create": "Create the QR",
         "createFailed": "We could not create the QR. Please try again in a moment.",
         "description": "Print the sign and put it in the house: whoever scans it can leave you a contact and choose whether to receive your offers. It is optional for the guest and changes nothing about their stay.",
-        "linkLabel": "Address of the welcome page",
+        "linkLabel": "Link",
         "loadError": "We cannot read the welcome QR.",
         "loading": "Reading the welcome QR…",
         "noAddress": "The QR exists, but the public address of the site is not set up here: we cannot show it to you.",
@@ -27809,10 +27814,9 @@
         "retry": "Try again",
         "signLine": "Scan the code to leave us a contact and receive news and offers. It is optional.",
         "signTitle": "Welcome!",
-        "title": "Welcome QR"
+        "title": "Welcome QR",
+        "intro": "Whoever scans it can leave you a contact and choose whether to receive your offers."
       },
-      "readMore": "Read more",
-      "readLess": "Show less",
       "noDescription": "No description yet: guests read it on the booking site, write it from «Edit».",
       "configure": "Set up the property",
       "sheetStatus": {
@@ -27823,7 +27827,15 @@
         "actions": "Actions",
         "configure": "Set up",
         "configureSection": "Set up {{section}}"
-      }
+      },
+      "header": {
+        "guests_one": "{{count}} guest",
+        "guests_other": "{{count}} guests",
+        "guestsWithMax_one": "{{count}} guest (max {{max}})",
+        "guestsWithMax_other": "{{count}} guests (max {{max}})"
+      },
+      "archivedNotice": "Archived on {{date}}. It is not in the lists or on the site. Bookings, documents and statements stay available.",
+      "published": "Published"
     },
     "info": {
       "timezone": "Timezone",
@@ -27943,14 +27955,20 @@
       "nextCheckIn": "Next check-in",
       "upcomingTitle": "Upcoming stays",
       "upcomingEmpty": "No upcoming stays for this property.",
-      "upcomingError": "We cannot read the upcoming stays."
+      "upcomingError": "We cannot read the upcoming stays.",
+      "guest": "Guest",
+      "stay": "Stay",
+      "channel": "Channel"
     },
     "pricing": {
       "title": "Seasonal suggestions",
       "on": "ON",
       "off": "OFF",
       "lastAdaptation": "Last computed",
-      "nextRun": "Next update"
+      "nextRun": "Next update",
+      "applyTitle": "Apply {{count}} suggested prices?",
+      "applyDescription": "The nights from {{from}} to {{to}} take the suggested price.",
+      "loadError": "We cannot read the suggested prices."
     },
     "edit": {
       "loading": "Loading property...",
@@ -28188,6 +28206,30 @@
       "nightly": "Nightly rate",
       "nextArrival": "Next arrival",
       "noArrival": "None ahead"
+    },
+    "services": {
+      "title": "Cleaning and jobs",
+      "all": "See all ({{count}})"
+    },
+    "ape": {
+      "title": "Energy certificate (APE)",
+      "missing": "The energy certificate of this property is not among the documents yet: the contract needs it.",
+      "upload": "Upload the certificate"
+    },
+    "more": {
+      "title": "Other property details",
+      "address": "Address"
+    },
+    "police": {
+      "credentialsSince": "Credentials set on {{date}}",
+      "credentialsSet": "Credentials set",
+      "credentialsMissing": "Alloggiati Web credentials not set",
+      "setCredentials": "Set the credentials",
+      "municipality": "Municipality of {{city}}",
+      "perNight": "{{amount}} per person per night",
+      "taxSet": "Set",
+      "taxMissing": "Rate missing",
+      "setTax": "Set the rate"
     }
   },
   "propertyBooking": {
@@ -43626,7 +43668,7 @@
       "unarchive": "Restore"
     },
     "duplicate": {
-      "title": "Duplicate the property",
+      "title": "Duplicate “{{name}}”?",
       "description": "Creates a new property with the details of «{{name}}». CIN, regional code, photos, cadastral and tax data, house guide, access codes, channels, iCal calendars, bookings and owners are not copied: the new property still has to be completed.",
       "defaultName": "{{name}} (copy)",
       "name": "Name of the new property",
@@ -43639,23 +43681,26 @@
         "nameRequired": "Enter the name of the new property.",
         "sameAddress": "A property with this address and unit already exists: enter a different unit.",
         "planLimit": "You have reached the number of properties included in your plan.",
-        "failed": "We could not duplicate the property. Try again."
+        "failed": "We could not duplicate the property. Try again.",
+        "sameName": "Choose a name other than “{{name}}”."
       }
     },
     "archive": {
-      "title": "Archive the property?",
-      "description": "«{{name}}» leaves the property lists and the booking site; its history is kept. You can restore it from the «Archived» filter of the properties.",
+      "title": "Archive “{{name}}”?",
+      "description": "The property leaves the lists and the site.",
       "confirm": "Archive",
       "done": "Property archived.",
       "failed": "We could not archive the property. Try again.",
       "errors": {
         "upcomingBookings": "This property cannot be archived: it has a booking (pending, confirmed or with guests already in) whose check-out has not passed yet.",
         "activeLeases": "This property cannot be archived: it has a lease in progress or in preparation that has not ended yet."
-      }
+      },
+      "consequenceHistory": "The history stays: bookings, documents and statements stay available.",
+      "consequenceRestore": "You can restore it whenever you want from the “Archived” filter."
     },
     "unarchive": {
-      "title": "Restore the property?",
-      "description": "«{{name}}» returns to the property lists and, if it is published, to the booking site.",
+      "title": "Restore “{{name}}”?",
+      "description": "The property comes back to the lists with its data and its history.",
       "confirm": "Restore",
       "done": "Property restored.",
       "failed": "We could not restore the property. Try again."

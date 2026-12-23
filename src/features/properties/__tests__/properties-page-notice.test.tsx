@@ -11,6 +11,7 @@ import { PropertiesPage } from '../properties-page';
  * What the list says has its own tests (`properties-list`); here the list and what it reads are plain stand-ins.
  */
 const cin = vi.hoisted(() => ({ summary: undefined as undefined | CinComplianceSummary }));
+vi.mock('@/queries/use-service-requests', () => ({ useInterventionCounts: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-cin', () => ({ useCinCompliance: () => ({ data: cin.summary ? { summary: cin.summary } : undefined }) }));
 vi.mock('@/queries/use-properties', () => ({
   SHORT_PROPERTIES_OVERVIEW: {},
@@ -26,7 +27,7 @@ vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: 
 vi.mock('@/hooks/use-list-views-scope', () => ({ useListViewsScope: () => null }));
 vi.mock('@/hooks/use-billing-context', () => ({ usePlanPagePath: () => null }));
 vi.mock('@/hooks/use-plan-tier-label', () => ({ usePlanTierLabel: () => (tier: string) => tier }));
-vi.mock('../properties-list', () => ({ usePropertiesList: () => ({}) }));
+vi.mock('../properties-list', () => ({ ARCHIVED_CHIP: 'archived', usePropertiesList: () => ({}) }));
 vi.mock('@/components/shared/list-view/list-view', () => ({ ListView: () => createElement('div', { 'data-testid': 'properties-list' }) }));
 
 const NON_COMPLIANT: CinComplianceSummary = {

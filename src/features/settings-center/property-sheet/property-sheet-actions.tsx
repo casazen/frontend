@@ -56,7 +56,7 @@ export function PropertySheetActions({ property }: { property: Property }) {
   );
 }
 
-function DuplicatePropertyDialog({ property, onClose }: { property: Property; onClose: () => void }) {
+export function DuplicatePropertyDialog({ property, onClose }: { property: Property; onClose: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const planPath = useSeePlanPath();
@@ -68,7 +68,14 @@ function DuplicatePropertyDialog({ property, onClose }: { property: Property; on
   const [planLimit, setPlanLimit] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const sameUnit = unit.trim().toLowerCase() === (property.unit ?? '').trim().toLowerCase();
-  const nameError = submitted && !name.trim() ? t('propertySheet.duplicate.errors.nameRequired') : undefined;
+  const sameName = name.trim().toLowerCase() === property.name.trim().toLowerCase();
+  const nameError = !submitted
+    ? undefined
+    : !name.trim()
+      ? t('propertySheet.duplicate.errors.nameRequired')
+      : sameName
+        ? t('propertySheet.duplicate.errors.sameName', { name: property.name })
+        : undefined;
   const unitError = unitRefused || (submitted && sameUnit) ? t('propertySheet.duplicate.errors.sameAddress') : undefined;
 
   const confirm = async () => {
@@ -76,7 +83,7 @@ function DuplicatePropertyDialog({ property, onClose }: { property: Property; on
     setUnitRefused(false);
     setPlanLimit(false);
     setFailure(null);
-    if (!name.trim() || sameUnit) return;
+    if (!name.trim() || sameName || sameUnit) return;
     try {
       const created = await duplicate.mutateAsync({ id: property.id, data: { name: name.trim(), unit: unit.trim() || null } });
       onClose();
@@ -99,7 +106,7 @@ function DuplicatePropertyDialog({ property, onClose }: { property: Property; on
       <DialogContent data-testid="property-duplicate-dialog">
         <form noValidate className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
           <DialogHeader>
-            <DialogTitle>{t('propertySheet.duplicate.title')}</DialogTitle>
+            <DialogTitle>{t('propertySheet.duplicate.title', { name: property.name })}</DialogTitle>
             <DialogDescription>{t('propertySheet.duplicate.description', { name: property.name })}</DialogDescription>
           </DialogHeader>
           <Field label={t('propertySheet.duplicate.name')} error={nameError}>
@@ -127,7 +134,7 @@ function DuplicatePropertyDialog({ property, onClose }: { property: Property; on
   );
 }
 
-function ArchivePropertyDialog({ property, open, onClose }: { property: Property; open: boolean; onClose: () => void }) {
+export function ArchivePropertyDialog({ property, open, onClose }: { property: Property; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const change = useArchiveProperty();
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -149,7 +156,9 @@ function ArchivePropertyDialog({ property, open, onClose }: { property: Property
     <ConfirmationDialog
       open={open}
       onOpenChange={(next) => { if (!next) { setRefusal(null); onClose(); } }}
-      title={t(`${prefix}.title`)}
+      title={t(`${prefix}.title`, { name: property.name })}
+      consequences={archiving ? [t('propertySheet.archive.consequenceHistory'), t('propertySheet.archive.consequenceRestore')] : undefined}
+      variant={archiving ? 'ink' : 'default'}
       description={t(`${prefix}.description`, { name: property.name })}
       confirmLabel={t(`${prefix}.confirm`)}
       onConfirm={confirm}

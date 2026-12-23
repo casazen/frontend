@@ -80,6 +80,7 @@ function renderStep(options: { status?: PropertyStatus; photos?: string[]; canWr
           canWrite: options.canWrite ?? true,
           canReadBookings: workspace.granted.includes('booking.read'),
           onReactivate: vi.fn(),
+          onEditCin: vi.fn(),
           reactivating: false,
         }),
       ),
@@ -109,7 +110,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
     expect(block).toHaveTextContent("Inserisci l'imposta di soggiorno del comune: Casa Como");
     expect(block).toHaveTextContent("Non conosciamo l'imposta di soggiorno del comune: inseriscila dalla pagina dell'immobile o nel check-in guidato di un soggiorno (non vale zero).");
-    expect(block).toHaveAttribute('data-tone', 'warning');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByTestId('property-next-compliance')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?taxRate=1`);
     expect(block).toHaveTextContent('Tocca a te');
   });
@@ -136,38 +137,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     expect(block).toHaveTextContent('Tocca a te');
   });
 
-  it('PropertyNextStep_OtherLines_HaveTheButtonThatOpensTheirPoint', async () => {
-    vi.mocked(fetchComplianceSummary).mockResolvedValue(
-      summaryOf({
-        periodItems: section(item('UploadIstatProof', 'Red', 'deadline_overdue', { period: '2026-08', dueAt: '2026-09-10T00:00:00Z' })),
-        connectionsToFix: section(item('EnterMunicipalityTaxRate', 'Yellow', 'municipality_rate_missing'), item('RenewPoliceCredentials', 'Yellow', 'connection_unverified')),
-      }),
-    );
-    renderStep();
 
-    const lines = await screen.findByTestId('compliance-lines');
-    const rows = within(lines).getAllByTestId('compliance-line');
-    expect(rows).toHaveLength(2);
-    const rate = rows.find((row) => row.getAttribute('data-action') === 'EnterMunicipalityTaxRate')!;
-    const credentials = rows.find((row) => row.getAttribute('data-action') === 'RenewPoliceCredentials')!;
-    expect(within(rate).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?taxRate=1`);
-    expect(within(credentials).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/properties/${PROPERTY_ID}?tab=documents&section=police-credentials`);
-  });
-
-  it('PropertyNextStep_OtherLineAboutThePoliceSend_KeepsItsButtonToTheSenderWizard', async () => {
-    vi.mocked(fetchComplianceSummary).mockResolvedValue(
-      summaryOf({
-        periodItems: section(item('UploadIstatProof', 'Red', 'deadline_overdue', { period: '2026-08', dueAt: '2026-09-10T00:00:00Z' })),
-        connectionsToFix: section(item('ActivateOctorateSend', 'Yellow', 'connection_unverified')),
-      }),
-    );
-    renderStep();
-
-    const lines = await screen.findByTestId('compliance-lines');
-    const send = within(lines).getByTestId('compliance-line');
-    expect(send).toHaveAttribute('data-action', 'ActivateOctorateSend');
-    expect(within(send).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/compliance/sender?property=${PROPERTY_ID}`);
-  });
 
   it('PropertyNextStep_RedMonthOfIstatPastItsDeadline_IsRedAsTheDeadlineAndOpensTheArchive', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(
@@ -178,52 +148,40 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     const block = await screen.findByTestId('property-next-step');
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
     expect(block).toHaveTextContent('Carica la prova ISTAT di agosto 2026: Casa Como');
-    expect(block).toHaveAttribute('data-tone', 'danger');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByTestId('property-next-compliance')).toHaveAttribute(
       'href',
       `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08&upload=1`,
     );
   });
 
-  it('PropertyNextStep_OtherItems_AreListedWithTheSameLightAndAtMostThreeThenTheRestIsCounted', async () => {
+  it('PropertyNextStep_SeveralItems_AreOneNeutralRowThatCountsThemAndLeadsToTheAdempimenti', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(
       summaryOf({
         connectionsToFix: section(item('ActivateOctorateSend', 'Red', 'connection_inactive'), item('RenewPoliceCredentials', 'Yellow', 'connection_unverified')),
-        periodItems: section(
-          item('UploadIstatProof', 'Red', 'deadline_overdue', { period: '2026-08' }),
-          item('UploadIstatProof', 'Red', 'deadline_overdue', { period: '2026-07' }),
-          item('DeclareTouristTax', 'Yellow', 'period_open', { period: '2026-09' }),
+        ticinoNotifications: section(
+          item('NotifyTicinoPolice', 'Red', 'deadline_overdue', { period: '2026-08-01' }),
+          item('NotifyTicinoPolice', 'Red', 'deadline_overdue', { period: '2026-08-02' }),
         ),
       }),
     );
     renderStep();
 
-    const lines = await screen.findByTestId('compliance-lines');
-    expect(within(lines).getAllByTestId('compliance-line')).toHaveLength(3);
-    expect(screen.getByTestId('compliance-lines-more')).toHaveTextContent('e 1 altro adempimento');
-    expect(within(screen.getByTestId('compliance-lines-more')).getByRole('link')).toHaveAttribute('href', '/app/short-rent/compliance');
-    for (const row of within(lines).getAllByTestId('compliance-line')) {
-      expect(['red', 'yellow']).toContain(row.getAttribute('data-light'));
-      expect(within(row).getByRole('img')).toBeInTheDocument();
-    }
+    const row = await screen.findByTestId('property-next-compliance-row');
+    expect(screen.getAllByTestId('property-next-compliance-row')).toHaveLength(1);
+    expect(row).toHaveTextContent('4 adempimenti da seguire');
+    expect(within(row).getByRole('link', { name: 'Apri' })).toHaveAttribute('href', '/app/short-rent/compliance');
+    expect(screen.queryByTestId('compliance-lines')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByTestId('property-next-step')).not.toHaveTextContent('Tutto in ordine');
   });
 
-  it('PropertyNextStep_EverythingInOrder_CountsWhatTheApiSaysIsInOrderAndKeepsTheStep', async () => {
-    vi.mocked(fetchComplianceSummary).mockResolvedValue(
-      summaryOf({
-        connectionsToFix: section(item('ActivateOctorateSend', 'Green', 'receipt_archived')),
-        periodItems: section(item('UploadIstatProof', 'Green', 'receipt_archived', { period: '2026-08' }), item('DeclareTouristTax', 'Green', 'receipt_archived', { period: '2026-08' })),
-      }),
-    );
+  it('PropertyNextStep_EveryItemInOrder_KeepsTheStep', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ connectionsToFix: section(item('ActivateOctorateSend', 'Green', 'receipt_archived')) }));
     renderStep();
 
-    const lines = await screen.findByTestId('compliance-lines');
-    expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
-    // One line that counts what it was given: never «all compliant», the month of ISTAT and tax of a year are many.
-    const rows = within(lines).getAllByTestId('compliance-line');
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toHaveAttribute('data-light', 'green');
-    expect(rows[0]).toHaveTextContent('3 adempimenti in regola');
+    await waitFor(() => expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder'));
+    expect(screen.queryByTestId('property-next-compliance-row')).not.toBeInTheDocument();
   });
 
   it('PropertyNextStep_NoItemsOrNoLight_IsTheCardOfAlways', async () => {
@@ -231,23 +189,23 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     renderStep();
 
     await waitFor(() => expect(fetchComplianceSummary).toHaveBeenCalled());
-    expect(await screen.findByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
+    await waitFor(() => expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder'));
     expect(screen.queryByTestId('compliance-lines')).not.toBeInTheDocument();
   });
 
-  it('PropertyNextStep_RedItemAndNoPhotos_TheComplianceItemComesFirst', async () => {
+  it('PropertyNextStep_RedItemAndNoPhotos_ShowsBothTheStepAndTheItem', async () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ connectionsToFix: section(item('RenewPoliceCredentials', 'Red', 'credentials_refused')) }));
     renderStep({ photos: [] });
 
-    await waitFor(() => expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'compliance'));
-    expect(screen.getByTestId('property-next-step')).toHaveTextContent('Aggiorna le credenziali della Questura: Casa Como');
+    expect(await screen.findByTestId('property-next-compliance-row')).toHaveTextContent('Aggiorna le credenziali della Questura: Casa Como');
+    expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'addPhotos');
   });
 
   it('PropertyNextStep_WithoutTheRightToReadTheBookings_NeverAsksTheSummary', async () => {
     workspace.granted = ['property.read', 'property.write'];
     renderStep();
 
-    expect(await screen.findByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
+    await waitFor(() => expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder'));
     expect(fetchComplianceSummary).not.toHaveBeenCalled();
   });
 
@@ -264,7 +222,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     renderStep();
 
     expect(await screen.findByTestId('property-next-step-loading')).toBeInTheDocument();
-    expect(screen.queryByTestId('property-next-step')).not.toBeInTheDocument();
+    expect(screen.getByTestId('property-next-step')).not.toHaveTextContent('Tutto in ordine');
 
     answer(summaryOf({ connectionsToFix: section(item('ActivateOctorateSend', 'Red', 'connection_inactive')) }));
 
@@ -280,10 +238,10 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     renderStep();
 
     const block = await screen.findByTestId('property-next-step');
-    expect(block).toHaveAttribute('data-next-step', 'complianceUnavailable');
+    await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'complianceUnavailable'));
     expect(block).toHaveTextContent('Non riusciamo a controllare gli adempimenti');
     expect(block).not.toHaveTextContent('Tutto in ordine');
-    expect(block).toHaveAttribute('data-tone', 'neutral');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ connectionsToFix: section(item('RenewPoliceCredentials', 'Red', 'credentials_refused')) }));
     fireEvent.click(within(block).getByRole('button', { name: 'Riprova' }));
@@ -296,7 +254,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     vi.mocked(fetchComplianceSummary).mockRejectedValue(httpError(404));
     renderStep();
 
-    expect(await screen.findByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
+    await waitFor(() => expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder'));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Riprova' })).not.toBeInTheDocument();
   });
@@ -335,7 +293,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     );
     const { container } = renderStep();
 
-    await screen.findByTestId('compliance-lines');
+    await screen.findByTestId('property-next-compliance-row');
     await expectNoAxeViolations(container);
   });
 });

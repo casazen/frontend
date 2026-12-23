@@ -1,9 +1,10 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FileText, Landmark, Pencil, ShieldCheck } from 'lucide-react';
+import { FileText, Info, Landmark, Pencil, ShieldCheck } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { ManualHint } from '@/components/shared/manual-hint';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { TICINO_LAYER_KIND, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { TicinoStructureIdForm } from '@/features/compliance/ticino/ticino-structure-id-form';
@@ -55,6 +56,14 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
                   </Button>
                 ) : null}
               </div>
+              {property.cinIstatMismatch ? (
+                <div className="flex flex-wrap items-center gap-1" role="note" data-testid="property-cin-istat-mismatch">
+                  <StatusPill tone="info" icon={Info}>{t('property.cin.istatMismatchShort')}</StatusPill>
+                  <ManualHint page="cin-identificazione-ticino" anchor="cin-cosa-e-e-cosa-controlla-casazen" title={t('property.drawer.cin')}>
+                    {t('property.cin.istatMismatch')}
+                  </ManualHint>
+                </div>
+              ) : null}
             </InfoCard>
           ) : (
             <SwissRegistrationGuidance propertyId={property.id} variant="page" canWrite={canWrite} municipalityHref={propertyEditPath(property.id)} />

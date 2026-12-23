@@ -32,7 +32,7 @@ interface ActionButtonProps {
 }
 
 export function ListPrimaryAction({ action, className }: ActionButtonProps) {
-  const Icon = action.icon;
+  const Icon = action.plainButton ? undefined : action.icon;
   const content = (
     <>
       {Icon ? <Icon className="size-4 shrink-0" aria-hidden="true" /> : null}
