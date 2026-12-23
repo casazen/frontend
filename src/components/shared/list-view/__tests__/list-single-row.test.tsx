@@ -47,6 +47,18 @@ describe('ListView with a single row of filters (staff boards)', () => {
     expect(addressNow()).toBe('');
   });
 
+  it('keeps the quick filter under the name other pages link to, and says a few words after the pills', () => {
+    const [first, second] = stayList().chips!;
+    renderList({ list: singleRow({ chipParam: 'result', defaultChip: first.id, chips: [{ ...first, hidden: true }, second], filterNote: 'Aggiornato ora' }), initial: `/app/admin/jobs?result=${second.id}` });
+    const pills = within(screen.getByTestId('list-chips')).getAllByRole('button');
+    expect(pills).toHaveLength(1);
+    expect(pills[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Aggiornato ora')).toBeVisible();
+    fireEvent.click(pills[0]);
+    expect(pills[0]).toHaveAttribute('aria-pressed', 'false');
+    expect(addressNow()).toBe('');
+  });
+
   it('goes to the row before and after from the panel, with the arrows and with K and J', async () => {
     const detail = { title: (row: Stay) => row.id, eyebrow: () => 'Soggiorni · dettaglio', render: () => <input aria-label="nota" /> };
     renderList({ list: singleRow({ detail }) });

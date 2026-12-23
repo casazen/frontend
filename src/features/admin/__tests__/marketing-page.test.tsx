@@ -65,8 +65,8 @@ describe('MarketingPage', () => {
 
     renderPage();
 
-    expect(await screen.findByTestId('marketing-attributions-table')).toHaveTextContent('volantino-test');
-    expect(screen.getByText('Comune Test')).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: 'volantino-test' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Comune Test' })).toBeInTheDocument();
     expect(AdminApi.getSignupAttributions).toHaveBeenCalledWith(30, 1, 20);
     expect(screen.queryByText(/\/api\/admin\/attributions/)).not.toBeInTheDocument();
   });

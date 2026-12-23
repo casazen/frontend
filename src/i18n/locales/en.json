@@ -618,19 +618,25 @@
       "refused": "The channel manager refused the check. Make sure the authorized user can see all the agency’s accommodations.",
       "cancelled": "Authorization was cancelled on the channel manager. You can try again for this agency.",
       "invalid": "The reply from the channel manager is incomplete or the request expired. Start a new authorization for the agency.",
-      "failed": "Authorization could not be completed. Start a new request for the agency."
+      "failed": "Authorization could not be completed. Start a new request for the agency.",
+      "title": "Channel manager authorization",
+      "empty": "No accommodation to authorize in the recent requests."
     },
     "openPreparation": "Open property preparation",
     "selectProperties": "Properties in this batch",
     "title": "Prepare properties",
     "candidatesTitle": "Properties to connect to the channel manager",
     "search": "Search by property or organization",
+    "property": "Property",
+    "organization": "Organization",
+    "toComplete": "Required",
     "loadingCandidates": "Loading properties…",
     "candidatesError": "We couldn’t load properties",
     "emptyCandidates": "No properties to connect were found.",
     "moreCandidates": "Use search to find more properties.",
     "missingFields": "Required: {{fields}}",
     "emptyBatches": "No batches have started.",
+    "emptyBatchesDescription": "Batches show up here once you prepare the selected properties.",
     "fields": {
       "name": "name",
       "address": "address",
@@ -2800,10 +2806,9 @@
     "cin": {
       "title": "Compliance",
       "description": "National identification code verification (D.L. 145/2023).",
-      "filters": "Filters",
       "loadError": "Unable to load CIN data. Please try again later.",
-      "retry": "Retry",
-      "pagination": "Page {{page}} of {{totalPages}} ({{totalCount}} properties)",
+      "count_one": "{{count}} property",
+      "count_other": "{{count}} properties",
       "previous": "Previous",
       "next": "Next",
       "filter": {
@@ -2818,7 +2823,8 @@
         "owner": "Owner",
         "cin": "CIN",
         "status": "Status",
-        "empty": "No data found."
+        "empty": "No data found.",
+        "emptyDescription": "Change the status filter."
       },
       "referenceTables": "The regulatory tables (tourist tax, long-term rental data, ISTAT regions) are in Settings › Regulatory tables.",
       "referenceTablesLink": "Regulatory tables"
@@ -3001,15 +3007,19 @@
     "jobs": {
       "title": "Processes",
       "description": "The platform’s background processes.",
-      "loadError": "Could not load jobs. Try again later.",
-      "retry": "Retry",
+      "loadError": "Could not load the processes",
+      "search": "Search for a job",
+      "count_one": "{{count}} job",
+      "count_other": "{{count}} jobs",
+      "runs": "last {{last}} · next {{next}}",
       "table": {
         "job": "Job",
         "cron": "Cron",
         "lastRun": "Last run",
         "nextRun": "Next run",
         "status": "Status",
-        "empty": "No jobs found."
+        "empty": "No jobs registered",
+        "emptyDescription": "Processes show up here once the platform registers them."
       },
       "refreshInterval": "Refreshed every 30 seconds"
     },
@@ -3287,35 +3297,34 @@
       "title": "SEO and content",
       "description": "Public pages by municipality: compliance guides, tourist tax and supplier microsites.",
       "generateAll": "Generate all",
-      "aiBudget": "Platform AI budget",
-      "budgetTokens": "{{used}} / {{cap}} tokens this month",
+      "aiBudget": "AI budget",
+      "budgetTokens": "{{used}} / {{cap}} tokens",
+      "budgetPeriod": "Used this month",
+      "budgetOf": "of {{cap}} AI tokens",
       "budgetLoading": "Loading the budget…",
       "budgetError": "Unable to load the AI budget.",
       "topComuni": {
         "title": "Municipalities that convert",
-        "description": "Clicks on the \"Publish your home\" button of the SEO pages, by municipality, in the last {{days}} days.",
+        "description": "Clicks, signups started and completed by municipality in the last {{days}} days.",
         "loadError": "The municipality statistics could not be loaded.",
         "retry": "Retry",
         "empty": "No clicks recorded in the last {{days}} days.",
         "retention": "Events hold no personal data and are deleted after {{days}} days.",
         "columns": {
           "comune": "Municipality",
-          "ctaClicks": "Button clicks",
-          "signupStarts": "Signups started",
-          "signups": "Signups completed"
+          "ctaClicks": "Clicks",
+          "signupStarts": "Started",
+          "signups": "Completed"
         }
       },
-      "loading": "Loading...",
-      "loadError": "Unable to load SEO pages. Please try again later.",
+      "loadError": "Unable to load the content",
+      "count_one": "{{count}} page",
+      "count_other": "{{count}} pages",
       "filter": {
-        "label": "Review status",
         "all": "All",
         "draft": "To review",
         "reviewed": "Reviewed"
       },
-      "pagination": "Page {{page}} of {{totalPages}} · {{totalCount}} pages",
-      "previous": "Previous",
-      "next": "Next",
       "pageType": {
         "complianceGuide": "Compliance guide",
         "touristTaxCalc": "Tourist tax",
@@ -3331,11 +3340,16 @@
         "review": "Review",
         "openPublic": "Open public page",
         "withdraw": "Withdraw",
-        "empty": "No SEO pages."
+        "empty": "No content",
+        "emptyDescription": "Pages show up after the first generation.",
+        "generatedOn": "Generated on {{date}}",
+        "reviewedOn": "Reviewed on {{date}}"
       },
       "publication": {
         "published": "Published",
         "publishedWithPending": "Published · new revision to approve",
+        "toReview": "To review",
+        "withdrawn": "Withdrawn",
         "notPublished": "Not published"
       },
       "contentStatus": {
@@ -3353,19 +3367,23 @@
         "title": "AI provider",
         "loading": "Loading the provider…",
         "loadError": "Unable to load the AI configuration.",
-        "statusActive": "Active provider: {{provider}}. The next generations call this provider.",
+        "statusActive": "Active · {{provider}}",
+        "active": "Active",
+        "inactive": "Not active",
         "statusInactive": "No external provider is active. Write the text yourself, or configure a provider and regenerate.",
-        "openSettings": "Open AI configuration"
+        "openSettings": "Open the AI settings",
+        "settings": "Settings"
       },
       "confirmDialog": {
-        "title": "Confirm generation",
+        "title": "Generate all",
         "cancel": "Cancel",
-        "confirm": "Confirm",
-        "description_one": "A job will be queued to generate SEO pages for {{count}} municipality in the registry (2 pages each). The texts stay drafts: each one must be read and approved before it is published.",
-        "description_other": "A job will be queued to generate SEO pages for all municipalities in the registry ({{count}} municipalities, 2 pages each). The texts stay drafts: each one must be read and approved before it is published."
+        "confirm": "Generate all",
+        "description_one": "You generate the pages of {{count}} municipality with AI (2 pages). The usage counts towards the AI budget of the month; the new texts stay drafts: each one must be read and approved.",
+        "description_other": "You generate the pages of all municipalities with AI ({{count}} municipalities, 2 pages each). The usage counts towards the AI budget of the month; the new texts stay drafts: each one must be read and approved."
       },
       "review": {
         "title": "Review: {{title}}",
+        "eyebrow": "Review",
         "description": "Read the text as it will appear on the public page before approving it.",
         "loading": "Loading the revision…",
         "loadError": "Unable to load the revision. Please try again later.",
@@ -3376,6 +3394,7 @@
         "generatedAt": "Generated on {{date}}",
         "promptVersion": "Prompt {{version}}",
         "notPublishable": "This revision has no publishable text and cannot be approved.",
+        "approval": "Approval",
         "configureAi": "Configure AI",
         "regenerate": "Regenerate this page",
         "edit": "Write the text",
@@ -3393,16 +3412,16 @@
         "notePlaceholder": "E.g. reference of the legal opinion",
         "approve": "Approve and publish",
         "close": "Close",
-        "history": "Review history",
+        "history": "History",
         "historyEmpty": "No approval recorded.",
-        "historyApproved": "Approved by {{actor}} on {{date}}",
-        "historyWithdrawn": "Withdrawn by {{actor}} on {{date}}",
-        "historyNote": "Note: {{note}}"
+        "historyApproved": "Approved by {{actor}}",
+        "historyWithdrawn": "Withdrawn by {{actor}}",
+        "historyNote": "note: {{note}}"
       },
       "withdrawDialog": {
-        "title": "Withdraw the page?",
-        "description": "“{{title}}” goes back to draft: it leaves the public site and the sitemap until you approve a text again.",
-        "noteLabel": "Reason (optional)",
+        "title": "Withdraw the page",
+        "description": "The page “{{title}}” will no longer be visible to the public: it goes back to draft and leaves the sitemap until you approve a text again.",
+        "noteLabel": "Note (optional)",
         "cancel": "Cancel",
         "confirm": "Withdraw"
       }
@@ -3415,11 +3434,9 @@
         "title": "Signup attributions (UTM and referrer)",
         "description": "Where new hosts come from: UTM source, medium, campaign and referrer host, captured at signup.",
         "loadError": "Could not load the attributions.",
-        "retry": "Retry",
         "empty": "No signup with an attribution in the last {{days}} days.",
         "period_one": "Last {{days}} days · {{count}} signup",
         "period_other": "Last {{days}} days · {{count}} signups",
-        "pagination": "Page {{page}} of {{pageCount}}",
         "table": {
           "recordedAt": "Recorded on",
           "source": "Source",
@@ -4035,7 +4052,6 @@
       "cinMissing": "Missing CIN codes",
       "change": "{{name}} · from {{from}} to {{to}}",
       "deadline": "Deadline",
-      "records": "Results",
       "details": "Further reading",
       "scope": "Shared environment",
       "target": "Selected organisation",
@@ -20871,6 +20887,7 @@
     "menuLabel": "{{area}} menu",
     "childLinksLabel": "Related pages",
     "sectionLabel": "Sections of {{section}}",
+    "section": "Section",
     "count": {
       "bookingRequests_one": "{{count}} request to approve",
       "paymentsToCollect_one": "{{count}} pending payment",

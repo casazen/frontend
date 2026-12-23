@@ -27,6 +27,8 @@ export function ListFilterRow<Row>({ list, listState, rows, chipRows, chipCounts
   const presetNow = presets.find((view) => isSameView(list, presetToState(list, view.state), state));
   const savedNow = savedViews.views.find((view) => isSameView(list, readListState(list, new URLSearchParams(view.query)), state));
 
+  const hiddenChip = list.chips?.find((chip) => chip.hidden);
+
   const open = (name: PanelName) => {
     remember(button.current);
     setPanel(name);
@@ -53,10 +55,12 @@ export function ListFilterRow<Row>({ list, listState, rows, chipRows, chipCounts
           <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })}
             className="md:max-w-70 md:basis-70 md:shrink-0 md:grow-0" />
         ) : undefined}
-        chips={(list.chips ?? []).map((chip) => {
+        chips={(list.chips ?? []).filter((chip) => !chip.hidden).map((chip) => {
           const count = mode === 'server' ? chipCounts?.[chip.id] : chipCount(chip, chipRows);
-          return { id: chip.id, label: chip.label, icon: chip.icon, hint: chip.hint, count, active: state.chip === chip.id, onSelect: () => listState.setChip(chip.id) };
+          const active = state.chip === chip.id;
+          return { id: chip.id, label: chip.label, icon: chip.icon, hint: chip.hint, count, active, onSelect: () => listState.setChip(active && hiddenChip ? hiddenChip.id : chip.id) };
         })}
+        note={list.filterNote}
         filterCount={activeFilterCount(state)}
         open={panel === 'filters'}
         onOpenChange={(next) => (next ? open('filters') : setPanel((current) => (current === 'filters' ? null : current)))}
