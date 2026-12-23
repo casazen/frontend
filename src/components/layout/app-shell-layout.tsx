@@ -88,7 +88,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
                     {!staff && <AskCasaZenButton />}
                   </div>
                 )}
-                notifications={!staff && <NotificationBell />}
+                notifications={<NotificationBell />}
                 help={!staff && <GuideButton />}
               />
               <main
