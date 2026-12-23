@@ -23,7 +23,6 @@ export const todayMessages = {
         down: 'Sposta giù: {{name}}',
         moved: '{{name}} è al posto {{position}}',
         reset: 'Ordine consigliato',
-        device: 'L’ordine vale per te, su questo dispositivo.',
         level: {
           arrivals: { name: 'Chi arriva oggi', what: 'Tutto ciò che può lasciare un ospite fuori dalla porta.' },
           law: { name: 'Scadenze di legge', what: 'Questura, ISTAT e imposta di soggiorno.' },
@@ -41,7 +40,7 @@ export const todayMessages = {
       forWork: '{{action}}: {{title}}',
       overview: {
         title: 'Che cosa puoi togliere dalla tua lista',
-        intro: 'Sono i lavori che tornano più spesso. Ogni automazione è già compilata.',
+        intro: 'Sono i lavori che ripeti più spesso. Ogni automazione è già compilata.',
         ai: 'Falle fare all’AI',
         casazen: 'Automatizza con CasaZen',
         toAi: 'All’AI',
@@ -202,7 +201,6 @@ export const todayMessages = {
         down: 'Move down: {{name}}',
         moved: '{{name}} is now number {{position}}',
         reset: 'Suggested order',
-        device: 'This order is yours, on this device.',
         level: {
           arrivals: { name: 'Arriving today', what: 'Anything that could leave a guest at the door.' },
           law: { name: 'Legal deadlines', what: 'Police registration, ISTAT and tourist tax.' },
@@ -220,7 +218,7 @@ export const todayMessages = {
       forWork: '{{action}}: {{title}}',
       overview: {
         title: 'What you can take off your list',
-        intro: 'These are the jobs that come back most often. Each automation is already filled in.',
+        intro: 'These are the jobs you repeat most often. Each automation is already filled in.',
         ai: 'Let AI do them',
         casazen: 'Automate with CasaZen',
         toAi: 'To AI',

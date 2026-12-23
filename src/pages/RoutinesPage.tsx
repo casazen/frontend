@@ -17,6 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { RoutineEditor } from '@/components/routines/RoutineEditor';
 import { RoutineSimulation } from '@/components/routines/RoutineSimulation';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { HostAutomationList } from '@/features/automation/host-automation-list';
 import { RoutineLibrary } from '@/components/routines/RoutineLibrary';
 import { BulkCleaningDialog } from '@/features/properties/components/bulk-cleaning-dialog';
 import { getHttpStatus } from '@/lib/api-errors';
@@ -68,6 +70,7 @@ export function RoutinesPage() {
   const catalog = useRoutineActions();
   const availability = useMemo(() => toAvailability(catalog.data), [catalog.data]);
   const createRoutine = useCreateRoutine();
+  const { flags } = useFeatureFlags();
   const updateRoutine = useUpdateRoutine();
   const deleteRoutine = useDeleteRoutine();
   const setActive = useSetRoutineActive();
@@ -310,6 +313,8 @@ export function RoutinesPage() {
           />
         </DialogContent>
       </Dialog>
+
+      {flags.dashboardTodayCards ? <HostAutomationList /> : null}
 
       <Dialog open={Boolean(list) && libraryOpen} onOpenChange={setLibraryOpen}>
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">

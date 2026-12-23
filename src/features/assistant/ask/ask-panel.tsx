@@ -49,7 +49,7 @@ const EXAMPLES = [
   { topic: 'local-tips', key: 'ask.examples.localTips' },
 ] as const;
 
-const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'alloggiati'];
+const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'balances'];
 
 function AutomationButton({ kind, hint, onClick }: { kind: AutomationKind; hint?: string; onClick: () => void }) {
   const { t } = useTranslation();

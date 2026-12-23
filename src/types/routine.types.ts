@@ -83,6 +83,7 @@ export interface Routine {
 export interface RoutineDraft {
   eventType: RoutineEventType | null;
   days: number | null;
+  waitDays?: number | null;
   action: RoutineActionType | null;
   minNights: number | null;
   minGuests: number | null;

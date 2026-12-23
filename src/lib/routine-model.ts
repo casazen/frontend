@@ -416,6 +416,7 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'routine_condition_invalid', labelKey: 'routines.log.code.conditionInvalid' },
   { code: 'routine_action_not_available', labelKey: 'routines.log.code.actionNotAvailable' },
   { code: 'routine_actions_invalid', labelKey: 'routines.log.code.actionsInvalid' },
+  { code: 'routine_documents_complete', labelKey: 'routines.log.code.documentsComplete' },
   { code: 'routine_inactive', labelKey: 'routines.log.code.inactive' },
   { code: 'routine_ai_plan_invalid', labelKey: 'aiSettings.invalidPlan' },
   { code: 'routine_ai_not_selected', labelKey: 'aiSettings.notSelected' },

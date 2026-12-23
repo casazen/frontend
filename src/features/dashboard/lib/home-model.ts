@@ -69,6 +69,8 @@ export interface HomeRow {
   /** What is known of this very item, for the line under it: what is missing, or the words of the guest. */
   detail?: string;
   activityType?: string;
+  /** What an item of the list of what is to do is about, in the words of the server. */
+  entityId?: string;
   conflictBookingId?: string;
   channel?: MessageHubChannel;
   action?: RowAction;

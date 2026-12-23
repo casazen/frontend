@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import { useWorkLog } from '@/queries/use-host-automations';
 import { useWizardOpenFlag } from '@/store/use-wizard-open-flag';
 import { AlloggiatiAutomation } from './alloggiati-automation';
-import { AUTOMATION_KINDS, isWithoutAi, type AutomationKind } from './automation-model';
+import { AUTOMATION_KINDS, isHostKind, isWithoutAi, timesLastMonth, type AutomationKind } from './automation-model';
 import type { AutomationRequest } from './automation-store';
+import { HostAutomation } from './host-automation';
 import { RepliesAutomation } from './replies-automation';
 import { RoutineAutomation } from './routine-automation';
 import { ASSISTANT_PATH, ROUTINES_PATH, useAutomationOffers, type AutomationOffers } from './use-automation-offers';
@@ -21,6 +23,7 @@ export interface AutomationDone {
 
 function Overview({ offers, onPick }: { offers: AutomationOffers; onPick: (kind: AutomationKind) => void }) {
   const { t } = useTranslation();
+  const log = useWorkLog();
   const kinds = AUTOMATION_KINDS.filter((kind) => kind !== 'custom' && offers[kind]);
   if (kinds.length === 0 && !offers.custom) return <p role="status">{t('automation.overview.none')}</p>;
   return (
@@ -32,15 +35,22 @@ function Overview({ offers, onPick }: { offers: AutomationOffers; onPick: (kind:
           <section key={String(withoutAi)}>
             <h3 className="text-sm font-semibold">{t(withoutAi ? 'automation.overview.casazen' : 'automation.overview.ai')}</h3>
             <ul role="list" className="divide-y">
-              {group.map((kind) => (
+              {group.map((kind) => {
+                const times = timesLastMonth(kind, log.data);
+                const active = 'inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-success-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring';
+                const manage = t('automation.overview.manage', { title: t(`automation.kind.${kind}.short`) });
+                return (
                 <li key={kind} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold wrap-anywhere">{t(`automation.kind.${kind}.short`)}</p>
-                    <p className="text-sm text-muted-foreground wrap-anywhere">{t(`automation.kind.${kind}.hint`)}</p>
+                    <p className="text-sm text-muted-foreground wrap-anywhere">{times ? t('automationMore.times', { count: times }) : t(`automation.kind.${kind}.hint`)}</p>
                   </div>
-                  {offers[kind] === 'active' ? (
-                    <Link to={kind === 'replies' ? ASSISTANT_PATH : ROUTINES_PATH} aria-label={t('automation.overview.manage', { title: t(`automation.kind.${kind}.short`) })}
-                      className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-success-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+                  {offers[kind] === 'active' && isHostKind(kind) ? (
+                    <button type="button" aria-label={manage} className={active} onClick={() => onPick(kind)} data-testid={`automation-manage-${kind}`}>
+                      <Check aria-hidden="true" className="size-4" />{t('automation.overview.active')}
+                    </button>
+                  ) : offers[kind] === 'active' ? (
+                    <Link to={kind === 'replies' ? ASSISTANT_PATH : ROUTINES_PATH} aria-label={manage} className={active}>
                       <Check aria-hidden="true" className="size-4" />{t('automation.overview.active')}
                     </Link>
                   ) : (
@@ -51,7 +61,8 @@ function Overview({ offers, onPick }: { offers: AutomationOffers; onPick: (kind:
                     </Button>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {!withoutAi && offers.custom ? (
               <button type="button" onClick={() => onPick('custom')} data-testid="automation-pick-custom"
@@ -121,10 +132,11 @@ export default function AutomationPanel({ request, onClose }: { request: Automat
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
           {done ? <Done done={done} onClose={onClose} />
-            : kind === 'cleaning' || kind === 'custom' ? <RoutineAutomation key={kind} kind={kind} text={kind === 'custom' ? request.text : undefined} {...shared} />
+            : kind === 'cleaning' || kind === 'custom' ? <RoutineAutomation key={kind} kind={kind} text={kind === 'custom' ? request.text : undefined} subjectId={request.subjectId} subject={request.subject} {...shared} />
               : kind === 'replies' ? <RepliesAutomation {...shared} />
                 : kind === 'alloggiati' ? <AlloggiatiAutomation propertyId={request.propertyId} {...shared} />
-                  : <Overview offers={offers} onPick={setPicked} />}
+                  : kind && isHostKind(kind) ? <HostAutomation key={kind} kind={kind} propertyId={request.propertyId} subjectId={request.subjectId} subject={request.subject} {...shared} />
+                    : <Overview offers={offers} onPick={setPicked} />}
         </div>
       </SheetContent>
     </Sheet>

@@ -7,7 +7,8 @@ import { Select } from '@/components/ui/select';
 import { eventLabelKey, MAX_ACTIVITY_TEXT_LENGTH } from '@/lib/routine-model';
 import { useMessageTemplates } from '@/queries/use-message-thread';
 import type { RoutineEventType } from '@/types';
-import { CUSTOM_ACTIONS, CUSTOM_EVENTS, isTimed, type CustomSteps } from './automation-model';
+import { useRoutineActions } from '@/queries/routines';
+import { actionTextKey, CUSTOM_ACTIONS, CUSTOM_EVENTS, isTimed, type CustomSteps } from './automation-model';
 import { Flow } from './automation-parts';
 
 export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: (steps: CustomSteps) => void }) {
@@ -15,6 +16,9 @@ export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: 
   const id = useId();
   const templates = useMessageTemplates(steps.action === 'MessageToGuest');
   const list = Array.isArray(templates.data) ? templates.data : [];
+  const catalog = useRoutineActions();
+  // What this version of the server cannot run is not offered: such a routine could never be switched on.
+  const actions = CUSTOM_ACTIONS.filter((action) => !Array.isArray(catalog.data) || catalog.data.find((item) => item.type === action)?.available !== false);
   const set = (change: Partial<CustomSteps>) => onChange({ ...steps, ...change });
 
   return (
@@ -29,6 +33,11 @@ export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: 
             <div className="flex items-center gap-2">
               <Input id={`${id}-days`} type="number" inputMode="numeric" min={0} max={60} className="w-24" value={steps.days} onChange={(event) => set({ days: event.target.value })} data-testid="automation-days" />
               <Label htmlFor={`${id}-days`}>{t('automation.custom.days')}</Label>
+            </div>
+          ) : steps.event ? (
+            <div className="space-y-1">
+              <Label htmlFor={`${id}-wait`} className="font-normal">{t('automationMore.custom.wait')}</Label>
+              <Input id={`${id}-wait`} type="number" inputMode="numeric" min={1} max={60} className="w-24" value={steps.wait} onChange={(event) => set({ wait: event.target.value })} data-testid="automation-wait" />
             </div>
           ) : null}
         </div>
@@ -55,7 +64,7 @@ export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: 
         <div className="space-y-2">
           <Select aria-label={t('automation.custom.action')} value={steps.action} data-testid="automation-action" onChange={(event) => set({ action: event.target.value as CustomSteps['action'] })}>
             <option value="">{t('automation.custom.chooseAction')}</option>
-            {CUSTOM_ACTIONS.map((action) => <option key={action} value={action}>{t(`automation.custom.does.${action}`)}</option>)}
+            {actions.map((action) => <option key={action} value={action}>{t(actionTextKey(action))}</option>)}
           </Select>
           {steps.action === 'MessageToGuest' ? (
             templates.isSuccess && list.length === 0 ? (
@@ -67,6 +76,7 @@ export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: 
               </Select>
             )
           ) : null}
+          {steps.action === 'AddTag' ? <Input aria-label={t('automationMore.custom.tag')} maxLength={40} value={steps.tag} onChange={(event) => set({ tag: event.target.value })} data-testid="automation-tag" /> : null}
           {steps.action === 'CreateActivity' ? (
             <Input aria-label={t('automation.custom.task')} maxLength={MAX_ACTIVITY_TEXT_LENGTH} value={steps.task} onChange={(event) => set({ task: event.target.value })} />
           ) : null}

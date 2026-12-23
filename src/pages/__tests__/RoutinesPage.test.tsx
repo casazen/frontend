@@ -712,7 +712,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       renderPage();
       fireEvent.click(await screen.findByTestId('open-library-button'));
       expect(await screen.findByTestId('template-unavailable-1')).toHaveTextContent('soltanto in simulazione');
-      expect(screen.getByTestId('library-template-3')).toHaveTextContent('le routine non leggono ancora lo stato dei documenti');
+      expect(screen.getByTestId('library-template-3')).toHaveTextContent('Chi li ha già mandati non riceve nulla');
       expect(screen.getByTestId('library-template-2')).toHaveTextContent('1 giorno');
       expect(screen.getByTestId('template-note-0')).toHaveTextContent('gli altri restano come ora');
       expect(routinesApi.create).not.toHaveBeenCalled();

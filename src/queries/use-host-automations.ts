@@ -13,6 +13,20 @@ export function useAutomationProposals(enabled = true) {
   return useQuery({ queryKey: [KEY, 'proposals'], queryFn: hostAutomationsApi.proposals, enabled, staleTime: 30_000 });
 }
 
+export function useAutomationFollowing(enabled = true) {
+  return useQuery({ queryKey: [KEY, 'following'], queryFn: hostAutomationsApi.following, enabled, staleTime: 30_000 });
+}
+
+export function useAutomationHistory(kind: HostAutomationKind, enabled = true) {
+  return useQuery({ queryKey: [KEY, 'history', kind], queryFn: () => hostAutomationsApi.history(kind), enabled, staleTime: 30_000 });
+}
+
+export function usePreviewHostAutomation() {
+  return useMutation({
+    mutationFn: ({ kind, settings }: { kind: HostAutomationKind; settings: HostAutomationSettings }) => hostAutomationsApi.preview(kind, settings),
+  });
+}
+
 export function useWorkLog(enabled = true) {
   return useQuery({ queryKey: [WORK_LOG_KEY], queryFn: hostAutomationsApi.workLog, enabled, staleTime: 15_000, refetchOnMount: 'always' });
 }
@@ -28,8 +42,8 @@ export function useSaveHostAutomation() {
 export function useRunHostAutomation() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ kind, subjectId }: { kind: HostAutomationKind; subjectId: string }) => hostAutomationsApi.run(kind, subjectId),
+    mutationFn: ({ kind, subjectId, send }: { kind: HostAutomationKind; subjectId: string; send?: boolean }) => hostAutomationsApi.run(kind, subjectId, send),
     // What was done by the automation changes the lists of the Cruscotto, whichever the answer says.
-    onSettled: () => Promise.all([[KEY], [WORK_LOG_KEY], ['dashboard'], ['activities'], ['bookings'], ['stay-tasks']].map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSettled: () => Promise.all([[KEY], [WORK_LOG_KEY], ['dashboard'], ['activities'], ['bookings'], ['stay-tasks'], ['stay-journey'], ['service-requests']].map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }
