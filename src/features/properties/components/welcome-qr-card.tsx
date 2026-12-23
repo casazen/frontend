@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, Loader2, Printer, QrCode, RotateCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { InfoCard } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ManualHint } from '@/components/shared/manual-hint';
+import { OverviewCard } from '@/components/shared/overview-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -104,7 +104,7 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
             {getProblemMessage(create.error, t) ?? t('property.detail.welcomeQr.createFailed')}
           </p>
         ) : null}
-        <Button type="button" loading={create.isPending} onClick={() => create.mutate()} data-testid="welcome-qr-create">
+        <Button type="button" variant="ink" size="sm" loading={create.isPending} onClick={() => create.mutate()} data-testid="welcome-qr-create">
           <QrCode aria-hidden="true" className="size-4" />
           {t('property.detail.welcomeQr.create')}
         </Button>
@@ -130,10 +130,9 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
           <div className="size-32 shrink-0 rounded-md border bg-muted motion-safe:animate-pulse" aria-hidden="true" />
         )}
         <div className="min-w-48 flex-1 space-y-3">
+          <p className="text-sm">{t('property.detail.welcomeQr.intro')}</p>
           <div className="space-y-1.5">
-            <Label htmlFor="welcome-qr-link" className="sr-only">
-              {t('property.detail.welcomeQr.linkLabel')}
-            </Label>
+            <Label htmlFor="welcome-qr-link">{t('property.detail.welcomeQr.linkLabel')}</Label>
             <div className="flex gap-2">
               <Input
                 id="welcome-qr-link"
@@ -143,18 +142,18 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
                 className="min-w-0 font-mono text-xs"
                 data-testid="welcome-qr-link"
               />
-              <Button type="button" variant="outline" size="icon" className="min-h-11 min-w-11 shrink-0" onClick={() => void copy()} data-testid="welcome-qr-copy">
+              <Button type="button" variant="outline" className="shrink-0" onClick={() => void copy()} data-testid="welcome-qr-copy">
                 {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
-                <span className="sr-only">{copied ? t('property.detail.welcomeQr.copied') : t('property.detail.welcomeQr.copy')}</span>
+                {copied ? t('property.detail.welcomeQr.copied') : t('property.detail.welcomeQr.copy')}
               </Button>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={print} disabled={!image} data-testid="welcome-qr-print">
+            <Button type="button" variant="outline" size="sm" onClick={print} disabled={!image} data-testid="welcome-qr-print">
               <Printer aria-hidden="true" className="size-4" />
               {t('property.detail.welcomeQr.print')}
             </Button>
-            <Button type="button" variant="outline" onClick={openRenew} data-testid="welcome-qr-renew">
+            <Button type="button" variant="ghost" size="sm" onClick={openRenew} data-testid="welcome-qr-renew">
               <RotateCw aria-hidden="true" className="size-4" />
               {t('property.detail.welcomeQr.renew')}
             </Button>
@@ -165,8 +164,7 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
   }
 
   return (
-    <InfoCard
-      icon={QrCode}
+    <OverviewCard
       title={t('property.detail.welcomeQr.title')}
       hint={
         <ManualHint page="immobili" anchor="stampare-il-qr-di-benvenuto" title={t('property.detail.welcomeQr.title')}>
@@ -193,6 +191,6 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
           </p>
         ) : null}
       </ConfirmationDialog>
-    </InfoCard>
+    </OverviewCard>
   );
 }

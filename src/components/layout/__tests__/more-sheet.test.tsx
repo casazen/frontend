@@ -76,6 +76,13 @@ describe('MoreSheet (UI-04b)', () => {
   });
 
   describe('what it shows', () => {
+    it('MoreSheet_StaffConsole_HasTheGuideThatThePhoneBarLeavesOut', () => {
+      arrange(['admin']);
+      renderSheet('admin', '/app/admin');
+      open();
+      expect(within(sheet()).getByRole('link', { name: 'Guida' })).toHaveAttribute('href', '/app/admin/help');
+    });
+
     it('MoreSheet_Closed_ShowsNothing', () => {
       arrange(['short-rent']);
       renderSheet('short-rent');

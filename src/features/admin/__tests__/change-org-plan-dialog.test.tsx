@@ -118,6 +118,22 @@ describe('AdminWorkspacesPage', () => {
     get.mockRestore();
   });
 
+  it('opens the directory with the internal organization column when long rent is internal', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const get = vi.spyOn(ApiClient, 'get').mockResolvedValue({
+      items: [{ ...workspace, longRentInternal: true }], totalCount: 1, page: 1, pageSize: 20,
+    });
+    render(
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, longRentInternal: true }, isLoading: false }}>
+        <QueryClientProvider client={client}><MemoryRouter><AdminWorkspacesPage /></MemoryRouter></QueryClientProvider>
+      </FeatureFlagsContext.Provider>,
+    );
+    const table = within(await screen.findByRole('table'));
+    expect(table.getByRole('columnheader', { name: i18n.t('admin.workspaces.longRent.column') })).toBeVisible();
+    expect(table.getByText(i18n.t('admin.workspaces.longRent.internal'))).toBeVisible();
+    get.mockRestore();
+  });
+
   it('sends the directory filters to the server and links each row to that workspace’s invoices', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const get = vi.spyOn(ApiClient, 'get').mockResolvedValue({

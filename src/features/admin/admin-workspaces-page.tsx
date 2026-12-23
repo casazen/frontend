@@ -31,6 +31,7 @@ export function AdminWorkspacesPage() {
     rowLabel: (row) => row.name,
     search: { label: t('admin.workspaces.search'), placeholder: t('admin.workspaces.search') },
     cardsUntil: 'xl',
+    wideDefaultColumns: flags.longRentInternal,
     csv: false,
     filters: [
       {
@@ -96,7 +97,7 @@ export function AdminWorkspacesPage() {
         ) : <>{row.activeMembers}<span className="xl:hidden"> {t('admin.workspaces.membersShort', { count: row.activeMembers })}</span></>,
       },
       {
-        id: 'invoiceCount', label: t('admin.workspaces.invoices'), default: !flags.longRentInternal, align: 'end', priority: 4,
+        id: 'invoiceCount', label: t('admin.workspaces.invoices'), default: true, align: 'end', priority: 4,
         render: (row) => !billing ? row.invoiceCount : (
           <Link className="inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline focus-visible:ring-2"
             to={`/app/admin/billing?orgId=${encodeURIComponent(row.id)}`}>

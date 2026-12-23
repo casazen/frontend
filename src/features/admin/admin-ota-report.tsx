@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminOtaSync } from '@/queries/use-admin';
@@ -34,11 +35,14 @@ export function AdminOtaReport({ status }: { status: AdminOtaStatus }) {
     <div className="space-y-5">
       <PageHeader title={t('admin.dashboard.ota.title')} />
       <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline" to="/app/admin">{t('admin.dashboard.title')}</Link>
-      <Select wrapperClassName="max-w-sm" aria-label={t('admin.dashboard.ota.filter')} value={status}
-        onChange={event => navigate(event.target.value, 1)}>
-        {(['failed', 'neverSynced', 'synced'] as const).map(value =>
-          <option key={value} value={value}>{t(`admin.dashboard.ota.${value}`)}</option>)}
-      </Select>
+      <div className="space-y-1.5">
+        <Label htmlFor="ota-status" className="block">{t('admin.dashboard.ota.filter')}</Label>
+        <Select wrapperClassName="max-w-sm" id="ota-status" value={status}
+          onChange={event => navigate(event.target.value, 1)}>
+          {(['failed', 'neverSynced', 'synced'] as const).map(value =>
+            <option key={value} value={value}>{t(`admin.dashboard.ota.${value}`)}</option>)}
+        </Select>
+      </div>
       {query.isError ? <ErrorState title={t('admin.dashboard.ota.loadError')} error={query.error} onRetry={() => void query.refetch()} />
         : !query.data ? <Skeleton className="h-32" />
         : <>

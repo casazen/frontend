@@ -1,6 +1,6 @@
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -51,7 +51,7 @@ vi.mock('@/api/welcome.api', () => ({
   },
 }));
 vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(() => Promise.resolve('data:image/png;base64,QRCODE')) } }));
-// «Invio a Polizia e ISTAT» (E03/F03/US02/T01) is covered by its own test; here only whether the page mounts it (and so reads its API) is asked.
+// «Polizia di Stato, ISTAT e imposta» is covered by its own test; here only whether the page mounts it (and so reads its API) is asked.
 vi.mock('@/api/compliance-health.api', () => ({ complianceHealthApi: { getConnectionHealth: vi.fn(() => new Promise(() => undefined)) } }));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) =>
@@ -208,6 +208,7 @@ describe('PropertyDetailPage', () => {
     vi.mocked(propertyQueries.useActivateProperty).mockReturnValue(
       activateMutation as unknown as ReturnType<typeof propertyQueries.useActivateProperty>,
     );
+    vi.mocked(propertyQueries.useArchiveProperty).mockReturnValue({ mutate: vi.fn(), isPending: false } as unknown as ReturnType<typeof propertyQueries.useArchiveProperty>);
     vi.mocked(propertyQueries.useDeleteProperty).mockReturnValue({
       mutateAsync: vi.fn(),
       isPending: false,
@@ -230,14 +231,14 @@ describe('PropertyDetailPage', () => {
   it('AC8: renders property name and section headings', async () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Test Villa' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: i18n.t('property.detail.sections.data') })).toBeInTheDocument();
-    expect(screen.getByTestId('property-status')).toHaveTextContent(i18n.t('property.table.active'));
-    expect(await screen.findByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
+    expect(screen.getByRole('heading', { name: i18n.t('property.next.heading') })).toBeInTheDocument();
+    expect(screen.getByTestId('property-status')).toHaveTextContent('Pubblicato');
+    await waitFor(() => expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder'));
   });
 
   // SU-04: the mismatch between the CIN's ISTAT code and the property's comune is a note, never an error.
   it('PropertyDetailPage_CinIstatMismatch_ShowsANonBlockingNoteOnlyWhenTheApiFlagsIt', () => {
-    const view = renderPage();
+    const view = renderPage(false, '?tab=documents');
     expect(screen.queryByTestId('property-cin-istat-mismatch')).not.toBeInTheDocument();
     view.unmount();
 
@@ -246,7 +247,7 @@ describe('PropertyDetailPage', () => {
       isLoading: false,
       isError: false,
     } as ReturnType<typeof propertyQueries.usePropertyDetail>);
-    renderPage();
+    renderPage(false, '?tab=documents');
 
     const note = screen.getByTestId('property-cin-istat-mismatch');
     expect(note).toHaveAttribute('role', 'note');
@@ -296,12 +297,11 @@ describe('PropertyDetailPage', () => {
 
   it('edits the CIN from Documents while the overview shows its status', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Stato CIN/i }));
-    expect(screen.getByRole('tooltip')).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('property-header-cin')).toHaveTextContent('CIN valido');
     fireEvent.click(screen.getByTestId('property-tab-documents'));
     expect(screen.queryByTestId('property-next-step')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('property.detail.editCin') }));
+    const documents = within(screen.getByRole('tabpanel'));
+    fireEvent.click(documents.getByRole('button', { name: i18n.t('property.detail.editCin') }));
     expect(screen.getByRole('dialog', { name: 'Codice CIN' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Codice CIN' })).toHaveValue('IT058091C27G5FFZDZ');
   });

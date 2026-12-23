@@ -31,9 +31,9 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 | Pausa e riattivazione | Toglie la casa dalla vendita senza cancellarla | Riga › «⋯» › «Metti in pausa» / «Riattiva» | gestore, amministratore (permesso di modifica) | Disponibile | Mettere in pausa e riattivare un immobile |
 | Elimina immobile | Nasconde la casa dall'elenco | Riga o scheda › «⋯» › «Elimina immobile» | gestore, amministratore (permesso di modifica) | Disponibile | Eliminare un immobile |
 | Cambia modalità | Programma il passaggio da affitto breve a lungo (e viceversa) | Scheda › «⋯» › «Cambia modalità» | gestore, amministratore (permesso di modifica) | Disponibile | Passare un immobile all'affitto lungo (o breve) |
-| Duplica immobile | Crea un nuovo immobile con i dati di uno esistente, da completare | Impostazioni › Immobili e annunci › immobile › «…» › «Duplica» | amministratore (permesso di modifica) | Su attivazione | Duplicare un immobile |
-| Archivia e ripristina | Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina» | Scheda in Impostazioni › «…» › «Archivia»; Immobili › «Archiviati» | amministratore (permesso di modifica) | Su attivazione | Archiviare e ripristinare un immobile |
-| Esporta gli immobili | Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi | Immobili › «⋯» in alto › «Esporta» | gestore, amministratore | Su attivazione | Esportare gli immobili |
+| Duplica immobile | Crea un nuovo immobile con i dati di uno esistente, da completare | Scheda › «…» › «Duplica» (anche in Impostazioni › Immobili e annunci › immobile) | amministratore (permesso di modifica) | Su attivazione | Duplicare un immobile |
+| Archivia e ripristina | Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina» | Scheda › «…» › «Archivia»; Immobili › filtro «Archiviati» | amministratore (permesso di modifica) | Su attivazione | Archiviare e ripristinare un immobile |
+| Esporta gli immobili | Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi | Immobili › «Esporta» in alto (sul telefono «Esporta CSV» sotto l'elenco) | gestore, amministratore | Su attivazione | Esportare gli immobili |
 | Codice QR | Foglio stampabile con il codice QR per gli ospiti | Pagina del codice QR dell'immobile | gestore, amministratore | Disponibile | Stampare il codice QR |
 | QR di benvenuto | Cartello da mettere in casa: chi lo inquadra lascia un contatto e sceglie se ricevere le tue offerte | Scheda › Panoramica › «QR di benvenuto» | gestore, amministratore (permesso di modifica) | Su attivazione | Stampare il QR di benvenuto |
 | Chi invia Polizia e ISTAT, fatturazione | Due passi della procedura, presenti solo dove le funzioni sono attive | Procedura «Aggiungi immobile» | gestore, amministratore | Su attivazione | Vedi [[alloggiati-istat]] e [[fisco-documenti]] |
@@ -79,13 +79,13 @@ La **scheda di sicurezza** (estintori e rilevatori) è un tuo obbligo di legge, 
 Con la nuova navigazione, se apri anche Amministrazione, sopra l'elenco trovi due viste: «Elenco» (questa pagina) e «Responsabili e accessi», che apre Amministrazione › Immobili con responsabile e accesso di ogni immobile.
 
 
-Nell’elenco la foto compare solo da 768 px in su, quando è disponibile. Su telefono lo spazio è dedicato al nome e all’indirizzo. Altrimenti il nome e l’indirizzo occupano lo spazio libero. La scheda mostra il prossimo passo sopra il riepilogo. Se mancano requisiti di attivazione, usa l’azione proposta per riprendere la procedura.
+Sul telefono ogni casa è una riga compatta: codice breve, nome, una riga di dettaglio e stato. Le azioni sono nel menu «…». Se mancano requisiti di attivazione, usa l’azione proposta per riprendere la procedura.
 1. Apri **Affitti brevi › Immobili**.
-2. Ogni riga mostra la foto, il nome e dove si trova la casa; poi lo stato, «Camere e ospiti» (per esempio «2 camere · 4 ospiti»; un monolocale è «Monolocale») e il «Prezzo base» a notte. Se non hai ancora messo un prezzo leggi «Non impostato».
+2. Ogni riga mostra il codice breve, il nome e dove si trova la casa; poi lo stato (con «Manca:» e ciò che resta da completare, o da quando è in pausa), «Camere e ospiti» (per esempio «2 camere · 4 ospiti»; un monolocale è «Monolocale») e il «Prezzo base» a notte. Se non hai ancora messo un prezzo leggi «Non impostato».
 3. Con il tuo channel manager collegato compare anche la colonna «Canali». Se non c'è ancora una pubblicazione leggi «Non pubblicato».
-4. Per filtrare usa i riquadri «Tutti», «Attivi», «Da completare» (con l'indicazione «Non possono ancora ricevere prenotazioni») e «In pausa». Puoi anche scrivere in «Cerca per nome, città o indirizzo» e scegliere una «Città».
+4. Per filtrare usa i riquadri «Tutti», «Attivi», «Da completare» (con l'indicazione «Non possono ancora ricevere prenotazioni») e «In pausa»; dove la funzione è attiva c'è anche «Archiviati». Puoi anche scrivere in «Cerca per nome, città o indirizzo» e scegliere una «Città».
 5. Premi il nome della casa: si apre un pannello con i dati chiave (indirizzo, CIN, prezzo base, spazi, prenotazioni) e il pulsante «Completa l'attivazione» se serve.
-6. Il pulsante di ogni riga dipende dallo stato: «Completa» per una casa da completare o sospesa, «Riattiva» per una casa in pausa, «Apri calendario» per una casa attiva. Gli altri comandi sono nel menu «⋯»: «Scheda completa», «Modifica», «Richiedi intervento», «Metti in pausa», «Elimina immobile».
+6. Il pulsante di ogni riga dipende dallo stato: «Completa» per una casa da completare o sospesa, «Riattiva» per una casa in pausa, «Apri calendario» per una casa attiva. Gli altri comandi sono nel menu «⋯»: «Richiedi intervento», «Scheda completa», «Modifica», «Metti in pausa», «Elimina immobile».
 
 > **Nota:** se l'elenco non si carica vedi «Impossibile caricare gli immobili»: premi il pulsante per riprovare.
 
@@ -130,18 +130,18 @@ Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'ele
 
 ### Leggere la scheda di un immobile
 1. Dall'elenco premi il nome e poi «Scheda completa», oppure apri il menu «⋯» della riga.
-2. In alto vedi il nome, lo stato e l'indirizzo. Sotto, una striscia con la foto di copertina e i numeri della casa, ognuno con la sua icona colorata: camere, bagni, ospiti al massimo, tariffa a notte e prossimo arrivo. La striscia resta uguale in tutte le schede.
-3. «Cosa fare ora», in cima a **Panoramica** su uno sfondo del suo colore, è il riquadro che ti dice il prossimo passo: «Completa l'attivazione» (con «Mancano:» e l'elenco), «Manca il codice CIN», «Il CIN non è nel formato ufficiale», «Aggiungi le foto», «L'immobile è in pausa», «L'immobile è sospeso» oppure «Tutto in ordine» con il prossimo arrivo.
-4. Le schede sono in fila sotto la striscia e il loro contenuto occupa tutta la larghezza: **Panoramica** (a sinistra la galleria delle foto, con la foto grande e le successive accanto, poi «Descrizione» con le regole della casa e «Servizi»; a destra «Dati dell'immobile», «Prezzi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), **Foto**, **Prenotazioni e interventi** (i numeri delle prenotazioni, «Prossimi soggiorni» con chi arriva, le date, le notti e il canale, «Richieste fornitore» e «Pulizie al check-out»), **Calendari iCal** (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi [[canali-channel-manager]]) e **Documenti e adempimenti** (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
-5. Ogni riquadro ha un'icona, un titolo e i dati che contano: niente paragrafi. Il «?» accanto al titolo apre una frase di spiegazione e il link «Apri nel manuale», che porta alla sezione di questa guida che racconta tutto.
-6. Se la casa è pubblicata, «Vedi sul sito pubblico» apre la sua pagina sul tuo sito di prenotazione.
+2. In alto vedi il nome, il codice breve, lo stato («Pubblicato» quando la pagina pubblica è aperta) e, per le case in Italia, lo stato del CIN. Sotto trovi la città, il gruppo, gli ospiti e il CIN con «Modifica CIN». Accanto ci sono «Vedi sul sito pubblico», se la casa è pubblicata, e «Vedi nel planner». Il menu «…» contiene le altre azioni.
+3. «Cosa fare ora», in cima a **Panoramica**, ti dice il prossimo passo: «Completa l'attivazione» (con «Mancano:» e l'elenco), «Manca il codice CIN», «Il CIN non è nel formato ufficiale», «Aggiungi le foto», «L'immobile è in pausa», «L'immobile è sospeso» oppure «Tutto in ordine» con il prossimo arrivo. Se la casa ha adempimenti aperti c'è una sola riga: con più di uno dice quanti sono e «Apri» porta in **Adempimenti**, dove li trovi con scadenze e prossimo passo.
+4. **Panoramica** mostra a sinistra «Riepilogo prenotazioni» con i prossimi soggiorni, «Suggerimenti stagionali» e «Stato della scheda»; a destra «Pulizie e interventi», «QR di benvenuto» e, per le case in Italia, «Polizia di Stato, ISTAT e imposta» e «APE». Per le case in Ticino c'è «Notifica alla polizia (Ticino)». In fondo «Altri dati dell'immobile» si apre con indirizzo, camere, prezzi, descrizione, regole e servizi. Vedi solo i riquadri attivi per la tua organizzazione e permessi dal tuo ruolo.
+5. Le altre schede sono **Foto**, **Prenotazioni e interventi** (i numeri delle prenotazioni, «Prossimi soggiorni», «Richieste fornitore» e «Pulizie al check-out»), **Calendari iCal** (si chiama «Canali OTA» dove è attiva l'integrazione diretta; qui trovi anche lo stato dei canali collegati; vedi [[canali-channel-manager]]) e **Documenti e adempimenti** (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
+6. Il «?» accanto a un titolo, dove c'è, apre una frase di spiegazione e il link «Apri nel manuale».
 7. Con il nuovo menu, chi amministra l'agenzia trova in alto «Configura l'immobile» e in **Panoramica** la card «Stato della scheda»: ogni sezione della scheda con il suo stato e «Configura», che apre quella sezione in **Impostazioni**. Qui non si modifica nulla: la configurazione resta nella scheda. Nella sezione «Generale» della scheda scegli anche la «Tipologia»; «Stato» è mostrato in sola lettura. Gli orari «Arrivo dalle», «Check-in fino alle» e «Partenza entro le» mostrano la provenienza («Valore dell'agenzia» o «Personalizzato»): con «Personalizza» scegli l'orario di questo immobile, con «Torna al valore dell'agenzia» lo togli. «Check-in fino alle» deve essere dopo «Arrivo dalle»: altrimenti la scheda lo segnala sotto il campo e non salva.
 8. Quando la funzione è attiva, in «Generale» trovi anche «Codice regionale (facoltativo)» (il CIN non si ricava mai da qui), «Occupazione standard» (gli ospiti inclusi nel prezzo base), «Minima» e «Massima», «Arrivo tardi fino alle» e «Supplemento per arrivo tardi». L'occupazione minima non supera la standard e nessuna supera la massima. «Arrivo tardi fino alle» deve essere dopo «Check-in fino alle». Se l'immobile non ha un arrivo tardi suo, la scheda mostra quello dell'agenzia con «(predefinito dell'agenzia)»: l'agenzia lo imposta in **Impostazioni › Immobili e annunci › Valori predefiniti** e lo salva con la barra in basso; «Personalizza» lo cambia solo per questo immobile. Il supplemento si sceglie tra i supplementi dell'agenzia attivi su questo immobile: si creano e si modificano in **Impostazioni › Ospiti › Supplementi** («Configura in Impostazioni»). Se un valore non va bene, la scheda lo dice sotto il campo e non salva.
 
 ### Duplicare un immobile
 **Ti serve:** il permesso di modifica degli immobili e la funzione attiva per la tua organizzazione.
-1. Apri la scheda dell'immobile in **Impostazioni › Immobili e annunci** e premi «…» in alto, poi **«Duplica»**.
-2. Il nome è già «[nome] (copia)»: cambialo se vuoi.
+1. Apri la scheda dell'immobile e premi «…» in alto, poi **«Duplica»**. Trovi la stessa azione in **Impostazioni › Immobili e annunci**.
+2. Il nome è già «[nome] (copia)»: cambialo se vuoi, ma deve essere diverso da quello dell'originale.
 3. In «Interno o unità» scrivi un interno diverso da quello dell'originale: due immobili attivi non possono avere lo stesso indirizzo e lo stesso interno.
 4. Premi «Duplica». Si apre la scheda del nuovo immobile, che resta da completare: CIN, codice regionale, foto, dati catastali e fiscali, guida della casa, codici di accesso, canali, calendari iCal, prenotazioni e proprietari non si copiano.
 
@@ -151,9 +151,9 @@ Errori comuni:
 
 ### Archiviare e ripristinare un immobile
 **Ti serve:** il permesso di modifica degli immobili e la funzione attiva per la tua organizzazione.
-1. Nella scheda dell'immobile in **Impostazioni** premi «…» e poi **«Archivia»**, e conferma. L'immobile esce dagli elenchi e dal sito di prenotazione; lo storico resta e la scheda mostra «Archiviato».
+1. Nella scheda dell'immobile premi «…» e poi **«Archivia»**, e conferma. L'immobile esce dagli elenchi e dal sito di prenotazione; lo storico resta e la scheda mostra «Archiviato».
 2. Non si archivia un immobile con una prenotazione il cui check-out non è ancora passato o con un contratto di locazione non ancora scaduto: la finestra ti dice quale dei due blocca.
-3. Per vedere gli immobili archiviati apri **Immobili** e premi **«Archiviati»**. «Ripristina» sulla riga, o «…» › «Ripristina» nella scheda, lo riporta negli elenchi.
+3. Per vedere gli immobili archiviati apri **Immobili** e scegli il filtro **«Archiviati»**. La riga apre la scheda. Premi «Ripristina» sulla riga (sul telefono nel menu «…») o in alto nella scheda, e conferma: l'immobile torna negli elenchi con i suoi dati e il suo storico.
 
 #### Gestire le foto dalla scheda
 1. Apri la scheda **Foto**.
@@ -163,7 +163,7 @@ Errori comuni:
 
 ### Esportare gli immobili
 **Ti serve:** la funzione attiva per la tua organizzazione.
-1. Apri **Immobili** e premi «⋯» in alto (sul telefono «+»), poi **«Esporta»**.
+1. Apri **Immobili** e premi **«Esporta»** in alto (sul telefono **«Esporta CSV»** sotto l'elenco).
 2. Si scarica il file `immobili-AAAA-MM-GG.csv` (separatore punto e virgola), da aprire con un foglio di calcolo. Contiene gli immobili che puoi vedere, archiviati compresi: nome, codice breve, gruppo, tipologia, stato, indirizzo, CIN e il suo stato, codice regionale, capienze, camere, orari, arrivo tardi (con l'indicazione se è dell'immobile o dell'agenzia), valuta e fuso orario.
 3. Se lo scaricamento non riesce compare un avviso: riprova.
 
@@ -225,7 +225,7 @@ Verso l'affitto breve: fino alla data contratti e canoni restano come sono; dal 
 ### Stampare il QR di benvenuto
 Su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]). **Ti serve:** il permesso di modifica degli immobili.
 1. Apri la scheda dell'immobile: in **Panoramica** c'è il riquadro «QR di benvenuto». Se la casa non ne ha ancora uno vedi «Per questa casa non c'è ancora un QR di benvenuto»: premi «Crea il QR».
-2. Premi «Stampa il cartello»: si apre un foglio pronto con il codice e una riga in italiano e in inglese (se il browser lo blocca, consenti le finestre). L'icona di copia accanto all'indirizzo copia il link della pagina di benvenuto.
+2. Premi «Stampa il cartello»: si apre un foglio pronto con il codice e una riga in italiano e in inglese (se il browser lo blocca, consenti le finestre). «Copia» accanto al link copia il link della pagina di benvenuto.
 3. Metti il cartello in casa. Chi lo inquadra apre la pagina di benvenuto, può lasciarti un contatto e scegliere se ricevere le tue offerte. Per l'ospite è facoltativo e non cambia il suo soggiorno.
 4. Per sostituire il codice premi «Crea un nuovo QR» e conferma con «Sì, crea un nuovo QR»: **quello stampato prima smette di funzionare subito** e va sostituito in casa.
 

@@ -21,7 +21,7 @@ import { houseGuidePath } from '@/features/properties/properties-paths';
 import { canOpenHouseGuide } from '@/features/settings/property-settings-options';
 import type { Property } from '@/types';
 import type { PropertyCompleteness } from '@/types/property-sheet.types';
-import { SHEET_SECTIONS, isSheetSection, propertySheetPath, sectionState, type SheetSectionSlug } from './property-sheet-model';
+import { SHEET_SECTIONS, isSheetSection, propertySheetPath, sectionState, sheetSectionLabelKey, type SheetSectionSlug } from './property-sheet-model';
 import { SheetGeneralSection } from './sheet-general-section';
 import { SheetComplianceSection } from './sheet-compliance-section';
 import { SheetEditorSection } from './sheet-editor-section';
@@ -68,7 +68,7 @@ function PropertySheet({ property, completeness, section }: { property: Property
   const groups = usePropertyGroups(flags.plannerCompact);
   const group = groups.data?.find((item) => item.id === property.groupId);
   const current = SHEET_SECTIONS.find((item) => item.slug === section)!;
-  const sectionTitle = t(`propertySheet.sections.${section}`);
+  const sectionTitle = t(sheetSectionLabelKey(section));
   usePageTitle(`${sectionTitle} · ${property.name}`);
   const cinValid = isValidCin(property.cinCode);
   const canWrite = hasPermission('short-rent', 'property.write');
@@ -132,7 +132,7 @@ function PropertySheet({ property, completeness, section }: { property: Property
                     )}
                   >
                     <NavIcon name={item.icon} className="size-4 shrink-0" />
-                    <span className="min-w-0 flex-1">{t(`propertySheet.sections.${item.slug}`)}</span>
+                    <span className="min-w-0 flex-1">{t(sheetSectionLabelKey(item.slug))}</span>
                     <SectionStatus status={state.status} count={state.count} missing={state.missing.length} />
                   </Link>
                   {item.slug === 'access' && houseGuide && (
@@ -162,7 +162,7 @@ function PropertySheet({ property, completeness, section }: { property: Property
             data-testid="property-sheet-select"
           >
             {SHEET_SECTIONS.flatMap((item) => [
-              <option key={item.slug} value={item.slug}>{t(`propertySheet.sections.${item.slug}`)}</option>,
+              <option key={item.slug} value={item.slug}>{t(sheetSectionLabelKey(item.slug))}</option>,
               ...(item.slug === 'access' && houseGuide ? [<option key={HOUSE_GUIDE_OPTION} value={HOUSE_GUIDE_OPTION}>{t('propertySheet.houseGuide')}</option>] : []),
             ])}
           </select>
