@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarActivityLayer } from '@/features/bookings/components/calendar-activities';
 import { timelineQuery } from '@/features/bookings/lib/host-timeline';
@@ -22,6 +22,7 @@ export type WorkPick =
   | { kind: 'activity'; activity: CalendarActivity };
 
 interface HomeWorkProps {
+  children: ReactNode;
   today: DashboardToday;
   rows: readonly HomeRow[];
   propertyId: string;
@@ -41,7 +42,7 @@ interface HomeWorkProps {
  * «Su cosa lavorare», «Di cosa si tratta» and the week of the Planner share one choice: what is picked in one is lit in the others, and
  * a bar of the week narrows the work to its booking.
  */
-export function HomeWork({ today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment, assignCleaning, onlyCheckIn, onClearCheckIn }: HomeWorkProps) {
+export function HomeWork({ children, today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment, assignCleaning, onlyCheckIn, onClearCheckIn }: HomeWorkProps) {
   const { t, i18n } = useTranslation();
   const [pick, setPick] = useState<WorkPick | null>(null);
   const query = useMemo(() => timelineQuery(today.today, WEEK_DAYS, propertyId), [today.today, propertyId]);
@@ -109,6 +110,7 @@ export function HomeWork({ today, rows, propertyId, phone, allHref, canReadPrope
       </div>
       {phone ? <WorkContext subject={subject} today={today} calendar={calendar.data} onClose={clear} phone /> : null}
       {stayJourney ? <StayTaskPanel tasks={stayTasks} /> : null}
+      {children}
       <CalendarActivityLayer
         enabled={canReadProperties}
         query={{ from: query.from, to: addDays(query.from, WEEK_DAYS - 1), propertyId: propertyId || undefined }}

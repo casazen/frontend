@@ -129,7 +129,11 @@ describe('Cruscotto with dashboardPlanner', () => {
     expect(await within(dueToday).findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi')).toBeInTheDocument();
     expect(within(dueToday).getByTestId('home-work-reason')).toHaveTextContent("Servono i dati dell'ospite per la schedina Alloggiati. Entro oggi alle 17:30");
     expect(within(screen.getByTestId('home-work-later')).getByText(/Alloggiati Web da inviare: Moreau Test/)).toBeInTheDocument();
-    expect(screen.getByTestId('home-today')).toBeInTheDocument();
+    const agenda = screen.getByTestId('home-today');
+    const week = screen.getByTestId('home-week');
+    expect(screen.getByTestId('home-work').compareDocumentPosition(agenda)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(agenda.compareDocumentPosition(week)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(week).queryByTestId('home-week-legend')).not.toBeInTheDocument();
     expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
   });
 
