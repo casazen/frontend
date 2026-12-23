@@ -55,7 +55,7 @@ interface RateRow {
 
 /** The rates of a comune often differ by season or category: each one is a row, with its own nights and exemptions. */
 function rateRows(comuni: ComuneInUse[]): RateRow[] {
-  return comuni.flatMap((comune) => comune.rates.length > 0 ? comune.rates.map((rate) => ({ comune, rate })) : [{ comune, rate: null }]);
+  return comuni.flatMap<RateRow>((comune) => comune.rates.length > 0 ? comune.rates.map((rate) => ({ comune, rate })) : [{ comune, rate: null }]);
 }
 
 function RatesCard({ comuni }: { comuni: ComuneInUse[] }) {
