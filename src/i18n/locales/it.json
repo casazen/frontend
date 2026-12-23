@@ -2766,7 +2766,14 @@
       "create": "Invia invito e genera QR",
       "expires": "Invito personale valido fino al {{date}}.",
       "qrTitle": "Crea la tua agenzia su CasaZen",
-      "personalQr": "QR personale, riservato all’email invitata. Il destinatario crea una nuova agenzia e ne diventa amministratore."
+      "personalQr": "QR personale, riservato all’email invitata. Il destinatario crea una nuova agenzia e ne diventa amministratore.",
+      "email": "Email",
+      "listTitle": "Inviti inviati",
+      "count_one": "{{count}} invito",
+      "count_other": "{{count}} inviti",
+      "emptyDescription": "Gli inviti che invii appariranno qui con il loro stato.",
+      "qrPage": "QR di invito · fornitori e host",
+      "expiresShort": "scade il {{date}}"
     },
     "dashboard": {
       "short": {
@@ -3546,7 +3553,6 @@
         "categories": "Categorie e comuni",
         "status": "Stato",
         "openRequests": "Richieste aperte",
-        "actions": "Azioni",
         "registeredOn": "Registrato il {{date}}",
         "suspendedOn": "Sospeso il {{date}}"
       },
@@ -3620,8 +3626,14 @@
         "searchError": "Ricerca non riuscita.",
         "publish": "Pubblica nel marketplace",
         "unpublish": "Rimuovi dal marketplace",
-        "updateError": "Impossibile aggiornare il marketplace."
-      }
+        "updateError": "Impossibile aggiornare il marketplace.",
+        "title": "Marketplace CasaZen"
+      },
+      "emptyDescription": "I fornitori registrati su CasaZen appariranno qui.",
+      "count_one": "{{count}} fornitore",
+      "count_other": "{{count}} fornitori",
+      "openRequestsShort_one": "{{count}} richiesta aperta",
+      "openRequestsShort_other": "{{count}} richieste aperte"
     },
     "inviteQr": {
       "title": "QR di invito",
@@ -3636,7 +3648,7 @@
       },
       "host": {
         "title": "Invito host",
-        "description": "Apre la registrazione host: sceglie affitti brevi o lunghi e crea subito il primo immobile.",
+        "description": "Apre la registrazione host: sceglie gli affitti brevi e crea subito il primo immobile.",
         "printSubtitle": "Affitti la tua casa? Inquadra e inizia a gestirla con CasaZen."
       },
       "qrAlt": "Codice QR: {{title}}",
@@ -3645,7 +3657,9 @@
       "copy": "Copia link",
       "copied": "Link copiato.",
       "copyError": "Impossibile copiare il link.",
-      "popupBlocked": "Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito e riprova."
+      "popupBlocked": "Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito e riprova.",
+      "campaignTitle": "Campagna",
+      "printText": "Testo di stampa: «{{text}}»"
     },
     "invites": {
       "title": "Inviti",
@@ -3686,20 +3700,12 @@
       "monthTotal": "Totale del mese"
     },
     "serviceDisputes": {
-      "title": "Contestazioni sui servizi",
-      "description": "Esamina le segnalazioni e la risposta del fornitore. Decidi entro la scadenza indicata e verifica l’importo rimborsabile per ciascun pagamento.",
-      "filter": {
-        "label": "Quali contestazioni",
-        "open": "Da decidere",
-        "all": "Tutte"
-      },
+      "title": "Contestazioni",
+      "description": "Le segnalazioni sui lavori dei fornitori. Decidi entro la scadenza.",
       "loadError": "Impossibile leggere le contestazioni.",
       "retry": "Riprova",
       "empty": "Nessuna contestazione.",
       "emptyOpen": "Nessuna contestazione da decidere.",
-      "previous": "Pagina prima",
-      "next": "Pagina dopo",
-      "page": "Pagina {{page}} di {{pages}}",
       "open": "Apri",
       "overdue": "In ritardo",
       "openedByCasaZen": "Aperta da CasaZen",
@@ -3707,13 +3713,12 @@
       "table": {
         "openedAt": "Aperta il",
         "supplier": "Fornitore",
-        "reason": "Motivo",
         "status": "Stato",
         "refundable": "Rimborsabile",
-        "actions": "Azioni",
         "aiProposal": "Proposta AI",
-        "confidence": "Fiducia",
-        "request": "Richiesta"
+        "request": "Richiesta",
+        "decisionDue": "Decidi entro",
+        "paid": "Pagato"
       },
       "status": {
         "AwaitingSupplier": "Attende il fornitore",
@@ -3738,10 +3743,7 @@
         "supplierHasTime": "Il fornitore può rispondere fino al {{when}}: prima di allora non si decide.",
         "noReply": "Il fornitore non ha risposto.",
         "adminNote": "Nota interna",
-        "refundDone": "Rimborso di {{amount}} eseguito.",
-        "refundPending": "Rimborso di {{amount}} in corso.",
         "titleWith": "Contestazione · {{service}}",
-        "supplierLine": "Fornitore: {{supplier}}",
         "request": "Richiesta: {{service}} · stato {{status}} · n. {{id}}",
         "reason": "Motivo:",
         "asks": "Chiede: {{ask}}.",
@@ -3753,20 +3755,17 @@
           "none": "Il cliente non ha ancora risposto alla proposta.",
           "accepted": "Il cliente ha accettato il {{when}}: il fornitore torna a sistemare.",
           "declined": "Il cliente ha rifiutato il {{when}}: preferisce che decida CasaZen."
-        }
+        },
+        "eyebrow": "Contestazione {{id}}",
+        "amounts": "Importi e scadenze",
+        "refundableNoGuarantee": "Rimborsabile ora (senza garanzia)",
+        "commission": "Commissione CasaZen",
+        "whatHappens": "Cosa succede ai {{amount}}"
       },
       "resolve": {
         "legend": "Decisione",
-        "for_customer": {
-          "label": "Dai ragione al cliente",
-          "hint": "Il cliente riceve il rimborso indicato; il fornitore riceve il resto del suo prezzo."
-        },
-        "for_supplier": {
-          "label": "Dai ragione al fornitore",
-          "hint": "Il fornitore viene pagato al prossimo giro dei pagamenti, il cliente non riceve rimborsi."
-        },
         "outcomeRequired": "Scegli una decisione.",
-        "amount": "Rimborso al cliente ({{currency}})",
+        "amount": "Rimborso ({{currency}})",
         "amountHint": "Al massimo {{max}}.",
         "amountHintGuarantee": "Al massimo {{max}}, il prezzo del fornitore: la garanzia resta a CasaZen.",
         "amountProblem": {
@@ -3776,28 +3775,33 @@
         "note": "Nota interna (facoltativa)",
         "noteHint": "Resta a CasaZen: non la vedono né il cliente né il fornitore.",
         "noteTooLong": "La nota può avere al massimo 1000 caratteri.",
-        "send": "Conferma la decisione",
         "done": "Decisione registrata.",
         "error": "Impossibile registrare la decisione.",
         "confirm": {
           "title": "Confermi la decisione?",
-          "for_customer": "Il cliente riceve un rimborso di {{amount}} tramite Stripe; {{supplier}} riceve il resto del suo prezzo. La decisione è definitiva.",
-          "for_supplier": "{{supplier}} viene pagato al prossimo giro dei pagamenti e il cliente non riceve rimborsi. La decisione è definitiva.",
-          "yes": "Sì, conferma",
-          "back": "Torna indietro"
-        }
+          "for_customer": "{{payer}} riceve {{amount}} e {{supplier}} {{rest}}. La decisione è definitiva.",
+          "for_supplier": "{{supplier}} riceve {{rest}} e {{payer}} non riceve rimborsi. La decisione è definitiva.",
+          "back": "Torna indietro",
+          "payer": "Il cliente",
+          "refund": "Rimborsa {{amount}}",
+          "noRefund": "Conferma, nessun rimborso"
+        },
+        "partial": {
+          "label": "Rimborso parziale",
+          "hint": "Il fornitore riceve il resto del suo prezzo."
+        },
+        "total": {
+          "label": "Rimborso totale, {{amount}}",
+          "hint": "Il fornitore non viene pagato.",
+          "hintGuarantee": "Il fornitore non viene pagato. La garanzia resta a CasaZen."
+        },
+        "none": {
+          "label": "Nessun rimborso",
+          "hint": "Il fornitore riceve {{amount}}."
+        },
+        "preview": "Con questa decisione",
+        "continue": "Continua"
       },
-      "reply": "Risposta del fornitore",
-      "balance": "Pagamento di {{amount}} · Rimborsabile {{remaining}}",
-      "pay": "A favore del fornitore",
-      "full": "Rimborsa il saldo",
-      "amount": "Importo in euro",
-      "partial": "Rimborso parziale",
-      "confirm": "Confermi la decisione?",
-      "confirmRefund": "Per il servizio di {{name}}, Stripe riceverà una richiesta di rimborso di {{amount}}. La decisione è definitiva.",
-      "confirmPay": "Il pagamento a {{name}} riprenderà dopo il termine per le contestazioni. La decisione è definitiva.",
-      "save": "Conferma decisione",
-      "saved": "Decisione registrata.",
       "tabs": {
         "to_decide": "Da decidere",
         "ai": "Decise dall’AI",
@@ -3847,7 +3851,7 @@
         "afterReply": "Dopo la risposta, entro le {{time}}",
         "saved": "Impostazioni dell’AI salvate.",
         "settings": {
-          "title": "Prima valutazione AI",
+          "title": "Decisioni dell’AI",
           "loadError": "Impossibile leggere le impostazioni dell’AI.",
           "explain": "L’AI legge la segnalazione, la risposta del fornitore e i fatti della prova del lavoro (la lista con gli orari, gli orari delle foto, il resoconto) e propone una decisione con un motivo. Non vede le foto né i dati di pagamento. Decide da sola solo sopra la soglia; sotto, la proposta arriva a voi.",
           "review_one": "Una decisione automatica diventa definitiva dopo {{count}} ora: fino ad allora cliente e fornitore possono chiedere che la riveda una persona.",
@@ -3888,7 +3892,59 @@
         "hostUnknown": "Host",
         "private": "Cliente privato",
         "privateNamed": "Cliente privato: {{name}}"
-      }
+      },
+      "decideBy": "Decidi entro {{when}}",
+      "afterSupplier": "Risposta entro {{when}}",
+      "refunding": "Rimborso in corso",
+      "notice": {
+        "awaitingSupplier": {
+          "title": "Non puoi ancora decidere",
+          "text": "Il fornitore può rispondere fino a {{when}}. Se non risponde, la contestazione passa a voi."
+        },
+        "decide": {
+          "title": "Decidi entro {{when}}",
+          "text": "Puoi rimborsare al massimo {{amount}}."
+        },
+        "overdue": {
+          "title": "In ritardo: era da decidere entro {{when}}",
+          "text": "Decidi appena puoi. Puoi rimborsare al massimo {{amount}}."
+        },
+        "refunding": {
+          "title": "Stripe sta eseguendo il rimborso di {{amount}}",
+          "text": "Il fornitore viene pagato solo dopo che il rimborso è riuscito."
+        },
+        "refundFailed": {
+          "title": "Stripe ha rifiutato il rimborso di {{amount}}",
+          "text": "I soldi sono ancora da CasaZen e il fornitore non è stato pagato. Il motivo è nei movimenti."
+        },
+        "refundAndPayment": {
+          "title": "Rimborso e pagamento riusciti",
+          "text": "{{amount}} al cliente e {{rest}} al fornitore. Non resta nulla da fare."
+        },
+        "fullRefund": {
+          "title": "Rimborso totale riuscito",
+          "text": "{{amount}} al cliente. A CasaZen restano {{kept}}. Nessun trasferimento al fornitore."
+        },
+        "refunded": {
+          "title": "Rimborso di {{amount}} riuscito",
+          "text": "Il resto va al fornitore al prossimo giro dei pagamenti."
+        },
+        "supplierPaid": {
+          "title": "Il fornitore è stato pagato",
+          "text": "{{rest}} al fornitore. Nessun rimborso al cliente."
+        },
+        "supplierNext": {
+          "title": "Decisa per il fornitore",
+          "text": "Il fornitore viene pagato al prossimo giro dei pagamenti. Nessun rimborso al cliente."
+        },
+        "withdrawn": {
+          "title": "Segnalazione ritirata",
+          "text": "Il cliente l’ha ritirata: non c’è nulla da decidere."
+        }
+      },
+      "count_one": "{{count}} contestazione",
+      "count_other": "{{count}} contestazioni",
+      "emptyDescription": "Le segnalazioni sui lavori dei fornitori appariranno qui."
     },
     "integrations": {
       "description": "Lo stato dei servizi esterni e delle funzioni attive.",
@@ -4099,7 +4155,7 @@
       },
       "guide": {
         "support": "Apri il numero dei membri per verificare gli utenti del workspace. Prima di modificare il piano controlla cliente, piano pagato e accesso effettivo. Nelle richieste di assistenza verifica l’esito e lascia una nota quando serve.",
-        "suppliers": "Controlla lo stato del fornitore e lo storico delle sospensioni. Nelle contestazioni verifica la scadenza, leggi entrambe le versioni e controlla la somma rimborsabile prima della decisione.",
+        "suppliers": "Controlla lo stato del fornitore e lo storico delle sospensioni. Nelle contestazioni verifica la scadenza, leggi entrambe le versioni e controlla la somma rimborsabile prima della decisione. In Pagamenti segui ogni pagamento dei servizi e, prima di un rimborso, controlla importo e destinatario.",
         "fiscal": "Le fatture di CasaZen sono separate dal servizio SDI dei clienti. Verifica emittente, documento e ultimo esito prima di un nuovo invio. Se arrivi da un workspace, controlla il filtro attivo.",
         "rules": "Per un CIN mancante apri l’elenco filtrato dalla panoramica. Per le regole territoriali verifica località, fonte e data di validità prima di modificare i dati.",
         "operations": "Apri i processi non riusciti e verifica l’ultima esecuzione. Dopo aver controllato le integrazioni, aggiorna i risultati. Le impostazioni della piattaforma sono distinte dal profilo personale.",
@@ -4173,6 +4229,206 @@
       "keySetOn": "Impostata il {{date}}",
       "remove": "Rimuovi chiave",
       "replace": "Sostituisci"
+    },
+    "servicePayments": {
+      "title": "Pagamenti",
+      "description": "Elenco dei fornitori e pagamenti.",
+      "request": "Richiesta {{id}}",
+      "eyebrow": "Pagamento {{id}}",
+      "panelTitle": "Pagamento · {{name}}",
+      "supplier": "Fornitore",
+      "created": "Creato",
+      "returned": "tornati {{amount}}",
+      "commission": "Commissione CasaZen",
+      "open": "Apri",
+      "retry": "Riprova",
+      "openStripe": "Apri in Stripe",
+      "openDisputes": "Vai alle contestazioni",
+      "openSupplier": "Apri il fornitore",
+      "count_one": "{{count}} pagamento",
+      "count_other": "{{count}} pagamenti",
+      "empty": "Nessun pagamento",
+      "emptyDescription": "I pagamenti dei servizi dei fornitori appariranno qui.",
+      "noResults": "Nessun pagamento corrisponde ai filtri.",
+      "loadError": "Impossibile caricare i pagamenti.",
+      "detailError": "Impossibile caricare il pagamento.",
+      "group": {
+        "all": "Tutti",
+        "check": "Da controllare",
+        "held": "Trattenuti",
+        "paid": "Pagati",
+        "refunded": "Rimborsati"
+      },
+      "table": {
+        "request": "Richiesta",
+        "status": "Stato",
+        "paid": "Pagato",
+        "refunded": "Rimborsato",
+        "supplier": "Al fornitore",
+        "casazen": "Sul conto CasaZen"
+      },
+      "late": {
+        "label": "Ritardo del pagamento",
+        "yes": "In ritardo",
+        "no": "In tempo"
+      },
+      "status": {
+        "Requested": "Da pagare",
+        "Processing": "Pagamento in corso",
+        "Authorized": "Importo bloccato",
+        "Paid": "Pagato al fornitore",
+        "Failed": "Pagamento non riuscito",
+        "Canceled": "Annullato",
+        "PartiallyRefunded": "Rimborsato in parte",
+        "Refunded": "Rimborsato",
+        "NeedsReview": "Da controllare",
+        "Held": "Trattenuto da CasaZen",
+        "Released": "Pagato al fornitore",
+        "Disputed": "Fermo · contestato",
+        "TransferFailed": "Trasferimento in attesa",
+        "CardDispute": "Contestato dalla banca",
+        "RefundFailed": "Rimborso non riuscito",
+        "unknown": "Stato non riconosciuto"
+      },
+      "split": {
+        "title": "Dove sono i {{amount}}",
+        "refunded": "Rimborsati al cliente",
+        "supplier": "Trasferiti al fornitore",
+        "casazen": "Restano a CasaZen",
+        "onAccount": "Sul conto Stripe di CasaZen",
+        "total": "Totale pagato"
+      },
+      "movements": {
+        "title": "Movimenti",
+        "none": "Ancora nessun movimento.",
+        "authorized": "Importo bloccato sulla carta",
+        "charged": "Addebito sulla carta",
+        "offline": "Pagamento fuori da CasaZen",
+        "refund": "Rimborso al cliente",
+        "transfer": "Trasferimento al fornitore",
+        "cardDispute": "Contestazione della banca",
+        "from": "dal {{when}}",
+        "attempts_one": "{{count}} tentativo",
+        "attempts_other": "{{count}} tentativi",
+        "state": {
+          "done": "Riuscito",
+          "authorized": "Autorizzato",
+          "waiting": "In attesa",
+          "planned": "Programmato"
+        },
+        "refundState": {
+          "Succeeded": "Riuscito",
+          "Pending": "In corso",
+          "RequiresAction": "Richiede un’azione",
+          "Failed": "Non riuscito",
+          "Canceled": "Annullato"
+        },
+        "cardDisputeState": {
+          "toAnswer": "Da rispondere",
+          "underReview": "In esame",
+          "won": "Vinta",
+          "lost": "Persa",
+          "closed": "Chiusa"
+        }
+      },
+      "ids": {
+        "title": "Riferimenti",
+        "paymentId": "ID pagamento",
+        "refundId": "ID rimborso",
+        "transferId": "ID trasferimento",
+        "disputeId": "ID contestazione della banca",
+        "account": "Conto del fornitore",
+        "request": "ID richiesta"
+      },
+      "notice": {
+        "fine": {
+          "title": "Tutto regolare",
+          "text": "Il pagamento è arrivato al fornitore."
+        },
+        "held": {
+          "title": "Soldi trattenuti da CasaZen",
+          "text": "Il trasferimento al fornitore parte da solo dal {{when}}, se nessuno contesta."
+        },
+        "heldNoDate": {
+          "title": "Soldi trattenuti da CasaZen",
+          "text": "Il trasferimento al fornitore parte da solo dopo la fine del servizio, se nessuno contesta."
+        },
+        "disputed": {
+          "title": "C’è una segnalazione aperta",
+          "text": "I soldi restano da CasaZen finché la contestazione non è decisa."
+        },
+        "refundFailed": {
+          "title": "Stripe ha rifiutato il rimborso di {{amount}}",
+          "text": "I soldi sono ancora da CasaZen e il fornitore non è stato pagato.",
+          "next": "Controlla il motivo in Stripe, poi invialo di nuovo."
+        },
+        "refundPending": {
+          "title": "Rimborso di {{amount}} in corso",
+          "text": "Stripe lo sta eseguendo: non serve inviarlo di nuovo."
+        },
+        "accountNotReady": {
+          "title": "Il conto Stripe del fornitore non è pronto",
+          "text": "CasaZen riprova da sola."
+        },
+        "transferFailed": {
+          "title": "Il trasferimento al fornitore non è riuscito",
+          "text": "CasaZen riprova da sola. Il motivo di Stripe è nei movimenti."
+        },
+        "nextAttempt": "Prossimo tentativo: {{when}}.",
+        "needsReview": {
+          "title": "Controlla questo pagamento",
+          "text": "CasaZen non è riuscita a chiuderlo da sola: confrontalo con Stripe."
+        },
+        "cardDispute": {
+          "title": "Rispondi in Stripe",
+          "text": "Il titolare della carta ha contestato l’addebito con la sua banca. È diverso da una segnalazione su CasaZen."
+        },
+        "cardDisputeReview": {
+          "title": "La banca sta esaminando la contestazione",
+          "text": "Il titolare della carta ha contestato l’addebito con la sua banca. Non serve fare altro per ora."
+        },
+        "failed": {
+          "title": "Il pagamento non è riuscito",
+          "text": "Nessuna somma è stata addebitata."
+        }
+      },
+      "refund": {
+        "open": "Rimborsa…",
+        "again": "Invia di nuovo",
+        "title": "Rimborsa il cliente",
+        "description": "I soldi tornano a {{payer}} sulla carta usata per pagare.",
+        "payer": "chi ha pagato",
+        "keepCommission": "CasaZen trattiene la commissione",
+        "amount": "Rimborso ({{currency}})",
+        "max": "Al massimo {{max}}.",
+        "invalid": "Scrivi un importo valido, per esempio 45 o 45,50.",
+        "tooMuch": "Il rimborso non può superare {{max}}.",
+        "reason": "Motivo (facoltativo)",
+        "continue": "Continua",
+        "back": "Torna indietro",
+        "cancel": "Annulla",
+        "confirmTitle": "Rimborsi {{amount}}?",
+        "confirmText": "{{payer}} riceve {{amount}} tramite Stripe. Il pagamento è di {{supplier}}. L’operazione non si può annullare.",
+        "send": "Rimborsa {{amount}}",
+        "succeeded": "Rimborso di {{amount}} riuscito.",
+        "pending": "Rimborso di {{amount}} in corso: Stripe lo sta eseguendo.",
+        "refused": "Stripe ha rifiutato il rimborso di {{amount}}. Nessuna somma è stata restituita.",
+        "unknown": "Non sappiamo se il rimborso è partito. Controlla i movimenti prima di inviarlo di nuovo.",
+        "error": "Rimborso non inviato."
+      },
+      "export": {
+        "open": "Esporta il mese",
+        "title": "Esporta i pagamenti di un mese",
+        "description": "Un file CSV con le commissioni sugli incassi e sui rimborsi del mese scelto.",
+        "month": "Mese",
+        "submit": "Scarica CSV",
+        "error": "Impossibile esportare il mese."
+      }
+    },
+    "copyId": {
+      "label": "Copia {{what}}: {{id}}",
+      "done": "Copiato.",
+      "error": "Non è stato possibile copiare."
     }
   },
   "agencyFinance": {
@@ -14790,7 +15046,6 @@
     "retry": "Riprova",
     "form": {
       "title": "Nuovo invito",
-      "email": "Email dell'host da invitare",
       "emailFriend": "Email del tuo amico",
       "message": "Messaggio (facoltativo)",
       "locale": "Lingua dell'email (facoltativa)",
@@ -21038,7 +21293,9 @@
     "crmConsents": "Consensi",
     "ownerStatement": "Estratto del proprietario",
     "payoutSchedule": "Calendario dei bonifici",
-    "propertyBalances": "Saldo per immobile"
+    "propertyBalances": "Saldo per immobile",
+    "adminServicePayments": "Pagamenti",
+    "searchStaff": "Cerca nella console staff"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -21897,19 +22154,19 @@
         "cancel": {
           "confirm": "Annulla la richiesta",
           "description": "La richiesta si chiude senza essere fatta. L'utente lo vede in Da fare. Puoi aggiungere una nota.",
-          "label": "Annulla",
+          "label": "Annulla la richiesta…",
           "title": "Annulli la richiesta?"
         },
         "done": {
           "confirm": "Segna come fatta",
           "description": "Hai fatto quello che l'utente chiedeva: la sua attività in Da fare si chiude. Puoi aggiungere una nota.",
-          "label": "Segna come fatta",
+          "label": "Segna come fatta…",
           "title": "La richiesta è fatta?"
         },
         "take": {
           "confirm": "Prendi in carico",
           "description": "La richiesta passa a «In corso» e risulta a te. Puoi aggiungere una nota per l'utente.",
-          "label": "Prendi in carico",
+          "label": "Prendi in carico…",
           "title": "Prendi in carico la richiesta?"
         }
       },
@@ -21971,9 +22228,10 @@
             "started": "Iniziato",
             "unknown": "Stato non riconosciuto",
             "verified": "Verificato"
-          }
+          },
+          "summary": "{{done}} di {{total}} fatti"
         },
-        "title": "Cosa serve per questa richiesta"
+        "title": "Cosa controllare"
       },
       "contexts": {
         "panelChannelAccess": "Accesso a un canale",
@@ -21982,17 +22240,13 @@
         "part": "Aiuto su un passo del piano",
         "unknown": "Altra richiesta"
       },
-      "copied": "Copiato",
-      "copy": "Copia",
-      "copyError": "Non è stato possibile copiare.",
-      "copyLabel": "Copia {{what}}",
       "description": "Le richieste «Fallo per me» degli utenti: prendile in carico e chiudile con una nota.",
       "detail": {
-        "description": "Cosa manca per questa richiesta e le credenziali da aprire.",
         "loadError": "Non è stato possibile caricare la richiesta.",
         "loading": "Carico la richiesta...",
         "notFound": "Questa richiesta non c'è più.",
-        "stale": "Non siamo riusciti ad aggiornare la richiesta: potrebbe non essere aggiornata."
+        "stale": "Non siamo riusciti ad aggiornare la richiesta: potrebbe non essere aggiornata.",
+        "eyebrow": "Richiesta di aiuto"
       },
       "dialogCancel": "Chiudi senza cambiare",
       "empty": "Nessuna richiesta aperta",
@@ -22004,7 +22258,7 @@
         "done": "Fatte",
         "inProgress": "In corso",
         "label": "Mostra",
-        "open": "Aperte (da prendere in carico e in corso)",
+        "open": "Aperte",
         "requested": "Da prendere in carico"
       },
       "hostSees": "L'utente vede lo stato in Da fare.",
@@ -22013,7 +22267,8 @@
         "draft": "Bozza collegata",
         "draftOf": "Bozza collegata ({{type}})",
         "org": "Organizzazione",
-        "request": "Richiesta"
+        "request": "Richiesta",
+        "title": "Identificativi"
       },
       "lastPage": "Vai all'ultima pagina",
       "listLabel": "Richieste di aiuto",
@@ -22066,7 +22321,6 @@
         }
       },
       "row": {
-        "actions": "Azioni sulla richiesta",
         "hostNote": "Nota dell'utente:",
         "note": "Nota:",
         "open": "Apri la richiesta",
@@ -22091,7 +22345,8 @@
         "done": "Fatta",
         "inProgress": "In corso",
         "requested": "Da prendere in carico",
-        "unknown": "Stato non riconosciuto"
+        "unknown": "Stato non riconosciuto",
+        "requestedShort": "Da prendere"
       },
       "title": "Richieste di aiuto",
       "updated": "Richiesta aggiornata",
@@ -22113,7 +22368,12 @@
         "replace": "Sostituisci le credenziali del pannello",
         "save": "Salva nel deposito",
         "saved": "Credenziali salvate nel deposito."
-      }
+      },
+      "copied": "Copiato",
+      "copy": "Copia",
+      "copyError": "Non è stato possibile copiare.",
+      "copyLabel": "Copia {{what}}",
+      "emptyDescription": "Le nuove richieste degli utenti compaiono qui."
     },
     "bulk": {
       "adminOnly": "Questa pagina la gestisce l'amministratore dell'organizzazione.",

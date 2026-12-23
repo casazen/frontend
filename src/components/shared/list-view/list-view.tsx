@@ -379,7 +379,7 @@ export function ListView<Row>({
         cardSelectable={selectMode}
         rowActions={
           hasRowActions
-            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} />
+            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} inline={list.inlineMenu} />
             : undefined
         }
         rowClassName={(row) => {

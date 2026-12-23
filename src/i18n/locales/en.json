@@ -2766,7 +2766,14 @@
       "create": "Send invitation and generate QR",
       "expires": "Personal invitation valid until {{date}}.",
       "qrTitle": "Create your agency on CasaZen",
-      "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator."
+      "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator.",
+      "email": "Email",
+      "listTitle": "Invitations sent",
+      "count_one": "{{count}} invitation",
+      "count_other": "{{count}} invitations",
+      "emptyDescription": "The invitations you send will appear here with their status.",
+      "qrPage": "Invite QR codes · suppliers and hosts",
+      "expiresShort": "expires {{date}}"
     },
     "dashboard": {
       "short": {
@@ -3546,7 +3553,6 @@
         "categories": "Categories and comuni",
         "status": "Status",
         "openRequests": "Open requests",
-        "actions": "Actions",
         "registeredOn": "Registered on {{date}}",
         "suspendedOn": "Suspended on {{date}}"
       },
@@ -3620,8 +3626,14 @@
         "searchError": "The search failed.",
         "publish": "Publish in the marketplace",
         "unpublish": "Remove from the marketplace",
-        "updateError": "Could not update the marketplace."
-      }
+        "updateError": "Could not update the marketplace.",
+        "title": "CasaZen marketplace"
+      },
+      "emptyDescription": "Suppliers registered on CasaZen will appear here.",
+      "count_one": "{{count}} supplier",
+      "count_other": "{{count}} suppliers",
+      "openRequestsShort_one": "{{count}} open request",
+      "openRequestsShort_other": "{{count}} open requests"
     },
     "inviteQr": {
       "title": "Invite QR codes",
@@ -3636,7 +3648,7 @@
       },
       "host": {
         "title": "Host invite",
-        "description": "Opens the host signup: they choose short or long rentals and create their first property right away.",
+        "description": "Opens the host signup: they choose short rentals and create their first property right away.",
         "printSubtitle": "Do you rent out your home? Scan and start managing it with CasaZen."
       },
       "qrAlt": "QR code: {{title}}",
@@ -3645,7 +3657,9 @@
       "copy": "Copy link",
       "copied": "Link copied.",
       "copyError": "Could not copy the link.",
-      "popupBlocked": "The browser blocked the print window: allow popups for this site and try again."
+      "popupBlocked": "The browser blocked the print window: allow popups for this site and try again.",
+      "campaignTitle": "Campaign",
+      "printText": "Printed text: “{{text}}”"
     },
     "invites": {
       "title": "Invitations",
@@ -3686,20 +3700,12 @@
       "monthTotal": "Month total"
     },
     "serviceDisputes": {
-      "title": "Service disputes",
-      "description": "Review reports and supplier replies. Decide before the deadline and check the refundable amount for each payment.",
-      "filter": {
-        "label": "Which disputes",
-        "open": "To decide",
-        "all": "All"
-      },
+      "title": "Disputes",
+      "description": "Reports about suppliers’ work. Decide before the deadline.",
       "loadError": "Could not read the disputes.",
       "retry": "Try again",
       "empty": "No disputes.",
       "emptyOpen": "No disputes to decide.",
-      "previous": "Previous page",
-      "next": "Next page",
-      "page": "Page {{page}} of {{pages}}",
       "open": "Open",
       "overdue": "Late",
       "openedByCasaZen": "Opened by CasaZen",
@@ -3707,13 +3713,12 @@
       "table": {
         "openedAt": "Opened on",
         "supplier": "Supplier",
-        "reason": "Reason",
         "status": "Status",
         "refundable": "Refundable",
-        "actions": "Actions",
         "aiProposal": "AI proposal",
-        "confidence": "Confidence",
-        "request": "Request"
+        "request": "Request",
+        "decisionDue": "Decide by",
+        "paid": "Paid"
       },
       "status": {
         "AwaitingSupplier": "Waiting for the supplier",
@@ -3738,10 +3743,7 @@
         "supplierHasTime": "The supplier can reply until {{when}}: no decision before then.",
         "noReply": "The supplier did not reply.",
         "adminNote": "Internal note",
-        "refundDone": "Refund of {{amount}} done.",
-        "refundPending": "Refund of {{amount}} in progress.",
         "titleWith": "Dispute · {{service}}",
-        "supplierLine": "Supplier: {{supplier}}",
         "request": "Request: {{service}} · status {{status}} · no. {{id}}",
         "reason": "Reason:",
         "asks": "Asks for {{ask}}.",
@@ -3753,20 +3755,17 @@
           "none": "The customer has not answered the offer yet.",
           "accepted": "The customer accepted on {{when}}: the supplier comes back to fix it.",
           "declined": "The customer declined on {{when}}: they prefer CasaZen to decide."
-        }
+        },
+        "eyebrow": "Dispute {{id}}",
+        "amounts": "Amounts and deadlines",
+        "refundableNoGuarantee": "Refundable now (without the guarantee)",
+        "commission": "CasaZen commission",
+        "whatHappens": "What happens to the {{amount}}"
       },
       "resolve": {
         "legend": "Decision",
-        "for_customer": {
-          "label": "Decide for the customer",
-          "hint": "The customer gets the refund below; the supplier gets the rest of its price."
-        },
-        "for_supplier": {
-          "label": "Decide for the supplier",
-          "hint": "The supplier is paid at the next payment run, and the customer gets no refund."
-        },
         "outcomeRequired": "Choose a decision.",
-        "amount": "Refund to the customer ({{currency}})",
+        "amount": "Refund ({{currency}})",
         "amountHint": "At most {{max}}.",
         "amountHintGuarantee": "At most {{max}}, the supplier's price: CasaZen keeps the guarantee.",
         "amountProblem": {
@@ -3776,28 +3775,33 @@
         "note": "Internal note (optional)",
         "noteHint": "It stays with CasaZen: neither the customer nor the supplier sees it.",
         "noteTooLong": "The note can be at most 1000 characters.",
-        "send": "Confirm the decision",
         "done": "Decision saved.",
         "error": "Could not save the decision.",
         "confirm": {
           "title": "Confirm the decision?",
-          "for_customer": "The customer receives a refund of {{amount}} through Stripe; {{supplier}} receives the rest of their price. The decision is final.",
-          "for_supplier": "{{supplier}} is paid at the next payout run and the customer receives no refund. The decision is final.",
-          "yes": "Yes, confirm",
-          "back": "Go back"
-        }
+          "for_customer": "{{payer}} receives {{amount}} and {{supplier}} {{rest}}. The decision is final.",
+          "for_supplier": "{{supplier}} receives {{rest}} and {{payer}} gets no refund. The decision is final.",
+          "back": "Go back",
+          "payer": "The client",
+          "refund": "Refund {{amount}}",
+          "noRefund": "Confirm, no refund"
+        },
+        "partial": {
+          "label": "Partial refund",
+          "hint": "The supplier receives the rest of its price."
+        },
+        "total": {
+          "label": "Full refund, {{amount}}",
+          "hint": "The supplier is not paid.",
+          "hintGuarantee": "The supplier is not paid. CasaZen keeps the guarantee."
+        },
+        "none": {
+          "label": "No refund",
+          "hint": "The supplier receives {{amount}}."
+        },
+        "preview": "With this decision",
+        "continue": "Continue"
       },
-      "reply": "Supplier reply",
-      "balance": "Payment of {{amount}} · Refundable {{remaining}}",
-      "pay": "In favour of the supplier",
-      "full": "Refund remaining balance",
-      "amount": "Amount in euros",
-      "partial": "Partial refund",
-      "confirm": "Confirm your decision?",
-      "confirmRefund": "Stripe will receive a refund request for {{amount}} for the service from {{name}}. This decision is final.",
-      "confirmPay": "Payment to {{name}} resumes after the dispute window ends. This decision is final.",
-      "save": "Confirm decision",
-      "saved": "Decision recorded.",
       "tabs": {
         "to_decide": "To decide",
         "ai": "Decided by the AI",
@@ -3847,7 +3851,7 @@
         "afterReply": "After the reply, by {{time}}",
         "saved": "AI settings saved.",
         "settings": {
-          "title": "AI first assessment",
+          "title": "AI decisions",
           "loadError": "Could not read the AI settings.",
           "explain": "The AI reads the report, the supplier’s reply and the facts of the work proof (the list with its times, the photo times, the report) and proposes a decision with a reason. It does not see the photos or the payment data. It decides on its own only above the threshold; below it, the proposal comes to you.",
           "review_one": "An automatic decision becomes final after {{count}} hour: until then the customer and the supplier can ask for a person to review it.",
@@ -3888,7 +3892,59 @@
         "hostUnknown": "Host",
         "private": "Private customer",
         "privateNamed": "Private customer: {{name}}"
-      }
+      },
+      "decideBy": "Decide by {{when}}",
+      "afterSupplier": "Reply due {{when}}",
+      "refunding": "Refund in progress",
+      "notice": {
+        "awaitingSupplier": {
+          "title": "You cannot decide yet",
+          "text": "The supplier can reply until {{when}}. If they do not, the dispute comes to you."
+        },
+        "decide": {
+          "title": "Decide by {{when}}",
+          "text": "You can refund at most {{amount}}."
+        },
+        "overdue": {
+          "title": "Overdue: it was due by {{when}}",
+          "text": "Decide as soon as you can. You can refund at most {{amount}}."
+        },
+        "refunding": {
+          "title": "Stripe is processing the refund of {{amount}}",
+          "text": "The supplier is paid only after the refund succeeds."
+        },
+        "refundFailed": {
+          "title": "Stripe refused the refund of {{amount}}",
+          "text": "The money is still with CasaZen and the supplier has not been paid. The reason is in the movements."
+        },
+        "refundAndPayment": {
+          "title": "Refund and payment completed",
+          "text": "{{amount}} to the client and {{rest}} to the supplier. Nothing left to do."
+        },
+        "fullRefund": {
+          "title": "Full refund completed",
+          "text": "{{amount}} to the client. CasaZen keeps {{kept}}. No transfer to the supplier."
+        },
+        "refunded": {
+          "title": "Refund of {{amount}} completed",
+          "text": "The rest goes to the supplier at the next payment run."
+        },
+        "supplierPaid": {
+          "title": "The supplier has been paid",
+          "text": "{{rest}} to the supplier. No refund to the client."
+        },
+        "supplierNext": {
+          "title": "Decided for the supplier",
+          "text": "The supplier is paid at the next payment run. No refund to the client."
+        },
+        "withdrawn": {
+          "title": "Report withdrawn",
+          "text": "The client withdrew it: there is nothing to decide."
+        }
+      },
+      "count_one": "{{count}} dispute",
+      "count_other": "{{count}} disputes",
+      "emptyDescription": "Reports about suppliers’ work will appear here."
     },
     "integrations": {
       "description": "The state of the outside services and of the functions switched on.",
@@ -4099,7 +4155,7 @@
       },
       "guide": {
         "support": "Open the member count to check users in the workspace. Before changing the plan, verify the customer, the paid plan and the actual access. Check the outcome of support requests and leave a note if needed.",
-        "suppliers": "Check the supplier’s status and suspension history. For disputes, check the deadline, read both accounts and check the refundable amount before deciding.",
+        "suppliers": "Check the supplier’s status and suspension history. For disputes, check the deadline, read both accounts and check the refundable amount before deciding. In Payments you follow every service payment; before a refund, check the amount and who receives it.",
         "fiscal": "CasaZen invoices are separate from the customer SDI service. Check the issuer, document and latest outcome before sending again. If you came from a workspace, check which filter is active.",
         "rules": "Open the missing CIN list from the overview. For local regulations, verify the area, source and validity period before making changes.",
         "operations": "Open failed jobs and check the latest run. After checking integrations, refresh the results. Platform settings are separate from your personal profile.",
@@ -4173,6 +4229,206 @@
       "keySetOn": "Set on {{date}}",
       "remove": "Remove key",
       "replace": "Replace"
+    },
+    "servicePayments": {
+      "title": "Payments",
+      "description": "Suppliers and payments.",
+      "request": "Request {{id}}",
+      "eyebrow": "Payment {{id}}",
+      "panelTitle": "Payment · {{name}}",
+      "supplier": "Supplier",
+      "created": "Created",
+      "returned": "{{amount}} returned",
+      "commission": "CasaZen commission",
+      "open": "Open",
+      "retry": "Try again",
+      "openStripe": "Open in Stripe",
+      "openDisputes": "Go to the disputes",
+      "openSupplier": "Open the supplier",
+      "count_one": "{{count}} payment",
+      "count_other": "{{count}} payments",
+      "empty": "No payments",
+      "emptyDescription": "Payments for supplier services will appear here.",
+      "noResults": "No payment matches the filters.",
+      "loadError": "Could not load the payments.",
+      "detailError": "Could not load the payment.",
+      "group": {
+        "all": "All",
+        "check": "To check",
+        "held": "Held",
+        "paid": "Paid",
+        "refunded": "Refunded"
+      },
+      "table": {
+        "request": "Request",
+        "status": "Status",
+        "paid": "Paid",
+        "refunded": "Refunded",
+        "supplier": "To the supplier",
+        "casazen": "On CasaZen’s account"
+      },
+      "late": {
+        "label": "Late payment",
+        "yes": "Late",
+        "no": "On time"
+      },
+      "status": {
+        "Requested": "To be paid",
+        "Processing": "Payment in progress",
+        "Authorized": "Amount on hold",
+        "Paid": "Paid to the supplier",
+        "Failed": "Payment failed",
+        "Canceled": "Canceled",
+        "PartiallyRefunded": "Partly refunded",
+        "Refunded": "Refunded",
+        "NeedsReview": "To check",
+        "Held": "Held by CasaZen",
+        "Released": "Paid to the supplier",
+        "Disputed": "On hold · disputed",
+        "TransferFailed": "Transfer waiting",
+        "CardDispute": "Disputed by the bank",
+        "RefundFailed": "Refund failed",
+        "unknown": "Unknown status"
+      },
+      "split": {
+        "title": "Where the {{amount}} is",
+        "refunded": "Refunded to the client",
+        "supplier": "Transferred to the supplier",
+        "casazen": "Kept by CasaZen",
+        "onAccount": "On CasaZen’s Stripe account",
+        "total": "Total paid"
+      },
+      "movements": {
+        "title": "Movements",
+        "none": "No movements yet.",
+        "authorized": "Amount on hold on the card",
+        "charged": "Card charge",
+        "offline": "Payment outside CasaZen",
+        "refund": "Refund to the client",
+        "transfer": "Transfer to the supplier",
+        "cardDispute": "Bank dispute",
+        "from": "from {{when}}",
+        "attempts_one": "{{count}} attempt",
+        "attempts_other": "{{count}} attempts",
+        "state": {
+          "done": "Succeeded",
+          "authorized": "Authorized",
+          "waiting": "Waiting",
+          "planned": "Planned"
+        },
+        "refundState": {
+          "Succeeded": "Succeeded",
+          "Pending": "In progress",
+          "RequiresAction": "Action required",
+          "Failed": "Failed",
+          "Canceled": "Canceled"
+        },
+        "cardDisputeState": {
+          "toAnswer": "To answer",
+          "underReview": "Under review",
+          "won": "Won",
+          "lost": "Lost",
+          "closed": "Closed"
+        }
+      },
+      "ids": {
+        "title": "References",
+        "paymentId": "Payment ID",
+        "refundId": "Refund ID",
+        "transferId": "Transfer ID",
+        "disputeId": "Bank dispute ID",
+        "account": "Supplier account",
+        "request": "Request ID"
+      },
+      "notice": {
+        "fine": {
+          "title": "All good",
+          "text": "The payment has reached the supplier."
+        },
+        "held": {
+          "title": "Money held by CasaZen",
+          "text": "The transfer to the supplier starts on its own from {{when}}, unless someone disputes."
+        },
+        "heldNoDate": {
+          "title": "Money held by CasaZen",
+          "text": "The transfer to the supplier starts on its own after the service ends, unless someone disputes."
+        },
+        "disputed": {
+          "title": "There is an open dispute",
+          "text": "The money stays with CasaZen until the dispute is decided."
+        },
+        "refundFailed": {
+          "title": "Stripe refused the refund of {{amount}}",
+          "text": "The money is still with CasaZen and the supplier has not been paid.",
+          "next": "Check the reason in Stripe, then send it again."
+        },
+        "refundPending": {
+          "title": "Refund of {{amount}} in progress",
+          "text": "Stripe is processing it: there is no need to send it again."
+        },
+        "accountNotReady": {
+          "title": "The supplier’s Stripe account is not ready",
+          "text": "CasaZen tries again on its own."
+        },
+        "transferFailed": {
+          "title": "The transfer to the supplier failed",
+          "text": "CasaZen tries again on its own. Stripe’s reason is in the movements."
+        },
+        "nextAttempt": "Next attempt: {{when}}.",
+        "needsReview": {
+          "title": "Check this payment",
+          "text": "CasaZen could not settle it on its own: compare it with Stripe."
+        },
+        "cardDispute": {
+          "title": "Reply in Stripe",
+          "text": "The cardholder disputed the charge with their bank. It is not the same as a dispute on CasaZen."
+        },
+        "cardDisputeReview": {
+          "title": "The bank is reviewing the dispute",
+          "text": "The cardholder disputed the charge with their bank. Nothing else is needed for now."
+        },
+        "failed": {
+          "title": "The payment failed",
+          "text": "No amount was charged."
+        }
+      },
+      "refund": {
+        "open": "Refund…",
+        "again": "Send again",
+        "title": "Refund the client",
+        "description": "The money goes back to {{payer}} on the card used to pay.",
+        "payer": "the payer",
+        "keepCommission": "CasaZen keeps the commission",
+        "amount": "Refund ({{currency}})",
+        "max": "At most {{max}}.",
+        "invalid": "Enter a valid amount, for example 45 or 45.50.",
+        "tooMuch": "The refund cannot exceed {{max}}.",
+        "reason": "Reason (optional)",
+        "continue": "Continue",
+        "back": "Go back",
+        "cancel": "Cancel",
+        "confirmTitle": "Refund {{amount}}?",
+        "confirmText": "{{payer}} receives {{amount}} through Stripe. The payment is for {{supplier}}. This cannot be undone.",
+        "send": "Refund {{amount}}",
+        "succeeded": "Refund of {{amount}} completed.",
+        "pending": "Refund of {{amount}} in progress: Stripe is processing it.",
+        "refused": "Stripe refused the refund of {{amount}}. No money was returned.",
+        "unknown": "We do not know whether the refund went out. Check the movements before sending it again.",
+        "error": "Refund not sent."
+      },
+      "export": {
+        "open": "Export the month",
+        "title": "Export a month of payments",
+        "description": "A CSV file with the commissions on the payments and refunds of the chosen month.",
+        "month": "Month",
+        "submit": "Download CSV",
+        "error": "Could not export the month."
+      }
+    },
+    "copyId": {
+      "label": "Copy {{what}}: {{id}}",
+      "done": "Copied.",
+      "error": "Could not copy."
     }
   },
   "agencyFinance": {
@@ -14790,7 +15046,6 @@
     "retry": "Retry",
     "form": {
       "title": "New invitation",
-      "email": "Email of the host to invite",
       "emailFriend": "Your friend's email",
       "message": "Message (optional)",
       "locale": "Language of the email (optional)",
@@ -21038,7 +21293,9 @@
     "crmConsents": "Consents",
     "ownerStatement": "Owner statement",
     "payoutSchedule": "Transfer calendar",
-    "propertyBalances": "Balance per property"
+    "propertyBalances": "Balance per property",
+    "adminServicePayments": "Payments",
+    "searchStaff": "Search the staff console"
   },
   "notFound": {
     "title": "Page not found",
@@ -21897,19 +22154,19 @@
         "cancel": {
           "confirm": "Cancel the request",
           "description": "The request is closed without being done. The user sees it in To do. You can add a note.",
-          "label": "Cancel",
+          "label": "Cancel the request…",
           "title": "Cancel the request?"
         },
         "done": {
           "confirm": "Mark as done",
           "description": "You did what the user asked: their activity in To do closes. You can add a note.",
-          "label": "Mark as done",
+          "label": "Mark as done…",
           "title": "Is the request done?"
         },
         "take": {
           "confirm": "Take it",
           "description": "The request moves to «In progress» and is yours. You can add a note for the user.",
-          "label": "Take it",
+          "label": "Take it…",
           "title": "Take the request?"
         }
       },
@@ -21971,9 +22228,10 @@
             "started": "Started",
             "unknown": "State not recognized",
             "verified": "Verified"
-          }
+          },
+          "summary": "{{done}} of {{total}} done"
         },
-        "title": "What this request needs"
+        "title": "What to check"
       },
       "contexts": {
         "panelChannelAccess": "Access to a channel",
@@ -21982,17 +22240,13 @@
         "part": "Help with a step of the plan",
         "unknown": "Other request"
       },
-      "copied": "Copied",
-      "copy": "Copy",
-      "copyError": "It could not be copied.",
-      "copyLabel": "Copy {{what}}",
       "description": "The «Do it for me» requests of the users: take them and close them with a note.",
       "detail": {
-        "description": "What is missing for this request and the credentials to open.",
         "loadError": "The request could not be loaded.",
         "loading": "Loading the request...",
         "notFound": "This request is not there any more.",
-        "stale": "We could not update the request: it may be out of date."
+        "stale": "We could not update the request: it may be out of date.",
+        "eyebrow": "Help request"
       },
       "dialogCancel": "Close without changing",
       "empty": "No open request",
@@ -22004,7 +22258,7 @@
         "done": "Done",
         "inProgress": "In progress",
         "label": "Show",
-        "open": "Open (to take and in progress)",
+        "open": "Open",
         "requested": "To take"
       },
       "hostSees": "The user sees the status in To do.",
@@ -22013,7 +22267,8 @@
         "draft": "Linked draft",
         "draftOf": "Linked draft ({{type}})",
         "org": "Organization",
-        "request": "Request"
+        "request": "Request",
+        "title": "Identifiers"
       },
       "lastPage": "Go to the last page",
       "listLabel": "Help requests",
@@ -22066,7 +22321,6 @@
         }
       },
       "row": {
-        "actions": "Actions on the request",
         "hostNote": "Note of the user:",
         "note": "Note:",
         "open": "Open the request",
@@ -22091,7 +22345,8 @@
         "done": "Done",
         "inProgress": "In progress",
         "requested": "Requested",
-        "unknown": "Status not recognised"
+        "unknown": "Status not recognised",
+        "requestedShort": "To take"
       },
       "title": "Help requests",
       "updated": "Request updated",
@@ -22113,7 +22368,12 @@
         "replace": "Replace the panel credentials",
         "save": "Save in the vault",
         "saved": "Credentials saved in the vault."
-      }
+      },
+      "copied": "Copied",
+      "copy": "Copy",
+      "copyError": "It could not be copied.",
+      "copyLabel": "Copy {{what}}",
+      "emptyDescription": "New requests from users appear here."
     },
     "bulk": {
       "adminOnly": "The organization administrator manages this page.",

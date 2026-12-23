@@ -478,6 +478,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/settings/ai',
       '/app/short-rent/settings/marketing',
     ],
+    '/app/admin/suppliers': ['/app/admin/suppliers/payments'],
     '/app/admin/settings': [
       '/app/admin/integrations',
       '/app/admin/settings/invoicing',

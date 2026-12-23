@@ -22,7 +22,7 @@ export type ListLayout = 'list' | 'board';
 export type ListMode = 'client' | 'server';
 
 export const LIST_MAX_DEFAULT_COLUMNS = 5;
-export const LIST_MAX_WIDE_DEFAULT_COLUMNS = 6;
+export const LIST_MAX_WIDE_DEFAULT_COLUMNS = 7;
 
 export interface ListCell {
   /**
@@ -108,7 +108,7 @@ export interface ListRowAction {
   href?: string;
   external?: boolean;
   onSelect?: () => void;
-  variant?: 'default' | 'secondary' | 'soft' | 'outline' | 'ink' | 'ghost';
+  variant?: 'default' | 'secondary' | 'soft' | 'outline' | 'ink' | 'ghost' | 'danger-outline';
   danger?: boolean;
   disabled?: boolean;
   testId?: string;
@@ -233,7 +233,7 @@ export interface ListDefinition<Row> {
   rowKey: (row: Row) => string;
   rowLabel: (row: Row) => string;
   columns: readonly ListColumn<Row>[];
-  /** Only for a list whose mockup shows six columns at once (the bookings with their payment): every other list keeps five. */
+  /** Only for a list whose mockup shows six or seven columns at once (the bookings with their payment, the four amounts of a supplier payment): every other list keeps five. */
   wideDefaultColumns?: boolean;
   /** The lists of the staff boards: one row of filters above the table and, on a phone, rows instead of cards. */
   singleRow?: boolean;
@@ -256,6 +256,8 @@ export interface ListDefinition<Row> {
 
   primaryAction?: (row: Row, openDetail?: () => void) => ListRowAction | null | undefined;
   menu?: (row: Row) => readonly ListMenuEntry[];
+  /** In the table the entries of the menu are buttons in sight instead of «⋯»: for a row with one or two of them. */
+  inlineMenu?: boolean;
   bulk?: readonly ListBulkEntry<Row>[];
 
   card?: (row: Row, columns: readonly ListColumn<Row>[]) => ListCardContent;
