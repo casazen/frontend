@@ -4,8 +4,9 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useAssistantRules } from '@/queries/use-assistant-settings';
+import { useHostAutomations } from '@/queries/use-host-automations';
 import { useRoutines } from '@/queries/routines';
-import { hasLiveCleaning, type AutomationKind } from './automation-model';
+import { hasLiveCleaning, HOST_KIND_OF, isWithoutAi, type HostKind, type AutomationKind } from './automation-model';
 
 export const ROUTINES_PATH = '/app/short-rent/automations';
 export const ASSISTANT_PATH = '/app/short-rent/settings/assistant';
@@ -29,9 +30,18 @@ export function useAutomationOffers(wanted = true): AutomationOffers {
   const senderOpen = canOpen(SENDER_PATH);
   const routines = useRoutines(routinesOpen && ai);
   const rules = useAssistantRules(repliesOpen && ai);
+  const hostOpen = Boolean(on && hasPermission('short-rent', 'property.write'));
+  const host = useHostAutomations(hostOpen);
 
   return useMemo(() => {
+    const saved = Array.isArray(host.data) ? host.data : [];
+    const hostKinds = Object.fromEntries((Object.keys(HOST_KIND_OF) as HostKind[]).flatMap((kind) => {
+      const automation = saved.find((item) => item.kind === HOST_KIND_OF[kind]);
+      if (!hostOpen || !automation?.available) return [];
+      return [[kind, !ai && !isWithoutAi(kind) ? 'needsModule' : automation.enabled && automation.mode !== 'Trial' ? 'active' : 'available']];
+    })) as AutomationOffers;
     return {
+      ...hostKinds,
       ...(routinesOpen ? {
         cleaning: !ai ? 'needsModule' : !routines.isSuccess ? 'unknown' : hasLiveCleaning(routines.data) ? 'active' : 'available',
         custom: ai ? 'available' : 'needsModule',
@@ -39,7 +49,7 @@ export function useAutomationOffers(wanted = true): AutomationOffers {
       ...(repliesOpen ? { replies: !ai ? 'needsModule' : !rules.data ? 'unknown' : rules.data.enabled && rules.data.autoSend ? 'active' : 'available' } : {}),
       ...(senderOpen ? { alloggiati: 'available' } : {}),
     } satisfies AutomationOffers;
-  }, [ai, routinesOpen, repliesOpen, senderOpen, routines.isSuccess, routines.data, rules.data]);
+  }, [ai, routinesOpen, repliesOpen, senderOpen, routines.isSuccess, routines.data, rules.data, hostOpen, host.data]);
 }
 
 export function isOffered(state: AutomationState | undefined): boolean {
