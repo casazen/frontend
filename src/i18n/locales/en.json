@@ -4422,7 +4422,6 @@
         "title": "Refund the client",
         "description": "The money goes back to {{payer}} on the card used to pay.",
         "payer": "the payer",
-        "keepCommission": "CasaZen keeps the commission",
         "amount": "Refund ({{currency}})",
         "max": "At most {{max}}.",
         "invalid": "Enter a valid amount, for example 45 or 45.50.",

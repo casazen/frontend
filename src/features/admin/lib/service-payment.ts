@@ -44,19 +44,16 @@ const OPEN_CARD_DISPUTE = ['warning_needs_response', 'warning_under_review', 'ne
 export const cardDisputeOpen = (payment: AdminServicePayment) => payment.cardDisputeId !== null && OPEN_CARD_DISPUTE.includes(payment.cardDisputeStatus ?? '');
 export const cardDisputeToAnswer = (payment: AdminServicePayment) => payment.cardDisputeId !== null && (payment.cardDisputeStatus ?? '').endsWith('needs_response');
 
-/** What can still be given back, with the rules of the server: money CasaZen holds until the transfer, or a direct charge paid by card. */
-export function refundLimits({ payment, refunds }: AdminServicePaymentDetail): { all: number; keepingCommission: number | null } {
+/** What can still be given back. Of the money CasaZen holds that is at most the supplier's price: the guarantee always stays with CasaZen. */
+export function refundableCents({ payment, refunds }: AdminServicePaymentDetail): number {
   const held = payment.fundsModel === 'PlatformHeld';
   const open = held
     ? ['Held', 'Disputed', 'TransferFailed'].includes(payment.status) && !payment.stripeTransferId
     : ['Paid', 'PartiallyRefunded'].includes(payment.status) && payment.paidVia === 'Stripe' && Boolean(payment.connectedAccountId);
-  if (!open || !payment.stripePaymentIntentId) return { all: 0, keepingCommission: null };
+  if (!open || !payment.stripePaymentIntentId) return 0;
   const sum = (rows: readonly AdminServicePaymentRefund[]) => rows.reduce((total, row) => total + row.amountCents, 0);
   const gone = sum(refunds.filter((refund) => refund.status === 'Succeeded')) + sum(refunds.filter(isInProgress));
-  return {
-    all: Math.max(0, payment.amountCents - gone),
-    keepingCommission: held ? Math.max(0, payment.netCents - gone) : null,
-  };
+  return Math.max(0, (held ? payment.netCents : payment.amountCents) - gone);
 }
 
 export interface PaymentStatusView {

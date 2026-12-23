@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import type { AdminServicePaymentDetail, AdminServicePaymentRefund } from '@/api/admin-service-payments.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,7 +13,7 @@ import { centsToInput, parseEuros } from '@/features/supplier/services/lib/servi
 import { exactMoney } from '@/lib/exact-money';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useRefundServicePayment } from '@/queries/use-admin-service-payments';
-import { refundLimits } from '../lib/service-payment';
+import { refundableCents } from '../lib/service-payment';
 
 const REASON_MAX = 500;
 
@@ -23,14 +22,12 @@ export function ServiceRefundDialog({ detail, again, onClose }: { detail: AdminS
   const { t, i18n } = useTranslation();
   const ids = useId();
   const { payment } = detail;
-  const limits = refundLimits(detail);
+  const max = refundableCents(detail);
+  const keepCommission = payment.fundsModel === 'PlatformHeld';
   const refund = useRefundServicePayment(payment.id);
   const separator = i18n.language.startsWith('en') ? '.' : ',';
   const money = (cents: number) => exactMoney(cents, i18n.language, payment.currency);
 
-  const startsKeeping = (limits.keepingCommission ?? 0) > 0 && (!again || again.amountCents <= (limits.keepingCommission ?? 0));
-  const [keepCommission, setKeepCommission] = useState(startsKeeping);
-  const max = keepCommission ? (limits.keepingCommission ?? limits.all) : limits.all;
   const [amount, setAmount] = useState(centsToInput(again?.amountCents ?? max, separator));
   const [reason, setReason] = useState(again ? (again.reason ?? t('admin.servicePayments.refund.againReason')) : '');
   const [tried, setTried] = useState(false);
@@ -72,16 +69,6 @@ export function ServiceRefundDialog({ detail, again, onClose }: { detail: AdminS
           problem ? <Alert variant="danger">{t(`admin.servicePayments.refund.${problem}`, { max: money(max) })}</Alert> : null
         ) : (
           <div className="space-y-4">
-            {limits.keepingCommission !== null && limits.keepingCommission > 0 ? (
-              <div className="flex min-h-11 items-center gap-3">
-                <Checkbox id={`${ids}-keep`} checked={keepCommission} onCheckedChange={(checked) => {
-                  const next = checked === true;
-                  setKeepCommission(next);
-                  setAmount(centsToInput(next ? limits.keepingCommission : limits.all, separator));
-                }} />
-                <Label htmlFor={`${ids}-keep`}>{t('admin.servicePayments.refund.keepCommission')}</Label>
-              </div>
-            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor={`${ids}-amount`}>{t('admin.servicePayments.refund.amount', { currency: payment.currency })}</Label>
               <Input id={`${ids}-amount`} inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)}

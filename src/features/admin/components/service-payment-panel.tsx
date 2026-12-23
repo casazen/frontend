@@ -11,7 +11,7 @@ import { exactMoney } from '@/lib/exact-money';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAdminServicePayment } from '@/queries/use-admin-service-payments';
-import { cardDisputeOpen, cardDisputeToAnswer, failedRefund, paymentSplit, paymentStatusView, refundInProgress, refundLimits, stripePaymentUrl, supplierShare } from '../lib/service-payment';
+import { cardDisputeOpen, cardDisputeToAnswer, failedRefund, paymentSplit, paymentStatusView, refundInProgress, refundableCents, stripePaymentUrl, supplierShare } from '../lib/service-payment';
 import { CopyId } from './copy-id';
 import { MoneySplitList, PaymentMovements, TonePill } from './payment-money';
 import { ServiceRefundDialog } from './service-refund-dialog';
@@ -124,7 +124,7 @@ export function ServicePaymentPanelFooter({ row }: { row: AdminServicePayment })
   if (!data) return null;
   const { payment, refunds } = data;
   const failed = failedRefund(refunds);
-  const refundable = refundLimits(data).all;
+  const refundable = refundableCents(data);
   const canSendAgain = failed !== undefined && failed.amountCents <= refundable;
   return (
     <>

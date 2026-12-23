@@ -4422,7 +4422,6 @@
         "title": "Rimborsa il cliente",
         "description": "I soldi tornano a {{payer}} sulla carta usata per pagare.",
         "payer": "chi ha pagato",
-        "keepCommission": "CasaZen trattiene la commissione",
         "amount": "Rimborso ({{currency}})",
         "max": "Al massimo {{max}}.",
         "invalid": "Scrivi un importo valido, per esempio 45 o 45,50.",

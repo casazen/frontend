@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminServicePayment, AdminServicePaymentRefund } from '@/api/admin-service-payments.api';
-import { failedRefund, paymentSplit, paymentStatusView, refundLimits, stripePaymentUrl } from './service-payment';
+import { failedRefund, paymentSplit, paymentStatusView, refundableCents, stripePaymentUrl } from './service-payment';
 
 const payment = (values: Partial<AdminServicePayment> = {}): AdminServicePayment => ({
   id: 'p1', serviceRequestId: 'r1', supplierOrgId: 's1', supplierName: 'TEST Pulizie', payerOrgId: 'o1', payerName: 'TEST Agenzia', serviceName: 'Pulizia', category: 'cleaning', status: 'Held', paidVia: 'Stripe',
@@ -31,13 +31,13 @@ describe('paymentSplit', () => {
 });
 
 describe('refunds', () => {
-  it('leaves out what is refunded and what is on its way', () => {
-    expect(refundLimits({ payment: payment(), refunds: [refund(), refund({ id: 'f2', sequence: 2, amountCents: 1000, status: 'Pending' }), refund({ id: 'f3', sequence: 3, status: 'Failed' })] })).toEqual({ all: 6000, keepingCommission: 5000 });
+  it('never offers the guarantee, what is refunded or what is on its way', () => {
+    expect(refundableCents({ payment: payment(), refunds: [refund(), refund({ id: 'f2', sequence: 2, amountCents: 1000, status: 'Pending' }), refund({ id: 'f3', sequence: 3, status: 'Failed' })] })).toBe(5000);
   });
 
-  it('refuses a payment that was transferred, and never keeps the commission of a direct charge', () => {
-    expect(refundLimits({ payment: payment({ status: 'Released', stripeTransferId: 'tr_TEST1' }), refunds: [] }).all).toBe(0);
-    expect(refundLimits({ payment: payment({ status: 'Paid', fundsModel: 'DirectCharge' }), refunds: [] })).toEqual({ all: 11000, keepingCommission: null });
+  it('refuses a payment that was transferred, and gives back all of a direct charge', () => {
+    expect(refundableCents({ payment: payment({ status: 'Released', stripeTransferId: 'tr_TEST1' }), refunds: [] })).toBe(0);
+    expect(refundableCents({ payment: payment({ status: 'Paid', fundsModel: 'DirectCharge' }), refunds: [] })).toBe(11000);
   });
 
   it('shows a refused refund only while it is the last word', () => {
