@@ -97,11 +97,13 @@ of the definition.
 | `filters` | `select`, `multi` and `date` (a range); their `options` are a list or drawn from the rows. The panel says how many results the choice gives (client mode) |
 | `views` | views that come with the list; the person's own are kept in the browser |
 | `primaryAction`, `menu` | the one thing to do about a row, always in sight; the rest in "⋯". An action with `external: true` (a map) opens its `href` in another tab |
-| `bulk` | actions on the selected rows. `confirm` asks first (destructive), `undo` offers "Annulla" with a toast after it. `run` may answer `{ title, description?, tone? }` to replace the default line of the toast when some rows went through and some did not (the page then tells which). `'export'` is the built-in CSV |
+| `bulk` | actions on the selected rows. `confirm` asks first (destructive), `undo` offers "Annulla" with a toast after it. `run` may answer `{ title, description?, tone? }` to replace the default line of the toast when some rows went through and some did not (the page then tells which). `opensPanel` only opens something of the page on the rows: they stay selected and no toast is shown. `'export'` is the built-in CSV |
 | `card`, `swipe` | the card of a phone when the priorities of the columns are not enough; what a swipe to the right and to the left does (the same actions are put in the menu of the row: **a gesture is never the only way**) |
 | `detail` | the drawer that opens on a row. Either a slot of the list (a sheet from the bottom on a phone): `render(row)`, state of the list. Or **the global drawer of the shell** (UI-15): `{ drawerKind: 'booking' }`, with `drawerId: (row) => …` when the key of the row is not an id an address can carry. Then the row opens the kind that a feature registered, the address says it (`?detail=booking:3f2a`, so it can be shared and Back closes it), and the same drawer opens from outside the list too (Home, Calendar). See `components/shared/detail-drawer/README.md` |
 | `board` | the columns by state: `columns` (which rows are in each), `onMove(row, to, from)` that answers `{ ok: false, title, reason }` to say why a move is not allowed |
 | `rowTone` | `urgent` (a bar at the start of the row) or `done` (quieter) |
+| `cardsSelectable` | the boxes are on the cards of a phone too, with no «select» mode to turn on first |
+| `onRowOpen` | the page opens the row in a panel of its own, also used for a new record |
 | `csv`, `cardsUntil`, `countLabel`, `empty`, `noResults` | the file name and separator (or `false`), the width under which the table is cards, the words for "12 guests", the empty states |
 
 ## One row of filters
@@ -113,6 +115,8 @@ or a sheet on a phone. The number on «Filtri» says how many filters are on. On
 scrolls. Do not add a second row, labelled selects or tags above a list.
 
 ## The lists of the staff console
+
+In `client` mode `pageSize` splits the rows in pages; «select all» takes the rows of every page.
 
 `singleRow: true` gives the look of the staff boards: the search, the pills with their counts and «Filtri» in one row, with the
 views, the columns, the order and the CSV inside «Filtri»; on a phone the rows are compact and the main action goes in "⋯" (unless

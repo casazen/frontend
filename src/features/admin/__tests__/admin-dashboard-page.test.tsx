@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminBillingApi } from '@/api/admin-billing.api';
 import { AdminApi } from '@/api/admin.api';
 import { AdminConsoleApi } from '@/api/admin-console.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -10,6 +11,7 @@ import i18n from '@/i18n/config';
 import { stubViewportWidth } from '@/test/viewport';
 import { AdminDashboardPage } from '../admin-dashboard-page';
 
+vi.mock('@/api/admin-billing.api', async (original) => ({ ...(await original<object>()), AdminBillingApi: { counts: vi.fn() } }));
 vi.mock('@/api/admin.api', () => ({ AdminApi: { getOverview: vi.fn() } }));
 vi.mock('@/api/admin-console.api', () => ({ AdminConsoleApi: { getDashboard: vi.fn(), getNavCounts: vi.fn() } }));
 
@@ -35,6 +37,7 @@ describe('AdminDashboardPage', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     vi.mocked(AdminApi.getOverview).mockReset().mockResolvedValue(overview);
+    vi.mocked(AdminBillingApi.counts).mockReset().mockRejectedValue(new Error('404'));
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -105,6 +108,15 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByText('dal più urgente')).toBeVisible();
     expect(screen.getByRole('link', { name: /In attesa 10/ })).toBeVisible();
     expect(screen.getByRole('link', { name: /In prova 10/ })).toBeVisible();
+  });
+
+  it('counts the invoices by the state the register shows, so a number and its list agree', async () => {
+    vi.mocked(AdminBillingApi.counts).mockResolvedValue({ all: 9, states: { delivered: 3, simulated: 4, uncertain: 1, draft: 1 } });
+    vi.mocked(AdminApi.getOverview).mockResolvedValue({ ...overview, sdiDelivered: 7, sdiReview: 1 });
+    setup(true);
+    expect(await screen.findByRole('link', { name: /Esito incerto/ })).toHaveAttribute('href', '/app/admin/billing?chip=uncertain');
+    expect(screen.getByRole('link', { name: /Simulazione riuscita\s*4/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Emessa\s*3/ })).toBeInTheDocument();
   });
 
   it('names the page each queue opens on a phone', async () => {

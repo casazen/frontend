@@ -7,6 +7,7 @@ import { whatsAppSettingsApi, type WhatsAppNumberSetting } from '@/api/whatsapp-
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -105,7 +106,7 @@ export function WhatsAppSettingsPage() {
   }
   return (
     <AppShell>
-      <div className="w-full max-w-3xl space-y-5">
+      <div className="w-full space-y-4">
         <PageHeader title={t(k + 'title')} description={t(k + 'intro')} />
         <details className="rounded-xl border bg-card px-4 py-3">
           <summary className="cursor-pointer py-1 text-sm font-semibold">{t(k + 'instructions')}</summary>
@@ -116,21 +117,21 @@ export function WhatsAppSettingsPage() {
         {list.isError && <ErrorState title={t(k + 'loadFailed')} onRetry={() => void list.refetch()} />}
         {list.data && <>
           {!list.data.ready && <p role="status" className="rounded-xl border bg-muted p-4 text-sm">{t(k + 'platform')}</p>}
-          <section className="space-y-4 rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="wa-lines">
-            <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="wa-lines" className="font-semibold">{t(k + 'lines')}</h2>
-              <Button disabled={!list.data.ready || !!busy} onClick={() => edit('new')}><Plus aria-hidden="true" className="size-4" />{t(k + 'add')}</Button></div>
+          <SettingsCard title={t(k + 'lines')} action={
+            <Button size="sm" disabled={!list.data.ready || !!busy} onClick={() => edit('new')}><Plus aria-hidden="true" className="size-4" />{t(k + 'add')}</Button>
+          }>
             {!list.data.numbers.length && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{t(k + 'empty')}</p>}
-            <ul className="divide-y">{list.data.numbers.map(n => <li key={n.id} className="space-y-2 py-3">
-              <div className="flex items-center gap-3"><Phone className="size-5 text-muted-foreground" aria-hidden="true" />
+            <ul className="space-y-2">{list.data.numbers.map(n => <li key={n.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
+              <div className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-text"><Phone className="size-4" aria-hidden="true" /></span>
                 <div><bdi className="font-semibold">{n.displayNumber}</bdi><p className="text-xs text-muted-foreground">{t(k + (!n.connected ? 'disconnected' : n.verifiedAt ? 'lastVerified' : 'serverManaged'), {
                   date: n.verifiedAt ? new Date(n.verifiedAt).toLocaleString(i18n.language) : '',
                 })}</p></div></div>
               <div className="flex flex-wrap gap-2">
                 {n.connected && n.businessAccountId && <Button variant="outline" disabled={!!busy || !list.data.ready} onClick={() => void act(n, 'verify')}>{t(k + 'verify')}</Button>}
                 <Button variant="outline" disabled={!!busy || !list.data.ready} onClick={() => edit(n)}>{t(k + (n.connected ? 'edit' : 'reconnect'))}</Button>
-                {n.connected && <Button variant="ghost" disabled={!!busy} onClick={() => setRemoving(n)}>{t(k + 'disconnect')}</Button>}
+                {n.connected && <Button variant="danger-outline" disabled={!!busy} onClick={() => setRemoving(n)}>{t(k + 'disconnect')}</Button>}
               </div></li>)}</ul>
-          </section>
+          </SettingsCard>
         </>}
         {busy && <p role="status" className="text-sm">{t(k + 'working')}</p>}
         {notice && <p role="status" className="text-sm">{notice}</p>}

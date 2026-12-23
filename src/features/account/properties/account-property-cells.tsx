@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Home, Sun } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { useDayLabel } from '@/features/properties/mode/use-mode-labels';
 import { missingText, type AccountPropertyRow } from './account-properties-model';
@@ -29,26 +28,41 @@ export function ScheduledChange({ row, className }: { row: Pick<AccountPropertyR
 
 export function ModeTag({ row }: { row: AccountPropertyRow }) {
   const { t } = useTranslation();
-  const Icon = row.mode === 'Long' ? Home : Sun;
   return (
     <span className="flex min-w-0 max-w-full flex-col items-start gap-0.5">
-      <span className="inline-flex max-w-full items-center gap-1.5">
-        <Icon aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
-        <span className="whitespace-nowrap">{t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')}</span>
-      </span>
+      <span className="whitespace-nowrap">{t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')}</span>
       <ScheduledChange row={row} />
     </span>
   );
 }
 
 export function StateCell({ row }: { row: AccountPropertyRow }) {
-  const { t } = useTranslation();
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
       {row.state?.kind === 'property' ? <StatusBadge kind="property" status={row.state.status} className="whitespace-nowrap" /> : null}
       {row.state?.kind === 'longRentProperty' ? <StatusBadge kind="longRentProperty" status={row.state.status} className="whitespace-nowrap" /> : null}
       {row.state === null ? <Unknown /> : null}
-      {row.missing.length > 0 ? <span className="text-sm font-normal text-foreground/70">{missingText(row.missing, t)}</span> : null}
+    </div>
+  );
+}
+
+export function PropertyCode({ code }: { code: string }) {
+  return <span className="shrink-0 rounded border bg-muted px-1 font-mono text-[0.6875rem] font-semibold leading-4">{code}</span>;
+}
+
+/** How much of the record is there, and what is not. The long-term properties have no such list, so theirs is not known. */
+export function CompletenessCell({ row }: { row: AccountPropertyRow }) {
+  const { t } = useTranslation();
+  const missing = [...row.missing, ...row.advice];
+  if (row.completeness === null) return missing.length > 0 ? <span className="text-xs text-muted-foreground">{missingText(missing, t)}</span> : <Unknown />;
+  return (
+    <div className="w-32 max-w-full space-y-1">
+      <span aria-hidden="true" className="block h-1.5 w-20 overflow-hidden rounded-full bg-muted">
+        <span className="block h-full rounded-full bg-primary" style={{ width: `${row.completeness}%` }} />
+      </span>
+      <span className="block break-words text-xs font-normal text-muted-foreground">
+        {row.completeness}%{missing.length > 0 ? ` · ${missingText(missing, t, true)}` : ''}
+      </span>
     </div>
   );
 }

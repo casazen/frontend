@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import { propertyIcalApi } from '@/api/property-ical.api';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { Alert } from '@/components/ui/alert';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
@@ -14,7 +16,7 @@ import { ManualHint } from '@/components/shared/manual-hint';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { ChannelManagerFunctionsSection } from '@/features/marketplace/functions/channel-manager-functions-section';
-import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
+import { PROPERTIES_PATH, propertyTabPath } from '@/features/properties/properties-paths';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useProperties } from '@/queries/use-properties';
@@ -66,7 +68,7 @@ export function ChannelsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6" data-testid="channels-page">
+      <div className="space-y-4" data-testid="channels-page">
         <PageHeader title={t('channels.title')} description={data ? t('channels.frequency', { count: data.syncEveryMinutes }) : t('channels.description')}
           crumbs={planReturn ? [{ label: t('onboardingPlan.launch.backToPlan'), to: planReturn }, { label: t('channels.title') }] : undefined} />
 
@@ -86,46 +88,42 @@ export function ChannelsPage() {
           />
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm" data-testid="channels-intro">
-              <p className="font-medium">{t('channels.reviewCount', { count: issues })}</p>
-              <div className="flex items-center gap-1">
-                <span>{t('channels.crossTitle')}</span>
-                <ManualHint page="canali-channel-manager" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>
-                  <span className="block">{t('channels.help.ical')}</span>
-                  {!loadingFlags && !flagsError && !flags.otaPartnerApi && (
-                    <span className="block">{t('channels.help.noDirect')}</span>
-                  )}
-                  <Link to="/help/ical" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">
-                    {t('ical.helpLink')}
-                  </Link>
-                  <span className="block">{t('channels.crossHint')}</span>
-                </ManualHint>
-              </div>
-            </div>
-            <div className="space-y-6" data-testid="channels-list">
+            <Alert variant={issues > 0 ? 'warning' : 'success'} role="status" data-testid="channels-intro">
+              <strong>{t('channels.reviewCount', { count: issues })}.</strong> {t('channels.frequency', { count: data.syncEveryMinutes })}
+            </Alert>
+            <div className="space-y-4" data-testid="channels-list">
               {groups.map(({ property, rows }) => (
-                <section key={property.propertyId} aria-label={property.propertyName}>
-                  {property.feeds.length > 0 && (
-                    <h2 className="mb-2 flex items-center gap-2 break-words font-semibold">
+                <SettingsCard
+                  key={property.propertyId}
+                  title={
+                    <span className="flex items-center gap-3">
                       <PropertyThumb photoUrls={photosByProperty.get(property.propertyId)} className="hidden size-9 rounded-md sm:flex" />
                       {property.propertyName}
-                    </h2>
-                  )}
-                  <ul role="list" className="divide-y divide-border border-y bg-card">
+                    </span>
+                  }
+                  action={
+                    <Link to={propertyTabPath(property.propertyId, 'ical')} className="text-sm font-medium text-primary-text underline underline-offset-4">
+                      {t('channels.openCalendars')}
+                      <span className="sr-only"> · {property.propertyName}</span>
+                    </Link>
+                  }
+                  bodyClassName="space-y-0 p-0 sm:p-0"
+                >
+                  <ul role="list" className="divide-y">
                     {rows.map(row => (
-                      <CalendarRowItem key={row.key} row={row} grouped photoUrls={photosByProperty.get(row.propertyId)}
+                      <CalendarRowItem key={row.key} row={row}
                         staleAfterMinutes={data.staleAfterMinutes} now={now} canWrite={canWrite}
                         requested={row.kind === 'feed' && syncRequested && syncVariables?.feedId === row.feed.feedId}
                         onSync={handleSync} />
                     ))}
                     {(property.feeds.length > 0 || property.exportUrl) && (
-                      <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3" data-testid="channels-export">
+                      <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5" data-testid="channels-export">
                         <div className="text-sm">
                           <strong>{t('channels.outbound')}</strong>
                           <p className="text-muted-foreground">{t('channels.exportHint')}</p>
                         </div>
                         {canWrite && (
-                          <Button type="button" variant="ghost" size="sm" className="min-h-11" onClick={() => void handleCopyLink(property)}
+                          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => void handleCopyLink(property)}
                             aria-label={t('dashboard.row.actionFor', { action: t('channels.copyLink'), name: property.propertyName })} data-testid="channels-copy">
                             <Copy aria-hidden="true" className="mr-2 size-4" />
                             {t('channels.copyLink')}
@@ -134,12 +132,27 @@ export function ChannelsPage() {
                       </li>
                     )}
                   </ul>
-                </section>
+                </SettingsCard>
               ))}
             </div>
           </>
         )}
         <ChannelManagerFunctionsSection />
+        {data && groups.length > 0 && (
+          <SettingsCard
+            title={t('channels.crossTitle')}
+            action={<ManualHint page="canali-channel-manager" anchor="evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical" title={t('channels.crossTitle')}>{t('channels.crossHint')}</ManualHint>}
+            bodyClassName="text-sm"
+          >
+            <p>
+              {t('channels.help.ical')} {t('channels.crossHint')}
+              {!loadingFlags && !flagsError && !flags.otaPartnerApi && <> <span>{t('channels.help.noDirect')}</span></>}
+            </p>
+            <Link to="/help/ical" className="inline-flex min-h-11 items-center text-primary-text underline underline-offset-4">
+              {t('ical.helpLink')}
+            </Link>
+          </SettingsCard>
+        )}
       </div>
     </AppShell>
   );

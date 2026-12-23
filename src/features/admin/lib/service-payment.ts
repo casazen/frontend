@@ -88,9 +88,9 @@ export function paymentStatusView(payment: AdminServicePayment, refunds?: readon
 }
 
 /** Only a payment on CasaZen's own account: a direct charge is on the supplier's and has another address. */
-export function stripePaymentUrl(payment: Pick<AdminServicePayment, 'fundsModel' | 'stripePaymentIntentId'>): string | null {
+export function stripePaymentUrl(payment: Pick<AdminServicePayment, 'fundsModel' | 'stripePaymentIntentId' | 'stripeTestMode'>): string | null {
   if (payment.fundsModel !== 'PlatformHeld' || !/^pi_\w+$/.test(payment.stripePaymentIntentId ?? '')) return null;
-  const test = String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '').startsWith('pk_test_') ? 'test/' : '';
+  const test = (payment.stripeTestMode ?? String(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '').startsWith('pk_test_')) ? 'test/' : '';
   return `https://dashboard.stripe.com/${test}payments/${payment.stripePaymentIntentId}`;
 }
 

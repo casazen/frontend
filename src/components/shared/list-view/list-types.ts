@@ -145,6 +145,8 @@ export interface ListBulkAction<Row> {
     destructive?: boolean;
   };
   undo?: (rows: Row[]) => void | Promise<void>;
+  /** It only opens something of the page on the rows: they stay selected and nothing is said to be done. */
+  opensPanel?: boolean;
   doneMessage?: (count: number) => string;
 }
 
@@ -267,11 +269,15 @@ export interface ListDefinition<Row> {
   /** In the table the entries of the menu are buttons in sight instead of «⋯»: for a row with one or two of them. */
   inlineMenu?: boolean;
   bulk?: readonly ListBulkEntry<Row>[];
+  /** The boxes to select the rows are on the cards of a phone too, without asking for them first. */
+  cardsSelectable?: boolean;
 
   card?: (row: Row, columns: readonly ListColumn<Row>[]) => ListCardContent;
   swipe?: (row: Row) => { right?: ListSwipeAction | null; left?: ListSwipeAction | null } | undefined;
 
   rowHref?: (row: Row) => string | undefined;
+  /** The page opens the row itself, in a panel that is also its own when no row is open (a new record). */
+  onRowOpen?: (row: Row) => void;
   detail?: ListDetail<Row> | ListDrawerDetail<Row>;
   board?: ListBoard<Row>;
 

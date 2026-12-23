@@ -39,7 +39,10 @@ function PaymentNotice({ detail }: { detail: AdminServicePaymentDetail }) {
     </Alert>
   );
 
-  if (cardDisputeOpen(payment)) return notice(cardDisputeToAnswer(payment) ? 'danger' : 'info', cardDisputeToAnswer(payment) ? 'cardDispute' : 'cardDisputeReview');
+  if (cardDisputeToAnswer(payment)) {
+    return notice('danger', 'cardDispute', {}, payment.cardDisputeDueBy ? t('admin.servicePayments.notice.answerBy', { when: when(payment.cardDisputeDueBy) }) : null);
+  }
+  if (cardDisputeOpen(payment)) return notice('info', 'cardDisputeReview');
   const failed = failedRefund(refunds);
   if (failed) return notice('danger', 'refundFailed', { amount: money(failed.amountCents) }, t('admin.servicePayments.notice.refundFailed.next'));
   const going = refundInProgress(refunds);

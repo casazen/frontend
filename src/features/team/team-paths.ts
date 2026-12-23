@@ -19,3 +19,4 @@ export const ACCOUNT_INVITED_PATH = `${ACCOUNT_PEOPLE_PATH}?chip=invited`;
 export function manageInvitesPath(count: number) {
   return count === 1 ? ACCOUNT_INVITED_PATH + '&openPending=1' : ACCOUNT_INVITED_PATH;
 }
+export const ACCOUNT_ACTIVITIES_PATH = '/app/account/people/activities';

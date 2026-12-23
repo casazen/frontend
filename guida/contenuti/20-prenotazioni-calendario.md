@@ -145,6 +145,14 @@ Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** 
 
 Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
+### Usare le etichette
+Le etichette servono a raggruppare le prenotazioni a modo tuo, per esempio «Ospite abituale». Compaiono quando la funzione è attiva per la tua organizzazione.
+1. Titolare e amministratori le creano in **Impostazioni › Prenotazioni e prezzi › Stati ed etichette**, con nome e colore.
+2. Nella scheda della prenotazione apri «Etichette» e spunta quelle che servono.
+3. Nell'elenco delle prenotazioni usa il filtro per etichetta.
+
+Se elimini un'etichetta, sparisce dalle prenotazioni che la usavano; le prenotazioni restano.
+
 ### Creare una prenotazione manuale
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito **Confermato**.
 1. Apri **Affitti brevi › Prenotazioni** e premi «Nuova prenotazione». Se arrivi dalla scheda di un immobile, l'immobile è già scelto.

@@ -7,6 +7,7 @@ import { PropertyGroupsPage } from '../pages/property-groups-page';
 
 const save = vi.fn();
 const remove = vi.fn();
+const saveCodes = vi.fn();
 vi.mock('@/queries/use-properties', () => ({
   useProperties: () => ({
     isPending: false,
@@ -20,6 +21,7 @@ vi.mock('@/queries/use-property-sheet', () => ({
   usePropertyGroups: () => ({ isPending: false, isError: false, data: [{ id: 'g1', name: 'Lago di prova', color: '#2F6F73', sortOrder: 0, propertyCount: 1 }] }),
   useSavePropertyGroup: () => ({ mutate: save, isPending: false, isError: false }),
   useDeletePropertyGroup: () => ({ mutate: remove, isPending: false, isError: false }),
+  useSavePlannerIdentities: () => ({ mutate: saveCodes, isPending: false, isError: false }),
 }));
 
 const workspace = (canWrite: boolean): WorkspaceContextValue => ({
@@ -48,14 +50,29 @@ describe('PropertyGroupsPage', () => {
   beforeEach(() => {
     save.mockReset();
     remove.mockReset();
+    saveCodes.mockReset();
   });
 
   it('PropertyGroupsPage_ListsGroupsWithCountAndCodes', () => {
     renderPage();
     expect(screen.getByTestId('property-group-g1')).toHaveTextContent('Lago di prova');
     expect(screen.getByTestId('property-group-g1')).toHaveTextContent('1 immobile · VUL');
-    expect(screen.getByTestId('property-codes')).toHaveTextContent('Senza codice');
-    expect(screen.getByRole('link', { name: 'Configura Casa Prova' })).toHaveAttribute('href', '/app/settings/properties/p2/general');
+    expect(screen.getByTestId('property-code-p1')).toHaveValue('VUL');
+    expect(screen.getByTestId('property-group-of-p1')).toHaveValue('g1');
+    expect(screen.getByRole('link', { name: 'Casa Prova' })).toHaveAttribute('href', '/app/settings/properties/p2/general');
+  });
+
+  it('PropertyGroupsPage_CodesOfManyProperties_AreSavedTogetherAndNeverTwice', () => {
+    renderPage();
+    const code = screen.getByTestId('property-code-p2');
+    fireEvent.change(code, { target: { value: 'vul' } });
+    expect(code).toHaveValue('VUL');
+    expect(code).toBeInvalid();
+    expect(screen.getByTestId('sheet-save')).toBeDisabled();
+    fireEvent.change(code, { target: { value: 'cas' } });
+    fireEvent.change(screen.getByTestId('property-group-of-p2'), { target: { value: 'g1' } });
+    fireEvent.click(screen.getByTestId('sheet-save'));
+    expect(saveCodes).toHaveBeenCalledWith([{ id: 'p2', body: { shortCode: 'CAS', plannerName: null, groupId: 'g1' } }]);
   });
 
   it('PropertyGroupsPage_NewGroup_RequiresNameThenSaves', () => {
@@ -82,5 +99,7 @@ describe('PropertyGroupsPage', () => {
     renderPage(false);
     expect(screen.queryByTestId('property-groups-new')).toBeNull();
     expect(screen.queryByTestId('property-group-g1-delete')).toBeNull();
+    expect(screen.getByTestId('property-code-p1')).toBeDisabled();
+    expect(screen.queryByTestId('sheet-save-bar')).toBeNull();
   });
 });

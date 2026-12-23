@@ -75,7 +75,7 @@ function PropertySettlementBody() {
           },
         ]}
       >
-        <div hidden={studio} className="space-y-6">
+        <div hidden={studio} className="space-y-4">
           <p className="break-words text-sm text-foreground/70">
             {t('ownerSettlement.companiesHint')}{' '}
             <Link to={SETTLEMENT_COMPANIES_PATH} className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline">
@@ -99,7 +99,7 @@ function PropertySettlementBody() {
                 </Select>
               </Field>
               {propertyId ? (
-                <div className="space-y-10">
+                <div className="space-y-4">
                   <PropertySettlementEditor properties={list} key={propertyId} propertyId={propertyId} />
                   <FixedRevenueSection propertyId={propertyId} />
                 </div>

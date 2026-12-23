@@ -145,12 +145,12 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
   const EntryHeading: HeadingTag = scope.kind === 'organization' ? 'h3' : 'h4';
 
   return (
-    <div className="space-y-6" data-testid="assistant-knowledge">
+    <div className="space-y-4" data-testid="assistant-knowledge">
       {scope.kind === 'property' ? (
         <>
           <KnowledgeConflicts propertyId={scope.propertyId} conflicts={conflicts} canEdit={canEdit} headingLevel="h3" />
 
-          <section className="space-y-2" aria-labelledby="assistant-facts-title" data-testid="assistant-facts">
+          <section className="space-y-3 rounded-lg border bg-card px-4 py-4 sm:px-5" aria-labelledby="assistant-facts-title" data-testid="assistant-facts">
             <SectionHeading id="assistant-facts-title" className="text-base font-semibold">
               {t('assistant.knowledge.listing.title')}
             </SectionHeading>
@@ -173,7 +173,7 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
           </section>
 
           {guideFacts !== undefined ? (
-            <section className="space-y-2" aria-labelledby="assistant-guide-facts-title" data-testid="assistant-guide-facts">
+            <section className="space-y-3 rounded-lg border bg-card px-4 py-4 sm:px-5" aria-labelledby="assistant-guide-facts-title" data-testid="assistant-guide-facts">
               <SectionHeading id="assistant-guide-facts-title" className="text-base font-semibold">
                 {t('assistant.knowledge.guide.title')}
               </SectionHeading>
@@ -195,7 +195,7 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
             </section>
           ) : null}
 
-          <section className="space-y-2" aria-labelledby="assistant-missing-title" data-testid="assistant-missing">
+          <section className="space-y-3 rounded-lg border bg-card px-4 py-4 sm:px-5" aria-labelledby="assistant-missing-title" data-testid="assistant-missing">
             <SectionHeading id="assistant-missing-title" className="text-base font-semibold">
               {t('assistant.knowledge.missing.title')}
             </SectionHeading>
@@ -221,7 +221,7 @@ export function KnowledgeList({ scope, canRead, canEdit }: KnowledgeListProps) {
         </>
       ) : null}
 
-      <section className="space-y-2" aria-labelledby={`assistant-answers-title-${scope.kind}`} data-testid="assistant-answers">
+      <section className="space-y-3 rounded-lg border bg-card px-4 py-4 sm:px-5" aria-labelledby={`assistant-answers-title-${scope.kind}`} data-testid="assistant-answers">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <SectionHeading id={`assistant-answers-title-${scope.kind}`} className="text-base font-semibold">
             {scope.kind === 'property' ? t('assistant.knowledge.answers.title') : t('assistant.knowledge.organization.title')}

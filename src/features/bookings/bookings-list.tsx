@@ -14,7 +14,9 @@ import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/
 import { cn, formatCurrency } from '@/lib/utils';
 import { BOOKING_ORIGINS, type BookingChannel, type BookingListItem } from '@/types';
 import { ChannelName, OtaBadge } from './components/booking-facts';
+import { BookingLabelChip } from './components/booking-label-chip';
 import { ChannelOriginBadge } from './components/booking-origin-badge';
+import type { BookingLabel } from '@/types/booking-label.types';
 import { bookingCanCancel } from './lib/booking-change';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH, CHECK_IN_CHOICES, DEFAULT_BOOKING_CHIP } from './lib/booking-list-query';
@@ -34,6 +36,7 @@ interface BookingsListOptions {
   properties: readonly { id: string; name: string; photoUrls?: readonly string[] }[];
   handlers: BookingRowHandlers;
   workspace?: boolean;
+  labels?: readonly BookingLabel[];
 }
 
 const CHANNELS: readonly BookingChannel[] = ['Direct', 'Manual', 'Airbnb', 'BookingCom', 'Expedia', 'Vrbo', 'TripAdvisor', 'Agoda', 'Other'];
@@ -62,7 +65,7 @@ const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
  *
  * The chips are the views of the API: their ids travel in the address (`?chip=toConfirm`) and in the request (`view=toConfirm`).
  */
-export function useBookingsList({ canWrite, properties, handlers, flow, workspace = false }: BookingsListOptions) {
+export function useBookingsList({ canWrite, properties, handlers, flow, workspace = false, labels }: BookingsListOptions) {
   const { t, i18n } = useTranslation();
 
   return useMemo(() => {
@@ -230,6 +233,11 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
                   {t('booking.otaReview.badge')}
                 </span>
               ) : null}
+              {booking.labels?.length ? (
+                <span className="flex min-w-0 flex-wrap gap-1" data-testid="booking-row-labels">
+                  {booking.labels.map((label) => <BookingLabelChip key={label.id} label={label} />)}
+                </span>
+              ) : null}
             </div>
           ),
           csv: (booking) => isNoShow(booking) ? t('checkin.wizard.notExpected.NoShow.title') : getBookingStatusLabel(booking.status, t),
@@ -301,6 +309,15 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
           allLabel: t('booking.list.filters.checkInAll'),
           options: CHECK_IN_CHOICES.map((choice) => ({ value: choice, label: t(`booking.list.filters.checkInChoices.${choice}`) })),
         },
+        ...(labels?.length
+          ? [{
+            id: 'label',
+            type: 'select' as const,
+            label: t('bookingLabels.columns.label'),
+            allLabel: t('bookingLabels.all'),
+            options: labels.map((label) => ({ value: label.id, label: label.name })),
+          }]
+          : []),
       ],
       views: [
         { id: 'arrivalsWeek', label: t('booking.list.views.arrivalsWeek'), state: { chip: 'upcoming', filters: { arrival: `${addDays(today, 1)}..${addDays(today, 7)}` } } },
@@ -360,5 +377,5 @@ export function useBookingsList({ canWrite, properties, handlers, flow, workspac
       noResults: { title: t('booking.list.noResultsTitle'), description: t('booking.list.noResultsDescription') },
       countLabel: (count) => t('booking.list.count', { count }),
     });
-  }, [t, i18n.language, canWrite, properties, handlers, flow, workspace]);
+  }, [t, i18n.language, canWrite, properties, handlers, flow, workspace, labels]);
 }

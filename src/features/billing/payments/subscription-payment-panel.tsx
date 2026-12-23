@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { loadStripe } from '@stripe/stripe-js';
@@ -26,13 +27,19 @@ interface SubscriptionPaymentPanelProps {
   scope: SubscriptionPaymentScope;
   portal?: { open: () => void; pending: boolean };
   reveal?: boolean;
+  /** Where the card goes when the page shows it in another column than the invoices to pay. */
+  methodSlot?: HTMLElement | null;
+}
+
+function intoSlot(slot: HTMLElement | null | undefined, content: ReactNode) {
+  return slot ? createPortal(content, slot) : slot === null ? null : content;
 }
 
 /**
  * The open invoices of the CasaZen subscription and the card that pays them, inside CasaZen. The card is typed in the Payment
  * Element of Stripe (an iframe), so its data never reaches CasaZen; the server only ever sees the id of the setup Stripe confirmed.
  */
-export function SubscriptionPaymentPanel({ scope, portal, reveal }: SubscriptionPaymentPanelProps) {
+export function SubscriptionPaymentPanel({ scope, portal, reveal, methodSlot }: SubscriptionPaymentPanelProps) {
   const { t, i18n } = useTranslation();
   const query = useSubscriptionPayment(scope);
   const refresh = useRefreshSubscriptionPayment(scope);
@@ -159,7 +166,7 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
   const total = payableTotal(invoices, invoices.map(invoice => invoice.id));
 
   return (
-    <div id={SUBSCRIPTION_PAYMENT_ANCHOR} tabIndex={-1} className="space-y-8 outline-none" data-testid="subscription-payment-panel">
+    <div id={SUBSCRIPTION_PAYMENT_ANCHOR} tabIndex={-1} className="space-y-4 outline-none empty:hidden" data-testid="subscription-payment-panel">
       {invoices.length > 0 && (
         <PlainSection title={t('subscriptionPayment.invoices.title')} count={invoices.length} data-testid="subscription-open-invoices">
           <ul className="divide-y rounded-md border">
@@ -202,7 +209,7 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
       )}
       {invoices.length === 0 && notice && <PaymentOutcome notice={notice} onChangeCard={() => void openCardForm()} />}
 
-      <PlainSection title={t('subscriptionPayment.method.title')} data-testid="subscription-payment-method">
+      {intoSlot(methodSlot, <PlainSection title={t('subscriptionPayment.method.title')} data-testid="subscription-payment-method">
         <div className="space-y-3 text-sm">
           {state.card && card ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -264,7 +271,7 @@ export function SubscriptionPaymentPanel({ scope, portal, reveal }: Subscription
             </Button>
           )}
         </div>
-      </PlainSection>
+      </PlainSection>)}
 
       {!!state.paidInvoices?.length && (
         <PlainSection title={t('subscriptionPayment.history.title')}>
