@@ -64,23 +64,23 @@ function RespondButtons({ action, name, variant }: { action: Extract<RowAction, 
   );
 }
 
-function TaskButton({ action, ariaLabel, variant }: { action: Extract<RowAction, { kind: 'task' }>; ariaLabel: string; variant: ActionVariant }) {
+function TaskButton({ action, ariaLabel, variant, panel }: { action: Extract<RowAction, { kind: 'task' }>; ariaLabel: string; variant: ActionVariant; panel?: boolean }) {
   const { openTask } = useTaskPanelParams();
   return (
-    <Button type="button" variant={variant} size="sm" className={HOME_ACTION} aria-label={ariaLabel} onClick={() => openTask(action.type, action.bookingId)}
+    <Button type="button" variant={variant} size="sm" className={cn(HOME_ACTION, panel && 'min-w-0')} aria-label={ariaLabel} onClick={() => openTask(action.type, action.bookingId)}
       data-testid="home-work-task-action">
       {action.label}
     </Button>
   );
 }
 
-export function RowActionControl({ action, name, variant = 'outline' }: { action: RowAction; name: string; variant?: ActionVariant }) {
+export function RowActionControl({ action, name, variant = 'outline', panel }: { action: RowAction; name: string; variant?: ActionVariant; panel?: boolean }) {
   const { t } = useTranslation();
   const ariaLabel = t('dashboard.row.actionFor', { action: action.label, name });
   switch (action.kind) {
     case 'link':
       return (
-        <Button asChild variant={variant} size="sm" className={HOME_ACTION}>
+        <Button asChild variant={variant} size="sm" className={cn(HOME_ACTION, panel && 'min-w-0')}>
           <Link to={action.to} aria-label={ariaLabel}>
             {action.label}
           </Link>
@@ -89,9 +89,9 @@ export function RowActionControl({ action, name, variant = 'outline' }: { action
     case 'respond':
       return <RespondButtons action={action} name={name} variant={variant} />;
     case 'task':
-      return <TaskButton action={action} ariaLabel={ariaLabel} variant={variant} />;
+      return <TaskButton action={action} ariaLabel={ariaLabel} variant={variant} panel={panel} />;
     case 'cleaning':
-      return <CleaningAssignButton action={action} name={name} className={HOME_ACTION} variant={variant} />;
+      return <CleaningAssignButton action={action} name={name} className={cn(HOME_ACTION, panel && 'min-w-0')} variant={variant} panel={panel} />;
   }
 }
 
