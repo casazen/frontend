@@ -50,6 +50,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
   const thing = `${shown.kind}:${shown.id}`;
   const retryKey = `${thing}:${attempt}`;
 
+  const desk = def.look === 'desk';
   const title = typeof def.title === 'string' ? t(def.title) : createElement(def.title, { id: shown.id });
 
   useEffect(() => {
@@ -67,7 +68,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
 
   return (
     <DialogPortal>
-      <DialogOverlay className="bg-black/50 md:bg-black/80" />
+      <DialogOverlay className={desk ? 'bg-(--ink-800)/38' : 'bg-black/50 md:bg-black/80'} />
       <DialogPrimitive.Content
         data-detail-sheet=""
         data-testid="detail-drawer"
@@ -92,13 +93,13 @@ function DetailPanel({ shown, def, close }: PanelProps) {
           'fixed z-50 flex flex-col bg-background text-foreground shadow-lg outline-none',
           'max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:rounded-t-2xl max-md:border-t max-md:pb-[env(safe-area-inset-bottom)]',
           'md:inset-y-0 md:right-0 md:w-full md:border-l',
-          def.width === 'wide' ? 'md:max-w-2xl' : 'md:max-w-xl',
+          desk ? 'bg-card md:max-w-[620px]' : def.width === 'wide' ? 'md:max-w-2xl' : 'md:max-w-xl',
           'md:data-[state=open]:animate-in md:data-[state=open]:slide-in-from-right md:data-[state=open]:duration-300',
           'md:data-[state=closed]:animate-out md:data-[state=closed]:slide-out-to-right md:data-[state=closed]:duration-200',
         )}
       >
         <SheetHandle className="md:hidden" onClose={() => closeRef.current?.click()} />
-        <div className="shrink-0 px-4 pb-3 pr-16 md:pb-4 md:pl-6 md:pr-16 md:pt-6">
+        {desk ? null : <div className="shrink-0 px-4 pb-3 pr-16 md:pb-4 md:pl-6 md:pr-16 md:pt-6">
           <ErrorBoundary
             key={retryKey}
             fallbackRender={() => <DialogTitle className="break-words text-lg leading-snug">{fallbackTitle}</DialogTitle>}
@@ -110,13 +111,13 @@ function DetailPanel({ shown, def, close }: PanelProps) {
               {untitled ? <span className="sr-only">{fallbackTitle}</span> : null}
             </DialogTitle>
           </ErrorBoundary>
-        </div>
+        </div>}
         <div
           key={thing}
           ref={bodyRef}
           tabIndex={-1}
           data-testid="detail-drawer-body"
-          className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain break-words px-4 pb-6 outline-none md:px-6"
+          className={desk ? 'flex min-h-0 min-w-0 flex-1 flex-col outline-none' : 'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain break-words px-4 pb-6 outline-none md:px-6'}
         >
           <ErrorBoundary
             key={retryKey}
@@ -133,7 +134,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
             </Suspense>
           </ErrorBoundary>
         </div>
-        {pageHref ? (
+        {pageHref && !desk ? (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-4 py-3 md:px-6">
             <Button asChild variant="outline">
               <Link to={pageHref}>{t('detailDrawer.openPage')}</Link>
@@ -142,6 +143,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
         ) : null}
         <DialogPrimitive.Close
           ref={closeRef}
+          hidden={desk}
           className="absolute right-2 top-1.5 flex size-11 items-center justify-center rounded-full opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:right-3 md:top-3"
         >
           <X className="size-4" aria-hidden="true" />

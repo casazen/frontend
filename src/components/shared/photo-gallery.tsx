@@ -52,17 +52,18 @@ interface PhotoGalleryProps<P extends { id: string }> {
   description: string;
   alt: string;
   testId: string;
+  listClassName?: string;
   dialogProps?: ComponentPropsWithoutRef<typeof DialogContent>;
 }
 
-export function PhotoGallery<P extends { id: string }>({ photos, Thumb, label, title, description, alt, testId, dialogProps }: PhotoGalleryProps<P>) {
+export function PhotoGallery<P extends { id: string }>({ photos, Thumb, label, title, description, alt, testId, listClassName = 'grid grid-cols-3 gap-2 sm:grid-cols-4', dialogProps }: PhotoGalleryProps<P>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);
   if (photos.length === 0) return null;
 
   return (
     <>
-      <ul role="list" aria-label={label} className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid={testId}>
+      <ul role="list" aria-label={label} className={listClassName} data-testid={testId}>
         {photos.map((photo, index) => (
           <li key={photo.id} className="min-w-0">
             <Thumb photo={photo} index={index} count={photos.length} onOpen={setOpen} />

@@ -204,6 +204,8 @@ interface ListFilterPanelProps<Row> {
   onOpenChange: (open: boolean) => void;
   onApply: (filters: Record<string, string>) => void;
   onCloseAutoFocus?: (event: Event) => void;
+  /** What a list with one row of controls keeps here instead of in the toolbar: order, columns, saved views. */
+  extra?: ReactNode;
 }
 
 export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose, extra }: Pick<ListFilterPanelProps<Row>, 'list' | 'rows' | 'state' | 'mode' | 'onApply'> & { onClose: () => void; extra?: ReactNode }) {
@@ -247,7 +249,7 @@ export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose,
   );
 }
 
-export function ListFilterPanel<Row>({ list, rows, state, mode, open, onOpenChange, onApply, onCloseAutoFocus }: ListFilterPanelProps<Row>) {
+export function ListFilterPanel<Row>({ list, rows, state, mode, open, onOpenChange, onApply, onCloseAutoFocus, extra }: ListFilterPanelProps<Row>) {
   const { t } = useTranslation();
   return (
     <ListPanel
@@ -259,6 +261,7 @@ export function ListFilterPanel<Row>({ list, rows, state, mode, open, onOpenChan
       testId="list-filters-panel"
     >
       {open ? <ListFilterForm list={list} rows={rows} state={state} mode={mode} onApply={onApply} onClose={() => onOpenChange(false)} /> : null}
+      {open ? extra : null}
     </ListPanel>
   );
 }

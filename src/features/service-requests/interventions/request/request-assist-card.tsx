@@ -6,7 +6,6 @@ import { AiContentNotice } from '@/components/shared/ai-content-notice';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { HelpTip } from '@/components/ui/help-tip';
 import { Textarea } from '@/components/ui/textarea';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
@@ -42,7 +41,7 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
   const assist = useRequestAssist();
   const propertyId = useWatch({ control, name: 'propertyId' });
   const text = useWatch({ control, name: 'assistText' });
-  const [open, setOpen] = useState(() => getValues('assistText').trim() !== '');
+  const [open, setOpen] = useState(true);
   const [answer, setAnswer] = useState<ServiceRequestAssist | null>(null);
 
   if (availability.data?.available !== true) return null;
@@ -79,19 +78,10 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
   const proposal = answer ? assistOutcome(answer, getValues(), categories.data ?? []) : null;
 
   return (
-    <section className="min-w-0 space-y-3 rounded-lg bg-muted p-4" aria-labelledby="request-assist-title" data-testid="request-assist">
-      <div className="flex min-w-0 items-start gap-3">
-        <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-foreground/70" />
-        <div className="min-w-0 flex-1 space-y-1">
-          <h3 id="request-assist-title" className="text-base font-semibold">
-            {t('requestWizard.assist.title')}{' '}
-            <HelpTip title={t('requestWizard.assist.help.title')} label={t('requestWizard.assist.help.label')}>
-              {t('requestWizard.assist.help.body')}
-            </HelpTip>
-          </h3>
-          {!open ? <p className="text-sm text-foreground/70">{t('requestWizard.assist.text')}</p> : null}
-        </div>
-      </div>
+    <section className="min-w-0 rounded-lg border bg-card" aria-labelledby="request-assist-title" data-testid="request-assist">
+      <h3 id="request-assist-title" className="border-b border-muted px-4 py-3 text-[15px] font-semibold">{t('requestWizard.assist.title')}</h3>
+      <div className="min-w-0 space-y-3 p-4">
+      <p className="text-[13px]">{t('requestWizard.assist.text')}</p>
 
       <div aria-live="polite" aria-busy={assist.isPending} className="min-w-0 space-y-3">
         {!open ? (
@@ -131,16 +121,19 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
               </Alert>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" onClick={ask} disabled={!ready} loading={assist.isPending} data-testid="request-assist-submit">
-                {assist.isPending ? t('requestWizard.assist.write.loading') : t('requestWizard.assist.write.submit')}
-              </Button>
-              <Button type="button" variant="ghost" onClick={close} disabled={assist.isPending} data-testid="request-assist-close">
+            <div className="flex flex-wrap items-center gap-2 max-md:[&>*]:flex-1">
+              <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={close} disabled={assist.isPending} data-testid="request-assist-close">
                 {t('requestWizard.assist.write.close')}
+              </Button>
+              <Button type="button" size="sm" className="pointer-coarse:min-h-11" onClick={ask} disabled={!ready} loading={assist.isPending} data-testid="request-assist-submit">
+                <Sparkles aria-hidden="true" className="size-4" />
+                {assist.isPending ? t('requestWizard.assist.write.loading') : t('requestWizard.assist.write.submit')}
               </Button>
             </div>
           </>
         )}
+      </div>
+      {open ? <p className="text-xs text-muted-foreground">{t('requestWizard.assist.privacy')}</p> : null}
       </div>
     </section>
   );
@@ -154,10 +147,9 @@ export function AssistChoiceLine({ goTo }: { goTo: (stepId: string) => void }) {
   if (aiCategory === '' || aiCategory !== category) return null;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm" data-testid="request-ai-choice">
-      <Sparkles aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-info-border bg-info px-3.5 py-2 text-[13px] text-info-foreground" data-testid="request-ai-choice">
       <span>{t('requestWizard.assist.chosen', { service: getServiceCategoryLabel(aiCategory, t) })}</span>
-      <Button type="button" variant="link" className="h-auto p-0" onClick={() => goTo('service')} data-testid="request-ai-choice-change">
+      <Button type="button" variant="link" className="h-auto p-0 text-[13px] font-semibold text-foreground pointer-coarse:min-h-11" onClick={() => goTo('service')} data-testid="request-ai-choice-change">
         {t('requestWizard.assist.change')}
       </Button>
     </p>
@@ -186,29 +178,22 @@ function Proposal({ answer, canUse, onUse, onEdit, onSkip }: ProposalProps) {
   const casazen = answer.channel === 'casazen';
 
   return (
-    <div className="space-y-3" data-testid="request-assist-result" data-channel={answer.channel ?? undefined}>
-      <p className="text-base font-semibold">{t('requestWizard.assist.result.title')}</p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-foreground/70">{t('requestWizard.assist.result.service')}</dt>
-        <dd className="font-medium" data-testid="request-assist-category">
-          {getServiceCategoryLabel(answer.category ?? '', t)}
-        </dd>
-        <dt className="text-foreground/70">{t('requestWizard.assist.result.urgency')}</dt>
-        <dd className="font-medium" data-testid="request-assist-urgency">
-          {t(`requestWizard.what.urgencies.${answer.urgency ?? 'Normal'}.title`)}
-        </dd>
-        <dt className="text-foreground/70">{t('requestWizard.assist.result.who')}</dt>
-        <dd className="font-medium" data-testid="request-assist-who">
-          {casazen
-            ? t('requestWizard.assist.result.casazen', { count: Math.max(answer.casazenSuppliers, 1) })
-            : t('requestWizard.assist.result.external')}
-        </dd>
-      </dl>
+    <div className="space-y-2 rounded-lg border border-info-border bg-info px-3.5 py-3 text-[13px] text-info-foreground" data-testid="request-assist-result" data-channel={answer.channel ?? undefined}>
+      <p className="font-semibold">{t('requestWizard.assist.result.title')}</p>
+      <p>
+        {t('requestWizard.assist.result.service')}: <span data-testid="request-assist-category">{getServiceCategoryLabel(answer.category ?? '', t)}</span>
+        {' · '}
+        {t('requestWizard.assist.result.urgency')}: <span data-testid="request-assist-urgency">{t(`requestWizard.what.urgencies.${answer.urgency ?? 'Normal'}.title`)}</span>
+        {' · '}
+        {t('requestWizard.assist.result.who')}: <span data-testid="request-assist-who">
+          {casazen ? t('requestWizard.assist.result.casazen', { count: Math.max(answer.casazenSuppliers, 1) }) : t('requestWizard.assist.result.external')}
+        </span>
+      </p>
 
-      {answer.explanation ? <p className="text-sm">{answer.explanation}</p> : null}
+      {answer.explanation ? <p>{answer.explanation}</p> : null}
 
       {answer.summary ? (
-        <div className="space-y-1 rounded-md bg-background p-3 text-sm" data-testid="request-assist-note">
+        <div className="space-y-1 rounded-md bg-card p-3 text-foreground" data-testid="request-assist-note">
           <p className="text-xs font-medium text-foreground/70">{t('requestWizard.assist.result.note')}</p>
           <p>{answer.summary}</p>
         </div>
@@ -223,17 +208,17 @@ function Proposal({ answer, canUse, onUse, onEdit, onSkip }: ProposalProps) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" size="sm" variant="ghost" className="text-foreground pointer-coarse:min-h-11" onClick={onEdit} data-testid="request-assist-edit">
+          {t('requestWizard.assist.result.edit')}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" className="text-foreground pointer-coarse:min-h-11" onClick={onSkip} data-testid="request-assist-skip">
+          {t('requestWizard.assist.result.skip')}
+        </Button>
         {canUse ? (
-          <Button type="button" onClick={onUse} data-testid="request-assist-use">
+          <Button type="button" size="sm" className="bg-(--ink-800) text-white hover:bg-(--ink-800)/90 pointer-coarse:min-h-11" onClick={onUse} data-testid="request-assist-use">
             {casazen ? t('requestWizard.assist.result.useCasazen') : t('requestWizard.assist.result.usePartners')}
           </Button>
         ) : null}
-        <Button type="button" variant="outline" onClick={onEdit} data-testid="request-assist-edit">
-          {t('requestWizard.assist.result.edit')}
-        </Button>
-        <Button type="button" variant="ghost" onClick={onSkip} data-testid="request-assist-skip">
-          {t('requestWizard.assist.result.skip')}
-        </Button>
       </div>
     </div>
   );

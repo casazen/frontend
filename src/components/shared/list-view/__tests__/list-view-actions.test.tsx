@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
+import { Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
@@ -63,6 +64,23 @@ describe('ListView, selecting rows', () => {
     fireEvent.click(within(bulkBar()).getByRole('button', { name: 'Clear selection' }));
     expect(screen.queryByRole('region', { name: 'Actions on the selected rows' })).not.toBeInTheDocument();
     expect(checkbox('Mario Rossi')).not.toBeChecked();
+  });
+
+  it('splits the rows it holds in pages, and «select all» takes every page, for an action that only opens a panel', () => {
+    const run = vi.fn();
+    const list = stayList({ extra: { bulk: [{ id: 'write', label: 'Write', icon: Send, opensPanel: true, run }] } });
+    renderList({ initial: ALL, list, props: { pageSize: 4 } });
+    expect(namesInTable()).toHaveLength(4);
+    fireEvent.click(within(stayTable()).getByRole('checkbox', { name: 'Select all rows' }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }));
+
+    expect(namesInTable()).toHaveLength(2);
+    expect(within(bulkBar()).getByRole('status')).toHaveTextContent('6 selected');
+    fireEvent.click(within(bulkBar()).getByRole('button', { name: 'Write' }));
+
+    expect(run).toHaveBeenCalledWith(expect.objectContaining({ length: 6 }));
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(within(bulkBar()).getByRole('status')).toHaveTextContent('6 selected');
   });
 
   it('forgets the selection when the rows change under it (another quick filter, another search, another page)', () => {

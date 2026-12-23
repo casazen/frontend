@@ -1,11 +1,13 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Wrench } from 'lucide-react';
-import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { Plus, Wrench } from 'lucide-react';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListView } from '@/components/shared/list-view/list-view';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
+import { DeskListView } from '@/components/shared/list-view/desk-list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { exactMoney } from '@/lib/exact-money';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useProperties } from '@/queries/use-properties';
 import { useServiceCategories } from '@/queries/use-service-categories';
@@ -20,11 +22,13 @@ import {
   readBookingId,
   supplierOptions,
 } from './intervention-model';
-import { useInterventionsList } from './interventions-list';
+import { ExportInterventions } from './export-interventions';
+import { useInterventionRows } from './intervention-rows';
+import { interventionCard, useInterventionsList } from './interventions-list';
 import { INTERVENTIONS_PATH, requestInterventionPath } from './paths';
 import { useHostPermissions } from './use-host-permissions';
 import { useInterventionActions } from './use-intervention-actions';
-import { InterventionsSections, TrustedSuppliersLine } from './interventions-sections';
+import { InterventionsSections } from './interventions-sections';
 
 const NO_PROPERTIES: readonly Property[] = [];
 const NO_REQUESTS: readonly ServiceRequest[] = [];
@@ -38,7 +42,8 @@ const NO_CODES: readonly string[] = [];
  * `?bookingId=` narrows it to the interventions of one stay (the page of a booking links here).
  */
 function InterventionsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const [address] = useSearchParams();
   const bookingId = readBookingId(address);
   const permissions = useHostPermissions();
@@ -67,6 +72,21 @@ function InterventionsListPage() {
   const nothingAtAll = !narrowed && counts.data?.all === 0 && !counts.isPlaceholderData;
   const { icon: emptyIcon, ...empty } = list.empty;
 
+  const items = rows.data?.items;
+  const offset = (state.page - 1) * INTERVENTIONS_PAGE_SIZE;
+  const total = rows.data?.total ?? 0;
+  const showRows = useInterventionRows((store) => store.show);
+  useEffect(() => {
+    showRows(items ? { ids: items.map((request) => request.id), offset, total } : null);
+    return () => showRows(null);
+  }, [items, offset, total, showRows]);
+
+  const openTotals = counts.data?.openTotals ?? [];
+  const openTotal =
+    counts.data?.openCount && openTotals.length > 0
+      ? { label: t('interventions.list.openTotal', { count: counts.data.openCount }), values: { price: openTotals.map((sum) => exactMoney(sum.amountCents, i18n.language, sum.currency)).join(' + ') } }
+      : undefined;
+
   const withoutStay = useMemo(() => {
     const next = new URLSearchParams(address);
     next.delete('bookingId');
@@ -76,22 +96,15 @@ function InterventionsListPage() {
   }, [address]);
 
   return (
-    <div className="min-w-0 space-y-4" data-testid="interventions-page">
-      <ServicePageHeader
-        icon={Wrench}
-        crumbs="auto"
+    <div className="min-w-0 space-y-5 max-md:space-y-3 xl:px-2" data-testid="interventions-page">
+      <DeskHeader
         title={t('interventions.title')}
         description={t('interventions.description')}
-        primary={
-          permissions.canRequest
-            ? { label: t('interventions.request'), icon: Wrench, to: requestInterventionPath(state.filters.property), testId: 'intervention-new' }
-            : undefined
-        }
-        mobilePrimary="fab"
+        action={nothingAtAll ? undefined : <ExportInterventions list={list} state={state} bookingId={bookingId} />}
+        primary={permissions.canRequest ? { label: t('interventions.request'), icon: Plus, to: requestInterventionPath(state.filters.property), testId: 'intervention-new' } : undefined}
       />
 
       <InterventionsSections />
-      <TrustedSuppliersLine />
 
       {bookingId ? (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid="interventions-stay-filter">
@@ -107,9 +120,12 @@ function InterventionsListPage() {
           <EmptyState icon={emptyIcon ?? Wrench} {...empty} />
         </div>
       ) : (
-        <div data-guide="interventions" className="min-w-0 rounded-xl"><ListView<ServiceRequest>
+        <div data-guide="interventions" className="min-w-0 rounded-xl"><DeskListView<ServiceRequest>
           list={list}
-          mode="server"
+          card={(request) => interventionCard(request, t, i18n.language)}
+          shortSearch={isPhone ? t('interventions.list.searchShort') : undefined}
+          countText={(shown, total) => t('interventions.list.shown', { shown, total, count: total })}
+          total={openTotal}
           rows={rows.data?.items ?? NO_REQUESTS}
           totalCount={rows.data?.total}
           pageSize={INTERVENTIONS_PAGE_SIZE}

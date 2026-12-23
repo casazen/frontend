@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { HOST_SUPPLIER_SLOTS_KEY } from '@/queries/use-host-supplier-catalog';
-import { useCreateIntervention } from '@/queries/use-service-requests';
+import { toast } from 'sonner';
+import { interventionDetailKey, useCreateIntervention } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
+import { sendRequestPhotos } from '../../lib/pending-photos';
 import { INTERVENTIONS_PATH } from '../paths';
 import { requestProblemOf, toCreateRequest, type RequestProblem, type RequestValues } from './request-model';
 
@@ -25,7 +27,13 @@ export function useSendRequest({ onProblem, unknownKey = 'requestWizard.housekee
     setRefusal(null);
     setCheckAfterFailure(null);
     try {
-      return await create.mutateAsync(toCreateRequest(values));
+      const request = await create.mutateAsync(toCreateRequest(values));
+      if (values.photos?.length) {
+        const left = await sendRequestPhotos(request.id, 'host', values.photos);
+        if (left.length > 0) toast.error(t('requestPhotos.notSent', { count: left.length }));
+        void queryClient.invalidateQueries({ queryKey: interventionDetailKey(request.id) });
+      }
+      return request;
     } catch (error) {
       const problem = requestProblemOf(error);
       if (!problem) {

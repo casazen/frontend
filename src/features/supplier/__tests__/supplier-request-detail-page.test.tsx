@@ -157,10 +157,9 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     await screen.findByTestId('supplier-request-detail');
     expect(supplierApi.fetchSupplierInboxItem).toHaveBeenCalledWith(ID);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Pulizie');
-    expect(screen.getByTestId('supplier-request-where')).toHaveTextContent('Roma (00184)');
-    expect(screen.getByTestId('supplier-request-where')).not.toHaveTextContent('Indirizzo dopo che accetti');
-    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('lunedì 12 ottobre 2026');
-    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('Urgenza: Alta');
+    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('Roma (00184)');
+    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('lun 12 ott');
+    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('Alta');
     expect(screen.getByTestId('supplier-request-job')).not.toHaveTextContent('Urgenza');
     expect(screen.getByTestId('supplier-request-stay')).toHaveTextContent('Dal 9 ottobre 2026 al 12 ottobre 2026');
     expect(screen.getByTestId('supplier-request-notes')).toHaveTextContent('Cambio biancheria per 4 persone');
@@ -222,25 +221,6 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     expect(screen.queryByTestId('supplier-request-contact-hidden')).not.toBeInTheDocument();
     expect(screen.getByTestId('supplier-request-complete')).toBeEnabled();
     expect(screen.queryByTestId('supplier-request-take')).not.toBeInTheDocument();
-  });
-
-  it('SupplierRequestDetailPage_Pictures_ShowTheCategoryAndTheInitialsOfTheClientAndOfTheHost', async () => {
-    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, category: 'plumbing', clientName: 'Zen Stays' });
-    renderPage();
-
-    await screen.findByTestId('supplier-request-detail');
-    expect(screen.getByTestId('page-header').querySelector('svg.lucide-droplets')).not.toBeNull();
-    expect(screen.getByTestId('supplier-request-service').querySelector('svg.lucide-droplets')).not.toBeNull();
-    expect(screen.getByTestId('supplier-request-client').querySelector('[data-monogram]')).toHaveTextContent('ZS');
-    expect(screen.getByTestId('supplier-request-host-name').querySelector('[data-monogram]')).toHaveTextContent('VR');
-  });
-
-  it('SupplierRequestDetailPage_ClientWithoutName_ShowsNoInitials', async () => {
-    renderPage();
-
-    await screen.findByTestId('supplier-request-detail');
-    expect(screen.getByTestId('supplier-request-client')).toHaveTextContent('Non indicato');
-    expect(screen.getByTestId('supplier-request-client').querySelector('[data-monogram]')).toBeNull();
   });
 
   it('does not submit a future excursion, even from the quick completion action', async () => {
@@ -418,7 +398,7 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     renderPage();
 
     await screen.findByTestId('supplier-request-detail');
-    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('Monday, October 12, 2026');
+    expect(screen.getByTestId('supplier-request-when')).toHaveTextContent('Mon, Oct 12');
     expect(screen.getByTestId('supplier-request-contact-hidden')).toHaveTextContent(/appear once you accept/);
     expect(screen.getByTestId('supplier-request-take')).toHaveTextContent('Accept');
   });

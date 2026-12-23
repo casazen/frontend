@@ -21,6 +21,8 @@ export interface DetailDef {
   title: string | ComponentType<DetailTitleProps>;
   Content: ComponentType<DetailContentProps>;
   width?: DetailWidth;
+  /** `desk`: the content draws the whole panel (`DeskPanel`), with its own title, close button and foot. */
+  look?: 'desk';
   pageHref?: (id: string) => string | undefined;
 }
 

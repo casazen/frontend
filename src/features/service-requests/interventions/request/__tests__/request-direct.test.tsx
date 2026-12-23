@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
@@ -137,7 +137,7 @@ describe('«Richiedi il servizio» from a service card', { timeout: 30000 }, () 
     renderPage(DEEP_LINK);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Richiedi il servizio' }, WAIT)).toBeInTheDocument();
-    expect(screen.getByTestId('crumbs')).toHaveTextContent('Marketplace › Richiedi il servizio');
+    expect(screen.getByTestId('page-crumbs')).toHaveTextContent('MarketplaceRichiedi il servizio');
     const chosen = await screen.findByTestId('direct-request-service', undefined, WAIT);
     await waitFor(() => expect(chosen).toHaveTextContent('Pulizia di fine soggiorno'), WAIT);
     await waitFor(() => expect(chosen).toHaveTextContent('di Pulizie Rossi'), WAIT);
@@ -185,9 +185,9 @@ describe('«Richiedi il servizio» from a service card', { timeout: 30000 }, () 
     });
     vi.mocked(createServiceRequest).mockResolvedValue(created);
     renderPage(`propertyId=${PROPERTY_ID}&type=excursions&supplierOrgId=${SUPPLIER_ID}&serviceId=${SERVICE_ID}&date=2026-12-21`);
-    fireEvent.click(await screen.findByRole('button', { name: 'Inizio 13:00 · Fine 17:00' }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: 'Dalle 13:00 alle 17:00' }, WAIT));
     expect(screen.getByTestId('service-schedule')).toHaveTextContent('Inizio13:00Fine17:00Durata4 ore');
-    fireEvent.click(screen.getByRole('button', { name: 'Inizio 17:00 · Fine 21:00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dalle 17:00 alle 21:00' }));
     expect(screen.getByTestId('service-schedule')).toHaveTextContent('Inizio17:00Fine21:00Durata4 ore');
     send();
     await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
@@ -281,8 +281,7 @@ describe('«Prenota e paga» for a prepaid service', { timeout: 30000 }, () => {
     expect(booked).toHaveTextContent(i18n.t('requestService.booked.charge'));
     expect(booked).toHaveTextContent(i18n.t('requestService.booked.release'));
     expect(booked).toHaveTextContent('Il fornitore conferma entro');
-    expect(screen.getByTestId('wizard-done-primary')).toHaveAttribute('href', `/app/short-rent/interventions/${REQUEST_ID}`);
-    expect(screen.getByTestId('wizard-done-primary')).toHaveTextContent('Vedi il servizio');
+    expect(within(booked).getByRole('link', { name: 'Vedi il servizio' })).toHaveAttribute('href', `/app/short-rent/interventions/${REQUEST_ID}`);
     expect(createServiceRequest).toHaveBeenCalledTimes(1);
   });
 

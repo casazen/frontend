@@ -101,6 +101,8 @@ export interface ListChip<Row> {
 }
 
 export interface ListRowAction {
+  /** Fewer words, for the narrow button of a phone. */
+  shortLabel?: string;
   /** To tell this action from another one (the swipe actions are put in the menu unless they are there already). */
   id?: string;
   label: string;

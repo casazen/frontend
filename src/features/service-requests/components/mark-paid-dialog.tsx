@@ -1,3 +1,4 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +26,7 @@ export function MarkPaidDialog({
   const { t } = useTranslation();
   return (
     <Dialog open onOpenChange={(open) => !open && !isPending && onCancel()}>
-      <DialogContent data-testid="mark-paid-dialog">
+      <DialogContent className={DESK_DIALOG} data-testid="mark-paid-dialog">
         <DialogHeader>
           <DialogTitle>{t('serviceRequest.markPaidDialog.title')}</DialogTitle>
           <DialogDescription>
