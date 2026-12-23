@@ -11,6 +11,9 @@ import { useCookiePreferencesStore } from '@/store/cookie-preferences-store';
 const CARD_CLASS =
   'fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[45] max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-[var(--cz-public-radius,0.75rem)] bg-background p-4 shadow-[var(--cz-public-shadow-widget)] ring-1 ring-black/5 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[26rem] sm:p-5';
 
+const BAR_CLASS =
+  'fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[45] mx-auto flex max-h-[calc(100dvh-1rem)] max-w-[1168px] flex-wrap items-center gap-x-4 gap-y-3 overflow-y-auto rounded-[var(--cz-public-radius,0.75rem)] border bg-background p-4 shadow-[var(--cz-public-shadow-widget)] animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none md:bottom-4 lg:flex-nowrap lg:px-5';
+
 const CHOICE_CLASS = 'public-site-outline h-11 w-full px-3';
 
 const TITLE_CLASS = 'flex items-center gap-2 text-base font-semibold text-foreground';
@@ -42,19 +45,21 @@ function CookieNotice() {
       role="dialog"
       aria-label={t('shared.cookieConsent.ariaLabel')}
       aria-describedby={textId}
-      className={CARD_CLASS}
+      className={BAR_CLASS}
       data-testid="cookie-consent-banner"
     >
-      <p className={TITLE_CLASS}>
-        <ShieldCheck className={ICON_CLASS} aria-hidden />
-        {t('shared.cookieConsent.title')}
-      </p>
-      <p id={textId} className="mt-2 text-sm text-muted-foreground">
-        {t('shared.cookieConsent.text')}
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="min-w-0 basis-full lg:flex-1 lg:basis-0">
+        <p className={cn(TITLE_CLASS, 'text-sm')}>
+          <ShieldCheck className={ICON_CLASS} aria-hidden />
+          {t('shared.cookieConsent.title')}
+        </p>
+        <p id={textId} className="mt-1 text-[0.8125rem] leading-5 text-muted-foreground">
+          {t('shared.cookieConsent.text')}
+        </p>
+      </div>
+      <div className="grid grow grid-cols-2 gap-2 sm:grow-0 sm:auto-cols-fr">
         <Button type="button" variant="outline" className={CHOICE_CLASS} onClick={() => choose('rejected')}>
-          {t('shared.cookieConsent.reject')}
+          {t('shared.cookieConsent.onlyNecessary')}
         </Button>
         <Button type="button" variant="outline" className={CHOICE_CLASS} onClick={() => choose('accepted')}>
           {t('shared.cookieConsent.accept')}
@@ -63,7 +68,7 @@ function CookieNotice() {
       <button
         type="button"
         data-cookie-choose=""
-        className="mt-1 inline-flex min-h-11 cursor-pointer items-center px-1 text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
+        className="inline-flex min-h-11 cursor-pointer items-center px-1 text-sm font-medium text-foreground underline underline-offset-4 hover:no-underline"
         onClick={(event) => openPreferences(event.currentTarget)}
       >
         {t('shared.cookieConsent.choose')}

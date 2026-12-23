@@ -195,7 +195,7 @@ describe('CheckoutOutcomePage', { timeout: 20_000 }, () => {
     expect(ticket).toHaveTextContent('550,00');
     expect(ticket).toHaveTextContent('2 ospiti');
     expect(ticket).toHaveTextContent('Paghi il 17 ottobre 2026');
-    expect(within(ticket).getByTestId('checkout-outcome-chip')).toHaveTextContent('Confermata');
+    expect(within(confirmed).getByTestId('checkout-outcome-chip')).toHaveTextContent('Confermata');
     expect(within(confirmed).getByTestId('checkout-outcome-steps')).toHaveTextContent('Addebito di 550,00');
     expect(within(confirmed).getByTestId('checkout-outcome-booking-code')).toHaveTextContent('K7M4Q-9XP2H');
     expect(confirmed).not.toHaveTextContent(BOOKING_ID);

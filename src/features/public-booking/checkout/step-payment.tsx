@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, CalendarClock, CreditCard, Hourglass, Info, Lock, Mail, Receipt, Send, ShieldCheck, User, WifiOff } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CreditCard, Hourglass, Info, Lock, Mail, Receipt, Send, ShieldCheck, User, WifiOff } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
@@ -347,18 +347,23 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
       ) : null}
 
       <div className="co-submit">
-        <button
-          type="button"
-          className="public-site-cta co-cta border-0"
-          aria-disabled={!canSubmit || undefined}
-          aria-describedby="co-pay-after"
-          aria-busy={createBooking.isPending || undefined}
-          onClick={() => void submit()}
-          data-testid="checkout-submit"
-        >
-          {request && !requiresCard ? <Send aria-hidden /> : <Lock aria-hidden />}
-          <span>{createBooking.isPending ? t('publicBooking.preparingPayment') : label}</span>
-        </button>
+        <div className="co-submit__row">
+          <button type="button" className="public-site-outline co-back" onClick={onBack} data-testid="checkout-back">
+            <span>{t('publicCheckout.pay.back')}</span>
+          </button>
+          <button
+            type="button"
+            className="public-site-cta co-cta border-0"
+            aria-disabled={!canSubmit || undefined}
+            aria-describedby="co-pay-after"
+            aria-busy={createBooking.isPending || undefined}
+            onClick={() => void submit()}
+            data-testid="checkout-submit"
+          >
+            {request && !requiresCard ? <Send aria-hidden /> : <Lock aria-hidden />}
+            <span>{createBooking.isPending ? t('publicBooking.preparingPayment') : label}</span>
+          </button>
+        </div>
         <p className="co-submit__after" id="co-pay-after" role="status">
           {!online ? <WifiOff aria-hidden /> : <Info aria-hidden />}
           <span>{blocked ?? after}</span>
@@ -390,11 +395,6 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
           </li>
         ) : null}
       </ul>
-
-      <button type="button" className="co-backlink" onClick={onBack} data-testid="checkout-back">
-        <ArrowLeft aria-hidden />
-        <span>{t('publicCheckout.pay.back')}</span>
-      </button>
     </div>
   );
 }

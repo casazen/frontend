@@ -26,11 +26,10 @@ export function AvailabilitySection() {
   return (
     <section id="disponibilita" aria-labelledby="property-availability-title" className="scroll-mt-20 space-y-5" data-testid="property-availability">
       <div>
-        <p className="pp-eyebrow">{t('propertyBooking.availability.eyebrow')}</p>
         <h2 id="property-availability-title" className="public-display text-2xl font-semibold">
-          {t('propertyBooking.availability.title')}
+          {t('propertyBooking.availability.eyebrow')}
         </h2>
-        <p className="mt-2 max-w-[60ch] text-[var(--cz-public-muted)]">{lead}</p>
+        <p className="mt-2 max-w-[60ch] text-[var(--cz-public-muted)]">{t('propertyBooking.availability.title')} {lead}</p>
       </div>
       <div className="pp-cal">
         <StayCalendar value={{ checkIn: stay.checkIn, checkOut: stay.checkOut }} onChange={setStay} data={calendar} />

@@ -105,9 +105,8 @@ test.describe('AC12: Vetrina master-detail layout (#341)', () => {
 
     const list = page.getByTestId('vetrina-property-list');
     await expect(list.getByTestId('property-publish-badge')).toHaveText('In pausa');
-    const more = list.getByRole('button', { name: /Altre azioni.*Trastevere/ });
+    const more = list.getByTestId('vetrina-property-booking-link');
     await more.press('Enter');
-    await page.getByRole('menuitem', { name: 'Link e QR' }).press('Enter');
     await expect(page.getByTestId('booking-link-not-published')).toBeVisible();
     await expect(page.getByTestId('booking-link-print')).toBeEnabled();
     await page.keyboard.press('Escape');

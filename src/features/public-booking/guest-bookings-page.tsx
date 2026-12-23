@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CalendarCheck, Clock, Loader2, Mail, RefreshCw, SearchX } from 'lucide-react';
+import { AlertCircle, CalendarCheck, Clock, Loader2, LogOut, Mail, RefreshCw, SearchX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,11 +12,12 @@ import { getProblemMessage, isTransientRequestError } from '@/lib/api-errors';
 import { formatBookingCode } from '@/lib/booking-code';
 import { formatRomeDateTime, formatStayDate, nightsBetween } from '@/lib/stay-dates';
 import { useSiteMoney } from '@/features/public-site/hooks/use-site-money';
-import type { GuestBookingDetails, GuestBookingLookupPayload, GuestBookingStatus, PublicOrgDto } from '@/types';
+import type { GuestBookingDetails, GuestBookingLookupPayload, GuestBookingStatus, GuestSession, PublicOrgDto } from '@/types';
 import { isGuestBookingNotFound, useGuestAccess } from './use-guest-access';
 import { describeGuestBookingStatus } from './guest-booking-status';
 import { GuestAccessForm } from './guest-access-form';
 import { GuestAreaSlot } from './guest-area-slot';
+import './guest-area.css';
 
 interface PublicBookingContext {
   org: PublicOrgDto;
@@ -77,34 +78,34 @@ export function GuestBookingsPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-2">
-        <h2 className="text-3xl font-bold">{t('publicBooking.myBookingsTitle')}</h2>
-        {!showBooking && (
-          <p className="text-muted-foreground">
-            {t(proofChoice ? 'publicBooking.guestBookings.proofDescription' : 'publicBooking.myBookingsDescription')}
-          </p>
-        )}
-      </section>
+    <div className="ga space-y-6">
+      {!showForm && (
+        <header className="ga-head">
+          <h1 className="public-display ga-title">{t('publicBooking.myBookingsTitle')}</h1>
+          {showBooking && (
+            <>
+              <div className="ga-head__actions">
+                <Button variant="outline" onClick={signOut} data-testid="guest-bookings-search-another">
+                  {t('publicBooking.guestBookings.searchAnother')}
+                </Button>
+                <Button variant="outline" onClick={signOut} data-testid="guest-bookings-sign-out">
+                  <LogOut className="mr-2 h-4 w-4" aria-hidden />
+                  {t('publicBooking.guestBookings.signOut')}
+                </Button>
+              </div>
+              <p className="ga-head__note">{t('publicBooking.guestBookings.sharedDevice')}</p>
+            </>
+          )}
+        </header>
+      )}
 
       {showBooking && activeSession && booking.data && (
-        <div className="max-w-2xl space-y-4">
-          <GuestBookingCard
-            booking={booking.data}
-            siteSlug={siteSlug}
-            knownEmail={credentials !== null && 'email' in credentials ? credentials.email : null}
-          />
-          <GuestAreaSlot session={activeSession} booking={booking.data} />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button variant="outline" onClick={signOut} data-testid="guest-bookings-search-another">
-              {t('publicBooking.guestBookings.searchAnother')}
-            </Button>
-            <Button variant="ghost" onClick={signOut} data-testid="guest-bookings-sign-out">
-              {t('publicBooking.guestBookings.signOut')}
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">{t('publicBooking.guestBookings.sharedDevice')}</p>
-        </div>
+        <GuestBooking
+          booking={booking.data}
+          session={activeSession}
+          siteSlug={siteSlug}
+          knownEmail={credentials !== null && 'email' in credentials ? credentials.email : null}
+        />
       )}
 
       {showLoading && (
@@ -145,12 +146,20 @@ export function GuestBookingsPage() {
       )}
 
       {showForm && (
-        <div className="max-w-md space-y-4">
-          <GuestAccessForm
-            initialCode={linkedCode ?? session?.bookingCode ?? ''}
-            pending={pending}
-            onSubmit={(proof) => submit({ orgSlug: siteSlug, ...proof })}
-          />
+        <div className="max-w-xl space-y-4">
+          <section className="ga-card ga-access space-y-4 rounded-lg border bg-card p-4 sm:p-5">
+            <header className="space-y-2">
+              <h1 className="public-display ga-title">{t('publicBooking.myBookingsTitle')}</h1>
+              <p className="text-sm text-muted-foreground">
+                {t(proofChoice ? 'publicBooking.guestBookings.proofDescription' : 'publicBooking.myBookingsDescription')}
+              </p>
+            </header>
+            <GuestAccessForm
+              initialCode={linkedCode ?? session?.bookingCode ?? ''}
+              pending={pending}
+              onSubmit={(proof) => submit({ orgSlug: siteSlug, ...proof })}
+            />
+          </section>
 
           {sessionEnded && !openNotFound && !sessionError && (
             <div
@@ -208,12 +217,14 @@ export function GuestBookingsPage() {
   );
 }
 
-function GuestBookingCard({
+function GuestBooking({
   booking,
+  session,
   siteSlug,
   knownEmail,
 }: {
   booking: GuestBookingDetails;
+  session: GuestSession;
   siteSlug: string;
   knownEmail: string | null;
 }) {
@@ -229,85 +240,102 @@ function GuestBookingCard({
   const { label, description } = describeGuestBookingStatus(booking.status, deadline, t);
 
   return (
-    <article className="space-y-6 rounded-lg border p-6" data-testid="guest-booking-result">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <h3 className="text-lg font-semibold">{booking.propertyName}</h3>
-          {booking.propertyCity && <p className="text-sm text-muted-foreground">{booking.propertyCity}</p>}
-        </div>
-        <span
-          className={`inline-flex items-center self-start rounded-full px-3 py-1 text-sm font-medium ${statusTone}`}
-          data-testid="guest-booking-status"
+    <article className="ga-grid" data-testid="guest-booking-result">
+      <div className="ga-main">
+        <Section
+          area="stay"
+          title={t('publicBooking.guestBookings.stayTitle')}
+          aside={
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${statusTone}`}
+              data-testid="guest-booking-status"
+            >
+              {label}
+            </span>
+          }
         >
-          {label}
-        </span>
-      </header>
+          <p className="text-sm">{description}</p>
+          <dl className="ga-facts">
+            <dt>{t('publicBooking.guestBookings.codeLabel')}</dt>
+            <dd className="font-mono tracking-wider">{booking.bookingCode}</dd>
+            <dt>{t('publicBooking.guestBookings.homeLabel')}</dt>
+            <dd>
+              {booking.propertyName}
+              {booking.propertyCity && <span className="block font-normal text-muted-foreground">{booking.propertyCity}</span>}
+            </dd>
+            <dt>{t('publicBooking.guestBookings.datesLabel')}</dt>
+            <dd>
+              {t('publicBooking.guestBookings.stayDates', {
+                checkIn: formatStayDate(booking.checkInDate, i18n.language),
+                checkOut: formatStayDate(booking.checkOutDate, i18n.language),
+                count: nights,
+              })}
+            </dd>
+            <dt>{t('publicBooking.guestBookings.guestsLabel')}</dt>
+            <dd>{t('publicBooking.guestBookings.guestsCount', { count: guests })}</dd>
+          </dl>
+        </Section>
 
-      <p className="text-sm">{description}</p>
+        {booking.checkIn.status !== 'NotApplicable' && (
+          <Section title={t('publicBooking.guestBookings.checkIn.title')}>
+            <CheckInAccess booking={booking} siteSlug={siteSlug} knownEmail={knownEmail} />
+          </Section>
+        )}
 
-      <div className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">{t('publicBooking.guestBookings.codeLabel')}</p>
-        <p className="font-mono text-lg font-semibold tracking-wider">{booking.bookingCode}</p>
+        <GuestAreaSlot session={session} booking={booking} place="main" />
       </div>
 
-      <Section title={t('publicBooking.guestBookings.stayTitle')}>
-        <p className="text-sm">
-          {t('publicBooking.checkoutDates', {
-            checkIn: formatStayDate(booking.checkInDate, i18n.language),
-            checkOut: formatStayDate(booking.checkOutDate, i18n.language),
-            count: nights,
-          })}
-        </p>
-        <p className="text-sm text-muted-foreground">{t('publicBooking.guestBookings.guestsCount', { count: guests })}</p>
-      </Section>
-
-      <Section title={t('publicBooking.guestBookings.amountsTitle')}>
-        <dl className="space-y-1 text-sm" data-testid="guest-booking-amounts">
-          <AmountRow label={t('publicBooking.guestBookings.lodging')} amount={booking.lodging} currency={booking.currency} />
-          {booking.cleaningFee > 0 && (
-            <AmountRow label={t('publicBooking.guestBookings.cleaning')} amount={booking.cleaningFee} currency={booking.currency} />
-          )}
-          {booking.touristTax > 0 && (
-            <AmountRow label={t('publicBooking.guestBookings.touristTax')} amount={booking.touristTax} currency={booking.currency} />
-          )}
-          <AmountRow label={t('publicBooking.guestBookings.total')} amount={booking.totalPrice} currency={booking.currency} strong />
-          {booking.paidAmount > 0 && (
-            <AmountRow label={t('publicBooking.guestBookings.paid')} amount={booking.paidAmount} currency={booking.currency} />
-          )}
-          {booking.refundedAmount > 0 && (
-            <AmountRow label={t('publicBooking.guestBookings.refunded')} amount={booking.refundedAmount} currency={booking.currency} />
-          )}
-        </dl>
-        <p className="text-sm text-muted-foreground">
-          {booking.paymentOption === 'OnSite'
-            ? t('publicBooking.guestBookings.paymentOnSite')
-            : booking.paymentOption === 'OnCancellationDeadline'
-              ? booking.deferredChargeDate
-                ? t('publicBooking.guestBookings.paymentDeferredOn', {
-                    date: formatStayDate(booking.deferredChargeDate, i18n.language),
-                  })
-                : t('publicBooking.guestBookings.paymentDeferred')
-              : t('publicBooking.guestBookings.paymentImmediate')}
-        </p>
-      </Section>
-
-      {booking.checkIn.status !== 'NotApplicable' && (
-        <Section title={t('publicBooking.guestBookings.checkIn.title')}>
-          <CheckInAccess booking={booking} siteSlug={siteSlug} knownEmail={knownEmail} />
+      <div className="ga-side">
+        <Section area="amounts" title={t('publicBooking.guestBookings.amountsTitle')}>
+          <dl className="space-y-1 text-sm" data-testid="guest-booking-amounts">
+            <AmountRow label={t('publicBooking.guestBookings.lodging')} amount={booking.lodging} currency={booking.currency} />
+            {booking.cleaningFee > 0 && (
+              <AmountRow label={t('publicBooking.guestBookings.cleaning')} amount={booking.cleaningFee} currency={booking.currency} />
+            )}
+            {booking.touristTax > 0 && (
+              <AmountRow label={t('publicBooking.guestBookings.touristTax')} amount={booking.touristTax} currency={booking.currency} />
+            )}
+            <AmountRow label={t('publicBooking.guestBookings.total')} amount={booking.totalPrice} currency={booking.currency} strong />
+            {booking.paidAmount > 0 && (
+              <AmountRow label={t('publicBooking.guestBookings.paid')} amount={booking.paidAmount} currency={booking.currency} />
+            )}
+            {booking.refundedAmount > 0 && (
+              <AmountRow label={t('publicBooking.guestBookings.refunded')} amount={booking.refundedAmount} currency={booking.currency} />
+            )}
+          </dl>
+          <p className="text-sm text-muted-foreground">
+            {booking.paymentOption === 'OnSite'
+              ? t('publicBooking.guestBookings.paymentOnSite')
+              : booking.paymentOption === 'OnCancellationDeadline'
+                ? booking.deferredChargeDate
+                  ? t('publicBooking.guestBookings.paymentDeferredOn', {
+                      date: formatStayDate(booking.deferredChargeDate, i18n.language),
+                    })
+                  : t('publicBooking.guestBookings.paymentDeferred')
+                : t('publicBooking.guestBookings.paymentImmediate')}
+          </p>
         </Section>
-      )}
 
-      <Section title={t('publicBooking.guestBookings.hostTitle')}>
-        <HostContact host={booking.host} />
-      </Section>
+        <GuestAreaSlot session={session} booking={booking} place="side" />
+
+        <Section title={t('publicBooking.guestBookings.hostTitle')}>
+          <HostContact host={booking.host} />
+        </Section>
+      </div>
     </article>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, area, aside, children }: { title: string; area?: 'stay' | 'amounts'; aside?: ReactNode; children: ReactNode }) {
+  const headingId = useId();
   return (
-    <section className="space-y-2 border-t pt-4">
-      <h4 className="text-xs font-medium uppercase text-muted-foreground">{title}</h4>
+    <section aria-labelledby={headingId} className="ga-card space-y-3 rounded-lg border bg-card p-4 sm:p-5" data-area={area}>
+      <div className="ga-card__title flex flex-wrap items-center justify-between gap-2">
+        <h3 id={headingId} className="text-lg font-semibold">
+          {title}
+        </h3>
+        {aside}
+      </div>
       {children}
     </section>
   );

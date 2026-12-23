@@ -16,34 +16,9 @@ export function FaqSection({ org, slug, cards }: { org: PublicOrgDto; slug: stri
   return (
     <section className="hm-section hm-faq" id="domande" data-section="domande" aria-labelledby="home-faq-title" data-testid="home-faq">
       <div className="hm-faq__in">
-        <div className="hm-faq__side">
+        <div className="hm-faq__title">
           <p className="hm-eyebrow">{t('siteHome.faq.eyebrow')}</p>
           <h2 id="home-faq-title">{t('siteHome.faq.title')}</h2>
-          <p className="hm-head__lead">{t('siteHome.faq.lead')}</p>
-          <div className="hm-faq__host">
-            <span className="hm-faq__avatar" aria-hidden="true">
-              {initial}
-            </span>
-            <strong>{host}</strong>
-          </div>
-          <div className="hm-faq__actions">
-            <ContactHostDialog
-              site={slug}
-              hostName={host}
-              trigger={
-                <Button type="button" className="public-site-cta h-11 border-0 px-5" data-testid="home-faq-write">
-                  <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />
-                  {t('hostContact.trigger', { host })}
-                </Button>
-              }
-            />
-            {org.publicPhone ? (
-              <a className="public-site-outline inline-flex h-11 items-center gap-2 px-5 text-sm" href={`tel:${org.publicPhone}`} data-testid="home-faq-call">
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                {t('siteHome.empty.call')}
-              </a>
-            ) : null}
-          </div>
         </div>
         <div className="hm-faq__list">
           {items.map((item) => (
@@ -57,6 +32,33 @@ export function FaqSection({ org, slug, cards }: { org: PublicOrgDto; slug: stri
               </div>
             </details>
           ))}
+        </div>
+        <div className="hm-faq__contact">
+          <p className="hm-head__lead">{t('siteHome.faq.lead')}</p>
+          <div className="hm-faq__host">
+            <span className="hm-faq__avatar" aria-hidden="true">
+              {initial}
+            </span>
+            <strong>{host}</strong>
+          </div>
+          <div className="hm-faq__actions">
+            <ContactHostDialog
+              site={slug}
+              hostName={host}
+              trigger={
+                <Button type="button" variant="outline" className="public-site-outline h-11 px-5" data-testid="home-faq-write">
+                  <MessageCircle className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t('hostContact.trigger', { host })}
+                </Button>
+              }
+            />
+            {org.publicPhone ? (
+              <a className="public-site-outline inline-flex h-11 items-center gap-2 px-5 text-sm" href={`tel:${org.publicPhone}`} data-testid="home-faq-call">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                {t('siteHome.empty.call')}
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
     </section>

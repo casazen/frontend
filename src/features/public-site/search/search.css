@@ -765,3 +765,65 @@ html[data-public-tokens='casazen'] .sr-chipf:has(input:checked) {
   background: var(--cz-public-selected);
   color: var(--cz-public-on-selected);
 }
+
+.sr-bar__order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.sr-filter[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.sr-chip__n {
+  color: var(--cz-public-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-chip[aria-pressed='true'] .sr-chip__n {
+  color: inherit;
+}
+
+@media (max-width: 767.98px) {
+  .sr-bar__order {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+/* Boards 39 and 160 on the site of a host: the title, the bar, the pills and the cards sit on the page, without a box around the bar. */
+.sr--site > .sr-head {
+  margin-bottom: 20px;
+}
+
+.sr--site .sr-bar {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.sr--site .sr-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 32px 20px;
+  align-items: stretch;
+}
+
+.sr--site .sr-skel {
+  height: 320px;
+}
+
+html[data-public-tokens='casazen'] .sr-filter {
+  border-radius: var(--cz-public-btn-radius);
+}
+
+html[data-public-tokens='casazen'] .sr-filter[aria-pressed='true'],
+html[data-public-tokens='casazen'] .sr-x {
+  border-color: var(--cz-public-selected);
+  background: var(--cz-public-selected);
+  color: var(--cz-public-on-selected);
+}

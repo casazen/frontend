@@ -1,7 +1,7 @@
 import { Suspense, lazy, useMemo, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { ContextRouteGuard } from '@/components/auth/context-route-guard';
 import { getManifestEntry } from '@/config/route-manifest';
@@ -55,7 +55,7 @@ function SettingsSection({ section, page }: { section?: string; page?: string })
 
   const sectionTitle = t(`settingsCenter.sections.${sectionId}.title`);
   return (
-    <SettingsFrame sectionTitle={sectionTitle} pages={pages} current={current} administration={administration} onChoose={(path) => navigate(path)}>
+    <SettingsFrame sectionTitle={sectionTitle} sectionPath={pages[0]?.path} pages={pages} current={current} administration={administration} onChoose={(path) => navigate(path)}>
       {current.state === 'notIncluded' ? <NotIncludedPage page={current} /> : <SettingsPageBody def={def} />}
     </SettingsFrame>
   );
@@ -88,13 +88,14 @@ interface SettingsFrameProps {
   sectionTitle: string;
   pages: SettingsPageView[];
   current?: SettingsPageView;
+  sectionPath?: string;
   administration?: AdministrationLinkView;
   onChoose: (path: string) => void;
   children: ReactNode;
 }
 
 /** The common frame of Impostazioni: the way back to the hub, the menu of the section (a select under 1280 px) and the page. */
-export function SettingsFrame({ sectionTitle, pages, current, administration, onChoose, children }: SettingsFrameProps) {
+export function SettingsFrame({ sectionTitle, sectionPath, pages, current, administration, onChoose, children }: SettingsFrameProps) {
   const { t } = useTranslation();
   usePageTitle(current ? `${current.title} · ${sectionTitle}` : sectionTitle);
   return (
@@ -104,15 +105,19 @@ export function SettingsFrame({ sectionTitle, pages, current, administration, on
           <ArrowLeft className="size-4" aria-hidden="true" />{t('settingsCenter.title')}
         </Link>
         <ChevronRight className="size-4" aria-hidden="true" />
-        <span aria-current={current ? undefined : 'page'}>{sectionTitle}</span>
+        {current && sectionPath ? (
+          <Link className="inline-flex min-h-11 items-center rounded-sm hover:underline" to={sectionPath}>{sectionTitle}</Link>
+        ) : (
+          <span aria-current={current ? undefined : 'page'}>{sectionTitle}</span>
+        )}
         {current && <>
           <ChevronRight className="size-4" aria-hidden="true" />
-          <span aria-current="page" className="text-foreground">{current.title}</span>
+          <span aria-current="page" className="font-semibold text-foreground">{current.title}</span>
         </>}
       </nav>
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[16.25rem_minmax(0,1fr)] xl:gap-6">
         <nav aria-label={sectionTitle} className="hidden rounded-xl border bg-card p-2 xl:block" data-testid="settings-section-menu">
-          <p className="px-3 py-2 text-sm font-semibold">{sectionTitle}</p>
+          <p className="px-3 pb-1.5 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{sectionTitle}</p>
           <ul>
             {pages.map((item) => (
               <li key={item.def.id}>
@@ -120,8 +125,8 @@ export function SettingsFrame({ sectionTitle, pages, current, administration, on
                   to={item.path}
                   aria-current={current?.def.id === item.def.id ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-11 flex-col justify-center rounded-lg border-s-2 border-transparent px-3 py-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    current?.def.id === item.def.id && 'border-s-primary bg-muted font-semibold',
+                    'flex min-h-11 flex-col justify-center rounded-md px-3 py-1.5 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    current?.def.id === item.def.id && 'bg-primary-soft font-semibold text-primary-text shadow-[inset_3px_0_var(--color-primary)] hover:bg-primary-soft',
                   )}
                 >
                   <span className="flex items-center gap-2">{item.title}{item.state === 'notIncluded' && <NotIncludedPill />}</span>
@@ -131,6 +136,11 @@ export function SettingsFrame({ sectionTitle, pages, current, administration, on
             ))}
           </ul>
           {administration && <div className="mt-1 border-t px-2 pt-2 text-sm"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
+          <div className="mt-1.5 border-t pt-1.5">
+            <Link to={SETTINGS_ROOT} className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ChevronLeft className="size-4" aria-hidden="true" />{t('settingsCenter.allSettings')}
+            </Link>
+          </div>
         </nav>
         <label className="grid gap-1 text-sm font-medium xl:hidden">
           {sectionTitle}
@@ -145,7 +155,7 @@ export function SettingsFrame({ sectionTitle, pages, current, administration, on
         </label>
         {administration && <div className="text-sm xl:hidden"><AdministrationLine sectionId={administration.def.section ?? administration.def.id} link={administration} /></div>}
         <AgencySettingsLayoutContext.Provider value>
-          <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 md:p-5" aria-label={current?.title ?? sectionTitle}>
+          <section className={cn('min-w-0 space-y-4', !current?.def.ownCards && 'rounded-xl border bg-card p-4 md:p-5')} aria-label={current?.title ?? sectionTitle}>
             {children}
           </section>
         </AgencySettingsLayoutContext.Provider>
