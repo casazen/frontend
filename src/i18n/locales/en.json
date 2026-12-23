@@ -31479,7 +31479,8 @@
         "placeholder": "E.g. The kitchen tap is leaking, I need someone tomorrow morning",
         "submit": "Suggest with AI",
         "tip": "Add where the problem is and when you need it."
-      }
+      },
+      "privacy": "Do not write names, phone numbers or documents of guests: the AI does not need them."
     },
     "channel": {
       "addComune": "Add the comune",
@@ -31489,7 +31490,7 @@
         "title": "A supplier for this property"
       },
       "external": {
-        "text": "Outside companies for cleaning, check-in and maintenance: the work is organised on their site.",
+        "text": "External companies for cleaning, check-in and maintenance: the work is arranged on their website and does not appear in Jobs.",
         "title": "An external service"
       },
       "legend": "Who do you want to ask",
@@ -31628,7 +31629,8 @@
           "accept": "From acceptance, CasaZen holds the payment until the job is done.",
           "guarantee": "Once the job is done you have {{window}} to say “All fine” or report a problem. Then the supplier receives their payout.",
           "problem": "If you report a problem within that time, the payment to the supplier stops until CasaZen decides. At most you get back the supplier’s price: the CasaZen guarantee is not refunded."
-        }
+        },
+        "how": "How the payment works"
       }
     },
     "service": {
@@ -31646,8 +31648,8 @@
         "title": "When and how?"
       },
       "partners": {
-        "label": "External services",
-        "purpose": "These are the external services for what you chose.",
+        "label": "External service",
+        "purpose": "We show you the external services that offer the service you chose.",
         "title": "Choose an external service"
       },
       "property": {
@@ -31728,7 +31730,7 @@
       "priceOnRequest": "Price on quote",
       "services": "Service",
       "showEvery": "Show all times",
-      "slot": "Start {{from}} · End {{to}}",
+      "slot": "From {{from}} to {{to}}",
       "slotsCount_one": "One free time {{day}}",
       "slotsCount_other": "{{count}} free times {{day}}",
       "slotsError": "I cannot read the free times.",
@@ -31739,7 +31741,14 @@
       "suppliers": "Suppliers for this job",
       "suppliersError": "I cannot load the suppliers.",
       "start": "Start",
-      "end": "End"
+      "end": "End",
+      "chosen": "Chosen",
+      "choose": "Choose",
+      "coverage": {
+        "direct": "Serves the municipality directly",
+        "radius": "Covers the municipality within its radius",
+        "region": "Serves the whole region"
+      }
     },
     "checklist": {
       "title": "What the supplier has to do",
@@ -41341,7 +41350,8 @@
       "edit": "Edit",
       "editField": "Edit {{field}}",
       "empty": "Not provided"
-    }
+    },
+    "next": "Next"
   },
   "longRentPayments": {
     "title": "Condominium payments",
@@ -44878,7 +44888,27 @@
     "count": "Photos · {{count}}",
     "yours": "Yours",
     "supplier": "Supplier",
-    "customer": "Customer"
+    "customer": "Customer",
+    "optional": "(optional)",
+    "optionalLabel": "Optional photos",
+    "add": "Add photos",
+    "remove": "Remove the photo: {{name}}",
+    "fromCustomer": "Photos from the customer · {{count}}",
+    "chosen_one": "{{count}} photo",
+    "chosen_other": "{{count}} photos",
+    "hint": {
+      "host": "Up to 5 JPEG, PNG or WebP photos. They help the supplier make the quote. No people or documents.",
+      "supplier": "Up to 5 JPEG, PNG or WebP photos. The customer sees them with the quote."
+    },
+    "problem": {
+      "type": "{{name}}: use a JPEG, PNG or WebP photo.",
+      "size": "{{name}}: the photo is over 10 MB.",
+      "full": "{{name}}: you can add at most {{max}} photos."
+    },
+    "notSent_one": "The request was sent, but {{count}} photo was not uploaded.",
+    "notSent_other": "The request was sent, but {{count}} photos were not uploaded.",
+    "quoteNotSent_one": "{{count}} photo was not uploaded. Try again or remove it, then send the quote.",
+    "quoteNotSent_other": "{{count}} photos were not uploaded. Try again or remove them, then send the quote."
   },
   "requestDesk": {
     "listDone": "List complete: {{done}} of {{total}} items.",

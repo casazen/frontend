@@ -12,7 +12,8 @@ import type { SupplierServiceRequest } from '@/types/service-request';
 import type { SupplierInboxDispute } from '@/types/supplier';
 import { REQUEST_DRAWER_KIND, requestPath, requestTitle } from '../requests/request-model';
 import '../requests/supplier-request-drawer';
-import { ReceivedCell, requestCell, supplierRequestCard } from '../requests/supplier-request-cells';
+import { ReceivedCell } from '../requests/supplier-list-cells';
+import { requestCell, supplierRequestCard } from '../requests/supplier-request-cells';
 import { SupplierStatePill } from '../requests/supplier-state-pill';
 
 const PAGE_SIZE = 20;

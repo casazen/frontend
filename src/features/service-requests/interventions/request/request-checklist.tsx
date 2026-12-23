@@ -1,14 +1,16 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Camera, Check, Plus, X } from 'lucide-react';
-import { PlainSection } from '@/components/shared/calm';
+import { Camera, Plus, X } from 'lucide-react';
+import { DeskPill } from '@/components/shared/desk/desk';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { checklistItemKey } from '@/features/service-requests/lib/work-proof';
 import { useWorkProofTemplate } from '@/queries/use-service-requests';
 import type { ServiceRequestContextKey } from '@/types/service-request';
 import { normalizeChecklistExtras, type RequestValues } from './request-model';
+
+const LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground';
 
 export function ChecklistSection() {
   const { control, setValue } = useFormContext<RequestValues>();
@@ -28,6 +30,7 @@ export function ChecklistEditor({ category, extras, onChange, context = 'short-r
   const { t } = useTranslation();
   const inputId = useId();
   const hintId = useId();
+  const titleId = useId();
   const template = useWorkProofTemplate(category, context);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
@@ -58,30 +61,28 @@ export function ChecklistEditor({ category, extras, onChange, context = 'short-r
   };
 
   return (
-    <PlainSection title={t('requestWizard.checklist.title')} data-testid="request-checklist">
-      <div className="space-y-4 text-sm">
-        <p className="text-foreground/70">{t('requestWizard.checklist.intro')}</p>
-        <ul className="space-y-2" aria-label={t('requestWizard.checklist.defaultLabel')}>
-          {items.map((id) => (
-            <li key={id} className="flex items-start gap-2">
-              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/60" />
-              <span className="min-w-0 break-words">{t(checklistItemKey(id))}</span>
-            </li>
-          ))}
+    <section aria-labelledby={titleId} className="min-w-0 rounded-lg border bg-card" data-testid="request-checklist">
+      <h3 id={titleId} className="border-b border-muted px-4 py-3 text-[15px] font-semibold">{t('requestWizard.checklist.title')}</h3>
+      <div className="space-y-3 p-4 text-sm">
+        <p className="text-xs leading-normal text-muted-foreground">{t('requestWizard.checklist.intro')}</p>
+        <p aria-hidden="true" className={LABEL}>{t('requestWizard.checklist.defaultLabel')}</p>
+        <ul className="list-disc space-y-1 pl-4.5" aria-label={t('requestWizard.checklist.defaultLabel')}>
+          {items.map((id) => <li key={id} className="wrap-break-word">{t(checklistItemKey(id))}</li>)}
         </ul>
 
         {extras.length > 0 ? (
-          <ul className="space-y-2" aria-label={t('requestWizard.checklist.extrasLabel')} data-testid="request-checklist-extras">
+          <>
+          <p aria-hidden="true" className={LABEL}>{t('requestWizard.checklist.extrasLabel')}</p>
+          <ul className="space-y-1" aria-label={t('requestWizard.checklist.extrasLabel')} data-testid="request-checklist-extras">
             {extras.map((extra, index) => (
-              <li key={extra} className="flex items-start gap-2 rounded-md bg-muted px-3 py-2">
-                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/60" />
-                <span className="min-w-0 flex-1 break-words">{extra}</span>
-                <span className="shrink-0 text-xs text-foreground/60">{t('requestWizard.checklist.yours')}</span>
+              <li key={extra} className="flex items-center gap-2">
+                <span className="min-w-0 wrap-break-word">{extra}</span>
+                <DeskPill>{t('requestWizard.checklist.yours')}</DeskPill>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-6 shrink-0"
+                  className="size-9 shrink-0"
                   aria-label={t('requestWizard.checklist.remove', { point: extra })}
                   onClick={() => remove(index)}
                 >
@@ -90,14 +91,15 @@ export function ChecklistEditor({ category, extras, onChange, context = 'short-r
               </li>
             ))}
           </ul>
+          </>
         ) : null}
 
         {full ? (
           <p className="text-foreground/70" data-testid="request-checklist-full">{t('requestWizard.checklist.full', { max: maxExtras })}</p>
         ) : (
           <div className="space-y-1">
-            <label htmlFor={inputId} className="font-medium">{t('requestWizard.checklist.addLabel')}</label>
-            <div className="flex gap-2">
+            <label htmlFor={inputId} className="font-semibold">{t('requestWizard.checklist.addLabel')}</label>
+            <div className="flex flex-wrap gap-2 [&>input]:min-w-0 [&>input]:flex-1 max-md:[&>button]:w-full">
               <Input
                 id={inputId}
                 value={draft}
@@ -134,6 +136,6 @@ export function ChecklistEditor({ category, extras, onChange, context = 'short-r
           </span>
         </p>
       </div>
-    </PlainSection>
+    </section>
   );
 }

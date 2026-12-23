@@ -2,6 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Send } from 'lucide-react';
+import { toast } from 'sonner';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { sendRequestPhotos, type PendingPhoto } from '../../lib/pending-photos';
+import { RequestPhotosField } from '../../lib/request-photos-field';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -48,6 +53,9 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
   const [property, setProperty] = useState(propertyId ?? '');
   const [category, setCategory] = useState(supplier.categories.length === 1 ? supplier.categories[0] : '');
   const [notes, setNotes] = useState('');
+  const [photos, setPhotos] = useState<PendingPhoto[]>([]);
+  const { flags } = useFeatureFlags();
+  const withPhotos = isFeatureEnabled(flags, 'serviceRequestPhotos');
   const [submitted, setSubmitted] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [sent, setSent] = useState<ServiceRequest | null>(null);
@@ -69,6 +77,8 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
         notes: notes.trim(),
         kind: 'Quote',
       });
+      const left = await sendRequestPhotos(request.id, 'host', photos);
+      if (left.length > 0) toast.error(t('requestPhotos.notSent', { count: left.length }));
       setSent(request);
     } catch (error) {
       const problem = requestProblemOf(error);
@@ -117,6 +127,7 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
       <Field label={t('quoteRequest.notes')} hint={t('quoteRequest.notesHint')} error={notesError} counter={`${notes.length}/${REQUEST_NOTES_MAX}`}>
         <Textarea value={notes} maxLength={REQUEST_NOTES_MAX} rows={5} onChange={(event) => setNotes(event.target.value)} data-testid="quote-request-notes" />
       </Field>
+      {withPhotos ? <RequestPhotosField photos={photos} onChange={setPhotos} hint={t('requestPhotos.hint.host')} disabled={create.isPending} /> : null}
       {refusal ? <Alert variant="danger"><p role="alert">{refusal}</p></Alert> : null}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={create.isPending} data-testid="quote-request-send"><Send aria-hidden="true" />{t('quoteRequest.send')}</Button>

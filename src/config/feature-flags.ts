@@ -10,6 +10,7 @@ export type FeatureFlagKey =
   | 'eSignProvider'
   | 'supplierOnlinePayments'
   | 'serviceWorkProof'
+  | 'serviceRequestPhotos'
   | 'serviceDisputeEvidence'
   | 'serviceDisputeAiTriage'
   | 'supplierShowcaseBooking'
@@ -162,6 +163,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   eSignProvider: false,
   supplierOnlinePayments: false,
   serviceWorkProof: false,
+  serviceRequestPhotos: false,
   serviceDisputeEvidence: false,
   serviceDisputeAiTriage: false,
   supplierShowcaseBooking: false,

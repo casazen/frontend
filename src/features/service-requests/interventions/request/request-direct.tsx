@@ -30,7 +30,7 @@ import { isCatalogService, propertyScopeOf, proposedSchedule, realPropertyId, wi
 import { useSendRequest } from './request-send';
 import { useRequestSchemas, useRequestStart, useServiceCrumbs, type RequestStart } from './request-start';
 import { paidInApp, priceLine } from './request-price';
-import { CatalogProblem, LocationField, NotesField, PayerChoice, PaymentNotice, StayField, WhenFields } from './request-steps';
+import { CatalogProblem, LocationField, NotesField, PayerChoice, PaymentNotice, PhotosField, StayField, WhenFields } from './request-steps';
 
 export function DirectServiceRequestPage() {
   const { t } = useTranslation();
@@ -105,6 +105,7 @@ function DirectRequestForm({ start }: { start: RequestStart }) {
         <PlaceFields start={start} />
         <WhenSection start={start} />
         <NotesField />
+        <PhotosField />
         <ChecklistSection />
         <PayerChoice />
         {inApp ? <PaymentNotice /> : null}
