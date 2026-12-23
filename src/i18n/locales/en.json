@@ -18137,11 +18137,8 @@
       "buttonCount": "Filters · {{count}}",
       "clear": "Clear",
       "dateOrder": "The start date is after the end date.",
-      "description": "Narrow down the list. The quick filters stay on top.",
+      "description": "Narrow the list down, choose a view or change columns and order.",
       "from": "From",
-      "rangeBoth": "from {{from}} to {{to}}",
-      "rangeFrom": "from {{date}}",
-      "rangeTo": "until {{date}}",
       "show": "Show the results",
       "showCount_one": "Show {{count}} result",
       "showCount_other": "Show {{count}} results",
@@ -18187,16 +18184,11 @@
       "direction": "Direction",
       "title": "Sort by"
     },
-    "tags": {
-      "label": "Active filters",
-      "remove": "Remove the filter: {{text}}",
-      "search": "Search: “{{q}}”"
-    },
     "views": {
       "button": "Views",
       "delete": "Delete",
       "deleted": "View “{{name}}” deleted",
-      "deleteDescription": "Choose which one to take out of the “Views” menu.",
+      "deleteDescription": "Choose the one to take away from “Views”.",
       "deleteItem": "Delete a saved view…",
       "deleteOne": "Delete the view: {{name}}",
       "deleteTitle": "Delete a view",
@@ -18211,7 +18203,7 @@
       "presets": "Built in",
       "save": "Save the view",
       "saved": "View “{{name}}” saved",
-      "saveDescription": "You will find it in the “Views” menu, with the search, filters, columns and order as they are now. It stays on this computer.",
+      "saveDescription": "You find it in “Filters”, under “Views”, with the search, the filters, the columns and the order of now. It stays on this computer.",
       "saveItem": "Save this view…",
       "saveTitle": "Save this view"
     }
@@ -44121,7 +44113,10 @@
     "pageTitle": "Planner",
     "bar": {
       "guests_one": "{{count}} guest",
-      "guests_other": "{{count}} guests"
+      "guests_other": "{{count}} guests",
+      "ical": "iCal block {{source}}",
+      "owner": "Owner",
+      "ownerNote": "Owner: {{note}}"
     },
     "payment": {
       "Paid": "Paid",
@@ -44142,7 +44137,8 @@
       "label": "Search a booking in the planner",
       "placeholder": "Search booking",
       "searching": "Searching…",
-      "none": "No booking found"
+      "none": "No booking found",
+      "hint": "Name, CasaZen code or channel code"
     },
     "quick": {
       "arrivals_one": "Arrivals today ({{count}})",
@@ -44197,14 +44193,18 @@
       "block": "iCal block",
       "manualBlock": "Manual block / Owner",
       "cleaning": "Cleaning",
-      "clipped": "Continues outside the window"
+      "clipped": "Continues outside the window",
+      "cleaningGap": "Cleaning between two stays",
+      "owner": "Owner stay"
     },
     "filters": {
       "open": "Search and filters",
       "title": "Search and filters",
       "quick": "Quick filters",
       "reset": "Reset",
-      "apply": "Apply"
+      "apply": "Apply",
+      "note": "Density: on touch it is always Comfortable. Rows of 44 px.",
+      "close": "Close"
     },
     "view": {
       "timeline": "By unit"
@@ -44217,7 +44217,13 @@
       "close": "Close alerts",
       "openAll": "Open To do and alerts for the visible period",
       "itemTitle": "{{type}} · {{guest}}"
-    }
+    },
+    "daysShown": "Days shown",
+    "daysShownView": "(By unit view)",
+    "alertsShort": "Alerts",
+    "alertsLegend": "Alerts and legend",
+    "minNightsShort": "{{count}}n",
+    "supplier": "supplier: {{name}}"
   },
   "supplierMarketplace": {
     "intro": "Turn on CasaZen modules and buy top-ups for your business.",

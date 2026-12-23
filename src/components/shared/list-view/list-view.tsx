@@ -1,7 +1,7 @@
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, Inbox, ListFilter, SearchX } from 'lucide-react';
+import { Download, Inbox, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
@@ -421,9 +421,7 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 text-card-foreground', flat
-        ? '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11'
-        : 'overflow-clip rounded-lg border bg-card', className)}
+      className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', className)}
     >
       {nothingAtAll ? null : (
         <ListToolbar
@@ -442,20 +440,15 @@ export function ListView<Row>({
         />
       )}
 
+      <div className="min-w-0 overflow-clip rounded-lg border bg-card">
+        {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
+        <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
+      </div>
+
       {showCount ? (
-        <p role="status" aria-live="polite" className="flex items-center gap-2 border-b bg-surface-2 px-4 py-2 text-sm font-semibold tabular-nums" data-testid="list-count">
-          <ListFilter aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
-          {countText}
-        </p>
-      ) : null}
-
-      {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
-
-      <div className={cn('min-w-0 transition-opacity', flat && 'overflow-clip border-b bg-card', isRefreshing && 'opacity-60')}>{content}</div>
-
-      {showCount && mode === 'server' && pageSize ? (
-        <div className="flex justify-end border-t bg-surface-2 px-4 py-3">
-          <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} />
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3">
+          <p role="status" aria-live="polite" className="text-xs tabular-nums text-(--stone-600)" data-testid="list-count">{countText}</p>
+          {mode === 'server' && pageSize ? <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} /> : null}
         </div>
       ) : null}
 

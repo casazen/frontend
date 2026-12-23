@@ -18137,11 +18137,8 @@
       "buttonCount": "Filtri · {{count}}",
       "clear": "Azzera",
       "dateOrder": "La data di inizio è dopo quella di fine.",
-      "description": "Restringi l’elenco. I filtri rapidi restano in alto.",
+      "description": "Restringi l’elenco, scegli una vista o cambia colonne e ordine.",
       "from": "Dal",
-      "rangeBoth": "dal {{from}} al {{to}}",
-      "rangeFrom": "dal {{date}}",
-      "rangeTo": "fino al {{date}}",
       "show": "Mostra i risultati",
       "showCount_one": "Mostra {{count}} risultato",
       "showCount_other": "Mostra {{count}} risultati",
@@ -18187,16 +18184,11 @@
       "direction": "Direzione",
       "title": "Ordina per"
     },
-    "tags": {
-      "label": "Filtri attivi",
-      "remove": "Rimuovi il filtro: {{text}}",
-      "search": "Cerca: «{{q}}»"
-    },
     "views": {
       "button": "Viste",
       "delete": "Elimina",
       "deleted": "Vista «{{name}}» eliminata",
-      "deleteDescription": "Scegli quale vuoi togliere dal menu «Viste».",
+      "deleteDescription": "Scegli quale vuoi togliere dalle «Viste».",
       "deleteItem": "Elimina una vista salvata…",
       "deleteOne": "Elimina la vista: {{name}}",
       "deleteTitle": "Elimina una vista",
@@ -18211,7 +18203,7 @@
       "presets": "Predefinite",
       "save": "Salva la vista",
       "saved": "Vista «{{name}}» salvata",
-      "saveDescription": "La ritrovi nel menu «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
+      "saveDescription": "La ritrovi in «Filtri», sotto «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
       "saveItem": "Salva questa vista…",
       "saveTitle": "Salva questa vista"
     }
@@ -44121,7 +44113,10 @@
     "pageTitle": "Planner",
     "bar": {
       "guests_one": "{{count}} ospite",
-      "guests_other": "{{count}} ospiti"
+      "guests_other": "{{count}} ospiti",
+      "ical": "Blocco iCal {{source}}",
+      "owner": "Proprietario",
+      "ownerNote": "Proprietario: {{note}}"
     },
     "payment": {
       "Paid": "Pagata",
@@ -44142,7 +44137,8 @@
       "label": "Cerca una prenotazione nel planner",
       "placeholder": "Cerca prenotazione",
       "searching": "Ricerca in corso…",
-      "none": "Nessuna prenotazione trovata"
+      "none": "Nessuna prenotazione trovata",
+      "hint": "Nome, codice CasaZen o codice del canale"
     },
     "quick": {
       "arrivals_one": "Arrivi oggi ({{count}})",
@@ -44197,14 +44193,18 @@
       "block": "Blocco iCal",
       "manualBlock": "Blocco manuale / Proprietario",
       "cleaning": "Pulizie",
-      "clipped": "Continua fuori dalla finestra"
+      "clipped": "Continua fuori dalla finestra",
+      "cleaningGap": "Pulizie tra due soggiorni",
+      "owner": "Soggiorno del proprietario"
     },
     "filters": {
       "open": "Ricerca e filtri",
       "title": "Ricerca e filtri",
       "quick": "Filtri rapidi",
       "reset": "Azzera",
-      "apply": "Applica"
+      "apply": "Applica",
+      "note": "Densità: su touch vale sempre Comoda. Righe da 44 px.",
+      "close": "Chiudi"
     },
     "view": {
       "timeline": "Per unità"
@@ -44217,7 +44217,13 @@
       "close": "Chiudi avvisi",
       "openAll": "Apri Da fare e avvisi sul periodo visibile",
       "itemTitle": "{{type}} · {{guest}}"
-    }
+    },
+    "daysShown": "Giorni mostrati",
+    "daysShownView": "(vista Per unità)",
+    "alertsShort": "Avvisi",
+    "alertsLegend": "Avvisi e legenda",
+    "minNightsShort": "{{count}}n",
+    "supplier": "fornitore: {{name}}"
   },
   "supplierMarketplace": {
     "intro": "Attiva i moduli di CasaZen e acquista le ricariche per la tua attività.",
