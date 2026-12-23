@@ -1,9 +1,13 @@
+import { deskDay } from '@/lib/desk-when';
+import { aboutRequest } from './request-model';
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
+import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { uploadServiceRequestPhoto } from '@/api/service-requests.api';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { SupplierServiceRequest } from '@/types/service-request';
@@ -54,19 +58,19 @@ export function CompleteDialog({ request, isPending, onCancel, onConfirm }: Prop
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{t('supplier.requests.action.complete')}</DialogTitle></DialogHeader>
+      <DialogContent className={cn(DESK_DIALOG, 'max-h-[90dvh] overflow-y-auto')}>
+        <DialogHeader><DialogTitle>{t('supplier.requests.action.complete')}</DialogTitle><DialogDescription>{aboutRequest(request, t, i18n.language, deskDay)}</DialogDescription></DialogHeader>
         {early ? (
           <p>{t('supplier.requests.evidence.early', {
             when: new Date(end).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }),
           })}</p>
         ) : (
           <div className="space-y-3">
-            {proof && <WorkProofSection draft={proof} disabled={busy} />}
+            {proof && <WorkProofSection draft={proof} photos={request.workPhotos ?? []} disabled={busy} />}
             <Label htmlFor="completion-notes">{t('supplier.requests.evidence.report')}</Label>
             <Textarea id="completion-notes" disabled={busy} value={notes} onChange={(e) => setNotes(e.target.value)}
               maxLength={1000} aria-describedby="completion-help" />
-            <p id="completion-help" className="text-sm text-muted-foreground">
+            <p id="completion-help" className="text-xs text-muted-foreground">
               {proof ? t(proof.status.openItems.length > 0 ? 'supplier.requests.evidence.required' : 'workProof.supplier.reportOptional') : hasPhoto ? t('supplier.requests.evidence.attached') : canAttach ? t('supplier.requests.evidence.choice') : t('supplier.requests.evidence.required')}
             </p>
             {canAttach && (
@@ -80,7 +84,7 @@ export function CompleteDialog({ request, isPending, onCancel, onConfirm }: Prop
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={onCancel}>{t('supplier.requests.reject.cancel')}</Button>
           {!early && <Button disabled={busy || !valid} onClick={confirm} data-testid="completion-confirm">
-            {t('supplier.requests.action.completeShort')}
+            {t('supplier.requests.action.complete')}
           </Button>}
         </DialogFooter>
       </DialogContent>

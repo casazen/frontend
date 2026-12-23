@@ -5,6 +5,9 @@ import type { TFunction } from 'i18next';
 import { CalendarRange, ChevronLeft, ChevronRight, Download, ShieldCheck, X } from 'lucide-react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Button } from '@/components/ui/button';
+import { FilterPill, FilterRow, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
 import { Segmented } from '@/components/ui/segmented';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -96,67 +99,55 @@ export function OwnerBookings() {
         }
       />
 
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-2xl border bg-card p-4" data-testid="owner-bookings-filters">
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.period')}</p>
-          <div className="flex items-center gap-1">
+      <FilterRow
+        testId="owner-bookings-filters"
+        label={t('listView.filters.title')}
+        start={
+          <div role="group" aria-label={t('ownerPortal.bookings.period')} className="flex items-center gap-1">
             <Button type="button" variant="ghost" size="icon" className="size-11" onClick={() => move(-1)} aria-label={t('ownerPortal.bookings.previousMonth')} data-testid="owner-bookings-prev">
               <ChevronLeft aria-hidden="true" />
             </Button>
-            <span className="min-w-[10rem] text-center text-sm font-semibold" aria-live="polite" data-testid="owner-bookings-period">{periodText}</span>
+            <span className="min-w-32 text-center text-sm font-semibold" aria-live="polite" data-testid="owner-bookings-period">{periodText}</span>
             <Button type="button" variant="ghost" size="icon" className="size-11" onClick={() => move(1)} aria-label={t('ownerPortal.bookings.nextMonth')} data-testid="owner-bookings-next">
               <ChevronRight aria-hidden="true" />
             </Button>
           </div>
-        </div>
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.countBy.label')}</p>
-          <Segmented
-            label={t('ownerPortal.bookings.countBy.label')}
-            value={countBy}
-            onValueChange={(value) => change({ countBy: value === 'departure' ? null : value })}
-            options={COUNT_BY.map((value) => ({ value, label: t(`ownerPortal.bookings.countBy.${value}`), testId: `owner-bookings-count-${value}` }))}
-          />
-        </div>
-        {layout && (properties.data?.length ?? 0) > 1 ? (
-          <div className="space-y-1 md:hidden">
-            <p className="text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.property')}</p>
-            <Segmented
-              label={t('ownerPortal.bookings.property')}
-              value={propertyId}
-              onValueChange={(value) => change({ property: value || null, detail: null })}
-              testId="owner-bookings-property-pills"
-              options={[
-                { value: '', label: t('ownerPortal.bookings.allProperties', { count: properties.data?.length ?? 0 }) },
-                ...(properties.data ?? []).map((property) => ({ value: property.propertyId, label: property.propertyName })),
-              ]}
-            />
-          </div>
-        ) : null}
-        <label className={layout && (properties.data?.length ?? 0) > 1 ? 'hidden space-y-1 md:block' : 'space-y-1'}>
-          <span className="block text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.property')}</span>
-          <select
-            value={propertyId}
-            onChange={(event) => change({ property: event.target.value || null, detail: null })}
-            className="min-h-11 rounded-md border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            data-testid="owner-bookings-property"
+        }
+        pillsLabel={t('ownerPortal.bookings.netStatus')}
+        pills={NET_STATUS_FILTERS.map((value) => (
+          <FilterPill key={value} className="min-h-11" aria-pressed={status === value} onClick={() => change({ status: value === 'all' ? null : value })} data-testid={`owner-bookings-status-${value}`}>
+            {t(`ownerPortal.bookings.statusFilter.${value}`)}
+          </FilterPill>
+        ))}
+        end={
+          <FiltersMenu
+            count={(propertyId ? 1 : 0) + (countBy === 'departure' ? 0 : 1)}
+            onClear={propertyId || countBy !== 'departure' ? () => change({ property: null, countBy: null, detail: null }) : undefined}
+            triggerTestId="owner-bookings-filters-button"
+            panelTestId="owner-bookings-filters-panel"
           >
-            <option value="">{t('ownerPortal.bookings.allProperties', { count: properties.data?.length ?? 0 })}</option>
-            {(properties.data ?? []).map((property) => (
-              <option key={property.propertyId} value={property.propertyId}>{property.propertyName}</option>
-            ))}
-          </select>
-        </label>
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground">{t('ownerPortal.bookings.netStatus')}</p>
-          <Segmented
-            label={t('ownerPortal.bookings.netStatus')}
-            value={status}
-            onValueChange={(value) => change({ status: value === 'all' ? null : value })}
-            options={NET_STATUS_FILTERS.map((value) => ({ value, label: t(`ownerPortal.bookings.statusFilter.${value}`), testId: `owner-bookings-status-${value}` }))}
-          />
-        </div>
-      </div>
+            <FiltersFields>
+              <Field label={t('ownerPortal.bookings.property')}>
+                <Select value={propertyId} onChange={(event) => change({ property: event.target.value || null, detail: null })} data-testid="owner-bookings-property">
+                  <option value="">{t('ownerPortal.bookings.allProperties', { count: properties.data?.length ?? 0 })}</option>
+                  {(properties.data ?? []).map((property) => (
+                    <option key={property.propertyId} value={property.propertyId}>{property.propertyName}</option>
+                  ))}
+                </Select>
+              </Field>
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium" aria-hidden="true">{t('ownerPortal.bookings.countBy.label')}</p>
+                <Segmented
+                  label={t('ownerPortal.bookings.countBy.label')}
+                  value={countBy}
+                  onValueChange={(value) => change({ countBy: value === 'departure' ? null : value })}
+                  options={COUNT_BY.map((value) => ({ value, label: t(`ownerPortal.bookings.countBy.${value}`), testId: `owner-bookings-count-${value}` }))}
+                />
+              </div>
+            </FiltersFields>
+          </FiltersMenu>
+        }
+      />
 
       {read.isError && !read.data ? (
         <PortalReadProblem error={read.error} failedTitle={t('ownerPortal.bookings.loadError')} onRetry={() => void read.refetch()} />

@@ -1,3 +1,4 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -13,12 +14,15 @@ export function RejectServiceRequestDialog({
   onCancel,
   onConfirm,
   mode = 'reject',
+  about,
 }: {
   open: boolean;
   isPending: boolean;
   onCancel: () => void;
   onConfirm: (reason: string) => void;
   mode?: 'reject' | 'cancel';
+  /** The request the answer is about, on one line under the title. */
+  about?: string;
 }) {
   const { t } = useTranslation();
   const [reason, setReason] = useState('');
@@ -32,11 +36,12 @@ export function RejectServiceRequestDialog({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && close()}>
-      <DialogContent data-testid={cancelling ? 'cancel-dialog' : 'reject-dialog'}>
+      <DialogContent className={DESK_DIALOG} {...(about ? {} : { 'aria-describedby': 'reject-reason-hint' })} data-testid={cancelling ? 'cancel-dialog' : 'reject-dialog'}>
         <DialogHeader>
-          <DialogTitle>{cancelling ? t('supplier.requests.cancel.title') : t('serviceRequest.rejectTitle')}</DialogTitle>
+          <DialogTitle>{cancelling ? t('supplier.requests.cancel.title') : t('serviceRequest.reject')}</DialogTitle>
+          {about ? <DialogDescription>{about}</DialogDescription> : null}
         </DialogHeader>
-        <div className="space-y-2">
+        <div className="grid gap-1.5">
           <Label htmlFor={cancelling ? 'cancel-reason' : 'reject-reason'}>
             {cancelling ? t('supplier.requests.cancel.reason') : t('serviceRequest.rejectReason')}
           </Label>
@@ -48,15 +53,14 @@ export function RejectServiceRequestDialog({
             aria-describedby="reject-reason-hint"
             data-testid={cancelling ? 'cancel-reason' : 'reject-reason'}
           />
-          <DialogDescription>
-            <span id="reject-reason-hint">{t('supplier.requests.reject.hint')}</span>
-          </DialogDescription>
+          <p id="reject-reason-hint" className="text-xs text-muted-foreground">{t('supplier.requests.reject.hint')}</p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={close}>
             {cancelling ? t('supplier.requests.cancel.back') : t('supplier.requests.reject.cancel')}
           </Button>
           <Button
+            variant="destructive"
             onClick={() => onConfirm(trimmed)}
             disabled={!trimmed || isPending}
             data-testid={cancelling ? 'cancel-confirm' : 'reject-confirm'}

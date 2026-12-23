@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, Clock, CreditCard, Lock, ShoppingBag, Unlock } from 'lucide-react';
+import { Check, RefreshCw, ShoppingBag } from 'lucide-react';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { LoadingScreen } from '@/components/shared/loading-screen';
-import { WizardDone } from '@/components/shared/wizard/wizard-done';
+import { DeskPill } from '@/components/shared/desk/desk';
+import { DeskCard } from '@/components/shared/desk/desk-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { clientStatusFromRedirect, type ClientPaymentStatus } from '@/features/public-booking/checkout-outcome';
-import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { PageCrumbs } from '@/components/layout/page-crumbs';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useCreateInterventionPaymentSession, useIntervention } from '@/queries/use-service-requests';
@@ -28,7 +30,10 @@ export function ServiceBookingPage({ requestId }: { requestId: string }) {
   const crumbs = useServiceCrumbs();
   return (
     <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="request-page">
-      <ServicePageHeader icon={ShoppingBag} title={t('requestService.title')} crumbs={crumbs} />
+      <div className="space-y-1">
+        <PageCrumbs items={crumbs} />
+        <DeskHeader title={t('requestService.title')} />
+      </div>
       <ServiceBooking key={requestId} requestId={requestId} />
     </div>
   );
@@ -95,20 +100,17 @@ function ServiceBooking({ requestId }: { requestId: string }) {
   return (
     <div className="space-y-4" data-testid="service-booking">
       {outcome?.kind === 'stopped' ? (
-        <Alert
-          variant="warning"
-          title={t('requestService.booking.notPaidTitle')}
-          data-testid="service-booking-retry"
-          action={
-            <Button type="button" className="min-h-11" onClick={retry} disabled={session.isPending} data-testid="service-booking-pay-again">
-              <CreditCard aria-hidden="true" />
+        <DeskCard title={t('requestService.booking.notPaidTitle')} testId="service-booking-retry">
+          <Alert variant="danger"><p role="alert">{outcome.message}</p></Alert>
+          <p className="text-[13px]">{t('requestService.booking.supplierWaits')}</p>
+          <div className="flex flex-wrap gap-2 max-md:flex-row-reverse max-md:[&>*]:flex-1">
+            <Button type="button" onClick={retry} disabled={session.isPending} data-testid="service-booking-pay-again">
+              <RefreshCw aria-hidden="true" className="size-4" />
               {t('requestService.booking.retry')}
             </Button>
-          }
-        >
-          <p role="alert">{outcome.message}</p>
-          <p className="mt-1">{t('requestService.booking.supplierWaits')}</p>
-        </Alert>
+            <Button asChild variant="outline"><Link to={interventionPath(booked.id)}>{t('requestService.booking.see')}</Link></Button>
+          </div>
+        </DeskCard>
       ) : (
         <LoadingScreen message={t('requestService.booking.opening')} className="h-auto flex-1" />
       )}
@@ -148,23 +150,24 @@ function ServiceBooked({ request, processing }: { request: ServiceRequest; proce
 
   return (
     <div data-testid="service-booked">
-      <WizardDone
-        title={t('requestService.booked.title')}
-        description={supplier ? t('requestService.booked.descriptionSupplier', { supplier }) : t('requestService.booked.description')}
-        whatNext={[
-          ...(processing ? [{ text: t('requestService.booked.processing'), icon: Clock }] : []),
-          {
-            text: respondBy
-              ? t('requestService.booked.confirmBy', { when: formatRomeDateTime(respondBy, i18n.language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })
-              : t('requestService.booked.confirmSoon'),
-            icon: BadgeCheck,
-          },
-          { text: t('requestService.booked.charge'), icon: Lock },
-          { text: t('requestService.booked.release'), icon: Unlock },
-        ]}
-        primary={{ label: t('requestService.booked.see'), to: interventionPath(request.id) }}
-        secondary={back}
-      />
+      <DeskCard title={t('requestService.booked.title')}>
+        <DeskPill tone={processing ? 'info' : 'success'} className="gap-1">{processing ? null : <Check aria-hidden="true" className="size-3" />}{t(processing ? 'requestService.booked.processingPill' : 'requestService.booked.pill')}</DeskPill>
+        <p className="text-[13px]">{supplier ? t('requestService.booked.descriptionSupplier', { supplier }) : t('requestService.booked.description')}</p>
+        <p className="text-[13px] font-semibold">
+          {respondBy
+            ? t('requestService.booked.confirmBy', { when: formatRomeDateTime(respondBy, i18n.language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })
+            : t('requestService.booked.confirmSoon')}
+        </p>
+        <ul className="list-disc space-y-1 pl-4.5 text-[13px]">
+          <li>{t('requestService.booked.charge')}</li>
+          <li>{t('requestService.booked.release')}</li>
+        </ul>
+        <div className="flex flex-wrap gap-2 max-md:[&>*]:flex-1">
+          <Button asChild><Link to={interventionPath(request.id)}>{t('requestService.booked.see')}</Link></Button>
+          <Button asChild variant="outline"><Link to={back.to}>{back.label}</Link></Button>
+        </div>
+        {processing ? <Alert variant="info" icon={RefreshCw}>{t('requestService.booked.processing')}</Alert> : null}
+      </DeskCard>
     </div>
   );
 }

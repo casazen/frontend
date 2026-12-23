@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Download, HandCoins } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ADMIN_SERVICE_PAYMENT_STATUSES, type AdminServicePayment, type AdminServicePaymentStatus } from '@/api/admin-service-payments.api';
+import { ADMIN_SERVICE_PAYMENT_STATUSES, ADMIN_SERVICE_PAYMENT_VIEWS, type AdminServicePayment, type AdminServicePaymentCounts, type AdminServicePaymentStatus, type AdminServicePaymentView } from '@/api/admin-service-payments.api';
 import { PageHeader } from '@/components/layout/page-header';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { parseDateRange } from '@/components/shared/list-view/list-state';
@@ -12,16 +12,17 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { exactMoney } from '@/lib/exact-money';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getProblemMessage } from '@/lib/api-errors';
+import { requestCode } from '@/lib/desk-when';
 import { addDays, romeWallTimeToUtc, todayInRome } from '@/lib/stay-dates';
 import { useAdminServicePaymentCounts, useAdminServicePayments, useExportServicePayments } from '@/queries/use-admin-service-payments';
 import { PaymentStatusPill, ServicePaymentPanel, ServicePaymentPanelFooter, ServicePaymentPanelStatus } from './components/service-payment-panel';
-import { PAYMENT_GROUPS, paymentSplit, shortRequestId, type PaymentGroup } from './lib/service-payment';
+import { jobName, paymentSplit } from './lib/service-payment';
 
 const PAGE_SIZE = 20;
-const GROUPS = Object.keys(PAYMENT_GROUPS) as PaymentGroup[];
+const VIEW_COUNT: Record<AdminServicePaymentView, keyof AdminServicePaymentCounts> = { All: 'all', Review: 'review', Held: 'held', Paid: 'paid', Refunded: 'refunded' };
 
 function ExportMonthDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -64,8 +65,9 @@ export function AdminServicePaymentsPage() {
   const [exporting, setExporting] = useState(false);
 
   const list = useMemo(() => {
-    const money = (payment: AdminServicePayment, cents: number) => formatMoney(cents, i18n.language, payment.currency);
-    const request = (payment: AdminServicePayment) => t('admin.servicePayments.request', { id: shortRequestId(payment.serviceRequestId) });
+    const money = (payment: AdminServicePayment, cents: number) => exactMoney(cents, i18n.language, payment.currency);
+    const job = (payment: AdminServicePayment) => jobName(payment, t) ?? payment.supplierName;
+    const places = (payment: AdminServicePayment) => [payment.supplierName, payment.propertyName, payment.payerName].filter(Boolean).join(' · ');
     const amount = (id: string, of: (payment: AdminServicePayment) => number) => ({
       id, label: t(`admin.servicePayments.table.${id}`), default: true, align: 'end' as const,
       render: (payment: AdminServicePayment) => <span className="whitespace-nowrap tabular-nums">{money(payment, of(payment))}</span>,
@@ -74,12 +76,12 @@ export function AdminServicePaymentsPage() {
       key: 'admin-service-payments',
       title: t('admin.servicePayments.title'),
       rowKey: (payment) => payment.id,
-      rowLabel: (payment) => `${request(payment)} · ${payment.supplierName}`,
+      rowLabel: (payment) => `${job(payment)} · ${requestCode(payment.serviceRequestId)} · ${payment.supplierName}`,
       cardsUntil: 'lg',
       singleRow: true,
       wideDefaultColumns: true,
       csv: false,
-      chips: GROUPS.map((id) => ({ id, label: t(`admin.servicePayments.group.${id}`) })),
+      chips: ADMIN_SERVICE_PAYMENT_VIEWS.map((id) => ({ id, label: t(`admin.servicePayments.group.${VIEW_COUNT[id]}`) })),
       filters: [
         {
           type: 'select', id: 'status', label: t('admin.servicePayments.table.status'),
@@ -100,8 +102,8 @@ export function AdminServicePaymentsPage() {
           id: 'request', label: t('admin.servicePayments.table.request'), rowHeader: true, always: true, priority: 1,
           render: (payment, { open }) => (
             <span className="[overflow-wrap:anywhere]">
-              {open(payment.supplierName)}
-              <span className="block text-xs font-normal text-muted-foreground">{[request(payment), payment.payerName].filter(Boolean).join(' · ')}</span>
+              {open(job(payment))}
+              <span className="block text-xs font-normal text-muted-foreground">{requestCode(payment.serviceRequestId)} · {payment.supplierName}</span>
             </span>
           ),
         },
@@ -121,16 +123,16 @@ export function AdminServicePaymentsPage() {
       card: (payment) => {
         const split = paymentSplit(payment);
         return {
-          title: payment.supplierName,
-          sub: [request(payment), payment.payerName, split.refunded > 0 ? t('admin.servicePayments.returned', { amount: money(payment, split.refunded) }) : null].filter(Boolean).join(' · '),
+          title: job(payment),
+          sub: [requestCode(payment.serviceRequestId), payment.supplierName, split.refunded > 0 ? t('admin.servicePayments.returned', { amount: money(payment, split.refunded) }) : null].filter(Boolean).join(' · '),
           status: <span className="font-semibold tabular-nums">{money(payment, payment.amountCents)}</span>,
           foot: <PaymentStatusPill payment={payment} />,
         };
       },
       detail: {
-        eyebrow: (payment) => t('admin.servicePayments.eyebrow', { id: shortRequestId(payment.serviceRequestId) }),
-        title: (payment) => t('admin.servicePayments.panelTitle', { name: payment.supplierName }),
-        description: (payment) => [request(payment), payment.payerName].filter(Boolean).join(' · '),
+        eyebrow: (payment) => t('admin.servicePayments.eyebrow', { id: requestCode(payment.serviceRequestId) }),
+        title: (payment) => t('admin.servicePayments.panelTitle', { name: job(payment) }),
+        description: places,
         status: (payment) => <ServicePaymentPanelStatus row={payment} />,
         render: (payment) => <ServicePaymentPanel key={payment.id} id={payment.id} />,
         footer: (payment) => <ServicePaymentPanelFooter key={payment.id} row={payment} />,
@@ -142,10 +144,11 @@ export function AdminServicePaymentsPage() {
   }, [t, i18n.language]);
 
   const { state } = useListState(list);
-  const group = PAYMENT_GROUPS[state.chip as PaymentGroup] ?? null;
-  const status = state.filters.status as AdminServicePaymentStatus | undefined;
+  const view = ADMIN_SERVICE_PAYMENT_VIEWS.find((id) => id === state.chip) ?? 'All';
   const range = parseDateRange(state.filters.created ?? '');
-  const query = useAdminServicePayments(status ? (!group || group.includes(status) ? [status] : []) : group, {
+  const query = useAdminServicePayments({
+    view,
+    status: state.filters.status as AdminServicePaymentStatus | undefined,
     supplierOrgId: state.filters.supplier,
     late: state.filters.late ? state.filters.late === 'true' : undefined,
     from: range.from ? romeWallTimeToUtc(range.from, '00:00') : undefined,
@@ -153,7 +156,7 @@ export function AdminServicePaymentsPage() {
     page: state.page,
     pageSize: PAGE_SIZE,
   });
-  const counts = useAdminServicePaymentCounts(PAYMENT_GROUPS);
+  const counts = useAdminServicePaymentCounts().data;
 
   return (
     <div className="space-y-6" data-testid="admin-service-payments-page">
@@ -165,7 +168,7 @@ export function AdminServicePaymentsPage() {
         rows={query.data?.items ?? []}
         totalCount={query.data?.totalCount}
         pageSize={PAGE_SIZE}
-        chipCounts={counts}
+        chipCounts={counts ? Object.fromEntries(ADMIN_SERVICE_PAYMENT_VIEWS.map((id) => [id, counts[VIEW_COUNT[id]]])) : undefined}
         isLoading={query.isLoading}
         isRefreshing={query.isPlaceholderData}
         isError={query.isError}

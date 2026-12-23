@@ -9,6 +9,9 @@ import { bookingWorkspaceApi } from '@/api/booking-workspace.api';
 import { propertiesApi } from '@/api/properties.api';
 import type { BookingMoveOptions } from '@/types/booking-workspace.types';
 import type { Property } from '@/types';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { stubViewportWidth } from '@/test/viewport';
 import { MoveToUnitDialog } from '../move-to-unit-dialog';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -38,11 +41,13 @@ function problem(status: number, code: string) {
     { status, data: { code }, statusText: '', headers: {}, config: { headers: new AxiosHeaders() } });
 }
 
-function renderDialog(targetId: string | null = null, onOpenChange = vi.fn()) {
+function renderDialog(targetId: string | null = null, onOpenChange = vi.fn(), plannerCompact = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter><MoveToUnitDialog stay={STAY} targetId={targetId} open onOpenChange={onOpenChange} /></MemoryRouter>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, plannerCompact }, isLoading: false }}>
+        <MemoryRouter><MoveToUnitDialog stay={STAY} targetId={targetId} open onOpenChange={onOpenChange} /></MemoryRouter>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
   return onOpenChange;
@@ -56,6 +61,7 @@ describe('MoveToUnitDialog', () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('lists the units, says which are taken and moves to the chosen one', async () => {
@@ -72,6 +78,23 @@ describe('MoveToUnitDialog', () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(toast.success).toHaveBeenCalledWith('Prenotazione spostata in MSA Mansarda Sarpi.',
       { description: '2 interventi aperti restano su SIS Studio Isola: spostali o annullali da Interventi.' });
+  });
+
+  it('opens as a sheet with the two units and the same dates on the phone of the planner', async () => {
+    stubViewportWidth(390);
+    vi.mocked(bookingWorkspaceApi.moveTargets).mockResolvedValue(options());
+    vi.mocked(bookingWorkspaceApi.move).mockResolvedValue({ bookingId: 'b-1', fromPropertyId: 'p-sis', toPropertyId: 'p-msa', movedAt: '2026-12-19T10:00:00Z', openServiceRequests: 0 });
+    renderDialog(null, vi.fn(), true);
+    const select = await screen.findByLabelText('A');
+    await waitFor(() => expect(screen.getByLabelText('Da')).toHaveDisplayValue('SIS Studio Isola'));
+    expect(screen.getByRole('option', { name: 'MSA Mansarda Sarpi · libera nelle stesse date' })).toBeEnabled();
+    expect(screen.getByRole('option', { name: 'LAG Casa Lago · Occupata in queste date' })).toBeDisabled();
+    expect(screen.getByLabelText('Arrivo')).toHaveValue('19/12/2026');
+    expect(screen.getByTestId('move-unit-change-dates')).toBeInTheDocument();
+    fireEvent.change(select, { target: { value: 'p-msa' } });
+    expect(screen.getByTestId('move-unit-summary')).toHaveTextContent('Da SIS Studio Isola a MSA Mansarda Sarpi.');
+    fireEvent.click(screen.getByTestId('move-unit-confirm'));
+    await waitFor(() => expect(bookingWorkspaceApi.move).toHaveBeenCalledWith('b-1', 'p-msa'));
   });
 
   it('opens on the confirmation of the unit a bar was dropped on', async () => {

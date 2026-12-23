@@ -188,6 +188,24 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(AdminServiceDisputesApi.get).toHaveBeenCalledWith('d1');
   });
 
+  it('AdminServiceDisputes_OldLinkWithTheTab_OpensThatTab', async () => {
+    renderPage('/app/admin/service-disputes?view=awaiting_supplier&dispute=d1');
+
+    expect(await screen.findByTestId('service-dispute-resolve')).toBeInTheDocument();
+    expect(AdminServiceDisputesApi.list).toHaveBeenLastCalledWith({ view: 'awaiting_supplier', page: 1, pageSize: 20 });
+  });
+
+  it('AdminServiceDisputes_Detail_SaysWhenTheSystemRefundsByItselfAndWhoDecided', async () => {
+    vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, autoRefundAt: '2026-12-06T18:30:00Z' });
+    await openDispute();
+    expect(screen.getByTestId('service-dispute-outcome')).toHaveTextContent(/19:30 il sistema rimborsa da solo 100,00\s?€/);
+    cleanup();
+
+    vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, status: 'ResolvedForSupplier', resolvedAt: '2026-12-05T10:00:00Z', resolvedByName: 'Marta R.' });
+    renderPage('/app/admin/service-disputes?dispute=d1');
+    expect(await screen.findByTestId('service-dispute-decided-by')).toHaveTextContent('Decisa da Marta R.');
+  });
+
   it('AdminServiceDisputes_Detail_ShowsTheAnswerToTheOfferToComeBack', async () => {
     vi.mocked(AdminServiceDisputesApi.get).mockResolvedValue({ ...detail, supplierOffer: 'redo', redoAnswer: 'declined', redoAnsweredAt: '2026-12-03T19:00:00Z' });
     await openDispute();
@@ -223,7 +241,7 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     fireEvent.click(within(form).getByTestId('service-dispute-outcome-partial'));
     expect(form).toHaveTextContent(/la garanzia resta a CasaZen/);
     fireEvent.click(within(form).getByTestId('service-dispute-outcome-total'));
-    expect(within(form).getByTestId('service-dispute-preview')).toHaveTextContent(/Rimborsati al cliente100\s?€Restano a CasaZen10\s?€Totale pagato110\s?€/);
+    expect(within(form).getByTestId('service-dispute-preview')).toHaveTextContent(/Rimborsati al cliente100,00\s?€Restano a CasaZen10,00\s?€Totale pagato110,00\s?€/);
   });
 
   it('AdminServiceDisputes_ForTheCustomer_NeverMoreThanTheSupplierPrice', async () => {
@@ -247,7 +265,7 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     fireEvent.change(within(form).getByTestId('service-dispute-note'), { target: { value: '  Foto del cliente chiare.  ' } });
 
     fireEvent.click(screen.getByTestId('service-dispute-review'));
-    expect(screen.getByTestId('service-dispute-confirm')).toHaveTextContent(/40\s?€/);
+    expect(screen.getByTestId('service-dispute-confirm')).toHaveTextContent(/40,00\s?€/);
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('service-dispute-send'));
 
@@ -332,7 +350,7 @@ describe('«Contestazioni» with the first AI assessment', () => {
     renderPage();
 
     const rows = await findRows();
-    expect(within(rows[0]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent(/Rimborso parziale 20\s?€/);
+    expect(within(rows[0]).getByTestId('service-disputes-ai-proposal')).toHaveTextContent(/Rimborso parziale di 20,00\s?€/);
     expect(within(rows[0]).getByTestId('service-dispute-confidence')).toHaveTextContent('72%');
     expect(within(rows[0]).getByTestId('service-disputes-open')).toHaveTextContent(i18n.t('admin.serviceDisputes.open'));
     expect(rows[1]).toHaveTextContent(i18n.t('admin.serviceDisputes.statusAi.ResolvedForSupplier'));
@@ -386,15 +404,15 @@ describe('«Contestazioni» with the first AI assessment', () => {
     fireEvent.click(await findOpen());
 
     const ai = await screen.findByTestId('service-dispute-ai');
-    expect(within(ai).getByTestId('service-dispute-ai-proposal')).toHaveTextContent(/Rimborso parziale 20\s?€/);
-    await waitFor(() => expect(within(ai).getByTestId('service-dispute-ai-hold')).toHaveTextContent('Fiducia 72%, sotto la soglia del 90%: decide una persona dello staff.'));
+    expect(within(ai).getByTestId('service-dispute-ai-proposal')).toHaveTextContent(/Rimborso parziale di 20,00\s?€/);
+    await waitFor(() => expect(within(ai).getByTestId('service-dispute-ai-hold')).toHaveTextContent('Fiducia 72%, sotto la soglia del 90%: decide una persona.'));
     expect(within(ai).getByTestId('service-dispute-ai-reasons')).toHaveTextContent('Il resto della casa risulta pulito.');
     expect(within(ai).getByTestId('service-dispute-ai-read')).toHaveTextContent('Non ha letto: le foto, i dati di pagamento.');
     expect(screen.getByTestId('service-dispute-ask')).toHaveTextContent('Chiede: un rimborso parziale.');
 
     fireEvent.click(within(ai).getByTestId('service-dispute-ai-use'));
 
-    expect(screen.getByTestId('service-dispute-confirm')).toHaveTextContent(/20\s?€/);
+    expect(screen.getByTestId('service-dispute-confirm')).toHaveTextContent(/20,00\s?€/);
     expect(AdminServiceDisputesApi.resolve).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId('service-dispute-send'));

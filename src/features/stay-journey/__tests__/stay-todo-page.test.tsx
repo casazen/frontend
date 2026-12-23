@@ -70,7 +70,7 @@ describe('StayTodoPage', { timeout: 20000 }, () => {
     expect(rows[0]).toHaveTextContent('Arrivo bloccato');
     expect(rows[0]).toHaveTextContent('Tocca a te');
     expect(within(screen.getByTestId('stay-todo-group-tomorrow')).getByTestId('stay-todo-row')).toHaveTextContent("Tocca all'ospite");
-    expect(screen.getByTestId('stay-todo-who-me')).toHaveTextContent('Tocca a me· 3');
+    expect(screen.getByTestId('stay-todo-who-me')).toHaveAccessibleName(/^Tocca a me.*3 elementi$/);
     expect(within(rows[2]).getByTestId('stay-todo-action')).toHaveAttribute('href', `/app/short-rent/bookings/calendar?from=${today}`);
     expect(within(rows[0]).getByTestId('stay-todo-guest')).toHaveAttribute('href', '/app/short-rent/bookings/b1');
   });

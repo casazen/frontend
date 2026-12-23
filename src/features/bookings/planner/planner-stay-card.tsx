@@ -1,11 +1,14 @@
+import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CalendarClock, CheckCircle2, Clock, Hourglass, Lock, Minus, Send, type LucideIcon } from 'lucide-react';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
+import { STEP_ICONS } from '@/features/stay-journey/stay-journey-model';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import type { StatusTone } from '@/lib/status-dictionary';
+import { cn } from '@/lib/utils';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperty } from '@/queries/use-properties';
@@ -50,17 +53,18 @@ export function PlannerStayCard({ booking }: { booking: Booking }) {
   const departureTime = agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : '';
 
   return (
-    <section className="space-y-3 rounded-lg border bg-card p-3 text-sm" aria-labelledby="planner-drawer-stay" data-testid="planner-drawer-stay">
-      <h3 id="planner-drawer-stay" className="font-semibold">{t('planner.drawer.stayTitle')}</h3>
+    <section className="flex flex-col gap-2.5 rounded-lg border bg-card px-4 py-3.5 text-sm" aria-labelledby="planner-drawer-stay" data-testid="planner-drawer-stay">
+      <h3 id="planner-drawer-stay" className="font-sans text-[0.9375rem] font-semibold">{t('planner.drawer.stayTitle')}</h3>
       <div className="grid grid-cols-2 gap-2">
-        <StayDay label={t('booking.detail.checkIn')} value={day(booking.checkInDate)} time={arrivalTimes} testId="planner-drawer-arrival" />
-        <StayDay label={t('booking.detail.checkOut')} value={day(booking.checkOutDate)} time={departureTime} testId="planner-drawer-departure" />
+        <StayDay label={t('planner.drawer.arrival')} value={day(booking.checkInDate)} time={arrivalTimes} testId="planner-drawer-arrival" />
+        <StayDay label={t('planner.drawer.departure')} value={day(booking.checkOutDate)} time={departureTime} testId="planner-drawer-departure" />
       </div>
       {steps.length > 0 ? (
         <ul className="space-y-2">
           {steps.map((step) => (
             <li key={step.key} className="flex flex-wrap items-center gap-2" data-testid={`planner-drawer-step-${step.key}`}>
-              <span className="min-w-0 flex-1">
+              {createElement(STEP_ICONS[step.key], { 'aria-hidden': true, className: cn('size-4 shrink-0', step.state === 'Done' ? undefined : 'text-warning-foreground') })}
+              <span className="min-w-0 flex-1 basis-40">
                 {t('planner.drawer.stepLine', { step: step.label, text: step.text })}
                 {step.dueAt ? ` · ${t('stayJourney.strip.due', { when: formatRomeDateTime(step.dueAt, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}` : ''}
               </span>

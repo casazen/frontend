@@ -101,6 +101,7 @@ describe('OwnerBookings', () => {
     await screen.findAllByTestId('owner-bookings-table');
     fireEvent.click(screen.getByTestId('owner-bookings-next'));
     expect(screen.getByTestId('where')).toHaveTextContent('from=2027-01-01&to=2027-01-31');
+    fireEvent.click(screen.getByTestId('owner-bookings-filters-button'));
     fireEvent.click(screen.getByTestId('owner-bookings-count-nights'));
     expect(screen.getByTestId('where')).toHaveTextContent('countBy=nights');
     fireEvent.click(screen.getByTestId('owner-bookings-status-Final'));

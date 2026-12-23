@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { ListCardBody } from '@/components/shared/list-view/list-card';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { Button } from '@/components/ui/button';
@@ -161,22 +162,16 @@ export function ConsentsPage() {
 
       <p className="text-sm text-foreground/70">{t('crm.consents.onlyGuest')}</p>
 
-      <div role="group" aria-label={t('crm.consents.filterLabel')} className="flex flex-wrap gap-2" data-testid="consents-filters">
-        {FILTERS.map(({ key, icon: Icon }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={filter === key}
-            className="flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background"
-            data-testid={`consents-filter-${key}`}
-            onClick={() => change({ reach: key })}
-          >
-            <Icon aria-hidden="true" className="size-4" />
+      <FilterRow
+        label={t('listView.filters.title')}
+        pillsLabel={t('crm.consents.filterLabel')}
+        pillsTestId="consents-filters"
+        pills={FILTERS.map(({ key, icon }) => (
+          <FilterPill key={key} icon={icon} aria-pressed={filter === key} count={counts[key]} onClick={() => change({ reach: key })} data-testid={`consents-filter-${key}`}>
             {t(`crm.consents.filters.${key}`)}
-            {counts[key] !== undefined ? <strong className="tabular-nums">{counts[key]}</strong> : null}
-          </button>
+          </FilterPill>
         ))}
-      </div>
+      />
 
       <div aria-busy={isPlaceholderData || undefined} className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
         <DataView

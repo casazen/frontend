@@ -378,6 +378,7 @@ describe('FiscalDocumentsPage: the filters', () => {
     renderPage();
     await tableRows();
 
+    fireEvent.click(screen.getByTestId('fiscal-documents-filters-button'));
     fireEvent.change(screen.getByTestId('fiscal-documents-kind'), { target: { value: 'Invoice' } });
     fireEvent.change(screen.getByTestId('fiscal-documents-source'), { target: { value: 'Octorate' } });
     fireEvent.change(screen.getByTestId('fiscal-documents-from'), { target: { value: '2026-11-01' } });
@@ -393,7 +394,7 @@ describe('FiscalDocumentsPage: the filters', () => {
     await tableRows();
     vi.mocked(api.listDocuments).mockResolvedValue(page([]));
 
-    fireEvent.change(screen.getByTestId('fiscal-documents-status'), { target: { value: 'Discarded' } });
+    fireEvent.click(screen.getByTestId('fiscal-documents-status-Discarded'));
 
     expect(await screen.findByText(i18n.t('fiscalDocuments.list.empty.filteredTitle'))).toBeInTheDocument();
     expect(screen.queryByText(i18n.t('fiscalDocuments.list.empty.title'))).not.toBeInTheDocument();
@@ -404,6 +405,7 @@ describe('FiscalDocumentsPage: the filters', () => {
     await tableRows();
     vi.mocked(api.listDocuments).mockClear();
 
+    fireEvent.click(screen.getByTestId('fiscal-documents-filters-button'));
     fireEvent.change(screen.getByTestId('fiscal-documents-from'), { target: { value: '2026-11-30' } });
     fireEvent.change(screen.getByTestId('fiscal-documents-to'), { target: { value: '2026-11-01' } });
 
@@ -547,6 +549,7 @@ describe('FiscalDocumentsPage: the files of the list', () => {
     vi.mocked(api.exportList).mockResolvedValue({ blob: new Blob(['x']), contentDisposition: 'attachment; filename=documenti-2026-11.csv' });
     renderPage();
     await tableRows();
+    fireEvent.click(screen.getByTestId('fiscal-documents-filters-button'));
     fireEvent.change(screen.getByTestId('fiscal-documents-kind'), { target: { value: 'Invoice' } });
     fireEvent.change(screen.getByTestId('fiscal-documents-from'), { target: { value: '2026-11-01' } });
     fireEvent.change(screen.getByTestId('fiscal-documents-to'), { target: { value: '2026-11-30' } });
@@ -590,7 +593,7 @@ describe('FiscalDocumentsPage: the files of the list', () => {
     renderPage();
     await tableRows();
 
-    fireEvent.change(screen.getByTestId('fiscal-documents-status'), { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByTestId('fiscal-documents-status-Draft'));
 
     expect(screen.getByTestId('fiscal-documents-export-csv')).toBeDisabled();
     expect(screen.getByTestId('fiscal-documents-export-xlsx')).toBeDisabled();

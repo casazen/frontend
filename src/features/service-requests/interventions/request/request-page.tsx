@@ -2,9 +2,10 @@ import { useCallback, useEffect, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ClipboardPenLine } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
-import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { PageCrumbs } from '@/components/layout/page-crumbs';
+import { DeskHeader } from '@/components/shared/desk/desk-header';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { cn } from '@/lib/utils';
 import { BOOKED_PARAM, INTERVENTIONS_PATH, NO_PROPERTY } from '../paths';
@@ -104,6 +105,8 @@ function RequestWizard() {
       id={entryKey(search)}
       steps={steps}
       defaultValues={values}
+      look="desk"
+      finishIcon={channel === 'external' ? undefined : <Send aria-hidden="true" className="size-4" />}
       initialStepId={openingStepFor(values, channel)}
       finishLabel={channel === 'external' ? t('requestWizard.finishExternal') : t('requestWizard.finish')}
       finishFailedMessage={refusal ?? t('requestWizard.errors.sendFailed')}
@@ -161,7 +164,10 @@ export function RequestInterventionPage() {
 
   return (
     <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="request-page">
-      <ServicePageHeader icon={ClipboardPenLine} title={t('requestWizard.title')} crumbs="auto" />
+      <div className="space-y-1">
+        <PageCrumbs items={[{ label: t('interventions.title'), to: INTERVENTIONS_PATH }, { label: t('requestWizard.title') }]} />
+        <DeskHeader title={t('requestWizard.title')} />
+      </div>
       <RequestWizard key={entryKey(search)} />
     </div>
   );

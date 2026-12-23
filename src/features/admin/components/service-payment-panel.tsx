@@ -7,11 +7,11 @@ import { PanelFacts, PanelSection } from '@/components/shared/panel-section';
 import { Alert, type AlertVariant } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { exactMoney } from '@/lib/exact-money';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAdminServicePayment } from '@/queries/use-admin-service-payments';
-import { cardDisputeOpen, cardDisputeToAnswer, failedRefund, paymentSplit, paymentStatusView, refundInProgress, refundLimits, stripePaymentUrl } from '../lib/service-payment';
+import { cardDisputeOpen, cardDisputeToAnswer, failedRefund, paymentSplit, paymentStatusView, refundInProgress, refundableCents, stripePaymentUrl, supplierShare } from '../lib/service-payment';
 import { CopyId } from './copy-id';
 import { MoneySplitList, PaymentMovements, TonePill } from './payment-money';
 import { ServiceRefundDialog } from './service-refund-dialog';
@@ -30,7 +30,7 @@ export function ServicePaymentPanelStatus({ row }: { row: AdminServicePayment })
 function PaymentNotice({ detail }: { detail: AdminServicePaymentDetail }) {
   const { t, i18n } = useTranslation();
   const { payment, refunds } = detail;
-  const money = (cents: number) => formatMoney(cents, i18n.language, payment.currency);
+  const money = (cents: number) => exactMoney(cents, i18n.language, payment.currency);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const notice = (variant: AlertVariant, key: string, options: Record<string, unknown> = {}, more?: string | null) => (
     <Alert variant={variant} title={t(`admin.servicePayments.notice.${key}.title`, options)} data-testid="service-payment-notice" data-notice={key}>
@@ -56,9 +56,17 @@ function PaymentNotice({ detail }: { detail: AdminServicePaymentDetail }) {
       return payment.releaseAt ? notice('info', 'held', { when: when(payment.releaseAt) }) : notice('info', 'heldNoDate');
     case 'Failed':
       return notice('warning', 'failed', {}, payment.failureCode);
+    case 'Authorized':
+      return notice('info', 'authorized');
+    case 'Requested':
+    case 'Processing':
+      return notice('info', 'unpaid');
     case 'Released':
     case 'Paid':
-      return notice('success', 'fine');
+      return payment.refundedCents > 0 ? notice('info', 'partlyRefunded', { amount: money(payment.refundedCents) }) : notice('success', 'fine');
+    case 'PartiallyRefunded':
+    case 'Refunded':
+      return notice('info', supplierShare(payment) > 0 ? 'partlyRefunded' : 'refunded', { amount: money(payment.refundedCents) });
     default:
       return null;
   }
@@ -82,7 +90,7 @@ export function ServicePaymentPanel({ id }: { id: string }) {
     <div className="space-y-4" data-testid="service-payment-panel">
       <PaymentNotice detail={query.data} />
       {split.paid > 0 ? (
-        <PanelSection title={t('admin.servicePayments.split.title', { amount: formatMoney(split.paid, i18n.language, payment.currency) })}>
+        <PanelSection title={t('admin.servicePayments.split.title', { amount: exactMoney(split.paid, i18n.language, payment.currency) })}>
           <MoneySplitList split={split} currency={payment.currency} held={held} testId="service-payment-split" />
         </PanelSection>
       ) : null}
@@ -90,8 +98,9 @@ export function ServicePaymentPanel({ id }: { id: string }) {
       <PanelSection title={t('admin.servicePayments.ids.title')}>
         <PanelFacts items={[
           ...(payment.connectedAccountId ? [[t('admin.servicePayments.ids.account'), <CopyId key="account" id={payment.connectedAccountId} label={t('admin.servicePayments.ids.account')} />] as const] : []),
+          ...(payment.transferGroup ? [[t('admin.servicePayments.ids.transferGroup'), <CopyId key="group" id={payment.transferGroup} label={t('admin.servicePayments.ids.transferGroup')} />] as const] : []),
           [t('admin.servicePayments.ids.request'), <CopyId key="request" id={payment.serviceRequestId} label={t('admin.servicePayments.ids.request')} />],
-          [t('admin.servicePayments.commission'), `${formatMoney(payment.commissionCents, i18n.language, payment.currency)} (${new Intl.NumberFormat(i18n.language).format(payment.commissionPercent)}%)`],
+          [t('admin.servicePayments.commission'), `${exactMoney(payment.commissionCents, i18n.language, payment.currency)} (${new Intl.NumberFormat(i18n.language).format(payment.commissionPercent)}%)`],
         ]} />
       </PanelSection>
     </div>
@@ -115,7 +124,7 @@ export function ServicePaymentPanelFooter({ row }: { row: AdminServicePayment })
   if (!data) return null;
   const { payment, refunds } = data;
   const failed = failedRefund(refunds);
-  const refundable = refundLimits(data).all;
+  const refundable = refundableCents(data);
   const canSendAgain = failed !== undefined && failed.amountCents <= refundable;
   return (
     <>

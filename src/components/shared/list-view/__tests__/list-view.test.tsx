@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
 import { STAYS, stayList } from './list-fixtures';
-import { addressNow, goBack, namesInTable, renderList, stayCards, stayTable } from './list-harness';
+import { addressNow, goBack, namesInTable, renderList, stayCards, stayTable, openFilterMenu } from './list-harness';
 
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),
@@ -128,10 +128,11 @@ describe('ListView, the search', () => {
     expect(namesInTable()).toHaveLength(6);
   });
 
-  it('says what the search is for the screen reader, and shows it as a tag that takes it away', () => {
+  it('takes the search away with "Clear the filters"', async () => {
     renderList({ initial: '/app/short-rent/bookings?q=anna&chip=all' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the filter: Search: “anna”' }));
+    await openFilterMenu();
+    fireEvent.click(screen.getByTestId('list-clear'));
 
     expect(addressNow()).toBe('?chip=all');
     expect(search()).toHaveValue('');
@@ -139,39 +140,39 @@ describe('ListView, the search', () => {
 });
 
 describe('ListView, the quick filters', () => {
-  it('shows a number only on the one that needs attention, and says so to a screen reader', () => {
+  it('shows a number on each, and says to a screen reader which needs attention', () => {
     renderList();
 
     const pending = screen.getByRole('button', { name: /To confirm/ });
     expect(pending).toHaveTextContent('To confirm1');
     expect(pending).toHaveTextContent('1 needs attention');
-    expect(screen.getByRole('button', { name: 'All' })).toHaveTextContent(/^All$/);
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveTextContent('66 items');
   });
 
   it('counts what the search and the filters leave, not the quick filter', () => {
     renderList({ initial: '/app/short-rent/bookings?f_channel=airbnb' });
 
-    expect(screen.getByRole('button', { name: 'To confirm' })).not.toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: /^To confirm/ })).toHaveTextContent('To confirm0');
   });
 
   it('presses one at a time and writes it to the address, without writing the default one', () => {
     renderList();
-    expect(screen.getByRole('button', { name: 'Upcoming' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Upcoming/ })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: /To confirm/ }));
     expect(addressNow()).toBe('?chip=pending');
     expect(screen.getByRole('button', { name: /To confirm/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Upcoming' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /^Upcoming/ })).toHaveAttribute('aria-pressed', 'false');
     expect(namesInTable()).toEqual(['Mario Rossi']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Upcoming' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Upcoming/ }));
     expect(addressNow()).toBe('');
   });
 
   it('keeps a step in the history for each, so that Back gives the one before', () => {
     renderList();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    fireEvent.click(screen.getByRole('button', { name: 'In progress' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Done/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^In progress/ }));
     expect(addressNow()).toBe('?chip=inProgress');
 
     goBack();
@@ -183,7 +184,7 @@ describe('ListView, the quick filters', () => {
   it('ignores a quick filter that the list does not have', () => {
     renderList({ initial: '/app/short-rent/bookings?chip=nope' });
 
-    expect(screen.getByRole('button', { name: 'Upcoming' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Upcoming/ })).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
@@ -206,7 +207,7 @@ describe('ListView, the filters', () => {
     expect(panel.getByRole('button', { name: 'Show 1 result' })).toBeInTheDocument();
   });
 
-  it('applies them together, writes them to the address, and shows them as tags and on the button', async () => {
+  it('applies them together, writes them to the address, and counts them on the button', async () => {
     renderList();
     const panel = within(await openFilters());
 
@@ -220,9 +221,6 @@ describe('ListView, the filters', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Filters · 3' })).toBeInTheDocument();
     expect(namesInTable()).toEqual(['Mario Rossi', '=HYPERLINK("http://evil.example","clicca")']);
-    expect(screen.getByRole('button', { name: 'Remove the filter: Property: Casa Bianca' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove the filter: Channel: Direct, Airbnb' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Remove the filter: Arrival: from/ })).toBeInTheDocument();
   });
 
   it('starts the panel from the filters that are on', async () => {
@@ -234,15 +232,13 @@ describe('ListView, the filters', () => {
     expect(panel.getByRole('checkbox', { name: 'Direct' })).not.toBeChecked();
   });
 
-  it('takes one away with its tag, and all of them with "Clear the filters"', () => {
+  it('takes all of them away with "Clear the filters"', async () => {
     renderList({ initial: '/app/short-rent/bookings?chip=all&f_property=trullo&f_channel=airbnb&q=anna' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the filter: Property: Trullo' }));
-    expect(addressNow()).toBe('?q=anna&chip=all&f_channel=airbnb');
-
+    await openFilters();
     fireEvent.click(screen.getByTestId('list-clear'));
     expect(addressNow()).toBe('?chip=all');
-    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('clears the filters from the panel and closes it', async () => {
@@ -277,18 +273,20 @@ describe('ListView, the filters', () => {
     await waitFor(() => expect(button).toHaveFocus());
   });
 
-  it('has no filters button when the list has no filters', () => {
+  it('keeps the button for the views and the columns when the list has no filters', async () => {
     renderList({ list: stayList({ extra: { filters: [] } }) });
 
-    expect(screen.queryByRole('button', { name: 'Filters' })).not.toBeInTheDocument();
+    const panel = within(await openFilters());
+    expect(panel.queryByTestId('list-filters-apply')).not.toBeInTheDocument();
+    expect(panel.getByRole('button', { name: 'Choose the columns…' })).toBeInTheDocument();
   });
 });
 
 describe('ListView, the columns and the order', () => {
   it('lets the person choose the columns, keeps the ones that cannot be hidden, and writes the choice to the address', async () => {
     renderList();
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Choose the columns…' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose the columns…' }));
 
     const dialog = within(await screen.findByRole('dialog', { name: 'Columns of the list' }));
     expect(dialog.getByRole('checkbox', { name: /Guest/ })).toBeDisabled();
@@ -308,8 +306,8 @@ describe('ListView, the columns and the order', () => {
 
   it('goes back to the default columns with "Reset"', async () => {
     renderList({ initial: '/app/short-rent/bookings?cols=guest,email' });
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Choose the columns…' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose the columns…' }));
 
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Columns of the list' })).getByRole('button', { name: 'Reset' }));
 
@@ -333,8 +331,8 @@ describe('ListView, the columns and the order', () => {
 
   it('sorts from a dialog too, where there is no column title to press', async () => {
     renderList();
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Columns, order and export' }), { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Sort by…' }));
+    await openFilterMenu();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sort by…' }));
 
     const dialog = within(await screen.findByRole('dialog', { name: 'Sort by' }));
     fireEvent.click(dialog.getByRole('radio', { name: 'Total' }));
@@ -500,7 +498,7 @@ describe('ListView, the rows come from a server', () => {
   it('goes back to the first page when the search, the filters or the quick filter change', () => {
     renderList({ rows: page, initial: '/app/short-rent/bookings?page=3', props: { mode: 'server', totalCount: 45, pageSize: 20 } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Done/ }));
 
     expect(addressNow()).toBe('?chip=done');
   });

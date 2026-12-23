@@ -78,3 +78,8 @@ export function pretendToBeAPhone() {
 }
 
 export const settle = () => act(async () => undefined);
+
+export async function openFilterMenu() {
+  fireEvent.click(screen.getByTestId('list-filters-button'));
+  return screen.findByTestId('list-filters-panel');
+}

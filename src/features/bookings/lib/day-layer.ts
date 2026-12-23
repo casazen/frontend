@@ -98,6 +98,7 @@ export function dayLabel({ date, propertyName, today, language, currency, info }
   } else if (info && currency) {
     parts.push(dayPriceWords(info.priceCents, currency, language));
     if (info.minNights >= 2) parts.push(t('booking.calendar.day.minNights', { count: info.minNights }));
+    if (info.closedToSale) parts.push(t('booking.calendar.day.closedToSale'));
     if (info.closedToArrival) parts.push(t('booking.calendar.day.closedToArrival'));
     if (info.closedToDeparture) parts.push(t('booking.calendar.day.closedToDeparture'));
     if (info.hasRule) parts.push(t('booking.calendar.day.hasRule'));

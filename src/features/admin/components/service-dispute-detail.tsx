@@ -13,7 +13,7 @@ import { photosOf } from '@/features/service-requests/guarantee/dispute-photo-up
 import { DisputePhotoGallery } from '@/features/service-requests/guarantee/dispute-photos';
 import { InterventionPhotos } from '@/features/service-requests/interventions/intervention-parts';
 import { attachedProof, attachedProofText, checklistLabel } from '@/features/service-requests/lib/work-proof';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { exactMoney } from '@/lib/exact-money';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAdminServicePayment } from '@/queries/use-admin-service-payments';
@@ -52,7 +52,7 @@ interface AiProposalProps {
 
 function AiProposal({ dispute, ai, threshold, canDecide, onUse, onOther }: AiProposalProps) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+  const money = (cents: number) => exactMoney(cents, i18n.language, dispute.currency);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
   const hold = holdText(ai, threshold, t, when);
   const reasons = aiReasons(ai, i18n.language);
@@ -190,11 +190,11 @@ interface DisputeDetailProps {
 
 export function ServiceDisputeDetail({ dispute, withEvidence, withAi, threshold, draft, onDraft, tried, confirming, onUseProposal, onOther }: DisputeDetailProps) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+  const money = (cents: number) => exactMoney(cents, i18n.language, dispute.currency);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language);
   const [historyOpen, setHistoryOpen] = useState(false);
   const canDecide = dispute.status === 'AwaitingDecision';
-  const payment = useAdminServicePayment(canDecide ? null : dispute.paymentId);
+  const payment = useAdminServicePayment(dispute.paymentId);
   const redoAnswer = dispute.redoAnswer === 'accepted' || dispute.redoAnswer === 'declined' ? dispute.redoAnswer : null;
   const ai = withAi ? dispute.ai : null;
   const request = { serviceName: dispute.serviceName, category: dispute.category ?? '' };
@@ -241,9 +241,9 @@ export function ServiceDisputeDetail({ dispute, withEvidence, withAi, threshold,
 
       {payment.data ? (
         <>
-          <PanelSection title={t('admin.servicePayments.split.title', { amount: money(paymentSplit(payment.data.payment).paid) })}>
+          {canDecide ? null : <PanelSection title={t('admin.servicePayments.split.title', { amount: money(paymentSplit(payment.data.payment).paid) })}>
             <MoneySplitList split={paymentSplit(payment.data.payment)} currency={dispute.currency} held={['Held', 'Disputed', 'TransferFailed', 'NeedsReview'].includes(payment.data.payment.status)} testId="service-dispute-split" />
-          </PanelSection>
+          </PanelSection>}
           <PanelSection title={t('admin.servicePayments.movements.title')}><PaymentMovements detail={payment.data} /></PanelSection>
         </>
       ) : payment.isError ? (
@@ -277,6 +277,7 @@ export function ServiceDisputeDetail({ dispute, withEvidence, withAi, threshold,
       {ai ? <AiProposal dispute={dispute} ai={ai} threshold={threshold} canDecide={canDecide} onUse={onUseProposal} onOther={onOther} /> : null}
       {canDecide ? <DecisionForm dispute={dispute} draft={draft} onDraft={onDraft} tried={tried} /> : null}
       {dispute.adminNote ? <PanelSection title={t('admin.serviceDisputes.detail.adminNote')} testId="service-dispute-admin-note"><Quote text={dispute.adminNote} /></PanelSection> : null}
+      {dispute.resolvedAt ? <p className="text-muted-foreground" data-testid="service-dispute-decided-by">{t(`admin.serviceDisputes.detail.${dispute.resolvedByName ? 'decidedBy' : 'decidedAt'}`, { name: dispute.resolvedByName, when: when(dispute.resolvedAt) })}</p> : null}
 
       {dispute.supplierOrgId ? (
         <div className="rounded-lg border bg-card px-5">
@@ -293,11 +294,11 @@ export function ServiceDisputeDetail({ dispute, withEvidence, withAi, threshold,
 
 function DisputeNotice({ dispute, payment }: { dispute: AdminServiceDisputeDetail; payment: AdminServicePaymentDetail | undefined }) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+  const money = (cents: number) => exactMoney(cents, i18n.language, dispute.currency);
   const when = (instant: string) => formatRomeDateTime(instant, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const notice = (variant: AlertVariant, key: string, options?: Record<string, unknown>) => (
+  const notice = (variant: AlertVariant, key: string, options?: Record<string, unknown>, more?: string | null) => (
     <Alert variant={variant} title={t(`admin.serviceDisputes.notice.${key}.title`, options)} data-testid="service-dispute-outcome" data-notice={key}>
-      {t(`admin.serviceDisputes.notice.${key}.text`, options)}
+      {t(`admin.serviceDisputes.notice.${key}.text`, options)}{more ? ` ${more}` : null}
     </Alert>
   );
   const split = payment ? paymentSplit(payment.payment) : null;
@@ -306,7 +307,8 @@ function DisputeNotice({ dispute, payment }: { dispute: AdminServiceDisputeDetai
     case 'AwaitingSupplier':
       return notice('info', 'awaitingSupplier', { when: when(dispute.supplierReplyDueAt) });
     case 'AwaitingDecision':
-      return dispute.decisionDueAt ? notice(dispute.overdue ? 'danger' : 'warning', dispute.overdue ? 'overdue' : 'decide', { when: when(dispute.decisionDueAt), amount: money(dispute.refundableCents) }) : null;
+      return dispute.decisionDueAt ? notice(dispute.overdue ? 'danger' : 'warning', dispute.overdue ? 'overdue' : 'decide', { when: when(dispute.decisionDueAt), amount: money(dispute.refundableCents) },
+        dispute.autoRefundAt ? t('admin.serviceDisputes.notice.autoRefund', { when: when(dispute.autoRefundAt), amount: money(dispute.refundableCents) }) : null) : null;
     case 'ResolvedForCustomer': {
       const amount = money(dispute.decidedRefundCents ?? 0);
       if (!dispute.settled) return payment && failedRefund(payment.refunds) ? notice('danger', 'refundFailed', { amount }) : notice('info', 'refunding', { amount });
@@ -327,7 +329,7 @@ const CHOICE = 'flex min-h-8 cursor-pointer items-start gap-3 rounded-md py-1 po
 function DecisionForm({ dispute, draft, onDraft, tried }: Pick<DisputeDetailProps, 'dispute' | 'draft' | 'onDraft' | 'tried'>) {
   const { t, i18n } = useTranslation();
   const ids = useId();
-  const money = (cents: number) => formatMoney(cents, i18n.language, dispute.currency);
+  const money = (cents: number) => exactMoney(cents, i18n.language, dispute.currency);
   const max = money(dispute.refundableCents);
   const problem = tried ? draftProblem(draft, dispute.refundableCents) : null;
   const amountProblem = problem?.startsWith('amount.') ? problem.slice('amount.'.length) : null;
