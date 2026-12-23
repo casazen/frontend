@@ -31,7 +31,7 @@ export function PayerChoices({ value, onChange, month, disabled = false, note, l
         <label
           key={payer}
           className={cn(
-            'flex min-h-11 items-center gap-3 rounded-md px-1 text-sm',
+            'flex min-h-10 items-center gap-3 rounded-md px-1 text-sm pointer-coarse:min-h-11',
             disabled ? 'cursor-not-allowed text-foreground/60' : 'cursor-pointer',
           )}
         >
@@ -42,7 +42,7 @@ export function PayerChoices({ value, onChange, month, disabled = false, note, l
             checked={value === payer}
             disabled={disabled}
             onChange={() => onChange(payer)}
-            className="size-5 shrink-0 accent-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="size-5 shrink-0 accent-(--ink-700) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             data-testid={`${testId}-${payer}`}
           />
           <span className="min-w-0 break-words">{t(`interventions.payer.options.${payer}`, { month })}</span>
@@ -92,7 +92,7 @@ function PayerEditor({ request, canEdit, longRent = false, legendHidden = false 
   };
 
   return (
-    <section className="space-y-2" data-testid="intervention-payer">
+    <section className="space-y-1" data-testid="intervention-payer">
       <PayerChoices
         value={shown}
         onChange={choose}

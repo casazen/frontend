@@ -50,6 +50,7 @@ export function getNavGroupLabel(group: NavGroup, t: TFunction): string {
 const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   bookingRequests: { labelKey: 'nav.count.bookingRequests' },
   supplierRequests: { labelKey: 'nav.count.supplierRequests' },
+  supplierDisputes: { labelKey: 'nav.count.supplierDisputes' },
   compliance: { labelKey: 'nav.count.compliance' },
   activities: { labelKey: 'nav.count.activities' },
   approvals: { labelKey: 'nav.toApprove' },

@@ -246,6 +246,29 @@ export function ListFilterForm<Row>({ list, rows, state, mode, onApply, onClose,
   );
 }
 
+interface ListFilterPanelProps<Row> extends Omit<ListFilterFormProps<Row>, 'onClose'> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+}
+
+export function ListFilterPanel<Row>({ list, rows, state, mode, open, onOpenChange, onApply, onCloseAutoFocus, extra }: ListFilterPanelProps<Row>) {
+  const { t } = useTranslation();
+  return (
+    <ListPanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('listView.filters.title')}
+      description={t('listView.filters.description')}
+      onCloseAutoFocus={onCloseAutoFocus}
+      testId="list-filters-panel"
+    >
+      {open ? <ListFilterForm list={list} rows={rows} state={state} mode={mode} onApply={onApply} onClose={() => onOpenChange(false)} /> : null}
+      {open ? extra : null}
+    </ListPanel>
+  );
+}
+
 interface ColumnsDialogProps<Row> {
   list: ListDefinition<Row>;
   state: ListState;

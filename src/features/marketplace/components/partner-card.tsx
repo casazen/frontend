@@ -27,7 +27,7 @@ export function PartnerCard({ partner }: { partner: MarketplaceCatalogEntry }) {
         </ul>
       ) : null}
       {website ? (
-        <Button asChild variant="outline" size="sm" className="mt-auto self-start">
+        <Button asChild variant="outline" size="sm" className="mt-auto w-full">
           <a
             href={website}
             target="_blank"
@@ -35,8 +35,8 @@ export function PartnerCard({ partner }: { partner: MarketplaceCatalogEntry }) {
             aria-label={t('marketplace.partners.learnMoreAria', { name: partner.name })}
             data-testid={`marketplace-partner-${partner.code}-link`}
           >
-            {t('marketplace.partners.learnMore')}
             <ExternalLink aria-hidden="true" className="size-3.5" />
+            {t('marketplace.partners.learnMore')}
           </a>
         </Button>
       ) : null}

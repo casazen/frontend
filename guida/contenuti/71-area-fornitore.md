@@ -160,7 +160,7 @@ CasaZen importa gli impegni dal calendario collegato ogni 15 minuti. Un impegno 
 Nel **Profilo** scegli la valuta in cui lavori: **euro (EUR)** o **franco svizzero (CHF)**. Prezzi, preventivi, pagamenti e commissioni sono in quella valuta e **nulla viene convertito**: ricevi richieste solo per gli immobili che usano la stessa valuta, e i gestori vedono il tuo profilo solo per quegli immobili. La valuta si cambia solo quando non hai richieste o ordini aperti; i lavori già chiusi restano nella valuta in cui li hai fatti.
 
 ### Come ti paga CasaZen
-Apri la richiesta e controlla la voce «Come si paga».
+Apri la richiesta: una barra dice dove sono i soldi del cliente, cioè quanto ricevi tu, quanto è tornato al cliente e la garanzia, che resta a CasaZen. Sotto trovi i movimenti, con il riferimento del trasferimento sul tuo conto Stripe.
 - **Ordini del marketplace**. Il cliente autorizza il totale su Stripe. All’accettazione viene addebitato l’importo. CasaZen trattiene i fondi fino alla fine del periodo per le contestazioni. Se nessuno segnala problemi, il compenso viene trasferito automaticamente al fornitore. In caso di contestazione il trasferimento resta sospeso fino alla decisione dello staff CasaZen. Lo staff esamina la contestazione in un’area riservata e può disporre un rimborso totale o parziale.
 - **Incarichi di fiducia con pagamento manuale**. Solo quando la richiesta prevede questa modalità puoi registrare un pagamento ricevuto fuori da CasaZen. Gli ordini del marketplace non consentono di passare all’incasso manuale.
 
@@ -206,7 +206,9 @@ Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, inc
 
 **Su attivazione** la segnalazione dice anche cosa chiede il cliente («Chiede: …») e mostra le sue foto; sotto trovi «La tua prova, già allegata», con la lista e i suoi orari e le tue foto all’arrivo e finali. Puoi rispondere con un tocco, «Torno a sistemare», anche senza scrivere nulla, e aggiungere fino a 3 foto con «Aggiungi una foto». Se proponi di tornare, il cliente risponde: con «Il cliente ha accettato che tu torni: concorda l’orario nei messaggi» concordate l’orario nei messaggi; con «Il cliente preferisce che decida CasaZen» decide lo staff. Accettare non chiude la segnalazione: resta aperta finché il cliente la ritira o CasaZen decide.
 
-Nell’elenco **Richieste** un’etichetta accanto allo stato mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen. Finché la segnalazione è aperta, la richiesta si aggiorna da sola ogni minuto.
+Con i pagamenti online attivi, la voce di menu **Contestazioni** raccoglie tutte le segnalazioni sui tuoi lavori. Filtra per «Da rispondere», «In valutazione» e «Chiuse»: il numero nel menu conta quelle a cui devi ancora rispondere. Ogni riga dice entro quando rispondere e il compenso: fermo durante la valutazione, poi pagato, pagato in parte o non pagato. «Rispondi» apre il pannello della richiesta.
+
+Nell’elenco **Richieste** un’etichetta accanto allo stato mostra «Rispondi entro …» finché devi rispondere e «In valutazione» mentre decide CasaZen. Finché la segnalazione è aperta, la richiesta si aggiorna da sola ogni minuto.
 
 **Su attivazione** una prima valutazione dell’AI legge la segnalazione, la tua risposta e i fatti della prova (non vede le foto né i dati di pagamento). Quando decide da sola lo dice, con i motivi e la data in cui la decisione diventa definitiva: fino ad allora puoi premere «Chiedi che la riveda una persona», e decide lo staff di CasaZen. Dopo la richiesta la segnalazione dice entro quando decide una persona: se non decide entro allora vale la decisione dell’AI (se l’AI non aveva deciso, il cliente riceve il rimborso completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza la valutazione dell’AI. Le foto aggiunte dopo la decisione dell’AI le vede chi la rivede, ma non cambiano la decisione. La segnalazione si chiude **entro il termine indicato** (di norma 24 ore dall'apertura): se a quel punto CasaZen non ha deciso, è risolta **a favore del cliente**, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
 
@@ -416,7 +418,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 
 ### Flusso: richiesta su preventivo
 1. Arriva una richiesta per un servizio «Su preventivo».
-2. **Tu**: premi «Invia un preventivo» con le voci e, se serve, un altro orario.
+2. **Tu**: premi «Invia un preventivo». Se il cliente ha aggiunto delle foto le trovi in cima. Scrivi le voci e, se serve, proponi un altro orario. Se la funzione è attiva puoi aggiungere fino a 5 foto tue, facoltative: il cliente le vede con il preventivo.
 3. Il cliente può rifiutare. Sul marketplace, per accettare autorizza prima il totale su Stripe, poi conferma il preventivo.
 4. Esegui il lavoro al prezzo e all’orario accettati. Dopo la fine prevista, aggiungi il resoconto o la prova richiesta e segna il servizio come completato.
 

@@ -57,6 +57,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
   const thing = `${shown.kind}:${shown.id}`;
   const retryKey = `${thing}:${attempt}`;
 
+  const desk = def.look === 'desk';
   const title = typeof def.title === 'string' ? t(def.title) : createElement(def.title, { id: shown.id });
 
   useEffect(() => {
@@ -74,7 +75,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
 
   return (
     <DialogPortal>
-      <DialogOverlay className="bg-black/50 md:bg-black/80" />
+      <DialogOverlay className={desk ? 'bg-(--ink-800)/38' : 'bg-black/50 md:bg-black/80'} />
       <DialogPrimitive.Content
         data-detail-sheet=""
         data-testid="detail-drawer"
@@ -99,13 +100,13 @@ function DetailPanel({ shown, def, close }: PanelProps) {
           'fixed z-50 flex flex-col bg-background text-foreground shadow-lg outline-none',
           'max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:rounded-t-2xl max-md:border-t max-md:pb-[env(safe-area-inset-bottom)]',
           'md:inset-y-0 md:right-0 md:w-full md:border-l',
-          inPanel ? 'md:max-w-125' : def.width === 'wide' ? 'md:max-w-2xl' : 'md:max-w-xl',
+          desk ? 'bg-card md:max-w-[620px]' : inPanel ? 'md:max-w-125' : def.width === 'wide' ? 'md:max-w-2xl' : 'md:max-w-xl',
           'md:data-[state=open]:animate-in md:data-[state=open]:slide-in-from-right md:data-[state=open]:duration-300',
           'md:data-[state=closed]:animate-out md:data-[state=closed]:slide-out-to-right md:data-[state=closed]:duration-200',
         )}
       >
         <SheetHandle className={cn('md:hidden', inPanel && 'rounded-t-2xl bg-card')} onClose={() => closeRef.current?.click()} />
-        <div className={inPanel ? 'flex min-h-14 shrink-0 items-center gap-2 border-b bg-card pl-4 pr-14 max-md:pb-1 md:pl-5 md:pr-16' : 'shrink-0 px-4 pb-3 pr-16 md:pb-4 md:pl-6 md:pr-16 md:pt-6'}>
+        {desk ? null : <div className={inPanel ? 'flex min-h-14 shrink-0 items-center gap-2 border-b bg-card pl-4 pr-14 max-md:pb-1 md:pl-5 md:pr-16' : 'shrink-0 px-4 pb-3 pr-16 md:pb-4 md:pl-6 md:pr-16 md:pt-6'}>
           <ErrorBoundary
             key={retryKey}
             fallbackRender={() => <DialogTitle className={titleClass}>{fallbackTitle}</DialogTitle>}
@@ -123,13 +124,13 @@ function DetailPanel({ shown, def, close }: PanelProps) {
               <Link to={pageHref}><ExternalLink aria-hidden="true" />{t('detailDrawer.openShort')}</Link>
             </Button>
           ) : null}
-        </div>
+        </div>}
         <div
           key={thing}
           ref={bodyRef}
           tabIndex={-1}
           data-testid="detail-drawer-body"
-          className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain break-words px-4 pb-6 outline-none md:px-6', inPanel && 'pt-3 md:px-5 md:pb-5 md:pt-4.5')}
+          className={desk ? 'flex min-h-0 min-w-0 flex-1 flex-col outline-none' : cn('min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain break-words px-4 pb-6 outline-none md:px-6', inPanel && 'pt-3 md:px-5 md:pb-5 md:pt-4.5')}
         >
           <ErrorBoundary
             key={retryKey}
@@ -146,7 +147,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
             </Suspense>
           </ErrorBoundary>
         </div>
-        {inPanel && isPhone && look?.PhoneActions ? (
+        {desk ? null : inPanel && isPhone && look?.PhoneActions ? (
           <Suspense fallback={null}>{createElement(look.PhoneActions, { id: shown.id })}</Suspense>
         ) : inPanel && !isPhone && pageHref ? (
           <div className="flex shrink-0 items-center justify-between gap-2 border-t bg-card px-5 py-3">
@@ -164,6 +165,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
         ) : null}
         <DialogPrimitive.Close
           ref={closeRef}
+          hidden={desk}
           className={cn(
             'absolute right-2 flex size-11 items-center justify-center rounded-full opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:right-3',
             inPanel ? 'top-7.5 md:top-1.5' : 'top-1.5 md:top-3',

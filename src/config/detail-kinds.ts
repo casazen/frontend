@@ -40,6 +40,7 @@ registerDetail('block', {
 });
 
 registerDetail('intervention', {
+  look: 'desk',
   title: lazy(() => import('@/features/service-requests/interventions/intervention-drawer').then((module) => ({ default: module.InterventionDrawerTitle }))),
   Content: lazy(() => import('@/features/service-requests/interventions/intervention-drawer').then((module) => ({ default: module.InterventionDrawerContent }))),
   pageHref: (id) => interventionPath(id),
