@@ -8,6 +8,7 @@ import { PAYMENT_DRAWER_KIND, paymentFullPageHref } from '@/features/payments/li
 import { GUEST_DRAWER_KIND, guestPagePath } from '@/features/guests/lib/guest-panel';
 import { CRM_PROFILE_DRAWER_KIND, crmProfileFullPageHref } from '@/features/crm/profiles/profile-panel';
 import { longRentTenantPath, TENANT_DRAWER_KIND } from '@/features/leases/tenants/paths';
+import { SERVICE_DISPUTE_DRAWER_KIND, SERVICE_PAYMENT_DRAWER_KIND } from '@/features/admin/service-payments/paths';
 import { LONG_RENT_REQUEST_DRAWER_KIND, longRentRequestPath } from '@/features/service-requests/long-rent/paths';
 
 /**
@@ -89,4 +90,16 @@ registerDetail(LONG_RENT_REQUEST_DRAWER_KIND, {
   Content: lazy(() => import('@/features/service-requests/long-rent/long-rent-request-drawer').then((module) => ({ default: module.LongRentRequestDrawerContent }))),
   width: 'wide',
   pageHref: longRentRequestPath,
+});
+
+registerDetail(SERVICE_DISPUTE_DRAWER_KIND, {
+  look: 'desk',
+  title: lazy(() => import('@/features/admin/service-disputes/service-dispute-drawer').then((module) => ({ default: module.ServiceDisputeDrawerTitle }))),
+  Content: lazy(() => import('@/features/admin/service-disputes/service-dispute-drawer').then((module) => ({ default: module.ServiceDisputeDrawerContent }))),
+});
+
+registerDetail(SERVICE_PAYMENT_DRAWER_KIND, {
+  look: 'desk',
+  title: lazy(() => import('@/features/admin/service-payments/service-payment-drawer').then((module) => ({ default: module.ServicePaymentDrawerTitle }))),
+  Content: lazy(() => import('@/features/admin/service-payments/service-payment-drawer').then((module) => ({ default: module.ServicePaymentDrawerContent }))),
 });

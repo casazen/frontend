@@ -22,7 +22,7 @@ export type ListLayout = 'list' | 'board';
 export type ListMode = 'client' | 'server';
 
 export const LIST_MAX_DEFAULT_COLUMNS = 5;
-export const LIST_MAX_WIDE_DEFAULT_COLUMNS = 6;
+export const LIST_MAX_WIDE_DEFAULT_COLUMNS = 7;
 
 export interface ListCell {
   /**
@@ -225,7 +225,7 @@ export interface ListDefinition<Row> {
   rowKey: (row: Row) => string;
   rowLabel: (row: Row) => string;
   columns: readonly ListColumn<Row>[];
-  /** Only for a list whose mockup shows six columns at once (the bookings with their payment): every other list keeps five. */
+  /** Only for a list whose mockup shows six or seven columns at once (the bookings with their payment, the payments of the staff): every other list keeps five. */
   wideDefaultColumns?: boolean;
 
   search?: {

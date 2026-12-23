@@ -3578,8 +3578,8 @@
       "monthTotal": "Totale del mese"
     },
     "serviceDisputes": {
-      "title": "Contestazioni sui servizi",
-      "description": "Esamina le segnalazioni e la risposta del fornitore. Decidi entro la scadenza indicata e verifica l’importo rimborsabile per ciascun pagamento.",
+      "title": "Contestazioni",
+      "description": "Le segnalazioni sui lavori dei fornitori. Decidi entro la scadenza.",
       "filter": {
         "label": "Quali contestazioni",
         "open": "Da decidere",
@@ -3605,14 +3605,17 @@
         "actions": "Azioni",
         "aiProposal": "Proposta AI",
         "confidence": "Fiducia",
-        "request": "Richiesta"
+        "request": "Richiesta",
+        "due": "Decidi entro",
+        "paid": "Pagato"
       },
       "status": {
         "AwaitingSupplier": "Attende il fornitore",
         "AwaitingDecision": "Da decidere",
         "ResolvedForCustomer": "Decisa per il cliente",
         "ResolvedForSupplier": "Decisa per il fornitore",
-        "Withdrawn": "Ritirata"
+        "Withdrawn": "Ritirata",
+        "refunding": "Rimborso in corso"
       },
       "detail": {
         "title": "Contestazione",
@@ -3645,7 +3648,13 @@
           "none": "Il cliente non ha ancora risposto alla proposta.",
           "accepted": "Il cliente ha accettato il {{when}}: il fornitore torna a sistemare.",
           "declined": "Il cliente ha rifiutato il {{when}}: preferisce che decida CasaZen."
-        }
+        },
+        "kicker": "Contestazione {{code}}",
+        "amounts": "Importi",
+        "refundableNoGuarantee": "Rimborsabile ora (senza garanzia)",
+        "fullProof": "Vedi tutta la prova del lavoro",
+        "decidedBy": "Decisa da {{name}}, {{when}}.",
+        "decidedAt": "Decisa {{when}}."
       },
       "resolve": {
         "legend": "Decisione",
@@ -3676,8 +3685,26 @@
           "for_customer": "Il cliente riceve un rimborso di {{amount}} tramite Stripe; {{supplier}} riceve il resto del suo prezzo. La decisione è definitiva.",
           "for_supplier": "{{supplier}} viene pagato al prossimo giro dei pagamenti e il cliente non riceve rimborsi. La decisione è definitiva.",
           "yes": "Sì, conferma",
-          "back": "Torna indietro"
-        }
+          "back": "Torna indietro",
+          "refund": "Rimborsa {{amount}}",
+          "none": "Paga il fornitore"
+        },
+        "partial": {
+          "label": "Rimborso parziale",
+          "hint": "Il fornitore riceve il resto del suo prezzo."
+        },
+        "full": {
+          "label": "Rimborso totale, {{amount}}",
+          "hint": "Il fornitore non viene pagato. La garanzia resta a CasaZen.",
+          "hintNoGuarantee": "Il fornitore non viene pagato."
+        },
+        "none": {
+          "label": "Nessun rimborso",
+          "hint": "Il fornitore riceve {{amount}}."
+        },
+        "amountShort": "Rimborso ({{currency}})",
+        "withThis": "Con questa decisione",
+        "next": "Continua"
       },
       "reply": "Risposta del fornitore",
       "balance": "Pagamento di {{amount}} · Rimborsabile {{remaining}}",
@@ -3707,13 +3734,13 @@
           "forSupplier": "Nessun rimborso",
           "none": "Nessuna proposta",
           "forCustomer": "A favore del cliente",
-          "full": "Rimborso totale {{amount}}",
-          "partial": "Rimborso parziale {{amount}}"
+          "full": "Rimborso totale di {{amount}}",
+          "partial": "Rimborso parziale di {{amount}}"
         },
         "hold": {
           "none": "L’AI decide da sola.",
           "auto_off": "Decisione automatica spenta: decide una persona dello staff.",
-          "below_threshold": "Fiducia {{confidence}}%, sotto la soglia del {{threshold}}%: decide una persona dello staff.",
+          "below_threshold": "Fiducia {{confidence}}%, sotto la soglia del {{threshold}}%: decide una persona.",
           "below_threshold_plain": "Fiducia sotto la soglia: decide una persona dello staff.",
           "refund_above_max": "Il rimborso proposto supera il massimo che l’AI può decidere: decide una persona dello staff.",
           "reasonOther": "Segnalazione con «Altro»: decide sempre una persona dello staff.",
@@ -3722,7 +3749,8 @@
           "no_time_to_review": "Non resta il tempo per chiedere una revisione prima della scadenza: decide una persona dello staff.",
           "unavailable": "La valutazione dell’AI non è disponibile: decide una persona dello staff.",
           "invalid": "La risposta dell’AI non era valida: decide una persona dello staff.",
-          "changed": "La contestazione è cambiata dopo la valutazione: decide una persona dello staff."
+          "changed": "La contestazione è cambiata dopo la valutazione: decide una persona dello staff.",
+          "below_threshold_vowel": "Fiducia {{confidence}}%, sotto la soglia dell'{{threshold}}%: decide una persona."
         },
         "appliesAt": "Diventa definitiva il {{when}}, se né il cliente né il fornitore chiedono che la riveda una persona.",
         "decidedAt": "Decisa dall’AI il {{when}}.",
@@ -3731,7 +3759,7 @@
         "meterLabelPlain": "Fiducia {{confidence}}%",
         "use": "Usa la proposta",
         "other": "Decido diversamente",
-        "why": "Perché",
+        "why": "Perché l'AI propone questo",
         "reviewRequested": {
           "payer": "Il {{when}} il cliente ha chiesto che la riveda una persona.",
           "supplier": "Il {{when}} il fornitore ha chiesto che la riveda una persona."
@@ -3780,6 +3808,56 @@
         "hostUnknown": "Host",
         "private": "Cliente privato",
         "privateNamed": "Cliente privato: {{name}}"
+      },
+      "emptyHint": "Le nuove segnalazioni compaiono qui.",
+      "count_one": "{{count}} contestazione",
+      "count_other": "{{count}} contestazioni",
+      "decideBy": "Decidi entro {{when}}",
+      "notice": {
+        "wait": {
+          "title": "Non puoi ancora decidere",
+          "body": "Il fornitore può rispondere fino a {{when}}.",
+          "then": "Se non risponde, la contestazione passa a voi."
+        },
+        "decide": {
+          "title": "Decidi entro {{when}}",
+          "body": "Dopo {{when}} il sistema rimborsa da solo i {{amount}} al cliente."
+        },
+        "confirm": {
+          "partial": "{{payer}} riceve {{refund}} e {{supplier}} {{rest}}. La decisione è definitiva.",
+          "full": "{{payer}} riceve {{refund}} e {{supplier}} non viene pagato. La decisione è definitiva.",
+          "none": "{{supplier}} riceve {{rest}} e il cliente non ha un rimborso. La decisione è definitiva."
+        },
+        "refunding": {
+          "title": "Stripe sta eseguendo il rimborso",
+          "body": "Il fornitore viene pagato solo dopo che il rimborso è riuscito.",
+          "bodyFull": "Il fornitore non viene pagato."
+        },
+        "partial": {
+          "title": "Rimborso e pagamento riusciti",
+          "body": "{{refund}} al cliente e {{rest}} al fornitore. Non resta nulla da fare."
+        },
+        "partialWaiting": {
+          "title": "Rimborso riuscito, fornitore da pagare",
+          "body": "{{refund}} al cliente. I {{rest}} del fornitore partono al prossimo giro dei pagamenti."
+        },
+        "full": {
+          "title": "Rimborso totale riuscito",
+          "body": "{{refund}} al cliente. I {{guarantee}} di garanzia restano a CasaZen. Nessun trasferimento al fornitore.",
+          "bodyNoGuarantee": "{{refund}} al cliente. Nessun trasferimento al fornitore."
+        },
+        "supplier": {
+          "title": "Il fornitore è stato pagato",
+          "body": "{{rest}} al fornitore. Nessun rimborso al cliente."
+        },
+        "supplierWaiting": {
+          "title": "Deciso a favore del fornitore",
+          "body": "I {{rest}} partono al prossimo giro dei pagamenti. Nessun rimborso al cliente."
+        },
+        "withdrawn": {
+          "title": "Il cliente ha ritirato la segnalazione",
+          "body": "Il pagamento segue i tempi normali. Non resta nulla da fare."
+        }
       }
     },
     "integrations": {
@@ -4061,14 +4139,11 @@
       "replace": "Sostituisci"
     },
     "servicePayments": {
-      "description": "Elenco dei fornitori e pagamenti: quanto è entrato, quanto è tornato al cliente, quanto è andato al fornitore.",
-      "filter": "Filtra i pagamenti",
+      "description": "Elenco dei fornitori e pagamenti.",
       "payment": "Pagamento",
       "customer": "il cliente",
       "open": "Apri",
       "openStripe": "Apri in Stripe",
-      "copy": "Copia {{id}}",
-      "movements": "Movimenti",
       "empty": "Nessun pagamento in questo elenco.",
       "loadError": "Impossibile caricare i pagamenti.",
       "views": {
@@ -4084,11 +4159,12 @@
         "paid": "Pagato",
         "refunded": "Rimborsato",
         "supplier": "Al fornitore",
-        "casazen": "Con CasaZen"
+        "casazen": "Sul conto CasaZen",
+        "intent": "ID pagamento"
       },
       "status": {
         "refundFailed": "Rimborso non riuscito",
-        "cardDispute": "Addebito contestato in banca",
+        "cardDispute": "Contestato dalla banca",
         "transferWaiting": "Trasferimento in attesa",
         "review": "Da verificare",
         "disputed": "Fermo · contestato",
@@ -4099,33 +4175,12 @@
         "paid": "Pagato al fornitore",
         "pending": "Non ancora pagato"
       },
-      "next": {
-        "refundFailed": "Stripe ha rifiutato il rimborso di {{amount}}. I soldi sono ancora di CasaZen e il fornitore non è stato pagato. Controlla il motivo, poi invialo di nuovo.",
-        "cardDispute": "Il cliente ha contestato l’addebito con la sua banca. La risposta si gestisce in Stripe.",
-        "transferWaiting": "Stripe non ha accettato il trasferimento al fornitore. CasaZen riprova da solo.",
-        "review": "Il pagamento non corrisponde a quanto chiesto. Controllalo in Stripe.",
-        "disputed": "Il cliente ha segnalato un problema. I soldi restano fermi fino alla decisione in Contestazioni.",
-        "blocked": "L’importo è bloccato sulla carta. Si addebita quando il fornitore accetta.",
-        "held": "CasaZen trattiene l’importo fino alla fine del periodo per le segnalazioni.",
-        "refunded": "Al cliente è tornato tutto il prezzo del fornitore. La garanzia resta a CasaZen.",
-        "partlyRefunded": "Una parte è tornata al cliente. Il fornitore riceve il resto del suo prezzo.",
-        "paid": "Tutto regolare: il fornitore è stato pagato.",
-        "pending": "Il cliente non ha ancora pagato."
-      },
       "move": {
         "blocked": "Importo bloccato sulla carta",
         "charge": "Addebito sulla carta",
         "refund": "Rimborso al cliente",
         "transfer": "Trasferimento al fornitore",
         "cardDispute": "Contestazione della banca"
-      },
-      "state": {
-        "authorized": "Autorizzato",
-        "done": "Riuscito",
-        "failed": "Non riuscito",
-        "pending": "In corso",
-        "canceled": "Annullato",
-        "waiting": "In attesa"
       },
       "refs": {
         "account": "Conto del fornitore",
@@ -4140,6 +4195,73 @@
         "done": "Rimborso inviato a Stripe.",
         "failed": "Stripe ha rifiutato di nuovo il rimborso.",
         "error": "Non è stato possibile inviare il rimborso."
+      },
+      "titleWith": "Pagamento · {{service}}",
+      "kicker": "Pagamento {{code}}",
+      "emptyHint": "I pagamenti compaiono qui quando un cliente paga un lavoro.",
+      "count_one": "{{count}} pagamento",
+      "count_other": "{{count}} pagamenti",
+      "attempts_one": "{{count}} tentativo",
+      "attempts_other": "{{count}} tentativi",
+      "references": "Riferimenti",
+      "openSupplier": "Apri il fornitore",
+      "toCheck_one": "{{count}} da controllare",
+      "toCheck_other": "{{count}} da controllare",
+      "cardMoney": "Rimborsato {{refunded}} · al fornitore {{supplier}} · CasaZen {{casazen}}",
+      "export": {
+        "open": "Esporta il mese",
+        "text": "Le commissioni e i rimborsi del mese, in un file CSV.",
+        "month": "Mese",
+        "run": "Scarica il file",
+        "error": "Non è stato possibile preparare il file."
+      },
+      "notice": {
+        "refundFailed": {
+          "title": "Stripe ha rifiutato il rimborso di {{amount}}",
+          "body": "I soldi sono ancora da CasaZen e il fornitore non è stato pagato.",
+          "then": "Controlla il motivo in Stripe, poi invialo di nuovo."
+        },
+        "cardDispute": {
+          "title": "Rispondi in Stripe",
+          "body": "Il titolare della carta ha contestato l'addebito con la sua banca. È diverso da una segnalazione su CasaZen."
+        },
+        "transferWaiting": {
+          "title": "Il conto Stripe del fornitore non è pronto",
+          "body": "CasaZen riprova da sola.",
+          "bodyNext": "CasaZen riprova da sola. Prossimo tentativo: {{when}}."
+        },
+        "review": {
+          "title": "Il pagamento va controllato",
+          "body": "Non corrisponde a quanto chiesto. Controllalo in Stripe."
+        },
+        "disputed": {
+          "title": "Il cliente ha segnalato un problema",
+          "body": "I soldi restano fermi fino alla decisione in Contestazioni."
+        },
+        "blocked": {
+          "title": "Bloccato sulla carta del cliente",
+          "body": "L'importo viene addebitato quando il fornitore accetta."
+        },
+        "held": {
+          "title": "CasaZen trattiene l'importo",
+          "body": "Va al fornitore alla fine del periodo per le segnalazioni."
+        },
+        "refunded": {
+          "title": "Rimborso totale riuscito",
+          "body": "{{amount}} al cliente. Nessun trasferimento al fornitore."
+        },
+        "partlyRefunded": {
+          "title": "Rimborsato in parte",
+          "body": "{{amount}} al cliente. Il fornitore riceve il resto del suo prezzo."
+        },
+        "paid": {
+          "title": "Tutto regolare",
+          "body": "Il trasferimento al fornitore è partito da solo."
+        },
+        "pending": {
+          "title": "Il cliente non ha ancora pagato",
+          "body": "Non ci sono movimenti da controllare."
+        }
       }
     }
   },

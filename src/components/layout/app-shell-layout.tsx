@@ -11,6 +11,7 @@ import { serverSearchSource } from '@/components/shared/command-palette/sources/
 import { CommandPaletteTrigger } from '@/components/shared/command-palette/command-palette-trigger';
 import { AlertPopup } from '@/components/shared/alert-popup';
 import { DemoBanner } from '@/components/shared/demo-banner';
+import { STAFF_DRAWER_KINDS } from '@/features/admin/service-payments/paths';
 import { DetailDrawerHost } from '@/components/shared/detail-drawer/detail-drawer-host';
 import { ComplianceDrawerReturn } from '@/features/compliance/compliance-drawer/compliance-drawer-welcome';
 import { SupplierSuspendedBanner } from '@/features/supplier/components/supplier-suspended-banner';
@@ -111,7 +112,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
             </div>
           </div>
           <RouteFocus mainRef={mainRef} />
-          {!staff && <DetailDrawerHost />}
+          <DetailDrawerHost kinds={staff ? STAFF_DRAWER_KINDS : undefined} />
           {!staff && <AlertPopup />}
           {navigationContext === 'short-rent' ? <FirstRunWizard /> : null}
         </CommandPaletteProvider>

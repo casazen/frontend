@@ -8,6 +8,7 @@ export interface AdminServicePayment {
   serviceRequestId: string;
   supplierName: string;
   payerName: string | null;
+  propertyName?: string | null;
   serviceName: string | null;
   category: string | null;
   status: string;
@@ -20,6 +21,7 @@ export interface AdminServicePayment {
   paidAt: string | null;
   createdAt: string;
   fundsModel: 'DirectCharge' | 'PlatformHeld' | (string & {});
+  authorizedAt?: string | null;
   capturedAt: string | null;
   releaseAt: string | null;
   releasedAt: string | null;
@@ -28,6 +30,7 @@ export interface AdminServicePayment {
   stripeTransferId: string | null;
   transferGroup: string | null;
   connectedAccountId: string | null;
+  transferAttempts?: number;
   transferFailureCode: string | null;
   transferNextAttemptAt: string | null;
   cardDisputeId: string | null;
@@ -70,6 +73,7 @@ export const AdminServicePaymentsApi = {
   list: (query: { view: AdminServicePaymentView; page: number; pageSize: number }) =>
     ApiClient.get<{ items: AdminServicePayment[]; totalCount: number; page: number; pageSize: number }>('/admin/supplier-payments', { ...query }),
   counts: () => ApiClient.get<AdminServicePaymentCounts>('/admin/supplier-payments/counts'),
+  exportMonth: (month: string) => ApiClient.getBlob(`/admin/supplier-payments/export?month=${encodeURIComponent(month)}`),
   get: (id: string) => ApiClient.get<AdminServicePaymentDetail>(`/admin/service-payments/${encodeURIComponent(id)}`),
   refund: (id: string, body: RefundAdminServicePayment) =>
     ApiClient.post<AdminServicePaymentRefund>(`/admin/service-payments/${encodeURIComponent(id)}/refund`, body),

@@ -154,8 +154,10 @@ function DetailPanel({ shown, def, close }: PanelProps) {
   );
 }
 
-export function DetailDrawerHost() {
-  const { current, close } = useDetailDrawer();
+/** `kinds` narrows what may be drawn here: the staff console shows its own panels and never the data of a workspace. */
+export function DetailDrawerHost({ kinds }: { kinds?: readonly string[] } = {}) {
+  const { current: asked, close } = useDetailDrawer();
+  const current = asked && kinds && !kinds.includes(asked.kind) ? null : asked;
   const open = current !== null;
 
   // `open` refuses to add a history entry on a page that has no host to draw it. A layout effect, so that it is known before the

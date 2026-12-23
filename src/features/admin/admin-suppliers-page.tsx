@@ -2,8 +2,10 @@ import { SupplierIdentityReviews } from './supplier-identity-reviews';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { GuestSupplierOperations, MarketplaceSettings } from '@/features/guest-portal/guest-supplier-operations';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { StaffSupplierSections } from './service-payments/supplier-sections';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select } from '@/components/ui/select';
@@ -25,7 +27,8 @@ function SuppliersTab() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<AdminSupplierStatus | ''>('');
-  const { input, setInput, search } = useDebouncedSearch(setPage);
+  const [params] = useSearchParams();
+  const { input, setInput, search } = useDebouncedSearch(setPage, params.get('q') ?? '');
   const [suspending, setSuspending] = useState<AdminSupplier | null>(null);
   const [reactivating, setReactivating] = useState<AdminSupplier | null>(null);
   const [history, setHistory] = useState<AdminSupplier | null>(null);
@@ -154,8 +157,9 @@ export function AdminSuppliersPage() {
       <PageHeader
         title={t('admin.suppliers.title')}
         description={t('admin.suppliers.description')}
-
+        sectionTabs={false}
       />
+      <StaffSupplierSections current="suppliers" />
       <SuppliersTab />
       <MarketplaceSettings />
       <SupplierIdentityReviews />

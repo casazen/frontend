@@ -3578,8 +3578,8 @@
       "monthTotal": "Month total"
     },
     "serviceDisputes": {
-      "title": "Service disputes",
-      "description": "Review reports and supplier replies. Decide before the deadline and check the refundable amount for each payment.",
+      "title": "Disputes",
+      "description": "Reports about suppliers' jobs. Decide by the deadline.",
       "filter": {
         "label": "Which disputes",
         "open": "To decide",
@@ -3605,14 +3605,17 @@
         "actions": "Actions",
         "aiProposal": "AI proposal",
         "confidence": "Confidence",
-        "request": "Request"
+        "request": "Request",
+        "due": "Decide by",
+        "paid": "Paid"
       },
       "status": {
         "AwaitingSupplier": "Waiting for the supplier",
         "AwaitingDecision": "To decide",
         "ResolvedForCustomer": "Decided for the customer",
         "ResolvedForSupplier": "Decided for the supplier",
-        "Withdrawn": "Withdrawn"
+        "Withdrawn": "Withdrawn",
+        "refunding": "Refund in progress"
       },
       "detail": {
         "title": "Dispute",
@@ -3638,14 +3641,20 @@
         "reason": "Reason:",
         "asks": "Asks for {{ask}}.",
         "customerPhotos": "Customer’s photos",
-        "supplierPhotos": "Supplier’s photos",
+        "supplierPhotos": "Supplier's photos",
         "offerRedo": "Offers to come back and fix it.",
         "repliedAt": "Sent on {{when}}",
         "redoAnswer": {
           "none": "The customer has not answered the offer yet.",
           "accepted": "The customer accepted on {{when}}: the supplier comes back to fix it.",
           "declined": "The customer declined on {{when}}: they prefer CasaZen to decide."
-        }
+        },
+        "kicker": "Dispute {{code}}",
+        "amounts": "Amounts",
+        "refundableNoGuarantee": "Refundable now (without the guarantee)",
+        "fullProof": "See the whole proof of the job",
+        "decidedBy": "Decided by {{name}}, {{when}}.",
+        "decidedAt": "Decided {{when}}."
       },
       "resolve": {
         "legend": "Decision",
@@ -3676,8 +3685,26 @@
           "for_customer": "The customer receives a refund of {{amount}} through Stripe; {{supplier}} receives the rest of their price. The decision is final.",
           "for_supplier": "{{supplier}} is paid at the next payout run and the customer receives no refund. The decision is final.",
           "yes": "Yes, confirm",
-          "back": "Go back"
-        }
+          "back": "Go back",
+          "refund": "Refund {{amount}}",
+          "none": "Pay the supplier"
+        },
+        "partial": {
+          "label": "Partial refund",
+          "hint": "The supplier gets the rest of their price."
+        },
+        "full": {
+          "label": "Full refund, {{amount}}",
+          "hint": "The supplier is not paid. The guarantee stays with CasaZen.",
+          "hintNoGuarantee": "The supplier is not paid."
+        },
+        "none": {
+          "label": "No refund",
+          "hint": "The supplier gets {{amount}}."
+        },
+        "amountShort": "Refund ({{currency}})",
+        "withThis": "With this decision",
+        "next": "Continue"
       },
       "reply": "Supplier reply",
       "balance": "Payment of {{amount}} · Refundable {{remaining}}",
@@ -3707,13 +3734,13 @@
           "forSupplier": "No refund",
           "none": "No proposal",
           "forCustomer": "In the customer’s favour",
-          "full": "Full refund {{amount}}",
-          "partial": "Partial refund {{amount}}"
+          "full": "Full refund of {{amount}}",
+          "partial": "Partial refund of {{amount}}"
         },
         "hold": {
           "none": "The AI decides on its own.",
           "auto_off": "Automatic decision is off: a staff member decides.",
-          "below_threshold": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a staff member decides.",
+          "below_threshold": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a person decides.",
           "below_threshold_plain": "Confidence below the threshold: a staff member decides.",
           "refund_above_max": "The proposed refund is above the maximum the AI may decide: a staff member decides.",
           "reasonOther": "Report with “Other”: a staff member always decides.",
@@ -3722,7 +3749,8 @@
           "no_time_to_review": "There is no time left to ask for a review before the deadline: a staff member decides.",
           "unavailable": "The AI assessment is not available: a staff member decides.",
           "invalid": "The AI answer was not valid: a staff member decides.",
-          "changed": "The dispute changed after the assessment: a staff member decides."
+          "changed": "The dispute changed after the assessment: a staff member decides.",
+          "below_threshold_vowel": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a person decides."
         },
         "appliesAt": "It becomes final on {{when}}, unless the customer or the supplier asks for a person to review it.",
         "decidedAt": "Decided by the AI on {{when}}.",
@@ -3731,7 +3759,7 @@
         "meterLabelPlain": "Confidence {{confidence}}%",
         "use": "Use the proposal",
         "other": "Decide differently",
-        "why": "Why",
+        "why": "Why the AI proposes this",
         "reviewRequested": {
           "payer": "On {{when}} the customer asked for a person to review it.",
           "supplier": "On {{when}} the supplier asked for a person to review it."
@@ -3780,6 +3808,56 @@
         "hostUnknown": "Host",
         "private": "Private customer",
         "privateNamed": "Private customer: {{name}}"
+      },
+      "emptyHint": "New reports appear here.",
+      "count_one": "{{count}} dispute",
+      "count_other": "{{count}} disputes",
+      "decideBy": "Decide by {{when}}",
+      "notice": {
+        "wait": {
+          "title": "You cannot decide yet",
+          "body": "The supplier can answer until {{when}}.",
+          "then": "If they do not answer, the dispute comes to you."
+        },
+        "decide": {
+          "title": "Decide by {{when}}",
+          "body": "After {{when}} the system refunds the {{amount}} to the customer by itself."
+        },
+        "confirm": {
+          "partial": "{{payer}} gets {{refund}} and {{supplier}} {{rest}}. The decision is final.",
+          "full": "{{payer}} gets {{refund}} and {{supplier}} is not paid. The decision is final.",
+          "none": "{{supplier}} gets {{rest}} and the customer has no refund. The decision is final."
+        },
+        "refunding": {
+          "title": "Stripe is making the refund",
+          "body": "The supplier is paid only after the refund has gone through.",
+          "bodyFull": "The supplier is not paid."
+        },
+        "partial": {
+          "title": "Refund and payment done",
+          "body": "{{refund}} to the customer and {{rest}} to the supplier. Nothing left to do."
+        },
+        "partialWaiting": {
+          "title": "Refund done, supplier still to pay",
+          "body": "{{refund}} to the customer. The {{rest}} of the supplier leave with the next payment run."
+        },
+        "full": {
+          "title": "Full refund done",
+          "body": "{{refund}} to the customer. The {{guarantee}} of guarantee stay with CasaZen. No transfer to the supplier.",
+          "bodyNoGuarantee": "{{refund}} to the customer. No transfer to the supplier."
+        },
+        "supplier": {
+          "title": "The supplier has been paid",
+          "body": "{{rest}} to the supplier. No refund to the customer."
+        },
+        "supplierWaiting": {
+          "title": "Decided for the supplier",
+          "body": "The {{rest}} leave with the next payment run. No refund to the customer."
+        },
+        "withdrawn": {
+          "title": "The customer withdrew the report",
+          "body": "The payment follows its normal timing. Nothing left to do."
+        }
       }
     },
     "integrations": {
@@ -4061,14 +4139,11 @@
       "replace": "Replace"
     },
     "servicePayments": {
-      "description": "Suppliers and payments: what came in, what went back to the customer, what went to the supplier.",
-      "filter": "Filter the payments",
+      "description": "List of suppliers and payments.",
       "payment": "Payment",
       "customer": "the customer",
       "open": "Open",
       "openStripe": "Open in Stripe",
-      "copy": "Copy {{id}}",
-      "movements": "Movements",
       "empty": "No payments in this list.",
       "loadError": "The payments could not be loaded.",
       "views": {
@@ -4084,11 +4159,12 @@
         "paid": "Paid",
         "refunded": "Refunded",
         "supplier": "To the supplier",
-        "casazen": "With CasaZen"
+        "casazen": "On CasaZen's account",
+        "intent": "Payment ID"
       },
       "status": {
         "refundFailed": "Refund failed",
-        "cardDispute": "Charge disputed at the bank",
+        "cardDispute": "Disputed by the bank",
         "transferWaiting": "Transfer waiting",
         "review": "To verify",
         "disputed": "On hold · disputed",
@@ -4099,33 +4175,12 @@
         "paid": "Paid to the supplier",
         "pending": "Not paid yet"
       },
-      "next": {
-        "refundFailed": "Stripe refused the refund of {{amount}}. CasaZen still has the money and the supplier has not been paid. Check why, then send it again.",
-        "cardDispute": "The customer disputed the charge with their bank. Answer it in Stripe.",
-        "transferWaiting": "Stripe did not accept the transfer to the supplier. CasaZen tries again by itself.",
-        "review": "The payment does not match what was asked. Check it in Stripe.",
-        "disputed": "The customer reported a problem. The money stays on hold until the decision in Disputes.",
-        "blocked": "The amount is blocked on the card. It is charged when the supplier accepts.",
-        "held": "CasaZen holds the amount until the time to report a problem ends.",
-        "refunded": "The customer got back the whole price of the supplier. CasaZen keeps the guarantee.",
-        "partlyRefunded": "A part went back to the customer. The supplier gets the rest of their price.",
-        "paid": "All good: the supplier has been paid.",
-        "pending": "The customer has not paid yet."
-      },
       "move": {
         "blocked": "Amount blocked on the card",
         "charge": "Charge on the card",
         "refund": "Refund to the customer",
         "transfer": "Transfer to the supplier",
         "cardDispute": "Bank dispute"
-      },
-      "state": {
-        "authorized": "Authorized",
-        "done": "Done",
-        "failed": "Failed",
-        "pending": "In progress",
-        "canceled": "Canceled",
-        "waiting": "Waiting"
       },
       "refs": {
         "account": "Supplier's account",
@@ -4140,6 +4195,73 @@
         "done": "Refund sent to Stripe.",
         "failed": "Stripe refused the refund again.",
         "error": "The refund could not be sent."
+      },
+      "titleWith": "Payment · {{service}}",
+      "kicker": "Payment {{code}}",
+      "emptyHint": "Payments appear here when a customer pays for a job.",
+      "count_one": "{{count}} payment",
+      "count_other": "{{count}} payments",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "references": "References",
+      "openSupplier": "Open the supplier",
+      "toCheck_one": "{{count}} to check",
+      "toCheck_other": "{{count}} to check",
+      "cardMoney": "Refunded {{refunded}} · to the supplier {{supplier}} · CasaZen {{casazen}}",
+      "export": {
+        "open": "Export the month",
+        "text": "The month's commissions and refunds, in a CSV file.",
+        "month": "Month",
+        "run": "Download the file",
+        "error": "The file could not be prepared."
+      },
+      "notice": {
+        "refundFailed": {
+          "title": "Stripe refused the refund of {{amount}}",
+          "body": "The money is still with CasaZen and the supplier has not been paid.",
+          "then": "Check the reason in Stripe, then send it again."
+        },
+        "cardDispute": {
+          "title": "Answer in Stripe",
+          "body": "The cardholder disputed the charge with their bank. It is different from a report on CasaZen."
+        },
+        "transferWaiting": {
+          "title": "The supplier's Stripe account is not ready",
+          "body": "CasaZen tries again by itself.",
+          "bodyNext": "CasaZen tries again by itself. Next attempt: {{when}}."
+        },
+        "review": {
+          "title": "The payment needs a check",
+          "body": "It does not match what was asked. Check it in Stripe."
+        },
+        "disputed": {
+          "title": "The customer reported a problem",
+          "body": "The money stays on hold until the decision in Disputes."
+        },
+        "blocked": {
+          "title": "Blocked on the customer's card",
+          "body": "The amount is charged when the supplier accepts."
+        },
+        "held": {
+          "title": "CasaZen holds the amount",
+          "body": "It goes to the supplier at the end of the period for reports."
+        },
+        "refunded": {
+          "title": "Full refund done",
+          "body": "{{amount}} to the customer. No transfer to the supplier."
+        },
+        "partlyRefunded": {
+          "title": "Partly refunded",
+          "body": "{{amount}} to the customer. The supplier gets the rest of their price."
+        },
+        "paid": {
+          "title": "All in order",
+          "body": "The transfer to the supplier left by itself."
+        },
+        "pending": {
+          "title": "The customer has not paid yet",
+          "body": "There are no movements to check."
+        }
       }
     }
   },
