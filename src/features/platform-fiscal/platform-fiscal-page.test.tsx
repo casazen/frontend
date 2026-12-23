@@ -29,6 +29,7 @@ afterEach(cleanup);
 it('filters the rejection queue and reserves correction for the operator who claimed the invoice', async () => {
   vi.mocked(api.detail).mockResolvedValue({ invoice: bill, attempts: [], movements: [], assignedToMe: false });
   show();
+  fireEvent.click(screen.getByTestId('platform-fiscal-filters-button'));
   fireEvent.click(screen.getByText(i18n.t('platformFiscal.rejections')));
   await waitFor(() => expect(api.list).toHaveBeenCalledWith('staff', 1, '', 'rejected'));
   fireEvent.click(await screen.findByText(i18n.t('platformFiscal.open')));

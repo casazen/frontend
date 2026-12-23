@@ -24,9 +24,8 @@ interface DocumentFilterBarProps {
 
 export function DocumentFilterBar({ filters, problem, onChange, onReset }: DocumentFilterBarProps) {
   const { t } = useTranslation();
-  const set = (part: keyof DocumentFilters, value: string) => onChange({ ...filters, [part]: value });
-
   const [open, setOpen] = useState(false);
+  const set = (part: keyof DocumentFilters, value: string) => onChange({ ...filters, [part]: value });
   const alert = problem ? (
     <p role="alert" className="text-sm text-destructive" data-testid="fiscal-documents-period-problem" data-problem={problem}>
       {t(problem === 'order' ? 'fiscalDocuments.list.filters.dateOrder' : 'fiscalDocuments.list.filters.dateRange')}
@@ -56,46 +55,46 @@ export function DocumentFilterBar({ filters, problem, onChange, onReset }: Docum
             panelTestId="fiscal-documents-filters-panel"
           >
             <FiltersFields>
-        <Field label={t('fiscalDocuments.list.filters.from')} className="min-w-0">
-          <Input
-            type="date"
-            value={filters.from}
-            min={DOCUMENT_DAY_LIMITS.min}
-            max={DOCUMENT_DAY_LIMITS.max}
-            onChange={(event) => set('from', event.target.value)}
-            data-testid="fiscal-documents-from"
-          />
-        </Field>
-        <Field label={t('fiscalDocuments.list.filters.to')} className="min-w-0">
-          <Input
-            type="date"
-            value={filters.to}
-            min={DOCUMENT_DAY_LIMITS.min}
-            max={DOCUMENT_DAY_LIMITS.max}
-            onChange={(event) => set('to', event.target.value)}
-            data-testid="fiscal-documents-to"
-          />
-        </Field>
-        <Field label={t('fiscalDocuments.list.filters.kind')} className="min-w-0">
-          <Select value={filters.kind} onChange={(event) => set('kind', event.target.value)} data-testid="fiscal-documents-kind">
-            <option value="">{t('fiscalDocuments.list.filters.all')}</option>
-            {DOCUMENT_KIND_OPTIONS.map((kind) => (
-              <option key={kind} value={kind}>
-                {t(`fiscalDocuments.list.kind.${kind}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('fiscalDocuments.list.filters.source')} className="min-w-0">
-          <Select value={filters.source} onChange={(event) => set('source', event.target.value)} data-testid="fiscal-documents-source">
-            <option value="">{t('fiscalDocuments.list.filters.all')}</option>
-            {DOCUMENT_SOURCE_OPTIONS.map((source) => (
-              <option key={source} value={source}>
-                {t(`fiscalDocuments.list.source.${source}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
+              <Field label={t('fiscalDocuments.list.filters.from')} className="min-w-0">
+                <Input
+                  type="date"
+                  value={filters.from}
+                  min={DOCUMENT_DAY_LIMITS.min}
+                  max={DOCUMENT_DAY_LIMITS.max}
+                  onChange={(event) => set('from', event.target.value)}
+                  data-testid="fiscal-documents-from"
+                />
+              </Field>
+              <Field label={t('fiscalDocuments.list.filters.to')} className="min-w-0">
+                <Input
+                  type="date"
+                  value={filters.to}
+                  min={DOCUMENT_DAY_LIMITS.min}
+                  max={DOCUMENT_DAY_LIMITS.max}
+                  onChange={(event) => set('to', event.target.value)}
+                  data-testid="fiscal-documents-to"
+                />
+              </Field>
+              <Field label={t('fiscalDocuments.list.filters.kind')} className="min-w-0">
+                <Select value={filters.kind} onChange={(event) => set('kind', event.target.value)} data-testid="fiscal-documents-kind">
+                  <option value="">{t('fiscalDocuments.list.filters.all')}</option>
+                  {DOCUMENT_KIND_OPTIONS.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {t(`fiscalDocuments.list.kind.${kind}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={t('fiscalDocuments.list.filters.source')} className="min-w-0">
+                <Select value={filters.source} onChange={(event) => set('source', event.target.value)} data-testid="fiscal-documents-source">
+                  <option value="">{t('fiscalDocuments.list.filters.all')}</option>
+                  {DOCUMENT_SOURCE_OPTIONS.map((source) => (
+                    <option key={source} value={source}>
+                      {t(`fiscalDocuments.list.source.${source}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
               {alert}
             </FiltersFields>
           </FiltersMenu>
