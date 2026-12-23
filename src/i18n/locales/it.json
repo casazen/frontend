@@ -42072,6 +42072,12 @@
       "direct": "Cliente → Fornitore",
       "receipt": "Ricevuta Stripe",
       "receiptError": "Ricevuta non disponibile. Riprova tra poco.",
+      "guaranteeInvoice": "Fattura Garanzia CasaZen",
+      "recovered": "Cliente → CasaZen · Garanzia pagata separatamente",
+      "outstanding": "Garanzia CasaZen · Fattura da pagare",
+      "verify": "Garanzia CasaZen · Verifica lo stato della fattura",
+      "retained": "Il fornitore non riceve alcun compenso. I {{amount}} di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile.",
+      "separate": "Dopo il rimborso integrale hai pagato separatamente {{amount}} per la Garanzia CasaZen.",
       "chargeId": "ID addebito",
       "refundId": "ID rimborso",
       "credit": "Nota di credito",
@@ -42613,7 +42619,7 @@
   },
   "serviceDispute": {
     "closedWithRefund": "Chiusa con rimborso",
-    "refundExplanation": "CasaZen ha accolto la contestazione perché il lavoro non risultava completato. È stato disposto il rimborso totale. Non devi pagare altro.",
+    "refundExplanation": "CasaZen ha accolto la contestazione perché il lavoro non risultava completato. Trovi il rimborso e gli eventuali importi a tuo carico nei movimenti del pagamento.",
     "originalAmount": "Importo originario",
     "reasons": {
       "not_done": "Il lavoro non è stato fatto",

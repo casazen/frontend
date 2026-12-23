@@ -15,11 +15,11 @@ fonte_codice: [frontend/src/features/marketplace/marketplace-page.tsx, frontend/
 
 ## In breve
 
-In **Affitti brevi › Servizi › Richieste ai fornitori** trovi gli stessi interventi di **Immobili › Interventi**. Apri la richiesta per leggere la contestazione in **Garanzia CasaZen**. Se il lavoro non risultava completato e CasaZen dispone il rimborso totale, la richiesta passa a **Chiusa con rimborso**. La garanzia indica se il rimborso è in corso o già eseguito.
+In **Affitti brevi › Servizi › Richieste ai fornitori** trovi gli stessi interventi di **Immobili › Interventi**. Apri la richiesta per leggere la contestazione in **Garanzia CasaZen**. Se il lavoro non risultava completato e CasaZen dispone il rimborso dell’intero servizio, la richiesta passa a **Chiusa con rimborso**. La garanzia indica se il rimborso è in corso o già eseguito.
 
 Prima di inviare la richiesta controlla **Inizio**, **Fine** e **Durata**. Se l’escursione dura quattro ore, scegli «Inizio 17:00» per partire alle 17 e terminare alle 21. La fascia «Inizio 13:00 · Fine 17:00» termina alle 17.
 
-In **Movimenti Stripe** trovi l’addebito e gli eventuali rimborsi con data, importo e riferimenti Stripe. La **Spesa netta del cliente** sottrae soltanto i rimborsi eseguiti. Per esempio, dopo un addebito di 220 € e un rimborso di 220 € la spesa netta è 0 €. Con **Ricevuta Stripe** apri la ricevuta del pagamento. Premi **Fattura del fornitore** o **Nota di credito** per aprire il PDF quando il documento è disponibile.
+In **Movimenti Stripe** trovi l’addebito e gli eventuali rimborsi con data, importo e riferimenti Stripe. La **Spesa netta del cliente** sottrae soltanto i rimborsi eseguiti. Per esempio, su 220 € pagati, il rimborso dell’intero servizio è 200 €. I 20 € di Garanzia CasaZen restano a CasaZen e sono fatturati al cliente nel riepilogo mensile. Se una garanzia già restituita viene fatturata separatamente, la spesa netta cambia solo dopo il pagamento della fattura. Con **Ricevuta Stripe** apri la ricevuta del pagamento. Premi **Fattura del fornitore** o **Nota di credito** per aprire il PDF quando il documento è disponibile.
 
 Per un servizio con pagamento custodito da CasaZen, se il lavoro è ancora aperto dopo la fine prevista, il fornitore riceve un promemoria con la scadenza per registrare il completamento. Se il termine passa senza conferma, CasaZen apre una segnalazione. La mancata prestazione incide sul punteggio di affidabilità del fornitore quando la contestazione si chiude a favore del cliente.
 

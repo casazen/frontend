@@ -1,4 +1,5 @@
-import { ServiceSchedule, serviceEnd } from '../../components/service-schedule';
+import { serviceEnd } from '../../components/service-end';
+import { ServiceSchedule } from '../../components/service-schedule';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import type { Booking } from '@/types';
 import { grossCents } from '@/lib/supplier-pricing';

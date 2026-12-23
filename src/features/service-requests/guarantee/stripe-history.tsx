@@ -51,7 +51,10 @@ function StripeDocument({ doc, label, requestId, context, receipt = false }: Pic
 export function StripeHistory({ history, payment, requestId, context, money }: Props) {
   const { t, i18n } = useTranslation();
   const when = (value: string) => formatRomeDateTime(value, i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-  const balance = payment.amountCents - payment.refundedCents;
+  const correction = history.guaranteeCorrection;
+  const recovered = correction?.status === 'paid' ? correction.amountCents : 0;
+  const balance = payment.amountCents - payment.refundedCents + recovered;
+  const onlyGuarantee = payment.guaranteed && payment.refundedCents > 0 && balance > 0 && balance === payment.guaranteeCents;
 
   return (
     <section className="overflow-hidden rounded-xl border border-border text-sm" data-testid="stripe-history">
@@ -92,7 +95,21 @@ export function StripeHistory({ history, payment, requestId, context, money }: P
             </li>
           );
         })}
+        {correction && (
+          <li className="flex gap-3 p-4">
+            <FileText aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap justify-between gap-1 font-semibold">
+                <span>{t(`${key}.${recovered ? 'recovered' : correction.status === 'open' ? 'outstanding' : 'verify'}`)}</span>
+                <span className="tabular-nums">{recovered > 0 && '−'}{money(correction.amountCents)}</span>
+              </div>
+              {correction.paidAt && <p className="text-muted-foreground">{when(correction.paidAt)}</p>}
+              <StripeDocument doc={correction.invoice} label={t(`${key}.guaranteeInvoice`)} requestId={requestId} context={context} />
+            </div>
+          </li>
+        )}
       </ol>
+      {onlyGuarantee && <p className="border-t px-4 py-3">{t(`${key}.${recovered ? 'separate' : 'retained'}`, { amount: money(balance) })}</p>}
       <div className="flex flex-wrap justify-between gap-2 border-t bg-muted/40 px-4 py-3 font-semibold">
         <span>{t(`${key}.net`)}</span>
         <span className="tabular-nums" data-testid="stripe-net">{money(balance)}</span>

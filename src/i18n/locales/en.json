@@ -42072,6 +42072,12 @@
       "direct": "Customer → Supplier",
       "receipt": "Stripe receipt",
       "receiptError": "Receipt unavailable. Please try again later.",
+      "guaranteeInvoice": "CasaZen Guarantee invoice",
+      "recovered": "Customer → CasaZen · Guarantee paid separately",
+      "outstanding": "CasaZen Guarantee · Invoice due",
+      "verify": "CasaZen Guarantee · Check invoice status",
+      "retained": "The supplier receives no payment. CasaZen keeps the {{amount}} guarantee fee and invoices the customer in the monthly statement.",
+      "separate": "After the full refund you paid {{amount}} separately for the CasaZen Guarantee.",
       "chargeId": "Charge ID",
       "refundId": "Refund ID",
       "credit": "Credit note",
@@ -42613,7 +42619,7 @@
   },
   "serviceDispute": {
     "closedWithRefund": "Closed with refund",
-    "refundExplanation": "CasaZen upheld the dispute because the job was never marked complete. A full refund was ordered. No further payment is due.",
+    "refundExplanation": "CasaZen upheld the dispute because the job was never marked complete. Check the payment history for your refund and any remaining charges.",
     "originalAmount": "Original amount",
     "reasons": {
       "not_done": "The job was not done",

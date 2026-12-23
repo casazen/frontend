@@ -312,6 +312,24 @@ describe('The guarantee of CasaZen on a marketplace job, as the host sees it (de
     expect(await screen.findByText(/PDF non disponibile/)).toBeInTheDocument();
   });
 
+  it.each([
+    [20000, null, '20 €'],
+    [22000, 'open', '0 €'],
+    [22000, 'paid', '20 €'],
+  ] as const)('accounts for the guarantee after refund %s and correction %s', async (refundedCents, status, net) => {
+    vi.mocked(fetchHostServicePayment).mockResolvedValue({
+      ...held, amountCents: 22000, guaranteeCents: 2000, refundedCents, canConfirmOk: false, canReportProblem: false,
+      stripeHistory: {
+        paidAt: '2026-12-18T14:42:00Z',
+        refunds: [{ status: 'Succeeded', amountCents: refundedCents, at: '2026-12-23T04:00:00Z' }],
+        guaranteeCorrection: status ? { status, amountCents: 2000, invoice: { reference: 'in_guarantee', number: 'G-01' } } : null,
+      },
+    });
+    renderPanel(request);
+    expect((await screen.findByTestId('stripe-net')).textContent).toBe(net);
+    expect(screen.getByTestId('stripe-history')).toHaveTextContent(status ? 'G-01' : 'riepilogo mensile');
+  });
+
   it.each(['Pending', 'Failed', 'Canceled'])('does not subtract an unconfirmed refund (%s)', async (status) => {
     vi.mocked(fetchHostServicePayment).mockResolvedValue({
       ...held, stripeHistory: { paidAt: '2026-12-18T14:42:00Z', chargeId: 'ch_example',
