@@ -1,3 +1,4 @@
+import { splitDraft, joinDraft } from '../chat-draft';
 import { WhatsAppChat } from '../whatsapp';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -81,7 +82,7 @@ it('queues only eligible suppliers without a pending invitation', () => {
   expect(submit).toHaveBeenCalledWith(expect.objectContaining({ channel: 'invite', recipients: { one: 3 } }));
 });
 
-it('opens an editable personal chat only with WhatsApp permission', () => {
+it('opens a manual draft without granting campaign permission and respects opt-outs', () => {
   const record = { ...lead, priority: '1 • Pilota', whatsappProof: 'Opt-in' };
   const { rerender } = render(<WhatsAppChat record={record} />);
   const link = screen.getByRole('link', { hidden: true });
@@ -91,5 +92,29 @@ it('opens an editable personal chat only with WhatsApp permission', () => {
   rerender(<WhatsAppChat record={{ ...record, blocked: true }} />);
   expect(screen.queryByRole('link', { hidden: true })).toBeNull();
   rerender(<WhatsAppChat record={lead} />);
-  expect(screen.queryByRole('link', { hidden: true })).toBeNull();
+  expect(screen.getByTestId('staff-crm-whatsapp')).toBeInTheDocument();
+  expect(exclusion(lead, 'whatsapp')).toBeTruthy();
+  rerender(<WhatsAppChat record={{ ...lead, stage: 'Non pertinente' }} />);
+  expect(screen.queryByRole('link')).toBeNull();
+});
+
+it.each([false, true])('uses the exact saved WhatsApp draft without staff notes, supplier=%s', (supplier) => {
+  const draft = 'Buongiorno 👋\n\nCase & Design Partner? Più informazioni #1';
+  const notes = joinDraft('Riservato', draft) + '\nNota interna';
+  const record = { ...lead, supplier, notes, whatsappProof: 'Opt-in' };
+  expect(splitDraft(notes)).toEqual({ notes: 'Riservato\n\n\nNota interna', draft });
+  const { rerender } = render(
+    <Composer list={[record]} config={config} close={vi.fn()} busy={false} submit={vi.fn()} />,
+  );
+  const url = new URL(screen.getByTestId('staff-crm-whatsapp').getAttribute('href')!);
+  expect(url.origin + url.pathname).toBe('https://wa.me/393301234567');
+  expect(url.searchParams.get('text')).toBe(draft);
+  rerender(<WhatsAppChat record={{ ...record, whatsapp: '' }} />);
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe(draft);
+});
+
+it('does not include incomplete note blocks in WhatsApp messages', () => {
+  const notes = 'Proposta WhatsApp · Design Partner\nSegreto';
+  expect(splitDraft(notes)).toEqual({ notes, draft: '' });
 });

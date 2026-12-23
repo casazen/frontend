@@ -161,7 +161,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
             {booking.specialRequests || (booking.status === 'Cancelled' && booking.cancellationNote) || editLock || modifyGuidance || cancelGuidance ? (
               <div className="min-w-0 space-y-3 border-t border-border px-4 py-4 sm:px-5">
                 {booking.specialRequests ? (
-                  <div ref={requestsRef} tabIndex={-1} data-testid="booking-special-requests" className="flex min-w-0 scroll-mt-20 items-start gap-3 rounded-xl bg-warning-soft/60 px-3 py-3 outline-none">
+                  <div ref={requestsRef} tabIndex={-1} data-testid="booking-special-requests" data-guide="special-request" className="flex min-w-0 scroll-mt-20 items-start gap-3 rounded-xl bg-warning-soft/60 px-3 py-3 outline-none">
                     <span aria-hidden="true" className="cz-icon-tile rounded-lg bg-card text-warning-foreground [--cz-icon-size:1rem] [--cz-icon-tile-size:2rem]">
                       <MessageSquare strokeWidth={1.75} />
                     </span>
@@ -293,7 +293,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
 
         <div className="min-w-0 space-y-4 empty:hidden @4xl:col-start-1 @4xl:row-start-2">
           {directBooking && <BookingReviewsSection booking={booking} canWrite={canWrite} />}
-          {scheduled ? <div ref={scheduledRef} tabIndex={-1} className="min-w-0 scroll-mt-20 outline-none"><BookingScheduledMessages booking={booking} canWrite={canWrite} /></div> : null}
+          {scheduled ? <div ref={scheduledRef} data-guide="scheduled-messages" tabIndex={-1} className="min-w-0 scroll-mt-20 outline-none"><BookingScheduledMessages booking={booking} canWrite={canWrite} /></div> : null}
         </div>
       </div>
     </div>

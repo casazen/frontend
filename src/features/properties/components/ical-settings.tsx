@@ -79,7 +79,7 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
             </ManualHint>
           }
         >
-          <section className="space-y-3" aria-labelledby="ical-feeds-title">
+          <section className="space-y-3" aria-labelledby="ical-feeds-title" data-guide="ical">
             <h3 id="ical-feeds-title" className="sr-only">
               {t('ical.feedsTitle')}
             </h3>
@@ -221,7 +221,7 @@ function FeedRow({ propertyId, feed, onRemove, removing }: FeedRowProps) {
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => syncFeed.mutate(feed.id)} disabled={syncing}>
+        <Button type="button" variant="outline" size="sm" onClick={() => syncFeed.mutate(feed.id)} disabled={syncing} data-guide-step={lastError ? true : undefined}>
           <RefreshCw className={syncing ? 'mr-2 h-4 w-4 animate-spin' : 'mr-2 h-4 w-4'} />
           {syncing ? t('ical.syncing') : t('ical.syncNow')}
         </Button>

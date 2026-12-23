@@ -34,7 +34,7 @@ export function PropertyImportReview({ propertyId, canEdit }: { propertyId: stri
   const { openFindings, snapshot } = review.data;
 
   return (
-    <div className="space-y-3">
+    <div data-guide="imported-property" className="space-y-3 rounded-lg">
       <a className="inline-flex min-h-11 items-center underline" href={snapshot.sourceUrl} target="_blank" rel="noreferrer">
         {t('activationJourney.import.source', { provider: snapshot.provider })}
       </a>

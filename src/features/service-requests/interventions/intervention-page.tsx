@@ -107,7 +107,7 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
         </Alert>
       ) : null}
 
-      <div className="overflow-clip rounded-lg border bg-card">
+      <div data-guide="intervention" className="overflow-clip rounded-lg border bg-card">
         <div className="p-4 md:p-5 lg:columns-2 lg:gap-10 [&>*]:mb-4 [&>*]:break-inside-avoid lg:[&>[data-testid=intervention-next-step]]:[column-span:all]">{desk.body}</div>
         {desk.footer ? <div className="flex flex-wrap justify-end gap-2 border-t bg-background px-4 py-3.5 max-md:[&>*]:flex-1 md:px-5">{desk.footer}</div> : null}
       </div>

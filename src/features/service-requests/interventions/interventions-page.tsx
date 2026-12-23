@@ -120,7 +120,7 @@ function InterventionsListPage() {
           <EmptyState icon={emptyIcon ?? Wrench} {...empty} />
         </div>
       ) : (
-        <DeskListView<ServiceRequest>
+        <div data-guide="interventions" className="min-w-0 rounded-xl"><DeskListView<ServiceRequest>
           list={list}
           card={(request) => interventionCard(request, t, i18n.language)}
           shortSearch={isPhone ? t('interventions.list.searchShort') : undefined}
@@ -138,7 +138,7 @@ function InterventionsListPage() {
           onRetry={() => void rows.refetch()}
           viewsScope={viewsScope}
           testId="interventions-list"
-        />
+        /></div>
       )}
 
       {actions.dialogs}

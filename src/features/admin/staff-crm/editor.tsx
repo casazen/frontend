@@ -1,3 +1,4 @@
+import { splitDraft, joinDraft } from './chat-draft';
 import { WhatsAppChat } from './whatsapp';
 import { supplierStages } from './model';
 import { useTranslation } from 'react-i18next';
@@ -29,8 +30,11 @@ export function Editor({
   history: Activity[];
 }) {
   const { t } = useTranslation();
+  const original = splitDraft(record.notes);
   const [p, set] = useState(record);
-  const dirty = record !== p;
+  const [notes, setNotes] = useState(original.notes);
+  const [draft, setDraft] = useState(original.draft);
+  const dirty = record !== p || notes !== original.notes || draft !== original.draft;
   const field = (k: keyof Prospect, label: string, type = 'text') => {
     const props = {
       value: String(p[k]),
@@ -65,10 +69,12 @@ export function Editor({
           className="space-y-4 text-sm"
           onSubmit={(e) => {
             e.preventDefault();
-            save(p);
+            save({ ...p, notes: joinDraft(notes, draft) });
           }}
         >
-          {!dirty && record.revision > 0 && <WhatsAppChat record={record} />}
+          {record.revision > 0 && !p.blocked && p.stage !== 'Non pertinente' && (
+            <WhatsAppChat record={record} disabled={record !== p} onEdit={setDraft} />
+          )}
           {invitation && (
             <p className="rounded-lg bg-muted p-3">
               {t('supplierCrm.' + invitation.status)}{' '}
@@ -165,7 +171,11 @@ export function Editor({
             </label>
             {field('next', 'Prossima attività', 'date')}
           </div>
-          {field('notes', 'Note e resoconto chiamate', 'area')}
+          <label className="block space-y-1">
+            <span>Note e resoconto chiamate</span>
+            <Textarea rows={3} value={notes}
+              onChange={(e) => setNotes(e.target.value)} />
+          </label>
           {p.approach && <p className="rounded-lg bg-muted p-3">{p.approach}</p>}
           {p.script && (
             <details>

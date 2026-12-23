@@ -33,7 +33,7 @@ test('opens the reminder and agency check-in actions after a failed email and ke
   await page.screenshot({ path: test.info().outputPath('dashboard.png') });
   await page.getByRole('link', { name: 'Gestisci identità e accesso' }).click();
   await expect(page).toHaveURL(/[?&]focus=arrival/);
-  await expect(page.getByTestId('booking-arrival-actions')).toBeFocused();
+  await expect(page.getByTestId('booking-arrival-actions').locator('[data-guide-next]')).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Sollecito e verifica dell’identità' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Chat CasaZen' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sollecita via email' })).toBeVisible();

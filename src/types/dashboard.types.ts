@@ -159,4 +159,6 @@ export interface DashboardIcalFeed {
   lastImportStatus?: PropertyIcalImportStatus | null;
   lastErrorCode?: string | null;
   lastError?: string | null;
+  /** The failure is recent and CasaZen is trying again by itself. */
+  retryingAutomatically?: boolean;
 }

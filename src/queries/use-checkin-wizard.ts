@@ -173,15 +173,15 @@ export function useMunicipalityRate(propertyId: string, enabled = true) {
   });
 }
 
-export function useSaveMunicipalityRate(bookingId: string, propertyId: string) {
+export function useSaveMunicipalityRate(bookingId: string | undefined, propertyId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (rate: SaveMunicipalityRateRequest) => checkInWizardApi.saveMunicipalityRate(propertyId, rate),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [MUNICIPALITY_RATE_KEY, propertyId] });
-      void queryClient.invalidateQueries({ queryKey: [TOURIST_TAX_KEY, bookingId] });
-      void queryClient.invalidateQueries({ queryKey: [WIZARD_KEY, bookingId] });
+      void queryClient.invalidateQueries({ queryKey: bookingId ? [TOURIST_TAX_KEY, bookingId] : [TOURIST_TAX_KEY] });
+      void queryClient.invalidateQueries({ queryKey: bookingId ? [WIZARD_KEY, bookingId] : [WIZARD_KEY] });
     },
   });
 }

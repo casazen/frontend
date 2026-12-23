@@ -78,15 +78,16 @@ function renderSection({
   status = 'DaInviareManualmente',
   connector = true,
   loading = false,
+  route = ROUTE,
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }),
-}: { status?: AlloggiatiWebStatus | null; connector?: boolean; loading?: boolean; client?: QueryClient } = {}) {
+}: { status?: AlloggiatiWebStatus | null; connector?: boolean; loading?: boolean; route?: string; client?: QueryClient } = {}) {
   alloggiati.status = status === null ? undefined : statusOf(status);
   alloggiati.loading = loading;
   render(
     <QueryClientProvider client={client}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: connector }, isLoading: false }}>
-        <MemoryRouter initialEntries={[ROUTE]}>
-          <BookingComplianceSection booking={{ id: BOOKING_ID, propertyId: PROPERTY_ID }} />
+        <MemoryRouter initialEntries={[route]}>
+          <BookingComplianceSection booking={{ id: BOOKING_ID, propertyId: PROPERTY_ID, checkInDate: '2026-11-14' }} />
         </MemoryRouter>
       </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
@@ -196,6 +197,19 @@ describe('BookingComplianceSection', () => {
     renderSection({ connector: false });
 
     expect(screen.queryByTestId('booking-compliance-section')).not.toBeInTheDocument();
+  });
+
+  it.each([[true], [false]])('section_AReceiptAskedForByTheAddress_OpensTheUploadAtOnce (connector %s)', async (connector) => {
+    permissions.granted = ['booking.read', 'alloggiati.submit'];
+    renderSection({ connector, route: `${ROUTE}&upload=1` });
+
+    const dialog = await screen.findByTestId('proof-upload-dialog');
+    expect(within(dialog).getByTestId('proof-upload-day')).toHaveValue('2026-11-14');
+    expect(within(dialog).getByTestId('proof-upload-drop')).toHaveAttribute('data-guide-required');
+    expect(screen.queryByTestId('booking-compliance-drawer-trigger') !== null).toBe(connector);
+
+    fireEvent.click(within(dialog).getByTestId('proof-upload-cancel'));
+    await waitFor(() => expect(screen.queryByTestId('proof-upload-dialog')).not.toBeInTheDocument());
   });
 
   it('section_WithoutPermissionToReadBookings_IsNotOnThePageAndAsksNothing', () => {

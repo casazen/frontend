@@ -484,7 +484,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
 
   const flow = (
     <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", wide && WIDE_COLUMNS, className)}>
-      <div className={cn("min-w-0 text-card-foreground md:rounded-lg md:border md:bg-card", !desk && "rounded-lg border bg-card")}>
+      <div data-guide="wizard" className={cn("min-w-0 text-card-foreground md:rounded-lg md:border md:bg-card", !desk && "rounded-lg border bg-card")}>
         {showResume && draft.restored && (
           <Alert
             variant="info"

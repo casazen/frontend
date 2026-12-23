@@ -93,7 +93,7 @@ export function ApprovalItemCard({ item, failureCode, busy, approving, editInStu
   else if (reviewReply) approveLabel = t('approval.action.approveAndPublish');
 
   return (
-    <Card data-testid="approval-item" data-item-id={item.id} data-item-type={item.itemType}>
+    <Card data-testid="approval-item" data-guide="approve" data-item-id={item.id} data-item-type={item.itemType}>
       <CardHeader>
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-none tracking-tight">
           <span>{approvalTypeLabel(item.itemType, t)}</span>

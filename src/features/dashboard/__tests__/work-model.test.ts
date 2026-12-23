@@ -149,7 +149,7 @@ describe('everything the old cards listed', () => {
     const rows = balanceRows(owing, { propertyId: '', canRecord: true }, i18n.t, 'it');
     expect(rows.map((row) => row.id)).toEqual(['balance-dep', 'balance-arr']);
     expect(rows[0]).toMatchObject({ title: expect.stringMatching(/^Incassa 120,00\s€ da Ospite dep$/), taskType: 'CollectBalance', day: TODAY, note: { tone: 'danger', overdue: true } });
-    expect(rows[0].action).toEqual({ kind: 'link', label: 'Registra incasso', to: '/app/short-rent/bookings/dep?tab=payment&record=1' });
+    expect(rows[0].action).toEqual({ kind: 'link', label: 'Registra incasso', to: '/app/short-rent/bookings/dep?tab=payment&record=1&guide=balance' });
     expect(workReason(rows[1], i18n.t)).toBe("Il soggiorno non è ancora saldato. All'arrivo di oggi");
     expect(balanceRows(owing, { propertyId: '', canRecord: false }, i18n.t, 'it')[0].action).toBeUndefined();
     expect(balanceRows(owing, { propertyId: 'p9', canRecord: true }, i18n.t, 'it')).toEqual([]);
@@ -167,10 +167,10 @@ describe('everything the old cards listed', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ title: 'Sollecita il check-in di Ospite arr', reason: 'Check-in da compilare', stayTask: 'checkin', day: TODAY, property: { id: 'p1', name: 'VTS Villa Test' } });
     expect(rows[0].action).toEqual({ kind: 'task', label: 'Sollecita', type: 'checkin', bookingId: 'arr' });
-    expect(rows[1].action).toEqual({ kind: 'link', label: 'Assegna', to: '/app/short-rent/interventions/request?propertyId=p1&bookingId=arr&type=cleaning' });
+    expect(rows[1].action).toEqual({ kind: 'link', label: 'Assegna', to: '/app/short-rent/interventions/request?propertyId=p1&bookingId=arr&type=cleaning&guide=cleaningAssign' });
 
     const onTheSpot = stayTaskRows([stayTask({ id: 'cleaning:arr', type: 'cleaning' })], 'p1', i18n.t, 'it', { assignCleaning: true, canRequest: true });
-    expect(onTheSpot[0].action).toEqual({ kind: 'cleaning', label: 'Assegna', bookingId: 'arr', to: '/app/short-rent/interventions?bookingId=arr' });
+    expect(onTheSpot[0].action).toEqual({ kind: 'cleaning', label: 'Assegna', bookingId: 'arr', to: '/app/short-rent/interventions?bookingId=arr&guide=cleaningAssign' });
 
     const reader = stayTaskRows([stayTask({ id: 'cleaning:arr', type: 'cleaning' })], 'p1', i18n.t, 'it', { assignCleaning: true });
     expect(reader[0].action).toEqual({ kind: 'link', label: 'Apri', to: '/app/short-rent/interventions?bookingId=arr' });
@@ -182,7 +182,7 @@ describe('everything the old cards listed', () => {
 
   it('opens the planner on two stays of the same nights and names the deadline of a task', () => {
     const [conflict] = stayTaskRows([stayTask({ id: 'conflict:arr', type: 'conflict', dueAt: '2026-12-18T16:30:00Z' })], '', i18n.t, 'it', {}, NOW);
-    expect(conflict.action).toMatchObject({ kind: 'link', to: '/app/short-rent/bookings/calendar?view=timeline&from=2026-12-18&focus=arr' });
+    expect(conflict.action).toMatchObject({ kind: 'link', to: '/app/short-rent/bookings/calendar?view=timeline&from=2026-12-18&focus=arr&guide=overlap' });
     expect(conflict.note?.text).toBe('Entro oggi alle 17:30');
   });
 
@@ -203,7 +203,7 @@ describe('everything the old cards listed', () => {
       { ...base, action: 'ActivateProperty', missing: [{ code: 'activation_cin_missing' }] },
     ] as unknown as DashboardToday['todo']['items'];
     const built = buildTodoRows({ ...today, todo: { count: 2, items } }, [], { propertyId: '', canWrite: true, hasPermission: () => true }, { t: i18n.t, locale: 'it' }, NOW);
-    expect(built.map((row) => row.to)).toEqual(['/app/short-rent/interventions/sr1', '/app/short-rent/properties/p1/activation?step=cin']);
+    expect(built.map((row) => row.to)).toEqual(['/app/short-rent/interventions/sr1?guide=intervention', '/app/short-rent/properties/p1/activation?step=cin&guide=cin']);
   });
 
   it('describes a stay out of the week from its own booking', () => {

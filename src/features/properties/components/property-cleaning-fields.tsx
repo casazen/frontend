@@ -5,6 +5,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { cn } from "@/lib/utils";
 import {
   CLEANING_DEFAULT_DURATION,
@@ -45,6 +46,7 @@ export function PropertyCleaningFields({
   disabled,
 }: PropertyCleaningFieldsProps) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const currencyKnown = /^[A-Z]{3}$/.test(currency);
   const supplierMissing =
     form.supplierOrgId !== "" &&
@@ -194,8 +196,8 @@ export function PropertyCleaningFields({
           </label>
           <p className="text-sm text-foreground/70">
             {form.active
-              ? t("propertyCleaning.hints.activeOn")
-              : t("propertyCleaning.hints.activeOff")}
+              ? t(flags.hostTaskAutomation ? "propertyCleaning.hints.activeOnAutomatic" : "propertyCleaning.hints.activeOn")
+              : t(flags.hostTaskAutomation ? "propertyCleaning.hints.activeOffAutomatic" : "propertyCleaning.hints.activeOff")}
           </p>
         </div>
         <Switch

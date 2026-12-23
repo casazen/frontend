@@ -33,7 +33,7 @@ vi.mock('@/hooks/use-workspace', () => ({
 }));
 
 const BOOKING_ID = 'b0c1d2e3-0000-4000-8000-000000000001';
-const HOST = ['booking.read', 'booking.write', 'property.read'];
+const HOST = ['booking.read', 'booking.write', 'property.read', 'alloggiati.submit'];
 
 const stay = (status: Booking['status']): Booking =>
   ({
@@ -188,7 +188,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
       summaryOf({ receiptsToUpload: section(item('UploadAlloggiatiReceipt', 'Red', 'receipt_missing')), identityPending: section(item('VerifyIdentity', 'Green', 'identity_verified')) }),
     );
     renderStep();
-    expect(await screen.findByTestId('booking-compliance-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`);
+    expect(await screen.findByTestId('booking-compliance-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`);
     fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
 
     const block = await screen.findByTestId('booking-next-step');
@@ -197,7 +197,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
     expect(block).toHaveTextContent('È stato inviato, ma la ricevuta non è archiviata: caricala.');
     expect(block).toHaveTextContent('Tocca a te');
     expect(block).toHaveAttribute('data-tone', 'warning');
-    expect(screen.getByTestId('booking-next-compliance')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`);
+    expect(screen.getByTestId('booking-next-compliance')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`);
     expect(screen.getByTestId('booking-next-compliance')).toHaveTextContent('Carica la ricevuta');
     expect(screen.queryByTestId('compliance-lines')).not.toBeInTheDocument();
   });
@@ -210,7 +210,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
     const block = await screen.findByTestId('booking-next-step');
     await waitFor(() => expect(block).toHaveAttribute('data-next-step', 'compliance'));
     expect(block).toHaveTextContent('Un adempimento è in corso');
-    expect(block).toHaveTextContent('Se ne occupa il tuo channel manager: aspettiamo la ricevuta.');
+    expect(block).toHaveTextContent('Se ne occupa il tuo channel manager.');
     expect(block).toHaveAttribute('data-tone', 'info');
     expect(block).not.toHaveTextContent('Tocca a te');
   });

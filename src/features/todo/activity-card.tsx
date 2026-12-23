@@ -39,6 +39,9 @@ import { Button } from '@/components/ui/button';
 import { getManifestEntry, hasEntryPermission, type PermissionPredicate } from '@/config/route-manifest';
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
 import { CONNECTION_HEALTH_SECTION, POLICE_CREDENTIALS_SECTION } from '@/features/compliance/lib/connection-health-model';
+import { OWNER_STAY_PARAM } from '@/features/owners/owner-stay-address';
+import { TAX_RATE_PARAM } from '@/features/properties/lib/tax-rate-address';
+import { guideOfActivity, withGuide, type GuideKey } from '@/features/guided-path/guides';
 import { CLEANING_VAT_PARAM, CLEANING_VAT_PERMISSION } from '@/features/owner-accounting/cleaning-vat-model';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { messageThreadPath } from '@/lib/message-hub-routes';
@@ -100,6 +103,7 @@ const MARKETPLACE_ACTIVATION = 'MarketplaceActivation';
 const CHANNEL_WIZARD = '/app/short-rent/integrations/channel-manager';
 
 const OWNER_STATEMENT_VERSION = 'OwnerStatementVersion';
+const OWNER_STAY = 'OwnerStay';
 
 /**
  * Where the "Do now" button of an item leads, by the `action` the server sends (ADR-026-R6): the single registry of the app. The task that
@@ -149,6 +153,7 @@ export const ACTION_ROUTE_MAP = {
     fallback: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'guest', view: true },
   },
   UploadAlloggiatiProof: {
+    // What is missing is the communication, not its receipt: the receipt of a communication already made has its own type below.
     route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati', permissions: ['alloggiati.submit'] },
     fallback: [
       { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati', view: true },
@@ -167,7 +172,7 @@ export const ACTION_ROUTE_MAP = {
   },
   FixListingError: {
     route: { path: '/app/short-rent/properties/create', propertyParam: 'propertyId', search: { step: 'channels' } },
-    fallback: [{ path: '/app/short-rent/properties/:id', target: 'property', view: true }, { path: '/app/short-rent/channels' }],
+    fallback: [{ path: '/app/short-rent/properties/:id', target: 'property', view: true }, { path: '/app/short-rent/channels', view: true }],
   },
   ReplyToMessage: {
     route: { path: '/app/short-rent/messages/:threadKey', target: 'thread', entityType: OTA_THREAD, threadKind: 'ota' },
@@ -233,7 +238,7 @@ export const ACTION_ROUTE_MAP = {
   // - `SendAlloggiatiManually`: the Alloggiati section of the booking (the item is about the stay);
   // - `ActivateOctorateSend`: the wizard that activates the send of the property (E03/F01/US02/T02, `?property=<id>`: the police send is the property's), or, for who may not
   //   change the sender, the page of the property on the section of its connection health;
-  // - `EnterMunicipalityTaxRate`: no entry, so no button: the tourist tax rate is the property's but it is entered in the guided check-in of a stay, and the item names no stay (INC-14);
+  // - `EnterMunicipalityTaxRate`: the page of the property with the rate of its municipality open (`?taxRate=1`), since the item names no stay whose check-in could ask it;
   // - `RenewPoliceCredentials`: the credentials in the page of the property, or the Alloggiati dashboard for who may not open it;
   // - `DeclareTouristTax`: the archive of the proofs, with the upload open on the tax declaration of the property (the month is in the entity type of the item,
   //   `PropertyPeriod:yyyy-MM`; the archive reads `kind`, `property` and `period` from the address).
@@ -272,6 +277,12 @@ export const ACTION_ROUTE_MAP = {
   // The owner could not be told by e-mail that a statement was published (E13/F01/US02/T02, `ActivityAction` 50, type `OwnerStatementNoticeFailed`): the statement of that version, in the Amministrazione
   // (`/app/account/owner-close/versions/:versionId`), where the agency sees what the owner was to be told and tells the owner by hand. The item is about the version of the statement (`OwnerStatementVersion`),
   // never a booking. The page is the one of the organization administrator (`orgBillingAdmin`, on the agency plan): anyone else gets no button, and no other page stands in for it.
+  ReviewOwnerStay: {
+    route: { path: '/app/account/owners', onlyFor: [OWNER_STAY], entityParam: OWNER_STAY_PARAM },
+  },
+  EnterMunicipalityTaxRate: {
+    route: { path: '/app/short-rent/properties/:id', target: 'property', search: { [TAX_RATE_PARAM]: '1' }, permissions: ['property.write'] },
+  },
   ReviewOwnerStatement: {
     route: { path: '/app/account/owner-close/versions/:versionId', target: 'entity', entityType: OWNER_STATEMENT_VERSION, idParam: 'versionId' },
   },
@@ -301,6 +312,18 @@ export const ACTION_ROUTE_MAP = {
  *   `BookingSpecialRequest`: the request on the page of the booking.
  */
 const ROUTE_MAP_BY_TYPE = {
+  ReceiptToRetrieve: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati', search: { upload: '1' }, permissions: ['alloggiati.submit'] },
+  },
+  IntegrationError: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati' },
+  },
+  GuestDataCopyRequested: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, search: { focus: 'privacy' }, permissions: ['guest.read'] },
+  },
+  GuestDataErasureRequested: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, search: { focus: 'privacy' }, permissions: ['guest.read'] },
+  },
   BookingOverlap: {
     route: { path: '/app/short-rent/bookings/calendar', onlyFor: [BOOKING], entityParam: 'focus', search: { view: 'timeline' } },
   },
@@ -355,6 +378,8 @@ const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
   CopyCheckInLink: Link2,
   FixScheduledMessage: CalendarClock,
   ReviewOwnerStatement: FileUser,
+  ReviewOwnerStay: CalendarCheck,
+  EnterMunicipalityTaxRate: Landmark,
   StateCleaningVat: SprayCan,
 };
 
@@ -421,11 +446,18 @@ export function todoActionRoute(activity: TodoRouteSubject, hasPermission?: Perm
   return todoActionLink(activity, hasPermission)?.to ?? null;
 }
 
+interface TodoActionLink {
+  to: string;
+  labelKey: string;
+  /** What the person does on that page, where they can do it: the page is opened with it (`withGuide`), and points at the control. */
+  guide?: GuideKey;
+}
+
 /** The address of `todoActionRoute` with the words of its button: the name of the action, or «Apri» where the thing is only seen. */
-export function todoActionLink(activity: TodoRouteSubject, hasPermission?: PermissionPredicate): { to: string; labelKey: string } | null {
+export function todoActionLink(activity: TodoRouteSubject, hasPermission?: PermissionPredicate): TodoActionLink | null {
   if (needsArrivalActions(activity)) {
     const to = buildRoute(ROUTE_MAP_BY_TYPE.CheckInArrivalFollowUp.route, activity, hasPermission);
-    return to ? { to, labelKey: 'checkInFollowUp.manageAccess' } : null;
+    return to ? { to, labelKey: 'checkInFollowUp.manageAccess', guide: 'checkin' } : null;
   }
   const ofItsType: TodoActionTarget | undefined =
     activity.activityType !== undefined && Object.hasOwn(ROUTE_MAP_BY_TYPE, activity.activityType)
@@ -437,14 +469,16 @@ export function todoActionLink(activity: TodoRouteSubject, hasPermission?: Permi
     const fallbacks = target.fallback === undefined ? [] : Array.isArray(target.fallback) ? target.fallback : [target.fallback as TodoRoute];
     for (const route of [target.route, ...fallbacks]) {
       const address = buildRoute(route, activity, hasPermission);
-      if (address) return { to: address, labelKey: route.view ? 'dashboard.todo.open' : labelKeyOf(activity, target === ofItsType) };
+      if (!address) continue;
+      if (route.view) return { to: address, labelKey: 'dashboard.todo.open' };
+      return { to: address, labelKey: labelKeyOf(activity, target === ofItsType), guide: guideOfActivity(activity) };
     }
   }
   return null;
 }
 
 // Types with words of their own, though the page is the one of their action.
-const LABELLED_TYPES: ReadonlySet<string> = new Set([...Object.keys(ROUTE_MAP_BY_TYPE), 'CleaningDue']);
+const LABELLED_TYPES: ReadonlySet<string> = new Set([...Object.keys(ROUTE_MAP_BY_TYPE), 'CleaningDue', 'RoutineTask']);
 
 function labelKeyOf(activity: TodoRouteSubject, ownPage: boolean): string {
   const type = activity.activityType;
@@ -478,8 +512,8 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
   if (aiAccess === false && activity.action === 'ApproveAiDraft') return null;
   if (sdiAccess === false && activity.action === 'CorrectInvoice') return null;
   const text = describeTodo(activity, { t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyNames });
-  const found = todoActionRoute(activity, hasPermission);
-  const route = found && pathOf(found);
+  const link = todoActionLink(activity, hasPermission);
+  const route = link && withGuide(pathOf(link.to), link.guide);
   const arrivalFollowUp = activity.activityType === 'CheckInArrivalFollowUp' || needsArrivalActions(activity);
   const actionLabel = arrivalFollowUp ? t('checkInFollowUp.manageAccess')
     : route?.startsWith(VERIFICATIONS_PATH) ? t('checkInFollowUp.openReview') : null;

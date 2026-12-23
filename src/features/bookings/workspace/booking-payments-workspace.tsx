@@ -40,7 +40,7 @@ export function BookingPaymentsWorkspace({ booking, money, onRecordPayment }: Pr
   const fiscalColumn = money.lines.some((line) => line.fiscalDocument !== undefined);
 
   return (
-    <div className="min-w-0 space-y-4" data-testid="booking-payments-workspace">
+    <div className="min-w-0 space-y-4" data-testid="booking-payments-workspace" data-guide="payment">
       <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <h2 className="text-base font-semibold">{t('bookingWorkspace.payments.owedTitle')}</h2>

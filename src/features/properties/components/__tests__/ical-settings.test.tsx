@@ -142,6 +142,17 @@ describe('IcalSettings (PC-11, PC-13)', () => {
       expect(screen.queryByText('Failure')).not.toBeInTheDocument();
     });
 
+    it('renders_FailedFeed_NamesItsSyncAsTheStepToTakeAndNotTheNewCalendar', async () => {
+      vi.mocked(propertyIcalApi.getFeeds).mockResolvedValue([airbnb, booking]);
+
+      renderSettings();
+
+      const [healthy, failed] = await feedRows();
+      expect(healthy.querySelector('[data-guide-step]')).toBeNull();
+      expect(failed.querySelector('[data-guide-step]')).toHaveTextContent('Sincronizza');
+      expect(failed.closest('[data-guide="ical"]')).not.toContainElement(document.querySelector('#property-ical-label'));
+    });
+
     it('renders_NoFeeds_ShowsTheEmptyState', async () => {
       vi.mocked(propertyIcalApi.getFeeds).mockResolvedValue([]);
 
