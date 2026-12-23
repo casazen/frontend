@@ -158,7 +158,7 @@ function Overview({ stats }: { stats: AdminOverview }) {
 
   if (phone) {
     return (
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5" data-testid="staff-dashboard-phone">
         {kpis}
         <section className="flex flex-col gap-2.5">
           <h2 className="mt-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('admin.staff.priority')}</h2>

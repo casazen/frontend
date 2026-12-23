@@ -23,7 +23,7 @@ interface HeaderProps {
 function StaffPhoneTitle() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  if (pathname === '/app/admin') return <span className="truncate">{t('nav.dashboard')}</span>;
+  if (pathname === '/app/admin') return <h1 className="truncate">{t('nav.dashboard')}</h1>;
   return (
     <>
       <div id={STAFF_PHONE_BAR_ID} className="flex min-w-0 flex-1 items-center gap-1 empty:hidden [&:not(:empty)+span]:hidden" />
