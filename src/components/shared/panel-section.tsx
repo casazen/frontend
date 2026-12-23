@@ -7,18 +7,22 @@ interface PanelSectionProps {
   action?: ReactNode;
   className?: string;
   testId?: string;
+  id?: string;
+  /** 2 where the card is a section of the page itself, 3 inside a panel. */
+  level?: 2 | 3;
 }
 
 /** A card with its title over a line, as the staff boards draw every block of a side panel and of a settings page. */
-export function PanelSection({ title, children, action, className, testId }: PanelSectionProps) {
+export function PanelSection({ title, children, action, className, testId, id: anchor, level = 3 }: PanelSectionProps) {
   const id = useId();
+  const Heading = level === 2 ? 'h2' : 'h3';
   return (
-    <section aria-labelledby={id} data-testid={testId} className="min-w-0 rounded-lg border bg-card text-card-foreground">
-      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3.5">
-        <h3 id={id} className="min-w-0 flex-1 text-base font-semibold leading-snug">{title}</h3>
+    <section aria-labelledby={id} data-testid={testId} id={anchor} tabIndex={anchor ? -1 : undefined} className="min-w-0 scroll-mt-24 rounded-lg border bg-card text-card-foreground">
+      <div className="flex flex-wrap items-center gap-2 border-b px-5 py-3.5 max-md:border-b-0 max-md:px-3.5 max-md:pb-0">
+        <Heading id={id} className="min-w-0 flex-1 font-sans text-base font-semibold leading-snug tracking-normal max-md:text-[15px]">{title}</Heading>
         {action}
       </div>
-      <div className={cn('space-y-3 px-5 py-4', className)}>{children}</div>
+      <div className={cn('space-y-3 px-5 py-4 max-md:px-3.5 max-md:pb-3.5 max-md:pt-2.5', className)}>{children}</div>
     </section>
   );
 }

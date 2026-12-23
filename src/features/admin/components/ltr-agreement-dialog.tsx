@@ -1,21 +1,17 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, Pencil, RefreshCw } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Pencil } from 'lucide-react';
+import { ErrorState } from '@/components/shared/error-state';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
+import { PanelSection } from '@/components/shared/panel-section';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { SkeletonLine } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
   COEFFICIENT_COMBINATIONS,
   DATA_COMPLETENESS_VALUES,
@@ -27,13 +23,13 @@ import {
   type UpdateRentBandInput,
 } from '@/api/ltr-reference-data.api';
 import { getProblemMessage } from '@/lib/api-errors';
-import { formatDate } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import type { DataCompleteness } from '@/types';
 import { LtrAuditTrail } from './ltr-audit-trail';
 import { LTR_AGREEMENTS_KEY, ltrAgreementKey, ltrAuditKey } from '../lib/ltr-query-keys';
 
-const SELECT_CLASS =
-  'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm disabled:opacity-50';
+const FIELD_GRID = 'grid gap-3.5 md:grid-cols-2';
+const SUB_FASCE = [1, 2, 3];
 
 type NumericRule = Exclude<keyof AgreementRules, 'coefficientCombination' | 'subFascia3QualifyingTypeDElements'>;
 
@@ -93,40 +89,40 @@ const BAND_VALUES = [
 
 interface Props {
   agreementId: string;
+  comune: string;
   onClose: () => void;
 }
 
-export function LtrAgreementDialog({ agreementId, onClose }: Props) {
+export function LtrAgreementDialog({ agreementId, comune, onClose }: Props) {
   const { t } = useTranslation();
+  const formId = useId();
+  const queryClient = useQueryClient();
   const detail = useQuery({
     queryKey: ltrAgreementKey(agreementId),
     queryFn: () => ltrReferenceDataApi.getAgreement(agreementId),
   });
+  const save = useMutation({
+    mutationFn: (input: UpdateAgreementInput) => ltrReferenceDataApi.updateAgreement(agreementId, input),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(ltrAgreementKey(agreementId), updated);
+      void queryClient.invalidateQueries({ queryKey: LTR_AGREEMENTS_KEY });
+      void queryClient.invalidateQueries({ queryKey: ltrAuditKey(agreementId) });
+      toast.success(t('ltrReferenceData.toast.saved'));
+    },
+    onError: (error) => toast.error(getProblemMessage(error, t) ?? t('ltrReferenceData.toast.saveFailed')),
+  });
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {detail.data ? t('ltrReferenceData.agreement.title', { comune: detail.data.comune }) : t('ltrReferenceData.agreement.loading')}
-          </DialogTitle>
-          <DialogDescription>{t('ltrReferenceData.agreement.description')}</DialogDescription>
-        </DialogHeader>
-        {detail.isLoading && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
-        {detail.isError && (
-          <div className="space-y-2" role="alert">
-            <p className="text-sm text-destructive">
-              {getProblemMessage(detail.error, t) ?? t('ltrReferenceData.loadError')}
-            </p>
-            <Button type="button" variant="outline" size="sm" onClick={() => void detail.refetch()}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              {t('ltrReferenceData.retry')}
-            </Button>
-          </div>
-        )}
-        {detail.data && <AgreementEditor key={detail.data.updatedAt ?? 'new'} agreement={detail.data} onClose={onClose} />}
-      </DialogContent>
-    </Dialog>
+    <ListPanel open onOpenChange={(open) => !open && onClose()} testId="ltr-agreement-panel"
+      eyebrow={t('ltrReferenceData.agreement.title')} title={comune} description={t('ltrReferenceData.agreement.description')}
+      footer={<>
+        <Button type="button" size="sm" variant="outline" className="max-md:min-h-12 pointer-coarse:min-h-11" onClick={onClose}>{t('ltrReferenceData.close')}</Button>
+        <Button type="submit" form={formId} size="sm" variant="ink" className="max-md:min-h-12 pointer-coarse:min-h-11" disabled={!detail.data} loading={save.isPending}>{t('ltrReferenceData.save')}</Button>
+      </>}>
+      {detail.isLoading && <SkeletonLine lines={6} label={t('shared.loading.defaultMessage')} />}
+      {detail.isError && <ErrorState title={t('ltrReferenceData.loadError')} error={detail.error} onRetry={() => void detail.refetch()} />}
+      {detail.data && <AgreementEditor key={detail.data.updatedAt ?? 'new'} agreement={detail.data} formId={formId} onSave={(input) => save.mutate(input)} />}
+    </ListPanel>
   );
 }
 
@@ -146,235 +142,131 @@ function toInput(agreement: AdminAgreementDetail): UpdateAgreementInput {
   };
 }
 
-function AgreementEditor({ agreement, onClose }: { agreement: AdminAgreementDetail; onClose: () => void }) {
+function AgreementEditor({ agreement, formId, onSave }: { agreement: AdminAgreementDetail; formId: string; onSave: (input: UpdateAgreementInput) => void }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const [form, setForm] = useState<UpdateAgreementInput>(() => toInput(agreement));
-
-  const save = useMutation({
-    mutationFn: (input: UpdateAgreementInput) => ltrReferenceDataApi.updateAgreement(agreement.id, input),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(ltrAgreementKey(agreement.id), updated);
-      void queryClient.invalidateQueries({ queryKey: LTR_AGREEMENTS_KEY });
-      void queryClient.invalidateQueries({ queryKey: ltrAuditKey(agreement.id) });
-      toast.success(t('ltrReferenceData.toast.saved'));
-    },
-    onError: (error) => toast.error(getProblemMessage(error, t) ?? t('ltrReferenceData.toast.saveFailed')),
-  });
 
   const set = <K extends keyof UpdateAgreementInput>(key: K, value: UpdateAgreementInput[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   return (
-    <div className="space-y-6">
-    <form
-      className="space-y-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate({
-          ...form,
-          sourceUrl: form.sourceUrl?.trim() || null,
-          expiresAt: form.expiresAt || null,
-          expiryNote: form.expiryNote?.trim() || null,
-          subFascia3QualifyingTypeDElements: form.subFascia3QualifyingTypeDElements?.trim() || null,
-        });
-      }}
-    >
-      <section className="grid gap-4 sm:grid-cols-2">
-        <p className="text-sm text-muted-foreground sm:col-span-2" data-testid="ltr-agreement-verification">
-          {agreement.lastVerifiedAt
-            ? t('ltrReferenceData.lastVerified', {
-                date: formatDate(agreement.lastVerifiedAt),
-                source: agreement.verificationSource ?? '—',
-              })
-            : t('ltrReferenceData.neverVerified')}
-        </p>
-        <div className="space-y-1">
-          <Label htmlFor="ltr-completeness">{t('ltrReferenceData.fields.dataCompleteness')}</Label>
-          <select
-            id="ltr-completeness"
-            className={SELECT_CLASS}
-            value={form.dataCompleteness}
-            onChange={(e) => set('dataCompleteness', e.target.value as DataCompleteness)}
-          >
-            {DATA_COMPLETENESS_VALUES.map((value) => (
-              <option key={value} value={value}>
-                {t(`ltrReferenceData.completeness.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="ltr-source-url">{t('ltrReferenceData.fields.sourceUrl')}</Label>
-          <Input
-            id="ltr-source-url"
-            type="url"
-            value={form.sourceUrl ?? ''}
-            onChange={(e) => set('sourceUrl', e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="ltr-expires-at">{t('ltrReferenceData.fields.expiresAt')}</Label>
-          <Input
-            id="ltr-expires-at"
-            type="date"
-            value={form.expiresAt ?? ''}
-            onChange={(e) => set('expiresAt', e.target.value || null)}
-          />
-        </div>
-        <div className="flex items-center gap-2 pt-6">
-          <Checkbox
-            id="ltr-remains-in-force"
-            checked={form.remainsInForceUntilReplaced}
-            onCheckedChange={(v) => set('remainsInForceUntilReplaced', v === true)}
-          />
-          <Label htmlFor="ltr-remains-in-force">{t('ltrReferenceData.fields.remainsInForceUntilReplaced')}</Label>
-        </div>
-        <div className="space-y-1 sm:col-span-2">
-          <Label htmlFor="ltr-expiry-note">{t('ltrReferenceData.fields.expiryNote')}</Label>
-          <Textarea
-            id="ltr-expiry-note"
-            value={form.expiryNote ?? ''}
-            maxLength={500}
-            onChange={(e) => set('expiryNote', e.target.value)}
-          />
-        </div>
-      </section>
-
-      {RULE_GROUPS.map((group) => (
-        <section key={group.titleKey} className="space-y-2">
-          <h3 className="text-sm font-medium">{t(group.titleKey)}</h3>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {group.fields.map((field) => (
-              <div key={field} className="space-y-1">
-                <Label htmlFor={`ltr-rule-${field}`}>{t(`ltrReferenceData.rules.${field}`)}</Label>
-                <Input
-                  id={`ltr-rule-${field}`}
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={String(form[field])}
-                  onChange={(e) => set(field, Number(e.target.value))}
-                />
-              </div>
-            ))}
-            {group.titleKey === 'ltrReferenceData.rules.subFasceTitle' && (
-              <div className="space-y-1">
-                <Label htmlFor="ltr-rule-qualifying-d">{t('ltrReferenceData.rules.subFascia3QualifyingTypeDElements')}</Label>
-                <Input
-                  id="ltr-rule-qualifying-d"
-                  value={form.subFascia3QualifyingTypeDElements ?? ''}
-                  maxLength={100}
-                  onChange={(e) => set('subFascia3QualifyingTypeDElements', e.target.value)}
-                />
-              </div>
-            )}
-            {group.titleKey === 'ltrReferenceData.rules.coefficientsTitle' && (
-              <div className="space-y-1">
-                <Label htmlFor="ltr-rule-combination">{t('ltrReferenceData.rules.coefficientCombination')}</Label>
-                <select
-                  id="ltr-rule-combination"
-                  className={SELECT_CLASS}
-                  value={form.coefficientCombination}
-                  onChange={(e) =>
-                    set('coefficientCombination', e.target.value as UpdateAgreementInput['coefficientCombination'])
-                  }
-                >
-                  {COEFFICIENT_COMBINATIONS.map((value) => (
-                    <option key={value} value={value}>
-                      {t(`ltrReferenceData.combination.${value}`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+    <div className="space-y-3.5">
+      <form
+        id={formId}
+        className="space-y-3.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSave({
+            ...form,
+            sourceUrl: form.sourceUrl?.trim() || null,
+            expiresAt: form.expiresAt || null,
+            expiryNote: form.expiryNote?.trim() || null,
+            subFascia3QualifyingTypeDElements: form.subFascia3QualifyingTypeDElements?.trim() || null,
+          });
+        }}
+      >
+        <PanelSection title={t('ltrReferenceData.agreement.dataTitle')}>
+          <p className="text-[13px] text-muted-foreground" data-testid="ltr-agreement-verification">
+            {agreement.lastVerifiedAt
+              ? t('ltrReferenceData.lastVerified', {
+                  date: formatDate(agreement.lastVerifiedAt),
+                  source: agreement.verificationSource ?? '—',
+                })
+              : t('ltrReferenceData.neverVerified')}
+          </p>
+          <div className={FIELD_GRID}>
+            <Field label={t('ltrReferenceData.fields.dataCompleteness')}>
+              <Select id="ltr-completeness" className="min-h-11" value={form.dataCompleteness} onChange={(e) => set('dataCompleteness', e.target.value as DataCompleteness)}>
+                {DATA_COMPLETENESS_VALUES.map((value) => <option key={value} value={value}>{t(`ltrReferenceData.completeness.${value}`)}</option>)}
+              </Select>
+            </Field>
+            <Field label={t('ltrReferenceData.fields.expiresAt')}>
+              <Input id="ltr-expires-at" type="date" className="min-h-11" value={form.expiresAt ?? ''} onChange={(e) => set('expiresAt', e.target.value || null)} />
+            </Field>
+            <Field label={t('ltrReferenceData.fields.sourceUrl')} className="md:col-span-2">
+              <Input id="ltr-source-url" type="url" className="min-h-11" value={form.sourceUrl ?? ''} onChange={(e) => set('sourceUrl', e.target.value)} />
+            </Field>
+            <label className="flex min-h-9 cursor-pointer items-center gap-3 text-sm md:col-span-2 pointer-coarse:min-h-11">
+              <input type="checkbox" className="size-4.5 shrink-0 accent-(--ink-700)" checked={form.remainsInForceUntilReplaced} onChange={(e) => set('remainsInForceUntilReplaced', e.target.checked)} />
+              {t('ltrReferenceData.fields.remainsInForceUntilReplaced')}
+            </label>
+            <Field label={t('ltrReferenceData.fields.expiryNote')} className="md:col-span-2">
+              <Textarea id="ltr-expiry-note" rows={2} value={form.expiryNote ?? ''} maxLength={500} onChange={(e) => set('expiryNote', e.target.value)} />
+            </Field>
           </div>
-        </section>
-      ))}
+        </PanelSection>
 
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>
-          {t('ltrReferenceData.close')}
-        </Button>
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {t('ltrReferenceData.save')}
-        </Button>
-      </DialogFooter>
-    </form>
-    <BandsTable agreement={agreement} />
-    <LtrAuditTrail entityId={agreement.id} />
+        {RULE_GROUPS.map((group) => (
+          <PanelSection key={group.titleKey} title={t(group.titleKey)}>
+            <div className={cn(FIELD_GRID, 'items-end')}>
+              {group.fields.map((field) => (
+                <Field key={field} label={t(`ltrReferenceData.rules.${field}`)}>
+                  <Input id={`ltr-rule-${field}`} type="number" min={0} step="0.01" className="min-h-11" value={String(form[field])} onChange={(e) => set(field, Number(e.target.value))} />
+                </Field>
+              ))}
+              {group.titleKey === 'ltrReferenceData.rules.subFasceTitle' && (
+                <Field label={t('ltrReferenceData.rules.subFascia3QualifyingTypeDElements')}>
+                  <Input id="ltr-rule-qualifying-d" className="min-h-11" value={form.subFascia3QualifyingTypeDElements ?? ''} maxLength={100} onChange={(e) => set('subFascia3QualifyingTypeDElements', e.target.value)} />
+                </Field>
+              )}
+              {group.titleKey === 'ltrReferenceData.rules.coefficientsTitle' && (
+                <Field label={t('ltrReferenceData.rules.coefficientCombination')}>
+                  <Select id="ltr-rule-combination" className="min-h-11" value={form.coefficientCombination} onChange={(e) => set('coefficientCombination', e.target.value as UpdateAgreementInput['coefficientCombination'])}>
+                    {COEFFICIENT_COMBINATIONS.map((value) => <option key={value} value={value}>{t(`ltrReferenceData.combination.${value}`)}</option>)}
+                  </Select>
+                </Field>
+              )}
+            </div>
+          </PanelSection>
+        ))}
+      </form>
+      <Bands agreement={agreement} />
+      <LtrAuditTrail entityId={agreement.id} />
     </div>
   );
 }
 
-function BandsTable({ agreement }: { agreement: AdminAgreementDetail }) {
+function Bands({ agreement }: { agreement: AdminAgreementDetail }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<string | null>(null);
 
   return (
-    <section className="space-y-2">
-      <h3 className="text-sm font-medium">{t('ltrReferenceData.bands.title')}</h3>
+    <PanelSection title={t('ltrReferenceData.bands.title')}>
       {agreement.bands.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('ltrReferenceData.bands.empty')}</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b bg-muted/40 text-left">
-                <th className="px-2 py-2">{t('ltrReferenceData.bands.zone')}</th>
-                <th className="px-2 py-2">{t('ltrReferenceData.bands.surface')}</th>
-                <th className="px-2 py-2">{t('ltrReferenceData.bands.subFascia', { n: 1 })}</th>
-                <th className="px-2 py-2">{t('ltrReferenceData.bands.subFascia', { n: 2 })}</th>
-                <th className="px-2 py-2">{t('ltrReferenceData.bands.subFascia', { n: 3 })}</th>
-                <th className="px-2 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {agreement.bands.map((band) =>
-                editing === band.id ? (
-                  <BandEditRow key={band.id} agreementId={agreement.id} band={band} onDone={() => setEditing(null)} />
-                ) : (
-                  <tr key={band.id} className="border-b last:border-0" data-testid="ltr-band">
-                    <td className="px-2 py-2">
-                      {band.zoneName}
-                      {band.cadastralSheets && (
-                        <span className="block text-muted-foreground">
-                          {t('ltrReferenceData.bands.sheets', { sheets: band.cadastralSheets })}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-2 py-2">
-                      {band.maxSqm == null
+        <ul className="divide-y">
+          {agreement.bands.map((band) => (
+            <li key={band.id} className="py-2.5 first:pt-0 last:pb-0" data-testid={editing === band.id ? 'ltr-band-edit' : 'ltr-band'}>
+              {editing === band.id ? (
+                <BandEditor agreementId={agreement.id} band={band} onDone={() => setEditing(null)} />
+              ) : (
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1 text-[13px]">
+                    <p className="font-semibold">
+                      {band.zoneName} · {band.maxSqm == null
                         ? t('leases.canoneConcordato.bandOver', { min: band.minSqm })
                         : t('leases.canoneConcordato.bandBetween', { min: band.minSqm, max: band.maxSqm })}
-                    </td>
-                    <td className="px-2 py-2">{band.subFascia1MinEurSqmYear}–{band.subFascia1MaxEurSqmYear}</td>
-                    <td className="px-2 py-2">{band.subFascia2MinEurSqmYear}–{band.subFascia2MaxEurSqmYear}</td>
-                    <td className="px-2 py-2">{band.subFascia3MinEurSqmYear}–{band.subFascia3MaxEurSqmYear}</td>
-                    <td className="px-2 py-2 text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t('ltrReferenceData.bands.edit')}
-                        onClick={() => setEditing(band.id)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ),
+                    </p>
+                    {band.cadastralSheets && <p className="text-xs text-muted-foreground">{t('ltrReferenceData.bands.sheets', { sheets: band.cadastralSheets })}</p>}
+                    <p className="text-xs text-muted-foreground">
+                      {SUB_FASCE.map((n) => `${t('ltrReferenceData.bands.subFascia', { n })}: ${band[BAND_VALUES[(n - 1) * 2]]}–${band[BAND_VALUES[(n - 1) * 2 + 1]]}`).join(' · ')}
+                    </p>
+                  </div>
+                  <Button type="button" variant="ghost" size="icon" className="size-9 shrink-0 pointer-coarse:size-11" aria-label={`${t('ltrReferenceData.bands.edit')} ${band.zoneName}`} onClick={() => setEditing(band.id)}>
+                    <Pencil className="size-4" aria-hidden="true" />
+                  </Button>
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+    </PanelSection>
   );
 }
 
-function BandEditRow({ agreementId, band, onDone }: { agreementId: string; band: AdminRentBand; onDone: () => void }) {
+function BandEditor({ agreementId, band, onDone }: { agreementId: string; band: AdminRentBand; onDone: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [value, setValue] = useState<UpdateRentBandInput>(() => ({
@@ -402,59 +294,44 @@ function BandEditRow({ agreementId, band, onDone }: { agreementId: string; band:
     onError: (error) => toast.error(getProblemMessage(error, t) ?? t('ltrReferenceData.toast.saveFailed')),
   });
 
-  const numberInput = (key: keyof UpdateRentBandInput, label: string, nullable = false) => (
-    <Input
-      aria-label={label}
-      type="number"
-      min={0}
-      step="0.01"
-      className="h-8 w-20"
-      value={value[key] == null ? '' : String(value[key])}
-      onChange={(e) =>
-        setValue((current) => ({
-          ...current,
-          [key]: e.target.value === '' && nullable ? null : Number(e.target.value),
-        }))
-      }
-    />
+  const numberField = (key: keyof UpdateRentBandInput, label: string, nullable = false) => (
+    <Field key={key} label={label}>
+      <Input
+        type="number"
+        min={0}
+        step="0.01"
+        className="min-h-11"
+        value={value[key] == null ? '' : String(value[key])}
+        onChange={(e) =>
+          setValue((current) => ({
+            ...current,
+            [key]: e.target.value === '' && nullable ? null : Number(e.target.value),
+          }))
+        }
+      />
+    </Field>
   );
 
   return (
-    <tr className="border-b bg-muted/20" data-testid="ltr-band-edit">
-      <td className="space-y-1 px-2 py-2">
-        <Input
-          aria-label={t('ltrReferenceData.bands.zone')}
-          className="h-8"
-          value={value.zoneName}
-          maxLength={100}
-          onChange={(e) => setValue((current) => ({ ...current, zoneName: e.target.value }))}
-        />
-        <Textarea
-          aria-label={t('ltrReferenceData.bands.sheetsLabel')}
-          className="min-h-8 text-xs"
-          value={value.cadastralSheets ?? ''}
-          maxLength={200}
-          onChange={(e) => setValue((current) => ({ ...current, cadastralSheets: e.target.value || null }))}
-        />
-      </td>
-      <td className="space-y-1 px-2 py-2">
-        {numberInput('minSqm', t('ltrReferenceData.bands.minSqm'))}
-        {numberInput('maxSqm', t('ltrReferenceData.bands.maxSqm'), true)}
-      </td>
-      {[1, 2, 3].map((n) => (
-        <td key={n} className="space-y-1 px-2 py-2">
-          {numberInput(BAND_VALUES[(n - 1) * 2], t('ltrReferenceData.bands.min', { n }))}
-          {numberInput(BAND_VALUES[(n - 1) * 2 + 1], t('ltrReferenceData.bands.max', { n }))}
-        </td>
-      ))}
-      <td className="space-y-1 px-2 py-2 text-right">
-        <Button type="button" size="sm" disabled={save.isPending} onClick={() => save.mutate(value)}>
-          {t('ltrReferenceData.save')}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-          {t('ltrReferenceData.cancel')}
-        </Button>
-      </td>
-    </tr>
+    <div className="space-y-3">
+      <div className={cn(FIELD_GRID, 'max-md:grid-cols-2')}>
+        <Field label={t('ltrReferenceData.bands.zone')} className="col-span-2">
+          <Input className="min-h-11" value={value.zoneName} maxLength={100} onChange={(e) => setValue((current) => ({ ...current, zoneName: e.target.value }))} />
+        </Field>
+        <Field label={t('ltrReferenceData.bands.sheetsLabel')} className="col-span-2">
+          <Textarea rows={2} value={value.cadastralSheets ?? ''} maxLength={200} onChange={(e) => setValue((current) => ({ ...current, cadastralSheets: e.target.value || null }))} />
+        </Field>
+        {numberField('minSqm', t('ltrReferenceData.bands.minSqm'))}
+        {numberField('maxSqm', t('ltrReferenceData.bands.maxSqm'), true)}
+        {SUB_FASCE.map((n) => [
+          numberField(BAND_VALUES[(n - 1) * 2], t('ltrReferenceData.bands.min', { n })),
+          numberField(BAND_VALUES[(n - 1) * 2 + 1], t('ltrReferenceData.bands.max', { n })),
+        ])}
+      </div>
+      <div className="flex justify-end gap-2">
+        <Button type="button" size="sm" variant="outline" className="pointer-coarse:min-h-11" onClick={onDone}>{t('ltrReferenceData.cancel')}</Button>
+        <Button type="button" size="sm" variant="ink" className="pointer-coarse:min-h-11" loading={save.isPending} onClick={() => save.mutate(value)}>{t('ltrReferenceData.bands.save')}</Button>
+      </div>
+    </div>
   );
 }

@@ -1,17 +1,21 @@
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/shared/error-state';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PanelSection } from '@/components/shared/panel-section';
+import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { FEATURE_FLAGS_QUERY_KEY } from '@/contexts/feature-flags-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { cn } from '@/lib/utils';
+
+const FIRST_ROWS = 8;
 
 export function FlagsCard() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { flags, isLoading, isError } = useFeatureFlags();
+  const [all, setAll] = useState(false);
 
   if (isError) {
     return (
@@ -23,45 +27,46 @@ export function FlagsCard() {
     );
   }
 
-  const entries = Object.entries(flags).sort(([a], [b]) => a.localeCompare(b));
+  const entries = Object.entries(flags).sort(([a, aOn], [b, bOn]) => Number(bOn) - Number(aOn) || a.localeCompare(b));
   const enabled = entries.filter(([, on]) => on).length;
+  const shown = all ? entries : entries.slice(0, FIRST_ROWS);
 
   return (
-    <Card data-testid="admin-integrations-flags">
-      <CardHeader className="space-y-1">
-        <CardTitle aria-level={2}>{t('admin.integrations.flags.title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('admin.integrations.flags.description')}</p>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {isLoading ? (
-          <SkeletonLine lines={4} label={t('admin.integrations.flags.loading')} />
-        ) : (
-          <>
-            <p className="text-sm">{t('admin.integrations.flags.summary', { enabled, total: entries.length })}</p>
-            <Accordion type="multiple" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] items-start gap-2">
-              {entries.map(([name, on]) => {
-                const status = on ? t('admin.integrations.flags.on') : t('admin.integrations.flags.off');
-                return (
-                  <AccordionItem key={name} value={name} className="rounded-lg border data-[state=open]:border-primary/50">
-                    <AccordionTrigger
-                      aria-label={`${name} ${status}`}
-                      className="min-h-11 min-w-0 cursor-pointer gap-2 px-3 py-2 text-sm font-normal hover:bg-muted/50"
-                    >
-                      <code className="min-w-0 flex-1 [overflow-wrap:anywhere]">{name}</code>
-                      <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', on ? 'bg-success-soft text-success-foreground' : 'bg-muted text-muted-foreground')}>
-                        {status}
-                      </span>
-                    </AccordionTrigger>
-                    <AccordionContent className="px-3 pb-3 text-sm leading-relaxed text-muted-foreground">
-                      <p>{t([`admin.integrations.flags.details.${name}`, 'admin.integrations.flags.unavailable'])}</p>
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
-            </Accordion>
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <PanelSection level={2} title={t('admin.integrations.flags.title')} testId="admin-integrations-flags">
+      {isLoading ? (
+        <SkeletonLine lines={4} label={t('admin.integrations.flags.loading')} />
+      ) : (
+        <>
+          <p className="text-[13px]">{t('admin.integrations.flags.summary', { enabled, total: entries.length })}</p>
+          <ul className="divide-y border-t max-md:rounded-lg max-md:border">
+            {shown.map(([name, on]) => {
+              const key = name.charAt(0).toUpperCase() + name.slice(1);
+              return (
+                <li key={name} className="flex items-center gap-3 py-2.5 max-md:px-3">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <p className="text-[13px] font-semibold max-md:text-sm">{key}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {t([`admin.integrations.flags.details.${name}`, 'admin.integrations.flags.unavailable'])} <code className="font-mono max-md:hidden">Features__{key}</code>
+                    </p>
+                  </div>
+                  {on ? (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success-border bg-success-soft px-2 py-0.5 text-xs font-semibold text-success-foreground">
+                      <Check className="size-3" aria-hidden="true" />{t('admin.integrations.flags.on')}
+                    </span>
+                  ) : (
+                    <span className="inline-flex shrink-0 rounded-full border bg-muted px-2 py-0.5 text-xs font-semibold">{t('admin.integrations.flags.off')}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {entries.length > FIRST_ROWS && (
+            <Button type="button" variant="outline" size="sm" className="max-md:min-h-12 max-md:w-full pointer-coarse:min-h-11" aria-expanded={all} onClick={() => setAll(value => !value)}>
+              {t(all ? 'admin.integrations.flags.showLess' : 'admin.integrations.flags.showAll', { total: entries.length })}
+            </Button>
+          )}
+        </>
+      )}
+    </PanelSection>
   );
 }

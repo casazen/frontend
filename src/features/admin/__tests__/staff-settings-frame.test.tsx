@@ -42,6 +42,14 @@ describe('StaffSettingsFrame', () => {
     expect(within(menu).getByRole('link', { name: /Dati normativi affitti lunghi/ })).toHaveTextContent('Solo uso interno');
   });
 
+  it('StaffSettingsFrame_ListWithoutRoomForTheMenu_OpensTheChosenPage', () => {
+    renderAt('/app/admin/compliance/tax-rates', <StaffSettingsFrame><p>Pagina</p></StaffSettingsFrame>);
+    const select = screen.getByRole('combobox', { name: 'Impostazioni' });
+    expect(select).toHaveValue('/app/admin/compliance/tax-rates');
+    fireEvent.change(select, { target: { value: '/app/admin/compliance/istat-regions' } });
+    expect(select).toHaveValue('/app/admin/compliance/istat-regions');
+  });
+
   it('StaffSettingsFrame_PageOutsideTheSettings_IsUnchanged', () => {
     renderAt('/app/admin/users', <StaffSettingsFrame><p>Utenti</p></StaffSettingsFrame>);
     expect(screen.queryByTestId('staff-settings-frame')).not.toBeInTheDocument();

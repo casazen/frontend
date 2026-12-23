@@ -969,6 +969,11 @@
     "generating": "Generating and comparing scenarios…",
     "exampleDetail": "{{channel}} · {{status}} · {{nights}} nights · {{guests}} guests",
     "usage": "{{tokens}} tokens · {{milliseconds}} ms",
+    "yes": "Yes",
+    "no": "No",
+    "scenarioNumber": "Scenario {{number}}",
+    "removeScenario": "Remove scenario {{number}}",
+    "detail": "Detail by scenario",
     "title": "AI Agents playground",
     "description": "Refine preset agents with synthetic stays. Compare decisions, tokens and response times before publishing.",
     "forbidden": "This playground is reserved for the authorized super admin.",
@@ -2143,6 +2148,10 @@
     "statusUpdateError": "Could not update activity status."
   },
   "admin": {
+    "register": {
+      "actions": "Actions",
+      "actionsOn": "Actions on {{name}}"
+    },
     "draft": {
       "retry": "Retry",
       "new": "New invoice",
@@ -2254,7 +2263,6 @@
     "sdiService": {
       "proQuota": "Pro must include more documents than Business.",
       "proPrice": "The Pro fee must exceed the Business fee.",
-      "hostPlan": "Hosts and property managers",
       "supplierPlans": "Supplier plans",
       "supplierHint": "Business and Pro include SDI submission for an Italian VAT number. Set the monthly fee excluding VAT, included documents and recurring Stripe price ID for each plan. Free and Smart allow XML export.",
       "supplierBusinessPrice": "Business · monthly fee (€)",
@@ -2286,7 +2294,7 @@
       "enableLive": "Enable live customer submissions",
       "enableHint": "Save to apply your choice. Each issuer needs a subscription and a mandate. XML export remains available when the service is paused.",
       "retest": "Changing the token pauses submissions. Save and test the connection again.",
-      "pricing": "Pricing and costs",
+      "pricing": "Prices for hosts and managers",
       "pricingHint": "Set the monthly fee per VAT number and top-ups valid for the month of purchase. Enter amounts in euros excluding VAT.",
       "monthlyPrice": "Monthly fee (€)",
       "monthlyDocuments": "Documents per month",
@@ -2307,7 +2315,14 @@
       "loadError": "Unable to load issuers.",
       "noIssuers": "No issuers registered.",
       "activated": "VAT ••••{{suffix}} · Activated on {{date}}",
-      "sent": "Monthly submissions · {{used}}",
+      "disabledTitle": "Service turned off",
+      "issuerMissingTitle": "CasaZen issuer missing",
+      "conflictTitle": "Save conflict",
+      "issuer": "Issuer",
+      "status": "Status",
+      "sentShort_one": "{{count}} submission",
+      "sentShort_other": "{{count}} submissions",
+      "revokeShort": "Revoke…",
       "revokeFor": "Revoke authorisation for {{name}}, VAT number ending in {{suffix}}",
       "revoke": "Revoke authorisation",
       "revokeHint": "You will stop submissions for {{name}} and the VAT number ending in {{suffix}}. The subscription stays active and previous submissions remain unchanged."
@@ -2322,8 +2337,9 @@
       "sandboxHint": "Use an Openapi sandbox token and test data. Simulations have no fiscal value.",
       "live": "Production environment",
       "liveHint": "Confirmed invoices go to SDI through Openapi. Check numbering before enabling submission.",
-      "savedStatus": "Saved configuration status",
+      "savedStatus": "Saved status",
       "complete": "Complete",
+      "verified": "Verified",
       "pending": "Pending",
       "issuer": "Issuer",
       "connection": "Openapi connection",
@@ -2356,6 +2372,8 @@
       "hasToken": "Token saved. Leave the field blank to keep it or enter a new token to replace it.",
       "tokenHint": "Paste the SDI service token for this environment. It stays hidden once saved.",
       "clearToken": "Remove the saved token and disable submission",
+      "clearTokenPending": "When you save, the token is removed and sending is turned off.",
+      "keepToken": "Keep the saved token",
       "environmentChanged": "The environment changed. Enter a new token and repeat the test.",
       "saveBeforeTest": "Save changes before running the test.",
       "completeBeforeTest": "Complete the issuer details and save the token to test the connection.",
@@ -2365,7 +2383,7 @@
       "email": "Business email",
       "consent": "I authorise service activation for this VAT number and accept any charges under the Openapi contract.",
       "confirmActivation": "Confirm activation",
-      "dispatch": "Preservation and submission",
+      "dispatch": "Submissions to SDI",
       "preservation": "Compliant preservation",
       "preservationHint": "Choose a service for CasaZen invoices. Saving your selection does not activate a paid service.",
       "externalHint": "You confirm that you already use an external preservation service. Arrange the deposit of XML files and receipts with that provider.",
@@ -2459,6 +2477,19 @@
       }
     },
     "guide": {
+      "shortGroups": {
+        "support": "Members, plan and help requests.",
+        "suppliers": "Status, history and disputes.",
+        "fiscal": "Separate from the customers’ SDI service.",
+        "rules": "CIN and local rules.",
+        "operations": "Jobs and integrations.",
+        "content": "Preview before publishing."
+      },
+      "openPage": "Go to the page",
+      "open": "Open",
+      "topics": "Topics",
+      "short": "Guide",
+      "description": "How to work in each area of the console.",
       "title": "Staff console guide",
       "users": "Host and Agency indicate workspace type. Owner and Admin apply to the workspace. Super admin manages the platform. Users can also be suppliers.",
       "workspaces": "Find the workspace and open Manage. Check its plan and subscription status. Contract restrictions apply to Stripe-managed subscriptions.",
@@ -2466,7 +2497,7 @@
       "failed": "When the outcome is uncertain, select Find on Openapi before trying again. For a rejection, review the reason and correct the draft. If delivery fails, notify the customer.",
       "review": "Review VAT and record the decision in the draft. If the invoice was issued outside CasaZen, open the record and select Record external issue before creating a draft.",
       "jobs": "Check the latest run of each system job. Open Settings for integrations, AI configuration and the demo environment.",
-      "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check again. In Active features, open a feature to see what it does without changing its status."
+      "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check. In Active features, read what each feature does and whether it is on: its status cannot be changed from here."
     },
     "billing": {
       "title": "Billing and SDI",
@@ -2995,7 +3026,8 @@
       "keyHelp": "The key is not shown again after you save it.",
       "deepSeekWarning": "DeepSeek processes prompts in China. Turning it on adds it to the subprocessors. Do it only after the transfer basis has been decided.",
       "transferWarning": "Prompts leave CasaZen for the provider you choose, which is added to the subprocessor list. Location and transfer basis stay incomplete until you set them on the server.",
-      "clearKey": "Remove the key saved in this panel",
+      "keepKey": "Keep the saved key",
+      "clearKeyPending": "When you save, the key saved in this panel is removed.",
       "save": "Save provider"
     },
     "jobs": {
@@ -3018,12 +3050,16 @@
       "description": "The platform’s showcase and test data.",
       "unavailableTitle": "Unavailable",
       "unavailable": "This installation is production: demo mode does not exist here.",
-      "enabled": "Demo mode on",
-      "disabled": "Demo mode off",
-      "template": "Template {{version}}",
-      "lastReset": "Last reset: {{when}}",
-      "neverReset": "The showcase has not been created yet.",
-      "showcaseCount": "{{count}} demo listings on file",
+      "statusTitle": "Demo status",
+      "mode": "Demo mode",
+      "on": "On",
+      "off": "Off",
+      "templateLabel": "Template",
+      "lastResetLabel": "Last reset",
+      "showcaseLabel": "Showcase listings",
+      "orgHint": "The actions apply to this organization only.",
+      "verificationTitle": "Photo check",
+      "neverReset": "Never created",
       "orgLabel": "Organization",
       "orgPlaceholder": "Choose an organization",
       "apply": "Fill test compliance",
@@ -3037,7 +3073,6 @@
       "confirmPlaceholder": "RESET",
       "cancel": "Cancel",
       "loadError": "The demo environment could not be loaded.",
-      "retry": "Retry",
       "applyDone": "Published {{published}} listings. Test data written on {{filled}}.",
       "resetDone": "Showcase rebuilt: {{created}} listings, {{removed}} previous ones removed.",
       "actionError": "The operation failed.",
@@ -3431,6 +3466,9 @@
       }
     },
     "profile": {
+      "superAdmin": "Super admin",
+      "name": "Name",
+      "account": "Account",
       "title": "Profile",
       "description": "Account information and API testing tools."
     },
@@ -3821,26 +3859,28 @@
       },
       "checks": {
         "database": "Database",
-        "hangfire": "Job queues (Hangfire)",
-        "dbConnections": "Database connections",
-        "email": "Email (Resend)",
+        "hangfire": "Hangfire",
+        "dbConnections": "DB connections",
+        "email": "Email Resend",
         "storage": "File storage",
-        "stripe": "Payments (Stripe)",
-        "einvoicing": "E-invoicing (SDI)",
+        "stripe": "Stripe",
+        "einvoicing": "SDI",
         "biometrics": "Identity verification",
-        "auth0": "Sign-in (Auth0)",
-        "vercel": "Domains (Vercel)",
-        "apiUrl": "Public API address",
+        "auth0": "Auth0",
+        "vercel": "Vercel",
+        "apiUrl": "API address",
         "legal": "Legal documents",
-        "comuni": "ISTAT municipalities list",
-        "social": "Social publishing"
+        "comuni": "ISTAT municipalities",
+        "social": "Social"
       },
       "health": {
         "title": "Outside services",
         "description": "Status updates every minute. Select How to fix next to an alert for AI guidance.",
         "interval": "Status updates every minute.",
         "details": "Technical details",
-        "refresh": "Refresh",
+        "refresh": "Check again",
+        "more_one": "+ one more service that works",
+        "more_other": "+ {{count}} more services that work",
         "loading": "Loading the state of the services",
         "loadError": "The state of the services could not be read.",
         "overall": "Overall state",
@@ -3848,9 +3888,10 @@
       },
       "flags": {
         "title": "Switched-on functions",
-        "description": "Select a feature to see what it does. Its status depends on the backend environment variables starting with Features__.",
         "loading": "Loading the functions",
         "summary": "{{enabled}} on out of {{total}}",
+        "showAll": "Show all {{total}} features",
+        "showLess": "Show fewer features",
         "on": "On",
         "off": "Off",
         "loadError": "Unable to load feature status.",
@@ -3995,12 +4036,12 @@
         "note": "AI suggests steps based on the latest check. Review them before taking action. No settings are changed.",
         "loading": "Checking the service and preparing instructions…",
         "verify": "How to verify the result",
-        "recheck": "Check again",
+        "recheck": "Check",
         "resolved": "The service is healthy. The alert has cleared.",
         "changed": "The alert has changed. Request guidance for the new issue.",
         "persists": "The check still reports the same issue.",
         "unavailable": "AI could not prepare the instructions. Try again or check the service again.",
-        "retry": "Request instructions again",
+        "retry": "Try again",
         "notConfigured": "To generate instructions, configure the platform AI service in Settings.",
         "configure": "Open AI settings",
         "budgetExceeded": "The platform AI budget is exhausted. Check the monthly limit before trying again.",
@@ -4036,7 +4077,6 @@
       "change": "{{name}} · from {{from}} to {{to}}",
       "deadline": "Deadline",
       "records": "Results",
-      "details": "Further reading",
       "scope": "Shared environment",
       "target": "Selected organisation",
       "orgError": "Could not load organisations.",
@@ -4045,6 +4085,7 @@
     "staffSettings": {
       "menu": "Settings menu",
       "search": "Search the settings (also «SDI», «Openapi», «rates»)",
+      "searchShort": "Search the settings",
       "groups": {
         "personal": "Personal"
       },
@@ -4087,8 +4128,11 @@
       }
     },
     "secrets": {
+      "tokenSet": "Token saved",
+      "keySet": "Key saved",
       "tokenSetOn": "Set on {{date}}",
       "keySetOn": "Set on {{date}}",
+      "remove": "Remove key",
       "replace": "Replace"
     }
   },
@@ -15430,6 +15474,9 @@
     "writeOnlyHint": "The credentials are encrypted and are not visible after saving: to change them, enter them again. Only CasaZen support opens them, on a request of yours and with a reason, to link the ISTAT in the panel of your channel manager: you find every opening in the activity log."
   },
   "istatRegions": {
+    "verifiedOn": "verified on {{date}}",
+    "summary_other": "{{count}} regions of {{total}} to verify",
+    "summary_one": "{{count}} region of {{total}} to verify",
     "cancel": "Cancel",
     "columns": {
       "actions": "Actions",
@@ -15455,10 +15502,9 @@
       "Monthly": "Once a month",
       "Unknown": "To be verified"
     },
-    "description": "For each region: the system of its portal, the deadline, the statistical data asked of the guests and whether the channel manager sends the ISTAT. Hosts read this table in the sender wizard and on the page of their property: whatever you have not verified stays «to be verified».",
+    "description": "For each region: the system of its portal, the deadline, the statistical data asked of guests and whether the channel manager sends the ISTAT data.",
     "dialog": {
-      "description": "By saving you say you read the row against its source: the date of the check is updated and a line stays in the log of changes. What you write here is what the hosts see.",
-      "title": "Edit {{region}}"
+      "description": "By saving you say you read the row against its source: the date of the check is updated and a line stays in the log of changes. What you write here is what the hosts see."
     },
     "edit": "Edit",
     "empty": "The table has no rows.",
@@ -15493,7 +15539,7 @@
       "portalUrlHint": "Starts with https://. Hosts open it from here.",
       "sourceUrl": "Source",
       "sourceUrlHint": "The official page or act you read these values from (https://).",
-      "system": "System of the portal",
+      "system": "System",
       "verifiedAt": "Checked on",
       "verifiedAtHint": "The day you checked the row against the source."
     },
@@ -15514,7 +15560,6 @@
       "changed": "This row was changed by someone else after you opened it: close it and open it again to see the current values. Old values are not saved.",
       "unreadable": "We cannot read the table again: values that may be old are not saved. Close this and try again in a moment."
     },
-    "summary": "To be verified: {{pending}} of {{total}}.",
     "title": "ISTAT regions",
     "toast": {
       "rereadFailed": "We cannot read the current row: try again.",
@@ -19294,6 +19339,8 @@
     }
   },
   "ltrReferenceData": {
+    "zoneCount_other": "{{count}} zones",
+    "zoneCount_one": "{{count}} zone",
     "title": "Long-term rental reference data",
     "description": "Territorial rent agreements and comune IMU channels: no deploy needed to update a PEC or a band.",
     "onlyWithData": "Only with data",
@@ -19302,7 +19349,6 @@
     "imuTitle": "Comune IMU channels",
     "imuEmpty": "No IMU channels.",
     "loadError": "Could not load the data.",
-    "retry": "Retry",
     "edit": "Edit",
     "close": "Close",
     "save": "Save",
@@ -19370,13 +19416,13 @@
       "subFascia3QualifyingTypeDElements": "Qualifying D elements (e.g. D1,D2,D4,D6,D7,D9)"
     },
     "bands": {
+      "save": "Save band",
       "title": "Bands",
       "empty": "No bands.",
       "edit": "Edit band",
       "zone": "Zone",
       "sheets": "Sheets: {{sheets}}",
       "sheetsLabel": "Cadastral sheets (comma separated)",
-      "surface": "Surface",
       "minSqm": "Min sqm (exclusive)",
       "maxSqm": "Max sqm (inclusive)",
       "subFascia": "Sub-band {{n}}",
@@ -19384,7 +19430,7 @@
       "max": "Max {{n}}"
     },
     "imu": {
-      "editTitle": "IMU channel — {{comune}}",
+      "editTitle": "Edit IMU channel",
       "editDescription": "Recipient, contacts and IMU rate of the comune communication.",
       "rateUnknown": "Rate unknown",
       "rate": {
@@ -19412,15 +19458,13 @@
       }
     },
     "verify": {
-      "title": "Mark verified — {{subject}}",
       "description": "Records the date the data was checked against an official source, and the source.",
       "date": "Verification date",
       "source": "Source",
       "sourcePlaceholder": "E.g. the agreement's PDF, a comune deliberation, a call with the ufficio tributi",
-      "confirm": "Confirm",
       "subject": {
-        "agreement": "territorial agreement of {{comune}}",
-        "imu": "IMU channel of {{comune}}"
+        "agreement": "local agreement",
+        "imu": "IMU channel"
       }
     },
     "audit": {
@@ -19433,8 +19477,8 @@
       }
     },
     "agreement": {
-      "title": "Territorial agreement — {{comune}}",
-      "loading": "Territorial agreement",
+      "dataTitle": "Status and expiry",
+      "title": "Edit agreement",
       "description": "Status, expiry, source and the rules of the rent calculation. The verification date only changes via “Mark verified”."
     },
     "toast": {
@@ -27595,6 +27639,7 @@
     }
   },
   "profile": {
+    "tokenHidden": "The token is not shown",
     "title": "My Profile",
     "description": "View and manage your account information",
     "profileInformation": "Profile Information",
@@ -27610,13 +27655,13 @@
     "loading": "Loading...",
     "notConfigured": "Not configured",
     "apiToken": "API Token",
-    "apiTokenDescription": "Copy the current session Bearer token to test the APIs (e.g. local Swagger). Do not share the token: it contains your access permissions.",
+    "apiTokenDescription": "The token of your session, to try the API. Do not share it: it carries your access permissions.",
     "tokenUnavailable": "Token unavailable. Please log in again.",
     "tokenCopied": "Token copied to clipboard",
     "tokenCopyError": "Unable to copy the token",
     "copying": "Copying...",
-    "copyToken": "Copy the token",
-    "tokenPasteInstructions": "Paste the token in Authorize (with or without the Bearer prefix)."
+    "copyToken": "Copy token",
+    "tokenPasteInstructions": "Paste it in the Authorization header of your test tool, with or without the Bearer prefix."
   },
   "property": {
     "country": "Country",
@@ -39675,6 +39720,12 @@
     }
   },
   "taxRates": {
+    "deleteReversible": "Delete (reversible)…",
+    "from": "from {{date}}",
+    "cityRegion": "City · region",
+    "season": "Season",
+    "sourceUrl": "Source URL",
+    "ratePerNightAmount": "Rate per night (€)",
     "title": "Tourist tax",
     "listTitle": "Rate list",
     "city": "City",
@@ -39688,7 +39739,6 @@
     "delete": "Delete rate",
     "description": "Manage the tourist tax rates for every comune.",
     "loadError": "Failed to load tax rates.",
-    "retry": "Retry",
     "pageDescription": "Manage the tourist tax rates for all municipalities.",
     "actions": "Actions",
     "editAction": "Edit",
@@ -39699,8 +39749,8 @@
     "notes": "Notes",
     "minimumAge": "Minimum age",
     "effectiveTo": "End date",
-    "createDescription": "Enter the details for the new tax rate.",
-    "editDescription": "Edit the details of the existing tax rate.",
+    "createDescription": "Enter the details of the new rate. Amounts are per person per night.",
+    "editDescription": "Edit the details of the existing rate. Amounts are per person per night.",
     "deleteDescription": "Confirm deletion of the tax rate for {{city}}? This action is reversible (soft delete).",
     "validation": {
       "cityRequired": "The city is required",
@@ -39747,17 +39797,17 @@
     "istatCode": "ISTAT code",
     "category": "Accommodation category",
     "categoryPlaceholder": "Empty = every accommodation of the municipality",
-    "calculationMethod": "Rate type",
+    "calculationMethod": "Calculation method",
     "calculationMethods": {
-      "PerPersonPerNight": "Fixed amount per person per night",
-      "PercentOfNightlyPrice": "Percentage of the price per person per night"
+      "PerPersonPerNight": "Fixed amount per night",
+      "PercentOfNightlyPrice": "Percentage"
     },
     "percentOfNightlyPrice": "Percentage of the price (%)",
-    "capPerPersonPerNight": "Cap per person per night (€)",
-    "reducedRateMaxAge": "Reduced rate up to age (included)",
-    "reducedRatePerPersonPerNight": "Reduced rate per person per night (€)",
-    "seasonStart": "Season from (MM-DD)",
-    "seasonEnd": "Season to (MM-DD)",
+    "capPerPersonPerNight": "Cap per night (€)",
+    "reducedRateMaxAge": "Reduced rate up to age",
+    "reducedRatePerPersonPerNight": "Reduced amount (€)",
+    "seasonStart": "Season start (MM-DD)",
+    "seasonEnd": "Season end (MM-DD)",
     "seasonPlaceholder": "MM-DD"
   },
   "team": {
