@@ -2715,6 +2715,14 @@
       "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator."
     },
     "dashboard": {
+      "short": {
+        "active": "Active {{value}}",
+        "trial": "In trial {{value}}",
+        "month_one": "{{count}} invoice",
+        "month_other": "{{count}} invoices"
+      },
+      "mostUrgent": "most urgent first",
+      "shortcuts": "Shortcuts",
       "title": "CasaZen overview",
       "description": "Platform users, subscriptions and invoices.",
       "loadError": "Could not load the CasaZen overview.",
@@ -2772,10 +2780,12 @@
         }
       },
       "platformInvoicing": {
+        "phoneChannel": "Openapi channel",
+        "phoneLastSent": "last sent {{when}}",
         "title": "CasaZen invoicing",
         "channel": "Channel",
-        "sandbox": "Openapi · Test environment",
-        "live": "Openapi · Live environment",
+        "sandbox": "Test environment",
+        "live": "Live environment",
         "notReady": "to configure",
         "paused": "sending paused",
         "lastSent": "Last sent",
