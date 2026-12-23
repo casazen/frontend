@@ -17592,7 +17592,7 @@
       "receiptOk": "Ricevuta scaricata",
       "receiptError": "Impossibile scaricare la ricevuta.",
       "delegaTitle": "Delega e attestazione",
-      "delegaIntro": "Conferma di essere il locatore o un intermediario autorizzato. Testo bozza da confermare con legale.",
+      "delegaIntro": "Conferma di essere il locatore o un intermediario autorizzato.",
       "tosVersionLabel": "Versione ToS",
       "attestationCheckbox": "Ho letto e accetto l'attestazione di responsabilita del deposito",
       "confirmSubmit": "Autorizza e invia",

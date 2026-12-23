@@ -17592,7 +17592,7 @@
       "receiptOk": "Receipt downloaded",
       "receiptError": "Unable to download the receipt.",
       "delegaTitle": "Delega and attestation",
-      "delegaIntro": "Confirm you are the landlord or an authorized intermediary. Draft wording pending counsel.",
+      "delegaIntro": "Confirm you are the landlord or an authorized intermediary.",
       "tosVersionLabel": "ToS version",
       "attestationCheckbox": "I have read and accept the filing-responsibility attestation",
       "confirmSubmit": "Authorize and submit",
