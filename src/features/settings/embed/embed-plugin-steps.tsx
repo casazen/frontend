@@ -1,8 +1,8 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { deployEnv } from '@/config/deploy-env';
+import { SettingsCard } from '../components/settings-card';
 import { pluginDownloadUrl, type EmbedBase } from './embed-snippet';
 
 const STEPS = ['install', 'connect', 'dns', 'pages'] as const;
@@ -15,30 +15,27 @@ const STEPS = ['install', 'connect', 'dns', 'pages'] as const;
  */
 export function EmbedPluginSteps({ origin }: { origin: EmbedBase }) {
   const { t } = useTranslation();
-  const titleId = useId();
   const downloadUrl = pluginDownloadUrl(import.meta.env.VITE_WORDPRESS_PLUGIN_URL, deployEnv);
 
   return (
-    <section className="min-w-0 space-y-3 sm:rounded-md sm:border sm:bg-card sm:p-6" aria-labelledby={titleId} data-testid="embed-plugin">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div>
-          <h2 id={titleId} className="text-xl font-semibold">{t('embed.settings.plugin.title')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('embed.settings.plugin.requirements')}</p>
-        </div>
+    <SettingsCard title={t('embed.settings.plugin.title')} testId="embed-plugin">
+      <p className="text-sm">{t('embed.settings.plugin.description')}</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button asChild className="min-h-11">
           <a href={downloadUrl} rel="noopener noreferrer" data-testid="embed-plugin-download">
             <Download aria-hidden="true" className="size-4" />
             {t('embed.settings.plugin.download')}
           </a>
         </Button>
+        <p className="text-xs text-muted-foreground">{t('embed.settings.plugin.requirements')}</p>
       </div>
-      <ol className="divide-y border-y text-sm" data-testid="embed-plugin-steps">
+      <ol className="space-y-3 text-sm" data-testid="embed-plugin-steps">
         {STEPS.map((key, i) => (
-          <li key={key} className="flex items-start gap-3 py-3 sm:py-4">
-            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded bg-muted font-semibold">{i + 1}</span>
+          <li key={key} className="flex items-start gap-3">
+            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{i + 1}</span>
             <div>
               <h3 className="font-semibold">{t(`embed.settings.plugin.headings.${key}`)}</h3>
-              <p className="mt-1 text-muted-foreground">{t(`embed.settings.plugin.step${i + 1}`)}</p>
+              <p className="text-muted-foreground">{t(`embed.settings.plugin.step${i + 1}`)}</p>
             </div>
           </li>
         ))}
@@ -57,6 +54,6 @@ export function EmbedPluginSteps({ origin }: { origin: EmbedBase }) {
           </p>
         </div>
       </details>
-    </section>
+    </SettingsCard>
   );
 }

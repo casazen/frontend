@@ -524,8 +524,8 @@ a.co-steps__a:hover .co-steps__label {
   display: grid;
   gap: 10px;
   margin: 0;
-  padding-block: 14px;
-  border-block: 1px solid var(--cz-public-border);
+  padding-top: 14px;
+  border-top: 1px solid var(--cz-public-border);
   font-size: 0.95rem;
 }
 
@@ -754,25 +754,6 @@ a.co-steps__a:hover .co-steps__label {
     top: calc(var(--header-height, 64px) + 16px);
     margin-top: 72px;
   }
-}
-
-.co-backlink {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  margin-top: 14px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--cz-public-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.co-backlink svg {
-  width: 17px;
-  height: 17px;
 }
 
 .co-review {
@@ -1020,4 +1001,161 @@ html[data-public-tokens='casazen'] .is-now .co-steps__n {
 html[data-public-tokens='casazen'] .is-now .co-steps__a {
   color: var(--cz-public-primary-text);
   font-weight: 600;
+}
+
+/*
+ * Board 40: each group of the form is its own card with the title over a line, «Indietro» and the main action are on one row.
+ */
+.co__main {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.co-head {
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.co-head h1,
+.co-stay .co-head h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.co-head__lead {
+  font-size: 0.95rem;
+}
+
+.co-cards {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+.co-section,
+.co-section:first-child {
+  padding: 18px clamp(16px, 2vw, 20px) 20px;
+  border: 1px solid var(--cz-public-border);
+  border-radius: var(--cz-public-radius-lg);
+  background: var(--cz-public-surface);
+}
+
+.co-section + .co-section,
+.co-review + .co-section {
+  margin-top: 16px;
+}
+
+.co-cards .co-section {
+  margin-top: 0;
+}
+
+.co-section > h2,
+.co-section > fieldset > legend:not(.sr-only),
+.co-modes legend:not(.sr-only),
+.co-sum--quote h2 {
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--cz-public-border);
+  font-family: var(--cz-public-font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.co-dates {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.co-guests {
+  padding-top: 0;
+}
+
+.co-modes label:first-of-type {
+  margin-top: 0;
+}
+
+.co-modes label,
+.co-sum,
+.co-sum--quote {
+  border-radius: var(--cz-public-radius-lg);
+}
+
+.co-review {
+  border-radius: var(--cz-public-radius-lg);
+}
+
+.co-sum--quote {
+  align-self: start;
+  padding: 18px clamp(16px, 2vw, 20px) 20px;
+}
+
+.co-submit {
+  align-items: stretch;
+  padding-top: 20px;
+  border-top: 0;
+}
+
+.co-submit__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.co-back {
+  display: inline-flex;
+  min-height: 48px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.co-submit__row .co-cta {
+  min-width: 0;
+  min-height: 48px;
+}
+
+@media (max-width: 767.98px) {
+  .co-submit__row .co-cta {
+    width: auto;
+    flex: 1 1 auto;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .co-guests {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .co__grid,
+  .co-stay {
+    grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+    gap: 24px;
+  }
+
+  .co-sum--quote {
+    margin-top: 0;
+  }
+}
+
+.co-section > [data-testid='gdpr-consent'] {
+  padding: 0;
+  border: 0;
 }

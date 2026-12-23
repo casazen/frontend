@@ -2,109 +2,102 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Monitor, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Segmented } from '@/components/ui/segmented';
 import { useElementSize } from '@/features/site-maps/components/use-element-size';
+import { PHONE_QUERY } from '@/hooks/use-media-query';
+import { formatMoney } from '@/lib/money-format';
 import { cn } from '@/lib/utils';
+import type { Property } from '@/types';
+
+type PreviewDevice = 'desktop' | 'mobile';
 
 interface VetrinaPreviewPanelProps {
   bookingSitePath: string;
-  publicUrl?: string;
+  publicUrl: string;
+  property?: Pick<Property, 'name' | 'city' | 'maxGuests' | 'bedrooms' | 'nightlyRate' | 'currency'> | null;
 }
 
 const MOBILE_PREVIEW_WIDTH = 390;
 const MOBILE_PREVIEW_HEIGHT = 720;
+// Wide enough for the computer layout of the site: at the width of the card it would show the phone one.
+const DESKTOP_PREVIEW_WIDTH = 1280;
+const DESKTOP_PREVIEW_HEIGHT = 1180;
+const IFRAME_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups';
 
-function PhonePreview({ path }: { path: string }) {
+function ScaledPreview({ path, width, height }: { path: string; width: number; height: number }) {
   const { t } = useTranslation();
   const [frame, size] = useElementSize<HTMLDivElement>();
-  const scale = size.w ? Math.min(1, size.w / MOBILE_PREVIEW_WIDTH) : 1;
+  const scale = size.w ? Math.min(1, size.w / width) : 1;
   return (
-    <div
-      ref={frame}
-      className="mb-4 w-full overflow-hidden rounded-[2rem] border-8 border-zinc-900 bg-zinc-900"
-      data-testid="vetrina-mobile-frame"
-      style={{ maxWidth: MOBILE_PREVIEW_WIDTH + 16 }}
-    >
-      <div style={{ height: MOBILE_PREVIEW_HEIGHT * scale }}>
-        <iframe
-          title={t('directBooking.previewIframeTitle')}
-          src={path}
-          width={MOBILE_PREVIEW_WIDTH}
-          height={MOBILE_PREVIEW_HEIGHT}
-          style={{ transform: `scale(${scale})` }}
-          className="block max-w-none origin-top-left border-0 bg-background"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-        />
-      </div>
+    <div ref={frame} className="w-full overflow-hidden" style={{ height: height * scale }}>
+      <iframe
+        title={t('directBooking.previewIframeTitle')}
+        src={path}
+        width={width}
+        height={height}
+        style={{ transform: `scale(${scale})` }}
+        className="block max-w-none origin-top-left border-0 bg-background"
+        sandbox={IFRAME_SANDBOX}
+      />
     </div>
   );
 }
 
-export function VetrinaPreviewPanel({ bookingSitePath, publicUrl }: VetrinaPreviewPanelProps) {
-  const { t } = useTranslation();
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
-  const absoluteUrl = publicUrl ?? `${window.location.origin}${bookingSitePath}`;
+export function VetrinaPreviewPanel({ bookingSitePath, publicUrl, property }: VetrinaPreviewPanelProps) {
+  const { t, i18n } = useTranslation();
+  const [device, setDevice] = useState<PreviewDevice>(() => (window.matchMedia?.(PHONE_QUERY).matches ? 'mobile' : 'desktop'));
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" data-testid="vetrina-preview-panel">
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 pb-1">
-        <span className="sr-only font-semibold sm:not-sr-only">{t('directBooking.previewGuest')}</span>
-        <div className="flex flex-wrap items-center justify-between gap-2 max-sm:w-full">
-          <div role="group" aria-label={t('directBooking.previewTitle')} className="flex gap-2">
-            <Button
-              type="button"
-              variant={device === 'desktop' ? 'default' : 'outline'}
-              size="sm"
-              className="size-11 p-0"
-              aria-pressed={device === 'desktop'}
-              onClick={() => setDevice('desktop')}
-              aria-label={t('directBooking.previewDesktop')}
+    <Card className="flex min-w-0 flex-col overflow-hidden" data-testid="vetrina-preview-panel">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-5 py-2.5">
+        <h2 className="min-w-0 flex-1 text-base font-semibold wrap-anywhere">
+          {t('directBooking.previewOf', { name: property?.name ?? t('directBooking.previewWholeSite') })}
+        </h2>
+        <Segmented<PreviewDevice>
+          label={t('directBooking.previewTitle')}
+          value={device}
+          onValueChange={setDevice}
+          options={[
+            { value: 'desktop', label: <span className="sr-only">{t('directBooking.previewDesktop')}</span>, icon: Monitor },
+            { value: 'mobile', label: <span className="sr-only">{t('directBooking.previewMobile')}</span>, icon: Smartphone },
+          ]}
+        />
+      </div>
+      <div className="flex flex-col gap-3.5 px-5 py-4">
+        <div data-device-preview={device} className={cn(device === 'desktop' ? 'overflow-hidden rounded-xl border bg-muted' : 'flex justify-center')}>
+          {device === 'mobile' ? (
+            <div
+              className="w-full overflow-hidden rounded-[2rem] border-8 border-[color:var(--ink-700)] bg-[color:var(--ink-700)]"
+              data-testid="vetrina-mobile-frame"
+              style={{ maxWidth: MOBILE_PREVIEW_WIDTH + 16 }}
             >
-              <Monitor className="h-4 w-4" />
-            </Button>
-            <Button
-              type="button"
-              variant={device === 'mobile' ? 'default' : 'outline'}
-              size="sm"
-              className="size-11 p-0"
-              aria-pressed={device === 'mobile'}
-              onClick={() => setDevice('mobile')}
-              aria-label={t('directBooking.previewMobile')}
-            >
-              <Smartphone className="h-4 w-4" />
-            </Button>
-          </div>
-          <a
-            href={absoluteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted"
-          >
-            {t('directBooking.openSite')}
-            <ExternalLink className="h-4 w-4" />
-          </a>
+              <ScaledPreview path={bookingSitePath} width={MOBILE_PREVIEW_WIDTH} height={MOBILE_PREVIEW_HEIGHT} />
+            </div>
+          ) : (
+            <ScaledPreview path={bookingSitePath} width={DESKTOP_PREVIEW_WIDTH} height={DESKTOP_PREVIEW_HEIGHT} />
+          )}
         </div>
+        {property ? (
+          <div className="space-y-0.5">
+            <p className="font-semibold">{[property.name, property.city].filter(Boolean).join(' · ')}</p>
+            <p className="text-sm">
+              {t('directBooking.capacity', {
+                guests: t('directBooking.guestCount', { count: property.maxGuests }),
+                bedrooms: t('directBooking.bedroomCount', { count: property.bedrooms }),
+                price: formatMoney(property.nightlyRate, property.currency, i18n.language, t),
+              })}
+            </p>
+          </div>
+        ) : null}
+        <Button asChild size="sm" className="self-start">
+          <a href={publicUrl} target="_blank" rel="noopener noreferrer">
+            <ExternalLink className="size-4" aria-hidden />
+            {t(property ? 'directBooking.openPage' : 'directBooking.openSite')}
+          </a>
+        </Button>
+        <p className="text-xs text-muted-foreground">{t('directBooking.selectPropertyHint')}</p>
       </div>
-
-      <div
-        className={cn(
-          'min-h-0 flex-1',
-          device === 'mobile'
-            ? 'flex items-start justify-center overflow-y-auto bg-muted/30 py-2 sm:p-4'
-            : 'relative overflow-hidden rounded-md border bg-muted/20',
-        )}
-        data-device-preview={device}
-      >
-        {device === 'mobile' ? (
-          <PhonePreview path={bookingSitePath} />
-        ) : (
-          <iframe
-            title={t('directBooking.previewIframeTitle')}
-            src={bookingSitePath}
-            className="absolute inset-0 h-full w-full border-0 bg-background"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-          />
-        )}
-      </div>
-    </div>
+    </Card>
   );
 }

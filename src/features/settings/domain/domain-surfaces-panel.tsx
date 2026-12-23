@@ -1,10 +1,9 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import type { OrgDomainConfig, SetDomainSurfacesRequest } from '@/types/domain.types';
+import { SettingsCard } from '../components/settings-card';
 import { ownerLoginState } from './domain-state';
 import { useRequestOwnerLogin, useSetDomainSurfaces } from './use-org-domain';
 
@@ -60,7 +59,6 @@ function SurfaceSwitch({ id, label, help, note, checked, disabled, onCheckedChan
  */
 export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const save = useSetDomainSurfaces(orgId);
   const retry = useRequestOwnerLogin(orgId);
   const surfaces = config.surfaces;
@@ -87,13 +85,8 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
   const ownerFailed = ownerState === 'failed';
 
   return (
-    <Card role="region" aria-labelledby={titleId} className="xl:col-span-2" data-testid="domain-surfaces-panel">
-      <CardHeader>
-        <CardTitle id={titleId}>{t('domain.surfaces.title')}</CardTitle>
-        <CardDescription>{t('domain.surfaces.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <ul role="list" className="space-y-4">
+    <SettingsCard title={t('domain.surfaces.title')} description={t('domain.surfaces.description')} testId="domain-surfaces-panel">
+        <ul role="list" className="space-y-3 divide-y divide-border/60 *:not-first:pt-3">
           <SurfaceSwitch
             id="domain-surface-guest-area"
             label={t('domain.surfaces.guestArea.label')}
@@ -144,7 +137,6 @@ export function DomainSurfacesPanel({ orgId, config }: DomainSurfacesPanelProps)
             </Button>
           ) : null}
         </div>
-      </CardContent>
-    </Card>
+    </SettingsCard>
   );
 }

@@ -18,7 +18,7 @@ export function RefundSummary({ preview }: { preview: GuestCancellationPreview }
       : t('guestCancellation.summary.noRefund');
 
   return (
-    <div className="space-y-2 rounded-lg bg-primary/5 p-4 ring-1 ring-inset ring-primary/30" data-testid="guest-cancellation-summary">
+    <div className="space-y-1.5" data-testid="guest-cancellation-summary">
       <p className="text-sm text-muted-foreground">{t('guestCancellation.summary.ifToday', { date: today })}</p>
       <p className="break-words text-xl font-semibold" data-testid="guest-cancellation-headline">
         {headline}

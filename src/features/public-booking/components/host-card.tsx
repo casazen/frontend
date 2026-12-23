@@ -32,16 +32,14 @@ export function HostCard({ name, phone, writeAction, takesPayments = false }: Ho
   const call = phone?.trim() ?? '';
 
   return (
-    <section id="host" aria-labelledby="property-host-title" className="scroll-mt-20" data-testid="property-host">
+    <section id="host" aria-labelledby="property-host-title" className="scroll-mt-20 space-y-4" data-testid="property-host">
+      <h2 id="property-host-title" className="public-display text-2xl font-semibold">
+        {t('publicProperty.host.eyebrow')}
+      </h2>
       <div className="pp-host">
         <div className="pp-host__id">
-          <HostAvatar name={name} size={72} />
-          <div className="min-w-0">
-            <p className="pp-eyebrow">{t('publicProperty.host.eyebrow')}</p>
-            <h2 id="property-host-title" className="public-display break-words text-2xl font-semibold">
-              {name}
-            </h2>
-          </div>
+          <HostAvatar name={name} size={40} />
+          <strong className="min-w-0 break-words">{name}</strong>
         </div>
         {writeAction || call ? (
           <div className="pp-host__actions">

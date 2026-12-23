@@ -4,7 +4,6 @@ import { CreditCard, Info, Mail, MapPin, Users, XCircle, Check, Clock } from 'lu
 import { useSiteMoney } from '@/features/public-site/hooks/use-site-money';
 import { guestsSummary } from '@/features/public-site/stay/stay-format';
 import type { OutcomeView } from '@/features/public-booking/checkout-outcome';
-import { BookingCode } from '@/features/public-booking/confirmation/booking-code';
 import {
   calendarPlace,
   chipOf,
@@ -97,36 +96,38 @@ function DayBlock({ label, date, hint, locale }: { label: string; date: string; 
   );
 }
 
+export function OutcomeChip({ view }: { view: OutcomeView }) {
+  const { t } = useTranslation();
+  const chip = chipOf(view);
+  return (
+    <span className={cn('bc-chip', `bc-chip--${chip.tone}`)} data-testid="checkout-outcome-chip">
+      <ChipIcon kind={chip.kind} />
+      <span>{chipLabel(t, chip.kind)}</span>
+    </span>
+  );
+}
+
 interface StayTicketProps {
   outcome: CheckoutOutcome;
   property: PublicPropertyDetailDto | undefined;
-  view: OutcomeView;
   variant: ConfirmationVariant;
 }
 
 /**
- * The «biglietto» of the stay (DB-06b): the photo with the state of the booking, the house and where it is, the two days big, the
- * guests, the total (the one of the backend, never added up here), one line on the money, and the code with «Copia». What the booking
+ * The «biglietto» of the stay (DB-06b): the photo, the house and where it is, the two days, the
+ * guests, the total (the one of the backend, never added up here) and one line on the money. What the booking
  * does not have is left out, not drawn empty: no photo, no hours, no zone. A request says in plain words that it is not a booking yet.
  */
-export function StayTicket({ outcome, property, view, variant }: StayTicketProps) {
+export function StayTicket({ outcome, property, variant }: StayTicketProps) {
   const { t, i18n } = useTranslation();
   const money = useSiteMoney();
   const locale = siteLocale(i18n.language);
   const photo = displayableMediaUrls(property?.photoUrls ?? [])[0];
   const place = calendarPlace(property, i18n.language);
   const { arrivalFrom, departureBy } = stayTimes(property);
-  const chip = chipOf(view);
   const note = ticketNote(variant, outcome);
   const nights = nightsBetween(outcome.checkInDate, outcome.checkOutDate);
   const guests = outcome.numberOfAdults + outcome.numberOfChildren;
-
-  const chipNode = (
-    <span className={cn('bc-chip', `bc-chip--${chip.tone}`)} data-testid="checkout-outcome-chip">
-      <ChipIcon kind={chip.kind} />
-      <span>{chipLabel(t, chip.kind)}</span>
-    </span>
-  );
 
   return (
     <article className="bc-ticket" aria-label={t('siteConfirm.ticket.label', { home: outcome.propertyName })} data-testid="checkout-outcome-summary">
@@ -134,11 +135,8 @@ export function StayTicket({ outcome, property, view, variant }: StayTicketProps
         {photo ? (
           <div className="bc-ticket__media">
             <img src={photo} alt="" decoding="async" />
-            <span className="bc-ticket__chip">{chipNode}</span>
           </div>
-        ) : (
-          <div className="bc-ticket__chipline">{chipNode}</div>
-        )}
+        ) : null}
         <div className="bc-ticket__head">
           <p className="bc-ticket__name public-display">{outcome.propertyName}</p>
           {place ? (
@@ -193,7 +191,6 @@ export function StayTicket({ outcome, property, view, variant }: StayTicketProps
           </p>
         ) : null}
 
-        {outcome.bookingCode ? <BookingCode code={outcome.bookingCode} /> : null}
       </div>
     </article>
   );

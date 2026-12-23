@@ -1,8 +1,8 @@
-import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { BookingSite } from '@/lib/booking-link';
 import type { OrgDomainConfig } from '@/types/domain.types';
+import { SettingsCard } from '../components/settings-card';
 import { getDomainState, ownerLoginState } from '../domain/domain-state';
 import { resolveEmbedBase } from './embed-snippet';
 
@@ -26,7 +26,6 @@ function Row({ label, testId, children }: { label: string; testId: string; child
 
 export function EmbedDomainStatus({ site, config }: EmbedDomainStatusProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const { base } = resolveEmbedBase(site);
   const customState = config.publicHostMode === 'CustomDomain' && config.customDomain ? getDomainState(config.domainVerificationStatus, config.status?.detail) : null;
   const surfaces = config.surfaces && config.domainVerificationStatus === 'Verified' ? config.surfaces : null;
@@ -51,16 +50,17 @@ export function EmbedDomainStatus({ site, config }: EmbedDomainStatusProps) {
   }
 
   return (
-    <section className={customState === 'waitingDns' ? 'space-y-2 border-l-2 border-amber-600 bg-amber-50 p-3 dark:bg-amber-950/40' : 'space-y-3'} aria-labelledby={titleId} data-testid="embed-status" data-domain={site.ownHost ? 'own' : 'casazen'}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={titleId} className="text-sm font-semibold">
-          {t('embed.settings.status.title')}
-        </h2>
-        <Link to={DOMAIN_SETTINGS_PATH} className="text-sm underline underline-offset-4" data-testid="embed-status-manage">
+    <SettingsCard
+      title={t('embed.settings.status.title')}
+      testId="embed-status"
+      className={customState === 'waitingDns' ? 'border-warning-border' : undefined}
+      action={
+        <Link to={DOMAIN_SETTINGS_PATH} className="text-sm font-medium underline underline-offset-4" data-testid="embed-status-manage">
           {t('embed.settings.status.manage')}
         </Link>
-      </div>
-
+      }
+      data-domain={site.ownHost ? 'own' : 'casazen'}
+    >
       <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Row label={t('embed.settings.status.domain')} testId="embed-status-domain">
           {domainValue}
@@ -88,6 +88,6 @@ export function EmbedDomainStatus({ site, config }: EmbedDomainStatusProps) {
           {t('embed.settings.status.noDomain', { slug: site.orgSlug })}
         </p>
       ) : null}
-    </section>
+    </SettingsCard>
   );
 }

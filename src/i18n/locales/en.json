@@ -12874,7 +12874,7 @@
   },
   "directBooking": {
     "title": "Booking site",
-    "description": "Your direct booking site. Share it with guests to receive commission-free OTA bookings.",
+    "description": "Your direct booking site. Share it with your guests to receive bookings with no commission.",
     "yourSite": "Your booking site",
     "visitDescription": "Visit your public site to see how your guests experience it.",
     "visitSite": "Visit {{siteName}}",
@@ -12884,15 +12884,12 @@
     "previewMobile": "Mobile preview",
     "previewIframeTitle": "Booking site preview",
     "openFullscreen": "Open fullscreen",
-    "publicUrlTitle": "Public URL",
-    "publicUrlDescription": "Share this link with guests for direct bookings.",
-    "copyUrl": "Copy URL",
+    "publicUrlTitle": "Site address",
     "urlCopied": "URL copied to clipboard",
     "urlCopyError": "Could not copy URL",
     "propertiesLabel": "Properties",
-    "noProperties": "No properties found. Add a property to get started.",
+    "noProperties": "No properties found. Add one to get started.",
     "published": "Published",
-    "notPublished": "Not published",
     "copyPropertyUrl": "Copy property URL",
     "openPropertyPage": "Open property page",
     "orgUrlSectionTitle": "Org URL",
@@ -12921,7 +12918,7 @@
       "language": "Page language",
       "linkLabel": "Your link",
       "notPublished": "This home isn't published on the site yet: the link will work once it is.",
-      "open": "Link for the agency's website: {{name}}",
+      "open": "Link for your agency's website: {{name}}",
       "popupBlocked": "The browser blocked the print window. Allow it and try again.",
       "print": "Print the QR",
       "printLine": "Scan the code to book",
@@ -12930,7 +12927,8 @@
       "siteLoading": "Reading the address of your site…",
       "siteRestricted": "The link uses the CasaZen address: only whoever manages the account can see the address of your site.",
       "siteRetry": "Try again",
-      "title": "Link for your agency's website"
+      "qrTitle": "QR code",
+      "download": "Download PNG"
     },
     "sections": {
       "site": "Showcase",
@@ -12938,15 +12936,35 @@
       "documents": "Documents",
       "domain": "Domain"
     },
-    "copyLink": "Copy link",
-    "linksQr": "Link and QR",
-    "previewGuest": "Guest view",
-    "openSite": "Open site",
+    "copyLink": "Copy the link of {{name}}",
+    "openSite": "Open the site",
     "ready": "Bookings enabled",
     "publishedCount": "Properties · {{published}} published out of {{total}}",
     "openListing": "Open property",
     "paused": "Paused",
-    "loadFailed": "Unable to load properties."
+    "loadFailed": "Unable to load properties.",
+    "copyAddress": "Copy",
+    "copyAddressPhone": "Copy the site address",
+    "copied": "Copied",
+    "openAddress": "Open",
+    "openPage": "Open the page",
+    "organizationData": "Agency details",
+    "incomplete": "To complete: it cannot be published",
+    "hiddenFromSite": "Hidden from the site",
+    "publishSwitch": "Publish {{name}}",
+    "shownToast": "{{name}} is on the site again",
+    "hiddenToast": "{{name}} is no longer on the site",
+    "publishFailed": "We couldn't change what is published. Try again.",
+    "preview": "Preview",
+    "previewOf": "Preview · {{name}}",
+    "previewWholeSite": "the whole site",
+    "bookingLinkAction": "Booking link",
+    "bookingLinkShort": "Link",
+    "capacity": "{{guests}} · {{bedrooms}} · from {{price}} a night",
+    "guestCount_one": "{{count}} guest",
+    "guestCount_other": "{{count}} guests",
+    "bedroomCount_one": "{{count}} bedroom",
+    "bedroomCount_other": "{{count}} bedrooms"
   },
   "documentArchive": {
     "booking": "Booking",
@@ -13042,20 +13060,19 @@
   },
   "domain": {
     "modes": {
-      "path": "CasaZen path (/book/{slug})",
-      "subdomain": "CasaZen subdomain",
-      "custom": "Custom domain (Pro)"
+      "path": "Path on CasaZen",
+      "subdomain": "Subdomain",
+      "custom": "Your own domain",
+      "subdomainHelp": "Your own name in front of the CasaZen address",
+      "customHelp": "For example book.example.com"
     },
     "settings": {
-      "title": "Public domain",
-      "description": "Choose how guests reach your branded booking site.",
+      "title": "Domain",
+      "description": "Address and DNS.",
       "loading": "Loading domain settings...",
       "noOrg": "No organization found for your account.",
-      "modeTitle": "Publication mode",
-      "modeDescription": "Host Base supports path and subdomain. Custom domains require Pro.",
       "subdomainLabel": "Subdomain label",
       "customDomainLabel": "Custom domain",
-      "save": "Save domain settings",
       "saved": "Domain settings saved",
       "saveFailed": "Could not save domain settings",
       "verify": "Verify now",
@@ -13073,12 +13090,12 @@
       "retry": "Try again",
       "planLapsed": "Your plan no longer includes the custom domain: until you go back to Pro the site does not answer on this domain and your guests use the CasaZen path.",
       "copy": "Copy guest link",
-      "edit": "Edit address",
       "fallback": "Share the CasaZen link until your domain is active.",
-      "guestLink": "Guest link"
+      "guestLink": "Guest link",
+      "addressTitle": "Site address"
     },
     "dns": {
-      "title": "DNS records to create",
+      "title": "DNS records to set",
       "description": "Create these records at the provider of your domain (where you registered it). Then press Verify now.",
       "txt": "Ownership TXT record",
       "txtHint": "Proves the domain is yours. Type TXT.",
@@ -13098,7 +13115,8 @@
       "copyHost": "Copy name · {{record}}",
       "help": "DNS instructions and HTTPS certificate",
       "host": "Name",
-      "value": "Value"
+      "value": "Value",
+      "type": "Type"
     },
     "state": {
       "verified": "Active",
@@ -13180,7 +13198,7 @@
         "label": "Owner portal on my domain",
         "notActive": "For now the owner portal stays on the CasaZen address."
       },
-      "title": "What runs on your domain"
+      "title": "Where to use it"
     }
   },
   "emailVerified": {
@@ -13228,11 +13246,7 @@
       "openOnSite": "Open on the site"
     },
     "settings": {
-      "description": "Bring booking to the website you already have: choose the widget, copy the code or use the WordPress plugin.",
-      "focus": {
-        "description": "Copy the code into your site. The widget in the preview is the real one.",
-        "title": "Choose what to embed"
-      },
+      "description": "Widgets and WordPress.",
       "gtm": {
         "cleared": "Container ID removed",
         "description": "If you use Google Tag Manager, write your container here: the booking pages on your domain load it, only with the guest's consent. Leave it empty to use none.",
@@ -13251,7 +13265,7 @@
       "method": "Integration method",
       "noOrg": "No organization found for your account.",
       "picker": {
-        "label": "What to embed"
+        "label": "What to show"
       },
       "plugin": {
         "description": "If your site runs on WordPress you do not need to paste any code: the plugin connects to your account with one button.",
@@ -13328,7 +13342,7 @@
       },
       "snippet": {
         "copied": "Copied",
-        "copy": "Copy",
+        "copy": "Copy the code",
         "copyFailed": "We could not copy: select the text and copy it by hand.",
         "hint": "Paste it where you want the widget on the page. In WordPress, use a “Custom HTML” block.",
         "title": "Code to paste",
@@ -13373,7 +13387,7 @@
           "label": "Search bar"
         }
       },
-      "wordpress": "WordPress"
+      "wordpress": "WordPress plugin"
     },
     "title": "Book · {{name}}",
     "unavailable": {
@@ -13394,7 +13408,10 @@
     "savedHint": "You’ll find it under the heart at the top.",
     "seeHomes": "See the homes",
     "title": "Your favourites",
-    "undo": "Undo"
+    "undo": "Undo",
+    "nav": "Favourites",
+    "save": "Save to favourites",
+    "inSaved": "In favourites"
   },
   "finance": {
     "payments": "Payments",
@@ -27332,9 +27349,9 @@
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
-          "In Settings › Public domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
+          "In Settings › Domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
-          "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy link” at the top for the whole site or “Link and QR” next to a published property. If you have access to the property, you can prepare a link and QR code before publication under “More actions”. Switch to the mobile preview in the guest view. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the date and version before choosing “Edit”.",
+          "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy” next to the address for the whole site or “Booking link” next to a property: there you choose the dates and download the QR code as a PNG or print it, even before publication. The switch on the row shows or hides the property on the site. In Preview you can switch between computer and phone. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the status and the versions, then press “Publish the version”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
           "Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
           "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are under Properties › «Archived», where «Restore» brings them back.",
@@ -27445,7 +27462,7 @@
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "If CasaZen turns on the Payments panels, «Record a payment» (at the top or from the row menu) opens the form in a panel over the list, which stays behind with its filters; on the phone the panel fills the screen. After recording, «Collected» opens. The detail of a payment also opens in a panel, with arrows for the previous and the next payment of the filtered list and «Open the full page» for the whole page; old links open the same panel.",
-          "On the booking site, guests can edit the dates and party together. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
+          "On the booking site, guests choose the dates and the party in the price box and press “Book”: nothing is sent or paid yet. “Your quote” lists the charges and indicates if tourist tax is excluded. With “Pay at the property”, verifying the email sends a request to the host. Guests see the response deadline when available and can open their request with the booking code and email. The booking is confirmed only after acceptance.",
           "When payment recovery is enabled, guests who choose to pay at the property on your site must authorize and verify a card before confirming their email. No charge is made at booking. After confirmation, record any amounts received first, then charge only the overdue balance within the authorized limit.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
@@ -28214,8 +28231,7 @@
       "nothingYet": "You don't pay anything yet",
       "offline": "You need a connection to book",
       "otherDates": "Choose other dates",
-      "retry": "Try again",
-      "continue": "Continue to booking"
+      "retry": "Try again"
     },
     "fields": {
       "add": "Add",
@@ -28307,9 +28323,7 @@
       "freeUntil": "Free cancellation until {{date}}",
       "noHiddenCosts": "No hidden costs",
       "stripe": "Secure payment with Stripe"
-    },
-    "editStay": "Edit dates and guests",
-    "stay": "Your stay"
+    }
   },
   "propertyCleaning": {
     "bulk": {
@@ -29497,8 +29511,6 @@
     "gdprConsentText": "I consent to the processing of my personal data to manage the booking, in accordance with the operator's <privacy>privacy notice</privacy>.",
     "emailValidation": "Invalid email",
     "emailPlaceholder": "name@example.com",
-    "checkoutDates_one": "Dates: {{checkIn}} → {{checkOut}} ({{count}} night)",
-    "checkoutDates_other": "Dates: {{checkIn}} → {{checkOut}} ({{count}} nights)",
     "nightsBreakdown_one": "{{count}} night x {{rate}}",
     "nightsBreakdown_other": "{{count}} nights x {{rate}}",
     "nightsTimesRateTotal_one": "{{count}} night × {{rate}} = {{total}}",
@@ -29703,7 +29715,12 @@
       "hostTitle": "Contacts",
       "hostContact": "For any question contact {{name}}:",
       "hostContactNoName": "For any question contact the host:",
-      "hostContactDirectly": "For any question contact the host of the property directly."
+      "hostContactDirectly": "For any question contact the host of the property directly.",
+      "homeLabel": "Home",
+      "stayDates_one": "{{checkIn}} → {{checkOut}} ({{count}} night)",
+      "stayDates_other": "{{checkIn}} → {{checkOut}} ({{count}} nights)",
+      "datesLabel": "Dates",
+      "guestsLabel": "Guests"
     },
     "guestMarketing": {
       "addressHint": "The address of the booking cannot be used for offers (for example, it is a temporary address of the booking channel): type here the one you really use.",
@@ -29814,7 +29831,7 @@
       "arrivalLate": "After {{time}}",
       "arrivalTitle": "Your arrival",
       "arrivalUnknown": "I don't know yet",
-      "back": "Back to your stay",
+      "back": "Back",
       "documentsNote": "We ask for the documents of the travellers later, with the online check-in: the law requires it.",
       "emailDidYouMean": "Did you mean {{email}}?",
       "emailHint": "We send the confirmation and the link for the online check-in here.",
@@ -29844,7 +29861,7 @@
       "afterLater": "We save your card securely: nothing is charged today. On {{date}} we charge {{total}}.",
       "afterNow": "After this step you enter your card details: the payment is secure with Stripe.",
       "afterRequest": "You pay nothing today: {{host}} accepts or declines the request.",
-      "back": "Back to your details",
+      "back": "Back",
       "consentTitle": "Terms and privacy",
       "ctaLater": "Book: charged on {{date}}",
       "ctaNow": "Book and pay {{total}}",
@@ -30108,9 +30125,6 @@
       "paySafely": "For your safety, always pay on this site: never by bank transfer or outside the payment page.",
       "write": "Write to {{host}}"
     },
-    "know": {
-      "title": "Good to know"
-    },
     "loadError": {
       "text": "The link is fine: loading did not work. Please try again in a moment.",
       "title": "We could not load this home"
@@ -30241,7 +30255,8 @@
         "exitFullscreen": "Exit full screen",
         "attribution": "Show or hide the map sources"
       }
-    }
+    },
+    "breadcrumb": "Breadcrumb"
   },
   "publicSeo": {
     "reader": {
@@ -32375,15 +32390,14 @@
       "ariaLabel": "Cookie Consent",
       "text": "We use the cookies needed to let you book and to remember your choices (the language, the homes you save). With your permission, also anonymous statistics to improve the site. No advertising cookies.",
       "title": "Your privacy",
-      "reject": "Decline",
-      "accept": "Accept",
+      "accept": "Accept all",
       "choose": "Let me choose",
       "preferencesTitle": "Your cookie choices",
       "necessary": "Necessary",
       "necessaryHint": "Needed to search, book and pay securely, and to remember on your device the language and the homes you save: always on.",
       "statistics": "Anonymous statistics",
       "statisticsHint": "They tell us which pages work best. No personal data.",
-      "onlyNecessary": "Only the necessary",
+      "onlyNecessary": "Only necessary",
       "save": "Save my choices",
       "saved": "Preferences saved",
       "savedHint": "You can change them from the “Cookies” link at the bottom of the page."
@@ -34027,15 +34041,15 @@
     }
   },
   "siteAppearance": {
-    "title": "Site appearance",
-    "description": "Logo, cover image, color, tagline and theme of your public booking site.",
+    "title": "Appearance",
+    "description": "Logo, colours and cover.",
     "adminRequired": "The site appearance is managed by your organization's administrator: contact them to change it.",
     "loadError": "Could not load the site appearance.",
     "save": "Save style",
     "saved": "Site appearance saved",
     "saveFailed": "Could not save the site appearance",
     "images": {
-      "title": "Images",
+      "title": "Brand",
       "description": "Images remain in preview until saved. Use PNG, JPEG or WebP.",
       "upload": "Upload",
       "replace": "Replace",
@@ -34064,7 +34078,7 @@
       "description": "Theme, primary color and tagline. Changes show in the preview and must be saved."
     },
     "theme": {
-      "label": "Theme",
+      "label": "Palette",
       "options": {
         "terra": {
           "name": "Earth",
@@ -34081,9 +34095,8 @@
       }
     },
     "font": {
-      "label": "Fonts",
+      "label": "Font",
       "usingTheme": "You are using the theme's fonts.",
-      "useTheme": "Use the theme's fonts",
       "options": {
         "editoriale": {
           "name": "Editorial",
@@ -34097,7 +34110,8 @@
           "name": "Classic",
           "description": "Magazine elegance, high contrast."
         }
-      }
+      },
+      "ofTheme": "From the theme ({{name}})"
     },
     "color": {
       "label": "Primary color",
@@ -34121,7 +34135,7 @@
       }
     },
     "tagline": {
-      "label": "Tagline",
+      "label": "Line under the name",
       "placeholder": "For example: Holiday homes a short walk from the sea",
       "counter": "{{length}} of {{max}} characters"
     },
@@ -34142,14 +34156,10 @@
       "imageTooLarge": "The image exceeds the maximum size of {{maxMb}} MB.",
       "imageDimensions": "Invalid image size: it must be at least {{minWidth}}×{{minHeight}} pixels and at most {{maxWidth}}×{{maxHeight}}."
     },
-    "pending": "Unsaved changes",
-    "clean": "No changes",
     "review": "Changes will be published only when you save.",
-    "styleEdit": "Theme and fonts",
     "uploadHint": "Logo and cover · PNG, JPEG or WebP",
     "resetDraft": "Undo change",
     "stagedRemoval": "Removed on save",
-    "saveChanges": "Save",
     "contrastDetails": "Colour contrast",
     "partial": "Some changes have already been published. Save again to apply the remaining changes."
   },
@@ -34259,7 +34269,6 @@
         "done": "done",
         "todo": "to do"
       },
-      "title": "What happens now",
       "when": {
         "done": "Done",
         "later": "Later",
@@ -34333,7 +34342,7 @@
   },
   "siteDocuments": {
     "title": "Site documents",
-    "description": "The privacy notice and booking terms of your site: guests read them before they book.",
+    "description": "Terms and privacy.",
     "adminRequired": "The site documents are managed by your organization's administrator: contact the administrator to change them.",
     "loadError": "Unable to load the site documents.",
     "responsibility": {
@@ -34346,7 +34355,7 @@
         "description": "How you process your guests' personal data. The consent a guest gives when booking points to this page."
       },
       "terms": {
-        "title": "Booking terms",
+        "title": "Terms and conditions",
         "description": "The conditions of the booking: payment, cancellation, house rules."
       }
     },
@@ -34358,8 +34367,8 @@
     "source": {
       "label": "How do you want to provide it",
       "options": {
-        "Text": "I write the text here",
-        "ExternalUrl": "I already have a document online"
+        "Text": "Text written here",
+        "ExternalUrl": "Link to a page of your site"
       }
     },
     "content": {
@@ -34372,14 +34381,14 @@
       "body": "Separate paragraphs with a blank line. Use # for a title, ## for a subtitle, - for a bullet list, **bold**, *italic* and [text](https://address) for a link. HTML code is not allowed."
     },
     "url": {
-      "label": "Address of the document",
+      "label": "Address",
       "placeholder": "https://www.example.com/privacy",
       "hint": "It must start with https://. Guests see a button that opens it in a new tab."
     },
     "actions": {
-      "publishFirst": "Publish",
-      "publishNew": "Publish new version",
-      "withdraw": "Withdraw the document",
+      "publishFirst": "Publish the version",
+      "publishNew": "Publish the version",
+      "withdraw": "Withdraw",
       "withdrawConfirm": "Guests will no longer see this document: they will see a notice saying it has not been published. The versions stay in the history.",
       "withdrawYes": "Yes, withdraw",
       "withdrawCancel": "Cancel",
@@ -34387,15 +34396,19 @@
     },
     "history": {
       "title": "Versions",
-      "item": "Version {{version}} of {{date}}",
       "source": {
-        "Text": "text",
-        "ExternalUrl": "link to an external document"
+        "Text": "Text",
+        "ExternalUrl": "Link to a page"
       },
-      "inUse": "in use",
-      "withdrawn": "withdrawn",
-      "replaced": "replaced",
-      "useAsBase": "Use as a base"
+      "inUse": "In use",
+      "withdrawn": "Withdrawn",
+      "replaced": "Replaced",
+      "useAsBase": "Use as a base",
+      "document": "Document",
+      "version": "Version",
+      "publishedAt": "Published",
+      "state": "Status",
+      "useVersionAsBase": "Use as a base: {{document}}, version {{version}}"
     },
     "toasts": {
       "published": "Document published (version {{version}})",
@@ -34412,14 +34425,8 @@
       "urlRequired": "Enter the address of the document.",
       "urlInvalid": "The address is not valid: it must be a complete https:// address, without credentials."
     },
-    "editor": "Edit",
-    "closeEditor": "Close",
     "draft": "Unpublished changes",
-    "publishedCount": "{{published}} of {{total}} published",
-    "guestTerms": "Documents guests accept when booking",
-    "openLink": "Open document",
-    "showHistory": "Show version history",
-    "hideHistory": "Hide version history"
+    "openLink": "Open document"
   },
   "siteHome": {
     "demo": {
@@ -34782,7 +34789,8 @@
       "note": "Approximate locations: the exact address arrives with your confirmation. Schematic maps: Natural Earth data.",
       "showMap": "Map",
       "showList": "List"
-    }
+    },
+    "allCategories": "All"
   },
   "statement": {
     "approve": {
@@ -35563,7 +35571,10 @@
       "when": "When",
       "whenPhone": "When do you arrive?",
       "where": "Where",
-      "who": "Who"
+      "who": "Guests",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "addDate": "Add"
     },
     "sheet": {
       "done": "Done"
@@ -43344,7 +43355,8 @@
       "lateArrival": "Late arrival until",
       "lateArrivalHint": "It applies to properties without their own time, only when it is after their «Check-in until». Leave it empty for none.",
       "loadError": "Couldn't load the default values."
-    }
+    },
+    "allSettings": "All settings"
   },
   "propertySheet": {
     "loading": "Loading the sheet",
