@@ -24,6 +24,7 @@ interface FilterBarProps {
   /** What «Filtri» holds; without it the button is not shown. */
   panel?: ReactNode;
   filterCount?: number;
+  note?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   buttonRef?: Ref<HTMLButtonElement>;
@@ -37,7 +38,7 @@ const PILL =
  * The single row of filters of the staff boards: the search, the state as pills that scroll sideways when they do not fit, and
  * «Filtri» with everything else. On a phone the pills go under the search and «Filtri» is a sheet from the bottom.
  */
-export function FilterBar({ search, chips = [], chipsLabel, panel, filterCount = 0, open = false, onOpenChange, buttonRef, testId = 'list-toolbar' }: FilterBarProps) {
+export function FilterBar({ search, chips = [], chipsLabel, panel, filterCount = 0, note, open = false, onOpenChange, buttonRef, testId = 'list-toolbar' }: FilterBarProps) {
   const { t } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const strip = useRef<HTMLDivElement>(null);
@@ -98,6 +99,7 @@ export function FilterBar({ search, chips = [], chipsLabel, panel, filterCount =
           ))}
         </div>
       ) : null}
+      {note ? <p className="text-xs text-muted-foreground max-md:order-last max-md:w-full">{note}</p> : null}
       {filters ? <div className="ms-auto shrink-0">{filters}</div> : null}
     </div>
   );

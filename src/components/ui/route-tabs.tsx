@@ -30,6 +30,8 @@ export interface RouteTabsProps {
   items: readonly RouteTabItem[];
   className?: string;
   selectTestId?: string;
+  /** Words to show above the menu of a phone; without them its name is only for a screen reader. */
+  selectLabel?: string;
 }
 
 const trimmed = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
@@ -67,7 +69,7 @@ function currentTab(items: readonly RouteTabItem[], pathname: string, search: st
  *
  *     <RouteTabs label="Sezioni di Prenotazioni" items={[{ label: 'Prenotazioni', href: '/app/short-rent/bookings' }, …]} />
  */
-export function RouteTabs({ label, items, className, selectTestId }: RouteTabsProps) {
+export function RouteTabs({ label, items, className, selectTestId, selectLabel }: RouteTabsProps) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -81,8 +83,8 @@ export function RouteTabs({ label, items, className, selectTestId }: RouteTabsPr
     <nav aria-label={label} className={cn('min-w-0', className)}>
       {isPhone ? (
         <div className="mb-4 max-w-sm">
-          <label htmlFor={`${baseId}-select`} className="sr-only">
-            {label}
+          <label htmlFor={`${baseId}-select`} className={selectLabel ? 'mb-1 block text-xs font-semibold text-muted-foreground' : 'sr-only'}>
+            {selectLabel ?? label}
           </label>
           <select
             id={`${baseId}-select`}

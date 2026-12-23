@@ -96,6 +96,8 @@ export interface ListChip<Row> {
   urgent?: boolean;
   counted?: boolean | 'always';
   count?: (rows: readonly Row[]) => number;
+  /** With `singleRow`: the pill is not drawn, and pressing the other one again leads back to it. */
+  hidden?: boolean;
 }
 
 export interface ListRowAction {
@@ -244,6 +246,10 @@ export interface ListDefinition<Row> {
   chips?: readonly ListChip<Row>[];
   defaultChip?: string;
   allChip?: string;
+  /** The name of the quick filter in the address when it is not `chip`: one other pages already link to (`?cinStatus=`). */
+  chipParam?: string;
+  /** With `singleRow`: a few words after the pills. */
+  filterNote?: string;
   filters?: readonly ListFilter<Row>[];
   defaultSort?: string;
   views?: readonly ListPresetView[];

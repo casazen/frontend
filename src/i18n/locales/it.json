@@ -618,19 +618,25 @@
       "refused": "Il channel manager ha rifiutato la verifica. Controlla che l’utente autorizzato possa vedere tutte le strutture dell’agenzia.",
       "cancelled": "Autorizzazione annullata sul channel manager. Puoi riprovare per questa agenzia.",
       "invalid": "La risposta del channel manager è incompleta o la richiesta è scaduta. Avvia una nuova autorizzazione per l’agenzia.",
-      "failed": "Non è stato possibile completare l’autorizzazione. Avvia una nuova richiesta per l’agenzia."
+      "failed": "Non è stato possibile completare l’autorizzazione. Avvia una nuova richiesta per l’agenzia.",
+      "title": "Autorizzazione del channel manager",
+      "empty": "Nessuna struttura da autorizzare nelle pratiche recenti."
     },
     "openPreparation": "Apri la preparazione della struttura",
     "selectProperties": "Immobili del lotto",
     "title": "Preparazione strutture",
     "candidatesTitle": "Immobili da collegare al channel manager",
     "search": "Cerca per immobile o organizzazione",
+    "property": "Immobile",
+    "organization": "Organizzazione",
+    "toComplete": "Da completare",
     "loadingCandidates": "Caricamento immobili…",
     "candidatesError": "Non riusciamo a caricare gli immobili",
     "emptyCandidates": "Nessun immobile da collegare trovato.",
     "moreCandidates": "Usa la ricerca per trovare altri immobili.",
     "missingFields": "Da completare: {{fields}}",
     "emptyBatches": "Nessun lotto avviato.",
+    "emptyBatchesDescription": "I lotti compaiono qui quando prepari gli immobili selezionati.",
     "fields": {
       "name": "nome",
       "address": "indirizzo",
@@ -2831,10 +2837,9 @@
     "cin": {
       "title": "Conformità",
       "description": "Verifica dei codici identificativi nazionali (D.L. 145/2023).",
-      "filters": "Filtri",
       "loadError": "Impossibile caricare i dati CIN. Riprova più tardi.",
-      "retry": "Riprova",
-      "pagination": "Pagina {{page}} di {{totalPages}} ({{totalCount}} proprietà)",
+      "count_one": "{{count}} proprietà",
+      "count_other": "{{count}} proprietà",
       "previous": "Precedente",
       "next": "Successiva",
       "filter": {
@@ -2849,7 +2854,8 @@
         "owner": "Proprietario",
         "cin": "CIN",
         "status": "Stato",
-        "empty": "Nessun dato trovato."
+        "empty": "Nessun dato trovato.",
+        "emptyDescription": "Cambia il filtro di stato."
       },
       "referenceTables": "Tabelle normative (imposta di soggiorno, dati affitti lunghi, regioni ISTAT) stanno in Impostazioni › Tabelle normative.",
       "referenceTablesLink": "Tabelle normative"
@@ -3033,15 +3039,19 @@
     "jobs": {
       "title": "Processi",
       "description": "Processi in background della piattaforma.",
-      "loadError": "Impossibile caricare i job. Riprova più tardi.",
-      "retry": "Riprova",
+      "loadError": "Impossibile caricare i processi",
+      "search": "Cerca un job",
+      "count_one": "{{count}} job",
+      "count_other": "{{count}} job",
+      "runs": "ultima {{last}} · prossima {{next}}",
       "table": {
         "job": "Job",
         "cron": "Cron",
         "lastRun": "Ultima esecuzione",
         "nextRun": "Prossima esecuzione",
         "status": "Stato",
-        "empty": "Nessun job trovato."
+        "empty": "Nessun job registrato",
+        "emptyDescription": "I processi compaiono qui quando la piattaforma li registra."
       },
       "refreshInterval": "Aggiornato ogni 30 secondi"
     },
@@ -3322,35 +3332,34 @@
       "title": "SEO e contenuti",
       "description": "Pagine pubbliche per comune: guide agli adempimenti, tassa di soggiorno e microsite dei fornitori.",
       "generateAll": "Genera tutti",
-      "aiBudget": "Budget AI piattaforma",
-      "budgetTokens": "{{used}} / {{cap}} token questo mese",
+      "aiBudget": "Budget AI",
+      "budgetTokens": "{{used}} / {{cap}} token",
+      "budgetPeriod": "Consumo di questo mese",
+      "budgetOf": "di {{cap}} token AI",
       "budgetLoading": "Caricamento del budget…",
       "budgetError": "Impossibile caricare il budget AI.",
       "topComuni": {
         "title": "Comuni che convertono",
-        "description": "Clic sul pulsante \"Pubblica la tua casa\" delle pagine SEO, per comune, negli ultimi {{days}} giorni.",
+        "description": "Clic, registrazioni avviate e completate per comune negli ultimi {{days}} giorni.",
         "loadError": "Impossibile caricare le statistiche dei comuni.",
         "retry": "Riprova",
         "empty": "Nessun clic registrato negli ultimi {{days}} giorni.",
         "retention": "Gli eventi non contengono dati personali e vengono eliminati dopo {{days}} giorni.",
         "columns": {
           "comune": "Comune",
-          "ctaClicks": "Clic sul pulsante",
-          "signupStarts": "Registrazioni avviate",
-          "signups": "Registrazioni completate"
+          "ctaClicks": "Clic",
+          "signupStarts": "Avviate",
+          "signups": "Completate"
         }
       },
-      "loading": "Caricamento…",
-      "loadError": "Impossibile caricare le pagine SEO. Riprova più tardi.",
+      "loadError": "Impossibile caricare i contenuti",
+      "count_one": "{{count}} pagina",
+      "count_other": "{{count}} pagine",
       "filter": {
-        "label": "Stato della revisione",
         "all": "Tutte",
         "draft": "Da revisionare",
         "reviewed": "Revisionate"
       },
-      "pagination": "Pagina {{page}} di {{totalPages}} · {{totalCount}} pagine",
-      "previous": "Precedente",
-      "next": "Successiva",
       "pageType": {
         "complianceGuide": "Guida adempimenti",
         "touristTaxCalc": "Tassa di soggiorno",
@@ -3366,11 +3375,16 @@
         "review": "Rivedi",
         "openPublic": "Apri pagina pubblica",
         "withdraw": "Ritira",
-        "empty": "Nessuna pagina SEO."
+        "empty": "Nessun contenuto",
+        "emptyDescription": "Le pagine compaiono dopo la prima generazione.",
+        "generatedOn": "Generata il {{date}}",
+        "reviewedOn": "Rivista il {{date}}"
       },
       "publication": {
         "published": "Pubblicata",
         "publishedWithPending": "Pubblicata · nuova revisione da approvare",
+        "toReview": "Da revisionare",
+        "withdrawn": "Ritirata",
         "notPublished": "Non pubblicata"
       },
       "contentStatus": {
@@ -3388,19 +3402,23 @@
         "title": "Provider AI",
         "loading": "Caricamento del provider…",
         "loadError": "Impossibile caricare la configurazione AI.",
-        "statusActive": "Provider attivo: {{provider}}. Le prossime generazioni chiamano questo provider.",
+        "statusActive": "Attivo · {{provider}}",
+        "active": "Attivo",
+        "inactive": "Non attivo",
         "statusInactive": "Nessun provider esterno attivo. Puoi scrivere il testo a mano oppure configurare un provider e rigenerare.",
-        "openSettings": "Apri la configurazione AI"
+        "openSettings": "Apri le impostazioni AI",
+        "settings": "Impostazioni"
       },
       "confirmDialog": {
-        "title": "Conferma generazione",
+        "title": "Genera tutti",
         "cancel": "Annulla",
-        "confirm": "Conferma",
-        "description_one": "Verrà accodato un job per generare le pagine SEO di {{count}} comune nel registry (2 pagine ciascuno). I testi restano in bozza: vanno letti e approvati uno per uno prima della pubblicazione.",
-        "description_other": "Verrà accodato un job per generare le pagine SEO di tutti i comuni nel registry ({{count}} comuni, 2 pagine ciascuno). I testi restano in bozza: vanno letti e approvati uno per uno prima della pubblicazione."
+        "confirm": "Genera tutti",
+        "description_one": "Generi con l’AI le pagine di {{count}} comune (2 pagine). Il consumo rientra nel budget AI del mese; i nuovi testi restano in bozza: vanno letti e approvati uno per uno.",
+        "description_other": "Generi con l’AI le pagine di tutti i comuni ({{count}} comuni, 2 pagine ciascuno). Il consumo rientra nel budget AI del mese; i nuovi testi restano in bozza: vanno letti e approvati uno per uno."
       },
       "review": {
         "title": "Revisione: {{title}}",
+        "eyebrow": "Revisione",
         "description": "Leggi il testo come apparirà sulla pagina pubblica prima di approvarlo.",
         "loading": "Caricamento della revisione…",
         "loadError": "Impossibile caricare la revisione. Riprova più tardi.",
@@ -3411,6 +3429,7 @@
         "generatedAt": "Generato il {{date}}",
         "promptVersion": "Prompt {{version}}",
         "notPublishable": "Questa revisione non ha un testo pubblicabile e non si può approvare.",
+        "approval": "Approvazione",
         "configureAi": "Configura AI",
         "regenerate": "Rigenera questa pagina",
         "edit": "Scrivi il testo",
@@ -3428,16 +3447,16 @@
         "notePlaceholder": "Es. riferimento del parere legale",
         "approve": "Approva e pubblica",
         "close": "Chiudi",
-        "history": "Storico della revisione",
+        "history": "Storico",
         "historyEmpty": "Nessuna approvazione registrata.",
-        "historyApproved": "Approvata da {{actor}} il {{date}}",
-        "historyWithdrawn": "Ritirata da {{actor}} il {{date}}",
-        "historyNote": "Nota: {{note}}"
+        "historyApproved": "Approvato da {{actor}}",
+        "historyWithdrawn": "Ritirato da {{actor}}",
+        "historyNote": "nota: {{note}}"
       },
       "withdrawDialog": {
-        "title": "Ritirare la pagina?",
-        "description": "«{{title}}» torna in bozza: sparisce dal sito pubblico e dalla sitemap finché non approvi di nuovo un testo.",
-        "noteLabel": "Motivo (facoltativo)",
+        "title": "Ritira la pagina",
+        "description": "La pagina «{{title}}» non sarà più visibile al pubblico: torna in bozza ed esce dalla sitemap finché non approvi di nuovo un testo.",
+        "noteLabel": "Nota (facoltativa)",
         "cancel": "Annulla",
         "confirm": "Ritira"
       }
@@ -3450,11 +3469,9 @@
         "title": "Attribuzioni signup (UTM e referrer)",
         "description": "Da dove arrivano i nuovi host: UTM source, medium, campaign e host del sito di provenienza, raccolti al momento del signup.",
         "loadError": "Impossibile caricare le attribuzioni.",
-        "retry": "Riprova",
         "empty": "Nessuna registrazione con attribuzione negli ultimi {{days}} giorni.",
         "period_one": "Ultimi {{days}} giorni · {{count}} registrazione",
         "period_other": "Ultimi {{days}} giorni · {{count}} registrazioni",
-        "pagination": "Pagina {{page}} di {{pageCount}}",
         "table": {
           "recordedAt": "Registrata il",
           "source": "Source",
@@ -4076,7 +4093,6 @@
       "cinMissing": "CIN mancanti",
       "change": "{{name}} · da {{from}} a {{to}}",
       "deadline": "Scadenza",
-      "records": "Risultati",
       "scope": "Ambiente condiviso",
       "target": "Organizzazione selezionata",
       "orgError": "Impossibile caricare le organizzazioni.",
@@ -20915,6 +20931,7 @@
     "menuLabel": "Menu {{area}}",
     "childLinksLabel": "Pagine collegate",
     "sectionLabel": "Sezioni di {{section}}",
+    "section": "Sezione",
     "count": {
       "bookingRequests_one": "{{count}} richiesta da approvare",
       "paymentsToCollect_one": "{{count}} incasso in sospeso",
