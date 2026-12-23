@@ -79,6 +79,8 @@ describe('workspace subscription access', () => {
     ['fiscal', '/app/short-rent/fiscal'],
     ['revenue', '/app/short-rent/properties/42/pricing?from=sheet'],
     ['revenue', '/app/short-rent/reports/revenue'],
+    ['revenue', '/app/short-rent/reports/occupancy'],
+    ['revenue', '/app/short-rent/reports/channels'],
     ['revenue', '/app/short-rent/reports/downloads'],
     ['revenue', '/app/short-rent/reports/collections'],
     ['revenue', '/app/short-rent/reports/channel-costs'],
