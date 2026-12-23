@@ -165,7 +165,7 @@ function PropertyPageBody({ property, org, orgSlug, basePath, hostLabel }: Prope
           <PropertyOverview showFacts={false} property={property} description={description} hostLabel={hostLabel} hasHostCard={hasHostCard} />
 
           {hasHostCard && hostLabel ? (
-            <HostCard name={hostLabel} phone={publicPhone} writeAction={writeAction} takesPayments={property.acceptsBookings === true} />
+            <HostCard name={hostLabel} phone={publicPhone} writeAction={writeAction} takesPayments={property.acceptsBookings === true && !org.demoCheckout} />
           ) : null}
 
           {amenities.length > 0 ? (
