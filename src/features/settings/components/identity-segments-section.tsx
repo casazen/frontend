@@ -36,6 +36,8 @@ function segmentName(segment: IdentitySegment, formats: IdentitySegments['format
   return [segment.propertyName ?? t('biometricSettings.segments.allProperties'), segmentFormatLabel(formats, segment.formatId), channelLabel(segment.channel, t)].join(' · ');
 }
 
+const qualificationNoteId = (segment: IdentitySegment) => `identity-segment-note-${segment.id}`;
+
 interface SegmentRowProps {
   segment: IdentitySegment;
   formats: IdentitySegments['formats'];
@@ -50,9 +52,10 @@ function SegmentMode({ segment, formats, busy, picked, onPick, onApply }: Omit<S
   const { t } = useTranslation();
   const current = segmentModeOf(segment.mode);
   return (
-    <div className="flex flex-wrap items-center gap-2" data-segment-id={segment.id}>
+    <div className="flex flex-wrap items-center gap-2" data-segment-id={segment.id} data-mode={current}>
       <Select
         aria-label={t('biometricSettings.segments.mode.legend', { name: segmentName(segment, formats, t) })}
+        aria-describedby={segment.qualified ? undefined : qualificationNoteId(segment)}
         className="w-auto min-w-40"
         value={picked ?? current}
         disabled={busy}
@@ -84,7 +87,7 @@ function SegmentState({ segment, failure }: Pick<SegmentRowProps, 'segment' | 'f
           t(segmentReasonKey(segment.qualificationReason ?? 'segment_not_qualified'))
         )}
       </div>
-      {!segment.qualified && <p className="text-xs">{t('biometricSettings.segments.automaticNeedsQualification')}</p>}
+      {!segment.qualified && <p id={qualificationNoteId(segment)} className="text-xs">{t('biometricSettings.segments.automaticNeedsQualification')}</p>}
       {mode === 'automatic' && !segment.autoApprovalAllowed && (
         <p data-testid="identity-segment-not-approving">
           {t('biometricSettings.segments.notApproving')} {segment.autoApprovalReason ? t(segmentReasonKey(segment.autoApprovalReason)) : null}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -26,8 +26,9 @@ describe('StaffActivitiesPage', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1, name: 'Attività' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Filtri' }));
     const options = within(screen.getByTestId('property-filter-select')).getAllByRole('option').map((option) => option.textContent);
     expect(options).toContain('VUL Villa Ulivo');
-    expect(options).toContain('p-gone');
+    expect(options).toContain('Immobile non disponibile');
   });
 });

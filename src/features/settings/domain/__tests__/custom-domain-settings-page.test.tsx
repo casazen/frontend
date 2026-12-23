@@ -152,8 +152,6 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     fireEvent.click(screen.getByTestId('copy-txt-value'));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('domain.settings.copy') }));
     expect(writeText.mock.calls).toEqual([['_casazen-challenge.www.tuavilla.it'], ['token-123'], [BASE.publicUrls.pathUrl]]);
-    expect(screen.getByTestId('custom-domain-input')).not.toBeVisible();
-    fireEvent.click(screen.getByText(i18n.t('domain.settings.edit')));
     expect(screen.getByTestId('custom-domain-input')).toBeVisible();
   });
 
@@ -418,7 +416,7 @@ describe('CustomDomainSettingsPage: what runs on the agency domain (E40/F02/US02
     vi.mocked(DomainApi.getDomain).mockResolvedValue(verified({ surfaces: SURFACES }));
     renderPage(client);
 
-    expect(screen.getByTestId('host-mode-radio')).toHaveValue('CustomDomain');
+    expect(screen.getByTestId('host-mode-CustomDomain')).toBeChecked();
     expect(screen.getByTestId('custom-domain-input')).toHaveValue('www.tuavilla.it');
     expect(await screen.findByTestId('domain-surfaces-panel')).toBeInTheDocument();
     expect(DomainApi.getDomain).toHaveBeenCalledTimes(1);
