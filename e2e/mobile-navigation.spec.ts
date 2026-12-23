@@ -261,7 +261,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
     test('a toast shows above the bar, centered, and the bar is not covered by it', async ({ page }) => {
       await page.goto(demoUrl('/app/admin/profile', 'admin'), { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: 'Copia il token' }).click();
+      await page.getByRole('button', { name: 'Copia token' }).click();
 
       const toast = page.locator('[data-sonner-toast]').first();
       await expect(toast).toBeVisible();
@@ -286,7 +286,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
       await more(page).click();
       await expect(sheet(page).getByRole('link', { name: 'SEO e contenuti' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Conformità' })).toBeVisible();
-      await expect(sheet(page).getByRole('link', { name: 'Profilo', exact: true })).toHaveCount(0);
+      await expect(sheet(page).getByRole('link', { name: 'Profilo', exact: true })).toBeVisible();
     });
 
     test('with reduced motion the sheet appears and goes without sliding', async ({ page }) => {

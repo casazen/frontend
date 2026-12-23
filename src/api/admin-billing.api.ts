@@ -4,7 +4,7 @@ import type { PagedResult } from '@/types/users.types';
 const URL = '/admin/platform-invoices';
 
 export const SDI_STATUSES = [
-  'rejected', 'failed', 'review', 'manual_required', 'pending', 'queued', 'ready', 'submitted', 'delivered', 'manual_issued',
+  'rejected', 'manual_required', 'pending', 'failed', 'submitted', 'manual_issued', 'queued', 'ready', 'review', 'delivered',
 ] as const;
 export type SdiStatus = (typeof SDI_STATUSES)[number];
 

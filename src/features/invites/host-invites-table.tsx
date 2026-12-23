@@ -1,29 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { Ban, CheckCircle2, Clock, Hourglass, type LucideIcon } from 'lucide-react';
-import { Monogram } from '@/components/shared/monogram';
+import { Clock } from 'lucide-react';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
-import type { StatusTone } from '@/lib/status-dictionary';
 import { formatRomeDateTime } from '@/lib/stay-dates';
-import type { HostInvite, HostInviteState } from '@/types/host-invites';
+import type { HostInvite } from '@/types/host-invites';
+import { HOST_INVITE_STATE_VIEW } from './host-invite-state';
 
-const STATE_VIEW: Record<HostInviteState, { tone: StatusTone; icon: LucideIcon }> = {
-  Pending: { tone: 'warning', icon: Hourglass },
-  Used: { tone: 'success', icon: CheckCircle2 },
-  Expired: { tone: 'neutral', icon: Clock },
-  Revoked: { tone: 'danger', icon: Ban },
-};
 const DATE_ONLY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
 export function HostInvitesTable({
   invites,
-  showInviter,
   busyInviteId,
   onResend,
   onRevoke,
 }: {
   invites: HostInvite[];
-  showInviter: boolean;
   busyInviteId?: string | null;
   onResend: (invite: HostInvite) => void;
   onRevoke: (invite: HostInvite) => void;
@@ -36,7 +27,6 @@ export function HostInvitesTable({
         <thead>
           <tr className="border-b text-left text-muted-foreground">
             <th className="pb-2 pr-4 font-medium">{t('hostInvites.list.email')}</th>
-            {showInviter && <th className="pb-2 pr-4 font-medium">{t('hostInvites.list.invitedBy')}</th>}
             <th className="pb-2 pr-4 font-medium">{t('hostInvites.list.state')}</th>
             <th className="pb-2 pr-4 font-medium">{t('hostInvites.list.expiresAt')}</th>
             <th className="pb-2 font-medium">{t('hostInvites.list.actions')}</th>
@@ -54,22 +44,10 @@ export function HostInvitesTable({
                     {t('hostInvites.list.sentOn', { date: formatRomeDateTime(invite.createdAt, i18n.language, DATE_ONLY) })}
                   </p>
                 </td>
-                {showInviter && (
-                  <td className="py-3 pr-4 text-muted-foreground" data-testid={`host-invite-inviter-${invite.id}`}>
-                    {invite.invitedBy ? (
-                      <span className="flex items-center gap-2">
-                        <Monogram name={invite.invitedBy.name} className="size-8 rounded-full text-xs" />
-                        <span className="min-w-0 break-words">{t('hostInvites.list.inviter', { name: invite.invitedBy.name, org: invite.invitedBy.orgName })}</span>
-                      </span>
-                    ) : (
-                      t('hostInvites.list.noInviter')
-                    )}
-                  </td>
-                )}
                 <td className="py-3 pr-4">
                   <StatusPill
-                    tone={STATE_VIEW[invite.state]?.tone ?? 'neutral'}
-                    icon={STATE_VIEW[invite.state]?.icon ?? Clock}
+                    tone={HOST_INVITE_STATE_VIEW[invite.state]?.tone ?? 'neutral'}
+                    icon={HOST_INVITE_STATE_VIEW[invite.state]?.icon ?? Clock}
                     data-testid={`host-invite-state-${invite.id}`}
                   >
                     {t(`hostInvites.stateLabel.${invite.state}`)}

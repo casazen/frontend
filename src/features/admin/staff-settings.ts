@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { CircleCheck, CircleHelp, Coins, FileText, FlaskConical, Plug, ReceiptText, Send, Sparkles, User, type LucideIcon } from 'lucide-react';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { getManifestEntry } from '@/config/route-manifest';
 import { getNavLabel } from '@/lib/nav-labels';
@@ -12,7 +13,7 @@ interface StaffSettingsPage {
   path: string;
   group: StaffSettingsGroup;
   key: string;
-  icon: string;
+  icon: LucideIcon;
   internalOnly?: boolean;
   /** Pages that open from this one and keep it highlighted in the menu. */
   nested?: string[];
@@ -26,21 +27,21 @@ const GROUP_LABEL_KEYS: Record<StaffSettingsGroup, string> = {
 };
 
 const PAGES: readonly StaffSettingsPage[] = [
-  { path: '/app/admin/integrations', group: 'platform', key: 'integrations', icon: 'Workflow' },
-  { path: '/app/admin/settings/invoicing', group: 'platform', key: 'invoicing', icon: 'Receipt' },
-  { path: '/app/admin/settings/e-invoicing-service', group: 'platform', key: 'service', icon: 'Workflow' },
-  { path: '/app/admin/demo', group: 'platform', key: 'demo', icon: 'Shield' },
-  { path: '/app/admin/ai', group: 'platform', key: 'ai', icon: 'Sparkles', nested: ['/app/admin/ai/playground'] },
-  { path: '/app/admin/compliance/tax-rates', group: 'reference', key: 'taxRates', icon: 'Coins' },
-  { path: '/app/admin/compliance/ltr-reference-data', group: 'reference', key: 'ltr', icon: 'FileText', internalOnly: true },
-  { path: '/app/admin/compliance/istat-regions', group: 'reference', key: 'istat', icon: 'FileCheck' },
-  { path: '/app/admin/profile', group: 'personal', key: 'profile', icon: 'User' },
+  { path: '/app/admin/integrations', group: 'platform', key: 'integrations', icon: Plug },
+  { path: '/app/admin/settings/invoicing', group: 'platform', key: 'invoicing', icon: ReceiptText },
+  { path: '/app/admin/settings/e-invoicing-service', group: 'platform', key: 'service', icon: Send },
+  { path: '/app/admin/demo', group: 'platform', key: 'demo', icon: FlaskConical },
+  { path: '/app/admin/ai', group: 'platform', key: 'ai', icon: Sparkles, nested: ['/app/admin/ai/playground'] },
+  { path: '/app/admin/compliance/tax-rates', group: 'reference', key: 'taxRates', icon: Coins },
+  { path: '/app/admin/compliance/ltr-reference-data', group: 'reference', key: 'ltr', icon: FileText, internalOnly: true },
+  { path: '/app/admin/compliance/istat-regions', group: 'reference', key: 'istat', icon: CircleCheck },
+  { path: '/app/admin/profile', group: 'personal', key: 'profile', icon: User },
 ];
 
 export interface StaffSettingsLink {
   path: string;
   label: string;
-  icon: string;
+  icon: LucideIcon;
   summary: string;
   description: string;
   internalOnly: boolean;
@@ -80,7 +81,7 @@ export function staffSettingsSections(t: TFunction, allowed: (path: string) => b
       link: {
         path: STAFF_GUIDE_PATH,
         label: t('admin.guide.title'),
-        icon: 'HelpCircle',
+        icon: CircleHelp,
         summary: t('admin.staffSettings.summary.guide'),
         description: t('admin.staffSettings.description.guide'),
         internalOnly: false,

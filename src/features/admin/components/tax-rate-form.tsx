@@ -1,19 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useId, type ComponentProps } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import {
   TOURIST_TAX_CALCULATION_METHODS,
   TOURIST_TAX_RATE_VERIFICATIONS,
@@ -21,7 +17,6 @@ import {
   type CreateTouristTaxRateDto,
   type TouristTaxRateVerification,
 } from '@/types';
-import { FormFieldError } from '@/components/shared/form-field-error';
 import { todayInRome, utcStayDate } from '@/lib/stay-dates';
 
 /** Empty inputs become null instead of NaN (`valueAsNumber` would block optional fields). */
@@ -111,15 +106,17 @@ const taxRateSchema = z
     }
     const hasReducedAge = values.reducedRateMaxAge !== null;
     const hasReducedAmount = values.reducedRatePerPersonPerNight !== null;
-    if (
-      hasReducedAge !== hasReducedAmount ||
-      (hasReducedAge && (percentage || (values.reducedRateMaxAge ?? 0) < values.minimumAge))
-    ) {
+    // With a percentage the reduced rate is closed in the form and never sent: it cannot be an error there.
+    if (!percentage && (hasReducedAge !== hasReducedAmount || (hasReducedAge && (values.reducedRateMaxAge ?? 0) < values.minimumAge))) {
       ctx.addIssue({ code: 'custom', path: ['reducedRateMaxAge'], message: 'taxRates.validation.reducedInvalid' });
     }
   });
 
 type TaxRateFormValues = z.infer<typeof taxRateSchema>;
+
+type NumberField =
+  | 'ratePerPersonPerNight' | 'percentOfNightlyPrice' | 'capPerPersonPerNight' | 'maxNights'
+  | 'minimumAge' | 'reducedRateMaxAge' | 'reducedRatePerPersonPerNight';
 
 function toDateInput(value: Date | string | null | undefined): string {
   if (!value) return '';
@@ -180,10 +177,14 @@ interface TaxRateFormProps {
   onSubmit: (data: CreateTouristTaxRateDto) => Promise<void>;
   isLoading?: boolean;
   existing?: TouristTaxRate | null;
+  /** On a phone the way to delete the rate is in its panel. */
+  onDelete?: () => void;
 }
 
-export function TaxRateForm({ open, onOpenChange, onSubmit, isLoading, existing }: TaxRateFormProps) {
+export function TaxRateForm({ open, onOpenChange, onSubmit, isLoading, existing, onDelete }: TaxRateFormProps) {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const formId = useId();
 
   const {
     register,
@@ -234,230 +235,67 @@ export function TaxRateForm({ open, onOpenChange, onSubmit, isLoading, existing 
     onOpenChange(false);
   };
 
+  const number = (name: NumberField, props?: ComponentProps<typeof Input>) => (
+    <Input type="number" className="min-h-11" {...props} {...register(name, { setValueAs: toOptionalNumber })} />
+  );
+  // A value the chosen method does not use stays visible, closed and empty.
+  const unused = <Input key="unused" disabled value="—" readOnly className="min-h-11 bg-surface-2" />;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {existing ? t('taxRates.edit') : t('taxRates.create')}
-          </DialogTitle>
-          <DialogDescription>
-            {existing ? t('taxRates.editDescription') : t('taxRates.createDescription')}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4" noValidate>
-          <div className="space-y-2">
-            <Label htmlFor="city">{t('taxRates.city')} *</Label>
-            <Input id="city" {...register('city')} />
-            <FormFieldError error={errors.city} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="regionCode">{t('taxRates.region')} *</Label>
-            <Input id="regionCode" {...register('regionCode')} />
-            <FormFieldError error={errors.regionCode} />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="istatCode">{t('taxRates.istatCode')}</Label>
-              <Input id="istatCode" inputMode="numeric" maxLength={6} {...register('istatCode')} />
-              <FormFieldError error={errors.istatCode} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="accommodationCategory">{t('taxRates.category')}</Label>
-              <Input
-                id="accommodationCategory"
-                placeholder={t('taxRates.categoryPlaceholder')}
-                {...register('accommodationCategory')}
-              />
-              <FormFieldError error={errors.accommodationCategory} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="calculationMethod">{t('taxRates.calculationMethod')} *</Label>
-            <select
-              id="calculationMethod"
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-              {...register('calculationMethod')}
-            >
-              {TOURIST_TAX_CALCULATION_METHODS.map((method) => (
-                <option key={method} value={method}>
-                  {t(`taxRates.calculationMethods.${method}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {percentage ? (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="percentOfNightlyPrice">{t('taxRates.percentOfNightlyPrice')} *</Label>
-                <Input
-                  id="percentOfNightlyPrice"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  {...register('percentOfNightlyPrice', { setValueAs: toOptionalNumber })}
-                />
-                <FormFieldError error={errors.percentOfNightlyPrice} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="capPerPersonPerNight">{t('taxRates.capPerPersonPerNight')}</Label>
-                <Input
-                  id="capPerPersonPerNight"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  {...register('capPerPersonPerNight', { setValueAs: toOptionalNumber })}
-                />
-                <FormFieldError error={errors.capPerPersonPerNight} />
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <Label htmlFor="ratePerPersonPerNight">{t('taxRates.ratePerNight')} *</Label>
-              <Input
-                id="ratePerPersonPerNight"
-                type="number"
-                step="0.01"
-                min="0"
-                {...register('ratePerPersonPerNight', { setValueAs: toOptionalNumber })}
-              />
-              <FormFieldError error={errors.ratePerPersonPerNight} />
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="maxNights">{t('taxRates.maxNights')}</Label>
-              <Input
-                id="maxNights"
-                type="number"
-                min="1"
-                {...register('maxNights', { setValueAs: toOptionalNumber })}
-              />
-              <FormFieldError error={errors.maxNights} />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="minimumAge">{t('taxRates.minimumAge')} *</Label>
-              <Input
-                id="minimumAge"
-                type="number"
-                min="0"
-                {...register('minimumAge', { setValueAs: toOptionalNumber })}
-              />
-              <FormFieldError error={errors.minimumAge} />
-            </div>
-          </div>
-
-          {!percentage && (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="reducedRateMaxAge">{t('taxRates.reducedRateMaxAge')}</Label>
-                <Input
-                  id="reducedRateMaxAge"
-                  type="number"
-                  min="0"
-                  max="17"
-                  {...register('reducedRateMaxAge', { setValueAs: toOptionalNumber })}
-                />
-                <FormFieldError error={errors.reducedRateMaxAge} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="reducedRatePerPersonPerNight">{t('taxRates.reducedRatePerPersonPerNight')}</Label>
-                <Input
-                  id="reducedRatePerPersonPerNight"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  {...register('reducedRatePerPersonPerNight', { setValueAs: toOptionalNumber })}
-                />
-                <FormFieldError error={errors.reducedRatePerPersonPerNight} />
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="seasonStart">{t('taxRates.seasonStart')}</Label>
-              <Input id="seasonStart" placeholder={t('taxRates.seasonPlaceholder')} maxLength={5} {...register('seasonStart')} />
-              <FormFieldError error={errors.seasonStart} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="seasonEnd">{t('taxRates.seasonEnd')}</Label>
-              <Input id="seasonEnd" placeholder={t('taxRates.seasonPlaceholder')} maxLength={5} {...register('seasonEnd')} />
-              <FormFieldError error={errors.seasonEnd} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="effectiveFrom">{t('taxRates.effectiveFrom')} *</Label>
-            <Input
-              id="effectiveFrom"
-              type="date"
-              {...register('effectiveFrom')}
-            />
-            <FormFieldError error={errors.effectiveFrom} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="effectiveTo">{t('taxRates.effectiveTo')}</Label>
-            <Input
-              id="effectiveTo"
-              type="date"
-              {...register('effectiveTo')}
-            />
-            <FormFieldError error={errors.effectiveTo} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="sourceUrl">{t('taxRates.source')}</Label>
-            <Input id="sourceUrl" type="url" placeholder="https://" {...register('sourceUrl')} />
-            <FormFieldError error={errors.sourceUrl} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="verificationLevel">{t('taxRates.verification')}</Label>
-            <select
-              id="verificationLevel"
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-              {...register('verificationLevel')}
-            >
-              <option value="">{t('taxRates.verificationLevels.none')}</option>
-              {TOURIST_TAX_RATE_VERIFICATIONS.map((level) => (
-                <option key={level} value={level}>
-                  {t(`taxRates.verificationLevels.${level}`)}
-                </option>
-              ))}
-            </select>
-            <FormFieldError error={errors.verificationLevel} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="notes">{t('taxRates.notes')}</Label>
-            <Input id="notes" {...register('notes')} />
-            <FormFieldError error={errors.notes} />
-          </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
-            >
-              {t('shared.cancel')}
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? t('taxRates.saving') : existing ? t('taxRates.update') : t('taxRates.createAction')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <ListPanel open={open} onOpenChange={onOpenChange} testId="tax-rate-panel"
+      eyebrow={existing ? t('taxRates.edit') : t('taxRates.title')}
+      title={existing ? existing.city : t('taxRates.create')}
+      description={existing ? t('taxRates.editDescription') : t('taxRates.createDescription')}
+      footer={<>
+        {isPhone && onDelete
+          ? <Button type="button" variant="danger-outline" className="min-h-12 w-full" onClick={onDelete} disabled={isLoading}>{t('taxRates.deleteReversible')}</Button>
+          : <Button type="button" size="sm" variant="outline" className="max-md:min-h-12 pointer-coarse:min-h-11" onClick={() => onOpenChange(false)} disabled={isLoading}>{t('shared.cancel')}</Button>}
+        <Button type="submit" form={formId} size="sm" variant="ink" className="max-md:min-h-12 pointer-coarse:min-h-11" loading={isLoading}>
+          {isLoading ? t('taxRates.saving') : existing ? t('taxRates.update') : t('taxRates.createAction')}
+        </Button>
+      </>}>
+      <form id={formId} onSubmit={handleSubmit(onFormSubmit)} noValidate className="grid gap-3.5 md:grid-cols-2">
+        <Field label={t('taxRates.city')} error={errors.city}><Input className="min-h-11" aria-required {...register('city')} /></Field>
+        <Field label={t('taxRates.region')} error={errors.regionCode}><Input className="min-h-11" aria-required {...register('regionCode')} /></Field>
+        <Field label={t('taxRates.istatCode')} error={errors.istatCode}><Input className="min-h-11" inputMode="numeric" maxLength={6} {...register('istatCode')} /></Field>
+        <Field label={t('taxRates.category')} error={errors.accommodationCategory}>
+          <Input className="min-h-11" placeholder={t('taxRates.categoryPlaceholder')} {...register('accommodationCategory')} />
+        </Field>
+        <Field label={t('taxRates.calculationMethod')}>
+          <Select className="min-h-11" {...register('calculationMethod')}>
+            {TOURIST_TAX_CALCULATION_METHODS.map((method) => <option key={method} value={method}>{t(`taxRates.calculationMethods.${method}`)}</option>)}
+          </Select>
+        </Field>
+        <Field label={t('taxRates.ratePerNightAmount')} error={percentage ? undefined : errors.ratePerPersonPerNight}>
+          {percentage ? unused : number('ratePerPersonPerNight', { step: '0.01', min: '0', 'aria-required': true })}
+        </Field>
+        <Field label={t('taxRates.percentOfNightlyPrice')} error={percentage ? errors.percentOfNightlyPrice : undefined}>
+          {percentage ? number('percentOfNightlyPrice', { step: '0.01', min: '0', 'aria-required': true }) : unused}
+        </Field>
+        <Field label={t('taxRates.capPerPersonPerNight')} error={percentage ? errors.capPerPersonPerNight : undefined}>
+          {percentage ? number('capPerPersonPerNight', { step: '0.01', min: '0' }) : unused}
+        </Field>
+        <Field label={t('taxRates.maxNights')} error={errors.maxNights}>{number('maxNights', { min: '1' })}</Field>
+        <Field label={t('taxRates.minimumAge')} error={errors.minimumAge}>{number('minimumAge', { min: '0', 'aria-required': true })}</Field>
+        <Field label={t('taxRates.reducedRateMaxAge')} error={percentage ? undefined : errors.reducedRateMaxAge}>
+          {percentage ? unused : number('reducedRateMaxAge', { min: '0', max: '17' })}
+        </Field>
+        <Field label={t('taxRates.reducedRatePerPersonPerNight')} error={percentage ? undefined : errors.reducedRatePerPersonPerNight}>
+          {percentage ? unused : number('reducedRatePerPersonPerNight', { step: '0.01', min: '0' })}
+        </Field>
+        <Field label={t('taxRates.seasonStart')} error={errors.seasonStart}><Input className="min-h-11" placeholder={t('taxRates.seasonPlaceholder')} maxLength={5} {...register('seasonStart')} /></Field>
+        <Field label={t('taxRates.seasonEnd')} error={errors.seasonEnd}><Input className="min-h-11" placeholder={t('taxRates.seasonPlaceholder')} maxLength={5} {...register('seasonEnd')} /></Field>
+        <Field label={t('taxRates.effectiveFrom')} error={errors.effectiveFrom}><Input className="min-h-11" type="date" aria-required {...register('effectiveFrom')} /></Field>
+        <Field label={t('taxRates.effectiveTo')} error={errors.effectiveTo}><Input className="min-h-11" type="date" {...register('effectiveTo')} /></Field>
+        <Field label={t('taxRates.sourceUrl')} error={errors.sourceUrl} className="md:col-span-2"><Input className="min-h-11" type="url" placeholder="https://" {...register('sourceUrl')} /></Field>
+        <Field label={t('taxRates.verification')} error={errors.verificationLevel} className="md:col-span-2">
+          <Select className="min-h-11" {...register('verificationLevel')}>
+            <option value="">{t('taxRates.verificationLevels.none')}</option>
+            {TOURIST_TAX_RATE_VERIFICATIONS.map((level) => <option key={level} value={level}>{t(`taxRates.verificationLevels.${level}`)}</option>)}
+          </Select>
+        </Field>
+        <Field label={t('taxRates.notes')} error={errors.notes} className="md:col-span-2"><Textarea rows={3} {...register('notes')} /></Field>
+      </form>
+    </ListPanel>
   );
 }

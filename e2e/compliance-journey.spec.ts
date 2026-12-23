@@ -217,10 +217,10 @@ test.describe('Italian Compliance Golden Path', () => {
       await page.goto(demoUrl('/app/admin/compliance/tax-rates', 'admin'));
 
       await page.getByRole('button', { name: /Nuova aliquota|New rate/i }).click();
-      await page.locator('#city').fill('Roma');
-      await page.locator('#regionCode').fill('LAZ');
-      await page.locator('#ratePerPersonPerNight').fill('3.50');
-      await page.locator('#maxNights').fill('10');
+      await page.locator('input[name="city"]').fill('Roma');
+      await page.locator('input[name="regionCode"]').fill('LAZ');
+      await page.locator('input[name="ratePerPersonPerNight"]').fill('3.50');
+      await page.locator('input[name="maxNights"]').fill('10');
       await page.getByRole('button', { name: /^(Crea|Create)$/ }).click();
       await expect(page.getByText(/creata con successo|created successfully/i)).toBeVisible({ timeout: 10_000 });
 

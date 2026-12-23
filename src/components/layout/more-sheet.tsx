@@ -14,6 +14,7 @@ import { MenuSearch } from './menu-search';
 import { AreaSwitcher } from './area-switcher';
 import { GroupedNavLinks } from './grouped-nav-links';
 import { SheetAccount } from './sheet-account';
+import { StaffMoreMenu } from './staff-more-menu';
 
 interface MoreSheetProps {
   contextKey: AppContextKey;
@@ -22,7 +23,7 @@ interface MoreSheetProps {
 
 /**
  * The sheet that comes up from the bottom of the phone (UI-04b): "Altro" of the bottom bar. It holds what the bar does not
- * list, grouped as the sidebar groups it (tiles, with the counters), and the area switcher, which tells where the user is
+ * list (the staff console lists every page: `StaffMoreMenu`), grouped as the sidebar groups it (tiles, with the counters), and the area switcher, which tells where the user is
  * and lets it go elsewhere, and, last, the account of the user: the profile, the language and "Esci" (UI-05). It replaces
  * the menu that slid in from the left: one menu on a phone, reached from the bar (the header no longer has a menu button
  * that opened it too).
@@ -96,21 +97,27 @@ export function MoreSheet({ contextKey, organizationName = null }: MoreSheetProp
           <SheetTitle>{t('nav.more')}</SheetTitle>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-4">
-          <div className="pb-3">
-            <AreaSwitcher contextKey={contextKey} organizationName={organizationName} />
-          </div>
-          <nav aria-label={t('nav.menuLabel', { area: t(getArea(contextKey).nameKey) })}>
-            <MenuSearch key={contextKey} entries={matchEntries} counts={counts} onNavigate={() => setOpen(false)}>
-              <GroupedNavLinks
-                nav={nav}
-                matchEntries={matchEntries}
-                variant="sheet"
-                counts={counts}
-                onNavigate={() => setOpen(false)}
-              />
-            </MenuSearch>
-          </nav>
-          <SheetAccount onNavigate={() => setOpen(false)} />
+          {contextKey === 'admin' ? (
+            <StaffMoreMenu matchEntries={matchEntries} counts={counts} organizationName={organizationName} onNavigate={() => setOpen(false)} />
+          ) : (
+            <>
+              <div className="pb-3">
+                <AreaSwitcher contextKey={contextKey} organizationName={organizationName} />
+              </div>
+              <nav aria-label={t('nav.menuLabel', { area: t(getArea(contextKey).nameKey) })}>
+                <MenuSearch key={contextKey} entries={matchEntries} counts={counts} onNavigate={() => setOpen(false)}>
+                  <GroupedNavLinks
+                    nav={nav}
+                    matchEntries={matchEntries}
+                    variant="sheet"
+                    counts={counts}
+                    onNavigate={() => setOpen(false)}
+                  />
+                </MenuSearch>
+              </nav>
+              <SheetAccount onNavigate={() => setOpen(false)} />
+            </>
+          )}
         </div>
       </SheetContent>
     </Sheet>

@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Ban, ShieldCheck, Trash2, UserCheck, Users, X } from 'lucide-react';
+import { Ban, ShieldCheck, Trash2, UserCheck, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Monogram } from '@/components/shared/monogram';
 import { defineList } from '@/components/shared/list-view/define-list';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
-import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { formatUserDisplayName } from '@/lib/user-display';
 import { ChangeRoleDialog } from './change-role-dialog';
@@ -26,21 +25,32 @@ const ROLES: UserRole[] = ['PropertyManager', 'Guest', 'Staff', 'LongTermLandlor
 export function UserManagementTable({ viewerId, canManage = true }: { viewerId?: string; canManage?: boolean }) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
-  const [params, setParams] = useSearchParams();
-  const orgId = params.get('orgId') || undefined;
   const [roleTarget, setRoleTarget] = useState<UserSummary | null>(null);
   const [deactivateTarget, setDeactivateTarget] = useState<UserSummary | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UserSummary | null>(null);
   const { mutate: reactivate, isPending: isReactivating } = useReactivateUser();
 
-  const list = useMemo(() => defineList<UserSummary>({
+  const list = useMemo(() => {
+    const superAdmin = t('admin.users.directory.SuperAdmin');
+    const roleLabels = (user: UserSummary) => {
+      const labels = (user.directoryRoles ?? []).map((role) => t(`admin.users.directory.${role}`));
+      if (ROLES.includes(user.role) || !labels.length) labels.push(user.role === 'Admin' ? superAdmin : getRoleLabel(user.role, t));
+      return labels;
+    };
+    return defineList<UserSummary>({
     key: 'admin-users',
     title: t('admin.users.title'),
     rowKey: (user) => user.id,
     rowLabel: formatUserDisplayName,
     search: { label: t('admin.users.searchPlaceholder'), placeholder: t('admin.users.searchPlaceholder') },
     cardsUntil: 'xl',
+    singleRow: true,
     csv: false,
+    chips: [
+      { id: 'all', label: t('listView.filters.all') },
+      { id: 'active', label: t('admin.users.filter.active') },
+      { id: 'inactive', label: t('admin.users.filter.inactive') },
+    ],
     filters: [
       {
         type: 'select', id: 'role', label: t('admin.users.table.role'), allLabel: t('admin.users.filter.allRoles'),
@@ -50,11 +60,8 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
         ],
       },
       {
-        type: 'select', id: 'isActive', label: t('admin.users.table.status'), allLabel: t('admin.users.filter.allStatuses'),
-        options: [
-          { value: 'true', label: t('admin.users.filter.active') },
-          { value: 'false', label: t('admin.users.filter.inactive') },
-        ],
+        type: 'select', id: 'orgId', param: 'orgId', label: t('admin.workspaces.name'), allLabel: t('admin.users.filter.allWorkspaces'),
+        options: (rows) => [...new Map(rows.flatMap((user) => user.orgId ? [[user.orgId, user.orgName || user.orgId] as const] : []))].map(([value, label]) => ({ value, label })),
       },
     ],
     columns: [
@@ -64,11 +71,11 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
           const name = formatUserDisplayName(user);
           return (
             <span className="flex min-w-0 items-center gap-3">
-              <Monogram name={name} className="hidden size-9 rounded-full text-xs sm:flex" />
+              <Monogram name={name} className="size-8 rounded-full bg-(--ink-600) text-xs text-white" />
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="font-semibold">{name}</span>
                 {user.id === viewerId && <span className="ml-1 text-xs text-foreground/70">({t('admin.users.self')})</span>}
-                {user.email && user.email !== name && <span className="block text-sm font-normal text-foreground/70">{user.email}</span>}
+                {user.email && user.email !== name && <span className="block text-xs font-normal text-muted-foreground">{user.email}</span>}
               </span>
             </span>
           );
@@ -77,12 +84,11 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
       {
         id: 'role', label: t('admin.users.table.role'), default: true, priority: 2,
         render: (user) => {
-          const labels = (user.directoryRoles ?? []).map((role) => t(`admin.users.directory.${role}`));
-          if (ROLES.includes(user.role) || !labels.length) {
-            labels.push(user.role === 'Admin' ? t('admin.users.directory.SuperAdmin') : getRoleLabel(user.role, t));
-          }
+          const labels = roleLabels(user);
           return <span className="flex flex-wrap gap-1">
-            {labels.map((label) => <Badge key={label} variant="outline">{label}</Badge>)}
+            {labels.map((label) => label === superAdmin
+              ? <Badge key={label} variant="outline" className="gap-1 rounded-full border-info-border bg-info-soft font-semibold text-info-foreground"><ShieldCheck className="size-3.5" aria-hidden="true" />{label}</Badge>
+              : <Badge key={label} variant="outline" className="rounded-full bg-muted font-semibold">{label}</Badge>)}
           </span>;
         },
       },
@@ -105,9 +111,9 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
       },
     ],
     primaryAction: !canManage ? undefined : (user) => user.isActive ? {
-      label: t('admin.users.table.roleAction'), icon: ShieldCheck, variant: 'soft', onSelect: () => setRoleTarget(user),
+      label: t('admin.users.table.roleAction'), icon: ShieldCheck, variant: 'outline', onSelect: () => setRoleTarget(user),
     } : {
-      label: t('admin.users.table.reactivateAction'), icon: UserCheck, disabled: isReactivating, onSelect: () => reactivate(user.id),
+      label: t('admin.users.table.reactivateAction'), icon: UserCheck, variant: 'outline', disabled: isReactivating, onPhone: true, onSelect: () => reactivate(user.id),
     },
     menu: (user) => !canManage || user.id === viewerId ? [] : [
       ...(user.isActive ? [
@@ -116,40 +122,38 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
       ] : []),
       { label: t('admin.users.table.removeAction'), icon: Trash2, danger: true, onSelect: () => setDeleteTarget(user) },
     ],
+    card: (user) => ({
+      lead: <Monogram name={formatUserDisplayName(user)} className="size-10 rounded-full bg-(--ink-600) text-xs text-white" />,
+      title: canManage && user.isActive
+        ? <button type="button" className="text-start font-semibold [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setRoleTarget(user)}>{formatUserDisplayName(user)}{user.id === viewerId && ` (${t('admin.users.self')})`}</button>
+        : <>{formatUserDisplayName(user)}{user.id === viewerId && ` (${t('admin.users.self')})`}</>,
+      sub: [user.orgId ? null : user.email, ...roleLabels(user), user.orgId ? user.orgName || user.orgId : null].filter(Boolean).join(' · '),
+      status: <StatusBadge kind="member" status={user.isActive ? 'Active' : 'Deactivated'} />,
+    }),
+    countLabel: (count) => t('admin.users.count', { count }),
     empty: { icon: Users, title: t('admin.users.table.empty'), description: t('admin.users.emptyDescription') },
-  }), [t, i18n.language, viewerId, canManage, isReactivating, reactivate]);
+    noResults: { title: t('admin.users.table.empty'), description: t('admin.users.noResults') },
+    });
+  }, [t, i18n.language, viewerId, canManage, isReactivating, reactivate]);
   const { state } = useListState(list);
   const query = useUsers({
-    orgId,
+    orgId: state.filters.orgId,
     search: state.q.trim() || undefined,
     role: state.filters.role,
-    isActive: state.filters.isActive ? state.filters.isActive === 'true' : undefined,
+    isActive: state.chip === 'all' ? undefined : state.chip === 'active',
     page: state.page,
     pageSize: PAGE_SIZE,
   });
 
-  const orgName = query.data?.items.find((user) => user.orgId === orgId)?.orgName;
-
-  function clearWorkspace() {
-    const next = new URLSearchParams(params);
-    next.delete('orgId');
-    next.delete('page');
-    setParams(next);
-  }
+  const rows = query.data?.items ?? [];
+  const at = roleTarget ? rows.findIndex((user) => user.id === roleTarget.id) : -1;
 
   return (
     <>
-      {orgId && (
-        <Button variant="secondary" size="sm" className="max-w-full" onClick={clearWorkspace}>
-          <span className="truncate">{t('admin.workspaces.name')} · {orgName || orgId}</span>
-          <X aria-hidden="true" className="size-4 shrink-0" />
-          <span className="sr-only">{t('admin.users.removeWorkspace')}</span>
-        </Button>
-      )}
       <ListView
         list={list}
         mode="server"
-        rows={query.data?.items ?? []}
+        rows={rows}
         totalCount={query.data?.totalCount}
         pageSize={PAGE_SIZE}
         isLoading={query.isLoading}
@@ -157,7 +161,6 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
         error={query.error}
         errorTitle={t('admin.users.loadError')}
         onRetry={() => void query.refetch()}
-        className="[&_nav]:flex-wrap"
         testId="admin-users"
       />
       <ChangeRoleDialog
@@ -165,6 +168,8 @@ export function UserManagementTable({ viewerId, canManage = true }: { viewerId?:
         open={canManage && roleTarget !== null}
         onOpenChange={(open) => { if (!open) setRoleTarget(null); }}
         panel={flags.staffConsole && roleTarget ? {
+          onPrevious: at > 0 ? () => setRoleTarget(rows[at - 1]) : undefined,
+          onNext: at >= 0 && at < rows.length - 1 ? () => setRoleTarget(rows[at + 1]) : undefined,
           workspaceHref: roleTarget.orgId ? `/app/admin/workspaces?q=${encodeURIComponent(roleTarget.orgId)}` : undefined,
           ...(roleTarget.id === viewerId ? {} : {
             ...(roleTarget.isActive ? { onDeactivate: () => { setDeactivateTarget(roleTarget); setRoleTarget(null); } } : {}),

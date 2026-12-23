@@ -145,7 +145,7 @@ function CleaningAssignBody({ action, open }: { action: CleaningAction; open: bo
   return <CandidateForm options={options.data} action={action} />;
 }
 
-export function CleaningAssignButton({ action, name, className, variant = 'outline' }: { action: CleaningAction; name: string; className?: string; variant?: 'default' | 'outline' }) {
+export function CleaningAssignButton({ action, name, className, variant = 'outline', panel = false }: { action: CleaningAction; name: string; className?: string; variant?: 'default' | 'outline'; panel?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const phone = useMediaQuery(PHONE_QUERY);
@@ -158,12 +158,12 @@ export function CleaningAssignButton({ action, name, className, variant = 'outli
   );
   const body = open ? <CleaningAssignBody action={action} open={open} /> : null;
 
-  if (phone) {
+  if (phone || panel) {
     return (
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>{trigger}</SheetTrigger>
-        <SheetContent side="bottom" aria-describedby={undefined} className="overflow-y-auto" data-testid="cleaning-assign-dialog">
-          <SheetHeader className="px-5 pb-2 pr-14 pt-0">
+        <SheetContent side={phone ? 'bottom' : 'right'} aria-describedby={undefined} className={phone ? 'overflow-y-auto' : 'w-full max-w-md overflow-y-auto'} data-testid="cleaning-assign-dialog">
+          <SheetHeader className={cn('px-5 pb-2 pr-14', phone && 'pt-0')}>
             <SheetTitle className="text-base">{t('dashboard.cleaningAssign.title')}</SheetTitle>
             <p className="text-xs text-muted-foreground wrap-anywhere">{name}</p>
           </SheetHeader>
