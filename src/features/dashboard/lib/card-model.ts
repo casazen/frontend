@@ -1,4 +1,5 @@
-import type { AutomationKind } from '@/features/automation/automation-model';
+import { HOST_KIND_OF, isHostKind, type AutomationKind } from '@/features/automation/automation-model';
+import type { HostAutomationFollowUp } from '@/types/host-automation.types';
 import type { WorkItem } from './work-model';
 
 export type WorkFamily = 'guests' | 'law' | 'messages' | 'homes' | 'money' | 'listings' | 'owners';
@@ -71,10 +72,30 @@ export function cardSpans(count: number): number[] {
   return [12, ...Array<number>(rowsOfThree * 3).fill(4), ...Array<number>(small).fill(3)];
 }
 
+const CHECK_IN_ACTIVITIES: ReadonlySet<string> = new Set(['CheckInPending', 'CheckInArrivalFollowUp', 'CheckInLinkToSend']);
+
 /** The automation that would take this very work off the list. */
 export function automationOf({ row }: Pick<WorkItem, 'row'>): AutomationKind | null {
   if (row.stayTask === 'cleaning' || row.activityType === 'CleaningDue') return 'cleaning';
   if (row.id.startsWith('message-') || row.activityType === 'MessageToReply' || row.activityType === 'MessageToApprove') return 'replies';
   if (row.stayTask === 'alloggiati' || row.taskType === 'SendAlloggiati' || row.activityType === 'AlloggiatiDeadline') return 'alloggiati';
+  if (row.stayTask === 'payment' || row.taskType === 'CollectBalance' || row.taskType === 'ReviewFailedPayment') return 'balances';
+  if (row.stayTask === 'checkin' || row.taskType === 'CompleteGuestCheckIn' || CHECK_IN_ACTIVITIES.has(row.activityType ?? '')) return 'guestDocuments';
+  if (row.activityType === 'OwnerDocumentExpiring') return 'ownerDocuments';
+  if (row.taskType === 'RespondToRequest') return 'requests';
   return null;
+}
+
+/** What that automation would start from: the booking of the work, or the version of the document that expires. */
+export function automationSubject(item: Pick<WorkItem, 'row' | 'bookingId' | 'stay'>): { subjectId?: string; subject?: string } {
+  if (item.row.activityType === 'OwnerDocumentExpiring') return { subjectId: item.row.entityId, subject: item.row.sub };
+  return { subjectId: item.bookingId ?? item.row.bookingId, subject: item.stay?.guestName ?? item.row.subject };
+}
+
+/** Work CasaZen already wrote about and still waits an answer for: it comes back by itself on the day the server says. */
+export function isFollowed(item: WorkItem, following: readonly HostAutomationFollowUp[], today: string): boolean {
+  const kind = automationOf(item);
+  if (!kind || !isHostKind(kind)) return false;
+  const { subjectId } = automationSubject(item);
+  return following.some((entry) => entry.kind === HOST_KIND_OF[kind] && entry.subjectId === subjectId && entry.until > today);
 }

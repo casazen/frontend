@@ -5,6 +5,8 @@ import { bookingsApi } from '@/api/bookings.api';
 import { Textarea } from '@/components/ui/textarea';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatMoney } from '@/lib/money-format';
+import { AutomationProposal } from '@/features/automation/automation-proposal';
+import { useAutomationProposal } from '@/features/automation/use-automation-proposal';
 import { stayRange } from '@/features/dashboard/lib/home-model';
 import type { BookingApprovalRequest } from '@/types';
 import { usePanel, usePanelAction } from '../panel-context';
@@ -23,7 +25,9 @@ export default function BookingRequestPanel() {
 
 function Answer({ request }: { request: BookingApprovalRequest }) {
   const { t, i18n } = useTranslation();
+  const { setDirty } = usePanel();
   const action = usePanelAction();
+  const proposal = useAutomationProposal('requests', request.id);
   const [declining, setDeclining] = useState(false);
   const [message, setMessage] = useState('');
   const name = `${request.guest.firstName} ${request.guest.lastName}`.trim();
@@ -44,6 +48,7 @@ function Answer({ request }: { request: BookingApprovalRequest }) {
         { label: t('panels.replies.request.dates'), value: stayRange(request.checkInDate, request.checkOutDate, i18n.language) },
         { label: t('panels.replies.request.guests'), value: t('dashboard.today.guests', { count: request.numberOfGuests }) },
       ]} />
+      <AutomationProposal kind="requests" subjectId={request.id} onUseText={proposal && !proposal.recommended ? (text) => { setMessage(text); setDeclining(true); setDirty(true); } : undefined} />
       {request.specialRequests?.trim() ? <PanelNote>{t('panels.frame.quote', { text: request.specialRequests })}</PanelNote> : null}
     </>
   );

@@ -19,7 +19,7 @@ export interface HostAutomation extends HostAutomationSettings {
   available: boolean;
 }
 
-export type HostAutomationOutcome = 'Sent' | 'Prepared' | 'Accepted' | 'LeftToHost' | 'Skipped' | 'Failed' | 'Trial';
+export type HostAutomationOutcome = 'Running' | 'Sent' | 'Prepared' | 'Accepted' | 'LeftToHost' | 'Skipped' | 'Failed' | 'Trial';
 
 export interface HostAutomationCase {
   subjectId: string;
@@ -50,8 +50,28 @@ export interface HostAutomationProposal {
   recommended: boolean;
   code: string;
   reasons: string[];
+  /** The reply that was written, or the message for the owner; empty when there is none. */
   text: string;
+  /** What is still to be paid now, for a balance. */
+  amount: number | null;
+  currency: string | null;
   createdAt: string;
+}
+
+/** Work CasaZen already wrote about: it stays off the list until that day. */
+export interface HostAutomationFollowUp {
+  kind: HostAutomationKind;
+  subjectId: string;
+  until: string;
+}
+
+export interface HostAutomationHistoryItem {
+  kind: HostAutomationKind;
+  outcome: HostAutomationOutcome;
+  code: string;
+  subject: string | null;
+  propertyName: string | null;
+  at: string;
 }
 
 export type WorkKind = 'Cleaning' | 'Reply' | 'PoliceReport' | 'Balance' | 'GuestDocuments' | 'OwnerDocument' | 'BookingRequest' | 'Identity' | 'Other';

@@ -59,6 +59,7 @@ export function activityRows(activities: readonly TodoActivity[], known: readonl
         id: `activity-${activity.id}`,
         activityType: activity.activityType,
         source: { activity },
+        entityId: activity.entityId ?? undefined,
         // What there is to do, in the words the page then opens with.
         title: link?.guide ? ctx.t(guideTitleKey(link.guide)) : text.title,
         property: activity.propertyId && name ? { id: activity.propertyId, name } : undefined,

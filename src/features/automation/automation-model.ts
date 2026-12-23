@@ -32,11 +32,15 @@ export function timesLastMonth(kind: AutomationKind, log: WorkLogSummary | undef
 export const isWithoutAi = (kind: AutomationKind): boolean => WITHOUT_AI.includes(kind);
 
 export const CUSTOM_EVENTS: readonly RoutineEventType[] = [
-  'BeforeCheckin', 'AfterCheckin', 'BeforeCheckout', 'AfterCheckout', 'BookingConfirmed', 'BookingCanceled', 'CheckinOccurred', 'CheckoutOccurred',
+  'BeforeCheckin', 'AfterCheckin', 'BeforeCheckout', 'AfterCheckout', 'BookingNew', 'BookingConfirmed', 'BookingModified', 'BookingCanceled', 'CheckinOccurred', 'CheckoutOccurred',
+  'OnlineCheckinCompleted', 'IdVerificationCompleted', 'AlloggiatiReceiptArrived', 'GuestMessageReceived', 'ReviewReceived', 'PaymentSucceeded', 'PaymentFailed', 'ActivityCompleted',
 ];
 const TIMED_EVENTS: readonly RoutineEventType[] = ['BeforeCheckin', 'AfterCheckin', 'BeforeCheckout', 'AfterCheckout'];
-export const CUSTOM_ACTIONS = ['MessageToGuest', 'NotifyTeam', 'NotifyOwner', 'CreateActivity', 'RequestReview', 'CreateCleaningRequest'] as const;
-type CustomAction = (typeof CUSTOM_ACTIONS)[number];
+export const CUSTOM_ACTIONS = ['MessageToGuest', 'NotifyTeam', 'NotifyStaff', 'NotifyOwner', 'CreateActivity', 'RequestReview', 'CreateCleaningRequest', 'SendAccessCode', 'AddTag'] as const;
+export type CustomAction = (typeof CUSTOM_ACTIONS)[number];
+
+const NEW_ACTIONS: readonly string[] = ['NotifyStaff', 'SendAccessCode', 'AddTag'];
+export const actionTextKey = (action: string): string => `${NEW_ACTIONS.includes(action) ? 'automationMore' : 'automation'}.custom.does.${action}`;
 
 export const isTimed = (event: RoutineEventType | ''): boolean => event !== '' && TIMED_EVENTS.includes(event);
 
@@ -49,9 +53,12 @@ export interface CustomSteps {
   action: CustomAction | '';
   templateId: string;
   task: string;
+  /** Days to wait after an event that has no days of its own. */
+  wait: string;
+  tag: string;
 }
 
-export const EMPTY_STEPS: CustomSteps = { event: '', days: '1', minNights: '', minGuests: '', directOnly: false, action: '', templateId: '', task: '' };
+export const EMPTY_STEPS: CustomSteps = { event: '', days: '1', minNights: '', minGuests: '', directOnly: false, action: '', templateId: '', task: '', wait: '', tag: '' };
 
 const NAME_LENGTH = 80;
 const MAX_DAYS = 60;
@@ -65,6 +72,7 @@ export function stepsOf(draft: RoutineDraft, text: string): CustomSteps {
     minNights: draft.minNights === null ? '' : String(draft.minNights),
     minGuests: draft.minGuests === null ? '' : String(draft.minGuests),
     directOnly: draft.directOnly,
+    wait: draft.waitDays ? String(draft.waitDays) : '',
     action,
     task: action === 'CreateActivity' ? text.trim().slice(0, MAX_ACTIVITY_TEXT_LENGTH) : '',
   };
@@ -77,7 +85,9 @@ export function stepsComplete(steps: CustomSteps): boolean {
   if (!steps.event || !steps.action) return false;
   if (isTimed(steps.event) && (whole(steps.days) ?? MAX_DAYS + 1) > MAX_DAYS) return false;
   if (!isOptionalMinimum(steps.minNights) || !isOptionalMinimum(steps.minGuests)) return false;
+  if (!isTimed(steps.event) && steps.wait.trim() !== '' && !((whole(steps.wait) ?? 0) >= 1 && (whole(steps.wait) ?? 0) <= MAX_DAYS)) return false;
   if (steps.action === 'MessageToGuest') return steps.templateId !== '';
+  if (steps.action === 'AddTag') return steps.tag.trim() !== '';
   const task = steps.task.trim();
   return steps.action !== 'CreateActivity' || (task !== '' && task.length <= MAX_ACTIVITY_TEXT_LENGTH);
 }
@@ -92,14 +102,15 @@ export function customRoutine(steps: CustomSteps, text: string): CreateRoutineDt
   if (guests && guests > 1) rules.push({ fieldId: 'guestCount', operator: 'greaterThan', value: guests - 1 });
   if (steps.directOnly) rules.push({ fieldId: 'channel', operator: 'equals', value: 'Direct' });
   const config = steps.action === 'MessageToGuest' ? { channel: 'email', templateId: steps.templateId }
-    : steps.action === 'CreateActivity' ? { text: steps.task.trim() } : {};
+    : steps.action === 'CreateActivity' ? { text: steps.task.trim() } : steps.action === 'AddTag' ? { tag: steps.tag.trim() } : {};
+  const wait = isTimed(steps.event) ? null : whole(steps.wait);
   return {
     name: text.trim().slice(0, NAME_LENGTH),
     agentObjective: text.trim(),
     eventType: steps.event,
     eventConfig: isTimed(steps.event) ? { days: whole(steps.days) ?? 0, hours: 0 } : {},
     condition: rules.length ? { version: CONDITION_VERSION, groups: [{ operator: 'AND', rules }] } : {},
-    actions: [{ type: steps.action, config }],
+    actions: [...(wait ? [{ type: 'Wait' as const, config: { days: wait, hours: 0 } }] : []), { type: steps.action, config }],
     testMode: true,
     active: false,
   };
@@ -143,11 +154,16 @@ export function trialOutcome(result: RoutineSimulationResult): TrialOutcome {
 const AUTOMATE = /\b(automatizz(?:a|are|ami|ala|alo|ale|ali|iamo|o)|automate|fai fare|falla fare|fallo fare|falle fare|fai da sol[ao]|delega(?:re)?(?= .*\b(?:all ai|a casazen)\b)|let (?:the )?ai|let casazen)\b/;
 const SWITCHES_OFF = /\b(disattiv\w*|spegn\w*|ferma\w*|sospend\w*|pausa|turn off|disable|stop|pause)\b/;
 // A person answers for these: no routine is offered for them, and the sentence is read as any other question.
-const NEVER_HANDED_OVER = /\b(fattur\w*|invoic\w*|tass[ae]|impost[ae]|tax(?:es)?|f24|cedolare|istat|identita|identity|document\w*|privacy|gdpr|cancell\w*|elimin\w*|eras\w*|delet\w*)\b/;
+const NEVER_HANDED_OVER = /\b(fattur\w*|invoic\w*|tass[ae]|impost[ae]|tax(?:es)?|fiscal\w*|f24|cedolare|istat|identita|identity|privacy|gdpr|cancell\w*|elimin\w*|eras\w*|delet\w*)\b/;
 const HAS_A_CONDITION = /\b(\d+|prima|dopo|giorn[oi]|quando|se|solo|benvenuto|before|after|days?|when|if|only|welcome)\b/;
+// A guest's or an owner's paper is only asked for again: what it says is read by a person.
+const DOCUMENTS = /\b(document\w*|passaport\w*|polizz[ae]|passports?|polic(?:y|ies))\b/;
+const OF_THE_OWNER = /\b(proprietari\w*|owners?|polizz[ae]|polic(?:y|ies)|scad\w*|expir\w*)\b/;
 const TOPICS: readonly (readonly [AutomationKind, RegExp])[] = [
   ['cleaning', /\b(puli\w*|clean\w*)\b/],
   ['replies', /\b(rispo\w*|messagg\w*|repl(?:y|ies)|answer\w*|messages?)\b/],
+  ['requests', /\b(richiest[ae] di prenotazione|richieste|prenotazioni in attesa|booking requests?|requests)\b/],
+  ['balances', /\b(sald[oi]|pagament[oi] mancant[ei]|da pagare|acconti|balances?|unpaid|outstanding)\b/],
   ['alloggiati', /\b(questura|alloggiati|schedin[ae]|polizia|police)\b/],
 ];
 
@@ -159,7 +175,8 @@ export function canBeHandedOver(text: string): boolean {
 export function automationTopics(text: string): AutomationKind[] {
   const value = normalizeText(text);
   if (!canBeHandedOver(text)) return [];
-  return TOPICS.filter(([, words]) => words.test(value)).map(([kind]) => kind);
+  const named = TOPICS.filter(([, words]) => words.test(value)).map(([kind]) => kind);
+  return DOCUMENTS.test(value) ? [...named, OF_THE_OWNER.test(value) ? 'ownerDocuments' : 'guestDocuments'] : named;
 }
 
 /** What a sentence asks to hand over: the ready-made automations it names, or `custom` for anything else. Null when it asks for something else. */

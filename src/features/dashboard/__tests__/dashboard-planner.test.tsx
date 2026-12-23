@@ -8,6 +8,7 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import { calendarApi } from '@/api/calendar.api';
 import { dashboardApi } from '@/api/dashboard.api';
+import { hostAutomationsApi } from '@/api/host-automations.api';
 import { stayJourneyApi } from '@/api/stay-journey.api';
 import { AppShellContext } from '@/components/layout/app-shell-context';
 import { useAutomationStore } from '@/features/automation/automation-store';
@@ -19,6 +20,9 @@ import type { StayTask, StayTaskList } from '@/types/stay-journey.types';
 
 vi.mock('@/api/dashboard.api', () => ({
   dashboardApi: { getToday: vi.fn(), getOverview: vi.fn(), getIcalFeeds: vi.fn().mockResolvedValue([]) },
+}));
+vi.mock('@/api/host-automations.api', () => ({
+  hostAutomationsApi: { list: vi.fn(), following: vi.fn(), proposals: vi.fn(), workLog: vi.fn(), todayOrder: vi.fn(), saveTodayOrder: vi.fn() },
 }));
 vi.mock('@/api/stay-journey.api', () => ({ stayJourneyApi: { tasks: vi.fn(), journey: vi.fn(), remindCheckIn: vi.fn() } }));
 vi.mock('@/features/stay-journey/task-panel/task-bodies', () => ({
@@ -126,6 +130,11 @@ describe('Cruscotto with dashboardPlanner', () => {
     vi.setSystemTime(new Date('2026-12-18T08:00:00Z'));
     await i18n.changeLanguage('it');
     vi.mocked(dashboardApi.getToday).mockResolvedValue(today);
+    vi.mocked(hostAutomationsApi.list).mockResolvedValue([]);
+    vi.mocked(hostAutomationsApi.following).mockResolvedValue([]);
+    vi.mocked(hostAutomationsApi.workLog).mockResolvedValue({ today: { people: 0, casaZen: 0 }, lastMonth: [] });
+    vi.mocked(hostAutomationsApi.todayOrder).mockResolvedValue({ order: null });
+    vi.mocked(hostAutomationsApi.saveTodayOrder).mockReset().mockImplementation(async (order) => ({ order }));
     vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview);
     vi.mocked(calendarApi.getHostCalendar).mockClear().mockResolvedValue(calendar);
   });
@@ -351,14 +360,30 @@ describe('Cruscotto with dashboardPlanner', () => {
       expect(cards.at(-1)).toHaveTextContent('Moreau Test');
     });
 
-    it('moves a group with the buttons and remembers it on this device', async () => {
+    it('moves a group with the buttons and keeps the order with the person on the server', async () => {
       renderHome(CARDS);
       fireEvent.click(await screen.findByTestId('home-order'));
       expect(within(screen.getByTestId('work-order-law')).queryByRole('button')).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Sposta su: Soldi' }));
-      expect(useUiStore.getState().workspaceViews.test.workOrder).toEqual(['arrivals', 'law', 'answers', 'money', 'homes', 'rest']);
+      await waitFor(() => expect(hostAutomationsApi.saveTodayOrder).toHaveBeenLastCalledWith(['answers', 'money', 'homes', 'rest']));
       fireEvent.click(screen.getByRole('button', { name: 'Ordine consigliato' }));
-      expect(useUiStore.getState().workspaceViews.test).toBeUndefined();
+      await waitFor(() => expect(hostAutomationsApi.saveTodayOrder).toHaveBeenLastCalledWith(['answers', 'homes', 'money', 'rest']));
+      expect(useUiStore.getState().workspaceViews.test?.workOrder).toBeUndefined();
+    });
+
+    it('moves the order left on this device to the server once, and drops it when the server has one', async () => {
+      useUiStore.getState().updateWorkspaceView('test', (view) => ({ ...view, workOrder: ['arrivals', 'law', 'money', 'answers', 'homes', 'rest'] }));
+      renderHome(CARDS);
+      await waitFor(() => expect(hostAutomationsApi.saveTodayOrder).toHaveBeenCalledWith(['money', 'answers', 'homes', 'rest']));
+      await waitFor(() => expect(useUiStore.getState().workspaceViews.test?.workOrder).toBeUndefined());
+      expect(hostAutomationsApi.saveTodayOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('counts what people closed today, apart from what CasaZen did', async () => {
+      vi.mocked(hostAutomationsApi.workLog).mockResolvedValue({ today: { people: 3, casaZen: 2 }, lastMonth: [] });
+      renderHome(CARDS);
+      expect(await screen.findByRole('progressbar', { name: 'Avanzamento di oggi' })).toHaveAttribute('aria-valuenow', '3');
+      expect(screen.getByTestId('today-progress')).toHaveTextContent(/3 di \d+ fatte oggi · Più 2 fatte da CasaZen/);
     });
 
     it('opens the automation of the card already filled in, and the details of the work', async () => {

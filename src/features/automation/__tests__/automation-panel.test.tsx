@@ -18,7 +18,7 @@ vi.mock('@/hooks/use-commercial-profile', async (original) => ({
   useCommercialModule: () => access.ai,
 }));
 vi.mock('@/api/routines.api', () => ({
-  routinesApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), simulate: vi.fn(), setActive: vi.fn(), setTestMode: vi.fn(), draft: vi.fn(), getActionCatalog: vi.fn() },
+  routinesApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), simulate: vi.fn(), setActive: vi.fn(), setTestMode: vi.fn(), draft: vi.fn(), getActionCatalog: vi.fn(), start: vi.fn() },
 }));
 vi.mock('@/features/onboarding/commercial-access', async (original) => ({
   ...(await original<typeof import('@/features/onboarding/commercial-access')>()), commercialRouteAllowed: () => access.ai,
@@ -90,6 +90,20 @@ describe('AutomationPanel', () => {
     expect(routinesApi.setTestMode).toHaveBeenCalledWith('new', false);
     expect(routinesApi.setActive).toHaveBeenCalledWith('new', true);
   });
+
+  it.each([[true, 'Ha già cominciato da questa: pulizia richiesta.'], [false, 'La routine è attiva, ma questa pulizia non è partita: resta nel Cruscotto.']])(
+    'starts from the cleaning of the card and says how it went (%s)', async (done, said) => {
+      vi.mocked(routinesApi.start).mockResolvedValue({ done, outcome: 'x', code: null });
+      open({ kind: 'cleaning', subjectId: 'b1', subject: 'Ospite Test' });
+      await waitFor(() => expect(screen.getByTestId('automation-next')).toBeEnabled());
+      next();
+      await screen.findByTestId('automation-trial');
+      next();
+      expect(screen.getByLabelText('Comincia da questa: Ospite Test')).toBeChecked();
+      fireEvent.click(screen.getByTestId('automation-activate'));
+      expect(await screen.findByText(said)).toBeInTheDocument();
+      expect(routinesApi.start).toHaveBeenCalledWith('new', 'b1');
+    });
 
   it('takes the trial away when the person leaves, and keeps it once it is on', async () => {
     const left = open({ kind: 'cleaning' });
