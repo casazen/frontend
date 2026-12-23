@@ -111,6 +111,7 @@ it has `onPhone`). `detail.eyebrow` puts the head of those boards on the panel, 
 has no list takes the same row with `<FilterBar>`, the same panel with `<ListPanel eyebrow nav>` and its cards with `<PanelSection>`.
 A filter other pages already link to keeps its own name in the address with `param`, the quick filter with `chipParam`. A single pill
 to press and release is a chip next to a `hidden` one; `filterNote` is a few words after the pills.
+`<ListView notice>` puts a note of the page between that row and the rows.
 
 ## The state is in the address
 

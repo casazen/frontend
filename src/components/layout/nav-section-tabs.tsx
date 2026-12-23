@@ -101,15 +101,19 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   if (hasQueryClient && workspace && head.path === '/app/short-rent') {
     return <DashboardSectionTabs section={section} className={className} />;
   }
-  return hasQueryClient && head.path !== '/app/short-rent' && (pages.some((page) => page.navCount) || (head.context === 'admin' && head.navCount)) ? (
+  return hasQueryClient && head.path !== '/app/short-rent' && countedPages(head, pages).some((page) => page.navCount) ? (
     <CountedSectionTabs section={section} className={className} current={standsFor} />
   ) : (
     <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} />
   );
 }
 
+const countsItself = (head: RouteManifestEntry) => head.context === 'admin';
+const countedPages = (head: RouteManifestEntry, pages: RouteManifestEntry[]) => (countsItself(head) ? [head, ...pages] : pages);
+
 function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
-  const counts = useNavCounts(section[0].context === 'admin' ? section : section.slice(1));
+  const [head, ...pages] = section;
+  const counts = useNavCounts(countedPages(head, pages));
   return <SectionTabStrip section={section} counts={counts} className={className} current={current} />;
 }
 
@@ -135,13 +139,13 @@ function SectionTabStrip({ section, counts, className, current }: { section: Rou
 
   const ordered = [...section].sort((a, b) => tabRank(a, head) - tabRank(b, head));
   const items: RouteTabItem[] = ordered.map((page) => {
-    const count = (page !== head || head.context === 'admin') && page.navCount ? (counts[page.navCount] ?? 0) : 0;
+    const count = (page !== head || countsItself(head)) && page.navCount ? (counts[page.navCount] ?? 0) : 0;
     return {
       ...(current ? { current: page.path === current } : {}),
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
-      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' || head.context === 'admin' } : {}),
+      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t), solid: page.navCount === 'guestRequests' || countsItself(head) } : {}),
     };
   });
 
