@@ -15,7 +15,7 @@ const subscription: BillingSubscription = {
 
 function show(plan: BillingSubscription, editable = true) {
   render(<QueryClientProvider client={new QueryClient()}>
-    <BasePlan subscription={plan} editable={editable} />
+    <BasePlan subscription={plan} editable={editable} usage={{ properties: { used: 2, max: 3 }, seats: { used: 2, max: null } }} />
   </QueryClientProvider>);
 }
 
@@ -25,7 +25,7 @@ describe('Property changes on Base', () => {
   it('keeps the existing contract readable when sales are paused', () => {
     show(subscription, false);
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
-    expect(screen.getByText(/20 al mese/)).toBeVisible();
+    expect(screen.getAllByText(/20 al mese/)[0]).toBeVisible();
   });
   it('prevents a reduction below the active property count', () => {
     show(subscription);
