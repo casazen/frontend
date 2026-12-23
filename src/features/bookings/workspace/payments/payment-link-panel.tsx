@@ -18,9 +18,8 @@ import { formatCurrency } from '@/lib/utils';
 import { useBookingPaymentLink, useBookingTaxLink, useShareBookingCharge } from '@/queries/use-booking-workspace';
 import type { Booking } from '@/types';
 import { amountInputText, parseAmount } from './amount-input';
-import type { GuestDue } from './guest-dues';
+import { dueName, type GuestDue } from './guest-dues';
 import { PaymentPanel } from './payment-panel';
-import { dueName } from './record-collection-dialog';
 
 const LINK_ERRORS: Record<string, string> = { payment_link_amount_invalid: 'amount', payment_link_unavailable: 'unavailable' };
 

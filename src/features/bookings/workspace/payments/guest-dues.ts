@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { canRecordPayment } from '@/features/payments/lib/record-payment';
 import type { Booking } from '@/types';
 import type { BookingMoney } from '@/types/booking-workspace.types';
@@ -27,4 +28,8 @@ export function guestDuesOf(booking: Booking, money: BookingMoney, tax: StayTour
       dues.push({ kind: 'tax', id: 'tax', amount: collection.toCollect, online: collection.onlinePaymentAvailable && collection.onlinePayable > 0 });
   }
   return dues;
+}
+
+export function dueName(t: TFunction, due: GuestDue): string {
+  return due.kind === 'charge' ? due.name : t(`bookingWorkspace.record.${due.kind}`);
 }

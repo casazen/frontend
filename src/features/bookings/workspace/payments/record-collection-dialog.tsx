@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -14,11 +13,7 @@ import { todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import { useCollectBookingCharge } from '@/queries/use-booking-workspace';
 import { useRecordTouristTaxPaidAtProperty } from '@/queries/use-checkin-wizard';
-import type { GuestDue } from './guest-dues';
-
-export function dueName(t: TFunction, due: GuestDue): string {
-  return due.kind === 'charge' ? due.name : t(`bookingWorkspace.record.${due.kind}`);
-}
+import { dueName, type GuestDue } from './guest-dues';
 
 /** «Registra incasso»: what the guest paid outside CasaZen, for one of the things still due. */
 export function RecordCollectionDialog({ bookingId, currency, dues, open, onOpenChange }: {
