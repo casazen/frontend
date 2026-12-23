@@ -1,3 +1,4 @@
+import { WhatsAppLink } from './whatsapp';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -76,7 +77,8 @@ export function Composer({
         </SheetHeader>
         <div className="mt-5 space-y-4 text-sm">
           <div className="flex flex-wrap gap-2">
-            {channels.map((c) => (
+            {single && <WhatsAppLink record={list[0]} />}
+            {channels.filter((c) => !single || c !== 'whatsapp' || config.whatsapp).map((c) => (
               <Button
                 key={c}
                 variant={channel === c ? 'default' : 'outline'}
@@ -85,7 +87,7 @@ export function Composer({
                   confirm(false);
                 }}
               >
-                {c === 'invite' ? t('supplierCrm.invite') : c === 'email' ? 'Email' : 'WhatsApp'}
+                {c === 'invite' ? t('supplierCrm.invite') : c === 'email' ? 'Email' : single ? 'WhatsApp Business API' : 'WhatsApp'}
               </Button>
             ))}
           </div>
