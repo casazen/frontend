@@ -1,3 +1,4 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
@@ -37,7 +38,7 @@ const UNDER_WAY = new Set(['PresoInCarico', 'InCorso']);
 
 // A job taken but never closed may have a no-show dispute that CasaZen opened once its end passed: the host has to see it to act on it.
 function guaranteeMayExist(request: ServiceRequest, now: number): boolean {
-  if (request.status === 'Completato' || request.status === 'Pagato' || request.dispute) return true;
+  if (request.status === 'Completato' || request.status === 'Pagato' || request.dispute || closedWithRefund(request)) return true;
   const end = request.scheduledEnd ? Date.parse(request.scheduledEnd) : Number.NaN;
   return UNDER_WAY.has(request.status) && !Number.isNaN(end) && end <= now;
 }

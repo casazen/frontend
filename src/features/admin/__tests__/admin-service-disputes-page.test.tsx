@@ -50,6 +50,7 @@ const detail: AdminServiceDisputeDetail = {
   commissionCents: 1000,
   serviceName: 'Pulizia di fine soggiorno',
   requestStatus: 'Completato',
+  scheduledStartUtc: '2026-12-03T08:00:00Z',
   scheduledEndUtc: '2026-12-03T09:00:00Z',
   customerText: 'Il bagno non è stato pulito.',
   supplierReply: 'Il bagno era chiuso a chiave.',
@@ -212,6 +213,8 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(screen.getByTestId('service-dispute-customer-text')).toHaveTextContent('Il bagno non è stato pulito.');
     expect(screen.getByTestId('service-dispute-supplier-reply')).toHaveTextContent('Il bagno era chiuso a chiave.');
     const facts = screen.getByTestId('service-dispute-facts');
+    expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.appointment'));
+    expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.serviceEnd'));
     expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.supplierPrice'));
     expect(facts).toHaveTextContent(i18n.t('admin.serviceDisputes.detail.refundable'));
     expect(screen.getByTestId('service-dispute-request')).toHaveTextContent('Pulizia di fine soggiorno');

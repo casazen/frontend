@@ -220,10 +220,11 @@ export function ServiceDisputeDetail({ dispute, busy, withEvidence, withAi, thre
 
   return (
     <div className="space-y-5 text-sm" data-testid="service-dispute-detail" data-status={dispute.status}>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-border p-4 sm:grid-cols-3 lg:grid-cols-6" data-testid="service-dispute-facts">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-border p-4 sm:grid-cols-3 lg:grid-cols-4" data-testid="service-dispute-facts">
         <DetailFact label={t('admin.serviceDisputes.detail.paid')}>{money(dispute.amountCents)}</DetailFact>
         <DetailFact label={t('admin.serviceDisputes.detail.supplierPrice')}>{money(dispute.netCents)}</DetailFact>
         <DetailFact label={t('admin.serviceDisputes.detail.refundable')}>{money(dispute.refundableCents)}</DetailFact>
+        <DetailFact label={t('admin.serviceDisputes.detail.appointment')}>{dispute.scheduledStartUtc ? when(dispute.scheduledStartUtc) : '—'}</DetailFact>
         <DetailFact label={t('admin.serviceDisputes.detail.serviceEnd')}>{dispute.scheduledEndUtc ? when(dispute.scheduledEndUtc) : '—'}</DetailFact>
         <DetailFact label={t('admin.serviceDisputes.detail.openedAt')}>{when(dispute.openedAt)}</DetailFact>
         <DetailFact label={t('admin.serviceDisputes.detail.decisionDue')}>{dispute.decisionDueAt ? when(dispute.decisionDueAt) : '—'}</DetailFact>

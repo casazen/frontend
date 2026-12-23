@@ -97,9 +97,7 @@ export type NavCountKey =
   | 'longRentLeases'
   | 'longRentRequests';
 
-// Seventeen since the owners, the reports, the issued invoices and the month-end close are entries of Affitti brevi (the product owner,
-// 2026-12-19) and CRM and Marketing two entries of «Servizi» (2026-12-21): five groups hold them.
-export const MAX_PRIMARY_NAV_ENTRIES = 17;
+export const MAX_PRIMARY_NAV_ENTRIES = 18;
 
 export const MAX_BOTTOM_NAV_ENTRIES = 4;
 

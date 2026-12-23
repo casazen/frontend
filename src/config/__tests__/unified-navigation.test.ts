@@ -98,7 +98,7 @@ function expectedWithUnified(context: AppContextKey, hasPermission: PermissionPr
     for (const path of longRentMenuFor(hasPermission)) expected[path] = 'primary';
   }
   if (context === 'short-rent') {
-    for (const path of [CHECK_INS, GUEST_REQUESTS, REPORTS]) if (before.includes(path)) expected[path] = 'primary';
+    for (const path of [CHECK_INS, GUEST_REQUESTS, REPORTS, '/app/short-rent/interventions']) if (before.includes(path)) expected[path] = 'primary';
     const crmStandIn = flags.crmMarketing && !before.includes(CRM) ? [GUESTS, SEGMENTS].find((path) => before.includes(path)) : undefined;
     if (crmStandIn) expected[crmStandIn] = 'primary';
     if (crmStandIn === GUESTS && before.includes(SEGMENTS)) delete expected[SEGMENTS];
@@ -250,6 +250,7 @@ describe('unified navigation keeps who sees what', () => {
       CAMPAIGNS,
       '/app/short-rent/vetrina',
       '/app/short-rent/marketplace',
+      '/app/short-rent/interventions',
       '/app/short-rent/payments',
       REPORTS,
       '/app/short-rent/invoices',
@@ -274,7 +275,7 @@ describe('unified navigation keeps who sees what', () => {
     const nav = getContextNav('short-rent', () => true, unified);
     const services = nav.sections.find((section) => section.group === 'services')?.entries ?? [];
     expect(services.map((entry) => [entry.path, entry.navKey])).toEqual([
-      [CRM, 'nav.crmEntry'], [CAMPAIGNS, 'nav.marketing'], ['/app/short-rent/vetrina', 'nav.bookingEngine'], ['/app/short-rent/marketplace', 'nav.marketplace'],
+      [CRM, 'nav.crmEntry'], [CAMPAIGNS, 'nav.marketing'], ['/app/short-rent/vetrina', 'nav.bookingEngine'], ['/app/short-rent/marketplace', 'nav.marketplace'], ['/app/short-rent/interventions', 'nav.supplierRequests'],
     ]);
     expect(services.slice(0, 2).map((entry) => entry.icon)).toEqual(['Users', 'Megaphone']);
     expect(nav.more.map((entry) => entry.path)).toEqual([]);
@@ -315,7 +316,7 @@ describe('unified navigation keeps who sees what', () => {
     const nav = getContextNav('short-rent', () => true, base);
     const services = nav.sections.find((section) => section.group === 'services')?.entries ?? [];
     const marketing = services.find((entry) => entry.navKey === 'nav.marketing');
-    expect(services.map((entry) => entry.navKey)).toEqual(['nav.marketing', 'nav.bookingEngine', 'nav.marketplace']);
+    expect(services.map((entry) => entry.navKey)).toEqual(['nav.marketing', 'nav.bookingEngine', 'nav.marketplace', 'nav.supplierRequests']);
     expect([marketing?.path, marketing?.icon, marketing?.navTabKey]).toEqual([SOCIAL, 'Megaphone', 'nav.crmSocial']);
     expect(nav.more.map((entry) => entry.path)).toEqual([]);
     expect(resolveActiveNavEntry(SOCIAL, getNavMatchEntries('short-rent', () => true, base))?.navKey).toBe('nav.marketing');
@@ -328,7 +329,7 @@ describe('unified navigation keeps who sees what', () => {
     const nav = getContextNav('short-rent', () => true, unified, { canOpenPath });
     const services = nav.sections.find((section) => section.group === 'services')?.entries ?? [];
     expect(services.map((entry) => [entry.path, entry.navKey])).toEqual([
-      [CRM, 'nav.crmEntry'], [SOCIAL, 'nav.marketing'], ['/app/short-rent/vetrina', 'nav.bookingEngine'], ['/app/short-rent/marketplace', 'nav.marketplace'],
+      [CRM, 'nav.crmEntry'], [SOCIAL, 'nav.marketing'], ['/app/short-rent/vetrina', 'nav.bookingEngine'], ['/app/short-rent/marketplace', 'nav.marketplace'], ['/app/short-rent/interventions', 'nav.supplierRequests'],
     ]);
     expect(nav.more).toEqual([]);
   });

@@ -1,7 +1,8 @@
+import { closedWithRefund } from '@/features/service-requests/refund-closure';
 import { isAxiosError } from 'axios';
 import { ClipboardList, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -27,6 +28,7 @@ import { supplierPlaceLabel } from '@/features/service-requests/lib/place';
  */
 export function SupplierRequestDetailPage() {
   const { t } = useTranslation();
+  const [params] = useSearchParams();
   const { id } = useParams<{ id: string }>();
   const { data: request, isLoading, isError, error, refetch } = useSupplierInboxItem(id);
   const actions = useRequestActions(() => void refetch());
@@ -69,13 +71,13 @@ export function SupplierRequestDetailPage() {
         description={[request.clientName, supplierPlaceLabel(request, t)].filter(Boolean).join(' · ')}
         crumbs="auto"
       />
-      <StatusPipeline kind="request" status={request.status} perspective="supplier" />
+      {!closedWithRefund(request) && <StatusPipeline kind="request" status={request.status} perspective="supplier" />}
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] xl:items-start">
         <div className="min-w-0 space-y-5">
+          <RequestDispute request={request} suspended={actions.suspended} focusOnOpen={params.get('section') === 'dispute'} />
           <RequestChecklistPreview request={request} />
           <RequestNow request={request} actions={actions} />
           {phaseOf(request) === 'paid' && <RequestInvoice key={request.id} request={request} />}
-          <RequestDispute request={request} suspended={actions.suspended} />
           {isInquiry(request) ? <InquiryMessages request={request} actions={actions} /> : null}
         </div>
         <div className="min-w-0 space-y-4">

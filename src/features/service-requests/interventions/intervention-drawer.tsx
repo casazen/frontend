@@ -1,3 +1,5 @@
+import { closedWithRefund } from '../refund-closure';
+import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { Link } from 'react-router-dom';
 import { awaitingStripe } from '../prepayment';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +67,7 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
-            <StatusBadge kind="request" status={request.status} />
+            <StatusBadge kind="request" status={request.status} label={closedWithRefund(request) ? t('serviceDispute.closedWithRefund') : undefined} />
           </div>
           {request.propertyId && request.propertyName ? (
             <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
@@ -79,6 +81,10 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
       </div>
 
       <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent && awaitingStripe(request)} />
+
+      {request.dispute || closedWithRefund(request) ? (
+        <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest && !closedWithRefund(request)} />
+      ) : null}
 
       {request.group ? (
         <section aria-labelledby="intervention-drawer-group" className="space-y-3" data-testid="intervention-drawer-group">
@@ -96,12 +102,12 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
           <h3 id="intervention-drawer-supplier" className="text-sm font-semibold">
             {t('interventions.detail.supplierTitle')}
           </h3>
-          <ChangeSupplierButton request={request} canEdit={permissions.canRequest} />
+          <ChangeSupplierButton request={request} canEdit={permissions.canRequest && !closedWithRefund(request)} />
         </div>
         <InterventionSupplier request={request} />
       </section>
 
-      <InterventionPayerSection request={request} canEdit={permissions.canRequest} />
+      <InterventionPayerSection request={request} canEdit={permissions.canRequest && !closedWithRefund(request)} />
 
       {photos.length > 0 ? (
         <section aria-labelledby="intervention-drawer-photos" className="space-y-3">

@@ -12,6 +12,10 @@ function lookup(tree: unknown, key: string): unknown {
 }
 
 describe('notification model', () => {
+  it('opens the unfinished job from a supplier completion reminder', () => {
+    expect(notificationRoute({ type: 'service-completion-reminder', entityId: 'req-1' }, 'supplier')).toBe('/app/supplier/inbox/req-1');
+  });
+
   it('notificationKind_EveryKnownType_HasASentenceInBothLanguages', () => {
     for (const type of [...KNOWN_NOTIFICATION_TYPES, 'something-new']) {
       const { textKey } = notificationKind(type);
@@ -301,4 +305,11 @@ describe('notification model', () => {
     expect(notificationRoute({ type: 'checkin.identity_to_verify', entityId: 'b 1' }, 'short-rent')).toBe('/app/short-rent/bookings/b%201?step=identity');
     expect(notificationRoute({ type: 'checkin.incomplete_48h', entityId: 'b1' }, 'short-rent')).toBe('/app/short-rent/check-ins?filter=awaitingGuest&task=checkin&booking=b1');
   });
+});
+
+it('opens the dispute for the recipient role even after a workspace switch', () => {
+  const open = (type: string) => notificationRoute({ type, entityId: PROPERTY_ID }, 'short-rent');
+  expect(open('staff-dispute-action')).toBe(`/app/admin/service-disputes?dispute=${PROPERTY_ID}`);
+  expect(open('supplier-refund-issued')).toBe(`/app/supplier/inbox/${PROPERTY_ID}?section=dispute`);
+  expect(open('service-refund-issued')).toBe(`/app/short-rent/interventions/${PROPERTY_ID}`);
 });
