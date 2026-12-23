@@ -367,7 +367,7 @@ export function DeskListView<Row>({
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p role="status" aria-live="polite" className="text-[13px] text-muted-foreground" data-testid="list-count">
-            {countText ? countText(rows.length, total) : list.countLabel ? list.countLabel(total) : t('listView.count', { count: total })}
+            {countText ? countText(rows.length, total) : list.countLabel ? list.countLabel(total, state.chip) : t('listView.count', { count: total })}
           </p>
           {pageSize && total > pageSize ? <ListPagination page={state.page} pageSize={pageSize} totalCount={total} onPageChange={listState.setPage} /> : null}
         </div>
