@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { scheduledMessagesApi } from '@/api/scheduled-messages.api';
 import type { Booking, ScheduledMessage } from '@/types';
@@ -18,11 +19,13 @@ vi.mock('../components/booking-scheduled-messages', () => ({ BookingScheduledMes
 
 const BOOKING = { id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' } as Booking;
 
-function renderWorkspace() {
+function renderWorkspace(search = '') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <BookingMessagesWorkspace booking={BOOKING} canWrite />
+      <MemoryRouter initialEntries={[`/${search}`]}>
+        <BookingMessagesWorkspace booking={BOOKING} canWrite />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -55,6 +58,13 @@ describe('BookingMessagesWorkspace: the scheduled messages beside the conversati
     const open = await screen.findByRole('button', { name: 'Programmati 2' });
     expect(screen.queryByTestId('scheduled-list')).not.toBeInTheDocument();
     fireEvent.click(open);
+
+    expect(await screen.findByTestId('booking-scheduled-sheet')).toContainElement(screen.getByTestId('scheduled-list'));
+  });
+  it('smallerScreen_ScheduledMessagesAskedByTheAddress_AreAlreadyOpen', async () => {
+    media.desktop = false;
+    vi.mocked(scheduledMessagesApi.list).mockResolvedValue([{ id: 'm-1' }] as ScheduledMessage[]);
+    renderWorkspace('?tab=messages&focus=scheduled');
 
     expect(await screen.findByTestId('booking-scheduled-sheet')).toContainElement(screen.getByTestId('scheduled-list'));
   });

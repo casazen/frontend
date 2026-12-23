@@ -15,7 +15,7 @@ vi.mock('@/components/layout/app-shell', () => ({
 vi.mock('../components/booking-calendar', () => ({
   BookingCalendar: () => createElement('div', { 'data-testid': 'booking-calendar' }),
 }));
-vi.mock('@/queries/use-bookings', () => ({ useBookingCalendar: vi.fn() }));
+vi.mock('@/queries/use-bookings', () => ({ useBookingCalendar: vi.fn(), useBooking: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: vi.fn() }));
 vi.mock('@/queries/use-booking-messages', () => ({ useUnreadMessagesByBooking: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-calendar-days', () => ({ useCalendarDays: () => ({ data: undefined, isError: false, error: null, refetch: vi.fn() }) }));

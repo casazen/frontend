@@ -19,7 +19,7 @@ import { CalendarToolbar } from './components/calendar-toolbar';
 import { DayLayerNotice } from './components/day-layer-notice';
 import { DayPanel } from './components/day-panel';
 import { TimelineSection } from './components/timeline-section';
-import { useBookingCalendar } from '@/queries/use-bookings';
+import { useBooking, useBookingCalendar } from '@/queries/use-bookings';
 import { useUnreadMessagesByBooking } from '@/queries/use-booking-messages';
 import { UnreadMessagesContext } from './lib/unread-messages-context';
 import { useProperties } from '@/queries/use-properties';
@@ -30,6 +30,7 @@ import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import type { SlotInfo } from 'react-big-calendar';
 import { toStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
+import { stayDateOf } from './lib/booking-price';
 import { clearSelection, pressDay, selectionOfDays, startSelection, type DaySelection } from './lib/day-selection';
 import {
   hostCalendarRange,
@@ -91,8 +92,11 @@ export function CalendarPage() {
   const [legendOpen, setLegendOpen] = useState(false);
   const view = parseCalendarView(searchParams.get('view'), wideScreen || flags.plannerCompact);
   const zoom = parseTimelineZoom(searchParams.get('zoom'));
-  const anchor = resolveCalendarAnchor(searchParams.get('from'), view, todayInRome());
   const focusId = searchParams.get('focus') ?? '';
+  const askedDay = searchParams.get('from');
+  // A link may name only the booking: the calendar opens on its arrival, or its bar would be out of the days on view.
+  const focused = useBooking(focusId, { enabled: focusId !== '' && !askedDay });
+  const anchor = resolveCalendarAnchor(askedDay ?? (focused.data ? stayDateOf(focused.data.checkInDate) : null), view, todayInRome());
   const requestedPropertyId = searchParams.get('propertyId') ?? '';
   const requestedProperty = propertyList.some((property) => property.id === requestedPropertyId) ? requestedPropertyId : '';
   // The Timeline shows every property unless one is asked for; the month, the week and the day always show one (the first by default).
@@ -159,7 +163,8 @@ export function CalendarPage() {
   const handleDateChange = useCallback(
     (date: string) => {
       if (!date) return;
-      setQuery({ from: date === resolveCalendarAnchor(null, view, todayInRome()) ? null : date });
+      const isToday = date === resolveCalendarAnchor(null, view, todayInRome());
+      setQuery(isToday ? { from: null, focus: null } : { from: date });
     },
     [setQuery, view],
   );

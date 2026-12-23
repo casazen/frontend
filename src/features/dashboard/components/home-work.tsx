@@ -1,132 +1,106 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarActivityLayer } from '@/features/bookings/components/calendar-activities';
 import { timelineQuery } from '@/features/bookings/lib/host-timeline';
-import type { CalendarActivity } from '@/features/bookings/use-calendar-activities';
-import { addDays } from '@/lib/stay-dates';
-import { flattenTasks } from '@/features/stay-journey/stay-journey-model';
+import { blockedArrivalOf, flattenTasks } from '@/features/stay-journey/stay-journey-model';
 import { StayTaskPanel } from '@/features/stay-journey/task-panel/stay-task-panel';
+import type { PermissionPredicate } from '@/config/route-manifest';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useMovedPagePath } from '@/hooks/use-moved-page-path';
+import { bookingsApi } from '@/api/bookings.api';
+import { isTruncatedList } from '@/features/todo/lib/todo-model';
+import { BOOKINGS_KEY } from '@/queries/use-bookings';
 import { useHostCalendar } from '@/queries/use-host-calendar';
+import { useActivities } from '@/queries/internalActivities';
 import { useStayTasks } from '@/queries/use-stay-journey';
 import type { DashboardToday } from '@/types/dashboard.types';
-import type { HostCalendarItem } from '@/types/host-calendar.types';
 import type { HomeRow } from '../lib/home-model';
-import { balanceRows, buildWorkItems, isCheckInWork, propertyLabel, stayOf, stayTaskRows, workRows, type WorkItem } from '../lib/work-model';
-import { HomeWeek, WEEK_DAYS } from './home-week';
-import { WorkContext, type WorkSubject } from './work-context';
-import { WorkList, type WorkFilter } from './work-list';
+import { useWaitingPages } from '../use-dashboard-section';
+import { activityRows, withoutReadyTwice } from '../lib/activity-rows';
+import { balanceRows, buildWorkItems, stayOf, stayTaskRows, workRows } from '../lib/work-model';
+import { WorkContext } from './work-context';
+import { WorkList } from './work-list';
 
-export type WorkPick =
-  | { kind: 'item'; id: string }
-  | { kind: 'bar'; item: Extract<HostCalendarItem, { type: 'Booking' }> }
-  | { kind: 'activity'; activity: CalendarActivity };
+const CONTEXT_DAYS = 7;
+// The bookings outside the week that are read to say whose the work is: a bound, so a long list never becomes a burst of requests.
+const BOOKINGS_READ = 12;
 
 interface HomeWorkProps {
-  children: ReactNode;
   today: DashboardToday;
   rows: readonly HomeRow[];
   propertyId: string;
   phone: boolean;
-  allHref?: string;
-  canReadProperties: boolean;
   /** The stay tasks of the agency, with their panel, as the «Da fare oggi» card of the stay journey had them. */
   stayJourney: boolean;
-  canRecordPayment: boolean;
+  properties: readonly { id: string; name: string }[];
+  hasPermission: PermissionPredicate;
   assignCleaning: boolean;
-  /** «Trova i check-in incompleti» of «Oggi» narrows the work to the check-ins until its chip is removed. */
-  onlyCheckIn: boolean;
-  onClearCheckIn: () => void;
+  loading: boolean;
+  incomplete: boolean;
+  /** Some of the work read by the page did not fit in its first page. */
+  cut: boolean;
+  onRetry: () => void;
 }
 
-/**
- * «Su cosa lavorare», «Di cosa si tratta» and the week of the Planner share one choice: what is picked in one is lit in the others, and
- * a bar of the week narrows the work to its booking.
- */
-export function HomeWork({ children, today, rows, propertyId, phone, allHref, canReadProperties, stayJourney, canRecordPayment, assignCleaning, onlyCheckIn, onClearCheckIn }: HomeWorkProps) {
+/** The Cruscotto as one list: what the person has to do today. Picking a line opens what it is about. */
+export function HomeWork({ today, rows, propertyId, phone, stayJourney, properties, hasPermission, assignCleaning, loading, incomplete, cut, onRetry }: HomeWorkProps) {
   const { t, i18n } = useTranslation();
-  const [pick, setPick] = useState<WorkPick | null>(null);
-  const query = useMemo(() => timelineQuery(today.today, WEEK_DAYS, propertyId), [today.today, propertyId]);
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const waitingPages = useWaitingPages();
+  const query = useMemo(() => timelineQuery(today.today, CONTEXT_DAYS, propertyId), [today.today, propertyId]);
   const calendar = useHostCalendar(query);
-  const stayList = useStayTasks({ who: 'me' }, stayJourney);
-  const stayTasks = useMemo(() => (stayJourney ? flattenTasks(stayList.data) : []), [stayJourney, stayList.data]);
-  const allRows = useMemo(() => workRows(
+  const mine = useStayTasks({ who: 'me' }, stayJourney);
+  const everyone = useStayTasks({}, stayJourney);
+  const stayTasks = useMemo(() => {
+    if (!stayJourney) return [];
+    const tasks = flattenTasks(mine.data);
+    // An arrival of today that is blocked needs the host even while the task is up to the guest.
+    const blocked = blockedArrivalOf(everyone.data, today.today);
+    return blocked && !tasks.some((task) => task.id === blocked.id) ? [blocked, ...tasks] : tasks;
+  }, [stayJourney, mine.data, everyone.data, today.today]);
+  const canReadActivities = hasPermission('short-rent', 'property.read');
+  const activities = useActivities({ enabled: canReadActivities });
+  const { aiAccess, sdiAccess } = useFeatureFlags();
+  const { pathOf } = useMovedPagePath();
+  const known = workRows(
     rows,
-    stayTaskRows(stayTasks, propertyId, t, assignCleaning),
-    balanceRows(today, { propertyId, canRecord: canRecordPayment }, t, i18n.language),
-  ), [rows, stayTasks, propertyId, today, canRecordPayment, assignCleaning, t, i18n.language]);
-  const items = useMemo(() => buildWorkItems(allRows, today, calendar.data), [allRows, today, calendar.data]);
-
-  const picked = pick?.kind === 'item' ? items.find((item) => item.row.id === pick.id) : undefined;
-  const bar = pick?.kind === 'bar' ? pick.item : undefined;
-  const barStay = bar?.type === 'Booking' ? stayOf(bar.id, today, calendar.data) : undefined;
-  const activity = pick?.kind === 'activity' ? pick.activity : undefined;
-  const subject: WorkSubject | null = picked ? { kind: 'item', item: picked }
-    : barStay ? { kind: 'stay', stay: barStay }
-      : activity ? { kind: 'activity', activity } : null;
-  const highlight = {
-    propertyId: picked?.propertyId ?? bar?.propertyId ?? activity?.propertyId,
-    bookingId: picked?.bookingId ?? (bar?.type === 'Booking' ? bar.id : undefined) ?? activity?.bookingId,
-  };
-  const barLabel = barStay ? [barStay.guestName, barStay.bookingCode].filter(Boolean).join(' · ') : '';
-  const filters: WorkFilter[] = [
-    ...(onlyCheckIn ? [{
-      id: 'checkin', text: t('dashboard.work.onlyCheckIn'), clearLabel: t('dashboard.work.showAllWork'), empty: t('dashboard.work.emptyCheckIn'),
-      matches: isCheckInWork, onClear: onClearCheckIn,
-    }] : []),
-    ...(barStay ? [{
-      id: 'booking', text: t('dashboard.week.selected', { label: barLabel }), clearLabel: t('dashboard.week.clear'), empty: t('dashboard.work.emptyBooking'),
-      matches: (item: WorkItem) => item.bookingId === barStay.bookingId, onClear: () => setPick(null),
-    }] : []),
-  ];
-  const selectedLabel = picked
-    ? [picked.row.title, propertyLabel(picked.propertyId, calendar.data?.properties)].filter(Boolean).join(' · ')
-    : bar ? barLabel : activity?.title;
-  const pickedActivityId = picked?.row.taskType && picked.bookingId ? `work-${picked.row.taskType}-${picked.bookingId}` : activity?.id;
-
-  const pickActivity = (chosen: CalendarActivity) => {
-    const work = chosen.workAction && chosen.bookingId
-      ? items.find((item) => item.row.taskType === chosen.workAction && item.bookingId === chosen.bookingId)
-      : undefined;
-    setPick(work ? { kind: 'item', id: work.row.id } : { kind: 'activity', activity: chosen });
-  };
-  const pickItem = (item: HostCalendarItem) => {
-    if (item.type === 'Booking') setPick({ kind: 'bar', item });
-  };
-  const clear = () => setPick(null);
+    stayTaskRows(stayTasks, propertyId, t, i18n.language, { assignCleaning, canRequest: hasPermission('short-rent', 'servicerequest.write') }),
+    balanceRows(today, { propertyId, canRecord: hasPermission('short-rent', 'payment.write'), calendar: calendar.data }, t, i18n.language),
+  );
+  const activityList = Array.isArray(activities.data) ? activities.data : [];
+  const others = activityRows(activityList, known, {
+    t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyId, hasPermission, pathOf, aiAccess, sdiAccess,
+    propertyNames: new Map(properties.map((property) => [property.id, property.name])),
+  });
+  const all = withoutReadyTwice(known, others);
+  const settled = calendar.isSuccess || calendar.isError;
+  const unknownStays = settled ? [...new Set(all.flatMap((row) => (row.bookingId && !stayOf(row.bookingId, today, calendar.data) ? [row.bookingId] : [])))].slice(0, BOOKINGS_READ) : [];
+  const read = useQueries({
+    queries: unknownStays.map((id) => ({ queryKey: [BOOKINGS_KEY, id], queryFn: () => bookingsApi.getById(id), staleTime: 60_000, retry: false })),
+  });
+  const bookings = new Map(read.flatMap(({ data }) => (data ? [[data.id, data] as const] : [])));
+  const items = buildWorkItems(all, today, calendar.data, new Date(), bookings);
+  const picked = items.find((item) => item.row.id === pickedId) ?? null;
 
   return (
     <>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] xl:gap-8">
-        <WorkList
-          items={items}
-          today={today.today}
-          calendar={calendar.data}
-          pickedId={picked?.row.id}
-          filters={filters}
-          onPick={(item) => setPick({ kind: 'item', id: item.row.id })}
-          allHref={allHref}
-        />
-        {phone ? null : <WorkContext subject={subject} today={today} calendar={calendar.data} onClose={clear} phone={false} />}
-      </div>
-      {phone ? <WorkContext subject={subject} today={today} calendar={calendar.data} onClose={clear} phone /> : null}
+      <WorkList
+        items={items}
+        today={today.today}
+        calendar={calendar.data}
+        pickedId={picked?.row.id}
+        onPick={(item) => setPickedId(item.row.id)}
+        loading={loading || mine.isLoading || everyone.isLoading || activities.isLoading}
+        incomplete={incomplete || mine.isError || everyone.isError || activities.isError}
+        onRetry={() => {
+          onRetry();
+          for (const query of [mine, everyone, activities]) if (query.isError) void query.refetch();
+        }}
+        cut={cut || today.todo.count > today.todo.items.length || isTruncatedList(activityList.length)}
+        links={waitingPages}
+      />
+      <WorkContext item={picked} today={today} calendar={calendar.data} onClose={() => setPickedId(null)} phone={phone} />
       {stayJourney ? <StayTaskPanel tasks={stayTasks} /> : null}
-      {children}
-      <CalendarActivityLayer
-        enabled={canReadProperties}
-        query={{ from: query.from, to: addDays(query.from, WEEK_DAYS - 1), propertyId: propertyId || undefined }}
-        properties={calendar.data?.properties ?? []}
-        onPick={pickActivity}
-        pickedId={pickedActivityId}
-      >
-        <HomeWeek
-          start={today.today}
-          calendar={calendar}
-          highlight={highlight}
-          selectedLabel={selectedLabel}
-          onClear={clear}
-          onPickItem={pickItem}
-        />
-      </CalendarActivityLayer>
     </>
   );
 }

@@ -145,13 +145,13 @@ function CleaningAssignBody({ action, open }: { action: CleaningAction; open: bo
   return <CandidateForm options={options.data} action={action} />;
 }
 
-export function CleaningAssignButton({ action, name, className }: { action: CleaningAction; name: string; className?: string }) {
+export function CleaningAssignButton({ action, name, className, variant = 'outline' }: { action: CleaningAction; name: string; className?: string; variant?: 'default' | 'outline' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const phone = useMediaQuery(PHONE_QUERY);
   const titleId = useId();
   const trigger = (
-    <Button type="button" variant="outline" size="sm" className={className} aria-haspopup="dialog"
+    <Button type="button" variant={variant} size="sm" className={className} aria-haspopup="dialog"
       aria-label={t('dashboard.row.actionFor', { action: action.label, name })} data-testid="home-work-cleaning-assign">
       {action.label}
     </Button>

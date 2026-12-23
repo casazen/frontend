@@ -20,6 +20,8 @@ vi.mock('@/api/dashboard.api', () => ({
   dashboardApi: { getToday: vi.fn(), getOverview: vi.fn(), getIcalFeeds: vi.fn().mockResolvedValue([]) },
 }));
 vi.mock('@/api/stay-journey.api', () => ({ stayJourneyApi: { tasks: vi.fn(), journey: vi.fn(), remindCheckIn: vi.fn() } }));
+vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: () => ({}) }));
+vi.mock('@/queries/internalActivities', () => ({ useActivities: () => ({ data: [], isLoading: false, isError: false }) }));
 vi.mock('@/api/booking-cleaning.api', () => ({ bookingCleaningApi: { options: vi.fn(), assign: vi.fn() } }));
 vi.mock('@/features/stay-journey/task-panel/task-bodies', () => ({
   TaskBody: ({ type }: { type: string }) => createElement('p', { 'data-testid': 'task-body' }, `body ${type}`),
@@ -100,8 +102,8 @@ function renderHome(flags: Partial<FeatureFlags>) {
 
 async function assignButton() {
   const list = await screen.findByTestId('home-work');
-  const item = (await within(list).findAllByTestId('home-work-item')).find((row) => row.textContent?.includes('Pulizie'))!;
-  return within(item).getByRole('button', { name: /Assegna/ });
+  const item = (await within(list).findAllByTestId('home-work-item')).find((row) => row.textContent?.includes('Assegna la pulizia dopo Jonas Test'))!;
+  return within(item).getByRole('button', { name: /^Assegna:/ });
 }
 
 describe('«Assegna» of a cleaning on the Cruscotto', () => {
@@ -123,12 +125,12 @@ describe('«Assegna» of a cleaning on the Cruscotto', () => {
     screenSize.phone = false;
   });
 
-  it('with the flag off still opens the interventions page', async () => {
+  it('with the flag off opens the request of the cleaning filled in with the stay', async () => {
     renderHome({ dashboardCleaningAssign: false });
 
     const list = await screen.findByTestId('home-work');
-    const link = await within(list).findByRole('link', { name: /Assegna/ });
-    expect(link).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=dep');
+    const link = await within(list).findByRole('link', { name: /^Assegna:/ });
+    expect(link).toHaveAttribute('href', '/app/short-rent/interventions/request?propertyId=p1&bookingId=dep&type=cleaning');
     expect(bookingCleaningApi.options).not.toHaveBeenCalled();
   });
 

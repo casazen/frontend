@@ -7,6 +7,9 @@ import type { ConnectionHealthLine, ConnectionHealthSender, ConnectionHealthStat
  */
 export const CONNECTION_HEALTH_SECTION = 'connection-health';
 
+/** `?tab=documents&section=police-credentials` on the page of a property: the credentials of Alloggiati Web, ready to change. */
+export const POLICE_CREDENTIALS_SECTION = 'police-credentials';
+
 export const SENDER_WIZARD_PATH = '/app/short-rent/compliance/sender';
 
 const KNOWN_REASONS: ReadonlySet<string> = new Set([

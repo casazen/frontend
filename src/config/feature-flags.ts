@@ -571,10 +571,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   interventionPayer: false,
   // The list «Da incassare» of Incassi: one table per currency with its total, who pays, due date and state (backend `PaymentReceivables`).
   paymentReceivables: false,
-  // «Su cosa lavorare» with «Di cosa si tratta» and the week of the Planner on the Cruscotto, and the icons of the work on the Planner's bars
+  // The Cruscotto as one list, «Da fare oggi», with the work of every page, and the icons of the work on the Planner's bars
   // (backend `DashboardPlanner`). Off, the Cruscotto and the Planner are the ones of before.
   dashboardPlanner: false,
-  // «Assegna» on a cleaning to assign in «Su cosa lavorare» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
+  // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
   // Off, it opens the Interventions page as before.
   dashboardCleaningAssign: false,
   // One statement per owner and month across its properties, the calendar of the transfers and the balance per property (backend `OwnerMonthlyStatement`).

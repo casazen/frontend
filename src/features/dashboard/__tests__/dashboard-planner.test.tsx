@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -33,8 +33,15 @@ vi.mock('@/hooks/use-media-query', async (importOriginal) => {
   return { ...actual, useMediaQuery: (query: string) => (query === actual.PHONE_QUERY ? screenSize.phone : !screenSize.phone) };
 });
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: { firstName: 'Marta' } }) }));
-vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [], isSuccess: true }) }));
-vi.mock('@/queries/use-message-hub', () => ({ useMessageHubThreads: () => ({ data: { items: [] }, isLoading: false, isError: false }) }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [{ id: 'p1', name: 'Villa Test' }], isSuccess: true }) }));
+const threads = vi.hoisted(() => ({ value: { data: { items: [] }, isLoading: false, isError: false } }));
+vi.mock('@/queries/use-message-hub', () => ({ useMessageHubThreads: () => threads.value }));
+const navCounts = vi.hoisted(() => ({ value: {} as Record<string, number> }));
+vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: () => navCounts.value }));
+const activities = vi.hoisted(() => ({ items: [] as object[] }));
+vi.mock('@/queries/internalActivities', () => ({ useActivities: () => ({ data: activities.items, isLoading: false, isError: false }) }));
+const approvals = vi.hoisted(() => ({ items: [] as { id: string }[] }));
+vi.mock('@/queries/approvalQueue', () => ({ usePendingApprovals: () => ({ data: approvals.items }) }));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
 }));
@@ -120,69 +127,143 @@ describe('Cruscotto with dashboardPlanner', () => {
   afterEach(() => {
     vi.useRealTimers();
     screenSize.phone = false;
+    approvals.items = [];
+    activities.items = [];
+    navCounts.value = {};
+    threads.value = { data: { items: [] }, isLoading: false, isError: false };
   });
 
-  it('puts «Su cosa lavorare» first, grouped, with what each work is about and why now', async () => {
-    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+  const PLANNER = { dashboardQueues: true, dashboardPlanner: true } as const;
 
-    const dueToday = await screen.findByTestId('home-work-today');
-    expect(await within(dueToday).findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi')).toBeInTheDocument();
-    expect(within(dueToday).getByTestId('home-work-reason')).toHaveTextContent("Servono i dati dell'ospite per la schedina Alloggiati. Entro oggi alle 17:30");
+  it('shows only what is due today, and the rest after one tap', async () => {
+    renderHome(PLANNER);
+
+    const item = await screen.findByTestId('home-work-item');
+    expect(await within(item).findByText('VTS Villa Test · 2 ospiti · TEST-arr, Airbnb · 18–21 dic · arriva oggi')).toBeInTheDocument();
+    expect(within(item).getByTestId('home-work-note')).toHaveTextContent('Entro oggi alle 17:30');
+    expect(screen.getByRole('heading', { name: /Da fare oggi/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Moreau Test/)).not.toBeInTheDocument();
+
+    const later = screen.getByRole('button', { name: "Un'altra attività più avanti" });
+    fireEvent.click(later);
+    expect(later).toHaveAttribute('aria-expanded', 'true');
     expect(within(screen.getByTestId('home-work-later')).getByText(/Alloggiati Web da inviare: Moreau Test/)).toBeInTheDocument();
-    const agenda = screen.getByTestId('home-today');
-    const week = screen.getByTestId('home-week');
-    expect(screen.getByTestId('home-work').compareDocumentPosition(agenda)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(agenda.compareDocumentPosition(week)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(within(week).queryByTestId('home-week-legend')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
   });
 
-  it('opens «Di cosa si tratta» beside the list and lights the row and the bar in the week', async () => {
-    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+  it('takes everything else off the page and keeps the actions in the menu', async () => {
+    renderHome({ ...PLANNER, stayJourney: true });
+    vi.mocked(stayJourneyApi.tasks).mockResolvedValue(stayTasks);
 
-    fireEvent.click(await screen.findByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ }));
-
-    const panel = await screen.findByTestId('home-work-context');
-    expect(within(panel).getByTestId('home-work-why')).toHaveTextContent('Dettagli');
-    expect(panel).toHaveTextContent('TEST-arr · Airbnb');
-    expect(panel).toHaveTextContent('Ospite arr · 2 ospiti');
-    expect(within(panel).getByTestId('home-work-status')).toHaveTextContent('Pagata');
-    expect(within(panel).getByTestId('home-work-open-planner')).toHaveAttribute('href', '/app/short-rent/bookings/calendar?view=timeline&from=2026-12-18&focus=arr');
-    const week = screen.getByTestId('home-week');
-    expect(within(week).getAllByTestId('timeline-row').find((row) => row.dataset.propertyId === 'p1')).toHaveAttribute('data-highlight', 'true');
-    expect(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'arr')).toHaveAttribute('data-focus', 'true');
+    await screen.findByTestId('home-work');
+    for (const id of ['home-week', 'home-today', 'home-queues', 'home-filter', 'home-open-planner', 'home-create-booking', 'nav-section-select']) {
+      expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    }
+    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Nuova prenotazione' })).toHaveAttribute('href', '/app/short-rent/bookings/create');
+    expect(within(menu).getByRole('menuitem', { name: 'Apri il planner' })).toHaveAttribute('href', '/app/short-rent/bookings/calendar');
+    expect(within(menu).getByRole('menuitem', { name: 'Da fare' })).toHaveAttribute('href', '/app/short-rent/activities');
+    expect(within(menu).getByRole('menuitem', { name: 'Da approvare' })).toHaveAttribute('href', '/app/short-rent/approval-queue');
   });
 
-  it('shows the Planner read-only: only the properties with something this week, and a bar narrows the work to its booking', async () => {
-    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+  it('links every page of the menu where something waits, and no other', async () => {
+    approvals.items = [{ id: 'a' }, { id: 'b' }];
+    navCounts.value = { paymentsToCollect: 3, compliance: 1, messages: 0 };
+    renderHome({ ...PLANNER, unifiedNavigation: true });
 
-    const week = await screen.findByTestId('home-week');
-    const rows = await within(week).findAllByTestId('timeline-row');
-    expect(rows.map((row) => row.dataset.propertyId)).toEqual(['p1', 'p2']);
-    expect(within(week).queryAllByTestId('timeline-cell').every((cell) => !cell.hasAttribute('tabindex'))).toBe(true);
-    expect(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'old')).toHaveAttribute('data-clipped-start', 'true');
-
-    fireEvent.click(within(week).getByRole('checkbox', { name: 'Mostra tutti gli immobili' }));
-    expect(within(week).getAllByTestId('timeline-row')).toHaveLength(3);
-
-    fireEvent.click(within(week).getAllByTestId('timeline-bar').find((bar) => bar.dataset.itemId === 'tor')!);
-    expect(screen.getByTestId('home-work-filter-booking')).toHaveTextContent('Selezionata: Moreau Test · TEST-tor');
-    expect(screen.getAllByTestId('home-work-item')).toHaveLength(1);
-
-    fireEvent.click(within(screen.getByTestId('home-work-filter-booking')).getByRole('button', { name: 'Togli la selezione' }));
-    expect(screen.getAllByTestId('home-work-item')).toHaveLength(2);
+    const links = within(await screen.findByTestId('home-work-links')).getAllByRole('link');
+    expect(Object.fromEntries(links.map((link) => [link.textContent, link.getAttribute('href')]))).toEqual({
+      'Da approvare · 2': '/app/short-rent/approval-queue',
+      'Incassi · 3': '/app/short-rent/payments',
+      'Adempimenti · 1': '/app/short-rent/compliance',
+    });
   });
 
-  it('opens the same facts in a bottom sheet on the phone', async () => {
-    screenSize.phone = true;
-    renderHome({ dashboardQueues: true, dashboardPlanner: true });
+  it('lists the work of the other pages, each leading to its page, and never the same work twice', async () => {
+    const activity = (id: string, activityType: string, action: string, extra: object = {}) =>
+      ({ id, activityType, action, entityType: 'PropertyPeriod:2026-11', entityId: 'p1', propertyId: 'p1', dueAt: '2026-12-18T00:00:00Z', urgency: 'High', reason: null, createdAt: '2026-12-01T00:00:00Z', ...extra });
+    activities.items = [
+      activity('istat', 'IstatDeadline', 'UploadIstatProof'),
+      activity('same', 'CheckInPending', 'StartCheckIn', { entityType: 'Booking', entityId: 'arr' }),
+      activity('slow', 'OwnerDocumentExpiring', 'Unknown', { urgency: 'Low', dueAt: '2027-01-20T00:00:00Z' }),
+    ];
+    renderHome(PLANNER);
 
-    expect(screen.queryByTestId('home-work-panel')).not.toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ }));
+    await screen.findByTestId('home-work');
+    await waitFor(() => expect(screen.getAllByTestId('home-work-item')).toHaveLength(2));
+    const istat = screen.getAllByTestId('home-work-item').find((item) => item.textContent?.includes('novembre 2026'))!;
+    expect(istat).toHaveAttribute('data-group', 'now');
+    expect(within(istat).getByRole('link', { name: /Carica la prova/ })).toHaveAttribute('href', '/app/short-rent/alloggiati/reports?property=p1&period=2026-11&kind=IstatProof&upload=1');
+    expect(screen.getByTestId('home-work-later-toggle')).toHaveTextContent('Altre 2 attività più avanti');
+  });
+
+  it('keeps apart the overlaps of two bookings and offers no button for work without a page', async () => {
+    const overlap = (id: string) => ({ id: `overlap-${id}`, activityType: 'BookingOverlap', action: 'ReviewBooking', entityType: 'Booking', entityId: id, propertyId: 'p1', dueAt: '2026-12-18T09:00:00Z', urgency: 'High', reason: null, createdAt: '2026-12-01T00:00:00Z' });
+    vi.mocked(dashboardApi.getToday).mockResolvedValue({
+      ...today,
+      todo: { count: 1, items: [{ action: 'ResolveCalendarConflict', priority: 1, dueAt: '2026-12-18T09:00:00Z', label: 'Ospite arr', propertyId: 'p1', propertyName: 'Villa Test', bookingId: 'arr', serviceRequestId: null, missing: [] }] },
+    });
+    activities.items = [overlap('arr'), overlap('other'), { ...overlap('rate'), id: 'rate', activityType: 'TouristTaxRateMissing', action: 'EnterMunicipalityTaxRate', entityType: 'Property', entityId: 'p1' }];
+    renderHome(PLANNER);
+
+    await screen.findByTestId('home-work');
+    await waitFor(() => expect(screen.getAllByTestId('home-work-item')).toHaveLength(3));
+    const links = screen.getAllByTestId('home-work-item').map((item) => within(item).queryByRole('link')?.getAttribute('href') ?? null);
+    expect(links.filter((href) => href?.includes('focus=other'))).toHaveLength(1);
+    expect(links.filter((href) => href === null)).toHaveLength(1);
+    expect(links.some((href) => href?.startsWith('/app/short-rent/activities'))).toBe(false);
+  });
+
+  it.each([['High', '2026-12-18T14:00:00Z'], ['Low', null], ['Medium', '2026-12-23T14:00:00Z']])('lists the cleaning of an ended stay once, as work of today (urgency %s)', async (urgency, dueAt) => {
+    vi.mocked(dashboardApi.getToday).mockResolvedValue({
+      ...today,
+      todo: { count: 1, items: [{ action: 'ConfirmPropertyReady', priority: 1, dueAt: null, label: 'Ospite arr', propertyId: 'p1', propertyName: 'Villa Test', bookingId: 'arr', serviceRequestId: null, missing: [] }] },
+    });
+    activities.items = [{ id: 'clean', activityType: 'CleaningDue', action: 'CompleteCheckOut', entityType: 'Booking', entityId: 'arr', propertyId: 'p1', dueAt, urgency, reason: null, createdAt: '2026-12-01T00:00:00Z' }];
+    renderHome(PLANNER);
+
+    await screen.findByTestId('home-work');
+    await waitFor(() => expect(screen.getAllByRole('link', { name: /Gestisci la pulizia/ })).toHaveLength(1));
+    const rows = screen.getAllByTestId('home-work-item');
+    expect(rows).toHaveLength(1);
+    expect(['now', 'today']).toContain(rows[0].getAttribute('data-group'));
+  });
+
+  it('says there is nothing to do today only when everything has loaded', async () => {
+    vi.mocked(dashboardApi.getToday).mockResolvedValue({ ...today, todo: { count: 0, items: [] } });
+    const { unmount } = renderHome(PLANNER);
+    expect(await screen.findByTestId('home-work-empty')).toHaveTextContent('Per oggi non hai niente da fare.');
+    unmount();
+
+    threads.value = { ...threads.value, isError: true };
+    renderHome(PLANNER);
+    expect(await screen.findByTestId('home-work-incomplete')).toBeInTheDocument();
+    expect(screen.getByTestId('home-work-retry')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-work-empty')).not.toBeInTheDocument();
+  });
+
+  it('lists a blocked arrival of today even while the check-in is up to the guest', async () => {
+    const blocked = stayTask({ id: 'checkin:guest', bookingId: 'guest', guestName: 'Ospite bloccato', actor: 'Guest', arrivalBlocked: true });
+    vi.mocked(stayJourneyApi.tasks).mockImplementation((query) => Promise.resolve(query.who === 'me' ? { ...stayTasks, days: [] } : { ...stayTasks, days: [{ day: TODAY, tasks: [blocked] }] }));
+    renderHome({ ...PLANNER, stayJourney: true });
+
+    expect(await screen.findByText(/Ospite bloccato/)).toBeInTheDocument();
+    expect(screen.getAllByTestId('home-work-item')[0]).toHaveAttribute('data-group', 'now');
+  });
+
+  it.each([true, false])('opens what a line is about in a sheet (phone: %s)', async (phone) => {
+    screenSize.phone = phone;
+    renderHome(PLANNER);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Completa i dati dell'ospite Ospite arr.*arriva oggi/ }));
 
     const sheet = await screen.findByTestId('home-work-sheet');
-    expect(within(sheet).getByRole('heading', { name: 'Di cosa si tratta' })).toBeInTheDocument();
-    expect(within(sheet).getByTestId('home-work-open-planner')).toHaveTextContent('Apri nel planner');
+    expect(sheet).toHaveAttribute('data-sheet-side', phone ? 'bottom' : 'right');
+    expect(within(sheet).getByTestId('home-work-why')).toHaveTextContent("Servono i dati dell'ospite per la schedina Alloggiati.");
+    expect(sheet).toHaveTextContent('TEST-arr · Airbnb');
+    expect(sheet).toHaveTextContent('Ospite arr · 2 ospiti');
+    expect(within(sheet).getByTestId('home-work-status')).toHaveTextContent('Pagata');
+    expect(within(sheet).getByTestId('home-work-open-planner')).toHaveAttribute('href', '/app/short-rent/bookings/calendar?view=timeline&from=2026-12-18&focus=arr');
   });
 
   it('keeps the Cruscotto of before with the flag off', async () => {
@@ -201,37 +282,30 @@ describe('Cruscotto with dashboardPlanner', () => {
     });
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
-    const now = await screen.findByTestId('home-work-now');
-    const list = screen.getByTestId('home-work');
-    expect(within(list).getAllByTestId('home-work-item')).toHaveLength(2);
-    expect(screen.queryByTestId('home-work-later')).not.toBeInTheDocument();
-    const toggle = within(list).getByRole('button', { name: 'Vedi tutte (3)' });
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByTestId('home-work-later')).toBeInTheDocument();
-    fireEvent.click(within(list).getByRole('button', { name: 'Mostra meno' }));
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(within(list).getAllByTestId('home-work-item')).toHaveLength(2);
-    const balance = within(now).getAllByTestId('home-work-item').find((item) => item.textContent?.includes('Saldo da incassare'))!;
-    expect(within(balance).getByTestId('home-work-reason')).toHaveTextContent(/Il soggiorno non è ancora saldato\. Da incassare: 120,00\s€/);
-    expect(within(balance).getByRole('link', { name: /Registra incasso/ })).toHaveAttribute('href', '/app/short-rent/bookings/dep?tab=payment');
+    const balance = (await screen.findAllByTestId('home-work-item')).find((item) => item.textContent?.includes('Incassa 120,00'))!;
+    expect(balance).toHaveAttribute('data-group', 'now');
+    expect(within(balance).getByTestId('home-work-note')).toHaveTextContent('Scaduto');
+    expect(within(balance).getByRole('link', { name: /Registra incasso/ })).toHaveAttribute('href', '/app/short-rent/bookings/dep?tab=payment&record=1');
   });
 
-  it('with the stay journey lists its tasks once, opens their task panel and assigns the cleaning from «Di cosa si tratta»', async () => {
+  it('with the stay journey lists its tasks once, opens their task panel and assigns the cleaning from its details', async () => {
     vi.mocked(stayJourneyApi.tasks).mockResolvedValue(stayTasks);
     renderHome({ dashboardQueues: true, dashboardPlanner: true, stayJourney: true });
 
-    const dueToday = await screen.findByTestId('home-work-today');
-    await within(dueToday).findByText('Check-in online');
+    const dueToday = await screen.findByTestId('home-work');
+    await within(dueToday).findByText('Sollecita il check-in di Ospite arr');
     expect(screen.queryByRole('button', { name: /Completa i dati dell'ospite Ospite arr/ })).not.toBeInTheDocument();
     expect(screen.queryByTestId('stay-today-card')).not.toBeInTheDocument();
 
-    fireEvent.click(within(dueToday).getByRole('button', { name: /Pulizie/ }));
+    fireEvent.click(within(dueToday).getByRole('button', { name: /Assegna la pulizia dopo Ospite arr/ }));
     const context = await screen.findByTestId('home-work-context');
     expect(within(context).getByTestId('home-work-why')).toHaveTextContent('Nessuno pulisce dopo la partenza');
-    expect(within(context).getByRole('link', { name: /Assegna/ })).toHaveAttribute('href', '/app/short-rent/interventions?bookingId=arr');
+    expect(within(context).getByRole('link', { name: /Assegna/ })).toHaveAttribute('href', '/app/short-rent/interventions/request?propertyId=p1&bookingId=arr&type=cleaning');
 
-    fireEvent.click(within(dueToday).getByRole('button', { name: /Sollecita/ }));
+    fireEvent.keyDown(context, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByTestId('home-work-context')).not.toBeInTheDocument());
+
+    fireEvent.click(within(dueToday).getByRole('button', { name: /^Sollecita:/ }));
     const panel = await screen.findByTestId('stay-task-panel');
     expect(within(panel).getByTestId('task-body')).toHaveTextContent('body checkin');
   });
@@ -243,21 +317,6 @@ describe('Cruscotto with dashboardPlanner', () => {
     });
     renderHome({ dashboardQueues: true, dashboardPlanner: true });
 
-    expect(await screen.findByText('VTS Villa Test · Ospite arr · TEST-arr · arriva oggi alle 15:30')).toBeInTheDocument();
-  });
-
-  it('narrows «Su cosa lavorare» to the check-ins from «Oggi» until the chip is removed', async () => {
-    renderHome({ dashboardQueues: true, dashboardPlanner: true, checkInFollowUp: true });
-
-    fireEvent.click(await screen.findByRole('button', { name: i18n.t('checkInFollowUp.find') }));
-
-    const chip = await screen.findByTestId('home-work-filter-checkin');
-    expect(chip).toHaveTextContent('Solo i check-in da completare');
-    expect(screen.getAllByTestId('home-work-item')).toHaveLength(1);
-    expect(screen.getByTestId('home-work-item')).toHaveTextContent('Ospite arr');
-
-    fireEvent.click(within(chip).getByRole('button', { name: 'Mostra tutto il lavoro' }));
-    expect(screen.queryByTestId('home-work-filter-checkin')).not.toBeInTheDocument();
-    expect(screen.getAllByTestId('home-work-item')).toHaveLength(2);
+    expect(await screen.findByText('VTS Villa Test · 2 ospiti · TEST-arr, Airbnb · 18–21 dic · arriva oggi alle 15:30')).toBeInTheDocument();
   });
 });

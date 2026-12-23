@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { Booking } from '@/types';
 import { BookingOtaAmounts } from '../booking-ota-amounts';
@@ -59,7 +60,9 @@ function renderTab(value: Booking) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <BookingPaymentTab booking={value} />
+      <MemoryRouter>
+        <BookingPaymentTab booking={value} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

@@ -27,7 +27,7 @@ export interface CalendarActivity {
   href: string;
   bookingId?: string | null;
   supplierName?: string | null;
-  /** The code of the work of the Cruscotto («Su cosa lavorare») the activity stands for. */
+  /** The code of the work of the Cruscotto («Da fare oggi») the activity stands for. */
   workAction?: string;
 }
 
@@ -124,7 +124,7 @@ const WORK_KINDS: Readonly<Record<string, CalendarActivity['kind']>> = {
 
 /**
  * The work of the Cruscotto that belongs to a booking, on the day it is due (what is overdue on the first day shown): the same list
- * «Su cosa lavorare» reads, so the Planner and the week of the Cruscotto show the same icons. Interventions already come as their own activities.
+ * «Da fare oggi» reads, so the Planner shows the same work. Interventions already come as their own activities.
  */
 export function workActivities(range: CalendarRange, today: DashboardToday, t: TFunction): CalendarActivity[] {
   const homes = new Map(range.properties?.map(home => [home.id, home]));

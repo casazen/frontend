@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FileText, Landmark, Pencil, ShieldCheck } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
@@ -7,6 +7,8 @@ import { ManualHint } from '@/components/shared/manual-hint';
 import { Button } from '@/components/ui/button';
 import { TICINO_LAYER_KIND, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { TicinoStructureIdForm } from '@/features/compliance/ticino/ticino-structure-id-form';
+import { POLICE_CREDENTIALS_SECTION } from '@/features/compliance/lib/connection-health-model';
+import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { requiresItalianCin } from '@/lib/cin-format';
 import type { PropertyDetailDto } from '@/types';
@@ -27,6 +29,7 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const drawer = useDetailDrawer();
+  const credentialsRef = useScrollIntoView(useSearchParams()[0].get('section') === POLICE_CREDENTIALS_SECTION);
 
   return (
     <div className="@container min-w-0">
@@ -89,7 +92,11 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
             </InfoCard>
           ) : null}
 
-          {property.country === 'IT' && <PropertyInstitutionalPortals key={property.id} property={property} canWrite={canWrite} />}
+          {property.country === 'IT' && (
+            <div ref={credentialsRef} tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-4 outline-none">
+              <PropertyInstitutionalPortals key={property.id} property={property} canWrite={canWrite} />
+            </div>
+          )}
         </div>
 
         <div className="min-w-0 space-y-4">

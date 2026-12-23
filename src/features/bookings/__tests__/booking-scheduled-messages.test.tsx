@@ -87,15 +87,16 @@ interface RenderOptions {
   canWrite?: boolean;
   tab?: boolean;
   withoutScheduled?: boolean;
+  search?: string;
 }
 
-function renderSection({ flags = {}, canWrite = true, tab = false, withoutScheduled = false }: RenderOptions = {}) {
+function renderSection({ flags = {}, canWrite = true, tab = false, withoutScheduled = false, search = '' }: RenderOptions = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const value = { flags: { ...DEFAULT_FEATURE_FLAGS, scheduledMessages: true, ...flags }, isLoading: false };
   const content = tab ? createElement(BookingStayTab, { booking: BOOKING, withoutScheduled }) : createElement(BookingScheduledMessages, { booking: BOOKING, canWrite });
   const view = render(
-    createElement(QueryClientProvider, { client }, createElement(FeatureFlagsContext.Provider, { value }, createElement(MemoryRouter, null, content))),
+    createElement(QueryClientProvider, { client }, createElement(FeatureFlagsContext.Provider, { value }, createElement(MemoryRouter, { initialEntries: [`/${search}`] }, content))),
   );
   return { ...view, client };
 }
@@ -140,6 +141,15 @@ describe('the section in the tab Soggiorno (E05/F07/US02, NF-71)', () => {
     expect(await screen.findByText('Mario Rossi')).toBeInTheDocument();
     expect(screen.queryByTestId('booking-scheduled-messages')).not.toBeInTheDocument();
     expect(list).not.toHaveBeenCalled();
+  });
+
+  it('stayTab_ScheduledMessagesAskedByTheAddress_TakeTheFocus', async () => {
+    state.granted = new Set(['booking.read']);
+    list.mockResolvedValue([msg()]);
+    renderSection({ tab: true, search: '?section=scheduled' });
+
+    expect(document.activeElement).toContainElement(await screen.findByTestId('booking-scheduled-messages'));
+    expect(document.activeElement).not.toBe(document.body);
   });
 
   it('stayTab_FlagOnAndPermissionToRead_DrawsTheSectionAndReadsTheMessagesOfThisBooking', async () => {

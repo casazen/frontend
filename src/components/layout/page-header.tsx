@@ -34,6 +34,8 @@ interface PageHeaderProps {
   primary?: PageHeaderAction;
   secondary?: PageHeaderMenuItem[];
   mobilePrimary?: MobilePrimaryMode;
+  /** Off where the page itself leads to the other pages of its section. */
+  sectionTabs?: boolean;
 }
 
 /**
@@ -53,7 +55,7 @@ interface PageHeaderProps {
  * section right under its head (`NavSectionTabs`): the page does not have to ask for them, and a page that is in no section is
  * unchanged.
  */
-export function PageHeader({ title, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary }: PageHeaderProps) {
+export function PageHeader({ title, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary, sectionTabs = true }: PageHeaderProps) {
   usePageTitle(title);
   const shell = useAppShell();
 
@@ -93,7 +95,7 @@ export function PageHeader({ title, description, icon, media, status, action, cr
         secondary={secondary}
         mobilePrimary={mobilePrimary}
       />
-      <NavSectionTabs />
+      {sectionTabs ? <NavSectionTabs /> : null}
     </>
   );
 }

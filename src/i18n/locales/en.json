@@ -2053,6 +2053,42 @@
         "High": "Urgent",
         "Low": "When you can",
         "Medium": "Important"
+      },
+      "cta": {
+        "ReviewImportedProperty": "Check the details",
+        "ReviewBooking": "Open the booking",
+        "StartCheckIn": "Complete the check-in",
+        "CompleteCheckOut": "Record the departure",
+        "VerifyIdentity": "Verify",
+        "UploadAlloggiatiProof": "Upload the receipt",
+        "UploadIstatProof": "Upload the proof",
+        "FixListingError": "Fix the listing",
+        "ReplyToMessage": "Reply",
+        "ApproveAiDraft": "Read and approve",
+        "ResumeWizard": "Continue",
+        "CheckImportedListing": "Check the details",
+        "ReconnectChannel": "Reconnect",
+        "ConfirmChannelMapping": "Link the listing",
+        "ReviewFiscalDocument": "Fix it",
+        "CorrectInvoice": "Correct the invoice",
+        "ReviewSelfBilling": "Check the self-billed invoice",
+        "SendAlloggiatiManually": "Send the details",
+        "ActivateOctorateSend": "Turn on sending",
+        "RenewPoliceCredentials": "Update the credentials",
+        "DeclareTouristTax": "Upload the declaration",
+        "CopyCheckInLink": "Copy the link",
+        "FixScheduledMessage": "Fix the message",
+        "ReviewOwnerStatement": "Open the statement",
+        "StateCleaningVat": "State the VAT",
+        "BookingOverlap": "See in the planner",
+        "BookingSyncConflict": "Choose the version",
+        "CleaningDateChanged": "Review the cleaning",
+        "CleaningDue": "Manage the cleaning",
+        "BookingSpecialRequest": "Read the request",
+        "TouristTaxRefundDue": "Refund",
+        "CompanyTenantDecision": "Decide",
+        "CheckInArrivalFollowUp": "Complete the check-in",
+        "GuestInvoiceCorrectionRequested": "Check the invoice"
       }
     },
     "staff": {
@@ -3907,10 +3943,10 @@
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
-          "dashboardPlanner": "Dashboard: «What to work on» at the top, with a two-item preview and groups for Now, Today, Next days and No deadline, with the property, the guest, the booking, the reason and the deadline of each task; choosing one opens «What it is about» with the stay, what comes next and the status, and below «The week in the planner», read-only, highlights the row and the bar. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. The list also has the balances to collect of who arrives or leaves today (with «Record payment») and, with the stay journey, its tasks: the button opens the task's panel as before, and «Assign» takes the cleaning to the Interventions page. When the booking has an expected arrival time, the item says it («arrives today at 15:30»). Off: everything as before.",
+          "dashboardPlanner": "Dashboard: a single list, «To do today», with what the person has to do today: overdue, blocking, due today or a guest waiting for an answer. It gathers the work of every page (stays, Alloggiati, ISTAT, tourist tax, payments, listings, channels, owners, invoices) and each item says what to do, for whom, for which stay and why; its button names the action and opens the exact place where it is done. Below, the later tasks and «Waiting on the other pages», with every menu entry where something waits. Choosing an item opens its detail with the stay, what comes next and the status. Tiles, property filter, numbers and planner are no longer on the page: the other actions are in the «⋯» menu. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. Off: everything as before.",
           "demoBookingSite": "Test site with a fictional guest and confirmation without payment.",
           "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
-          "dashboardCleaningAssign": "Dashboard: in «What to work on», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the Interventions page as before.",
+          "dashboardCleaningAssign": "Dashboard: in «To do today», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the cleaning request already filled in with the stay.",
           "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before."
         }
       },
@@ -12669,16 +12705,8 @@
       "ofWhichOverdue": "of which overdue {{amount}}"
     },
     "work": {
-      "title": "What to work on",
-      "openTodo": "Open To do",
-      "groups": {
-        "now": "Now",
-        "today": "Today",
-        "later": "Next days",
-        "undated": "No deadline"
-      },
-      "empty": "Nothing to do: all in order.",
-      "emptyBooking": "No tasks to do for this booking.",
+      "title": "To do today",
+      "empty": "You have nothing to do today.",
       "arrives": "arrives {{when}}",
       "leaves": "leaves {{when}}",
       "day": {
@@ -12704,8 +12732,6 @@
       },
       "context": {
         "title": "What it is about",
-        "close": "Close the details",
-        "hint": "Choose a task to see what it is about: property, booking, guest, what comes next and the status.",
         "activity": "Task",
         "why": "Why now",
         "detail": "Details",
@@ -12713,7 +12739,6 @@
         "booking": "Booking",
         "guest": "Guest",
         "stay": "Stay",
-        "when": "When",
         "next": "Next",
         "nothingNext": "No arrival this week",
         "status": "Status",
@@ -12721,19 +12746,27 @@
         "openPlanner": "Open in the planner"
       },
       "arrivesAt": "arrives {{when}} at {{time}}",
-      "balance": "Balance to collect",
-      "toCollect": "To collect: {{amount}}.",
-      "onlyCheckIn": "Only the check-ins to complete",
-      "showAllWork": "Show all the work",
-      "emptyCheckIn": "No check-ins to complete."
-    },
-    "week": {
-      "title": "The week in the planner",
-      "showAll": "Show all properties",
-      "selected": "Selected: {{label}}",
-      "clear": "Clear the selection",
-      "empty": "No property has stays or tasks this week.",
-      "legendNote": "The icons are only the tasks that need you; those already done do not appear."
+      "balance": "Collect {{amount}} from {{name}}",
+      "incomplete": "Some of the tasks did not load, so something may be missing.",
+      "later_one": "One more task later on",
+      "later_other": "{{count}} more tasks later on",
+      "elsewhere": "Waiting on the other pages",
+      "task": {
+        "identity": "Verify {{name}}'s identity",
+        "extraRequest": "Decide on {{name}}'s extra request",
+        "checkin": "Remind {{name}} about the check-in",
+        "alloggiati": "Send Alloggiati Web for {{name}}",
+        "payment": "Collect {{name}}'s payment",
+        "accessCode": "Send the access code to {{name}}",
+        "cleaning": "Assign the cleaning after {{name}}",
+        "conflict": "Resolve {{name}}'s overlapping dates"
+      },
+      "balanceDue": {
+        "departure": "Before today's departure",
+        "arrival": "At today's arrival"
+      },
+      "retry": "Try again",
+      "cut": "These are the most urgent ones: the others appear as you complete them."
     },
     "cleaningAssign": {
       "title": "Who cleans after the departure",
@@ -27276,7 +27309,7 @@
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
           "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
-          "When «What to work on» is on, the Dashboard shows up to two tasks below the tiles. Expand the list to see all tasks or collapse it to return to the preview. Now includes overdue tasks and urgent steps for a stay, followed by Today, Next days and No deadline. Each item gives the property, the guest, the booking code and when the guest arrives or leaves, why it must be done and by when, with its button. Choose an item: beside it (on a phone in a sheet from the bottom) «What it is about» shows the stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner», which opens the Planner on that day with the booking open. Below, «The week in the planner» shows today and the next six days with the Planner's bars, read-only, for the properties with a stay or a task («Show all properties» for the others): it highlights the row and the bar of the chosen item, and choosing a bar narrows the list to the tasks of that booking until you clear the selection. The icons for check-in and identity, payment, Alloggiati and approval also appear on the booking's day in the Planner. «Today» comes before the week, and the full list is in To do. The list also has the balances to collect of who arrives or leaves today and, with the stay journey, its tasks with their panel; for the cleaning «Assign» opens the Interventions page. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page. When the booking has an expected arrival time, the item shows it. «View outstanding check-ins and identity reviews» in «Today» keeps only the check-ins in the list, with «Only the check-ins to complete»: the × brings back all the work."
+          "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page."
         ]
       },
       "ical": {

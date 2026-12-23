@@ -4,7 +4,7 @@ import { COMPLIANCE_PROOF_KINDS, type ComplianceProofKind, type CoverageEvidence
 
 export type ArchiveTab = 'summary' | 'proofs';
 
-export const ARCHIVE_PARAMS = { kind: 'kind', property: 'property', period: 'period', day: 'day', tab: 'tab', page: 'page' } as const;
+export const ARCHIVE_PARAMS = { kind: 'kind', property: 'property', period: 'period', day: 'day', tab: 'tab', page: 'page', upload: 'upload' } as const;
 
 const RECENT_MONTHS = 3;
 
