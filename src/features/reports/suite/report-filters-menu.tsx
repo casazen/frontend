@@ -9,6 +9,8 @@ import { basicPeriodProblem } from '@/features/reports/report-period';
 import { formatStayDate } from '@/lib/stay-dates';
 import { REPORT_PERIODS, type ReportFilters, type ReportPeriodChoice } from './report-filters';
 
+const EDGES = ['from', 'to'] as const;
+
 interface ReportFiltersBarProps {
   filters: ReportFilters;
   frame: ReportSuiteFrame | undefined;
@@ -55,7 +57,7 @@ export function ReportFiltersBar({ filters, frame, onChange, onClear }: ReportFi
           </div>
           {filters.period === 'custom' ? (
             <div className="grid grid-cols-2 gap-3">
-              {(['from', 'to'] as const).map((edge) => (
+              {EDGES.map((edge) => (
                 <div key={edge} className="space-y-1.5">
                   <Label htmlFor={`${id}-${edge}`}>{t(`reportsSuite.filters.${edge}`)}</Label>
                   <Input

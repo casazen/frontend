@@ -27916,6 +27916,7 @@
           "If the message assistant is on, you find its rules in Settings › AI configuration › Assistant. The assistant answers from the listing, the house guide and your own answers. If the listing and the guide say different things, the Properties tab shows “Conflicting sources”: choose the right information and CasaZen fixes the other source. If automatic sending is available, you can turn it on for the organization or for one property and choose the confidence threshold: a message is sent on its own only when the answer reaches it. Sensitive situations, urgent messages, messages outside the hours and questions with conflicting sources stay drafts to approve in Messages.",
           "In the «By booking and period» ledger, where CasaZen computes the totals, payments are split by currency with the totals of the whole period. In Reports › Channel costs you can choose «All currencies» to get one table per currency, never summed across currencies.",
           "If the collection list is on, in Payments the «To collect» filter shows the «Collection list» under the list: one table per currency with its total and «of which overdue», with booking, property, who pays (Guest or Channel), due date (the arrival day), amount, status («Due soon», «Overdue», «Link sent», «From the channel») and one action: «Send link», «Remind» or «Record». The filters «Payment link», «Overdue», «Within 7 days», «From the guest» and «From the channel» narrow the list; currencies are never summed. Next to each filter appears the number of its rows (for example «Overdue 3»), when the server sends it. «Waiting to be collected» also says «of which overdue».",
+          "With the new Reports (if active) Accounting › Reports has several views in one row of tabs: Overview, Revenue and prices, Occupancy, Channels and the others you may open. In «Filters» you choose the period, the comparison, the properties and the currency: they stay while you change view. Overview shows the numbers of the period, «Worth a look» (the property that is down, the isolated nights of next month, the amounts overdue by more than 30 days) and the properties compared. Stays without a price count for occupancy, not for revenue or the average rate. Estimates are marked «Estimate». Who may not read payments sees Occupancy, without amounts.",
           "In the new Report (if it is on) Costs and margins tells what is left house by house: open months are a forecast. Payments received shows the balances to collect with Remind, Record or Send link. Guests, Operations and Owners gather ratings, punctuality, filings and what owners are due. In Tax and files you download every file and, under “Get it every month”, turn on a PDF on the first of the month or every Monday: only to you or to someone in the organization who can read payments. You can turn it off at any time."
         ]
       },
@@ -45712,7 +45713,28 @@
       "onPrevious": "on the period before"
     },
     "watch": {
-      "title": "Worth a look"
+      "title": "Worth a look",
+      "below": {
+        "title": "{{name}} is down {{percent}}",
+        "title_elided": "{{name}} is down {{percent}}",
+        "text_one": "It is the only property down in the days already passed, {{on}}.",
+        "text_other": "It is the property down the most in the days already passed, {{on}}: {{count}} are down.",
+        "occupancy": "Occupancy at {{percent}}.",
+        "link": "See prices and availability"
+      },
+      "isolated": {
+        "title_one": "1 isolated night {{inMonth}}",
+        "title_other": "{{count}} isolated nights {{inMonth}}",
+        "text_one": "Gaps of 1 night that the minimum stay makes impossible to sell.",
+        "text_other": "Gaps of up to {{count}} nights that the minimum stay makes impossible to sell.",
+        "link": "Lower the minimum on those nights"
+      },
+      "overdue": {
+        "title": "{{amount}} overdue by more than {{days}} days",
+        "text_one": "1 booking never settled.",
+        "text_other": "{{count}} bookings never settled.",
+        "link": "Go to the payments"
+      }
     },
     "chart": {
       "showTable": "See the numbers",
@@ -45725,7 +45747,181 @@
       "error": "We could not load the report",
       "choosePeriod": "Choose the dates in the filters to see the report.",
       "emptyTitle": "No property to show",
-      "emptyText": "Reports start from the first short-term rental property you manage."
+      "emptyText": "Reports start from the first short-term rental property you manage.",
+      "noRevenue": "No revenue in this period.",
+      "noStays": "No stays in this period."
+    },
+    "inMonth": "in {{month}}",
+    "inMonth_vowel": "in {{month}}",
+    "openDays": {
+      "one_one": "{{period}} is hatched: 1 day is still to come.",
+      "one_other": "{{period}} is hatched: {{count}} days are still to come.",
+      "many": "Hatched periods still have days to come: they count the stays already confirmed."
+    },
+    "unpricedNote_one": "1 stay has no price: it counts for occupancy, not for revenue or the average rate.",
+    "unpricedNote_other": "{{count}} stays have no price: they count for occupancy, not for revenue or the average rate.",
+    "channelNames": {
+      "Airbnb": "Airbnb",
+      "BookingCom": "Booking.com",
+      "Direct": "Direct",
+      "Other": "Other channels"
+    },
+    "kpi": {
+      "revenue": "Revenue",
+      "occupancy": "Occupancy",
+      "adr": "Average rate per night",
+      "adrNote": "ADR",
+      "revPar": "Revenue per available night",
+      "revParNote": "RevPAR",
+      "agency": "Kept by the agency",
+      "agencyNote": "management fees"
+    },
+    "columns": {
+      "property": "Property",
+      "channel": "Channel",
+      "revenue": "Revenue",
+      "occupancy": "Occupancy",
+      "stays": "Stays",
+      "rating": "Rating",
+      "newNights": "New nights",
+      "newRevenue": "New revenue",
+      "lostNights": "Cancelled nights",
+      "lostRevenue": "Cancelled revenue",
+      "balance": "Balance",
+      "share": "Share",
+      "commission": "Commissions",
+      "net": "Net",
+      "netPerNight": "Net per night",
+      "cancellations": "Cancellations"
+    },
+    "overview": {
+      "daysWithConfirmed": "{{days}}, with the stays already confirmed",
+      "nightsOf_one": "{{sold}} night of {{available}}",
+      "nightsOf_other": "{{sold}} nights of {{available}}",
+      "booked": "Already booked, {{months}}",
+      "sameDay": "same day, a year ago",
+      "revenueByMonth": "Revenue month by month",
+      "revenueInPeriod": "Revenue in the period",
+      "sources": "Where they come from",
+      "sourcesNote": "Share of revenue",
+      "directGrowth_one": "Direct bookings are up by 1 point",
+      "directGrowth_other": "Direct bookings are up by {{count}} points",
+      "commissionSaved": ": about {{amount}} less in commissions.",
+      "properties": "Your properties compared",
+      "otherCurrencyNames_one": "{{names}} is in {{currencies}}: choose the currency in the filters.",
+      "otherCurrencyNames_other": "{{names}} are in {{currencies}}: choose the currency in the filters.",
+      "otherCurrencyCount_one": "1 property is in {{currencies}}: choose the currency in the filters.",
+      "otherCurrencyCount_other": "{{count}} properties are in {{currencies}}: choose the currency in the filters."
+    },
+    "revenue": {
+      "revenueNote": "price paid by the guests, without the tourist tax",
+      "stayValue": "Average value of a stay",
+      "staysCount_one": "{{value}} stay",
+      "staysCount_other": "{{value}} stays",
+      "stayNights": "Average length",
+      "nights_one": "{{value}} night",
+      "nights_other": "{{value}} nights",
+      "was": "it was {{value}}",
+      "lead": "Average time in advance",
+      "leadNote": "direct bookings only",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "lost": "Lost to cancellations",
+      "lostNote_one": "{{count}} cancelled stay",
+      "lostNote_other": "{{count}} cancelled stays",
+      "unpriced": "Stays without a price",
+      "unpricedNote": "imported from iCal: left out of the average rate",
+      "adrIn": "ADR in {{currency}}",
+      "byProperty": "Revenue by property",
+      "booked": "Already booked for the months ahead",
+      "bookedNote": "What you have on the books compared with a year ago.",
+      "bookedNoteAlone": "What you have on the books today.",
+      "bookedNow": "Today",
+      "bookedBefore": "A year ago, on the same day",
+      "importedEstimate": "Estimate: for imported bookings we use the day they reached CasaZen.",
+      "week": "Weekends and weekdays",
+      "weekend": "Friday and Saturday",
+      "weekdays": "Sunday – Thursday",
+      "weekOccupancy": "occupancy {{percent}}",
+      "room": {
+        "weekend": "Weekends have more room: 1 point of occupancy is worth {{amount}} in the period.",
+        "weekdays": "Weekdays have more room: 1 point of occupancy is worth {{amount}} in the period."
+      },
+      "pickup": "Booked and cancelled in the last 7 days",
+      "pickupEmpty": "No new or cancelled bookings in the last 7 days."
+    },
+    "nights": {
+      "Sold": "Booked",
+      "Held": "Taken on another calendar",
+      "Free": "Free",
+      "Isolated": "Isolated",
+      "Closed": "Closed",
+      "NotYet": "Not yet in CasaZen"
+    },
+    "occupancy": {
+      "sold_one": "{{value}} night sold",
+      "sold_other": "{{value}} nights sold",
+      "free": "Free nights {{inMonth}}",
+      "freeOf": "of {{value}}",
+      "isolated": "Isolated nights {{inMonth}}",
+      "toUnlock": "To unlock",
+      "gaps_one": "gaps of 1 night",
+      "gaps_other": "gaps of up to {{count}} nights",
+      "noGaps": "no gap to unlock",
+      "closed": "Closed by you {{inMonth}}",
+      "closedNote": "maintenance or use by the owner",
+      "fullest": "Fullest property",
+      "emptiest": "Emptiest property",
+      "space": "Where you have room {{inMonth}}",
+      "spaceNote": "An isolated night is a gap shorter than the minimum stay.",
+      "noSpace": "No active property to show.",
+      "byMonth": "Occupancy month by month",
+      "inPeriod": "Occupancy in the period",
+      "lengths": "Length of the stays",
+      "length": "{{from}}–{{to}} nights",
+      "lengthMore": "{{from}} or more"
+    },
+    "channels": {
+      "direct": "Direct bookings",
+      "ofRevenue": "of revenue",
+      "commission": "Commissions to the channels",
+      "rateOfRevenue": "{{percent}} of revenue",
+      "net": "Net after the channels",
+      "netNote": "before cleaning and owners",
+      "cancellations": "Cancellations",
+      "best": "Channel that pays the most",
+      "netPerNightNote": "{{amount}} net per night",
+      "toCheck": "Channels to check",
+      "none": "No channel connected",
+      "worst": "{{name}} {{status}}",
+      "left": "What you keep from each channel",
+      "estimated_one": "Commission estimated when the channel does not report it: 1 stay.",
+      "estimated_other": "Commission estimated when the channel does not report it: {{count}} stays.",
+      "unknown_one": "Commission not known for 1 stay: the net does not take it off.",
+      "unknown_other": "Commission not known for {{count}} stays: the net does not take it off.",
+      "shares": "Share of revenue compared",
+      "sharesAlone": "Share of revenue",
+      "states": "State of the channels",
+      "noStates": "You have no channel connected.",
+      "status": {
+        "Active": "Active",
+        "Late": "Late",
+        "Failed": "To fix",
+        "Waiting": "Waiting"
+      },
+      "updated": {
+        "Calendar": "Calendar updated {{when}}",
+        "Manager": "Prices and availability updated {{when}}"
+      },
+      "neverUpdated": "No update yet",
+      "toCheckOf_one": "1 property to check",
+      "toCheckOf_other": "{{count}} properties to check",
+      "site": "Booking site",
+      "siteNote_one": "Direct, 1 property to book",
+      "siteNote_other": "Direct, {{count}} properties to book",
+      "costs": "Commissions reported by the channels",
+      "costsNote": "The detail of what each channel keeps, to download.",
+      "costsOneProperty": "The detail is for all the properties or for one: choose one in the filters."
     }
   },
   "reportsSuiteMoney": {

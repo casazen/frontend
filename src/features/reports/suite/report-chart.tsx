@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { axisTicks } from './report-axis';
 import { REPORT_COLORS } from './report-colors';
 import { ReportCard, ReportTable } from './report-parts';
 
@@ -29,15 +30,6 @@ interface ReportChartProps {
   max?: number;
   className?: string;
   testId?: string;
-}
-
-/** The ends of the axis: round numbers, never more than six. */
-export function axisTicks(top: number): number[] {
-  if (top <= 0) return [0, 1];
-  const rough = top / 5;
-  const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 2.5, 5, 10].map((unit) => unit * power).find((unit) => unit >= rough) ?? 10 * power;
-  return Array.from({ length: Math.ceil(top / step - 1e-9) + 1 }, (_, index) => Number((index * step).toPrecision(12)));
 }
 
 const HATCH = `repeating-linear-gradient(135deg, ${REPORT_COLORS.current} 0 3px, #8fb0b1 3px 6px)`;
@@ -106,11 +98,11 @@ export function ReportChart({ title, description, kind, points, currentName, pre
             ) : null}
             <div className="absolute inset-0 flex">
               {points.map((point, index) => (
-                <div key={point.key} className="group/column relative flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 px-[8%] hover:bg-(--stone-900)/4">
+                <div key={point.key} className="group/column relative flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 hover:bg-(--stone-900)/4">
                   {kind === 'bars' ? (
                     <>
-                      {compared ? <span className="w-1/2 max-w-5 rounded-t" style={{ height: height(point.previous ?? 0), backgroundColor: REPORT_COLORS.previous }} /> : null}
-                      <span className="w-1/2 max-w-5 rounded-t" style={{ height: height(point.current ?? 0), background: point.open ? HATCH : REPORT_COLORS.current }} />
+                      <span className="w-[38%] max-w-5 rounded-t" style={{ height: height(point.current ?? 0), background: point.open ? HATCH : REPORT_COLORS.current }} />
+                      {compared ? <span className="w-[38%] max-w-5 rounded-t" style={{ height: height(point.previous ?? 0), backgroundColor: REPORT_COLORS.previous }} /> : null}
                     </>
                   ) : point.current !== null ? (
                     <span className="absolute size-2 translate-y-1/2 rounded-full ring-2 ring-white" style={{ bottom: height(point.current), backgroundColor: REPORT_COLORS.current }} />

@@ -27,9 +27,9 @@ function wholeYear(days: { from: string; to: string } | null): string | null {
 
 export function suiteFormat(locale: string, frame: ReportSuiteFrame, t: TFunction): SuiteFormat {
   const { currency, period, comparison } = frame;
-  const whole = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 });
-  const exact = new Intl.NumberFormat(locale, { style: 'currency', currency });
-  const signed = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+  const whole = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0, useGrouping: 'always' });
+  const exact = new Intl.NumberFormat(locale, { style: 'currency', currency, useGrouping: 'always' });
+  const signed = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0, signDisplay: 'exceptZero', useGrouping: 'always' });
   const range = (days: { from: string; to: string }) =>
     wholeYear(days)
     ?? `${formatStayDate(days.from, locale, { day: 'numeric', month: 'short' })} – ${formatStayDate(days.to, locale, { day: 'numeric', month: 'short', year: 'numeric' })}`;
@@ -42,7 +42,7 @@ export function suiteFormat(locale: string, frame: ReportSuiteFrame, t: TFunctio
     moneyExact: (value) => exact.format(value),
     signedMoney: (value) => signed.format(value),
     percent: (value, decimals = 0) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: decimals }).format(value),
-    number: (value, decimals = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: decimals }).format(value),
+    number: (value, decimals = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: decimals, useGrouping: 'always' }).format(value),
     day: (value) => formatStayDate(value, locale, { day: 'numeric', month: 'short' }),
     month: (value) => formatStayDate(value, locale, { month: 'short' }),
     currentName: range(period),

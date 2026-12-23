@@ -55,7 +55,7 @@ export function ReportSuiteLayout<T extends ReportSuiteAnswer>({ view, endpoint,
   return (
     <AppShell>
       <div className="space-y-5" data-testid={`report-suite-${view}`}>
-        <PageHeader title={t('reports.title')} sectionTabs={false} />
+        <PageHeader title={t('reports.title')} crumbs={[]} sectionTabs={false} />
         <div className="space-y-3">
           <ReportFiltersBar filters={filters} frame={frame} onChange={change} onClear={clear} />
           <ReportViewTabs view={view} />
