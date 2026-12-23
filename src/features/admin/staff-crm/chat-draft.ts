@@ -1,4 +1,4 @@
-import type { Prospect } from './model';
+import { UNRELATED, type Prospect } from './model';
 
 const start = 'Proposta WhatsApp · Design Partner\n';
 const end = '\nFine proposta WhatsApp';
@@ -19,5 +19,5 @@ export function joinDraft(notes: string, draft: string) {
 }
 
 export function canOpenChat(record: Prospect) {
-  return !(record.blocked || record.stage === 'Non pertinente' || !/^\+[1-9]\d{7,14}$/.test(record.whatsapp));
+  return !(record.blocked || record.stage === UNRELATED || !/^\+[1-9]\d{7,14}$/.test(record.whatsapp));
 }

@@ -44,10 +44,10 @@ describe('CRM commerciale', () => {
         submit={submit}
       />,
     );
-    const send = screen.getByRole('button', { name: /Metti in coda/ });
+    const send = screen.getByRole('button', { name: /Metti in coda|Queue ·/ });
     expect(send).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Oggetto'), { target: { value: 'Demo' } });
-    fireEvent.change(screen.getByLabelText('Messaggio'), { target: { value: 'Ciao {azienda}' } });
+    fireEvent.change(screen.getByLabelText(/^(Oggetto|Subject)$/), { target: { value: 'Demo' } });
+    fireEvent.change(screen.getByLabelText(/^(Messaggio|Message)$/), { target: { value: 'Ciao {azienda}' } });
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(send);
     expect(submit).toHaveBeenCalledWith(
@@ -75,10 +75,10 @@ it('queues only eligible suppliers without a pending invitation', () => {
       submit={submit}
     />,
   );
-  expect(screen.getByText('1 destinatari · 3 esclusi')).toBeInTheDocument();
+  expect(screen.getByText(/1 destinatario · 3 esclusi|1 recipient · 3 excluded/)).toBeInTheDocument();
   expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toMatch(/\{azienda\}.*\{zona\}/);
   fireEvent.click(screen.getByRole('checkbox'));
-  fireEvent.click(screen.getByRole('button', { name: /Metti in coda/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Metti in coda|Queue ·/ }));
   expect(submit).toHaveBeenCalledWith(expect.objectContaining({ channel: 'invite', recipients: { one: 3 } }));
 });
 

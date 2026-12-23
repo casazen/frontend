@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
-import { type Prospect } from './model';
+import { UNRELATED, type Prospect } from './model';
 
 import { splitDraft, canOpenChat } from './chat-draft';
 
@@ -25,10 +26,10 @@ export function WhatsAppLink({ record, message }: { record: Prospect; message?: 
   const text = (message ?? (splitDraft(record.notes).draft || introduction(record))).trim();
   if (!text) return null;
   return (
-    <div className="flex max-w-64 flex-col items-start gap-1">
+    <div className="flex min-w-0 flex-col items-start gap-1">
       <WhatsAppButton phone={record.whatsapp} message={text} size="sm" testId="staff-crm-whatsapp" />
       {!record.whatsappProof.trim() && (
-        <span className="whitespace-normal text-xs text-muted-foreground">{t('supplierCrm.needProof')}</span>
+        <span className="text-xs text-warning-foreground">{t('staffCrm.chat.needProof')}</span>
       )}
     </div>
   );
@@ -39,18 +40,16 @@ export function WhatsAppChat({ record, onEdit, disabled }: {
 }) {
   const { t } = useTranslation();
   const [message, change] = useState(() => splitDraft(record.notes).draft || introduction(record));
-  if (record.blocked || record.stage === 'Non pertinente') return null;
+  if (record.blocked || record.stage === UNRELATED) return null;
   return (
-    <section className="space-y-2 rounded-lg border p-3">
-      <label className="block font-semibold">
-        WhatsApp · {record.whatsapp || t('supplierCrm.noNumber')}
-        <Textarea className="mt-2 font-normal" rows={6} maxLength={1000} value={message}
+    <section className="space-y-2.5 rounded-lg border px-3.5 py-3">
+      <Field
+        label={t('staffCrm.chat.title', { phone: record.whatsapp || t('staffCrm.chat.noNumber') })}
+        hint={t(disabled ? 'staffCrm.chat.saveFirst' : record.whatsapp ? 'staffCrm.chat.hint' : 'staffCrm.chat.needNumber')}
+      >
+        <Textarea rows={5} maxLength={1000} value={message}
           onChange={(e) => { change(e.target.value); onEdit?.(e.target.value); }} />
-      </label>
-      <p className="text-sm text-muted-foreground">
-        {disabled ? t('supplierCrm.saveFirst') : !record.whatsapp ? t('supplierCrm.needNumber')
-          : t('supplierCrm.chatHint')}
-      </p>
+      </Field>
       {!disabled && <WhatsAppLink record={record} message={message} />}
     </section>
   );

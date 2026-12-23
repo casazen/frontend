@@ -51,6 +51,7 @@ export interface ListViewProps<Row> {
   errorTitle?: string;
   onRetry?: () => void;
   totalCount?: number;
+  /** In `client` mode it splits the rows in pages; what is selected is of all the pages. */
   pageSize?: number;
   chipCounts?: Readonly<Record<string, number | undefined>>;
   viewsScope?: ListViewsScope | null;
@@ -133,9 +134,13 @@ export function ListView<Row>({
   const singleRow = list.singleRow === true;
   const detailAt = detailRow ? shown.indexOf(detailRow) : -1;
   const flat = list.key === 'bookings' || list.key === 'properties';
-  const canOpen = Boolean(list.detail) || Boolean(list.rowHref);
+  const canOpen = Boolean(list.detail || list.rowHref || list.onRowOpen);
 
   const openRow = (row: Row, from: HTMLElement | null) => {
+    if (list.onRowOpen) {
+      list.onRowOpen(row);
+      return;
+    }
     if (drawerDetail) {
       const opened = detailDrawer.open(drawerDetail.drawerKind, drawerDetail.drawerId ? drawerDetail.drawerId(row) : list.rowKey(row), { opener: from });
       if (!opened) {
@@ -157,7 +162,7 @@ export function ListView<Row>({
   };
 
   const opener = (row: Row, children: ReactNode): ReactNode => {
-    if (list.detail) {
+    if (list.detail || list.onRowOpen) {
       return (
         <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
           {children}
@@ -230,7 +235,7 @@ export function ListView<Row>({
   const bulk = list.bulk ?? [];
   const hasBulk = bulk.length > 0 && !isBoard;
   const [selectMode, setSelectMode] = useState(false);
-  const selectionScope = JSON.stringify([state.q, state.chip, state.filters, state.page]);
+  const selectionScope = JSON.stringify([state.q, state.chip, state.filters, mode === 'server' ? state.page : 1]);
   const [selection, setSelection] = useState<{ scope: string; keys: string[] }>({ scope: selectionScope, keys: [] });
   if (selection.scope !== selectionScope) setSelection({ scope: selectionScope, keys: [] });
   const present = new Set(shown.map(list.rowKey));
@@ -247,6 +252,9 @@ export function ListView<Row>({
     toast.success(t('listView.export.done', { count: toExport.length }));
   };
   const total = mode === 'server' ? (totalCount ?? rows.length) : shown.length;
+  const pages = Math.max(1, Math.ceil(total / (pageSize ?? Math.max(total, 1))));
+  const page = mode === 'client' ? Math.min(state.page, pages) : state.page;
+  const pageRows = mode === 'client' && pageSize ? shown.slice((page - 1) * pageSize, page * pageSize) : shown;
   const exportLabel =
     list.csv === false || shown.length === 0
       ? null
@@ -257,6 +265,10 @@ export function ListView<Row>({
   const [confirming, setConfirming] = useState<{ action: ListBulkAction<Row>; rows: Row[] } | null>(null);
 
   const runBulk = async (action: ListBulkAction<Row>, on: Row[]) => {
+    if (action.opensPanel) {
+      void action.run(on);
+      return;
+    }
     let outcome: Awaited<ReturnType<ListBulkAction<Row>['run']>>;
     try {
       outcome = await action.run(on);
@@ -360,7 +372,8 @@ export function ListView<Row>({
     content = (
       <DataView<Row>
         label={list.title}
-        rows={shown}
+        rows={pageRows}
+        allRowKeys={pageRows === shown ? undefined : [...present]}
         columns={dataColumns}
         rowKey={list.rowKey}
         testId={testId ? `${testId}-rows` : undefined}
@@ -377,7 +390,7 @@ export function ListView<Row>({
         selected={selectedKeys}
         onSelectedChange={(keys) => setSelection({ scope: selectionScope, keys })}
         rowLabel={list.rowLabel}
-        cardSelectable={selectMode}
+        cardSelectable={selectMode || list.cardsSelectable === true}
         rowActions={
           hasRowActions
             ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} inline={list.inlineMenu} />
@@ -468,7 +481,7 @@ export function ListView<Row>({
           savedViews={savedViews}
           exportLabel={exportLabel}
           onExport={() => exportRows(shown)}
-          hasBulk={hasBulk}
+          hasBulk={hasBulk && !list.cardsSelectable}
           selectMode={selectMode}
           onToggleSelectMode={toggleSelectMode}
         />
@@ -485,7 +498,7 @@ export function ListView<Row>({
         {content}
         {singleRow && showCount && shown.length > 0 ? (
           <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">
-            <ListPagination page={state.page} pageSize={mode === 'server' && pageSize ? pageSize : Math.max(total, 1)} totalCount={total} onPageChange={listState.setPage} total={countText} />
+            <ListPagination page={page} pageSize={pageSize ?? Math.max(total, 1)} totalCount={total} onPageChange={listState.setPage} total={countText} />
           </div>
         ) : null}
       </div>
