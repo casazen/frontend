@@ -1,10 +1,9 @@
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, Inbox, SearchX } from 'lucide-react';
+import { Inbox, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
@@ -16,7 +15,6 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
 import { ListBoardView } from './list-board';
-import { ListBulkBar, type ListBulkBarAction } from './list-bulk-bar';
 import { ListCardBody, ListRowBody, SwipeSurface, type BuiltCard } from './list-card';
 import { csvFileName, csvSeparatorFor, downloadCsv, listToCsv } from './list-csv';
 import { autoCardContent, filterListRows, sortListRows, visibleColumns } from './list-data';
@@ -27,7 +25,6 @@ import { activeFilterCount, isRefined } from './list-state';
 import { ListToolbar } from './list-toolbar';
 import {
   isDrawerDetail,
-  type ListBulkAction,
   type ListCell,
   type ListDefinition,
   type ListMenuEntry,
@@ -36,6 +33,7 @@ import {
   type ListSwipeAction,
   type ListViewsScope,
 } from './list-types';
+import { useListBulk } from './use-list-bulk';
 import { useListState } from './use-list-state';
 import { useReturnFocus } from './use-return-focus';
 import { useSavedViews } from './use-saved-views';
@@ -231,18 +229,9 @@ export function ListView<Row>({
   };
   const hasRowActions = Boolean(list.primaryAction || list.menu || list.swipe);
 
-  const bulk = list.bulk ?? [];
-  const hasBulk = bulk.length > 0 && !isBoard;
   const [selectMode, setSelectMode] = useState(false);
-  const selectionScope = JSON.stringify([state.q, state.chip, state.filters, state.page]);
-  const [selection, setSelection] = useState<{ scope: string; keys: string[] }>({ scope: selectionScope, keys: [] });
-  if (selection.scope !== selectionScope) setSelection({ scope: selectionScope, keys: [] });
-  const present = new Set(shown.map(list.rowKey));
-  const selectedKeys = selection.scope === selectionScope ? selection.keys.filter((key) => present.has(key)) : [];
-  const selectedRows = shown.filter((row) => selectedKeys.includes(list.rowKey(row)));
-  const clearSelection = () => setSelection({ scope: selectionScope, keys: [] });
   const toggleSelectMode = () => {
-    if (selectMode) clearSelection();
+    if (selectMode) selection.clear();
     setSelectMode(!selectMode);
   };
 
@@ -250,6 +239,8 @@ export function ListView<Row>({
     downloadCsv(csvFileName(list), listToCsv(columns, toExport, csvSeparatorFor(list, i18n.language)));
     toast.success(t('listView.export.done', { count: toExport.length }));
   };
+  const selection = useListBulk(list, shown, state, exportRows);
+  const hasBulk = selection.enabled && !isBoard;
   const total = mode === 'server' ? (totalCount ?? rows.length) : shown.length;
   const exportLabel =
     list.csv === false || shown.length === 0
@@ -257,41 +248,6 @@ export function ListView<Row>({
       : mode === 'server' && total > shown.length
         ? t('listView.export.menuPage', { count: shown.length })
         : t('listView.export.menu', { count: shown.length });
-
-  const [confirming, setConfirming] = useState<{ action: ListBulkAction<Row>; rows: Row[] } | null>(null);
-
-  const runBulk = async (action: ListBulkAction<Row>, on: Row[]) => {
-    let outcome: Awaited<ReturnType<ListBulkAction<Row>['run']>>;
-    try {
-      outcome = await action.run(on);
-    } catch (failure) {
-      toast.error(getProblemMessage(failure, t) ?? t('listView.bulk.failed'));
-      return;
-    }
-    clearSelection();
-    const undo = action.undo;
-    // An action that knows how it went (some rows through, some not: SP-08b) says so; otherwise the default line.
-    if (outcome) {
-      if (undo) toastUndo(outcome.title, { description: outcome.description, undo: () => undo(on) });
-      else if (outcome.tone === 'warning') toast.warning(outcome.title, { description: outcome.description });
-      else toast.success(outcome.title, { description: outcome.description });
-      return;
-    }
-    const message = action.doneMessage?.(on.length) ?? t('listView.bulk.done', { action: action.label, count: on.length });
-    if (undo) toastUndo(message, { undo: () => undo(on) });
-    else toast.success(message);
-  };
-
-  const bulkBarActions: ListBulkBarAction[] = bulk.map((entry) =>
-    entry === 'export'
-      ? { id: 'export', label: t('listView.bulk.export'), icon: Download, onSelect: () => exportRows(selectedRows) }
-      : {
-          id: entry.id,
-          label: entry.label,
-          icon: entry.icon,
-          onSelect: () => (entry.confirm ? setConfirming({ action: entry, rows: selectedRows }) : void runBulk(entry, selectedRows)),
-        },
-  );
 
   const moveCard = async (row: Row, to: string) => {
     const board = list.board;
@@ -378,8 +334,8 @@ export function ListView<Row>({
         sort={state.sort ? { key: state.sort.id, direction: state.sort.direction } : null}
         onSortChange={(sort) => listState.setSort({ id: sort.key, direction: sort.direction })}
         selectable={hasBulk}
-        selected={selectedKeys}
-        onSelectedChange={(keys) => setSelection({ scope: selectionScope, keys })}
+        selected={selection.selectedKeys}
+        onSelectedChange={selection.setSelectedKeys}
         rowLabel={list.rowLabel}
         cardSelectable={selectMode}
         rowActions={
@@ -482,7 +438,7 @@ export function ListView<Row>({
       {notice}
 
       <div className={cn('min-w-0 overflow-clip rounded-lg border bg-card', singleRow && '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2')}>
-        {hasBulk && selectedKeys.length > 0 ? <ListBulkBar count={selectedKeys.length} actions={bulkBarActions} onClear={clearSelection} /> : null}
+        {hasBulk ? selection.bar : null}
         {inCard ? count : null}
         <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
         {singleRow && showCount && shown.length > 0 ? (
@@ -525,21 +481,7 @@ export function ListView<Row>({
         </ListPanel>
       ) : null}
 
-      {confirming ? (
-        <ConfirmationDialog
-          open
-          onOpenChange={(next) => !next && setConfirming(null)}
-          title={typeof confirming.action.confirm?.title === 'function' ? confirming.action.confirm.title(confirming.rows.length) : (confirming.action.confirm?.title ?? '')}
-          description={
-            typeof confirming.action.confirm?.description === 'function'
-              ? confirming.action.confirm.description(confirming.rows.length)
-              : (confirming.action.confirm?.description ?? '')
-          }
-          confirmLabel={confirming.action.confirm?.confirmLabel}
-          variant={confirming.action.confirm?.destructive ? 'destructive' : 'default'}
-          onConfirm={() => runBulk(confirming.action, confirming.rows)}
-        />
-      ) : null}
+      {selection.dialog}
     </section>
   );
 }

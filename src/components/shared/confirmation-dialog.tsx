@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -28,6 +30,7 @@ interface ConfirmationDialogProps {
   consequences?: readonly string[];
   children?: ReactNode;
   contentClassName?: string;
+  look?: 'desk';
   confirmDisabled?: boolean;
   onCloseAutoFocus?: (event: Event) => void;
 }
@@ -38,7 +41,7 @@ function sameWord(typed: string, asked: string): boolean {
 
 type ConfirmationFormProps = Pick<
   ConfirmationDialogProps,
-  'title' | 'description' | 'variant' | 'cancelVariant' | 'isLoading' | 'requireText' | 'consequences' | 'children' | 'confirmDisabled'
+  'title' | 'description' | 'variant' | 'cancelVariant' | 'isLoading' | 'requireText' | 'consequences' | 'children' | 'confirmDisabled' | 'look'
 > & {
   confirmLabel: string;
   cancelLabel: string;
@@ -60,6 +63,7 @@ function ConfirmationForm({
   consequences,
   children,
   confirmDisabled = false,
+  look,
   confirmLabel,
   cancelLabel,
   onCancel,
@@ -89,12 +93,12 @@ function ConfirmationForm({
         <ul
           role="list"
           aria-label={t('shared.confirmationDialog.consequences')}
-          className="grid gap-2"
+          className={look === 'desk' ? 'list-disc space-y-1 pl-4.5 text-sm' : 'grid gap-2'}
           data-testid="confirmation-consequences"
         >
           {consequences.map((consequence, index) => (
-            <li key={`${index}-${consequence}`} className="flex items-start gap-2 text-sm">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <li key={`${index}-${consequence}`} className={look === 'desk' ? undefined : 'flex items-start gap-2 text-sm'}>
+              {look === 'desk' ? null : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />}
               <span className="min-w-0 break-words">{consequence}</span>
             </li>
           ))}
@@ -152,6 +156,7 @@ export function ConfirmationDialog({
   children,
   confirmDisabled,
   contentClassName,
+  look,
   onCloseAutoFocus,
 }: ConfirmationDialogProps) {
   const { t } = useTranslation();
@@ -168,7 +173,7 @@ export function ConfirmationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={contentClassName} onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent className={cn(look === 'desk' && DESK_DIALOG, contentClassName)} onCloseAutoFocus={onCloseAutoFocus}>
         <ConfirmationForm
           title={title}
           description={description}
@@ -178,6 +183,7 @@ export function ConfirmationDialog({
           requireText={requireText}
           consequences={consequences}
           confirmDisabled={confirmDisabled}
+          look={look}
           confirmLabel={resolvedConfirmLabel}
           cancelLabel={resolvedCancelLabel}
           onCancel={() => onOpenChange(false)}

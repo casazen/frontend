@@ -3778,7 +3778,9 @@
         "amounts": "Amounts and deadlines",
         "refundableNoGuarantee": "Refundable now (without the guarantee)",
         "commission": "CasaZen commission",
-        "whatHappens": "What happens to the {{amount}}"
+        "whatHappens": "What happens to the {{amount}}",
+        "decidedBy": "Decided by {{name}}, {{when}}.",
+        "decidedAt": "Decided {{when}}."
       },
       "resolve": {
         "legend": "Decision",
@@ -3837,13 +3839,13 @@
           "forSupplier": "No refund",
           "none": "No proposal",
           "forCustomer": "In the customer’s favour",
-          "full": "Full refund {{amount}}",
-          "partial": "Partial refund {{amount}}"
+          "full": "Full refund of {{amount}}",
+          "partial": "Partial refund of {{amount}}"
         },
         "hold": {
           "none": "The AI decides on its own.",
           "auto_off": "Automatic decision is off: a staff member decides.",
-          "below_threshold": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a staff member decides.",
+          "below_threshold": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a person decides.",
           "below_threshold_plain": "Confidence below the threshold: a staff member decides.",
           "refund_above_max": "The proposed refund is above the maximum the AI may decide: a staff member decides.",
           "reasonOther": "Report with “Other”: a staff member always decides.",
@@ -3852,7 +3854,8 @@
           "no_time_to_review": "There is no time left to ask for a review before the deadline: a staff member decides.",
           "unavailable": "The AI assessment is not available: a staff member decides.",
           "invalid": "The AI answer was not valid: a staff member decides.",
-          "changed": "The dispute changed after the assessment: a staff member decides."
+          "changed": "The dispute changed after the assessment: a staff member decides.",
+          "below_threshold_vowel": "Confidence {{confidence}}%, below the {{threshold}}% threshold: a person decides."
         },
         "appliesAt": "It becomes final on {{when}}, unless the customer or the supplier asks for a person to review it.",
         "decidedAt": "Decided by the AI on {{when}}.",
@@ -3861,7 +3864,7 @@
         "meterLabelPlain": "Confidence {{confidence}}%",
         "use": "Use the proposal",
         "other": "Decide differently",
-        "why": "Why",
+        "why": "Why the AI proposes this",
         "reviewRequested": {
           "payer": "On {{when}} the customer asked for a person to review it.",
           "supplier": "On {{when}} the supplier asked for a person to review it."
@@ -3958,7 +3961,8 @@
         "withdrawn": {
           "title": "Report withdrawn",
           "text": "The client withdrew it: there is nothing to decide."
-        }
+        },
+        "autoRefund": "After {{when}} the system refunds {{amount}} to the customer by itself."
       },
       "count_one": "{{count}} dispute",
       "count_other": "{{count}} disputes",
@@ -4140,6 +4144,7 @@
           "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
           "dashboardCleaningAssign": "Dashboard: in «To do today», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the cleaning request already filled in with the stay.",
           "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before.",
+          "serviceRequestPhotos": "Whoever asks for a job and the supplier who quotes it can each add up to 5 optional photos.",
           "hostTaskAutomation": "Automatic tasks: what CasaZen can do by itself is no longer asked. Every morning it looks on Alloggiati Web for the receipts of the arrival days with the saved credentials, whoever sent the guests (production only). Communications entrusted to the channel manager, and the ISTAT it sends, do not ask for the receipt. The cleaning goes to the supplier chosen on the property 7 days before departure, if the organization has no cleaning routine. An iCal calendar that does not update shows after 2 hours. Still to do: refusals, failed sends, refused credentials, an inactive connection. Off: every item is asked as before."
         }
       },
@@ -4276,7 +4281,7 @@
       "detailError": "Could not load the payment.",
       "group": {
         "all": "All",
-        "check": "To check",
+        "review": "To check",
         "held": "Held",
         "paid": "Paid",
         "refunded": "Refunded"
@@ -4360,7 +4365,9 @@
         "transferId": "Transfer ID",
         "disputeId": "Bank dispute ID",
         "account": "Supplier account",
-        "request": "Request ID"
+        "request": "Request ID",
+        "transferGroup": "Transfer group",
+        "chargeId": "Charge ID"
       },
       "notice": {
         "fine": {
@@ -4412,6 +4419,22 @@
         "failed": {
           "title": "The payment failed",
           "text": "No amount was charged."
+        },
+        "authorized": {
+          "title": "Amount blocked on the customer’s card",
+          "text": "It is charged when the supplier accepts."
+        },
+        "unpaid": {
+          "title": "The customer has not paid yet",
+          "text": "There are no movements to check."
+        },
+        "partlyRefunded": {
+          "title": "Partly refunded",
+          "text": "{{amount}} to the customer. The supplier receives the rest of its price."
+        },
+        "refunded": {
+          "title": "Full refund completed",
+          "text": "{{amount}} to the customer. Nothing is left for the supplier."
         }
       },
       "refund": {
@@ -4420,7 +4443,6 @@
         "title": "Refund the client",
         "description": "The money goes back to {{payer}} on the card used to pay.",
         "payer": "the payer",
-        "keepCommission": "CasaZen keeps the commission",
         "amount": "Refund ({{currency}})",
         "max": "At most {{max}}.",
         "invalid": "Enter a valid amount, for example 45 or 45.50.",
@@ -4436,7 +4458,8 @@
         "pending": "Refund of {{amount}} in progress: Stripe is processing it.",
         "refused": "Stripe refused the refund of {{amount}}. No money was returned.",
         "unknown": "We do not know whether the refund went out. Check the movements before sending it again.",
-        "error": "Refund not sent."
+        "error": "Refund not sent.",
+        "againReason": "Sent again after a failed refund"
       },
       "export": {
         "open": "Export the month",
@@ -15357,7 +15380,8 @@
       "remindInHours_other": "You can remind in {{count}} hours",
       "remindInMinutes_one": "You can remind in {{count}} minute",
       "remindInMinutes_other": "You can remind in {{count}} minutes",
-      "requestAgain": "Request again"
+      "requestAgain": "Request again",
+      "sendToAnother": "Send to another"
     },
     "cancel": {
       "back": "Go back",
@@ -15479,12 +15503,20 @@
       },
       "priceTbd": "To be agreed",
       "searchLabel": "Search the jobs",
-      "searchPlaceholder": "Search by type, property or supplier",
+      "searchPlaceholder": "Search type, property, supplier",
       "showAll": "Show all",
       "urgency": {
         "Emergency": "Emergency",
         "High": "Urgent"
-      }
+      },
+      "refunded": "{{amount}} back",
+      "todayBy": "today by {{time}}",
+      "beforeArrival": "before the arrival at {{time}}",
+      "answerBy": "answer by {{when}}",
+      "searchShort": "Search jobs",
+      "openTotal": "Total open · {{count}}",
+      "shown_one": "{{shown}} of {{total}} job",
+      "shown_other": "{{shown}} of {{total}} jobs"
     },
     "pay": {
       "description": "You pay {{amount}} to {{supplier}} by card, without leaving CasaZen.",
@@ -15566,6 +15598,32 @@
         "commitmentConflict": "The supplier already has a commitment at that time: choose another one.",
         "stateChanged": "The request changed in the meantime: close the window, check its status and try again."
       }
+    },
+    "outcome": {
+      "paid": "Completed and paid",
+      "partlyRefunded": "Partly refunded",
+      "refunded": "Refunded"
+    },
+    "state": {
+      "problemReported": "Problem reported",
+      "underReview": "Under review",
+      "refunding": "Refund in progress",
+      "refunded": "Refunded",
+      "partlyRefunded": "Partly refunded",
+      "paid": "Completed and paid",
+      "paidDisputeClosed": "Completed and paid · report closed",
+      "quote": "Quote to review",
+      "proposal": "New time proposed",
+      "authorize": "To authorize",
+      "waiting": "Waiting",
+      "taken": "Taken on",
+      "working": "In progress",
+      "amount": "Amount to confirm",
+      "toCheck": "Completed · to check",
+      "toPay": "To pay",
+      "completed": "Completed",
+      "rejected": "Declined",
+      "cancelled": "Canceled"
     }
   },
   "invitation": {
@@ -18651,6 +18709,11 @@
       "saveDescription": "You find it in “Filters”, under “Views”, with the search, the filters, the columns and the order of now. It stays on this computer.",
       "saveItem": "Save this view…",
       "saveTitle": "Save this view"
+    },
+    "tags": {
+      "label": "Active filters",
+      "remove": "Remove the filter: {{text}}",
+      "search": "Search: “{{q}}”"
     }
   },
   "login": {
@@ -21304,7 +21367,9 @@
       "longRentLeases_one": "{{count}} lease with a step that is yours",
       "longRentLeases_other": "{{count}} leases with a step that is yours",
       "longRentRequests_one": "{{count}} request waiting for you",
-      "longRentRequests_other": "{{count}} requests waiting for you"
+      "longRentRequests_other": "{{count}} requests waiting for you",
+      "supplierDisputes_one": "{{count}} dispute to answer",
+      "supplierDisputes_other": "{{count}} disputes to answer"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
@@ -21354,6 +21419,7 @@
     "ownerStatement": "Owner statement",
     "payoutSchedule": "Transfer calendar",
     "propertyBalances": "Balance per property",
+    "supplierDisputes": "Disputes",
     "adminServicePayments": "Payments",
     "searchStaff": "Search the staff console"
   },
@@ -27989,7 +28055,7 @@
         "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point who pays owner statement agency guest charge change supplier",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed. For short stays, if a job is linked to a booking, the guest’s name and stay dates appear below the property.",
-          "Check Start, End and Duration before sending a service request. In Services › Supplier requests, open the request and find Stripe transactions. Each payment and refund shows its date, amount and references. Open the invoice or credit note PDF when available. Net spend only deducts successful refunds. The net refund accounts for any guarantee fee paid separately. Suppliers see the service price, the amount refunded for the service and their final payout.",
+          "When you book a service, choose the time: “From 13:00 to 17:00” says when it starts and when it ends. In Services › Supplier requests open the request: a bar shows how much came back to you, how much the supplier receives and the guarantee, which stays with CasaZen even after a full refund. Below, under Movements, each charge, refund and transfer has its date, amount, state and Stripe references. Open the PDF of the invoice or credit note when available. The supplier sees the same money from its side: what it receives, what went back to the customer and the guarantee.",
           "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
           "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
           "If the feature is on you can also request a service without a property, for example an excursion, a delivery or an event: choose “No property” in the first step of the request or in the “For which property?” list and write the address or meeting point in “Where”. “Where” is required for on-site work, deliveries and rentals, optional for guest services (check-in, excursions) and events. Without a property you do not link a stay and the request does not go to backup suppliers. Only people with access to the whole organization can request and see these requests. In Jobs, on the Home page and for the supplier they show as “No property”, with the place given.",
@@ -27999,7 +28065,7 @@
           "With “Report a problem” you choose what is wrong and describe the problem: the supplier and CasaZen read it. If the feature is on you also say what you ask for (that the supplier comes back to fix it, a partial refund or a full refund) and you can add up to 3 photos of yours; the supplier’s proof, that is the list with its times and their photos, is attached automatically. The supplier has the time shown in the report to reply (usually 6 hours) and can offer to come back and fix it: choose “OK, come back” and agree the time in the messages, or “No, I prefer a refund” and CasaZen decides. Accepting does not close the report: when the work is fine, withdraw it. The refund is at most the supplier’s price: the CasaZen guarantee is not refunded. If CasaZen does not decide within the stated time (usually 24 hours from the report), you get the supplier’s price back.",
           "If the AI assessment is on, a first assessment reads the report, the supplier’s reply and the facts of the proof (the list with its times, the times of the photos, the work report): it does not see the photos or the payment data. It decides on its own only in the clearest cases and tells you and the supplier, with its reasons and the date the decision becomes final. Until that date you or the supplier can choose “Ask for a person to review it”: the page shows by when the CasaZen staff decides and, if nobody decides by then, the AI’s decision applies (if the AI had not decided, the refund is full). The button appears whenever the report allows it, also without the AI assessment. Photos added after the AI’s decision are seen by the person who reviews it but do not change it: ask for a review to have them considered.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
-          "In the Suppliers area, before accepting a request you see the to-do list, with the points the customer added marked “from the customer”, and the photos to send to close the job. If the customer reports a problem, the request shows the time by which to reply, what they wrote, what they ask for and your proof, already attached. You can reply with one tap “I’ll come back to fix it”, add up to 3 photos and write the facts: what you did, when, and what happened. You reply only once; until there is a decision CasaZen holds the payment. If the customer agrees you come back, the request says so and you agree the time in the messages; if they prefer CasaZen to decide, you see that there. In the list of requests a label shows “Reply by …” while you have to reply and “Dispute under review” while CasaZen decides.",
+          "In the Suppliers area, before accepting a request you see the to-do list, with the points the customer added marked “from the customer”, and the photos to send to close the job. If the customer reports a problem, the request shows the time by which to reply, what they wrote, what they ask for and your proof, already attached. You can reply with one tap “I’ll come back to fix it”, add up to 3 photos and write the facts: what you did, when, and what happened. You reply only once; until there is a decision CasaZen holds the payment. If the customer agrees you come back, the request says so and you agree the time in the messages; if they prefer CasaZen to decide, you see that there. In the list of requests a label shows “Reply by …” while you have to reply and “Dispute under review” while CasaZen decides. The Disputes entry in the menu gathers every report: you see which ones need your reply, by when, and whether your fee is on hold, paid, partly paid or not paid.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "With the optional module available from Smart, open Settings → AI assistant to check shared credit, top up via Stripe and prepare a draft. Review prices and terms before copying it. Your site, bookings and manual tools remain available when credit runs out. In the menu, “Marketplace” gathers “AI assistant”, “E-invoicing”, “AI top-up” and “More SDI invoices”, each with its price and a confirmation before you continue on Stripe.",
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune. In the marketplace and guest portal setup, suppliers serving the municipality directly appear first, followed by radius matches with the nearest centre, then whole-region matches. The supplier ranking breaks ties.",
@@ -28014,8 +28080,9 @@
           "In Interventions, for short and long rentals, the “Problem reported” label next to the status marks an open report, “Dispute closed” one decided or withdrawn. While the report is open, the request page refreshes on its own every minute, for you, for the supplier and for whoever booked from the supplier’s site.",
           "Whoever books from a supplier’s showcase site, without an account, follows everything on the “My request” page with the booking code and e-mail: they see the proof of work (list with its times, before and after photos), report a problem and, when the feature is on, say what they ask for and add up to 3 photos; then they read the supplier’s reply, accept or decline the offer to come back, see the AI assessment with its reasons and can ask for a person to review it. The same terms and the same refund limit apply. With the CasaZen look of the site the “My request” link is also at the top of the showcase (on a phone, in the menu).",
           "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu.",
-          "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens the «Request a job» panel with the supplier already chosen and no service: pick the property and the type of job, describe what is needed and send. The request goes only to that supplier, who answers with a quote; in Jobs you recognise it by the «Quote» label and, in the detail, by «Type of request: Quote request».",
-          "If the feature is on, the job panel shows «Who pays»: Owner or Agency, as set out in the mandate; costs are not charged to the guest. If the guest breaks something, you settle it with them at the end of the stay. You can change it until the job is completed; Owner can be chosen only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». A job charged to the owner, completed and with the supplier's amount, goes on the statement of the month of the work as an «Intervention» line. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again."
+          "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens a panel with the supplier already chosen and no service: pick the property, describe the job, add preferred dates if you like and send. The request goes only to that supplier, who answers with a quote: in Jobs the row shows «Review quote».",
+          "If the feature is on, the job panel shows «Who pays»: Owner or Agency, as set out in the mandate; costs are not charged to the guest. If the guest breaks something, you settle it with them at the end of the stay. You can change it until the job is completed; Owner can be chosen only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». A job charged to the owner, completed and with the supplier's amount, goes on the statement of the month of the work as an «Intervention» line. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again.",
+          "If the feature is on, whoever asks for a job and the supplier who quotes it can each add up to 5 photos. They are optional: you find them in the Details step of the request, in «Request a quote» and in the «Send a quote» window. Avoid people and documents."
         ]
       },
       "troubleshooting": {
@@ -31786,7 +31853,8 @@
         "placeholder": "E.g. The kitchen tap is leaking, I need someone tomorrow morning",
         "submit": "Suggest with AI",
         "tip": "Add where the problem is and when you need it."
-      }
+      },
+      "privacy": "Do not write names, phone numbers or documents of guests: the AI does not need them."
     },
     "channel": {
       "addComune": "Add the comune",
@@ -31796,7 +31864,7 @@
         "title": "A supplier for this property"
       },
       "external": {
-        "text": "Outside companies for cleaning, check-in and maintenance: the work is organised on their site.",
+        "text": "External companies for cleaning, check-in and maintenance: the work is arranged on their website and does not appear in Jobs.",
         "title": "An external service"
       },
       "legend": "Who do you want to ask",
@@ -31935,7 +32003,8 @@
           "accept": "From acceptance, CasaZen holds the payment until the job is done.",
           "guarantee": "Once the job is done you have {{window}} to say “All fine” or report a problem. Then the supplier receives their payout.",
           "problem": "If you report a problem within that time, the payment to the supplier stops until CasaZen decides. At most you get back the supplier’s price: the CasaZen guarantee is not refunded."
-        }
+        },
+        "how": "How the payment works"
       }
     },
     "service": {
@@ -31953,8 +32022,8 @@
         "title": "When and how?"
       },
       "partners": {
-        "label": "External services",
-        "purpose": "These are the external services for what you chose.",
+        "label": "External service",
+        "purpose": "We show you the external services that offer the service you chose.",
         "title": "Choose an external service"
       },
       "property": {
@@ -32035,7 +32104,7 @@
       "priceOnRequest": "Price on quote",
       "services": "Service",
       "showEvery": "Show all times",
-      "slot": "Start {{from}} · End {{to}}",
+      "slot": "From {{from}} to {{to}}",
       "slotsCount_one": "One free time {{day}}",
       "slotsCount_other": "{{count}} free times {{day}}",
       "slotsError": "I cannot read the free times.",
@@ -32046,7 +32115,14 @@
       "suppliers": "Suppliers for this job",
       "suppliersError": "I cannot load the suppliers.",
       "start": "Start",
-      "end": "End"
+      "end": "End",
+      "chosen": "Chosen",
+      "choose": "Choose",
+      "coverage": {
+        "direct": "Serves the municipality directly",
+        "radius": "Covers the municipality within its radius",
+        "region": "Serves the whole region"
+      }
     },
     "checklist": {
       "title": "What the supplier has to do",
@@ -36608,10 +36684,10 @@
       "repliedToast": "Reply sent",
       "replyFailed": "We could not send the reply. Try again.",
       "replyHint": "Write the facts: what you did, when, and what happened.",
-      "replyLabel": "Your reply",
+      "replyLabel": "Your answer",
       "replyPlaceholder": "For example: I arrived at the agreed time and finished the work as described.",
       "said": "What {{name}} wrote",
-      "send": "Send the reply",
+      "send": "Send the answer",
       "status": {
         "AwaitingDecision": "Waiting for the decision of CasaZen",
         "AwaitingSupplier": "Waiting for your reply",
@@ -36637,7 +36713,7 @@
       },
       "quick": {
         "title": "Reply with one tap",
-        "redo": "I’ll come back to fix it",
+        "redo": "I will come back and fix it",
         "hint": "The customer and CasaZen see that you are coming back to fix it. If you write something below, we send it along."
       },
       "addPhoto": "Add a photo",
@@ -36834,7 +36910,7 @@
         "subShown": "Visible: you accepted",
         "title": "Address and contacts"
       },
-      "description": "Answer your customers and follow every job through to the end.",
+      "description": "Answer customers and follow each job until you are paid.",
       "empty": {
         "availability": "Set your availability",
         "description": "Your customers’ requests arrive here, with the time you have to answer. Services and availability are what make them arrive.",
@@ -36903,7 +36979,7 @@
       },
       "list": {
         "columns": {
-          "price": "Net amount",
+          "price": "You get",
           "request": "Request",
           "source": "Where from",
           "state": "State",
@@ -36915,7 +36991,9 @@
         "loadError": "Could not load the requests.",
         "nameSearch": "No service or comune matches “{{text}}”: here are the customers with that name among the requests loaded.",
         "search": "Search requests by service, comune or customer",
-        "searchPlaceholder": "Search service, comune or customer"
+        "searchPlaceholder": "Search service, comune or customer",
+        "export": "Export CSV",
+        "searchShort": "Search requests"
       },
       "loadError": "Could not load the request.",
       "loading": "Loading the request…",
@@ -37041,16 +37119,16 @@
         "paidAt": "Paid on",
         "paidOutside": "Received outside CasaZen",
         "record": {
-          "confirm": "Record the payment",
+          "confirm": "Confirm",
           "customerTold": "The customer is told: the job shows as paid.",
           "description": "The job will show as paid to the customer too.",
           "descriptionOnline": "This job is paid through CasaZen. If the customer paid you another way, record it here and say why.",
           "noCommission": "CasaZen keeps no commission on this payment.",
           "noUndo": "It cannot be undone.",
-          "reason": "Reason",
+          "reason": "How did the customer pay you?",
           "reasonHint": "For example: bank transfer or cash.",
           "reasonHintOnline": "Required: say why the customer did not pay through CasaZen. It stays with the payment.",
-          "title": "Were you paid outside CasaZen?"
+          "title": "I was paid outside CasaZen"
         },
         "recordedToast": "Payment recorded",
         "remindedToast": "Reminder sent to the customer",
@@ -38762,6 +38840,58 @@
           "synonyms": "ai|artificial intelligence|drafts|credits|assistant"
         }
       }
+    },
+    "disputes": {
+      "title": "Disputes",
+      "description": "Problems reported by customers. Answer by the deadline: then CasaZen decides.",
+      "reason": "What they report",
+      "money": "You get",
+      "held": "{{amount}} on hold",
+      "insteadOf": "instead of {{amount}}",
+      "reply": "Answer",
+      "open": "Open",
+      "chips": {
+        "tutte": "All",
+        "da-rispondere": "To answer",
+        "in-valutazione": "Under review",
+        "chiuse": "Closed"
+      },
+      "outcome": {
+        "paid": "Paid",
+        "partlyPaid": "Partly paid",
+        "notPaid": "Not paid"
+      },
+      "empty": {
+        "title": "No disputes",
+        "description": "If a customer reports a problem with a job, you find it here."
+      },
+      "noResults": "No disputes in this list",
+      "count_one": "{{count}} dispute",
+      "count_other": "{{count}} disputes",
+      "loadError": "The disputes could not be loaded"
+    },
+    "state": {
+      "replyToday": "Answer by {{time}}",
+      "replyBy": "Answer by {{when}}",
+      "replyDispute": "To answer",
+      "underReview": "Under review",
+      "refunding": "Refund in progress",
+      "partlyPaid": "Partly paid",
+      "notPaid": "Not paid",
+      "paid": "Paid",
+      "transferWaiting": "Payment waiting",
+      "paymentComing": "Payment on its way",
+      "toAnswer": "To answer",
+      "backupActive": "Backup: to accept",
+      "backupWaiting": "You are a backup",
+      "backupAccepted": "Backup accepted",
+      "waitingCustomer": "Waiting for the customer",
+      "scheduled": "Scheduled",
+      "inProgress": "In progress",
+      "toCollect": "To collect",
+      "late": "To collect · late",
+      "rejected": "Declined",
+      "cancelled": "Canceled"
     }
   },
   "supplierShowcase": {
@@ -41612,7 +41742,8 @@
       "edit": "Edit",
       "editField": "Edit {{field}}",
       "empty": "Not provided"
-    }
+    },
+    "next": "Next"
   },
   "longRentPayments": {
     "title": "Condominium payments",
@@ -42648,7 +42779,7 @@
     "history": {
       "title": "Stripe transactions",
       "payment": "Payment and documents",
-      "charge": "Customer → CasaZen",
+      "charge": "Charged to the card",
       "direct": "Customer → Supplier",
       "receipt": "Stripe receipt",
       "receiptError": "Receipt unavailable. Please try again later.",
@@ -42669,7 +42800,11 @@
       "canceled": "Refund cancelled",
       "action": "Refund requires action",
       "net": "Net customer spend",
-      "unavailable": "PDF unavailable. Please try again later."
+      "unavailable": "PDF unavailable. Please try again later.",
+      "transfer": "Transfer to the supplier",
+      "transferId": "Transfer ID",
+      "authorized": "Amount blocked on the card",
+      "refund": "Refund to the customer"
     },
     "title": "CasaZen guarantee",
     "total": "Total",
@@ -43109,7 +43244,7 @@
       "beforeHint": "At least {{required}} photo of the place on arrival is needed. You have {{count}}.",
       "addBefore": "Add arrival photos",
       "afterPhotosKind": {
-        "OnSite": "Photos of the finished work",
+        "OnSite": "Final photos",
         "Delivery": "Photos of the delivery",
         "Handover": "Photos of the vehicle at handover",
         "Event": "Photos of the set-up",
@@ -43482,7 +43617,9 @@
       "confirmSoon": "The supplier confirms shortly.",
       "charge": "The card is charged when the supplier accepts.",
       "release": "If the supplier declines, the amount is released on the card.",
-      "see": "See the service"
+      "see": "See the service",
+      "pill": "Payment authorised",
+      "processingPill": "Being confirmed"
     }
   },
   "settingsCenter": {
@@ -45238,29 +45375,31 @@
     }
   },
   "quoteRequest": {
-    "title": "Request a job",
-    "description": "Ask the supplier for a quote without choosing a service: they answer with a price and you decide whether to accept it.",
-    "supplier": "Supplier",
-    "kind": "Type of request",
-    "kindQuote": "Quote request",
+    "title": "Request a quote",
     "property": "Property",
     "chooseProperty": "Choose the property",
     "category": "Type of job",
     "chooseCategory": "Choose the type of job",
-    "notes": "What is needed",
-    "notesHint": "Describe the job: the supplier reads it to price it.",
-    "send": "Send the quote request",
+    "notes": "Describe the job",
+    "send": "Send the request",
     "errors": {
       "property": "Choose the property.",
       "category": "Choose the type of job.",
-      "notes": "Describe what is needed."
+      "notes": "Write what job is needed.",
+      "send": "The request could not be sent. Your answers stay in the form."
     },
     "sent": {
-      "title": "Quote request sent",
-      "description": "{{supplier}} receives the request and answers with a quote: you find it in the jobs.",
-      "open": "See the job",
+      "title": "Request sent to {{supplier}}.",
+      "description": "When they answer you find the quote in Jobs.",
+      "open": "Open Jobs",
       "close": "Close"
-    }
+    },
+    "section": "The request",
+    "from": "From",
+    "to": "To",
+    "datesHint": "Preferred dates: the supplier proposes the day and time in the quote.",
+    "preferred": "Preferred dates: from {{from}} to {{to}}.",
+    "preferredDay": "Preferred date: {{day}}."
   },
   "ownerMonthly": {
     "balances": {
@@ -45423,6 +45562,245 @@
       "Recorded": "Recorded",
       "Scheduled": "In the bank file",
       "Sent": "File downloaded"
+    }
+  },
+  "moneySplit": {
+    "title": "Where the {{amount}} is",
+    "preview": "What happens to the {{amount}}",
+    "total": "Total paid",
+    "host": {
+      "blocked": "Blocked on your card",
+      "held": "Held by CasaZen",
+      "refunded": "Back to you",
+      "supplier": "To the supplier",
+      "guarantee": "CasaZen guarantee"
+    },
+    "supplier": {
+      "blocked": "Blocked on the customer's card",
+      "held": "Held by CasaZen",
+      "refunded": "Back to the customer",
+      "supplier": "To you",
+      "guarantee": "CasaZen guarantee"
+    },
+    "totalOnly": "Total"
+  },
+  "desk": {
+    "copy": "Copy {{value}}",
+    "previous": "Previous",
+    "next": "Next",
+    "today": "today",
+    "at": "at",
+    "todayAt": "today at {{time}}",
+    "showAll": "Show all",
+    "action": "Action",
+    "nothingToDo": "Nothing to do",
+    "open": "Open",
+    "listOptions": "List",
+    "movements": "Movements",
+    "export": "Export",
+    "section": "Section",
+    "movement": {
+      "authorized": "Authorized",
+      "done": "Done",
+      "pending": "In progress",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "action": "To verify",
+      "planned": "Planned",
+      "waiting": "Waiting",
+      "toAnswer": "To answer"
+    }
+  },
+  "requestPhotos": {
+    "title": "Photos",
+    "count": "Photos · {{count}}",
+    "yours": "Yours",
+    "supplier": "Supplier",
+    "customer": "Customer",
+    "optional": "(optional)",
+    "optionalLabel": "Optional photos",
+    "add": "Add photos",
+    "addFailed_one": "{{count}} photo was not uploaded. Try again.",
+    "addFailed_other": "{{count}} photos were not uploaded. Try again.",
+    "remove": "Remove the photo: {{name}}",
+    "fromCustomer": "Photos from the customer · {{count}}",
+    "chosen_one": "{{count}} photo",
+    "chosen_other": "{{count}} photos",
+    "hint": {
+      "host": "Up to 5 JPEG, PNG or WebP photos. They help the supplier make the quote. No people or documents.",
+      "supplier": "Up to 5 JPEG, PNG or WebP photos. The customer sees them with the quote."
+    },
+    "problem": {
+      "type": "{{name}}: use a JPEG, PNG or WebP photo.",
+      "size": "{{name}}: the photo is over 10 MB.",
+      "full": "{{name}}: you can add at most {{max}} photos."
+    },
+    "notSent_one": "The request was sent, but {{count}} photo was not uploaded.",
+    "notSent_other": "The request was sent, but {{count}} photos were not uploaded.",
+    "quoteNotSent_one": "{{count}} photo was not uploaded. Try again or remove it, then send the quote.",
+    "quoteNotSent_other": "{{count}} photos were not uploaded. Try again or remove them, then send the quote.",
+    "drop": "Drop them here or choose from your computer",
+    "dropPhone": "Take one or choose from the gallery"
+  },
+  "requestDesk": {
+    "listDone": "List complete: {{done}} of {{total}} items.",
+    "listPartly": "List: {{done}} of {{total}} items.",
+    "before": "Before",
+    "after": "After",
+    "photo": "Photo {{index}}",
+    "host": {
+      "position": "Job {{index}} of {{total}}",
+      "kicker": "Job {{code}}",
+      "quoteTitle": "Quote",
+      "quoteTotal": "Total, VAT included",
+      "guarantee": "CasaZen guarantee",
+      "supplierPrice": "Supplier's price",
+      "total": "Total",
+      "supplierNote": "Note from the supplier: “{{note}}”",
+      "arrival": "Arrival on {{day}}:",
+      "arrivalAt": "Arrival on {{day}} at {{time}}:",
+      "proof": "The supplier's proof",
+      "doneAt": "Done at {{time}}",
+      "trusted": "trusted supplier",
+      "reply": "The supplier's reply",
+      "yourReport": "Your report",
+      "asks": {
+        "redo": "You ask them to come back and fix it.",
+        "partial_refund": "You ask for a partial refund.",
+        "full_refund": "You ask for a full refund."
+      },
+      "history": {
+        "quote": "Quote received · {{amount}}",
+        "sent": "Request sent to {{supplier}}"
+      },
+      "problemReported": {
+        "title": "We are waiting for the supplier's reply",
+        "body": "They have until {{when}}. Meanwhile the payment is on hold.",
+        "bodyNoDate": "Meanwhile the payment is on hold.",
+        "then": "Then: CasaZen decides, by {{when}}."
+      },
+      "underReview": {
+        "title": "CasaZen is deciding",
+        "body": "The payment stays on hold. If we do not decide by {{when}}, you get {{amount}} back.",
+        "bodyNoDate": "The payment stays on hold until the decision."
+      },
+      "refunding": {
+        "title": "CasaZen agreed with you",
+        "body": "We asked Stripe to give you {{amount}} back. It goes to the card you paid with.",
+        "then": "Then: the supplier receives the rest."
+      },
+      "refunded": {
+        "title": "You got {{amount}} back",
+        "partly": "You paid {{amount}} in all. The supplier received the rest of their price.",
+        "full": "It is the supplier's whole price, and they are not paid. The CasaZen guarantee of {{amount}} is not refunded.",
+        "fullNoGuarantee": "It is the supplier's whole price, and they are not paid."
+      },
+      "supplierRight": {
+        "title": "CasaZen agreed with the supplier",
+        "withdrawn": "You withdrew your report",
+        "body": "The amount went to them and there is no refund."
+      },
+      "paid": {
+        "body": "The supplier received {{amount}}. There is nothing else to do."
+      },
+      "quote": {
+        "title": "Review the quote of {{amount}}",
+        "answered": "{{supplier}} answered {{when}}.",
+        "answerBy": "Answer by {{when}}.",
+        "then": "Then: you pay with Stripe and the supplier can start.",
+        "thenManual": "Then: you pay outside CasaZen, as agreed with the supplier."
+      },
+      "authorized": {
+        "title": "The supplier has to confirm",
+        "body": "The amount is blocked on the card, not charged. If they refuse or you cancel, it is released.",
+        "then": "Then: when they confirm, the amount is charged."
+      },
+      "waiting": {
+        "respondBy": "They have until {{when}} to answer."
+      },
+      "taken": {
+        "titleSupplier": "The supplier arrives {{day}} at {{time}}",
+        "title": "{{supplier}} arrives {{day}} at {{time}}",
+        "held": "The amount has been charged. CasaZen holds it; it is not the supplier’s yet.",
+        "then": "Then: the supplier does the job and uploads the proof."
+      },
+      "toCheck": {
+        "title": "Check the job by {{when}}",
+        "body": "If something is wrong, report a problem. Without a report the supplier is paid automatically.",
+        "then": "You do not have to confirm anything."
+      },
+      "toPay": {
+        "title": "Pay for the service with Stripe",
+        "then": "Follow the payment and any dispute here."
+      }
+    },
+    "sentAt": "Sent {{when}}",
+    "listTimes": "List with the times: {{done}} of {{total}} items.",
+    "supplier": {
+      "kicker": "Request {{code}}",
+      "cannot": "I cannot do it",
+      "openStripe": "Open Stripe",
+      "resumeStripe": "Resume the setup",
+      "callClient": "Call the customer",
+      "underReview": "We are weighing the report and your answer. Until then the payment stays on hold.",
+      "asks": {
+        "redo": "They ask you to come back and fix it.",
+        "partial_refund": "They ask for a partial refund.",
+        "full_refund": "They ask for a full refund."
+      },
+      "pay": {
+        "title": "Your pay",
+        "customerTotal": "Total paid by the customer"
+      },
+      "movement": {
+        "paid": "Paid by the customer to CasaZen",
+        "transfer": "Transfer to your Stripe account",
+        "retry": "When the account can receive it",
+        "from": "from {{when}}"
+      },
+      "reported": {
+        "title": "{{client}} reported a problem",
+        "body": "You have until {{when}}. If you do not answer, CasaZen decides anyway.",
+        "bodyToday": "You have until {{time}}. If you do not answer, CasaZen decides anyway."
+      },
+      "refunding": {
+        "title": "CasaZen agreed with the customer",
+        "body": "Stripe is giving {{amount}} back to the customer. The rest of your price follows right after."
+      },
+      "partlyPaid": {
+        "title": "You get {{amount}} instead of {{of}}",
+        "body": "CasaZen decided for the customer: they get {{amount}} back, taken from your pay."
+      },
+      "notPaid": {
+        "title": "You are not paid for this job",
+        "body": "CasaZen agreed with the customer: they get back the {{amount}} of your price.",
+        "then": "The decision stays in the history of the dispute."
+      },
+      "transferWaiting": {
+        "title": "Complete your Stripe account to receive {{amount}}",
+        "body": "The money is safe with CasaZen. We send it as soon as the account can receive it."
+      },
+      "paymentComing": {
+        "title": "You get {{amount}} after {{when}}",
+        "titleNoDate": "You get {{amount}} after the customer's check",
+        "body": "The customer has {{window}} to report a problem. If they do not, the payment leaves by itself."
+      },
+      "paid": {
+        "title": "You received {{amount}}",
+        "body": "The amount is in your Stripe account. The payout to your bank follows Stripe’s timing.",
+        "right": "CasaZen decided in your favour",
+        "withdrawn": "The customer withdrew the report",
+        "received": "You received {{amount}}. The amount is in your Stripe account."
+      },
+      "toAnswer": {
+        "title": "Answer by {{when}}",
+        "authorized": "The customer has already authorized the payment: if you accept, the money is safe."
+      },
+      "scheduled": {
+        "title": "The job is yours: {{day}} at {{time}}",
+        "held": "The customer has paid. CasaZen holds the amount until after the job.",
+        "then": "Then: complete the list and upload the photos."
+      }
     }
   },
   "guidedPath": {

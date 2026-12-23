@@ -26,6 +26,7 @@ export interface ServiceDisputeSummary {
   replyDueAt: string | null;
   redoAnswer: ServiceDisputeRedoAnswer | null;
   aiAppliesAt: string | null;
+  reason?: string | null;
 }
 
 export interface ServiceDisputePhoto {

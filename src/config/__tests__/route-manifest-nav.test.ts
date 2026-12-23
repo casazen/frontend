@@ -381,6 +381,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/admin/jobs', 'staffJobs'],
       ['/app/short-rent/messages', 'messages'],
       ['/app/supplier/inbox', 'supplierRequests'],
+      ['/app/supplier/disputes', 'supplierDisputes'],
       ['/app/admin/onboarding-assist', 'staffAssist'],
     ]);
   });
@@ -520,6 +521,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/account/people': ['/app/account/people/activities'],
     '/app/account/billing': ['/app/account/billing/plan', '/app/account/billing/details', '/app/account/billing/referrals'],
     '/app/admin/seo': ['/app/admin/marketing'],
+    '/app/admin/suppliers': ['/app/admin/suppliers/payments'],
     '/app/admin/jobs': ['/app/admin/property-preparation'],
     '/app/admin/billing': ['/app/admin/sdi-usage', '/app/admin/platform-invoices'],
     '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/templates', '/app/short-rent/crm/social', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'],

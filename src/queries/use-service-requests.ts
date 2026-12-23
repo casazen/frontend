@@ -60,7 +60,7 @@ import i18n from '@/i18n/config';
 import { isAxiosError } from 'axios';
 import { getProblemCode, getProblemMessage } from '@/lib/api-errors';
 
-const SERVICE_REQUESTS_KEY = 'service-requests';
+export const SERVICE_REQUESTS_KEY = 'service-requests';
 
 /** 422 code of a supplier action refused because the supplier is suspended or not active (SU-12). */
 const SUPPLIER_NOT_ACTIVE_CODE = 'service_request_supplier_not_active';

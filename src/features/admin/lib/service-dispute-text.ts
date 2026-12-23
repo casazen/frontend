@@ -30,7 +30,7 @@ export function holdText(ai: ServiceDisputeAi, threshold: number | null, t: TFun
   const hold = ai.hold ?? 'none';
   if (hold === 'below_threshold') {
     return ai.confidence !== null && threshold !== null
-      ? t('admin.serviceDisputes.ai.hold.below_threshold', { confidence: ai.confidence, threshold })
+      ? t('admin.serviceDisputes.ai.hold.below_threshold', { confidence: ai.confidence, threshold, ...(threshold >= 80 && threshold < 90 ? { context: 'vowel' } : {}) })
       : t('admin.serviceDisputes.ai.hold.below_threshold_plain');
   }
   if (hold === 'none') {

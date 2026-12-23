@@ -1,3 +1,4 @@
+import type { PendingPhoto } from '../../lib/pending-photos';
 import { isAxiosError } from 'axios';
 import { z, type ZodType } from 'zod';
 import type { FieldValues } from 'react-hook-form';
@@ -84,6 +85,7 @@ export interface RequestValues {
   durationOther: string;
   urgency: ServiceRequestUrgency;
   notes: string;
+  photos: PendingPhoto[];
   bookingId: string;
   /** The address or meeting point of a request without a property; not sent with a property. */
   location?: string;
@@ -97,6 +99,7 @@ export interface RequestValues {
 }
 
 export const REQUEST_DRAFT_EXCLUDE: readonly string[] = [
+  'photos',
   'notes',
   'assistText',
   'aiCategory',
@@ -246,6 +249,7 @@ export function requestDefaults(search: URLSearchParams, categories: readonly st
     durationOther: '',
     urgency: 'Normal',
     notes: '',
+    photos: [],
     bookingId: id('bookingId'),
     location: '',
     useBackups: true,

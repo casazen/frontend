@@ -1,3 +1,4 @@
+import { DESK_DIALOG } from '@/components/ui/dialog-look';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,7 @@ export function BulkAcceptDialog({ summary, onClose }: { summary: BulkAcceptSumm
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent data-testid="bulk-accept-summary">
+      <DialogContent className={DESK_DIALOG} data-testid="bulk-accept-summary">
         <DialogHeader>
           <DialogTitle>
             {summary.accepted > 0

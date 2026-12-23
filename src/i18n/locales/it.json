@@ -3778,7 +3778,9 @@
         "amounts": "Importi e scadenze",
         "refundableNoGuarantee": "Rimborsabile ora (senza garanzia)",
         "commission": "Commissione CasaZen",
-        "whatHappens": "Cosa succede ai {{amount}}"
+        "whatHappens": "Cosa succede ai {{amount}}",
+        "decidedBy": "Decisa da {{name}}, {{when}}.",
+        "decidedAt": "Decisa {{when}}."
       },
       "resolve": {
         "legend": "Decisione",
@@ -3837,13 +3839,13 @@
           "forSupplier": "Nessun rimborso",
           "none": "Nessuna proposta",
           "forCustomer": "A favore del cliente",
-          "full": "Rimborso totale {{amount}}",
-          "partial": "Rimborso parziale {{amount}}"
+          "full": "Rimborso totale di {{amount}}",
+          "partial": "Rimborso parziale di {{amount}}"
         },
         "hold": {
           "none": "L’AI decide da sola.",
           "auto_off": "Decisione automatica spenta: decide una persona dello staff.",
-          "below_threshold": "Fiducia {{confidence}}%, sotto la soglia del {{threshold}}%: decide una persona dello staff.",
+          "below_threshold": "Fiducia {{confidence}}%, sotto la soglia del {{threshold}}%: decide una persona.",
           "below_threshold_plain": "Fiducia sotto la soglia: decide una persona dello staff.",
           "refund_above_max": "Il rimborso proposto supera il massimo che l’AI può decidere: decide una persona dello staff.",
           "reasonOther": "Segnalazione con «Altro»: decide sempre una persona dello staff.",
@@ -3852,7 +3854,8 @@
           "no_time_to_review": "Non resta il tempo per chiedere una revisione prima della scadenza: decide una persona dello staff.",
           "unavailable": "La valutazione dell’AI non è disponibile: decide una persona dello staff.",
           "invalid": "La risposta dell’AI non era valida: decide una persona dello staff.",
-          "changed": "La contestazione è cambiata dopo la valutazione: decide una persona dello staff."
+          "changed": "La contestazione è cambiata dopo la valutazione: decide una persona dello staff.",
+          "below_threshold_vowel": "Fiducia {{confidence}}%, sotto la soglia dell'{{threshold}}%: decide una persona."
         },
         "appliesAt": "Diventa definitiva il {{when}}, se né il cliente né il fornitore chiedono che la riveda una persona.",
         "decidedAt": "Decisa dall’AI il {{when}}.",
@@ -3861,7 +3864,7 @@
         "meterLabelPlain": "Fiducia {{confidence}}%",
         "use": "Usa la proposta",
         "other": "Decido diversamente",
-        "why": "Perché",
+        "why": "Perché l'AI propone questo",
         "reviewRequested": {
           "payer": "Il {{when}} il cliente ha chiesto che la riveda una persona.",
           "supplier": "Il {{when}} il fornitore ha chiesto che la riveda una persona."
@@ -3958,7 +3961,8 @@
         "withdrawn": {
           "title": "Segnalazione ritirata",
           "text": "Il cliente l’ha ritirata: non c’è nulla da decidere."
-        }
+        },
+        "autoRefund": "Dopo {{when}} il sistema rimborsa da solo {{amount}} al cliente."
       },
       "count_one": "{{count}} contestazione",
       "count_other": "{{count}} contestazioni",
@@ -4140,6 +4144,7 @@
           "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
           "dashboardCleaningAssign": "Cruscotto: in «Da fare oggi», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la richiesta di pulizia già compilata con il soggiorno.",
           "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima.",
+          "serviceRequestPhotos": "Chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto facoltative a testa.",
           "hostTaskAutomation": "Attività automatiche: ciò che CasaZen può fare da sola non viene più chiesto. Ogni mattina cerca su Alloggiati Web le ricevute dei giorni di arrivo con le credenziali salvate, chiunque abbia inviato gli ospiti (solo in produzione). Le comunicazioni affidate al channel manager e l'ISTAT che invia non chiedono la ricevuta. La pulizia va al fornitore scelto nella scheda dell'immobile 7 giorni prima della partenza, se l'organizzazione non ha una routine di pulizia. Un calendario iCal che non si aggiorna compare dopo 2 ore. Restano da fare: rifiuti, invii non riusciti, credenziali rifiutate, collegamento non attivo. Spento: ogni voce si chiede come prima."
         }
       },
@@ -4276,7 +4281,7 @@
       "detailError": "Impossibile caricare il pagamento.",
       "group": {
         "all": "Tutti",
-        "check": "Da controllare",
+        "review": "Da controllare",
         "held": "Trattenuti",
         "paid": "Pagati",
         "refunded": "Rimborsati"
@@ -4360,7 +4365,9 @@
         "transferId": "ID trasferimento",
         "disputeId": "ID contestazione della banca",
         "account": "Conto del fornitore",
-        "request": "ID richiesta"
+        "request": "ID richiesta",
+        "transferGroup": "Gruppo di trasferimento",
+        "chargeId": "ID addebito"
       },
       "notice": {
         "fine": {
@@ -4412,6 +4419,22 @@
         "failed": {
           "title": "Il pagamento non è riuscito",
           "text": "Nessuna somma è stata addebitata."
+        },
+        "authorized": {
+          "title": "Importo bloccato sulla carta del cliente",
+          "text": "L’addebito parte quando il fornitore accetta."
+        },
+        "unpaid": {
+          "title": "Il cliente non ha ancora pagato",
+          "text": "Non ci sono movimenti da controllare."
+        },
+        "partlyRefunded": {
+          "title": "Rimborsato in parte",
+          "text": "{{amount}} al cliente. Il fornitore riceve il resto del suo prezzo."
+        },
+        "refunded": {
+          "title": "Rimborso totale riuscito",
+          "text": "{{amount}} al cliente. Al fornitore non resta nulla."
         }
       },
       "refund": {
@@ -4420,7 +4443,6 @@
         "title": "Rimborsa il cliente",
         "description": "I soldi tornano a {{payer}} sulla carta usata per pagare.",
         "payer": "chi ha pagato",
-        "keepCommission": "CasaZen trattiene la commissione",
         "amount": "Rimborso ({{currency}})",
         "max": "Al massimo {{max}}.",
         "invalid": "Scrivi un importo valido, per esempio 45 o 45,50.",
@@ -4436,7 +4458,8 @@
         "pending": "Rimborso di {{amount}} in corso: Stripe lo sta eseguendo.",
         "refused": "Stripe ha rifiutato il rimborso di {{amount}}. Nessuna somma è stata restituita.",
         "unknown": "Non sappiamo se il rimborso è partito. Controlla i movimenti prima di inviarlo di nuovo.",
-        "error": "Rimborso non inviato."
+        "error": "Rimborso non inviato.",
+        "againReason": "Nuovo invio dopo un rimborso non riuscito"
       },
       "export": {
         "open": "Esporta il mese",
@@ -15357,7 +15380,8 @@
       "remindInHours_other": "Puoi sollecitare tra {{count}} ore",
       "remindInMinutes_one": "Puoi sollecitare tra {{count}} minuto",
       "remindInMinutes_other": "Puoi sollecitare tra {{count}} minuti",
-      "requestAgain": "Richiedi di nuovo"
+      "requestAgain": "Richiedi di nuovo",
+      "sendToAnother": "Invia a un altro"
     },
     "cancel": {
       "back": "Torna indietro",
@@ -15479,12 +15503,20 @@
       },
       "priceTbd": "Da definire",
       "searchLabel": "Cerca negli interventi",
-      "searchPlaceholder": "Cerca per tipo, immobile o fornitore",
+      "searchPlaceholder": "Cerca tipo, immobile, fornitore",
       "showAll": "Mostra tutti",
       "urgency": {
         "Emergency": "Emergenza",
         "High": "Urgente"
-      }
+      },
+      "refunded": "tornati {{amount}}",
+      "todayBy": "oggi entro {{time}}",
+      "beforeArrival": "prima dell'arrivo delle {{time}}",
+      "answerBy": "risposta entro le {{when}}",
+      "searchShort": "Cerca intervento",
+      "openTotal": "Totale aperti · {{count}}",
+      "shown_one": "{{shown}} di {{total}} intervento",
+      "shown_other": "{{shown}} di {{total}} interventi"
     },
     "pay": {
       "description": "Paghi {{amount}} a {{supplier}} con la carta, senza uscire da CasaZen.",
@@ -15566,6 +15598,32 @@
         "commitmentConflict": "Il fornitore ha già un impegno in quell'orario: scegline un altro.",
         "stateChanged": "Nel frattempo la richiesta è cambiata: chiudi la finestra, controlla lo stato e riprova."
       }
+    },
+    "outcome": {
+      "paid": "Completata e pagata",
+      "partlyRefunded": "Rimborsata in parte",
+      "refunded": "Rimborsata"
+    },
+    "state": {
+      "problemReported": "Problema segnalato",
+      "underReview": "In valutazione",
+      "refunding": "Rimborso in corso",
+      "refunded": "Rimborsata",
+      "partlyRefunded": "Rimborsata in parte",
+      "paid": "Completata e pagata",
+      "paidDisputeClosed": "Completata e pagata · segnalazione chiusa",
+      "quote": "Preventivo da valutare",
+      "proposal": "Nuovo orario proposto",
+      "authorize": "Da autorizzare",
+      "waiting": "In attesa",
+      "taken": "Preso in carico",
+      "working": "In corso",
+      "amount": "Importo da confermare",
+      "toCheck": "Completata · da controllare",
+      "toPay": "Da pagare",
+      "completed": "Completato",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato"
     }
   },
   "invitation": {
@@ -18651,6 +18709,11 @@
       "saveDescription": "La ritrovi in «Filtri», sotto «Viste», con la ricerca, i filtri, le colonne e l’ordine di adesso. Resta su questo computer.",
       "saveItem": "Salva questa vista…",
       "saveTitle": "Salva questa vista"
+    },
+    "tags": {
+      "label": "Filtri attivi",
+      "remove": "Rimuovi il filtro: {{text}}",
+      "search": "Cerca: «{{q}}»"
     }
   },
   "login": {
@@ -21304,7 +21367,9 @@
       "longRentLeases_one": "{{count}} contratto con un passo che tocca a te",
       "longRentLeases_other": "{{count}} contratti con un passo che tocca a te",
       "longRentRequests_one": "{{count}} intervento che aspetta te",
-      "longRentRequests_other": "{{count}} interventi che aspettano te"
+      "longRentRequests_other": "{{count}} interventi che aspettano te",
+      "supplierDisputes_one": "{{count}} contestazione a cui rispondere",
+      "supplierDisputes_other": "{{count}} contestazioni a cui rispondere"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -21354,6 +21419,7 @@
     "ownerStatement": "Estratto del proprietario",
     "payoutSchedule": "Calendario dei bonifici",
     "propertyBalances": "Saldo per immobile",
+    "supplierDisputes": "Contestazioni",
     "adminServicePayments": "Pagamenti",
     "searchStaff": "Cerca nella console staff"
   },
@@ -27989,7 +28055,7 @@
         "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro chi paga proprietario distinta agenzia ospite addebito cambia fornitore",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno.",
-          "Quando prenoti un servizio, controlla Inizio, Fine e Durata prima di inviare la richiesta. In Servizi › Richieste ai fornitori apri la richiesta e cerca Movimenti Stripe. Per ogni pagamento e rimborso trovi data, importo e riferimenti. Apri il PDF della fattura o della nota di credito quando disponibile. La spesa netta considera solo i rimborsi riusciti. Il rimborso netto tiene conto della garanzia pagata separatamente. Il fornitore vede il prezzo del servizio, la quota rimborsata e il compenso finale.",
+          "Quando prenoti un servizio, scegli l’orario: «Dalle 13:00 alle 17:00» dice quando inizia e quando finisce. In Servizi › Richieste ai fornitori apri la richiesta: una barra mostra quanto è tornato a te, quanto riceve il fornitore e la garanzia, che resta a CasaZen anche con un rimborso completo. Sotto, in Movimenti, ogni addebito, rimborso e trasferimento ha data, importo, stato e riferimenti Stripe. Apri il PDF della fattura o della nota di credito quando disponibile. Il fornitore vede gli stessi soldi dal suo lato: quanto riceve, quanto è tornato al cliente e la garanzia.",
           "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi. Con la nuova navigazione, sotto il titolo di Interventi trovi due sezioni, «Interventi» e «Trova un fornitore» (la ricerca del Marketplace); l'amministratore vede anche quanti sono i fornitori fidati e «Configura», che apre Impostazioni › Operatività › Fornitori fidati.",
           "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
           "Se la funzione è attiva puoi chiedere un servizio anche senza immobile, per esempio un’escursione, una consegna o un evento: scegli «Nessun immobile» nel primo passo della richiesta o nell’elenco «Per quale immobile?» e scrivi in «Dove» l’indirizzo o il punto d’incontro. «Dove» è obbligatorio per i lavori sul posto, le consegne e i noleggi, facoltativo per i servizi agli ospiti (check-in, escursioni) e per gli eventi. Senza immobile non colleghi un soggiorno e la richiesta non va a fornitori di riserva. Solo chi ha accesso a tutta l’organizzazione può chiedere e vedere queste richieste. In Interventi, nella Home e per il fornitore compaiono come «Senza immobile», con il luogo indicato.",
@@ -27999,7 +28065,7 @@
           "Con «Segnala un problema» scegli cosa non va e descrivi il problema: lo leggono il fornitore e CasaZen. Se la funzione è attiva indichi anche cosa chiedi (che torni a sistemare, un rimborso parziale o un rimborso totale) e puoi aggiungere fino a 3 foto tue; la prova del fornitore, cioè la lista con gli orari e le sue foto, è allegata in automatico. Il fornitore ha il tempo indicato nella segnalazione per rispondere (di norma 6 ore) e può proporre di tornare a sistemare: scegli «Va bene, torni pure» e concordate l’orario nei messaggi, oppure «No, preferisco il rimborso» e decide CasaZen. Accettare non chiude la segnalazione: quando il lavoro è a posto, ritirala. Il rimborso arriva al massimo al prezzo del fornitore: la garanzia CasaZen non si rimborsa. Se CasaZen non decide entro il termine indicato (di norma 24 ore dalla segnalazione), ti torna il prezzo del fornitore.",
           "Se la valutazione AI è attiva, una prima valutazione legge la segnalazione, la risposta del fornitore e i fatti della prova (la lista con gli orari, gli orari delle foto, il resoconto): non vede le foto né i dati di pagamento. Decide da sola solo nei casi più chiari e lo dice a te e al fornitore, con i motivi e la data in cui la decisione diventa definitiva. Fino a quella data tu o il fornitore potete scegliere «Chiedi che la riveda una persona»: la pagina indica entro quando decide lo staff di CasaZen e, se non decide entro allora, vale la decisione dell’AI (se l’AI non aveva deciso, il rimborso è completo). Il pulsante compare ogni volta che la segnalazione lo consente, anche senza valutazione AI. Le foto aggiunte dopo la decisione dell’AI le vede la persona che la rivede, ma non la cambiano: per farle valutare chiedi la revisione.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
-          "Nell’area Fornitori, prima di accettare una richiesta vedi la lista delle cose da fare, con i punti aggiunti dal cliente segnati «dal cliente», e le foto da mandare per chiudere il lavoro. Se il cliente segnala un problema, nella richiesta trovi l’orario entro cui rispondere, cosa ha scritto, cosa chiede e la tua prova già allegata. Puoi rispondere con un tocco «Torno a sistemare», aggiungere fino a 3 foto e scrivere i fatti: cosa hai fatto, quando e cosa è successo. Si risponde una volta sola; finché non c’è una decisione il pagamento resta trattenuto da CasaZen. Se il cliente accetta che tu torni, la richiesta lo dice e concordate l’orario nei messaggi; se preferisce che decida CasaZen, lo vedi lì. Nell’elenco delle richieste un’etichetta mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen.",
+          "Nell’area Fornitori, prima di accettare una richiesta vedi la lista delle cose da fare, con i punti aggiunti dal cliente segnati «dal cliente», e le foto da mandare per chiudere il lavoro. Se il cliente segnala un problema, nella richiesta trovi l’orario entro cui rispondere, cosa ha scritto, cosa chiede e la tua prova già allegata. Puoi rispondere con un tocco «Torno a sistemare», aggiungere fino a 3 foto e scrivere i fatti: cosa hai fatto, quando e cosa è successo. Si risponde una volta sola; finché non c’è una decisione il pagamento resta trattenuto da CasaZen. Se il cliente accetta che tu torni, la richiesta lo dice e concordate l’orario nei messaggi; se preferisce che decida CasaZen, lo vedi lì. Nell’elenco delle richieste un’etichetta mostra «Rispondi entro …» finché devi rispondere e «Contestazione in valutazione» mentre decide CasaZen. La voce Contestazioni del menu raccoglie tutte le segnalazioni: vedi a quali devi rispondere, entro quando, e se il compenso è fermo, pagato, pagato in parte o non pagato.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Se hai attivato il modulo da Smart, apri Impostazioni → Assistente AI per controllare il saldo condiviso, ricaricarlo tramite Stripe e preparare una bozza. Controlla prezzi e condizioni prima di copiarla. Sito, prenotazioni e gestione manuale restano disponibili a credito esaurito. Nel menu, «Marketplace» raccoglie «AI operativa», «Fatturazione elettronica», «Ricarica AI» e «Più fatture SDI», ciascuna con il prezzo e una conferma prima di proseguire su Stripe.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune. Nel marketplace e nella configurazione del portale ospiti, chi cerca un servizio vede prima chi serve direttamente il comune, poi i raggi dal centro più vicino e infine chi copre tutta la regione. A parità di vicinanza conta il punteggio del fornitore.",
@@ -28014,8 +28080,9 @@
           "In Interventi, negli affitti brevi e lunghi, l’etichetta «Problema segnalato» accanto allo stato indica una segnalazione aperta, «Contestazione chiusa» una decisa o ritirata. Finché la segnalazione è aperta, la pagina della richiesta si aggiorna da sola ogni minuto, per te, per il fornitore e per chi ha prenotato dal sito del fornitore.",
           "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).",
           "Se è attiva la nuova versione del portale fornitori, il menu mostra Oggi, Disponibilità, Vetrina, Incassi e fatture e Impostazioni. In Impostazioni scegli la sezione dal menu a gruppi o cercala; la Guida iCal è in Impostazioni › Calendari. In Disponibilità la settimana è una griglia per ora: «Modifica gli orari» apre un pannello con «Annulla» e «Salva orari», e un lavoro si apre nel pannello della richiesta. In Incassi e fatture una riga degli incassi apre la richiesta e «Nuova fattura» si compila in un pannello laterale. Fatturazione è nel menu del tuo profilo.",
-          "Quando la funzione è attiva per la tua organizzazione, la card di un fornitore del Marketplace ha «Vedi la scheda» e «Richiedi un preventivo». «Richiedi un preventivo» (anche nella scheda del fornitore) apre il pannello «Richiedi un intervento» con il fornitore già scelto e senza servizio: scegli l'immobile e il tipo di intervento, descrivi cosa serve e invia. La richiesta va solo a quel fornitore, che risponde con il preventivo; negli Interventi la riconosci dall'etichetta «Preventivo» e, nel dettaglio, da «Tipo di richiesta: Richiesta di preventivo».",
-          "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte."
+          "Quando la funzione è attiva per la tua organizzazione, la card di un fornitore del Marketplace ha «Vedi la scheda» e «Richiedi un preventivo». «Richiedi un preventivo» (anche nella scheda del fornitore) apre un pannello con il fornitore già scelto e senza servizio: scegli l'immobile, descrivi il lavoro, indica se vuoi le date preferite e invia. La richiesta va solo a quel fornitore, che risponde con il preventivo: in Interventi la riga mostra «Valuta preventivo».",
+          "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte.",
+          "Se la funzione è attiva, chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto a testa. Sono facoltative: le trovi nel passo Dettagli della richiesta, in «Richiedi un preventivo» e nella finestra «Invia un preventivo». Evita persone e documenti."
         ]
       },
       "troubleshooting": {
@@ -31786,7 +31853,8 @@
         "placeholder": "Es. Il rubinetto della cucina perde, serve qualcuno domani mattina",
         "submit": "Suggerisci con l'AI",
         "tip": "Aggiungi dove si trova il problema e per quando serve."
-      }
+      },
+      "privacy": "Non scrivere nomi, telefoni o documenti degli ospiti: all'AI non servono."
     },
     "channel": {
       "addComune": "Aggiungi il comune",
@@ -31796,7 +31864,7 @@
         "title": "Un fornitore per questo immobile"
       },
       "external": {
-        "text": "Aziende esterne per pulizie, check-in e manutenzione: il lavoro si organizza sul loro sito.",
+        "text": "Aziende esterne per pulizie, check-in e manutenzione: il lavoro si organizza sul loro sito e non compare in Interventi.",
         "title": "Un servizio esterno"
       },
       "legend": "Chi vuoi coinvolgere",
@@ -31868,7 +31936,7 @@
       "title": "Prima serve un immobile"
     },
     "partners": {
-      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che il servizio esterno copra la tua zona."
+      "how": "Il lavoro si organizza sul sito del servizio esterno: CasaZen non lo gestisce e non lo trovi in Interventi. Controlla che serva la tua zona."
     },
     "property": {
       "legend": "Immobile",
@@ -31935,7 +32003,8 @@
           "accept": "Dall’accettazione CasaZen trattiene il pagamento fino alla fine del lavoro.",
           "guarantee": "A lavoro finito hai {{window}} per dire «Tutto a posto» o segnalare un problema. Poi il fornitore riceve il suo compenso.",
           "problem": "Se segnali un problema in quel tempo, il pagamento al fornitore si ferma finché CasaZen non decide. Al massimo ti torna il prezzo del fornitore: la garanzia CasaZen non si rimborsa."
-        }
+        },
+        "how": "Come funziona il pagamento"
       }
     },
     "service": {
@@ -31953,8 +32022,8 @@
         "title": "Quando e come?"
       },
       "partners": {
-        "label": "Servizi esterni",
-        "purpose": "Ti mostriamo i servizi esterni per ciò che hai scelto.",
+        "label": "Servizio esterno",
+        "purpose": "Ti mostriamo i servizi esterni che offrono il servizio che hai scelto.",
         "title": "Scegli un servizio esterno"
       },
       "property": {
@@ -32035,7 +32104,7 @@
       "priceOnRequest": "Prezzo su preventivo",
       "services": "Servizio",
       "showEvery": "Mostra tutti gli orari",
-      "slot": "Inizio {{from}} · Fine {{to}}",
+      "slot": "Dalle {{from}} alle {{to}}",
       "slotsCount_one": "Un orario libero {{day}}",
       "slotsCount_other": "{{count}} orari liberi {{day}}",
       "slotsError": "Non riesco a leggere gli orari liberi.",
@@ -32046,7 +32115,14 @@
       "suppliers": "Fornitori per questo lavoro",
       "suppliersError": "Non riesco a caricare i fornitori.",
       "start": "Inizio",
-      "end": "Fine"
+      "end": "Fine",
+      "chosen": "Scelto",
+      "choose": "Scegli",
+      "coverage": {
+        "direct": "Serve direttamente il comune",
+        "radius": "Copre il comune nel suo raggio",
+        "region": "Serve tutta la regione"
+      }
     },
     "checklist": {
       "title": "Cosa deve fare il fornitore",
@@ -36834,7 +36910,7 @@
         "subShown": "Visibili: hai accettato",
         "title": "Indirizzo e contatti"
       },
-      "description": "Rispondi ai clienti e segui ogni lavoro fino alla fine.",
+      "description": "Rispondi ai clienti e segui ogni lavoro fino all'incasso.",
       "empty": {
         "availability": "Imposta la disponibilità",
         "description": "Le richieste dei clienti arrivano qui, con il tempo che hai per rispondere. Servizi e disponibilità sono ciò che le fa arrivare.",
@@ -36903,7 +36979,7 @@
       },
       "list": {
         "columns": {
-          "price": "Compenso netto",
+          "price": "Ricevi",
           "request": "Richiesta",
           "source": "Provenienza",
           "state": "Stato",
@@ -36915,7 +36991,9 @@
         "loadError": "Impossibile caricare le richieste.",
         "nameSearch": "Nessun servizio o comune con «{{text}}»: ecco i clienti con questo nome tra le richieste caricate.",
         "search": "Cerca richieste per servizio, comune o cliente",
-        "searchPlaceholder": "Cerca servizio, comune o cliente"
+        "searchPlaceholder": "Cerca servizio, comune o cliente",
+        "export": "Esporta CSV",
+        "searchShort": "Cerca richiesta"
       },
       "loadError": "Impossibile caricare la richiesta.",
       "loading": "Caricamento della richiesta…",
@@ -37041,16 +37119,16 @@
         "paidAt": "Pagato il",
         "paidOutside": "Incassato fuori da CasaZen",
         "record": {
-          "confirm": "Registra l’incasso",
+          "confirm": "Conferma",
           "customerTold": "Il cliente riceve un avviso: il lavoro risulta pagato.",
           "description": "Il lavoro risulterà pagato anche al cliente.",
           "descriptionOnline": "Questo lavoro si paga in CasaZen. Se il cliente ti ha pagato in un altro modo, segnalalo qui e spiega il motivo.",
           "noCommission": "CasaZen non trattiene nessuna commissione su questo incasso.",
           "noUndo": "Non si può annullare.",
-          "reason": "Motivo",
+          "reason": "Come ti ha pagato il cliente?",
           "reasonHint": "Per esempio: bonifico o contanti.",
           "reasonHintOnline": "Obbligatorio: spiega perché il cliente non ha pagato in CasaZen. Resta nella pratica del pagamento.",
-          "title": "Hai incassato fuori da CasaZen?"
+          "title": "Ho incassato fuori da CasaZen"
         },
         "recordedToast": "Pagamento registrato",
         "remindedToast": "Promemoria inviato al cliente",
@@ -38762,6 +38840,58 @@
           "synonyms": "ai|intelligenza artificiale|bozze|crediti|assistente"
         }
       }
+    },
+    "disputes": {
+      "title": "Contestazioni",
+      "description": "I problemi segnalati dai clienti. Rispondi entro la scadenza: poi decide CasaZen.",
+      "reason": "Cosa segnala",
+      "money": "Ricevi",
+      "held": "Fermi {{amount}}",
+      "insteadOf": "invece di {{amount}}",
+      "reply": "Rispondi",
+      "open": "Apri",
+      "chips": {
+        "tutte": "Tutte",
+        "da-rispondere": "Da rispondere",
+        "in-valutazione": "In valutazione",
+        "chiuse": "Chiuse"
+      },
+      "outcome": {
+        "paid": "Pagata",
+        "partlyPaid": "Pagata in parte",
+        "notPaid": "Non pagata"
+      },
+      "empty": {
+        "title": "Nessuna contestazione",
+        "description": "Se un cliente segnala un problema su un lavoro, lo trovi qui."
+      },
+      "noResults": "Nessuna contestazione in questo elenco",
+      "count_one": "{{count}} contestazione",
+      "count_other": "{{count}} contestazioni",
+      "loadError": "Impossibile caricare le contestazioni"
+    },
+    "state": {
+      "replyToday": "Rispondi entro le {{time}}",
+      "replyBy": "Rispondi entro {{when}}",
+      "replyDispute": "Da rispondere",
+      "underReview": "In valutazione",
+      "refunding": "Rimborso in corso",
+      "partlyPaid": "Pagata in parte",
+      "notPaid": "Non pagata",
+      "paid": "Pagata",
+      "transferWaiting": "Pagamento in attesa",
+      "paymentComing": "Pagamento in arrivo",
+      "toAnswer": "Da rispondere",
+      "backupActive": "Riserva: da accettare",
+      "backupWaiting": "Sei una riserva",
+      "backupAccepted": "Riserva accettata",
+      "waitingCustomer": "In attesa del cliente",
+      "scheduled": "Programmata",
+      "inProgress": "In corso",
+      "toCollect": "Da incassare",
+      "late": "Da incassare · in ritardo",
+      "rejected": "Rifiutata",
+      "cancelled": "Annullata"
     }
   },
   "supplierShowcase": {
@@ -41612,7 +41742,8 @@
       "edit": "Modifica",
       "editField": "Modifica {{field}}",
       "empty": "Non indicato"
-    }
+    },
+    "next": "Avanti"
   },
   "longRentPayments": {
     "title": "Spese condominiali",
@@ -42648,7 +42779,7 @@
     "history": {
       "title": "Movimenti Stripe",
       "payment": "Pagamento e documenti",
-      "charge": "Cliente → CasaZen",
+      "charge": "Addebito sulla carta",
       "direct": "Cliente → Fornitore",
       "receipt": "Ricevuta Stripe",
       "receiptError": "Ricevuta non disponibile. Riprova tra poco.",
@@ -42669,7 +42800,11 @@
       "canceled": "Rimborso annullato",
       "action": "Rimborso da verificare",
       "net": "Spesa netta del cliente",
-      "unavailable": "PDF non disponibile. Riprova tra poco."
+      "unavailable": "PDF non disponibile. Riprova tra poco.",
+      "transfer": "Trasferimento al fornitore",
+      "transferId": "ID trasferimento",
+      "authorized": "Importo bloccato sulla carta",
+      "refund": "Rimborso al cliente"
     },
     "title": "Garanzia CasaZen",
     "total": "Totale",
@@ -43109,7 +43244,7 @@
       "beforeHint": "Serve almeno {{required}} foto di com’era all’arrivo. Ne hai {{count}}.",
       "addBefore": "Aggiungi foto all’arrivo",
       "afterPhotosKind": {
-        "OnSite": "Foto del lavoro finito",
+        "OnSite": "Foto finali",
         "Delivery": "Foto della consegna",
         "Handover": "Foto del mezzo alla consegna",
         "Event": "Foto dell’allestimento",
@@ -43482,7 +43617,9 @@
       "confirmSoon": "Il fornitore conferma a breve.",
       "charge": "L'addebito avviene quando il fornitore accetta.",
       "release": "Se il fornitore rifiuta, l'importo si sblocca sulla carta.",
-      "see": "Vedi il servizio"
+      "see": "Vedi il servizio",
+      "pill": "Pagamento autorizzato",
+      "processingPill": "In conferma"
     }
   },
   "settingsCenter": {
@@ -45238,29 +45375,31 @@
     }
   },
   "quoteRequest": {
-    "title": "Richiedi un intervento",
-    "description": "Chiedi un preventivo al fornitore senza scegliere un servizio: risponde con il prezzo e tu decidi se accettarlo.",
-    "supplier": "Fornitore",
-    "kind": "Tipo di richiesta",
-    "kindQuote": "Richiesta di preventivo",
+    "title": "Richiedi un preventivo",
     "property": "Immobile",
     "chooseProperty": "Scegli l'immobile",
     "category": "Tipo di intervento",
     "chooseCategory": "Scegli il tipo di intervento",
-    "notes": "Cosa serve",
-    "notesHint": "Descrivi il lavoro: il fornitore lo legge per fare il prezzo.",
-    "send": "Invia la richiesta di preventivo",
+    "notes": "Descrivi il lavoro",
+    "send": "Invia la richiesta",
     "errors": {
       "property": "Scegli l'immobile.",
       "category": "Scegli il tipo di intervento.",
-      "notes": "Descrivi cosa serve."
+      "notes": "Scrivi che lavoro serve.",
+      "send": "Impossibile inviare la richiesta. I dati restano nel modulo."
     },
     "sent": {
-      "title": "Richiesta di preventivo inviata",
-      "description": "{{supplier}} riceve la richiesta e risponde con il preventivo: lo trovi negli interventi.",
-      "open": "Vedi l'intervento",
+      "title": "Richiesta inviata a {{supplier}}.",
+      "description": "Quando risponde trovi il preventivo in Interventi.",
+      "open": "Apri Interventi",
       "close": "Chiudi"
-    }
+    },
+    "section": "La richiesta",
+    "from": "Dal",
+    "to": "Al",
+    "datesHint": "Date preferite: il fornitore propone il giorno e l'ora nel preventivo.",
+    "preferred": "Date preferite: dal {{from}} al {{to}}.",
+    "preferredDay": "Data preferita: {{day}}."
   },
   "ownerMonthly": {
     "balances": {
@@ -45423,6 +45562,245 @@
       "Recorded": "Registrato",
       "Scheduled": "Nel file per la banca",
       "Sent": "File scaricato"
+    }
+  },
+  "moneySplit": {
+    "title": "Dove sono i {{amount}}",
+    "preview": "Cosa succede ai {{amount}}",
+    "total": "Totale pagato",
+    "host": {
+      "blocked": "Bloccati sulla tua carta",
+      "held": "Trattenuti da CasaZen",
+      "refunded": "Tornati a te",
+      "supplier": "Al fornitore",
+      "guarantee": "Garanzia CasaZen"
+    },
+    "supplier": {
+      "blocked": "Bloccati sulla carta del cliente",
+      "held": "Trattenuti da CasaZen",
+      "refunded": "Tornati al cliente",
+      "supplier": "A te",
+      "guarantee": "Garanzia CasaZen"
+    },
+    "totalOnly": "Totale"
+  },
+  "desk": {
+    "copy": "Copia {{value}}",
+    "previous": "Precedente",
+    "next": "Successivo",
+    "today": "oggi",
+    "at": "alle",
+    "todayAt": "oggi alle {{time}}",
+    "showAll": "Mostra tutti",
+    "action": "Azione",
+    "nothingToDo": "Niente da fare",
+    "open": "Apri",
+    "listOptions": "Elenco",
+    "movements": "Movimenti",
+    "export": "Esporta",
+    "section": "Sezione",
+    "movement": {
+      "authorized": "Autorizzato",
+      "done": "Riuscito",
+      "pending": "In corso",
+      "failed": "Non riuscito",
+      "canceled": "Annullato",
+      "action": "Da verificare",
+      "planned": "Previsto",
+      "waiting": "In attesa",
+      "toAnswer": "Da rispondere"
+    }
+  },
+  "requestPhotos": {
+    "title": "Foto",
+    "count": "Foto · {{count}}",
+    "yours": "Tua",
+    "supplier": "Fornitore",
+    "customer": "Cliente",
+    "optional": "(facoltative)",
+    "optionalLabel": "Foto facoltative",
+    "add": "Aggiungi foto",
+    "addFailed_one": "{{count}} foto non è stata caricata. Riprova.",
+    "addFailed_other": "{{count}} foto non sono state caricate. Riprova.",
+    "remove": "Togli la foto: {{name}}",
+    "fromCustomer": "Foto del cliente · {{count}}",
+    "chosen_one": "{{count}} foto",
+    "chosen_other": "{{count}} foto",
+    "hint": {
+      "host": "Fino a 5 foto JPEG, PNG o WebP. Aiutano il fornitore a fare il preventivo. Niente persone o documenti.",
+      "supplier": "Fino a 5 foto JPEG, PNG o WebP. Il cliente le vede con il preventivo."
+    },
+    "problem": {
+      "type": "{{name}}: usa una foto JPEG, PNG o WebP.",
+      "size": "{{name}}: la foto supera i 10 MB.",
+      "full": "{{name}}: puoi aggiungere al massimo {{max}} foto."
+    },
+    "notSent_one": "La richiesta è partita, ma {{count}} foto non è stata caricata.",
+    "notSent_other": "La richiesta è partita, ma {{count}} foto non sono state caricate.",
+    "quoteNotSent_one": "{{count}} foto non è stata caricata. Riprova o toglila, poi invia il preventivo.",
+    "quoteNotSent_other": "{{count}} foto non sono state caricate. Riprova o toglile, poi invia il preventivo.",
+    "drop": "Trascinale qui o scegli dal computer",
+    "dropPhone": "Scatta o scegli dalla galleria"
+  },
+  "requestDesk": {
+    "listDone": "Lista completa: {{done}} voci su {{total}}.",
+    "listPartly": "Lista: {{done}} voci su {{total}}.",
+    "before": "Prima",
+    "after": "Dopo",
+    "photo": "Foto {{index}}",
+    "host": {
+      "position": "Intervento {{index}} di {{total}}",
+      "kicker": "Intervento {{code}}",
+      "quoteTitle": "Preventivo",
+      "quoteTotal": "Totale, IVA inclusa",
+      "guarantee": "Garanzia CasaZen",
+      "supplierPrice": "Prezzo del fornitore",
+      "total": "Totale",
+      "supplierNote": "Nota del fornitore: «{{note}}»",
+      "arrival": "Arrivo {{day}}:",
+      "arrivalAt": "Arrivo {{day}} alle {{time}}:",
+      "proof": "La prova del fornitore",
+      "doneAt": "Fatto alle {{time}}",
+      "trusted": "fornitore fidato",
+      "reply": "La risposta del fornitore",
+      "yourReport": "La tua segnalazione",
+      "asks": {
+        "redo": "Chiedi che torni a sistemare.",
+        "partial_refund": "Chiedi un rimborso parziale.",
+        "full_refund": "Chiedi un rimborso totale."
+      },
+      "history": {
+        "quote": "Preventivo ricevuto · {{amount}}",
+        "sent": "Richiesta inviata a {{supplier}}"
+      },
+      "problemReported": {
+        "title": "Aspettiamo la risposta del fornitore",
+        "body": "Ha tempo fino a {{when}}. Intanto il pagamento è fermo.",
+        "bodyNoDate": "Intanto il pagamento è fermo.",
+        "then": "Poi: decide CasaZen, entro {{when}}."
+      },
+      "underReview": {
+        "title": "CasaZen sta decidendo",
+        "body": "Il pagamento resta fermo. Se non decidiamo entro {{when}}, ti tornano {{amount}}.",
+        "bodyNoDate": "Il pagamento resta fermo fino alla decisione."
+      },
+      "refunding": {
+        "title": "CasaZen ti ha dato ragione",
+        "body": "Abbiamo chiesto a Stripe di restituirti {{amount}}. Torna sulla carta usata per pagare.",
+        "then": "Poi: il fornitore riceve il resto."
+      },
+      "refunded": {
+        "title": "Ti sono tornati {{amount}}",
+        "partly": "Hai pagato in tutto {{amount}}. Il fornitore ha ricevuto il resto del suo prezzo.",
+        "full": "È tutto il prezzo del fornitore, che non viene pagato. La garanzia CasaZen di {{amount}} non si rimborsa.",
+        "fullNoGuarantee": "È tutto il prezzo del fornitore, che non viene pagato."
+      },
+      "supplierRight": {
+        "title": "CasaZen ha dato ragione al fornitore",
+        "withdrawn": "Hai ritirato la segnalazione",
+        "body": "L'importo è andato a lui e non c'è un rimborso."
+      },
+      "paid": {
+        "body": "Il fornitore ha ricevuto {{amount}}. Non devi fare altro."
+      },
+      "quote": {
+        "title": "Valuta il preventivo di {{amount}}",
+        "answered": "{{supplier}} ha risposto {{when}}.",
+        "answerBy": "Rispondi entro {{when}}.",
+        "then": "Poi: paghi con Stripe e il fornitore può iniziare.",
+        "thenManual": "Poi: paghi fuori da CasaZen, come concordato con il fornitore."
+      },
+      "authorized": {
+        "title": "Il fornitore deve confermare",
+        "body": "L'importo è bloccato sulla carta, non addebitato. Se rifiuta o annulli, si sblocca.",
+        "then": "Poi: quando conferma, l'importo viene addebitato."
+      },
+      "waiting": {
+        "respondBy": "Ha tempo per rispondere fino a {{when}}."
+      },
+      "taken": {
+        "titleSupplier": "Il fornitore arriva {{day}} alle {{time}}",
+        "title": "{{supplier}} arriva {{day}} alle {{time}}",
+        "held": "L'importo è stato addebitato. Lo trattiene CasaZen, non è ancora del fornitore.",
+        "then": "Poi: il fornitore fa il lavoro e carica la prova."
+      },
+      "toCheck": {
+        "title": "Controlla il lavoro entro {{when}}",
+        "body": "Se qualcosa non va, segnala un problema. Senza segnalazioni il fornitore viene pagato da solo.",
+        "then": "Non devi confermare nulla."
+      },
+      "toPay": {
+        "title": "Paga il servizio con Stripe",
+        "then": "Segui qui il pagamento e le eventuali contestazioni."
+      }
+    },
+    "sentAt": "Inviata {{when}}",
+    "listTimes": "Lista con gli orari: {{done}} voci su {{total}}.",
+    "supplier": {
+      "kicker": "Richiesta {{code}}",
+      "cannot": "Non posso farlo",
+      "openStripe": "Apri Stripe",
+      "resumeStripe": "Riprendi la configurazione",
+      "callClient": "Chiama il cliente",
+      "underReview": "Valuta la segnalazione e la tua risposta. Fino ad allora il pagamento resta fermo.",
+      "asks": {
+        "redo": "Chiede che torni a sistemare.",
+        "partial_refund": "Chiede un rimborso parziale.",
+        "full_refund": "Chiede un rimborso totale."
+      },
+      "pay": {
+        "title": "Il tuo compenso",
+        "customerTotal": "Totale pagato dal cliente"
+      },
+      "movement": {
+        "paid": "Pagati dal cliente a CasaZen",
+        "transfer": "Trasferimento sul tuo conto Stripe",
+        "retry": "Quando il conto può riceverli",
+        "from": "dal {{when}}"
+      },
+      "reported": {
+        "title": "{{client}} ha segnalato un problema",
+        "body": "Hai tempo fino a {{when}}. Se non rispondi, decide comunque CasaZen.",
+        "bodyToday": "Hai tempo fino alle {{time}}. Se non rispondi, decide comunque CasaZen."
+      },
+      "refunding": {
+        "title": "CasaZen ha dato ragione al cliente",
+        "body": "Stripe sta restituendo {{amount}} al cliente. Il resto del tuo prezzo arriva subito dopo."
+      },
+      "partlyPaid": {
+        "title": "Ricevi {{amount}} invece di {{of}}",
+        "body": "CasaZen ha deciso a favore del cliente: a lui tornano {{amount}}, tolti dal tuo compenso."
+      },
+      "notPaid": {
+        "title": "Per questo lavoro non ricevi un pagamento",
+        "body": "CasaZen ha dato ragione al cliente: gli tornano i {{amount}} del tuo prezzo.",
+        "then": "La decisione resta nello storico della contestazione."
+      },
+      "transferWaiting": {
+        "title": "Completa il conto Stripe per ricevere {{amount}}",
+        "body": "I soldi sono al sicuro da CasaZen. Li inviamo appena il conto può riceverli."
+      },
+      "paymentComing": {
+        "title": "Ricevi {{amount}} dopo {{when}}",
+        "titleNoDate": "Ricevi {{amount}} dopo il controllo del cliente",
+        "body": "Il cliente ha {{window}} per segnalare un problema. Se non lo fa, il pagamento parte da solo."
+      },
+      "paid": {
+        "title": "Hai ricevuto {{amount}}",
+        "body": "L'importo è sul tuo conto Stripe. Il versamento in banca segue i tempi di Stripe.",
+        "right": "CasaZen ha deciso a tuo favore",
+        "withdrawn": "Il cliente ha ritirato la segnalazione",
+        "received": "Hai ricevuto {{amount}}. L'importo è sul tuo conto Stripe."
+      },
+      "toAnswer": {
+        "title": "Rispondi entro {{when}}",
+        "authorized": "Il cliente ha già autorizzato il pagamento: se accetti, i soldi sono al sicuro."
+      },
+      "scheduled": {
+        "title": "Il lavoro è tuo: {{day}} alle {{time}}",
+        "held": "Il cliente ha pagato. CasaZen trattiene l'importo fino a dopo il lavoro.",
+        "then": "Poi: completa la lista e carica le foto."
+      }
     }
   },
   "guidedPath": {

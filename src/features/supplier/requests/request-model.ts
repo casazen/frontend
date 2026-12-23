@@ -149,6 +149,11 @@ const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 const SHORT_DAY: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
 const LONG_DAY: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 
+/** The request on one line under the title of a window: the job, the place, the day. */
+export function aboutRequest(request: Pick<SupplierServiceRequest, 'serviceName' | 'category' | 'propertyName' | 'scheduledStart'>, t: Translate, language: string, when: (iso: string, language: string) => string): string {
+  return [requestTitle(request, t), request.propertyName, request.scheduledStart ? when(request.scheduledStart, language) : null].filter(Boolean).join(' · ');
+}
+
 export function workMinutes(start?: string | null, end?: string | null): number | null {
   if (!start || !end) return null;
   const ms = Date.parse(end) - Date.parse(start);
