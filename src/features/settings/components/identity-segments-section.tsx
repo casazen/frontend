@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { SettingsTable } from '@/features/settings-center/components/settings-table';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,7 +16,6 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
-import { cn } from '@/lib/utils';
 import { useProperties } from '@/queries/use-properties';
 import {
   IDENTITY_SEGMENT_MODES,
@@ -35,68 +36,7 @@ function segmentName(segment: IdentitySegment, formats: IdentitySegments['format
   return [segment.propertyName ?? t('biometricSettings.segments.allProperties'), segmentFormatLabel(formats, segment.formatId), channelLabel(segment.channel, t)].join(' · ');
 }
 
-interface ModeChoiceProps {
-  segment: IdentitySegment;
-  name: string;
-  busy: boolean;
-  picked: IdentitySegmentMode | null;
-  onPick: (mode: IdentitySegmentMode) => void;
-  onApply: () => void;
-}
-
-function ModeChoice({ segment, name, busy, picked, onPick, onApply }: ModeChoiceProps) {
-  const { t } = useTranslation();
-  const hintId = useId();
-  const current = segmentModeOf(segment.mode);
-  const selected = picked ?? current;
-
-  return (
-    <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="sr-only">{t('biometricSettings.segments.mode.legend', { name })}</legend>
-      <span aria-hidden="true" className="mb-1 block text-xs font-medium text-foreground/70">
-        {t('biometricSettings.segments.modeLabel')}
-      </span>
-      <div className="flex flex-wrap items-center gap-2">
-        {IDENTITY_SEGMENT_MODES.map((mode) => {
-          const unavailable = mode === 'automatic' && !segment.qualified;
-          return (
-            <label
-              key={mode}
-              className={cn(
-                'relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm font-medium transition-colors hover:bg-muted/40',
-                'has-checked:bg-primary/5 has-checked:ring-2 has-checked:ring-primary',
-                'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-                'has-disabled:cursor-not-allowed has-disabled:opacity-60 has-disabled:hover:bg-background',
-              )}
-            >
-              <input
-                type="radio"
-                name={`identity-segment-mode-${segment.id}`}
-                value={mode}
-                checked={selected === mode}
-                disabled={busy || unavailable}
-                aria-describedby={unavailable ? hintId : undefined}
-                onChange={() => onPick(mode)}
-                className="size-4 accent-primary"
-              />
-              {t(segmentModeKey(mode))}
-            </label>
-          );
-        })}
-        {picked !== null && picked !== current && (
-          <Button type="button" className="min-h-11" disabled={busy} onClick={onApply} data-testid="identity-segment-apply">
-            {t('biometricSettings.segments.apply')}
-          </Button>
-        )}
-      </div>
-      {!segment.qualified && (
-        <p id={hintId} className="mt-1 text-xs text-foreground/70">
-          {t('biometricSettings.segments.automaticNeedsQualification')}
-        </p>
-      )}
-    </fieldset>
-  );
-}
+const qualificationNoteId = (segment: IdentitySegment) => `identity-segment-note-${segment.id}`;
 
 interface SegmentRowProps {
   segment: IdentitySegment;
@@ -108,56 +48,62 @@ interface SegmentRowProps {
   onApply: (segment: IdentitySegment) => void;
 }
 
-function SegmentRow({ segment, formats, busy, failure, picked, onPick, onApply }: SegmentRowProps) {
+function SegmentMode({ segment, formats, busy, picked, onPick, onApply }: Omit<SegmentRowProps, 'failure'>) {
+  const { t } = useTranslation();
+  const current = segmentModeOf(segment.mode);
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-segment-id={segment.id} data-mode={current}>
+      <Select
+        aria-label={t('biometricSettings.segments.mode.legend', { name: segmentName(segment, formats, t) })}
+        aria-describedby={segment.qualified ? undefined : qualificationNoteId(segment)}
+        className="w-auto min-w-40"
+        value={picked ?? current}
+        disabled={busy}
+        onChange={(event) => onPick(segment, event.target.value as IdentitySegmentMode)}
+        data-testid="identity-segment-mode"
+      >
+        {IDENTITY_SEGMENT_MODES.map((mode) => (
+          <option key={mode} value={mode} disabled={mode === 'automatic' && !segment.qualified}>{t(segmentModeKey(mode))}</option>
+        ))}
+      </Select>
+      <Button type="button" variant="outline" disabled={busy || picked === null || picked === current} onClick={() => onApply(segment)} data-testid="identity-segment-apply">
+        {t('biometricSettings.segments.apply')}
+      </Button>
+    </div>
+  );
+}
+
+function SegmentState({ segment, failure }: Pick<SegmentRowProps, 'segment' | 'failure'>) {
   const { t } = useTranslation();
   const mode = segmentModeOf(segment.mode);
-  const name = segmentName(segment, formats, t);
-  const notApproving = mode === 'automatic' && !segment.autoApprovalAllowed;
-
   return (
-    <li className="space-y-3 rounded-xl border p-4" data-testid="identity-segment" data-mode={mode} data-segment-id={segment.id}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="break-words font-medium" data-testid="identity-segment-property">
-            {segment.propertyName ?? t('biometricSettings.segments.allProperties')}
-          </p>
-          <p className="break-words text-sm text-foreground/70" data-testid="identity-segment-kind">
-            {segmentFormatLabel(formats, segment.formatId)} · {channelLabel(segment.channel, t)}
-          </p>
-        </div>
-        <Badge variant={mode === 'automatic' ? 'success' : mode === 'suspended' ? 'warning' : 'secondary'} data-testid="identity-segment-mode">
-          {t(segmentModeKey(mode))}
-        </Badge>
+    <div className="min-w-0 space-y-1 text-sm text-muted-foreground">
+      <div data-testid="identity-segment-qualification" data-qualified={segment.qualified ? 'true' : 'false'}>
+        {segment.qualified ? (
+          <Badge variant="success">
+            {segment.qualifiedPolicyVersion ? t('biometricSettings.segments.qualifiedFor', { version: segment.qualifiedPolicyVersion }) : t('biometricSettings.segments.qualified')}
+          </Badge>
+        ) : (
+          t(segmentReasonKey(segment.qualificationReason ?? 'segment_not_qualified'))
+        )}
       </div>
-
-      <p className="text-sm" data-testid="identity-segment-qualification" data-qualified={segment.qualified ? 'true' : 'false'}>
-        {segment.qualified
-          ? segment.qualifiedPolicyVersion
-            ? t('biometricSettings.segments.qualifiedFor', { version: segment.qualifiedPolicyVersion })
-            : t('biometricSettings.segments.qualified')
-          : t(segmentReasonKey(segment.qualificationReason ?? 'segment_not_qualified'))}
-      </p>
-
-      {notApproving && (
-        <p className="text-sm text-foreground/70" data-testid="identity-segment-not-approving">
+      {!segment.qualified && <p id={qualificationNoteId(segment)} className="text-xs">{t('biometricSettings.segments.automaticNeedsQualification')}</p>}
+      {mode === 'automatic' && !segment.autoApprovalAllowed && (
+        <p data-testid="identity-segment-not-approving">
           {t('biometricSettings.segments.notApproving')} {segment.autoApprovalReason ? t(segmentReasonKey(segment.autoApprovalReason)) : null}
         </p>
       )}
-
       {mode === 'suspended' && segment.suspendedReason && (
-        <p className="break-words text-sm" data-testid="identity-segment-suspended-reason">
+        <p className="break-words" data-testid="identity-segment-suspended-reason">
           {t('biometricSettings.segments.suspendedReason', { reason: segment.suspendedReason })}
         </p>
       )}
-
-      <ModeChoice segment={segment} name={name} busy={busy} picked={picked} onPick={(chosen) => onPick(segment, chosen)} onApply={() => onApply(segment)} />
-
       {failure !== null && (
         <Alert variant="danger" data-testid="identity-segment-error">
           {getProblemMessage(failure, t) ?? t('biometricSettings.segments.saveFailed')}
         </Alert>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -300,7 +246,7 @@ function AddSegment({ overview, busy }: AddSegmentProps) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border p-4" data-testid="identity-segment-form">
       <div className="space-y-1">
-        <h4 className="text-sm font-semibold">{t('biometricSettings.segments.add.title')}</h4>
+        <h3 className="text-sm font-semibold">{t('biometricSettings.segments.add.title')}</h3>
         <p className="text-sm text-foreground/70">{t('biometricSettings.segments.add.hint')}</p>
       </div>
 
@@ -377,16 +323,14 @@ export function IdentitySegmentsSection() {
   const busy = useBiometricCardBusy();
   const [picks, setPicks] = useState<Readonly<Record<string, IdentitySegmentMode>>>({});
   const [confirming, setConfirming] = useState<{ segment: IdentitySegment; mode: 'automatic' | 'suspended'; name: string } | null>(null);
-  const titleId = useId();
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const focusAfter = useRef<string | null>(null);
 
   useEffect(() => {
     const id = focusAfter.current;
     if (id === null || busy) return;
     focusAfter.current = null;
-    const row = Array.from(list.current?.children ?? []).find((child) => child.getAttribute('data-segment-id') === id);
-    row?.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.focus();
+    list.current?.querySelector<HTMLSelectElement>(`[data-segment-id="${CSS.escape(id)}"] select`)?.focus();
   });
 
   if (!available) return null;
@@ -431,13 +375,8 @@ export function IdentitySegmentsSection() {
   };
 
   return (
-    <section className="space-y-4 border-t pt-4" aria-labelledby={titleId} data-testid="identity-segments-section">
-      <div className="space-y-1">
-        <h3 id={titleId} className="text-sm font-semibold">
-          {t('biometricSettings.segments.title')}
-        </h3>
-        <p className="max-w-prose text-sm text-foreground/70">{t('biometricSettings.segments.description')}</p>
-      </div>
+    <div ref={list}>
+    <SettingsCard title={t('biometricSettings.segments.title')} description={t('biometricSettings.segments.description')} testId="identity-segments-section">
 
       {segments.isError ? (
         <Alert
@@ -476,20 +415,25 @@ export function IdentitySegmentsSection() {
               {t('biometricSettings.segments.empty')}
             </p>
           ) : (
-            <ul ref={list} className="space-y-3">
-              {overview.segments.map((segment) => (
-                <SegmentRow
-                  key={segment.id}
-                  segment={segment}
-                  formats={overview.formats}
-                  busy={busy}
-                  failure={setMode.isError && setMode.variables?.id === segment.id ? setMode.error : null}
-                  picked={picks[segment.id] ?? null}
-                  onPick={pick}
-                  onApply={apply}
-                />
-              ))}
-            </ul>
+            <SettingsTable
+              label={t('biometricSettings.segments.title')}
+              rows={overview.segments}
+              rowKey={(segment) => segment.id}
+              rowTestId={() => 'identity-segment'}
+              columns={[
+                { id: 'segment', label: t('biometricSettings.segments.columns.segment'), render: (segment) => segmentName(segment, overview.formats, t) },
+                {
+                  id: 'mode',
+                  label: t('biometricSettings.segments.modeLabel'),
+                  render: (segment) => <SegmentMode segment={segment} formats={overview.formats} busy={busy} picked={picks[segment.id] ?? null} onPick={pick} onApply={apply} />,
+                },
+                {
+                  id: 'state',
+                  label: t('biometricSettings.segments.columns.state'),
+                  render: (segment) => <SegmentState segment={segment} failure={setMode.isError && setMode.variables?.id === segment.id ? setMode.error : null} />,
+                },
+              ]}
+            />
           )}
 
           <AddSegment overview={overview} busy={busy} />
@@ -502,6 +446,7 @@ export function IdentitySegmentsSection() {
 
       {confirming?.mode === 'suspended' && <SuspendDialog key={confirming.segment.id} segment={confirming.segment} name={confirming.name} onClose={closeConfirmation} />}
       {confirming?.mode === 'automatic' && <AutomaticDialog key={confirming.segment.id} segment={confirming.segment} name={confirming.name} onClose={closeConfirmation} />}
-    </section>
+    </SettingsCard>
+    </div>
   );
 }

@@ -17,9 +17,9 @@ export function WorkspaceViewLink() {
   const viewKey = workspaceViewKey(user.id, org?.id ?? null, area);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="block w-full rounded-lg px-2 py-2 text-start text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" onClick={() => setOpen(true)} className="block w-full px-4 py-2.5 text-start text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         <span className="block font-semibold">{t('settingsCenter.personal.workspace')}</span>
-        <span className="block text-muted-foreground">{t('settingsCenter.personal.workspaceHint')}</span>
+        <span className="block text-xs text-muted-foreground">{t('settingsCenter.personal.workspaceHint')}</span>
       </button>
       {open && <WorkspaceViewDialog key={viewKey} viewKey={viewKey} contextKey={area} onClose={() => setOpen(false)} />}
     </>

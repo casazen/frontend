@@ -22,6 +22,7 @@ import { PlatformPanelFooter } from '@/features/admin/components/platform-panel-
 import { invoiceKind, invoiceOrigin, STATE_FILTERS, stateQuery } from '@/features/admin/lib/platform-invoice';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, todayInRome, utcStayDate } from '@/lib/stay-dates';
+import { cn } from '@/lib/utils';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
 import { billMoney } from './bill-money';
 import { PilotPreview, PlatformFiscalDetail, SaveXml } from './platform-bill-detail';
@@ -263,9 +264,10 @@ function Registry({ scope, orgKey }: { scope: 'customer' | 'supplier'; orgKey: s
     gcTime: 0,
     refetchOnMount: 'always',
   });
+  const customer = scope === 'customer';
   return (
-    <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 [overflow-wrap:anywhere] sm:p-6">
-      <h2 className="flex items-center gap-2 text-xl font-semibold">
+    <section className={cn('min-w-0 border bg-card [overflow-wrap:anywhere]', customer ? 'space-y-3 rounded-lg px-4 pb-4 sm:px-5' : 'space-y-4 rounded-xl p-4 sm:p-6')}>
+      <h2 className={cn('flex items-center gap-2', customer ? '-mx-4 border-b px-4 py-3.5 text-base font-semibold sm:-mx-5 sm:px-5' : 'text-xl font-semibold')}>
         <FileText aria-hidden size={20} />
         {t(scope === 'supplier' ? 'platformFiscal.supplierInvoices' : 'platformFiscal.mine')}
       </h2>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { propertyDeleteBlock } from '@/lib/property-delete-block';
 import type { LeaseSummary, Property } from '@/types';
 import type { OrgMember } from '@/types/org-team.types';
-import { accountPropertyRows, candidatesFor, reachesProperty } from '../account-properties-model';
+import { completenessOf, accountPropertyRows, candidatesFor, reachesProperty } from '../account-properties-model';
 
 const property = (over: Partial<Property> = {}): Property =>
   ({ id: 'p1', name: 'Casa', city: 'Roma', cinCode: null, photoUrls: [], nightlyRate: 0, isPaused: false, complianceStatus: 'Pending', rentalMode: 'Short', ...over }) as Property;
@@ -78,5 +78,13 @@ describe('propertyDeleteBlock', () => {
     expect(propertyDeleteBlock(conflict('property_has_active_leases'))).toBe('leases');
     expect(propertyDeleteBlock(conflict('duplicate_property_address'))).toBeNull();
     expect(propertyDeleteBlock(new Error('boom'))).toBeNull();
+  });
+});
+
+describe('completenessOf', () => {
+  it('counts the items of the record, not the confirmation of the activation', () => {
+    expect(completenessOf([])).toBe(100);
+    expect(completenessOf([{ code: 'activation_not_confirmed', blocking: true }])).toBe(100);
+    expect(completenessOf([{ code: 'photos', blocking: false }, { code: 'calendar', blocking: false }])).toBe(67);
   });
 });

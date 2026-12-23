@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Send, ShieldAlert } from 'lucide-react';
+import { SettingsCard } from '@/components/shared/settings-card';
+import { SheetSaveBar } from '@/features/settings-center/property-sheet/sheet-save-bar';
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -114,7 +115,7 @@ function Checklist({ legend, help, names, selected, label, disabled, onChange, t
     <fieldset className="min-w-0 space-y-2" disabled={disabled} data-testid={testId}>
       <legend className="text-sm font-medium leading-snug">{legend}</legend>
       <p className="break-words text-sm text-foreground/70">{help}</p>
-      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 xl:grid-cols-3">
         {names.map((name) => (
           <label key={name} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
             <Checkbox checked={selected.includes(name)} onCheckedChange={(checked) => onChange(toggled(selected, name, checked === true))} data-testid={`${testId}-${name}`} />
@@ -133,6 +134,17 @@ interface RulesFieldsFormProps {
   autoSendOffered: boolean;
 }
 
+const CHANGE_LABELS: readonly [string, readonly (keyof RulesFields)[]][] = [
+  ['assistant.rules.enabled.label', ['enabled']],
+  ['assistant.autoSend.title', ['autoSend', 'threshold']],
+  ['assistant.rules.tone.label', ['tone']],
+  ['assistant.rules.languages.label', ['languages']],
+  ['assistant.rules.signature.label', ['signature']],
+  ['assistant.rules.hours.label', ['anyTime', 'hoursFrom', 'hoursTo']],
+  ['assistant.rules.allowedTopics.label', ['allowedTopics']],
+  ['assistant.rules.forbiddenTopics.label', ['forbiddenTopics']],
+];
+
 function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsFormProps) {
   const { t, i18n } = useTranslation();
   const initial = fieldsOf(rules);
@@ -140,15 +152,20 @@ function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsF
   const [attempted, setAttempted] = useState(false);
 
   const problems = problemsOf(fields, autoSendOffered);
-  const dirty = JSON.stringify(fields) !== JSON.stringify(initial);
+  const changes = CHANGE_LABELS
+    .filter(([, keys]) => keys.some((key) => JSON.stringify(fields[key]) !== JSON.stringify(initial[key])))
+    .map(([label]) => t(label));
   const shown = attempted ? problems : {};
   const update = (patch: Partial<RulesFields>) => setFields((current) => ({ ...current, ...patch }));
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     setAttempted(true);
     if (!canEdit || Object.keys(problems).length > 0) return;
     save.mutate({ request: requestOf(fields, rules, autoSendOffered), base: rules });
+  };
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    submit();
   };
 
   const tones: Record<AssistantTone, string> = {
@@ -158,14 +175,15 @@ function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsF
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="min-w-0 space-y-6" data-testid="assistant-rules-form">
+    <form onSubmit={handleSubmit} noValidate className="min-w-0 space-y-4" data-testid="assistant-rules-form">
       {!canEdit ? (
         <Alert variant="info" role="status" icon={ShieldAlert} data-testid="assistant-rules-read-only">
           {t('assistant.readOnly.rules')}
         </Alert>
       ) : null}
 
-      <fieldset className="min-w-0 space-y-6" disabled={!canEdit}>
+      <fieldset className="min-w-0 space-y-4" disabled={!canEdit}>
+      <SettingsCard title={t('assistant.rules.cards.general')} bodyClassName="space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <Label htmlFor="assistant-enabled">{t('assistant.rules.enabled.label')}</Label>
@@ -183,8 +201,8 @@ function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsF
         </div>
 
         {autoSendOffered ? (
-          <fieldset className="min-w-0 space-y-3 rounded-lg border p-4" data-testid="assistant-auto-send">
-            <legend className="px-1 text-sm font-medium leading-snug">{t('assistant.autoSend.title')}</legend>
+          <fieldset className="min-w-0 space-y-3 border-t pt-4" data-testid="assistant-auto-send">
+            <legend className="sr-only">{t('assistant.autoSend.title')}</legend>
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 space-y-1">
                 <Label htmlFor="assistant-auto-send">{t('assistant.autoSend.label')}</Label>
@@ -282,6 +300,8 @@ function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsF
           ) : null}
         </fieldset>
 
+      </SettingsCard>
+      <SettingsCard title={t('assistant.rules.cards.topics')} bodyClassName="space-y-5">
         <Checklist
           legend={t('assistant.rules.allowedTopics.label')}
           help={fields.allowedTopics.length === 0 ? t('assistant.rules.allowedTopics.none') : t('assistant.rules.allowedTopics.some')}
@@ -303,20 +323,17 @@ function RulesFieldsForm({ rules, canEdit, save, autoSendOffered }: RulesFieldsF
           onChange={(forbiddenTopics) => update({ forbiddenTopics })}
           testId="assistant-forbidden-topics"
         />
+      </SettingsCard>
       </fieldset>
 
-      {save.isError ? (
-        <Alert variant="danger" role="alert" data-testid="assistant-rules-save-error">
-          {assistantProblemMessage(save.error, t) ?? t('assistant.rules.saveFailed')}
-        </Alert>
-      ) : null}
-
       {canEdit ? (
-        <div>
-          <Button type="submit" className="min-h-11 w-full sm:w-auto" loading={save.isPending} disabled={!dirty} data-testid="assistant-rules-save">
-            {t('assistant.rules.save')}
-          </Button>
-        </div>
+        <SheetSaveBar
+          changes={changes}
+          saving={save.isPending}
+          onCancel={() => { save.reset(); setFields(initial); setAttempted(false); }}
+          onSave={submit}
+          error={save.isError ? assistantProblemMessage(save.error, t) ?? t('assistant.rules.saveFailed') : null}
+        />
       ) : null}
     </form>
   );

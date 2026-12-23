@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SettingsCard } from '@/components/shared/settings-card';
 import { Select } from '@/components/ui/select';
 import { Field } from '@/components/ui/field';
 import { OwnerMandateSection } from '@/features/owners/components/owner-mandate-form';
@@ -14,7 +15,8 @@ export function AgencyMandates() {
   const [target, setTarget] = useState('');
   const { date } = useOwnerFormat();
   const owners = useOwnerNames();
-  const ownerId = owners.data?.find((row) => row.id === chosen)?.id;
+  const owner = owners.data?.find((row) => row.id === chosen);
+  const ownerId = owner?.id;
   const profiles = useFiscalProfiles(ownerId);
   const scopes = useMandateOwnerships(ownerId);
   const ownership = scopes.data?.find((scope) => scope.id === target);
@@ -23,10 +25,12 @@ export function AgencyMandates() {
 
   if (owners.isError) return <OwnerAccountingError title={t('ownerMandate.loadError')} error={owners.error} onRetry={() => void owners.refetch()} />;
   if (!owners.data) return <p role="status">{t('ownerMandate.loading')}</p>;
-  if (!owners.data.length) return <p>{t('ownerMandate.clause.empty')}</p>;
+  if (!owners.data.length) return <SettingsCard title={t('ownerMandate.clause.cardTitle')}><p className="text-sm">{t('ownerMandate.clause.empty')}</p></SettingsCard>;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+    <SettingsCard title={owner ? t('ownerMandate.clause.of', { name: `${owner.firstName} ${owner.lastName}` }) : t('ownerMandate.clause.cardTitle')}>
+      <div className="grid items-start gap-4 sm:grid-cols-2">
       <Field label={t('ownerMandate.clause.owner')}>
         <Select value={ownerId ?? ''} onChange={(event) => { setChosen(event.target.value); setTarget(''); }} data-testid="mandate-owner">
           <option value="">{t('ownerMandate.clause.choose')}</option>
@@ -35,9 +39,7 @@ export function AgencyMandates() {
           ))}
         </Select>
       </Field>
-      {ownerId && scopes.isError && <OwnerAccountingError title={t('ownerMandate.loadError')} error={scopes.error} onRetry={() => void scopes.refetch()} />}
-      {ownerId && !scopes.isError && !scopes.data && <p role="status">{t('ownerMandate.loading')}</p>}
-      {ownerId && !scopes.isError && scopes.data && <>
+      {ownerId && !scopes.isError && scopes.data && (
         <Field label={t('ownerMandate.scope.label')} hint={t(ownership ? 'ownerMandate.scope.priority' : 'ownerMandate.scope.fallback')}>
           <Select value={target} onChange={(event) => setTarget(event.target.value)} data-testid="mandate-ownership">
             <option value="">{t('ownerMandate.scope.general')}</option>
@@ -48,6 +50,12 @@ export function AgencyMandates() {
             ))}
           </Select>
         </Field>
+      )}
+      </div>
+    </SettingsCard>
+      {ownerId && scopes.isError && <OwnerAccountingError title={t('ownerMandate.loadError')} error={scopes.error} onRetry={() => void scopes.refetch()} />}
+      {ownerId && !scopes.isError && !scopes.data && <p role="status">{t('ownerMandate.loading')}</p>}
+      {ownerId && !scopes.isError && scopes.data && <>
         {target && !ownership ? <p role="alert">{t('ownerMandate.scope.unavailable')}</p> : profiles.isError
           ? <OwnerAccountingError title={t('ownerMandate.loadError')} error={profiles.error} onRetry={() => void profiles.refetch()} />
           : profiles.data

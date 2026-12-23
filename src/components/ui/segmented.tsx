@@ -22,6 +22,7 @@ export function Segmented<T extends string>({ label, options, value, onValueChan
   return (
     <div
       role="group"
+      data-ui-segmented=""
       aria-label={label}
       data-testid={testId}
       className={cn('inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-1 [scrollbar-width:none]', className)}

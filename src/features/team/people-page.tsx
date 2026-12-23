@@ -2,22 +2,28 @@ import { useEffect } from 'react';
 import { DETAIL_PARAM, searchWithDetail } from '@/lib/detail-address';
 import { PERSON_DRAWER_KIND } from './person-drawer';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
-import { UserPlus } from 'lucide-react';
+import { Info, ShieldCheck, UserPlus } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { Button } from '@/components/ui/button';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useWorkspace } from '@/hooks/use-workspace';
+import { reachableEntry } from '../account/account-home-model';
 import { usePeopleList } from './people-list';
 import { usePeopleRows } from './people-rows';
-import { manageInvitesPath, ACCOUNT_INVITE_PATH, ACCOUNT_ROLES_PATH } from './team-paths';
+import { manageInvitesPath, ACCOUNT_ACTIVITIES_PATH, ACCOUNT_INVITE_PATH, ACCOUNT_ROLES_PATH } from './team-paths';
 
 export function PeoplePage() {
   const { t } = useTranslation();
   const [search, setSearch] = useSearchParams();
   const viewsScope = useListViewsScope();
   const { seats, rows, readyForShortcut, isRefreshing, isLoading, isError, error, refetch, invitationsFailed, refetchInvitations } = usePeopleRows({ fresh: true });
+  const { contexts, hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const activities = flags.agencyTier ? reachableEntry([ACCOUNT_ACTIVITIES_PATH], { contexts, hasPermission }) : undefined;
   const list = usePeopleList(seats);
   useEffect(() => {
     if (search.get('openPending') !== '1' || isLoading || isRefreshing) return;
@@ -39,19 +45,31 @@ export function PeoplePage() {
     <div className="min-w-0 space-y-4 [&_[data-testid=list-chips]]:gap-2.5 [&_[data-testid=list-chips]_button]:min-h-11" data-testid="people-page">
       <PageHeader
         title={t('team.title')}
-        description={seats ? undefined : t('team.description')}
+        description={t('team.description')}
         crumbs="auto"
+        sectionTabs={false}
+        action={
+          <Button asChild variant="outline">
+            <Link to={ACCOUNT_ROLES_PATH} data-testid="people-roles"><ShieldCheck aria-hidden="true" className="size-4" />{t('team.roles.title')}</Link>
+          </Button>
+        }
         primary={primary}
-        secondary={[{ label: t('team.roles.title'), to: ACCOUNT_ROLES_PATH, testId: 'people-roles' }]}
+        secondary={activities ? [{ label: t('nav.staffActivities'), to: activities.path, testId: 'people-activities' }] : undefined}
       />
 
       {seats && !isError && (
-        <section className="border-y py-3" aria-label={t('team.title')}>
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <strong>{t(seats.unlimited ? 'teamView.unlimited' : 'teamView.reserved', { used: seats.used, max: seats.max })}</strong>
-            {!seats.canInvite && <span className="text-sm font-medium">{t('teamView.full')}</span>}
+        <section className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2" aria-label={t('team.seatsLabel')}>
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('team.seatsLabel')}</span>
+              <strong className="tabular-nums">{seats.unlimited ? seats.used : `${seats.used} / ${seats.max}`}</strong>
+              <span className="text-muted-foreground">· {seats.unlimited ? t('team.seatsUnlimited') : seats.canInvite ? t('team.seatsLeft', { count: seats.available }) : t('teamView.full')}</span>
+            </p>
+            <p className="text-xs text-muted-foreground">{t('teamView.seatNote')}</p>
           </div>
-          <p className="text-sm text-muted-foreground">{t('teamView.seatNote')}</p>
+          <p className="flex max-w-full items-start gap-2 rounded-md border border-info-border bg-info-soft px-3 py-2 text-xs text-info-foreground">
+            <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />{t('team.ownerNote')}
+          </p>
         </section>
       )}
 

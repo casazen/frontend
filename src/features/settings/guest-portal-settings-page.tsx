@@ -15,14 +15,12 @@ export function GuestPortalSettingsPage() {
     <AppShell>
       <div className="workspace-page space-y-5">
         <PageHeader title={t('guestPortal.setup.title')} crumbs="auto" />
-        <div className="max-w-4xl">
           <PropertySetupSelection
             initialPropertyId={params.get('propertyId') ?? undefined}
             initialStep={params.get('step') ?? undefined}
             focusField={params.get('field') ?? undefined}
             visibleSteps={PORTAL_SETTINGS_STEPS}
           />
-        </div>
       </div>
     </AppShell>
   );

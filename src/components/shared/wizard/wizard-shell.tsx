@@ -19,6 +19,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Stepper } from "@/components/ui/stepper";
+import { StepChips } from "./step-chips";
 import { SaveIndicator } from "@/components/shared/save-indicator";
 import { WizardConflictDialog } from "@/components/shared/wizard-conflict-dialog";
 import { FROM_WIDE_QUERY, useMediaQuery } from "@/hooks/use-media-query";
@@ -137,6 +138,8 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
    * screen, where the last step has the summary.
    */
   aside?: (stepId: string) => React.ReactNode;
+  /** `cards` draws the steps as chips over the card of the step, the buttons under it and `aside` in a column beside, from `lg`. */
+  layout?: "page" | "cards";
   /** `desk`: one card with the title on top, the steps on a line under it and choices that start with their radio. */
   look?: "desk";
   testIds?: Partial<WizardTestIds>;
@@ -249,6 +252,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   belowFooter,
   navigationDisabled,
   aside,
+  layout = "page",
   look,
   testIds,
   className,
@@ -483,14 +487,17 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const showSummary = failedStepId === step.id && problems.length > 0;
   const finishMessage = finishError ? (getProblemMessage(finishError, t) ?? finishFailedMessage ?? t("wizard.errors.finishFailed")) : null;
   const stepperSteps = steps.map(({ id: stepId, label }) => ({ id: stepId, label }));
+  const cards = layout === "cards";
   const selectStep = navigationDisabled ? undefined : (index: number) => goTo(steps[index].id);
 
   const desk = look === "desk";
   const button = desk ? cn(BUTTON, "text-[13px] max-md:min-h-12 max-md:flex-1 max-md:basis-0 max-md:text-sm md:min-h-9! md:h-9! md:px-3 md:py-1 pointer-coarse:min-h-11!") : BUTTON;
 
   const flow = (
-    <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", wide && WIDE_COLUMNS, className)}>
-      <div data-guide="wizard" className={cn("min-w-0 text-card-foreground md:rounded-lg md:border md:bg-card", !desk && "rounded-lg border bg-card")}>
+    <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", cards ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : wide && WIDE_COLUMNS, className)}>
+      <div className={cn(cards && "min-w-0 space-y-3")}>
+      {cards && <StepChips steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
+      <div data-guide="wizard" className={cn("min-w-0 text-card-foreground", desk ? "md:rounded-lg md:border md:bg-card" : !cards && "rounded-lg border bg-card")}>
         {showResume && draft.restored && (
           <Alert
             variant="info"
@@ -524,7 +531,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </Alert>
         )}
 
-        {desk ? (
+        {cards ? null : desk ? (
           <div className="flex flex-col-reverse gap-3 md:flex-col md:pt-4 md:gap-4 md:px-5">
             <div className="flex items-center gap-3 md:-mx-5 md:border-b md:border-muted md:px-5 md:pb-4">
               <h2 id={titleId} ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 wrap-break-word text-[22px] font-bold leading-snug tracking-tight outline-none md:text-base md:font-semibold md:tracking-normal">
@@ -547,14 +554,14 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
 
         {desk ? (
           step.purpose ? <p className="pb-3 pt-1 text-[13px] text-muted-foreground md:px-5 md:pb-4 md:pt-4">{step.purpose}</p> : <div className="h-4" />
-        ) : <div className="min-w-0 space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8">
+        ) : <div className={cn("min-w-0", cards ? "space-y-1 rounded-t-lg border bg-card px-4 py-3.5 sm:px-5" : "space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8")}>
           <div className="flex items-start justify-between gap-3">
-            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-3xl">
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className={cn("break-words font-semibold outline-none", cards ? "text-base" : "text-2xl leading-tight tracking-tight sm:text-3xl")}>
               {step.title}
             </h2>
             {step.headingAction}
           </div>
-          {step.purpose && <p className="max-w-prose break-words text-base leading-relaxed text-muted-foreground">{step.purpose}</p>}
+          {step.purpose && <p className={cn("break-words text-muted-foreground", cards ? "text-sm" : "max-w-prose text-base leading-relaxed")}>{step.purpose}</p>}
         </div>}
 
         <FormProvider {...form}>
@@ -563,7 +570,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
               id={formId}
               noValidate
               aria-labelledby={titleId}
-              className={cn("min-w-0 max-md:[&_[aria-invalid=true]]:scroll-mb-40", desk ? "space-y-4 pb-4 md:mx-5" : "mx-3 space-y-6 pb-6 sm:mx-6")}
+              className={cn("min-w-0 max-md:[&_[aria-invalid=true]]:scroll-mb-40", desk ? "space-y-4 pb-4 md:mx-5" : cards ? "space-y-6 rounded-b-lg border border-t-0 bg-card p-4 sm:p-5" : "mx-3 space-y-6 pb-6 sm:mx-6")}
               onBlur={serverOn ? draft.onBlur : undefined}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -605,7 +612,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </WizardContext.Provider>
         </FormProvider>
 
-        <div data-wizard-footer="" className={cn(FOOTER, desk && "max-md:-mx-4 max-md:px-4 md:border-t-0 md:px-5 md:pb-4 md:pt-0")}>
+        <div data-wizard-footer="" className={cn(FOOTER, desk && "max-md:-mx-4 max-md:px-4 md:border-t-0 md:px-5 md:pb-4 md:pt-0", cards && "md:border-0 md:bg-transparent md:px-0 md:pb-0")}>
           <div className={cn("flex flex-wrap items-center gap-2", panel && "[&>:last-child]:md:ml-0 [&>:last-child]:md:flex-initial")}>
             {footerStart}
             {panel ? <span className="max-md:hidden md:flex-1" /> : null}
@@ -624,7 +631,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
             ) : onExit ? (
               <Button
                 type="button"
-                variant="ghost"
+                variant={cards ? "outline" : "ghost"}
                 data-testid={ids.exit}
                 className={cn(button, desk && "max-md:border max-md:border-(--stone-400) max-md:bg-card")}
                 onClick={() => {
@@ -678,8 +685,15 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </FormProvider>
         ) : null}
       </div>
+      </div>
 
-      {wide ? (
+      {cards ? (
+        aside && (
+          <FormProvider {...form}>
+            <WizardContext.Provider value={context}><div className="min-w-0 space-y-4">{aside(step.id)}</div></WizardContext.Provider>
+          </FormProvider>
+        )
+      ) : wide ? (
         <div className={STEPS_COLUMN}>
           <Stepper orientation="vertical" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />
           {aside ? (

@@ -16,25 +16,36 @@ const row = {
   mode: 'Short', state: null, lease: null, needsCompleting: false, missing: [], advice: [], responsible: null, people: 0,
 } as unknown as AccountPropertyRow;
 
-function menuWith(configure: AccountPropertyConfigure | null) {
+function listWith(configure: AccountPropertyConfigure | null) {
   const { result } = renderHook(() => useAccountPropertiesList({
     rights: { shortRead: true, shortWrite: true, longRead: true, longWrite: true },
     membersKnown: true, peopleKnown: true, onAssignOne: vi.fn(), onAssignMany: vi.fn(), onRestore: vi.fn(), onDelete: vi.fn(), onWho: vi.fn(), onAdd: undefined,
     configure,
   }), { wrapper: Wrapper });
-  return result.current.menu!;
+  return result.current;
 }
+
+const menuWith = (configure: AccountPropertyConfigure | null) => listWith(configure).menu!;
+const primaryWith = (configure: AccountPropertyConfigure | null) => listWith(configure).primaryAction!;
 
 beforeAll(async () => {
   await i18n.changeLanguage('it');
 });
 
 describe('Amministrazione › Immobili: «Configura»', () => {
+  it('keeps «Configura» in the menu of a property that has to be completed first', () => {
+    const configure = { sheet: (id: string) => `/sheet/${id}`, houseGuide: null };
+    const incomplete = { ...row, needsCompleting: true };
+    expect(primaryWith(configure)(incomplete, () => undefined)).toEqual(expect.objectContaining({ id: 'complete' }));
+    expect(menuWith(configure)(incomplete)).toContainEqual(expect.objectContaining({ id: 'configure' }));
+  });
+
   const configure: AccountPropertyConfigure = { sheet: (id) => `/app/settings/properties/${id}/general`, houseGuide: (id) => `/app/short-rent/settings/house-guide?propertyId=${id}` };
 
   it('opens the sheet and the house guide of a short-rent property in Impostazioni', () => {
     const menu = menuWith(configure)(row);
-    expect(menu).toContainEqual(expect.objectContaining({ id: 'configure', label: 'Configura', href: '/app/settings/properties/p1/general' }));
+    expect(menu).not.toContainEqual(expect.objectContaining({ id: 'configure' }));
+    expect(primaryWith(configure)(row, () => undefined)).toEqual(expect.objectContaining({ id: 'configure', label: 'Configura', href: '/app/settings/properties/p1/general' }));
     expect(menu).toContainEqual(expect.objectContaining({ id: 'house-guide', label: 'Guida della casa', href: '/app/short-rent/settings/house-guide?propertyId=p1' }));
   });
 
@@ -42,6 +53,7 @@ describe('Amministrazione › Immobili: «Configura»', () => {
     expect(menuWith(configure)({ ...row, mode: 'Long' } as AccountPropertyRow)).not.toContainEqual(expect.objectContaining({ id: 'configure' }));
     expect(menuWith({ ...configure, houseGuide: null })(row)).not.toContainEqual(expect.objectContaining({ id: 'house-guide' }));
     const none = menuWith(null)(row);
+    expect(primaryWith(null)(row, () => undefined)).not.toEqual(expect.objectContaining({ id: 'configure' }));
     expect(none).not.toContainEqual(expect.objectContaining({ id: 'configure' }));
     expect(none).not.toContainEqual(expect.objectContaining({ id: 'house-guide' }));
   });
