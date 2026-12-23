@@ -251,6 +251,10 @@
     "preview": "Prezzo diretto con commissione CasaZen 0%. Nel marketplace si aggiunge il 10%."
   },
   "platformFiscal": {
+    "pilotTitle": "Pilota Agency · Prospetto non fiscale",
+    "pilotDiscount": "Canone {{amount}} · Sconto 100% (−{{amount}})",
+    "pilotTotal": "Totale dovuto {{amount}}",
+    "pilotNote": "Nessun addebito. La promozione non scade automaticamente.",
     "supplierInvoices": "Fatture CasaZen per commissioni",
     "supplierHint": "Qui trovi gli XML emessi da CasaZen per le tue commissioni. Carica i documenti per gli ospiti nella richiesta di servizio.",
     "address": "Indirizzo di fatturazione e recapito SDI",

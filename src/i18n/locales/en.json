@@ -251,6 +251,10 @@
     "preview": "Direct price with 0% CasaZen commission. Marketplace sales add 10%."
   },
   "platformFiscal": {
+    "pilotTitle": "Agency pilot · Non-tax statement",
+    "pilotDiscount": "Subscription {{amount}} · 100% discount (−{{amount}})",
+    "pilotTotal": "Amount due {{amount}}",
+    "pilotNote": "No charge. The promotion does not expire automatically.",
     "supplierInvoices": "CasaZen commission invoices",
     "supplierHint": "Download XML files issued by CasaZen for your commissions. Upload guest documents in the service request.",
     "address": "Billing address and SDI delivery",
