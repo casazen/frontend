@@ -31,6 +31,7 @@ export function AdminWorkspacesPage() {
     rowLabel: (row) => row.name,
     search: { label: t('admin.workspaces.search'), placeholder: t('admin.workspaces.search') },
     cardsUntil: 'xl',
+    wideDefaultColumns: flags.longRentInternal,
     csv: false,
     filters: [
       {
