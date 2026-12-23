@@ -115,6 +115,7 @@ describe('daily workspace', () => {
 
   it('shows the period selector only in analytics and keeps the daily queue off that view', () => {
     renderDashboard('/app/short-rent?view=analytics');
+    fireEvent.click(screen.getByTestId('numbers-filters-button'));
     expect(screen.getByTestId('dashboard-period')).toBeInTheDocument();
     expect(screen.queryByTestId('home-todo')).not.toBeInTheDocument();
   });
