@@ -1,8 +1,7 @@
-import type { CSSProperties } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Check, CreditCard, Home, LogOut, Mail, Hourglass, CircleCheck } from 'lucide-react';
-import type { NextStep, NextStepId, StepState } from '@/features/public-booking/confirmation/confirmation-model';
+import { Check } from 'lucide-react';
+import type { NextStep, StepState } from '@/features/public-booking/confirmation/confirmation-model';
 import { useSiteMoney } from '@/features/public-site/hooks/use-site-money';
 import { formatDayLong, formatDayMonthShort } from '@/features/public-site/stay/stay-format';
 import { siteLocale } from '@/lib/site-language';
@@ -10,16 +9,6 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import type { CheckoutOutcome } from '@/types';
 import './confirmation.css';
-
-const ICONS: Record<NextStepId, typeof Home> = {
-  confirmed: CircleCheck,
-  charge: CreditCard,
-  email: Mail,
-  host: Hourglass,
-  ifAccepted: CircleCheck,
-  arrival: Home,
-  departure: LogOut,
-};
 
 interface StepContext {
   t: TFunction;
@@ -119,19 +108,17 @@ export function NextSteps({ steps, outcome, hostLabel, guestEmail, arrivalFrom, 
     <section className="bc-sec" aria-labelledby="bc-steps-title" data-testid="checkout-outcome-steps">
       <div className="bc-wrap">
         <header className="bc-head">
-          <p className="bc-eyebrow">{t('siteConfirm.steps.eyebrow')}</p>
           <h2 id="bc-steps-title" className="public-display">
-            {t('siteConfirm.steps.title')}
+            {t('siteConfirm.steps.eyebrow')}
           </h2>
         </header>
-        <ol className="bc-steps" style={{ '--bc-n': steps.length } as CSSProperties}>
-          {steps.map((step) => {
+        <ol className="bc-steps">
+          {steps.map((step, index) => {
             const { title, text } = describe(step, context);
-            const Icon = step.state === 'done' ? Check : ICONS[step.id];
             return (
               <li key={step.id} className={cn('bc-step', `is-${step.state}`)} aria-current={step.state === 'current' ? 'step' : undefined} data-step={step.id}>
                 <span className="bc-step__dot" aria-hidden="true">
-                  <Icon />
+                  {step.state === 'done' ? <Check /> : index + 1}
                 </span>
                 <div className="bc-step__txt">
                   <p className="bc-step__when">

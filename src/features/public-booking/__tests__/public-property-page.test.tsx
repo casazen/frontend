@@ -99,15 +99,15 @@ describe('PublicPropertyPage', () => {
     expect(publicBookingApi.quoteDirectBooking).not.toHaveBeenCalled();
   });
 
-  it('keeps the search criteria even with a single property and offers a combined stay editor', async () => {
+  it('keeps the search criteria even with a single property and edits the dates and the guests from the card', async () => {
     const query = '?where=napoli&guests=2&view=list';
     renderPage('?guests=2', org, query);
     expect(await screen.findByTestId('property-back')).toHaveAttribute('href', '/search' + query);
     expect(screen.getAllByTestId('property-facts')).toHaveLength(1);
     expect(screen.queryByTestId('booking-bar')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('booking-dates'));
-    expect(await screen.findByTestId('guests-picker')).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toContainElement(screen.getByTestId('guests-picker'));
+    expect(screen.getByTestId('booking-dates')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('booking-guests'));
+    expect(screen.getByRole('dialog')).toContainElement(await screen.findByTestId('guests-picker'));
   });
 
   it('opens the contact form for a property that cannot be booked online, without exposing a host email', async () => {

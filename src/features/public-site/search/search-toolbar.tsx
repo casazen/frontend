@@ -73,20 +73,35 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
         />
       </div>
       <div className={cn('sr-bar__tools', showMapToggle && 'sr-bar__tools--map')}>
-        <ul className="sr-cats" aria-label={t('siteSearch.categories')}>
-          {tags.map(({ tag }) => {
-            const Icon = SITE_TAG_ICONS[tag];
-            const on = search.filters.tags.includes(tag);
-            return (
-              <li key={tag}>
-                <button type="button" className="sr-chip" aria-pressed={on} onClick={() => toggleTag(tag)}>
-                  <Icon aria-hidden="true" />
-                  {t(`siteHome.tags.${tag}`)}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {tags.length > 0 ? (
+          <ul className="sr-cats" aria-label={t('siteSearch.categories')}>
+            <li>
+              <button
+                type="button"
+                className="sr-chip"
+                aria-pressed={search.filters.tags.length === 0}
+                onClick={() => setSearch({ filters: { tags: [] } })}
+                data-testid="search-all-categories"
+              >
+                {t('siteSearch.allCategories')}
+              </button>
+            </li>
+            {tags.map(({ tag, count }) => {
+              const Icon = SITE_TAG_ICONS[tag];
+              return (
+                <li key={tag}>
+                  <button type="button" className="sr-chip" aria-pressed={search.filters.tags.includes(tag)} onClick={() => toggleTag(tag)}>
+                    <Icon aria-hidden="true" />
+                    {t(`siteHome.tags.${tag}`)}
+                    <span className="sr-chip__n" aria-hidden="true">
+                      {count}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
         {showMapToggle ? (
           <button
             type="button"

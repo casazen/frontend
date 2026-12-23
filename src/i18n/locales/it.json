@@ -13234,7 +13234,7 @@
   },
   "directBooking": {
     "title": "Sito di prenotazione",
-    "description": "Il tuo sito di prenotazioni diretto. Condividilo con i tuoi ospiti per ricevere prenotazioni senza commissioni OTA.",
+    "description": "Il tuo sito di prenotazioni diretto. Condividilo con i tuoi ospiti per ricevere prenotazioni senza commissioni.",
     "yourSite": "Il tuo sito di prenotazioni",
     "visitDescription": "Accedi al sito pubblico per visualizzare come lo vedono i tuoi ospiti.",
     "visitSite": "Visita {{siteName}}",
@@ -13244,15 +13244,12 @@
     "previewMobile": "Anteprima mobile",
     "previewIframeTitle": "Anteprima sito prenotazioni",
     "openFullscreen": "Apri a schermo intero",
-    "publicUrlTitle": "URL pubblico",
-    "publicUrlDescription": "Condividi questo link con i tuoi ospiti per prenotazioni dirette.",
-    "copyUrl": "Copia URL",
+    "publicUrlTitle": "Indirizzo del sito",
     "urlCopied": "URL copiato negli appunti",
     "urlCopyError": "Impossibile copiare l'URL",
-    "propertiesLabel": "Proprietà",
-    "noProperties": "Nessuna proprietà trovata. Aggiungine una per iniziare.",
+    "propertiesLabel": "Immobili",
+    "noProperties": "Nessun immobile trovato. Aggiungine uno per iniziare.",
     "published": "Pubblicata",
-    "notPublished": "Non pubblicata",
     "copyPropertyUrl": "Copia URL struttura",
     "openPropertyPage": "Apri pagina struttura",
     "orgUrlSectionTitle": "URL organizzazione",
@@ -13290,7 +13287,8 @@
       "siteLoading": "Leggiamo l'indirizzo del tuo sito…",
       "siteRestricted": "Il link usa l'indirizzo di CasaZen: l'indirizzo del tuo sito lo vede solo chi amministra l'account.",
       "siteRetry": "Riprova",
-      "title": "Link per il sito dell'agenzia"
+      "qrTitle": "Codice QR",
+      "download": "Scarica PNG"
     },
     "sections": {
       "site": "Vetrina",
@@ -13298,15 +13296,35 @@
       "documents": "Documenti",
       "domain": "Dominio"
     },
-    "copyLink": "Copia link",
-    "linksQr": "Link e QR",
-    "previewGuest": "Vista ospite",
-    "openSite": "Apri sito",
+    "copyLink": "Copia il link di {{name}}",
+    "openSite": "Apri il sito",
     "ready": "Prenotazioni attive",
     "publishedCount": "Immobili · {{published}} pubblicati su {{total}}",
     "openListing": "Apri immobile",
     "paused": "In pausa",
-    "loadFailed": "Impossibile caricare gli immobili."
+    "loadFailed": "Impossibile caricare gli immobili.",
+    "copyAddress": "Copia",
+    "copyAddressPhone": "Copia l'indirizzo del sito",
+    "copied": "Copiato",
+    "openAddress": "Apri",
+    "openPage": "Apri la pagina",
+    "organizationData": "Dati dell'agenzia",
+    "incomplete": "Da completare: non pubblicabile",
+    "hiddenFromSite": "Nascosta dal sito",
+    "publishSwitch": "Pubblica {{name}}",
+    "shownToast": "{{name}} è di nuovo sul sito",
+    "hiddenToast": "{{name}} non è più sul sito",
+    "publishFailed": "Non siamo riusciti a cambiare la pubblicazione. Riprova.",
+    "preview": "Anteprima",
+    "previewOf": "Anteprima · {{name}}",
+    "previewWholeSite": "tutto il sito",
+    "bookingLinkAction": "Link di prenotazione",
+    "bookingLinkShort": "Link",
+    "capacity": "{{guests}} · {{bedrooms}} · da {{price}} a notte",
+    "guestCount_one": "{{count}} ospite",
+    "guestCount_other": "{{count}} ospiti",
+    "bedroomCount_one": "{{count}} camera",
+    "bedroomCount_other": "{{count}} camere"
   },
   "documentArchive": {
     "booking": "Prenotazione",
@@ -13402,20 +13420,19 @@
   },
   "domain": {
     "modes": {
-      "path": "Percorso CasaZen (/book/{slug})",
-      "subdomain": "Sottodominio CasaZen",
-      "custom": "Dominio personalizzato (Pro)"
+      "path": "Percorso su CasaZen",
+      "subdomain": "Sottodominio",
+      "custom": "Il tuo dominio",
+      "subdomainHelp": "Un nome tuo davanti all’indirizzo di CasaZen",
+      "customHelp": "Per esempio prenota.example.com"
     },
     "settings": {
-      "title": "Dominio pubblico",
-      "description": "Scegli come gli ospiti raggiungono il tuo sito di prenotazione brandizzato.",
+      "title": "Dominio",
+      "description": "Indirizzo e DNS.",
       "loading": "Caricamento impostazioni dominio…",
       "noOrg": "Nessuna organizzazione trovata per il tuo account.",
-      "modeTitle": "Modalità di pubblicazione",
-      "modeDescription": "Host Base supporta percorso e sottodominio. I domini personalizzati richiedono Pro.",
       "subdomainLabel": "Etichetta sottodominio",
       "customDomainLabel": "Dominio personalizzato",
-      "save": "Salva impostazioni dominio",
       "saved": "Impostazioni dominio salvate",
       "saveFailed": "Impossibile salvare le impostazioni dominio",
       "verify": "Verifica ora",
@@ -13433,12 +13450,12 @@
       "retry": "Riprova",
       "planLapsed": "Il tuo piano non include più il dominio personalizzato: finché non torni a Pro il sito non risponde su questo dominio e i tuoi ospiti usano il percorso CasaZen.",
       "copy": "Copia link per gli ospiti",
-      "edit": "Modifica indirizzo",
       "fallback": "Finché il dominio non è attivo, condividi il link CasaZen.",
-      "guestLink": "Link per gli ospiti"
+      "guestLink": "Link per gli ospiti",
+      "addressTitle": "Indirizzo del sito"
     },
     "dns": {
-      "title": "Record DNS da creare",
+      "title": "Record DNS da impostare",
       "description": "Crea questi record presso il provider del tuo dominio (dove l'hai registrato). Poi premi Verifica ora.",
       "txt": "Record TXT di proprietà",
       "txtHint": "Dimostra che il dominio è tuo. Tipo TXT.",
@@ -13458,7 +13475,8 @@
       "copyHost": "Copia nome · {{record}}",
       "help": "Istruzioni DNS e certificato HTTPS",
       "host": "Nome",
-      "value": "Valore"
+      "value": "Valore",
+      "type": "Tipo"
     },
     "state": {
       "verified": "Attivo",
@@ -13540,7 +13558,7 @@
         "label": "Portale proprietari sul mio dominio",
         "notActive": "Per ora il portale proprietari resta sull'indirizzo di CasaZen."
       },
-      "title": "Cosa passa dal tuo dominio"
+      "title": "Dove usarlo"
     }
   },
   "emailVerified": {
@@ -13588,11 +13606,7 @@
       "openOnSite": "Apri sul sito"
     },
     "settings": {
-      "description": "Porta la prenotazione nel sito che hai già: scegli il widget, copia il codice oppure usa il plugin per WordPress.",
-      "focus": {
-        "description": "Copia il codice nel tuo sito. Il widget in anteprima è quello vero.",
-        "title": "Scegli cosa incorporare"
-      },
+      "description": "Widget e WordPress.",
       "gtm": {
         "cleared": "Identificativo rimosso",
         "description": "Se usi Google Tag Manager, scrivi qui il tuo contenitore: le pagine di prenotazione sul tuo dominio lo caricano, solo con il consenso dell'ospite. Lascialo vuoto per non usarne nessuno.",
@@ -13611,7 +13625,7 @@
       "method": "Metodo di integrazione",
       "noOrg": "Nessuna organizzazione trovata per il tuo account.",
       "picker": {
-        "label": "Cosa incorporare"
+        "label": "Cosa mostrare"
       },
       "plugin": {
         "description": "Se il tuo sito è in WordPress non devi incollare nessun codice: il plugin si collega al tuo account con un pulsante.",
@@ -13688,7 +13702,7 @@
       },
       "snippet": {
         "copied": "Copiato",
-        "copy": "Copia",
+        "copy": "Copia il codice",
         "copyFailed": "Non siamo riusciti a copiare: seleziona il testo e copialo a mano.",
         "hint": "Incollalo dove vuoi il widget nella pagina. In WordPress usa un blocco «HTML personalizzato».",
         "title": "Codice da incollare",
@@ -13733,7 +13747,7 @@
           "label": "Barra di ricerca"
         }
       },
-      "wordpress": "WordPress"
+      "wordpress": "Plugin WordPress"
     },
     "title": "Prenota · {{name}}",
     "unavailable": {
@@ -13754,7 +13768,10 @@
     "savedHint": "La ritrovi dal cuore in alto.",
     "seeHomes": "Guarda le case",
     "title": "I tuoi preferiti",
-    "undo": "Annulla"
+    "undo": "Annulla",
+    "nav": "Preferiti",
+    "save": "Salva nei preferiti",
+    "inSaved": "Nei preferiti"
   },
   "finance": {
     "payments": "Pagamenti",
@@ -27692,9 +27709,9 @@
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
           "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
-          "In Impostazioni › Dominio pubblico copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
+          "In Impostazioni › Dominio copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli Plugin WordPress per il plugin oppure Codice HTML per configurare e copiare il widget.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
-          "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia link» in alto per il sito o «Link e QR» sulla riga di una casa pubblicata. Se hai accesso alla casa, puoi preparare link e QR anche prima della pubblicazione da «Altre azioni». Nella Vista ospite puoi passare all’anteprima mobile. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlla data e versione prima di aprire «Modifica».",
+          "In Sito di prenotazione (con la nuova navigazione Servizi › Booking engine) › Vetrina usa «Copia» accanto all’indirizzo per il sito o «Link di prenotazione» sulla riga di una casa: lì scegli le date e scarichi il codice QR in PNG o lo stampi, anche prima della pubblicazione. Con l’interruttore sulla riga mostri o nascondi la casa sul sito. In Anteprima passi dal computer al telefono. Se amministri l’organizzazione, in Aspetto controlla l’anteprima e premi «Salva» anche per le immagini. In Documenti controlli lo stato e le versioni, poi premi «Pubblica la versione».",
           "In Affitti brevi › Immobili e in Amministrazione › Immobili, se apri entrambe le aree, scegli la vista sopra l’elenco: «Elenco» per il lavoro di tutti i giorni, «Responsabili e accessi» per responsabile e persone che possono lavorare su ogni immobile.",
           "La pagina dell'immobile mostra in alto codice breve, stato e CIN. In Panoramica «Cosa fare ora» indica il prossimo passo; se ci sono adempimenti aperti trovi una sola riga con «Apri» che porta in Adempimenti. Indirizzo, camere, prezzi, descrizione e servizi sono in fondo, in «Altri dati dell'immobile». Chi amministra l'agenzia trova nella pagina dell'immobile «Configura l'immobile» e la card «Stato della scheda»: ogni sezione con il suo stato e «Configura», che apre la scheda in Impostazioni. In Generale della scheda scegli anche la tipologia; lo stato è mostrato in sola lettura, e «Check-in fino alle» si personalizza come «Arrivo dalle» e deve essere dopo di esso. In Impostazioni › Immobili e annunci › Gruppi e codici gestisci i gruppi di immobili e vedi i codici brevi.",
           "Quando la funzione è attiva per la tua organizzazione, in Generale della scheda trovi anche il codice regionale (facoltativo: il CIN non si ricava mai da qui), l'occupazione standard (ospiti inclusi nel prezzo base), minima e massima, «Arrivo tardi fino alle», che deve essere dopo «Check-in fino alle» (se l'immobile non ne ha uno suo vale quello dell'agenzia, indicato «(predefinito dell'agenzia)» e impostato in Impostazioni › Immobili e annunci › Valori predefiniti), e il supplemento per arrivo tardi, scelto tra i supplementi dell'agenzia attivi sull'immobile («Configura in Impostazioni» apre Ospiti › Supplementi). Dal menu «…» in alto: «Duplica» crea un nuovo immobile con gli stessi dati (servono un nome e un interno diversi; CIN, codice regionale, foto, codici di accesso, canali, prenotazioni e proprietari non si copiano) e il nuovo immobile resta da completare; «Archivia» lo toglie dagli elenchi e dal sito, ma non se ha soggiorni in corso o futuri o contratti attivi. Gli immobili archiviati si vedono in Immobili con il filtro «Archiviati»: «Ripristina», sulla riga o nella pagina dell'immobile, li riporta negli elenchi dopo la conferma.",
@@ -27807,7 +27824,7 @@
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
           "Se CasaZen attiva i pannelli di Incassi, «Registra incasso» (in alto o dal menu della riga) apre il modulo in un pannello sopra l'elenco, che resta dietro con i suoi filtri; sul telefono il pannello occupa tutto lo schermo. Dopo la registrazione si apre «Incassati». Anche il dettaglio di un pagamento si apre in un pannello, con le frecce per il pagamento precedente e successivo dell'elenco filtrato e «Apri la scheda completa» per la pagina intera; i vecchi link aprono lo stesso pannello.",
-          "Sul sito di prenotazione l’ospite può modificare date e ospiti insieme. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione.",
+          "Sul sito di prenotazione l’ospite sceglie date e ospiti nel riquadro del prezzo e preme «Prenota»: non invia nulla e non paga ancora. «Il tuo preventivo» mostra le singole voci e indica se l’imposta di soggiorno è esclusa. Con «Paga in struttura» la conferma dell’email invia la richiesta all’host. L’ospite vede il termine di risposta quando disponibile e può aprire la richiesta con codice ed email. La prenotazione è valida solo dopo l’accettazione.",
           "Con il recupero crediti attivo, chi sceglie «Paga in struttura» sul sito deve autorizzare e verificare una carta prima di confermare l’email. Non parte alcun addebito alla prenotazione. Dopo la conferma, registra prima gli importi ricevuti e usa «Incassa da carta» solo per il saldo scaduto, entro il limite autorizzato.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
@@ -28618,8 +28635,7 @@
       "nothingYet": "Non paghi ancora nulla",
       "offline": "Serve la connessione per prenotare",
       "otherDates": "Scegli altre date",
-      "retry": "Riprova",
-      "continue": "Vai alla prenotazione"
+      "retry": "Riprova"
     },
     "fields": {
       "add": "Aggiungi",
@@ -28711,9 +28727,7 @@
       "freeUntil": "Cancellazione gratuita fino al {{date}}",
       "noHiddenCosts": "Nessun costo nascosto",
       "stripe": "Pagamento sicuro con Stripe"
-    },
-    "editStay": "Modifica date e ospiti",
-    "stay": "Il tuo soggiorno"
+    }
   },
   "propertyCleaning": {
     "bulk": {
@@ -29901,8 +29915,6 @@
     "gdprConsentText": "Acconsento al trattamento dei miei dati personali per la gestione della prenotazione, in conformità con l'<privacy>informativa privacy dell'operatore</privacy>.",
     "emailValidation": "Email non valido",
     "emailPlaceholder": "nome@esempio.com",
-    "checkoutDates_one": "Date: {{checkIn}} → {{checkOut}} ({{count}} notte)",
-    "checkoutDates_other": "Date: {{checkIn}} → {{checkOut}} ({{count}} notti)",
     "nightsBreakdown_one": "{{count}} notte x {{rate}}",
     "nightsBreakdown_other": "{{count}} notti x {{rate}}",
     "nightsTimesRateTotal_one": "{{count}} notte × {{rate}} = {{total}}",
@@ -30107,7 +30119,12 @@
       "hostTitle": "Contatti",
       "hostContact": "Per qualsiasi domanda contatta {{name}}:",
       "hostContactNoName": "Per qualsiasi domanda contatta l'host:",
-      "hostContactDirectly": "Per qualsiasi domanda contatta direttamente l'host della struttura."
+      "hostContactDirectly": "Per qualsiasi domanda contatta direttamente l'host della struttura.",
+      "homeLabel": "Casa",
+      "stayDates_one": "{{checkIn}} → {{checkOut}} ({{count}} notte)",
+      "stayDates_other": "{{checkIn}} → {{checkOut}} ({{count}} notti)",
+      "datesLabel": "Date",
+      "guestsLabel": "Ospiti"
     },
     "guestMarketing": {
       "addressHint": "L'indirizzo della prenotazione non si può usare per le offerte (per esempio è un indirizzo temporaneo del portale): scrivi qui quello che usi davvero.",
@@ -30218,7 +30235,7 @@
       "arrivalLate": "Dopo le {{time}}",
       "arrivalTitle": "Il tuo arrivo",
       "arrivalUnknown": "Non lo so ancora",
-      "back": "Torna al soggiorno",
+      "back": "Indietro",
       "documentsNote": "I documenti di chi viaggia li chiediamo dopo, con il check-in online: lo prevede la legge.",
       "emailDidYouMean": "Forse intendevi {{email}}?",
       "emailHint": "Ti mandiamo qui la conferma e il link per il check-in online.",
@@ -30248,7 +30265,7 @@
       "afterLater": "Salviamo la carta in modo sicuro: oggi non addebitiamo nulla. Il {{date}} addebitiamo {{total}}.",
       "afterNow": "Dopo questo passo inserisci i dati della carta: il pagamento è sicuro con Stripe.",
       "afterRequest": "Oggi non paghi nulla: {{host}} accetta o rifiuta la richiesta.",
-      "back": "Torna ai tuoi dati",
+      "back": "Indietro",
       "consentTitle": "Termini e privacy",
       "ctaLater": "Prenota: addebito il {{date}}",
       "ctaNow": "Prenota e paga {{total}}",
@@ -30512,9 +30529,6 @@
       "paySafely": "Per la tua sicurezza paga sempre da questo sito: mai con bonifico o fuori dalla pagina di pagamento.",
       "write": "Scrivi a {{host}}"
     },
-    "know": {
-      "title": "Da sapere"
-    },
     "loadError": {
       "text": "Non è un problema del link: il caricamento non è riuscito. Riprova tra un momento.",
       "title": "Non riusciamo a caricare la casa"
@@ -30645,7 +30659,8 @@
         "exitFullscreen": "Esci dallo schermo intero",
         "attribution": "Mostra o nascondi le fonti della mappa"
       }
-    }
+    },
+    "breadcrumb": "Percorso"
   },
   "publicSeo": {
     "reader": {
@@ -32779,15 +32794,14 @@
       "ariaLabel": "Consenso cookie",
       "text": "Usiamo i cookie necessari per farti prenotare e per ricordare le tue scelte (la lingua, le case che salvi). Con il tuo permesso, anche statistiche anonime per migliorare il sito. Nessun cookie pubblicitario.",
       "title": "La tua privacy",
-      "reject": "Rifiuta",
-      "accept": "Accetta",
+      "accept": "Accetta tutti",
       "choose": "Scegli tu",
       "preferencesTitle": "Le tue scelte sui cookie",
       "necessary": "Necessari",
       "necessaryHint": "Servono per cercare, prenotare e pagare in sicurezza, e per ricordare sul tuo dispositivo la lingua e le case che salvi: sempre attivi.",
       "statistics": "Statistiche anonime",
       "statisticsHint": "Ci dicono quali pagine funzionano meglio. Nessun dato personale.",
-      "onlyNecessary": "Solo i necessari",
+      "onlyNecessary": "Solo necessari",
       "save": "Salva le mie scelte",
       "saved": "Preferenze salvate",
       "savedHint": "Puoi cambiarle dal link «Cookie» in fondo alla pagina."
@@ -34431,15 +34445,15 @@
     }
   },
   "siteAppearance": {
-    "title": "Aspetto sito",
-    "description": "Logo, immagine di copertina, colore, slogan e tema del tuo sito di prenotazione pubblico.",
+    "title": "Aspetto",
+    "description": "Logo, colori e copertina.",
     "adminRequired": "L'aspetto del sito è gestito dall'amministratore della tua organizzazione: contatta l'amministratore per modificarlo.",
     "loadError": "Impossibile caricare l'aspetto del sito.",
     "save": "Salva stile",
     "saved": "Aspetto del sito salvato",
     "saveFailed": "Impossibile salvare l'aspetto del sito",
     "images": {
-      "title": "Immagini",
+      "title": "Marchio",
       "description": "Le immagini restano in anteprima fino al salvataggio. Formati PNG, JPEG o WebP.",
       "upload": "Carica",
       "replace": "Sostituisci",
@@ -34468,7 +34482,7 @@
       "description": "Tema, colore principale e slogan. Le modifiche si vedono nell'anteprima e vanno salvate."
     },
     "theme": {
-      "label": "Tema",
+      "label": "Tavolozza",
       "options": {
         "terra": {
           "name": "Terra",
@@ -34485,9 +34499,8 @@
       }
     },
     "font": {
-      "label": "Caratteri",
+      "label": "Carattere",
       "usingTheme": "Stai usando i caratteri del tema.",
-      "useTheme": "Usa i caratteri del tema",
       "options": {
         "editoriale": {
           "name": "Editoriale",
@@ -34501,7 +34514,8 @@
           "name": "Classico",
           "description": "Eleganza da rivista, contrasto alto."
         }
-      }
+      },
+      "ofTheme": "Del tema ({{name}})"
     },
     "color": {
       "label": "Colore principale",
@@ -34525,7 +34539,7 @@
       }
     },
     "tagline": {
-      "label": "Slogan",
+      "label": "Frase sotto il nome",
       "placeholder": "Per esempio: Case vacanza a due passi dal mare",
       "counter": "{{length}} di {{max}} caratteri"
     },
@@ -34546,14 +34560,10 @@
       "imageTooLarge": "L'immagine supera la dimensione massima di {{maxMb}} MB.",
       "imageDimensions": "Dimensioni dell'immagine non valide: servono almeno {{minWidth}}×{{minHeight}} pixel e al massimo {{maxWidth}}×{{maxHeight}}."
     },
-    "pending": "Modifiche da salvare",
-    "clean": "Nessuna modifica",
     "review": "Le modifiche saranno pubblicate solo quando salvi.",
-    "styleEdit": "Tema e caratteri",
     "uploadHint": "Logo e copertina · PNG, JPEG o WebP",
     "resetDraft": "Annulla modifica",
     "stagedRemoval": "Rimozione al salvataggio",
-    "saveChanges": "Salva",
     "contrastDetails": "Contrasto del colore",
     "partial": "Alcune modifiche sono già pubblicate. Salva di nuovo per applicare quelle rimaste."
   },
@@ -34663,7 +34673,6 @@
         "done": "fatto",
         "todo": "da fare"
       },
-      "title": "Cosa succede ora",
       "when": {
         "done": "Fatto",
         "later": "Poi",
@@ -34737,7 +34746,7 @@
   },
   "siteDocuments": {
     "title": "Documenti del sito",
-    "description": "Informativa privacy e termini di prenotazione del tuo sito: gli ospiti li leggono prima di prenotare.",
+    "description": "Termini e privacy.",
     "adminRequired": "I documenti del sito sono gestiti dall'amministratore della tua organizzazione: contatta l'amministratore per modificarli.",
     "loadError": "Impossibile caricare i documenti del sito.",
     "responsibility": {
@@ -34750,7 +34759,7 @@
         "description": "Come tratti i dati personali degli ospiti. Il consenso che l'ospite dà prenotando rimanda a questa pagina."
       },
       "terms": {
-        "title": "Termini di prenotazione",
+        "title": "Termini e condizioni",
         "description": "Le condizioni della prenotazione: pagamento, cancellazione, regole della casa."
       }
     },
@@ -34762,8 +34771,8 @@
     "source": {
       "label": "Come vuoi fornirlo",
       "options": {
-        "Text": "Scrivo il testo qui",
-        "ExternalUrl": "Ho già un documento online"
+        "Text": "Testo scritto qui",
+        "ExternalUrl": "Link a una pagina del tuo sito"
       }
     },
     "content": {
@@ -34776,14 +34785,14 @@
       "body": "Separa i paragrafi con una riga vuota. Usa # per un titolo, ## per un sottotitolo, - per un elenco puntato, **grassetto**, *corsivo* e [testo](https://indirizzo) per un link. Il codice HTML non è ammesso."
     },
     "url": {
-      "label": "Indirizzo del documento",
+      "label": "Indirizzo",
       "placeholder": "https://www.esempio.it/privacy",
       "hint": "Deve iniziare con https://. Gli ospiti vedono un pulsante che lo apre in una nuova scheda."
     },
     "actions": {
-      "publishFirst": "Pubblica",
-      "publishNew": "Pubblica nuova versione",
-      "withdraw": "Ritira il documento",
+      "publishFirst": "Pubblica la versione",
+      "publishNew": "Pubblica la versione",
+      "withdraw": "Ritira",
       "withdrawConfirm": "Gli ospiti non vedranno più questo documento: vedranno un avviso che dice che non è stato pubblicato. Le versioni restano nello storico.",
       "withdrawYes": "Sì, ritira",
       "withdrawCancel": "Annulla",
@@ -34791,15 +34800,19 @@
     },
     "history": {
       "title": "Versioni",
-      "item": "Versione {{version}} del {{date}}",
       "source": {
-        "Text": "testo",
-        "ExternalUrl": "link a un documento esterno"
+        "Text": "Testo",
+        "ExternalUrl": "Link a una pagina"
       },
-      "inUse": "in uso",
-      "withdrawn": "ritirata",
-      "replaced": "sostituita",
-      "useAsBase": "Usa come base"
+      "inUse": "In uso",
+      "withdrawn": "Ritirata",
+      "replaced": "Sostituita",
+      "useAsBase": "Usa come base",
+      "document": "Documento",
+      "version": "Versione",
+      "publishedAt": "Pubblicata",
+      "state": "Stato",
+      "useVersionAsBase": "Usa come base: {{document}}, versione {{version}}"
     },
     "toasts": {
       "published": "Documento pubblicato (versione {{version}})",
@@ -34816,14 +34829,8 @@
       "urlRequired": "Inserisci l'indirizzo del documento.",
       "urlInvalid": "L'indirizzo non è valido: deve essere un indirizzo https:// completo, senza credenziali."
     },
-    "editor": "Modifica",
-    "closeEditor": "Chiudi",
     "draft": "Modifiche non pubblicate",
-    "publishedCount": "{{published}} di {{total}} pubblicati",
-    "guestTerms": "Testi che l’ospite accetta alla prenotazione",
-    "openLink": "Apri documento",
-    "showHistory": "Mostra storico delle versioni",
-    "hideHistory": "Nascondi storico delle versioni"
+    "openLink": "Apri documento"
   },
   "siteHome": {
     "demo": {
@@ -35181,7 +35188,8 @@
       "note": "Posizioni indicative: l’indirizzo esatto arriva con la conferma. Mappe schematiche: dati Natural Earth.",
       "showMap": "Mappa",
       "showList": "Elenco"
-    }
+    },
+    "allCategories": "Tutte"
   },
   "statement": {
     "approve": {
@@ -35962,7 +35970,10 @@
       "when": "Quando",
       "whenPhone": "Quando arrivi?",
       "where": "Dove",
-      "who": "Chi"
+      "who": "Ospiti",
+      "arrival": "Arrivo",
+      "departure": "Partenza",
+      "addDate": "Aggiungi"
     },
     "sheet": {
       "done": "Fatto"
@@ -43748,7 +43759,8 @@
       "lateArrival": "Arrivo tardi fino alle",
       "lateArrivalHint": "Vale per gli immobili senza un orario proprio, solo se è dopo il loro «Check-in fino alle». Lascia vuoto per non averne.",
       "loadError": "Impossibile caricare i valori predefiniti."
-    }
+    },
+    "allSettings": "Tutte le impostazioni"
   },
   "propertySheet": {
     "loading": "Caricamento della scheda",

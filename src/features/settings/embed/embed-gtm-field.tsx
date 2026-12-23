@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { getProblemMessage } from '@/lib/api-errors';
 import type { OrgDomainConfig } from '@/types/domain.types';
+import { SettingsCard } from '../components/settings-card';
 import { readGtmDraft, useTrackingSettings } from './use-tracking-settings';
 
 interface EmbedGtmFieldProps {
@@ -14,7 +15,6 @@ interface EmbedGtmFieldProps {
 
 export function EmbedGtmField({ orgId, config }: EmbedGtmFieldProps) {
   const { t } = useTranslation();
-  const titleId = useId();
   const { saved, save } = useTrackingSettings(orgId, config);
   const [draft, setDraft] = useState(saved ?? '');
   const [formatError, setFormatError] = useState(false);
@@ -47,10 +47,7 @@ export function EmbedGtmField({ orgId, config }: EmbedGtmFieldProps) {
   };
 
   return (
-    <section className="space-y-3" aria-labelledby={titleId} data-testid="embed-gtm">
-      <h2 id={titleId} className="sr-only">
-        {t('embed.settings.gtm.title')}
-      </h2>
+    <SettingsCard title={t('embed.settings.gtm.title')} testId="embed-gtm">
       <p className="text-sm text-muted-foreground">{t('embed.settings.gtm.description')}</p>
       <form onSubmit={handleSubmit} noValidate className="max-w-sm space-y-3">
         <Field label={t('embed.settings.gtm.label')} hint={t('embed.settings.gtm.hint')} error={formatError ? t('embed.settings.gtm.invalid') : serverError}>
@@ -64,10 +61,10 @@ export function EmbedGtmField({ orgId, config }: EmbedGtmFieldProps) {
             data-testid="embed-gtm-input"
           />
         </Field>
-        <Button type="submit" variant="outline" disabled={save.isPending || !dirty} loading={save.isPending} data-testid="embed-gtm-save">
+        <Button type="submit" disabled={save.isPending || !dirty} loading={save.isPending} data-testid="embed-gtm-save">
           {t('embed.settings.gtm.save')}
         </Button>
       </form>
-    </section>
+    </SettingsCard>
   );
 }

@@ -5,17 +5,22 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatBookingCode, isValidBookingCode } from '@/lib/booking-code';
 import type { GuestBookingEmailLookup, GuestBookingPhoneLookup } from '@/types';
+import './guest-area.css';
 
 export type GuestAccessProof = Omit<GuestBookingEmailLookup, 'orgSlug'> | Omit<GuestBookingPhoneLookup, 'orgSlug'>;
 
 type ProofMethod = 'email' | 'phone';
+
+const PROOF_METHODS = [
+  { value: 'email', labelKey: 'publicBooking.guestBookings.proofEmail' },
+  { value: 'phone', labelKey: 'publicBooking.guestBookings.proofPhone' },
+] as const;
 
 const bookingCodeField = z
   .string()
@@ -112,26 +117,25 @@ export function GuestAccessForm({ initialCode, pending, onSubmit, fixedCode = fa
       )}
 
       {proofChoice ? (
-        <ChoiceGroup legend={t('publicBooking.guestBookings.proofLegend')} legendVisible minCardWidth={9}>
-          <ChoiceCard
-            name="guest-access-proof"
-            value="email"
-            title={t('publicBooking.guestBookings.proofEmail')}
-            checked={method === 'email'}
-            onChange={() => chooseMethod('email')}
-            disabled={pending}
-            data-testid="guest-access-proof-email"
-          />
-          <ChoiceCard
-            name="guest-access-proof"
-            value="phone"
-            title={t('publicBooking.guestBookings.proofPhone')}
-            checked={method === 'phone'}
-            onChange={() => chooseMethod('phone')}
-            disabled={pending}
-            data-testid="guest-access-proof-phone"
-          />
-        </ChoiceGroup>
+        <fieldset className="ga-seg" disabled={pending}>
+          <legend>{t('publicBooking.guestBookings.proofLegend')}</legend>
+          <div className="ga-seg__in">
+            {PROOF_METHODS.map(({ value, labelKey }) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name="guest-access-proof"
+                  value={value}
+                  checked={method === value}
+                  onChange={() => chooseMethod(value)}
+                  data-testid={`guest-access-proof-${value}`}
+                />
+                <span>{t(labelKey)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       ) : null}
 
       {method === 'phone' ? (
@@ -172,7 +176,7 @@ export function GuestAccessForm({ initialCode, pending, onSubmit, fixedCode = fa
         </div>
       )}
 
-      <Button type="submit" disabled={pending} className={submitLabel ? 'public-site-cta w-full border-0' : 'w-full'}>
+      <Button type="submit" disabled={pending} className="public-site-cta w-full border-0">
         {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {pending ? t('publicBooking.guestBookings.searching') : submitLabel ?? t('publicBooking.guestBookings.submit')}
       </Button>

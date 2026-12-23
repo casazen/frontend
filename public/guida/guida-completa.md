@@ -131,7 +131,7 @@ Gruppo: La tua offerta; Voce: Sito di prenotazione; Schede in alto: –
 Gruppo: La tua offerta; Voce: Marketplace; Schede in alto: –
 Gruppo: Gestione; Voce: Incassi; Schede in alto: Ricavi, Report, Commercialista (su attivazione), Documenti, Regime fiscale, Documenti fiscali (su attivazione)
 Gruppo: Gestione; Voce: Ospiti e marketing (su attivazione); Schede in alto: Ospiti, Gruppi, Campagne, Schede doppie
-Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
+Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto, Dominio, Incorpora nel tuo sito (su attivazione), Documenti del sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Il tuo channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
 Con la nuova navigazione il menu di Affitti brevi ha cinque gruppi, in quest'ordine (su telefono le stesse voci sono in «Altro», nello stesso ordine; la barra in basso mostra Cruscotto, Planner, Prenotazioni e Messaggi):
 Gruppo: Ogni giorno; Voci: Cruscotto (solo il lavoro del giorno: Oggi, Da fare, Da approvare, Richieste ospiti), Planner, Prenotazioni
 Gruppo: Soggiorni; Voci: Messaggi, Check-in e identità, Adempimenti, Richieste ospiti
@@ -1981,7 +1981,7 @@ Attenzione: «Check-in online» (i dati e i documenti che l'ospite compila) e «
 #### Da dove arriva una prenotazione e cosa cambia
 
 L'elenco mostra il canale (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'origine (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro il tuo channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
-Per un «Sito diretto» al posto della scritta vedi il logo del sito da cui ha prenotato l'ospite: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in Aspetto sito (Sito di prenotazione): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
+Per un «Sito diretto» al posto della scritta vedi il logo del sito da cui ha prenotato l'ospite: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in Aspetto (Sito di prenotazione): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
 Come arriva: Sito, pagamento online con carta; Quando è valida: Appena l'ospite paga (ha 30 minuti per completare, poi scade); Chi incassa: CasaZen, sul tuo conto di pagamento; Modifica: Sì, prima dell'arrivo; i pagamenti si adeguano; Annullamento: Da te, con rimborso
 Come arriva: Sito, «Paga in struttura»; Quando è valida: Quando la accetti; Chi incassa: Tu, in struttura; Modifica: Non finché è una richiesta; Annullamento: Da te, o il rifiuto
 Come arriva: Inserita a mano; Quando è valida: Subito; Chi incassa: Tu (link di pagamento, bonifico o in struttura); Modifica: Sì, prima dell'arrivo; Annullamento: Da te
@@ -8783,7 +8783,7 @@ Solo quelli che condividi: preventivo, consuntivo, conguaglio, resoconto.
 
 ## Sito di prenotazione
 
-Sezione: Sito e portali · Si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto sito · Impostazioni › Documenti sito · Per: Gestore, Amministratore, Ospite
+Sezione: Sito e portali · Si trova in: Affitti brevi › Sito di prenotazione (con la nuova navigazione: Servizi › Booking engine) · Impostazioni › Aspetto · Impostazioni › Documenti del sito · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
@@ -8793,7 +8793,7 @@ Tu scegli come appare (logo, copertina, tema, caratteri, colore), quali document
 Prima di condividere il link controlla tre cose:
 1. Stripe è «Attivo». Senza Stripe attivo il sito non prende prenotazioni: l'ospite vede «Le prenotazioni online sono in pausa». Prima di collegarlo (Impostazioni › Stripe Connect, solo l'amministratore) tieni pronti i dati che Stripe chiede per verificarti: di solito un documento d'identità e il conto bancario su cui ricevere i soldi (cosa serve davvero lo decide Stripe). Lo stato passa da «Non collegato» a «In verifica» e poi «Attivo»; finché non è «Attivo» il sito non prende prenotazioni. Passi: Collegare Stripe per ricevere i pagamenti online.
 2. Almeno una casa è «Pubblicata» (attiva, non in pausa e con «Mostra la casa sul sito» acceso: vedi Quando una casa compare sul sito).
-3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito.
+3. Hai pubblicato informativa privacy e termini di prenotazione in Impostazioni › Documenti del sito. Sono tuoi: CasaZen non li scrive. Se non li hai, chiedili al tuo consulente. Passi: Pubblicare l'informativa privacy e i termini del sito.
 
 ### Prenotazione di prova
 
@@ -8804,9 +8804,9 @@ Nella vetrina dimostrativa abilitata in test, scegli le date e gli ospiti, apri 
 Funzionalità: Anteprima e link del sito; Cosa fa: Mostra il sito com'è per gli ospiti e permette di copiare il link del sito e delle singole case; Dove si trova: Sito di prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare il tuo sito e copiare il link
 Funzionalità: Stato di pubblicazione di una casa; Cosa fa: Dice per ogni casa se è «Pubblicata» o «Non pubblicata»; Dove si trova: Sito di prenotazione › elenco «Proprietà»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Capire se una casa è sul sito
 Funzionalità: Avviso «Gli ospiti non possono ancora prenotare dal tuo sito»; Cosa fa: Spiega perché il sito non può ancora prendere prenotazioni e porta alla pagina che risolve; Dove si trova: Sito di prenotazione (in alto); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Capire perché il sito non prende prenotazioni
-Funzionalità: Link per il sito della tua agenzia; Cosa fa: Crea il link di una casa con date, ospiti, lingua e nome della campagna, e il suo codice QR; Dove si trova: Sito di prenotazione › icona del link accanto a una casa; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Creare un link con date e QR per il sito della tua agenzia
-Funzionalità: Aspetto sito; Cosa fa: Logo, immagine di copertina, tema, caratteri, colore principale e slogan; Dove si trova: Impostazioni › Aspetto sito; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Personalizzare l'aspetto del sito
-Funzionalità: Documenti del sito; Cosa fa: Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare; Dove si trova: Impostazioni › Documenti sito; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Pubblicare l'informativa privacy e i termini del sito
+Funzionalità: Link per il sito della tua agenzia; Cosa fa: Crea il link di una casa con date, ospiti, lingua e nome della campagna, e il suo codice QR; Dove si trova: Sito di prenotazione › Vetrina › Link di prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Creare un link con date e QR per il sito della tua agenzia
+Funzionalità: Aspetto; Cosa fa: Logo, immagine di copertina, tema, caratteri, colore principale e slogan; Dove si trova: Impostazioni › Aspetto; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Personalizzare l'aspetto del sito
+Funzionalità: Documenti del sito; Cosa fa: Informativa privacy e termini di prenotazione che l'ospite legge e accetta prima di prenotare; Dove si trova: Impostazioni › Documenti del sito; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Pubblicare l'informativa privacy e i termini del sito
 Funzionalità: Prenotazione dal sito; Cosa fa: L'ospite cerca, sceglie le date, paga o invia una richiesta; Dove si trova: Sito pubblico; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Come prenota un ospite dal tuo sito
 Funzionalità: Richiesta «Paga in struttura»; Cosa fa: L'ospite chiede di prenotare e di pagare all'arrivo; tu accetti o rifiuti; Dove si trova: Sito pubblico › Il soggiorno, poi Prenotazioni per il gestore; Chi può usarla: ospite, gestore; Disponibilità: Disponibile; Come si usa: Rispondere a una richiesta: Rispondere a una richiesta di prenotazione
 Funzionalità: Le mie prenotazioni; Cosa fa: L'ospite ritrova la prenotazione con il codice e gestisce il soggiorno; Dove si trova: Sito pubblico › «Le mie prenotazioni»; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Come l'ospite ritrova la sua prenotazione
@@ -8821,15 +8821,15 @@ L'indirizzo base del sito ha la forma …/book/il-nome-del-tuo-sito. Il nome del
 #### Chi decide cosa
 
 Cosa: Nome del sito, indirizzo, contatti, dati dell'operatore nel piè di pagina; Dove lo decidi: Impostazioni › Organizzazione
-Cosa: Logo, copertina, tema, caratteri, colore, slogan; Dove lo decidi: Impostazioni › Aspetto sito
-Cosa: Informativa privacy e termini di prenotazione; Dove lo decidi: Impostazioni › Documenti sito
+Cosa: Logo, copertina, tema, caratteri, colore, slogan; Dove lo decidi: Impostazioni › Aspetto
+Cosa: Informativa privacy e termini di prenotazione; Dove lo decidi: Impostazioni › Documenti del sito
 Cosa: Quali case compaiono; Dove lo decidi: Immobili: casa attiva, non in pausa e con «Mostra la casa sul sito» acceso (Immobili)
 Cosa: Foto (la prima è la copertina), descrizione, servizi, regole della casa, politica di cancellazione; Dove lo decidi: Scheda dell'immobile (Immobili)
 Cosa: Posizione della casa sulla mappa della sezione «Zona»; Dove lo decidi: Scheda dell'immobile: Latitudine e Longitudine; se mancano, il centro del comune (Immobili)
 Cosa: Prezzi, notti minime, date libere; Dove lo decidi: Prezzi e calendario (Prezzi e tariffe, Prenotazioni e calendario)
 Cosa: Pagamento con carta; Dove lo decidi: Impostazioni › Stripe Connect (Incassi e pagamenti)
-Cosa: Indirizzo e dominio proprio; Dove lo decidi: Impostazioni › Dominio pubblico (Dominio, widget e plugin WordPress)
-Solo l'amministratore dell'organizzazione modifica «Aspetto sito» e «Documenti sito» e vede l'indirizzo vero del sito (anche con un dominio proprio). Gli altri ricevono un avviso che dice di rivolgersi all'amministratore, e dalla pagina «Sito di prenotazione» copiano soltanto l'indirizzo di CasaZen.
+Cosa: Indirizzo e dominio proprio; Dove lo decidi: Impostazioni › Dominio (Dominio, widget e plugin WordPress)
+Solo l'amministratore dell'organizzazione modifica «Aspetto» e «Documenti» e vede l'indirizzo vero del sito (anche con un dominio proprio). Gli altri ricevono un avviso che dice di rivolgersi all'amministratore, e dalla pagina «Sito di prenotazione» copiano soltanto l'indirizzo di CasaZen.
 
 #### Quando una casa compare sul sito
 
@@ -8849,13 +8849,13 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
 
 1. Pagina iniziale del sito. Copertina, nome, slogan e una barra di ricerca con Dove, Arrivo, Partenza e Ospiti. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), «Le nostre case», «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
 2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite sceglie le categorie sopra i risultati e trova tutto il resto in «Filtri»: solo i preferiti, prezzo, camere, bagni, superficie, servizi, regole della casa e ordine («Consigliate», «Prezzo più basso»…). Apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
-3. Pagina della casa. In alto trovi capienza, foto e date. Modifica permette di cambiare date e ospiti insieme. Quando le date sono disponibili, Il tuo soggiorno mostra le notti, gli eventuali supplementi per bambini e animali (vedi Far pagare bambini e animali), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto la galleria trovi descrizione, servizi, calendario, zona, regole e contatti dell'host. Vai alla prenotazione apre il primo passo senza inviare richieste o pagamenti.
+3. Pagina della casa. In alto trovi nome, foto, Condividi e Salva nei preferiti. Nel riquadro del prezzo (a destra sul computer, sotto le foto sul telefono) l'ospite sceglie arrivo, partenza e ospiti. Quando le date sono disponibili il riquadro mostra le notti, gli eventuali supplementi per bambini e animali (vedi Far pagare bambini e animali), la pulizia e il totale. Controlla se l'imposta di soggiorno è inclusa, stimata o esclusa e verifica le condizioni di cancellazione. Se il soggiorno non è disponibile, la pagina segnala il motivo e propone una correzione. Sotto le foto trovi Panoramica, Servizi, Disponibilità, Zona, Regole e «Chi ti ospita». Prenota apre il primo passo senza inviare richieste o pagamenti.
 4. Prenotazione in tre passi:
-   - Il soggiorno. Con «Modifica» l’ospite cambia le date. Subito sotto può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
+   - Il soggiorno. In «Le date» l’ospite preme «Modifica» per cambiarle. In «Chi viaggia» può variare il numero di adulti e bambini e indicare se porta animali. Inserisce l’età dei bambini quando serve. «Il tuo preventivo» elenca le voci del prezzo anche sul telefono e indica quando l’imposta di soggiorno è esclusa. L’ospite sceglie «Prenotazione immediata» oppure «Paga in struttura» e può scriverti un messaggio.
    - I tuoi dati: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - Pagamento o invio della richiesta. L’ospite verifica le condizioni, accetta termini e privacy e procede con il pagamento online, la verifica della carta o l’invio della richiesta, secondo l’opzione scelta.
-Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale in terracotta. «Conferma» resta da fare finché non si apre la pagina della conferma.
-5. Conferma. Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
+Su attivazione la barra in alto mostra quattro passi con nome, «Soggiorno», «Ospiti», «Pagamento» e «Conferma»: i passi fatti sono in verde inchiostro, quello attuale nel colore principale del sito. «Conferma» resta da fare finché non si apre la pagina della conferma.
+5. Conferma. Solo dopo la conferma della prenotazione appare «Prenotazione confermata!» con il codice da copiare, arrivo, partenza e totale. Accanto, «I prossimi passi» dice cosa succede fino alla partenza. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
 6. Le mie prenotazioni. Vedi più sotto.
 
 #### Le tre opzioni di pagamento
@@ -8903,9 +8903,9 @@ La posizione viene da Latitudine e Longitudine della scheda dell'immobile (Immob
 
 Ti serve: almeno una casa «Pubblicata» e, per prendere prenotazioni, Stripe «Attivo».
 1. Apri Affitti brevi › Sito di prenotazione.
-2. In Vetrina leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla nella Vista ospite. Ripremilo per tornare al sito intero. In Vista ospite scegli Anteprima mobile per vedere la pagina nella cornice di un telefono. Con Anteprima desktop torni alla vista a tutta larghezza. Se la casa è in pausa o non è pubblicata, usa Apri immobile per verificarne lo stato, se hai il permesso.
-3. Per copiare il link di una casa premi «Copia link» sulla riga. Per aprire la pagina pubblica premi «Apri pagina struttura».
-4. Per il link dell'intero sito premi «Copia link» accanto all’indirizzo in alto.
+2. In Vetrina leggi quante case sono pubblicate. Premi il nome di una casa pubblicata per vederla in Anteprima. Ripremilo per tornare al sito intero. Nell'anteprima scegli tra telefono e computer. Se la casa è in pausa o non è pubblicata, usa Apri immobile per verificarne lo stato, se hai il permesso. Con l'interruttore sulla riga mostri o nascondi una casa sul sito. Una casa «Da completare: non pubblicabile» va prima attivata.
+3. Per copiare il link di una casa premi l'icona di copia sulla riga. Per aprire la pagina pubblica premi l'icona accanto.
+4. Per il link dell'intero sito premi «Copia» accanto a «Indirizzo del sito».
 5. Incolla il link nei tuoi messaggi, sui social o sul tuo sito.
 Nota: se sei amministratore il link copiato usa il tuo indirizzo vero (per esempio il tuo dominio). Se non lo sei, la pagina avvisa «Questo è l'indirizzo di CasaZen: quello del tuo sito lo vede solo chi amministra l'account»: il link funziona, ma è quello di CasaZen. Se vedi «Completa la configurazione dell'organizzazione per attivare il sito pubblico», prima completa i dati in Impostazioni › Organizzazione. Attenzione: prima di condividere il link pubblica informativa privacy e termini (Pubblicare l'informativa privacy e i termini del sito) e controlla che Stripe sia «Attivo».
 
@@ -8926,23 +8926,23 @@ Per Stripe: Finire la verifica di Stripe.
 
 Serve se hai già un sito tuo e vuoi che il pulsante «Prenota» di una casa porti l'ospite alla prenotazione, con le date già scelte.
 1. Apri Affitti brevi › Sito di prenotazione.
-2. Sulla riga della casa pubblicata premi Link e QR. Se la casa è in pausa o non è pubblicata e hai accesso alla scheda dell’immobile, apri Altre azioni › Link e QR. Puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
+2. Sulla riga della casa premi Link di prenotazione (sul telefono Link). Se la casa è in pausa o non è pubblicata puoi preparare il link e stampare il QR senza pubblicare la casa. Il link funzionerà quando sarà pubblicata.
 3. Se vuoi, scegli Arrivo e Partenza: vanno nel link solo insieme, l'arrivo non può essere nel passato e la partenza deve essere dopo l'arrivo.
 4. Scegli gli Ospiti (fino alla capienza della casa) e la Lingua della pagina.
 5. Se vuoi sapere da dove arrivano le prenotazioni, scrivi un Nome della campagna (per esempio «estate-2026»). Non scrivere nomi di persone, e-mail o numeri di telefono: il sito rifiuta il nome.
-6. Premi «Copia link». Per un cartello stampato premi «Stampa il QR»: il foglio dice «Inquadra il codice per prenotare».
+6. Premi «Copia link». Con «Scarica PNG» salvi il codice QR come immagine. Per un cartello stampato premi «Stampa il QR»: il foglio dice «Inquadra il codice per prenotare».
 7. Se la finestra dice «Questa casa non è ancora pubblicata sul sito», il link funzionerà solo quando lo sarà.
 Cosa succede dopo: chi prenota da quel link ha come origine «Sito dell'agenzia». Il link non viene salvato: si ricostruisce ogni volta che apri la finestra.
 
 #### Personalizzare l'aspetto del sito
 
 Serve essere amministratore.
-1. Apri Impostazioni › Aspetto sito oppure Sito di prenotazione › Aspetto. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
-2. In «Immagini» premi «Carica» per il Logo e per l'Immagine di copertina. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
-3. In «Stile» apri «Tema e caratteri» e scegli il Tema: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
-4. Scegli i Caratteri: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Usa i caratteri del tema» torni a quelli del tema.
+1. Apri Impostazioni › Aspetto oppure Sito di prenotazione › Aspetto. L’anteprima si aggiorna mentre scegli. Sul telefono la vedi prima dei controlli.
+2. In «Marchio» premi «Carica» per il Logo e per l'Immagine di copertina. Formati PNG, JPEG o WebP. Il logo: massimo 2 MB, da 64×32 a 4000×4000 pixel (meglio PNG con sfondo trasparente). La copertina: massimo 10 MB, almeno 1200×400 pixel. Le immagini restano in anteprima fino a «Salva». Per tornare all’immagine pubblicata premi «Annulla modifica». Con «Sostituisci» o «Rimuovi» le cambi. Senza logo il sito mostra il nome; senza copertina usa la prima foto di una casa.
+3. In «Stile» scegli la Tavolozza: «Terra» (calda, terracotta su crema), «Mare» (fresca, blu petrolio su bianco) o «Città» (essenziale, inchiostro su pietra).
+4. Scegli il Carattere: «Editoriale» (titoli con le grazie), «Moderno» (senza grazie) o «Classico» (eleganza da rivista). Con «Del tema» usi quello della tavolozza.
 5. Se vuoi un Colore principale diverso da quello del tema, scegli un colore o scrivi il codice (per esempio #1a6b8f). Sotto, «Contrasto del colore» ti dice se il testo dei pulsanti sarà bianco o scuro e, se il colore è troppo chiaro, che link e contorni useranno una variante più scura. «Usa il colore del tema» cancella la scelta.
-6. Scrivi uno Slogan (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
+6. Scrivi la Frase sotto il nome (massimo 160 caratteri), per esempio «Case vacanza a due passi dal mare».
 7. Premi «Salva». CasaZen applica le modifiche in ordine, prima il logo, poi la copertina, infine lo stile. In caso di salvataggio parziale le modifiche già confermate restano pubblicate. Premi nuovamente «Salva» per riprovare le altre.
 8. Per vedere il risultato vero premi «Apri il sito» sopra l'anteprima.
 Su attivazione il sito, la ricerca e il widget usano lo stile di CasaZen: fondo chiaro, primario terracotta e gli stessi angoli e pulsanti dell'app. In quel caso il tema non cambia più colori e angoli; restano il colore principale (se lo scegli), i caratteri, il logo, la copertina e lo slogan. In «Stile» compare anche Tema con «Chiaro» o «Scuro»: con «Scuro» il sito delle tue case usa fondi scuri e testi chiari, l'anteprima lo mostra subito e del tuo colore principale resta il colore dei pulsanti. Il widget incorporato nel tuo sito resta chiaro.
@@ -8951,13 +8951,13 @@ Nota: nome e indirizzo del sito non si cambiano qui: il link «Vai a Organizzazi
 #### Pubblicare l'informativa privacy e i termini del sito
 
 Ti serve: essere amministratore e avere i due testi pronti. Falli prima di condividere il link del sito. Sono i tuoi documenti, non quelli di CasaZen: il titolare del trattamento dei dati degli ospiti sei tu. CasaZen non li scrive e non ne controlla il contenuto, quindi falli scrivere da te o dal tuo consulente.
-1. Apri Impostazioni › Documenti sito. Vedi due documenti: «Informativa privacy» e «Termini di prenotazione», ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
-2. Premi Modifica sul documento. Si apre un solo modulo alla volta. Le bozze restano in memoria finché sei nella pagina. Sotto «Come vuoi fornirlo» scegli «Scrivo il testo qui» oppure «Ho già un documento online».
+1. Apri Impostazioni › Documenti del sito. Vedi due documenti: «Informativa privacy» e «Termini e condizioni», ognuno con il suo stato («Non ancora pubblicato», «Pubblicato: versione 2 dal…», «Ritirato il…»).
+2. Le bozze restano in memoria finché sei nella pagina. Nel riquadro del documento scegli «Testo scritto qui» oppure «Link a una pagina del tuo sito».
 3. Se scrivi il testo, usa il campo Testo (massimo 50.000 caratteri). Separa i paragrafi con una riga vuota; usa # per un titolo, ## per un sottotitolo, - per un elenco, grassetto, corsivo e testo per un link. Il codice HTML non è ammesso.
-4. Se hai già il documento online, scrivi l'Indirizzo del documento: deve iniziare con https://. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
-5. Premi «Pubblica» (la prima volta) o «Pubblica nuova versione». Compare «Documento pubblicato (versione N)».
+4. Se hai già il documento online, scrivi l'Indirizzo: deve iniziare con https://. L'ospite vedrà un pulsante che lo apre in una nuova scheda.
+5. Premi «Pubblica la versione». Compare «Documento pubblicato (versione N)».
 6. Controlla il risultato con «Apri documento».
-Cosa succede dopo: ogni pubblicazione crea una nuova versione; le vecchie restano in «Mostra storico delle versioni», e con «Usa come base» ne riparti. Per togliere il documento premi «Ritira il documento» e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
+Cosa succede dopo: ogni pubblicazione crea una nuova versione; le vecchie restano nell'elenco delle versioni, e con «Usa come base» ne riparti. Per togliere il documento premi «Ritira» e conferma con «Sì, ritira»: l'ospite vedrà un avviso che dice che il documento non è stato ancora pubblicato; le versioni restano nello storico.
 Attenzione: finché un documento non è pubblicato, l'ospite lo trova segnato come non ancora pubblicato. L'ospite deve comunque spuntare il consenso a termini e privacy per prenotare: il sito non si blocca, ma prenota senza aver letto i tuoi documenti.
 
 #### Come prenota un ospite dal tuo sito
@@ -9035,7 +9035,7 @@ Il flusso visto dal lato di prenotazioni e incassi è anche in prenotazione dal 
 
 #### Dove trovo il link del mio sito di prenotazione?
 
-In Affitti brevi › Sito di prenotazione premi «Copia link» accanto all’indirizzo in alto. Per una sola casa premi «Copia link» nella sua riga.
+In Affitti brevi › Sito di prenotazione premi «Copia» accanto a «Indirizzo del sito». Per una sola casa premi l'icona di copia nella sua riga.
 
 #### Come ricevo i pagamenti con la carta degli ospiti?
 
@@ -9047,7 +9047,7 @@ Stripe deve essere «Attivo», non «In verifica». Apri Impostazioni › Stripe
 
 #### Devo pubblicare informativa privacy e termini prima di condividere il link?
 
-Sì, è meglio. Il sito non si blocca senza, ma l'ospite deve spuntare il consenso a termini e privacy e, se i documenti non ci sono, trova scritto che non sono ancora pubblicati. Sono tuoi: li pubblichi tu in Impostazioni › Documenti sito (Pubblicare l'informativa privacy e i termini del sito).
+Sì, è meglio. Il sito non si blocca senza, ma l'ospite deve spuntare il consenso a termini e privacy e, se i documenti non ci sono, trova scritto che non sono ancora pubblicati. Sono tuoi: li pubblichi tu in Impostazioni › Documenti del sito (Pubblicare l'informativa privacy e i termini del sito).
 
 #### Non vedo la mia casa sul sito di prenotazione: perché?
 
@@ -9075,7 +9075,7 @@ Sì. Colori, caratteri, slogan e immagini cambiano per gli ospiti dopo «Salva»
 
 #### CasaZen scrive l'informativa privacy del mio sito?
 
-No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in Documenti sito. Quelli di CasaZen sono documenti separati: I documenti legali di CasaZen.
+No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in Documenti. Quelli di CasaZen sono documenti separati: I documenti legali di CasaZen.
 
 ### Glossario
 
@@ -9098,20 +9098,20 @@ No. L'informativa e i termini del sito sono tuoi e li pubblichi tu in Documenti 
 
 ## Dominio, widget e plugin WordPress
 
-Sezione: Sito e portali · Si trova in: Impostazioni › Dominio pubblico · Impostazioni › Incorpora nel tuo sito · Per: Amministratore, Gestore, Ospite
+Sezione: Sito e portali · Si trova in: Impostazioni › Dominio · Impostazioni › Incorpora nel tuo sito · Per: Amministratore, Gestore, Ospite
 
 ### In breve
 
-Il tuo sito di prenotazione (Sito di prenotazione) di solito si apre da un indirizzo di CasaZen. Da Impostazioni › Dominio pubblico puoi dargli un indirizzo tuo: un sottodominio CasaZen oppure, con il piano Pro o Scale, un dominio personalizzato (per esempio prenota.latuaagenzia.it). Se hai già un sito, da Impostazioni › Incorpora nel tuo sito copi un widget da incollare nelle tue pagine, oppure usi il plugin per WordPress.
+Il tuo sito di prenotazione (Sito di prenotazione) di solito si apre da un indirizzo di CasaZen. Da Impostazioni › Dominio puoi dargli un indirizzo tuo: un sottodominio CasaZen oppure, con il piano Pro o Scale, un dominio personalizzato (per esempio prenota.latuaagenzia.it). Se hai già un sito, da Impostazioni › Incorpora nel tuo sito copi un widget da incollare nelle tue pagine, oppure usi il plugin per WordPress.
 Ti serve? Non per cominciare: il sito funziona già con l'indirizzo di CasaZen. Ti serve se vuoi un indirizzo tuo o se vuoi mostrare le prenotazioni dentro un sito che hai già. Per un dominio tuo devi: avere già comprato il dominio presso chi vende domini (in CasaZen non si compra), avere il piano Pro o Scale e poter modificare il DNS. Il DNS è l'elenco di istruzioni, tenuto da chi gestisce il tuo dominio, che dice a internet dove trovare il tuo sito: CasaZen ti mostra poche righe da copiare lì. Se non l'hai mai fatto, manda quei valori a chi gestisce il dominio o al supporto di chi te l'ha venduto: sa cosa farne.
 Tutto questo lo gestisce l'amministratore dell'organizzazione. Il dominio proprio è attivo solo dopo che hai creato alcuni record DNS presso chi gestisce il tuo dominio. «Incorpora nel tuo sito» e le scelte su cosa passa dal tuo dominio sono su attivazione (vedi Cosa significa «Su attivazione»?): le accende CasaZen. Se non le vedi, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza») e chiedi di attivarle.
 
 ### Funzionalità
 
-Funzionalità: Indirizzo del sito: percorso, sottodominio o dominio proprio; Cosa fa: Sceglie l'indirizzo con cui gli ospiti arrivano al sito; Dove si trova: Impostazioni › Dominio pubblico; Chi può usarla: amministratore; Disponibilità: Disponibile (dominio proprio con il piano Pro o Scale); Come si usa: Scegliere l'indirizzo del sito
-Funzionalità: Collegamento di un dominio proprio; Cosa fa: Verifica il dominio con i record DNS e lo attiva; Dove si trova: Impostazioni › Dominio pubblico; Chi può usarla: amministratore; Disponibilità: Disponibile (piano Pro o Scale); Come si usa: Collegare un dominio tuo
-Funzionalità: Stato e controllo del dominio; Cosa fa: Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora»; Dove si trova: Impostazioni › Dominio pubblico › «Configurazione attuale»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato del dominio
-Funzionalità: Cosa passa dal tuo dominio; Cosa fa: Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo; Dove si trova: Impostazioni › Dominio pubblico › «Cosa passa dal tuo dominio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Far passare area ospite e link dal tuo dominio
+Funzionalità: Indirizzo del sito: percorso, sottodominio o dominio proprio; Cosa fa: Sceglie l'indirizzo con cui gli ospiti arrivano al sito; Dove si trova: Impostazioni › Dominio; Chi può usarla: amministratore; Disponibilità: Disponibile (dominio proprio con il piano Pro o Scale); Come si usa: Scegliere l'indirizzo del sito
+Funzionalità: Collegamento di un dominio proprio; Cosa fa: Verifica il dominio con i record DNS e lo attiva; Dove si trova: Impostazioni › Dominio; Chi può usarla: amministratore; Disponibilità: Disponibile (piano Pro o Scale); Come si usa: Collegare un dominio tuo
+Funzionalità: Stato e controllo del dominio; Cosa fa: Dice se il dominio è «Attivo», in attesa o non attivo; «Verifica ora»; Dove si trova: Impostazioni › Dominio › stato del dominio; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato del dominio
+Funzionalità: Dove usarlo; Cosa fa: Area ospite, portale proprietari e link delle e-mail con il tuo indirizzo; Dove si trova: Impostazioni › Dominio › «Dove usarlo»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Far passare area ospite e link dal tuo dominio
 Funzionalità: Widget da incollare; Cosa fa: Prenotazione, un alloggio, area ospite, barra di ricerca; Dove si trova: Impostazioni › Incorpora nel tuo sito; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Incollare un widget nel tuo sito
 Funzionalità: Plugin per WordPress; Cosa fa: Blocchi, shortcode e pagine già pronte per un sito WordPress; con «Connetti a CasaZen» l'indirizzo si compila da solo e il dominio si gestisce da WordPress; Dove si trova: Impostazioni › Incorpora nel tuo sito › «Plugin per WordPress»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Installare il plugin per WordPress
 Funzionalità: Google Tag Manager; Cosa fa: Carica il tuo contenitore sulle pagine di prenotazione del tuo dominio, con il consenso dell'ospite; Dove si trova: Impostazioni › Incorpora nel tuo sito › «Google Tag Manager»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Collegare Google Tag Manager
@@ -9123,7 +9123,7 @@ Funzionalità: Google Tag Manager; Cosa fa: Carica il tuo contenitore sulle pagi
 Nel menu «Modalità di pubblicazione» scegli una delle tre.
 Modalità: Percorso CasaZen; Indirizzo che ottieni: L'indirizzo base di CasaZen seguito da /book/ e dal nome del tuo sito; Piano: Tutti
 Modalità: Sottodominio CasaZen; Indirizzo che ottieni: Un indirizzo del tipo nome.indirizzo-di-casazen, dove «nome» lo scegli tu; Piano: Tutti
-Modalità: Dominio personalizzato (Pro); Indirizzo che ottieni: Il tuo dominio, per esempio prenota.latuaagenzia.it; Piano: Pro o Scale
+Modalità: Il tuo dominio; Indirizzo che ottieni: Il tuo dominio, per esempio prenota.latuaagenzia.it; Piano: Pro o Scale
 In Link per gli ospiti trovi l’indirizzo da condividere. Durante la verifica puoi copiare il link CasaZen. Quando il dominio è attivo e disponibile sul tuo piano, la pagina mostra il nuovo indirizzo e conserva il percorso CasaZen. Vedi anche Controllare il tuo sito e copiare il link.
 Sottodominio. Il nome («Etichetta sottodominio») può avere lettere minuscole, cifre e trattini, non può iniziare né finire con un trattino e arriva a 63 caratteri. Se lo lasci vuoto vale il nome del tuo sito. Non puoi usare nomi riservati (www, api, app, admin, staging, test, mail) né un nome già preso da un altro sito CasaZen.
 Dominio personalizzato. Serve il piano Pro o Scale. Nel menu la voce è disattivata se il tuo piano non lo comprende, e sotto compare «I domini personalizzati sono disponibili con Pro» con il link «Passa a Pro» (Piano, limiti e moduli). Se un dominio proprio è già attivo e poi il piano scade o scende, compare «Il tuo piano non include più il dominio personalizzato»: finché non torni a Pro il sito non risponde su quel dominio e i tuoi ospiti usano il percorso CasaZen.
@@ -9149,7 +9149,7 @@ Stato: In attivazione; Cosa vedi: «Attivazione in corso»: i record non sono il
 Stato: Non attivo; Cosa vedi: «Il dominio non può essere attivato»; Cosa fai: Controlla che il dominio sia scritto bene o scegline un altro
 Sotto lo stato vedi «Ultimo controllo», «Attivo dal» e se il controllo automatico è in corso. Se il motivo è noto, la pagina lo spiega: record TXT non trovato, dominio che non punta ancora a CasaZen, dominio già usato da un altro sito CasaZen, dominio già collegato a un altro progetto del fornitore, dominio rifiutato.
 
-#### Cosa passa dal tuo dominio (su attivazione)
+#### Dove usarlo (su attivazione)
 
 Con un dominio proprio attivo puoi decidere cosa serve dal tuo indirizzo, con tre interruttori che si salvano appena li sposti.
 Interruttore: Area ospite sul mio dominio; Effetto: I tuoi ospiti gestiscono la prenotazione e fanno il check-in dal tuo indirizzo, con il tuo marchio e la scritta «Powered by CasaZen»
@@ -9211,10 +9211,10 @@ Se usi Google Tag Manager scrivi qui l'identificativo del contenitore (GTM- segu
 #### Scegliere l'indirizzo del sito
 
 Ti serve: essere amministratore. Per il solo sottodominio non serve altro; per un dominio tuo vedi il compito successivo.
-1. Apri Impostazioni › Dominio pubblico. Se hai già configurato un dominio personalizzato, apri Modifica indirizzo.
-2. Nel menu «Modalità di pubblicazione» scegli «Percorso CasaZen», «Sottodominio CasaZen» o «Dominio personalizzato (Pro)».
+1. Apri Impostazioni › Dominio.
+2. In «Indirizzo del sito» scegli «Percorso su CasaZen», «Sottodominio» o «Il tuo dominio».
 3. Per il sottodominio scrivi il nome in «Etichetta sottodominio» (vuoto = nome del sito).
-4. Premi «Salva impostazioni dominio». Compare «Impostazioni dominio salvate».
+4. Premi «Salva». Compare «Impostazioni dominio salvate».
 5. Controlla l’indirizzo in Link per gli ospiti. Premi l’icona di copia per condividerlo.
 Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, già usato, non valido oppure piano non adatto.
 
@@ -9222,8 +9222,8 @@ Se il salvataggio dà un errore, la pagina ne dice il motivo: nome riservato, gi
 
 Ti serve: il piano Pro o Scale; un dominio che hai già comprato (CasaZen non vende domini); l'accesso al DNS del dominio, oppure una persona che lo gestisce per te; essere amministratore; qualche ora di attesa. Il sito deve già funzionare con l'indirizzo di CasaZen (Sito di prenotazione).
 1. Verifica di avere il piano Pro o Scale e di poter modificare il DNS del dominio (o di averne l'accesso tramite chi lo gestisce).
-2. Apri Impostazioni › Dominio pubblico. Se hai già un dominio personalizzato apri Modifica indirizzo. Scegli «Dominio personalizzato (Pro)» e scrivi il dominio nel campo «Dominio personalizzato», per esempio prenota.latuaagenzia.it.
-3. Premi «Salva impostazioni dominio». Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
+2. Apri Impostazioni › Dominio. Scegli «Il tuo dominio» e scrivi il dominio nel campo «Dominio personalizzato», per esempio prenota.latuaagenzia.it.
+3. Premi «Salva». Sotto al nome del dominio vedi lo stato e le istruzioni. La pagina apre per primo il record da correggere, quando il controllo lo identifica.
 4. Apri ciascun record e copia separatamente Nome e Valore con le icone accanto ai campi. Nel pannello DNS del tuo provider crea il TXT di proprietà e il CNAME. Per un dominio senza sottodominio usa i record A indicati al posto del CNAME.
 5. Se la pagina mostra anche il TXT del fornitore del servizio, creane uno anche per questo.
 6. Aspetta la propagazione (alcune ore) e premi «Verifica ora». Quando vedi «Il tuo dominio è attivo» il dominio funziona.
@@ -9232,14 +9232,14 @@ Attenzione: se cambi dominio, quello vecchio smette di rispondere e il nuovo rip
 
 #### Controllare lo stato del dominio
 
-1. Apri Impostazioni › Dominio pubblico.
+1. Apri Impostazioni › Dominio.
 2. Accanto al nome del dominio guarda il segno («Attivo», «In attesa del DNS», «In attivazione», «Non attivo») e la frase sotto.
 3. Premi «Verifica ora» per un controllo subito.
 
 #### Far passare area ospite e link dal tuo dominio
 
 Ti serve: un dominio proprio attivo e la funzione attiva sul tuo account (su attivazione: se non la vedi, scrivi all'assistenza di CasaZen).
-1. Apri Impostazioni › Dominio pubblico: in fondo compare «Cosa passa dal tuo dominio».
+1. Apri Impostazioni › Dominio: in fondo compare «Dove usarlo».
 2. Accendi gli interruttori che vuoi: «Area ospite sul mio dominio», «Portale proprietari sul mio dominio», «Usa il mio dominio nei link che invio». Ognuno si salva da solo.
 3. Se vedi «registrazione non riuscita» alla voce «Accesso dei proprietari», premi «Riprova».
 Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è attiva sulla tua installazione.
@@ -9248,18 +9248,18 @@ Se il blocco non compare, o non c'è un dominio attivo, o la funzione non è att
 
 Ti serve: la funzione «Incorpora nel tuo sito» attiva (se non la vedi nel menu Impostazioni, scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza»), almeno una casa «Pubblicata» e un sito in https dove incollare il codice.
 1. Apri Impostazioni › Incorpora nel tuo sito › Codice HTML. In Il tuo dominio controlla quale indirizzo usa il widget. Gestisci il dominio apre le impostazioni del dominio.
-2. Sotto «Cosa incorporare» scegli il widget: «Prenotazione», «Un alloggio», «Area ospite» o «Barra di ricerca».
+2. In «Cosa mostrare» scegli il widget: «Prenotazione», «Un alloggio», «Area ospite» o «Barra di ricerca».
 3. Per «Un alloggio» scegli la casa dal menu «Alloggio» (solo le case pubblicate).
 4. Per «Barra di ricerca» scrivi l'indirizzo completo della pagina del tuo sito con il motore di prenotazione («Pagina del tuo sito con il motore di prenotazione», per esempio https://www.esempio.it/prenota): deve iniziare con http:// o https://. La barra propone le località delle tue case così come sono oggi: se aggiungi case in un posto nuovo copia di nuovo il codice.
 5. Controlla l'Anteprima: è il widget vero. Se provi a prenotare, il pagamento si apre in una pagina intera.
-6. Premi «Copia» sopra il «Codice da incollare». Il pulsante diventa «Copiato».
+6. Premi «Copia il codice» sotto il «Codice da incollare». Il pulsante diventa «Copiato».
 7. Incolla il codice nella tua pagina, dove vuoi il widget. In WordPress usa un blocco «HTML personalizzato».
 Finché la scelta non è completa (nessuna casa scelta, indirizzo mancante) non c'è codice da copiare.
 
 #### Installare il plugin per WordPress
 
 Ti serve: la funzione «Incorpora nel tuo sito» attiva sulla tua installazione, un sito WordPress 6.4 o successivo (PHP 7.4 o successivo) di cui sei amministratore, il file ZIP del plugin e l'accesso a CasaZen come amministratore della tua agenzia.
-1. In Impostazioni › Incorpora nel tuo sito trovi aperta la scheda WordPress. Premi Scarica il plugin per ottenere il file ZIP. La scheda mostra anche i requisiti, i siti collegati e la Configurazione manuale.
+1. In Impostazioni › Incorpora nel tuo sito trovi aperta la scheda Plugin WordPress. Premi Scarica il plugin per ottenere il file ZIP. La scheda mostra anche i requisiti, i siti collegati e la Configurazione manuale.
 2. In WordPress apri Plugin › Aggiungi nuovo › Carica plugin, scegli il file ZIP, premi Installa ora e poi Attiva.
 3. Apri Impostazioni › CasaZen e premi «Connetti a CasaZen». In CasaZen controlla l'indirizzo del sito e premi «Collega».
 4. Tornato su WordPress leggi «Collegato a» e il nome della tua agenzia: indirizzo e identificativo sono compilati e la connessione è provata. Se invece non vuoi collegare il sito, apri «Avanzate: configurazione manuale», scrivi «Indirizzo CasaZen» (e lo slug se è l'indirizzo di CasaZen), salva e premi «Prova la connessione». Se il test dice che l'incorporamento «non è ancora attivo per la tua agenzia», la funzione non è attiva: scrivi all'assistenza di CasaZen e chiedi di attivare «Incorpora nel tuo sito», poi riprova.
@@ -9281,7 +9281,7 @@ Ti serve: la funzione «Incorpora nel tuo sito» attiva e un contenitore Google 
 #### Flusso: dal sito di CasaZen al tuo dominio
 
 1. Tu compri il dominio (fuori da CasaZen) e passi al piano Pro o Scale (Piano, limiti e moduli).
-2. Tu scegli «Dominio personalizzato (Pro)» e scrivi il dominio in Impostazioni › Dominio pubblico.
+2. Tu scegli «Il tuo dominio» e scrivi il dominio in Impostazioni › Dominio.
 3. Tu (o chi gestisce il tuo dominio) crei i record TXT e CNAME o A.
 4. CasaZen ricontrolla ogni 30 minuti e attiva il dominio, poi crea il certificato.
 5. Tu controlli che sia «Attivo» e, se vuoi, accendi area ospite e link dal tuo dominio.
@@ -9307,7 +9307,7 @@ Ti serve: la funzione «Incorpora nel tuo sito» attiva e un contenitore Google 
 - Il campo del contenitore di Google Tag Manager accetta solo GTM- più 4-12 lettere o cifre.
 - Il plugin richiede WordPress 6.4+ e PHP 7.4+; le sue pagine create non vengono mai cancellate dal plugin.
 - Il plugin si collega a CasaZen solo da un sito in https con l'amministrazione di WordPress sullo stesso indirizzo, e il collegamento lo conferma un amministratore dell'agenzia.
-- Widget, plugin e «Cosa passa dal tuo dominio» sono su attivazione: li accende CasaZen.
+- Widget, plugin e «Dove usarlo» sono su attivazione: li accende CasaZen.
 
 ### Domande frequenti
 
@@ -9715,7 +9715,7 @@ Provare senza account. In Gestionale scegli Prova la demo nell’intestazione o 
 Pagina: Sito di presentazione, guide per comune, calcolatori, documenti legali; Chi decide: CasaZen. Le guide sono riviste da una persona prima della pubblicazione
 Pagina: Il tuo sito di prenotazione e le pagine delle tue case; Chi decide: Tu: Sito di prenotazione
 Pagina: Le tue case nella ricerca di CasaZen; Chi decide: Tu, con la pubblicazione delle case: una casa che non è «Pubblicata» non compare
-Pagina: Informativa privacy e termini del tuo sito; Chi decide: Tu, da «Documenti sito»
+Pagina: Informativa privacy e termini del tuo sito; Chi decide: Tu, da «Documenti del sito»
 Pagina: Documenti legali di CasaZen (termini, privacy, accordo sul trattamento dei dati); Chi decide: CasaZen
 Non puoi modificare le guide per comune né i calcolatori: sono contenuti di CasaZen. Sono informazioni generali, non consulenza legale: l'host resta responsabile degli adempimenti.
 
@@ -9733,7 +9733,7 @@ Come CasaZen usa queste regole dentro l'app: Imposta di soggiorno, archivio docu
 #### I documenti legali di CasaZen
 
 In fondo alle pagine di CasaZen trovi «Documenti legali» (indirizzo /legale) con: Termini di Servizio, Informativa Privacy, Data Processing Agreement (accordo sul trattamento dei dati) e Sub-responsabili del trattamento (l'elenco dei fornitori che trattano dati personali per CasaZen, con finalità, società e sede, luogo del trattamento ed eventuale trasferimento fuori dallo Spazio economico europeo). Ogni documento mostra la versione e la data di entrata in vigore; sono solo in italiano. Se un testo non è ancora pronto la pagina dice «Il testo di questo documento è in preparazione e sarà pubblicato qui»; se esiste una copia ufficiale, c'è il pulsante «Apri la copia ufficiale del documento».
-Non sono i documenti del tuo sito: quelli (informativa privacy e termini di prenotazione agli ospiti) li scrivi e pubblichi tu da Impostazioni › Documenti sito (Sito di prenotazione). Sul dominio di un host i documenti legali di CasaZen rimandano al sito di CasaZen.
+Non sono i documenti del tuo sito: quelli (informativa privacy e termini di prenotazione agli ospiti) li scrivi e pubblichi tu da Impostazioni › Documenti del sito (Sito di prenotazione). Sul dominio di un host i documenti legali di CasaZen rimandano al sito di CasaZen.
 
 #### Cosa viene trovato dai motori di ricerca
 
@@ -9835,7 +9835,7 @@ Significa che CasaZen non ha ancora la tariffa di quel comune: verifica la tarif
 
 #### Dove trovo l'informativa privacy del mio sito di prenotazione?
 
-In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritta tu in Documenti sito.
+In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritta tu in Documenti del sito.
 
 #### Voglio prenotare una casa vacanza: dove vado?
 
@@ -10482,7 +10482,7 @@ Funzionalità: Privacy e dati; Cosa fa: Scarica i dati dell'organizzazione; Dove
 
 - Amministrazione è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire. Su telefono la barra in basso porta a «Home», «Persone», «Proprietari» e «Chiusura»; le altre voci («Immobili», «Fatture emesse», «Fatturazione», «Impostazioni», «Il mio profilo», «Guida») sono in «Altro». Senza «Proprietari» e «Chiusura mensile» la barra mostra «Home», «Persone» e «Immobili».
 - Cambio d'area. Il selettore in alto nella barra laterale (su telefono in «Altro») elenca «Le tue aree» con la descrizione di ognuna (Amministrazione: «Persone, proprietari, fatture e abbonamento») e, in fondo, il tuo ruolo nell'area aperta: ogni area mostra solo ciò che il ruolo permette.
-- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
+- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto», «Dominio», «Incorpora nel tuo sito», «Documenti del sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Il tuo channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Abbonamento CasaZen» di Amministrazione.
 - Con la nuova navigazione Impostazioni è una pagina di Amministrazione con le sezioni a card. Se manca qualcosa (dati dell'agenzia, incassi online, CIN, credenziali di Alloggiati Web, descrizioni degli immobili) la voce «Impostazioni» del menu ha un punto ambra e in cima alla pagina compare «Da completare» con il collegamento alla pagina giusta. La ricerca trova anche le schede di ogni immobile (per esempio «Villa Ulivo › Adempimenti»); se non trova nulla suggerisce le parole dei gestionali più diffusi. Una pagina di un modulo non incluso nel piano, come «Fatturazione elettronica», la vedono solo gli amministratori della fatturazione: dice cosa puoi fare già oggi (preparare i documenti e scaricarne l'XML) e porta a «Vedi il piano». La sezione del sito si chiama «Booking engine».
 - Posti e titolare. Con Host Base i posti sono 2, uno per il titolare e uno per un’altra persona. Ogni invito in attesa riserva un posto. Di norma puoi reinviare lo stesso invito una volta all’ora.
 - Profilo: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
@@ -10637,7 +10637,7 @@ Serve essere amministratore dell'organizzazione.
 3. Spunta «Mostra l'email di contatto agli ospiti» solo se vuoi che compaia sul tuo sito di prenotazione (di base non è pubblicata).
 4. Scegli la «Lingua dell'account»: è la lingua delle email che mandi al team, come gli inviti. I tuoi ospiti scelgono la loro.
 5. Premi «Salva impostazioni». Con la nuova navigazione, in Impostazioni › Agenzia › Dati dell'agenzia, «Annulla» e «Salva» stanno nella barra in fondo alla pagina: dice «Modifiche non salvate» con i campi cambiati, oppure «Tutto salvato», e chi ha fatto l'ultima modifica e quando (per esempio «Ultima modifica: Marta R., 12/12/2026»). «Annulla» riporta i campi ai valori salvati.
-CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto sito».
+CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto».
 In questa pagina trovi anche Richieste ai fornitori: l'opzione «Invia le richieste anche a fornitori di riserva». Quando chiedi un intervento, la richiesta va al fornitore che scegli e anche ad altri fornitori della zona dichiarati come riserve. Il fornitore scelto ha un'ora per accettare: se non lo fa, il lavoro passa alla prima riserva che accetta. Per ogni richiesta puoi scegliere diversamente.
 
 #### Invitare una persona nel team

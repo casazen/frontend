@@ -1,11 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Segmented, type SegmentedOption } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { isPropertyPublishable } from '@/lib/booking-url';
@@ -23,9 +21,10 @@ const WIDGET_TEXT_KEY: Record<EmbedWidget, string> = {
 
 interface ChoiceProps {
   origin: EmbedBase;
+  picker: ReactNode;
 }
 
-function PropertyChoice({ origin, propertyId, onPropertyChange }: ChoiceProps & { propertyId: string; onPropertyChange: (id: string) => void }) {
+function PropertyChoice({ origin, picker, propertyId, onPropertyChange }: ChoiceProps & { propertyId: string; onPropertyChange: (id: string) => void }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const homes = useProperties({ mode: 'short' }, { fresh: true, enabled: hasPermission('short-rent', 'property.read') });
@@ -52,7 +51,8 @@ function PropertyChoice({ origin, propertyId, onPropertyChange }: ChoiceProps & 
   }
 
   return (
-    <div className="space-y-5">
+    <EmbedSnippetPanel plan={plan}>
+      {picker}
       {homes.isError ? (
         <Alert
           variant="danger"
@@ -80,8 +80,7 @@ function PropertyChoice({ origin, propertyId, onPropertyChange }: ChoiceProps & 
           </Select>
         </Field>
       )}
-      <EmbedSnippetPanel plan={plan} />
-    </div>
+    </EmbedSnippetPanel>
   );
 }
 
@@ -92,6 +91,7 @@ function PropertyChoice({ origin, propertyId, onPropertyChange }: ChoiceProps & 
  */
 function SearchChoice({
   origin,
+  picker,
   orgSlug,
   target,
   onTargetChange,
@@ -108,7 +108,8 @@ function SearchChoice({
   else plan = { state: 'ready', input: { ...origin, widget: 'search', target: read.url, destinations: places } };
 
   return (
-    <div className="space-y-5">
+    <EmbedSnippetPanel plan={plan}>
+      {picker}
       <Field
         label={t('embed.settings.search.targetLabel')}
         hint={t('embed.settings.search.targetHint')}
@@ -143,8 +144,7 @@ function SearchChoice({
           {places.length > 0 ? t('embed.settings.search.destinationsIncluded', { count: places.length }) : t('embed.settings.search.destinationsNone')}
         </p>
       ) : null}
-      <EmbedSnippetPanel plan={plan} />
-    </div>
+    </EmbedSnippetPanel>
   );
 }
 
@@ -159,34 +159,27 @@ export function EmbedWidgetBlock({ origin, orgSlug }: EmbedWidgetBlockProps) {
   const [propertyId, setPropertyId] = useState('');
   const [target, setTarget] = useState('');
 
-  const options: SegmentedOption<EmbedWidget>[] = EMBED_WIDGETS.map((value) => ({
-    value,
-    label: t(`embed.settings.widgets.${WIDGET_TEXT_KEY[value]}.label`),
-    testId: `embed-widget-${value}`,
-  }));
+  const picker = (
+    <Field label={t('embed.settings.picker.label')} hint={t(`embed.settings.widgets.${WIDGET_TEXT_KEY[widget]}.help`)}>
+      <Select value={widget} onChange={(event) => setWidget(event.target.value as EmbedWidget)} data-testid="embed-widget-select">
+        {EMBED_WIDGETS.map((value) => (
+          <option key={value} value={value}>
+            {t(`embed.settings.widgets.${WIDGET_TEXT_KEY[value]}.label`)}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
 
   return (
-    <Card data-testid="embed-widget-block">
-      <CardHeader>
-        <CardTitle>{t('embed.settings.focus.title')}</CardTitle>
-        <CardDescription>{t('embed.settings.focus.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="space-y-2">
-          <Segmented label={t('embed.settings.picker.label')} options={options} value={widget} onValueChange={setWidget} testId="embed-widget-picker" />
-          <p className="text-sm text-muted-foreground" data-testid="embed-widget-help">
-            {t(`embed.settings.widgets.${WIDGET_TEXT_KEY[widget]}.help`)}
-          </p>
-        </div>
-
-        {widget === 'property' ? (
-          <PropertyChoice origin={origin} propertyId={propertyId} onPropertyChange={setPropertyId} />
-        ) : widget === 'search' ? (
-          <SearchChoice origin={origin} orgSlug={orgSlug} target={target} onTargetChange={setTarget} />
-        ) : (
-          <EmbedSnippetPanel plan={{ state: 'ready', input: { ...origin, widget } }} />
-        )}
-      </CardContent>
-    </Card>
+    <div data-testid="embed-widget-block">
+      {widget === 'property' ? (
+        <PropertyChoice origin={origin} picker={picker} propertyId={propertyId} onPropertyChange={setPropertyId} />
+      ) : widget === 'search' ? (
+        <SearchChoice origin={origin} picker={picker} orgSlug={orgSlug} target={target} onTargetChange={setTarget} />
+      ) : (
+        <EmbedSnippetPanel plan={{ state: 'ready', input: { ...origin, widget } }}>{picker}</EmbedSnippetPanel>
+      )}
+    </div>
   );
 }

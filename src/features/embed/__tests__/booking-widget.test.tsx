@@ -125,7 +125,7 @@ describe('the results in the frame (AC1)', () => {
     const bar = screen.getByTestId('search-bar');
     expect(within(bar).getByRole('button', { name: 'Cerca' })).toBeInTheDocument();
     await waitFor(() => expect(bar.querySelector('[data-field="where"]')).not.toBeNull());
-    expect(bar.querySelector('[data-field="when"]')).toHaveTextContent('10 dic – 13 dic');
+    expect(bar.querySelector('[data-field="when"]')).toHaveTextContent('Arrivo10 dicPartenza13 dic');
     expect(bar.querySelector('[data-field="who"]')).toHaveTextContent('2 ospiti');
     expect(screen.getByTestId('search-filters-open')).toHaveTextContent('Filtri · 1');
     expect(screen.getByTestId('region-map-stub')).toHaveAttribute('data-pins', '3');
