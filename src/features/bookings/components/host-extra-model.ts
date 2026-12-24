@@ -1,3 +1,5 @@
+export const HOST_EXTRAS_KEY = 'host-extras';
+
 export interface Extra {
   id: string;
   name: string;

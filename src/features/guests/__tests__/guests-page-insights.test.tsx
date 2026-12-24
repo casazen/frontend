@@ -124,7 +124,7 @@ describe('GuestsPage with guestListInsights', () => {
     expect(gretaRow).toHaveTextContent('2 soggiorni');
     expect(gretaRow).toHaveTextContent('VUL');
     expect(gretaRow).toHaveTextContent('Arriva oggi');
-    expect(gretaRow).toHaveTextContent('1785,00');
+    expect(gretaRow).toHaveTextContent('1.785,00');
     expect(gretaRow).toHaveTextContent('Sì · email');
 
     const miaRow = within(table()).getByText('Mia Schneider').closest('tr') as HTMLElement;

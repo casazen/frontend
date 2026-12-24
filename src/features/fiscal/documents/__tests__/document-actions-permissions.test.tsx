@@ -260,7 +260,7 @@ describe('the card of the booking (permission and flag rule)', () => {
       '/app/short-rent/fiscal/documents/d-2',
     ]);
     const [contents] = await within(card).findAllByTestId('booking-fiscal-document-contents');
-    expect(contents).toHaveTextContent('Contiene: Soggiorno · Pulizie finali · Servizio extra · Tassa di soggiorno');
+    expect(contents).toHaveTextContent('Contiene: Soggiorno, Pulizie finali, Servizio extra, Tassa di soggiorno');
     expect(within(card).getAllByTestId('booking-fiscal-document-recipient')[0]).toHaveTextContent('Intestato a Mario Rossi');
   });
 

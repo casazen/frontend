@@ -15,7 +15,6 @@ function open(item: Extra) {
   render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
     <HostExtraDialog item={item} catalogPath="/properties/p1/guest-host-extras" onClose={() => {}} refresh={() => Promise.resolve()} />
   </QueryClientProvider></I18nextProvider>);
-  fireEvent.click(screen.getByRole('button', { name: i18n.t('portalSetupDialog.next') }));
 }
 
 describe('host extra default time', () => {
@@ -49,7 +48,6 @@ describe('host extra default time', () => {
     fireEvent.change(screen.getByLabelText(i18n.t('portalSetupDialog.calendar')), { target: { value: 'LateCheckOut' } });
     fireEvent.change(screen.getByLabelText(i18n.t('portalSetupDialog.defaultTime')), { target: { value: '13:00' } });
     expect(screen.queryByTestId('host-extra-calendar-hint')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('portalSetupDialog.next') }));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('portalSetupDialog.save') }));
 
     await waitFor(() => expect(put).toHaveBeenCalledWith('/properties/p1/guest-host-extras/' + emptyHostExtra.id,
@@ -61,7 +59,6 @@ describe('host extra default time', () => {
     open({ ...emptyHostExtra, name: 'Late check-out', calendar: 'LateCheckOut', defaultTime: '13:00' });
 
     fireEvent.change(screen.getByLabelText(i18n.t('portalSetupDialog.calendar')), { target: { value: 'None' } });
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('portalSetupDialog.next') }));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('portalSetupDialog.save') }));
 
     await waitFor(() => expect(put).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ calendar: 'None', defaultTime: null })));

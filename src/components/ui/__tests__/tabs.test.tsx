@@ -395,7 +395,7 @@ describe('Tabs (UI-07)', () => {
         ],
       });
 
-      expect(screen.getByRole('option', { name: 'Richieste (3)' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Richieste · 3' })).toBeInTheDocument();
     });
 
     it('Tabs_Phone_ThePanelIsOnlyABoxBecauseThereAreNoTabs', () => {

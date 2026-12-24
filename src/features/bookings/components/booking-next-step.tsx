@@ -270,6 +270,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
   return (
     <div data-guide="booking-next" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-foreground/65">{t('booking.next.heading')}</h2>
         {(view.who || view.when) && <p className="pt-1 text-xs font-medium text-muted-foreground">{[view.who, view.when].filter(Boolean).join(' · ')}</p>}
         <ContextualHint testId="booking-guidance-trigger" label={view.title} tone={step.tone}>
           <FocusBlock data-testid="booking-next-step" data-next-step={step.kind} tone={step.tone} {...view} body={body} />

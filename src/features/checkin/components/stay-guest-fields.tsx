@@ -109,7 +109,16 @@ function useGuestField(index: number) {
   return { register, setValue, id, errorOf, a11y, setCoded };
 }
 
+/** `card`: a guest in a frame with its own heading; `plain`: only the fields, side by side, for a page that already says who the guest is. */
+export type GuestFieldsLayout = 'card' | 'plain';
+
+const LAYOUT = {
+  card: { frame: 'min-w-0 space-y-4 rounded-2xl border bg-card px-3 pb-5 pt-3 sm:px-5', grid: 'grid grid-cols-1 gap-4 sm:grid-cols-2' },
+  plain: { frame: 'min-w-0 space-y-4 [&_input]:h-11 [&_select]:h-11', grid: 'grid grid-cols-1 gap-x-4 gap-y-3.5 @lg:grid-cols-2 @4xl:grid-cols-4' },
+} as const;
+
 interface StayGuestPersonalFieldsProps {
+  layout?: GuestFieldsLayout;
   index: number;
   arrivalDate?: string;
   source: CodeTableSource;
@@ -139,6 +148,7 @@ export function StayGuestPersonalFields({
   onLeaderTypeChange,
   bookedName,
   onRemove,
+  layout = 'card',
 }: StayGuestPersonalFieldsProps) {
   const { t } = useTranslation();
   const { register, setValue, id, errorOf, a11y, setCoded } = useGuestField(index);
@@ -162,8 +172,8 @@ export function StayGuestPersonalFields({
   };
 
   return (
-    <fieldset className="min-w-0 space-y-4 rounded-2xl border bg-card px-3 pb-5 pt-3 sm:px-5" data-testid={`stay-guest-${index}`}>
-      <legend className="flex max-w-full flex-wrap items-center gap-2 rounded-xl border bg-muted px-3 py-1 text-sm font-semibold">
+    <fieldset className={LAYOUT[layout].frame} data-testid={`stay-guest-${index}`}>
+      <legend className={layout === 'plain' ? 'sr-only' : 'flex max-w-full flex-wrap items-center gap-2 rounded-xl border bg-muted px-3 py-1 text-sm font-semibold'}>
         {t('checkin.guestHeading', { index: index + 1 })}
         <Badge variant="secondary" data-testid={`stay-guest-${index}-type`}>
           {t(`checkin.guestKind.${guest.type}`)}
@@ -199,20 +209,20 @@ export function StayGuestPersonalFields({
       )}
       {index > 0 && <FormFieldError id={`${id('type')}-error`} error={errorOf('type')} />}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className={LAYOUT[layout].grid}>
         <div className="space-y-2">
-          <Label htmlFor={id('firstName')}>{t('checkin.firstName')}</Label>
+          <Label htmlFor={id('firstName')}>{t('checkin.firstName')}{layout === 'plain' && ' *'}</Label>
           <Input readOnly={!!bookedName?.firstName?.trim()} {...register(`guests.${index}.firstName`)} {...a11y(FIELD.firstName)} />
           <FormFieldError id={`${id('firstName')}-error`} error={errorOf('firstName')} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={id('lastName')}>{t('checkin.lastName')}</Label>
+        <div className={layout === 'plain' ? 'order-first space-y-2' : 'space-y-2'}>
+          <Label htmlFor={id('lastName')}>{t('checkin.lastName')}{layout === 'plain' && ' *'}</Label>
           <Input readOnly={!!bookedName?.lastName?.trim()} {...register(`guests.${index}.lastName`)} {...a11y(FIELD.lastName)} />
           <FormFieldError id={`${id('lastName')}-error`} error={errorOf('lastName')} />
         </div>
         {alloggiatiRecord && (
           <div className="space-y-2">
-            <Label htmlFor={id('gender')}>{t('checkin.genderLabel')}</Label>
+            <Label htmlFor={id('gender')}>{t('checkin.genderLabel')}{layout === 'plain' && ' *'}</Label>
             <select {...register(`guests.${index}.gender`)} {...a11y(FIELD.gender)} className={selectClassName}>
               <option value="">{t('checkin.selectGender')}</option>
               {ALLOGGIATI_GENDERS.map((value) => (
@@ -223,13 +233,13 @@ export function StayGuestPersonalFields({
           </div>
         )}
         <div className="space-y-2">
-          <Label htmlFor={id('dateOfBirth')}>{t('checkin.birthDate')}</Label>
+          <Label htmlFor={id('dateOfBirth')}>{t('checkin.birthDate')}{layout === 'plain' && ' *'}</Label>
           <Input type="date" min={EARLIEST_BIRTH_DATE} max={todayInRome()} {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
           <FormFieldError id={`${id('dateOfBirth')}-error`} error={errorOf('dateOfBirth')} />
         </div>
         {alloggiatiRecord && (
           <div className="space-y-2">
-            <Label htmlFor={id('bornInItaly')}>{t('checkin.bornInLabel')}</Label>
+            <Label htmlFor={id('bornInItaly')}>{t('checkin.bornInLabel')}{layout === 'plain' && ' *'}</Label>
             <select {...register(`guests.${index}.bornInItaly`)} {...a11y(FIELD.bornInItaly)} className={selectClassName}>
               <option value="">{t('checkin.selectBornIn')}</option>
               <option value="yes">{t('checkin.bornIn.yes')}</option>
@@ -242,7 +252,7 @@ export function StayGuestPersonalFields({
         {alloggiatiRecord && guest.bornInItaly === 'yes' && (
           <>
             <div className="space-y-2">
-              <Label htmlFor={id('birthComuneName')}>{t('checkin.birthComune')}</Label>
+              <Label htmlFor={id('birthComuneName')}>{t('checkin.birthComune')}{layout === 'plain' && ' *'}</Label>
               <CodeTableInput
                 id={id('birthComuneName')}
                 list="comuni"
@@ -259,7 +269,7 @@ export function StayGuestPersonalFields({
               <FormFieldError id={`${id('birthComuneName')}-error`} error={errorOf('birthComuneName')} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={id('birthProvince')}>{t('checkin.birthProvince')}</Label>
+              <Label htmlFor={id('birthProvince')}>{t('checkin.birthProvince')}{layout === 'plain' && ' *'}</Label>
               <Input maxLength={2} className="uppercase" {...register(`guests.${index}.birthProvince`)} {...a11y(FIELD.birthProvince)} />
               <FormFieldError id={`${id('birthProvince')}-error`} error={errorOf('birthProvince')} />
             </div>
@@ -267,7 +277,7 @@ export function StayGuestPersonalFields({
         )}
         {alloggiatiRecord && guest.bornInItaly === 'no' && (
           <div className="space-y-2">
-            <Label htmlFor={id('birthCountryName')}>{t('checkin.birthCountry')}</Label>
+            <Label htmlFor={id('birthCountryName')}>{t('checkin.birthCountry')}{layout === 'plain' && ' *'}</Label>
             <CodeTableInput
               id={id('birthCountryName')}
               list="stati"
@@ -283,7 +293,7 @@ export function StayGuestPersonalFields({
         )}
 
         <div className="space-y-2">
-          <Label htmlFor={`guest-${index}-citizenship`}>{t('checkin.citizenship')}</Label>
+          <Label htmlFor={`guest-${index}-citizenship`}>{t('checkin.citizenship')}{layout === 'plain' && ' *'}</Label>
           <CodeTableInput
             id={`guest-${index}-citizenship`}
             purpose="citizenship"
@@ -460,6 +470,7 @@ export function StayGuestPersonalFields({
 }
 
 interface StayGuestDocumentFieldsProps {
+  layout?: GuestFieldsLayout;
   reuseDocument?: boolean;
   invalidStoredNumberMessage?: string;
   index: number;
@@ -467,7 +478,7 @@ interface StayGuestDocumentFieldsProps {
   level?: DocumentLevel;
 }
 
-export function StayGuestDocumentFields({ index, source, level = 'full', reuseDocument, invalidStoredNumberMessage }: StayGuestDocumentFieldsProps) {
+export function StayGuestDocumentFields({ index, source, level = 'full', reuseDocument, invalidStoredNumberMessage, layout = 'card' }: StayGuestDocumentFieldsProps) {
   const { t } = useTranslation();
   const { register, setValue, id, errorOf, a11y, setCoded } = useGuestField(index);
   const guest = useWatch<StayGuestsFormShape, `guests.${number}`>({ name: `guests.${index}` });
@@ -477,13 +488,13 @@ export function StayGuestDocumentFields({ index, source, level = 'full', reuseDo
   const maskedDocumentNumber = guest.documentNumberOnFile;
 
   return (
-    <fieldset className="min-w-0 space-y-4 rounded-2xl border bg-card px-3 pb-5 pt-3 sm:px-5" data-testid={`stay-guest-${index}-document`}>
-      <legend className="px-1 text-sm font-semibold">
+    <fieldset className={LAYOUT[layout].frame} data-testid={`stay-guest-${index}-document`}>
+      <legend className={layout === 'plain' ? 'sr-only' : 'px-1 text-sm font-semibold'}>
         {t('checkin.documentOf', { name: `${guest.firstName} ${guest.lastName}`.trim() || t('checkin.guestHeading', { index: index + 1 }) })}
       </legend>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor={id('documentType')}>{t('checkin.documentTypeLabel')}</Label>
+      <div className={LAYOUT[layout].grid}>
+        <div className={layout === 'plain' ? 'space-y-2' : 'space-y-2 sm:col-span-2'}>
+          <Label htmlFor={id('documentType')}>{t('checkin.documentTypeLabel')}{layout === 'plain' && ' *'}</Label>
           <select
             {...register(`guests.${index}.documentType`, {
               onChange: () => {
@@ -501,8 +512,8 @@ export function StayGuestDocumentFields({ index, source, level = 'full', reuseDo
           </select>
           <FormFieldError id={`${id('documentType')}-error`} error={errorOf('documentType')} />
         </div>
-        <div className={full ? 'space-y-2' : 'space-y-2 sm:col-span-2'}>
-          <Label htmlFor={id('documentNumber')}>{t('checkin.documentNumber')}</Label>
+        <div className={full || layout === 'plain' ? 'space-y-2' : 'space-y-2 sm:col-span-2'}>
+          <Label htmlFor={id('documentNumber')}>{t('checkin.documentNumber')}{layout === 'plain' && ' *'}</Label>
           <Input
             autoComplete="off"
             maxLength={MAX_DOCUMENT_NUMBER_LENGTH + 10}
@@ -522,7 +533,7 @@ export function StayGuestDocumentFields({ index, source, level = 'full', reuseDo
         {full && (
           <>
             <div className="space-y-2">
-              <Label htmlFor={id('documentIssuePlaceName')}>{t('checkin.documentIssuePlace')}</Label>
+              <Label htmlFor={id('documentIssuePlaceName')}>{t('checkin.documentIssuePlace')}{layout === 'plain' && ' *'}</Label>
               <CodeTableInput
                 id={id('documentIssuePlaceName')}
                 list="luoghi"

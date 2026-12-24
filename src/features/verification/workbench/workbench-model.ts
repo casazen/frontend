@@ -74,6 +74,17 @@ export function showDate(value: string | null | undefined, locale: string): stri
   return day ? formatStayDate(day, locale) : '';
 }
 
+export function showShortDate(value: string | null | undefined, locale: string): string {
+  const day = parseStayDate(value);
+  return day ? formatStayDate(day, locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+}
+
+export function showStay(checkIn: string, checkOut: string, locale: string): string {
+  const [from, to] = [checkIn, checkOut].map((value) => new Date(`${parseStayDate(value)}T00:00:00Z`));
+  if ([from, to].some((date) => Number.isNaN(date.getTime()))) return '';
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatRange(from, to);
+}
+
 export function shortHash(hash: string | null | undefined): string {
   return hash ? `${hash.slice(0, 8)}…${hash.slice(-4)}` : '';
 }
@@ -108,3 +119,5 @@ export const methodLabelKey = (method: string) => `verification.workbench.method
 
 export const registerActionKey = (action: string) =>
   `verification.workbench.register.action.${(REGISTER_ACTIONS as readonly string[]).includes(action) ? action : 'other'}`;
+
+export const workbenchPathOf = (bookingId: string) => `/app/short-rent/verifications?booking=${encodeURIComponent(bookingId)}`;

@@ -193,7 +193,7 @@ describe('FiscalReportsPage (CO-19)', () => {
     expect(row).toHaveTextContent('210,00');
     expect(row).toHaveTextContent(i18n.t('fiscal.reports.notAvailable'));
     expect(screen.getByTestId('fiscal-annual-row-p-2')).toHaveTextContent(i18n.t('fiscal.reports.estimateNote.irpef'));
-    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('1600,00');
+    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('1.600,00');
     expect(screen.queryByTestId('fiscal-annual-currencies')).not.toBeInTheDocument();
     expect(fiscalApi.getAnnual).toHaveBeenCalledWith(2026, yearPeriod);
 
@@ -238,7 +238,7 @@ describe('FiscalReportsPage (CO-19)', () => {
     expect(swiss).toHaveTextContent(/615,00\s*CHF/);
     expect(swiss).toHaveTextContent(i18n.t('fiscal.reports.estimateNote.outsideItaly'));
     expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('Totale EUR');
-    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('1600,00');
+    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('1.600,00');
     expect(screen.getByTestId('fiscal-annual-total-CHF')).toHaveTextContent('Totale CHF');
     expect(screen.getByTestId('fiscal-annual-total-CHF')).toHaveTextContent(/615,00\s*CHF/);
     expect(screen.getByTestId('fiscal-annual-total-CHF')).not.toHaveTextContent('€');

@@ -1,8 +1,9 @@
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supportConfig } from '@/config/support.config';
 import { getProblemMessage } from '@/lib/api-errors';
+import { cn } from '@/lib/utils';
 
 interface ErrorStateProps {
   title: string;
@@ -13,6 +14,8 @@ interface ErrorStateProps {
    * (`VITE_SUPPORT_EMAIL`). Nothing is shown without one: a phone number or a chat is never made up.
    */
   showSupport?: boolean;
+  /** Without its own frame, inside a card that already has one. */
+  bare?: boolean;
   testId?: string;
 }
 
@@ -20,7 +23,7 @@ interface ErrorStateProps {
  * Error of a failed load: an API error is never shown as an empty list or an endless spinner (SU-06, A4-25). Announced to
  * screen readers (`role="alert"`) and offers a retry.
  */
-export function ErrorState({ title, error, onRetry, showSupport = false, testId = 'error-state' }: ErrorStateProps) {
+export function ErrorState({ title, error, onRetry, showSupport = false, bare = false, testId = 'error-state' }: ErrorStateProps) {
   const { t } = useTranslation();
   const detail = error === undefined ? undefined : getProblemMessage(error, t);
   const supportEmail = showSupport ? supportConfig.email : null;
@@ -29,13 +32,14 @@ export function ErrorState({ title, error, onRetry, showSupport = false, testId 
     <div
       role="alert"
       data-testid={testId}
-      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-8 text-center"
+      className={cn('flex flex-col items-center justify-center gap-2 px-6 py-8 text-center', !bare && 'rounded-xl border border-border bg-card')}
     >
-      <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden="true" />
-      <p className="font-medium">{title}</p>
+      <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-md bg-danger-soft text-danger-foreground"><AlertTriangle className="size-4" /></span>
+      <p className="font-semibold">{title}</p>
       {detail && <p className="max-w-md text-sm text-muted-foreground">{detail}</p>}
       {onRetry && (
         <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          <RefreshCw className="size-4" aria-hidden="true" />
           {t('shared.errorState.retry')}
         </Button>
       )}

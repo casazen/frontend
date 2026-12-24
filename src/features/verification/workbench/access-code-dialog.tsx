@@ -4,6 +4,7 @@ import { AlertTriangle, Check, Copy, Eye, EyeOff, KeyRound, Send } from 'lucide-
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import type { AccessCodeDelivery } from '@/types/verification.types';
 import { useRevealAccessCode, useSendAccessCode } from '@/queries/verification';
 import { copyTextToClipboard } from '@/lib/utils';
@@ -31,6 +32,103 @@ export function CopyButton({ value }: { value: string }) {
   );
 }
 
+function useAccessCode(bookingId: string, delivery?: AccessCodeDelivery | null) {
+  const send = useSendAccessCode();
+  const reveal = useRevealAccessCode();
+  const [code, setCode] = useState<string | null>(null);
+  return {
+    code,
+    shown: send.data ?? delivery,
+    sending: send.isPending,
+    revealing: reveal.isPending,
+    hide: () => setCode(null),
+    reset: () => {
+      setCode(null);
+      send.reset();
+      reveal.reset();
+    },
+    send: async () => {
+      try {
+        await send.mutateAsync(bookingId);
+      } catch {
+        // The mutation already told the operator why: the code can still be shown.
+      }
+    },
+    reveal: async () => {
+      try {
+        setCode((await reveal.mutateAsync(bookingId)).code);
+      } catch {
+        setCode(null);
+      }
+    },
+  };
+}
+
+function DeliveryOutcome({ delivery }: { delivery?: AccessCodeDelivery | null }) {
+  const { t } = useTranslation();
+  if (delivery?.status === 'sent')
+    return (
+      <Alert variant="success" icon={Send} title={t('verification.workbench.code.sent')} data-testid="access-code-sent">
+        <ul className="mt-1 list-disc pl-5">
+          {delivery.channels.map((channel) => (
+            <li key={channel}>{t(channelLabelKey(channel))}</li>
+          ))}
+        </ul>
+      </Alert>
+    );
+  if (delivery?.status === 'no_channel')
+    return (
+      <Alert variant="warning" icon={AlertTriangle} title={t('verification.workbench.code.noChannel')} data-testid="access-code-no-channel">
+        {t('verification.workbench.code.noChannelHint')}
+      </Alert>
+    );
+  return null;
+}
+
+function ShownCode({ code, onHide }: { code: string; onHide: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <output className="rounded-md bg-muted px-3 py-2 font-mono text-2xl tracking-widest" data-testid="access-code-value">
+        {code}
+      </output>
+      <CopyButton value={code} />
+      <Button type="button" variant="ghost" size="sm" onClick={onHide}>
+        <EyeOff aria-hidden="true" className="size-4" />
+        {t('verification.workbench.code.hide')}
+      </Button>
+    </div>
+  );
+}
+
+export function AccessCodeCard({ bookingId, delivery }: { bookingId: string; delivery?: AccessCodeDelivery | null }) {
+  const { t } = useTranslation();
+  const access = useAccessCode(bookingId, delivery);
+  return (
+    <section className="space-y-3 rounded-lg border bg-card p-4" aria-labelledby="access-code-card-title" data-testid="access-code-card">
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="access-code-card-title" className="text-base font-semibold">{t('verification.workbench.code.title')}</h3>
+        <StatusPill tone="info" icon={KeyRound}>{t('verification.workbench.code.ready')}</StatusPill>
+      </div>
+      <p className="text-sm">{t('verification.workbench.code.cardHint')}</p>
+      <DeliveryOutcome delivery={access.shown} />
+      {access.code ? <ShownCode code={access.code} onHide={access.hide} /> : null}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Button type="button" className="min-h-11" loading={access.sending} onClick={() => void access.send()} data-testid="access-code-send">
+          <Send aria-hidden="true" className="size-4" />
+          {access.shown ? t('verification.workbench.code.sendAgain') : t('verification.workbench.code.send')}
+        </Button>
+        {access.code ? null : (
+          <Button type="button" variant="outline" className="min-h-11" loading={access.revealing} onClick={() => void access.reveal()} data-testid="access-code-reveal">
+            <Eye aria-hidden="true" className="size-4" />
+            {t('verification.workbench.code.reveal')}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function AccessCodeDialog({
   bookingId,
   guestName,
@@ -45,34 +143,10 @@ export function AccessCodeDialog({
   delivery?: AccessCodeDelivery | null;
 }) {
   const { t } = useTranslation();
-  const send = useSendAccessCode();
-  const reveal = useRevealAccessCode();
-  const [code, setCode] = useState<string | null>(null);
-  const shown = send.data ?? delivery;
-
+  const access = useAccessCode(bookingId, delivery);
   const close = (next: boolean) => {
-    if (!next) {
-      setCode(null);
-      send.reset();
-      reveal.reset();
-    }
+    if (!next) access.reset();
     onOpenChange(next);
-  };
-
-  const sendAgain = async () => {
-    try {
-      await send.mutateAsync(bookingId);
-    } catch {
-      // The mutation already told the operator why: the dialog stays open on the code they can still show.
-    }
-  };
-
-  const showCode = async () => {
-    try {
-      setCode((await reveal.mutateAsync(bookingId)).code);
-    } catch {
-      setCode(null);
-    }
   };
 
   return (
@@ -83,38 +157,17 @@ export function AccessCodeDialog({
           <DialogDescription>{t('verification.workbench.code.description', { name: guestName })}</DialogDescription>
         </DialogHeader>
 
-        {shown?.status === 'sent' ? (
-          <Alert variant="success" icon={Send} title={t('verification.workbench.code.sent')} data-testid="access-code-sent">
-            <ul className="mt-1 list-disc pl-5">
-              {shown.channels.map((channel) => (
-                <li key={channel}>{t(channelLabelKey(channel))}</li>
-              ))}
-            </ul>
-          </Alert>
-        ) : shown?.status === 'no_channel' ? (
-          <Alert variant="warning" icon={AlertTriangle} title={t('verification.workbench.code.noChannel')} data-testid="access-code-no-channel">
-            {t('verification.workbench.code.noChannelHint')}
-          </Alert>
-        ) : null}
+        <DeliveryOutcome delivery={access.shown} />
 
         <div className="space-y-3 rounded-lg border border-border/70 p-4">
           <p className="flex items-center gap-2 text-sm font-medium">
             <KeyRound aria-hidden="true" className="size-4" />
             {t('verification.workbench.code.manual')}
           </p>
-          {code ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <output className="rounded-md bg-muted px-3 py-2 font-mono text-2xl tracking-widest" data-testid="access-code-value">
-                {code}
-              </output>
-              <CopyButton value={code} />
-              <Button type="button" variant="ghost" size="sm" onClick={() => setCode(null)}>
-                <EyeOff aria-hidden="true" className="size-4" />
-                {t('verification.workbench.code.hide')}
-              </Button>
-            </div>
+          {access.code ? (
+            <ShownCode code={access.code} onHide={access.hide} />
           ) : (
-            <Button type="button" variant="outline" size="sm" loading={reveal.isPending} onClick={() => void showCode()}>
+            <Button type="button" variant="outline" size="sm" loading={access.revealing} onClick={() => void access.reveal()}>
               <Eye aria-hidden="true" className="size-4" />
               {t('verification.workbench.code.reveal')}
             </Button>
@@ -123,9 +176,9 @@ export function AccessCodeDialog({
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" loading={send.isPending} onClick={() => void sendAgain()} data-testid="access-code-send">
+          <Button type="button" variant="outline" loading={access.sending} onClick={() => void access.send()} data-testid="access-code-send">
             <Send aria-hidden="true" className="size-4" />
-            {shown ? t('verification.workbench.code.sendAgain') : t('verification.workbench.code.send')}
+            {access.shown ? t('verification.workbench.code.sendAgain') : t('verification.workbench.code.send')}
           </Button>
           <Button type="button" onClick={() => close(false)}>{t('verification.workbench.close')}</Button>
         </DialogFooter>

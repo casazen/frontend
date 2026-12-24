@@ -280,7 +280,7 @@ test.describe('Phone portals: tenant and landlord', () => {
     await mockTenant(page, [acceptedExtraordinary], []);
     await page.goto(`/portale-conduttore/contratti/${LEASE}/scadenze/due-extra`);
     await expect(page.getByTestId('rent-composition-other')).toContainText('140,00');
-    await expect(page.getByTestId('tenant-due-amount')).toContainText('1040,00');
+    await expect(page.getByTestId('tenant-due-amount')).toContainText('1.040,00');
   });
 
   for (const viewport of VIEWPORTS) {

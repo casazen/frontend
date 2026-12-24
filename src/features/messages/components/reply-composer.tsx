@@ -1,10 +1,11 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { cn } from '@/lib/utils';
 import { GUEST_MESSAGE_MAX_LENGTH, LISTING_LANGUAGES } from '@/types';
 import { TemplatePicker } from './template-picker';
 import { TranslateButton } from './translate-button';
@@ -22,6 +23,8 @@ interface ReplyComposerProps {
   busy: boolean;
   disabledReason?: string | null;
   contactDetailsAllowed: boolean;
+  /** The page of a booking: the way out, the templates and the assistant above the text. */
+  booking?: { channel: string; placeholder: string; language?: string; assistant: ReactNode };
 }
 
 /**
@@ -32,12 +35,12 @@ interface ReplyComposerProps {
  * template is a draft the host edits, never a message that goes by itself. On a request before the booking, it says that contact details
  * and links cannot be sent (the refusal of the channel, if one comes, is shown on the message as that same sentence).
  */
-export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange, onSend, busy, disabledReason, contactDetailsAllowed }: ReplyComposerProps) {
+export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange, onSend, busy, disabledReason, contactDetailsAllowed, booking }: ReplyComposerProps) {
   const { t } = useTranslation();
   const fieldId = useId();
   const hintId = useId();
   const touch = useMediaQuery('(pointer: coarse)');
-  const [guestLanguage, setGuestLanguage] = useState(DEFAULT_GUEST_LANGUAGE);
+  const [guestLanguage, setGuestLanguage] = useState(() => booking?.language ?? DEFAULT_GUEST_LANGUAGE);
   const [notice, setNotice] = useState<string | null>(null);
   const isWhatsApp = threadKey.startsWith('wa:');
   const trimmed = value.trim();
@@ -69,17 +72,17 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
     submit();
   };
 
-  return (
+  const form = (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
-      className="space-y-2 rounded-2xl border bg-card p-3 shadow-sm focus-within:ring-2 focus-within:ring-ring sm:p-4"
+      className={booking ? 'space-y-2.5 max-md:flex max-md:flex-wrap max-md:items-end max-md:gap-2 max-md:space-y-0' : 'space-y-2 rounded-2xl border bg-card p-3 shadow-sm focus-within:ring-2 focus-within:ring-ring sm:p-4'}
       data-testid="reply-composer"
       data-guide="reply"
     >
-      <label htmlFor={fieldId} className="block text-sm font-semibold text-foreground">
+      <label htmlFor={fieldId} className={booking ? 'sr-only' : 'block text-sm font-semibold text-foreground'}>
         {t(isWhatsApp ? 'messages.whatsApp.reply' : 'messages.composer.label')}
       </label>
       <Textarea
@@ -89,11 +92,11 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
         onKeyDown={onKeyDown}
         maxLength={GUEST_MESSAGE_MAX_LENGTH}
         rows={isWhatsApp ? 2 : 3}
-        placeholder={t(isWhatsApp ? 'messages.whatsApp.reply' : 'messages.composer.placeholder')}
+        placeholder={booking ? booking.placeholder : t(isWhatsApp ? 'messages.whatsApp.reply' : 'messages.composer.placeholder')}
         aria-describedby={hintId}
-        className={isWhatsApp ? 'min-h-14 resize-y border-transparent bg-transparent px-1 shadow-none' : 'min-h-20 resize-y border-transparent bg-transparent px-1 shadow-none'}
+        className={booking ? 'min-h-24 resize-y max-md:min-h-14 max-md:w-auto max-md:min-w-40 max-md:flex-1' : isWhatsApp ? 'min-h-14 resize-y border-transparent bg-transparent px-1 shadow-none' : 'min-h-20 resize-y border-transparent bg-transparent px-1 shadow-none'}
       />
-      <div id={hintId} className="space-y-1 text-xs text-muted-foreground">
+      <div id={hintId} className={cn('space-y-1 text-xs text-muted-foreground empty:hidden', booking && 'max-md:order-last max-md:w-full')}>
         {blocked ? (
           <p role="status">{disabledReason}</p>
         ) : value.length >= COUNTER_FROM ? (
@@ -105,10 +108,10 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
         {notice ? <p role="status">{notice}</p> : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+      <div className={booking ? 'flex flex-wrap items-center gap-2' : 'flex flex-wrap items-center gap-2 border-t pt-3'}>
         {!isWhatsApp && <>
-          <TemplatePicker threadKey={threadKey} withChannelTemplates={withChannelTemplates} onInsert={insert} />
-          <Select
+          {!booking && <TemplatePicker threadKey={threadKey} withChannelTemplates={withChannelTemplates} onInsert={insert} />}
+          {(!booking || trimmed) && <Select
             size="sm"
             wrapperClassName="w-32 max-w-full"
             aria-label={t('messages.composer.language')}
@@ -121,7 +124,7 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
                 {t(`propertyWizard.descriptions.languages.${language}`)}
               </option>
             ))}
-          </Select>
+          </Select>}
           {trimmed ? (
             <TranslateButton threadKey={threadKey} source={{ text: trimmed }} targetLanguage={guestLanguage} label={t('messages.composer.translate')} onUse={change} />
           ) : null}
@@ -132,5 +135,20 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
         </Button>
       </div>
     </form>
+  );
+  if (!booking) return form;
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor={`${fieldId}-channel`} className="text-[0.8125rem] font-semibold">{t('messages.composer.sendWith')}</label>
+          <Select id={`${fieldId}-channel`} size="sm" wrapperClassName="w-56 max-w-full max-md:w-auto max-md:flex-1" defaultValue={booking.channel}>
+            <option value={booking.channel}>{booking.channel}</option>
+          </Select>
+          <TemplatePicker threadKey={threadKey} withChannelTemplates={withChannelTemplates} onInsert={insert} label={t('messages.composer.useTemplate')} />
+          {booking.assistant}
+        </div>
+      {form}
+    </div>
   );
 }

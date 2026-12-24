@@ -15,6 +15,7 @@ import {
   type InvoiceDataFieldErrors,
   type InvoiceDataFormValues,
 } from '@/lib/invoice-data-schema';
+import { cn } from '@/lib/utils';
 import { useInvoiceData, useSaveInvoiceData } from '@/queries/use-invoice-data';
 import { INVOICE_DATA_SOURCES, type InvoiceDataField, type InvoiceDataTextField } from '@/types';
 
@@ -30,6 +31,8 @@ export interface InvoiceDataSubstepProps {
   bookingId: string;
   onDone: () => void;
   onCancel: () => void;
+  /** Inside a window that already has the title and the introduction. */
+  inDialog?: boolean;
 }
 
 /**
@@ -42,7 +45,7 @@ export interface InvoiceDataSubstepProps {
  * the guest) and closes; when nothing was changed it closes without saving, so a look at the data does not make the host its author. A field
  * the server refuses is shown on the field in simple words, with what the host typed kept.
  */
-export function InvoiceDataSubstep({ bookingId, onDone, onCancel }: InvoiceDataSubstepProps) {
+export function InvoiceDataSubstep({ bookingId, onDone, onCancel, inDialog = false }: InvoiceDataSubstepProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const query = useInvoiceData(bookingId);
@@ -122,16 +125,20 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel }: InvoiceDataS
   return (
     <section
       ref={panel}
-      aria-labelledby={titleId}
-      className="flex min-w-0 flex-col gap-5 rounded-md border p-4"
+      aria-labelledby={inDialog ? undefined : titleId}
+      className={cn('flex min-w-0 flex-col gap-5', !inDialog && 'rounded-md border p-4')}
       onKeyDown={keyDown}
       data-testid="invoice-data-substep"
     >
       <div className="flex flex-col gap-1">
-        <h3 id={titleId} ref={heading} tabIndex={-1} className="text-base font-semibold outline-none">
-          {t('invoiceData.substep.title')}
-        </h3>
-        <p className="text-sm text-muted-foreground">{t('invoiceData.substep.intro')}</p>
+        {!inDialog && (
+          <>
+            <h3 id={titleId} ref={heading} tabIndex={-1} className="text-base font-semibold outline-none">
+              {t('invoiceData.substep.title')}
+            </h3>
+            <p className="text-sm text-muted-foreground">{t('invoiceData.substep.intro')}</p>
+          </>
+        )}
         {knownSource ? (
           <p className="text-sm text-muted-foreground" data-testid="invoice-data-substep-source" data-source={source}>
             {t(`invoiceData.source.${source}`)}
@@ -169,7 +176,7 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel }: InvoiceDataS
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className={cn('flex flex-wrap gap-2', inDialog && 'flex-row-reverse border-t pt-4')}>
         <Button
           type="button"
           onClick={() => void done()}
@@ -177,9 +184,9 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel }: InvoiceDataS
           disabled={!query.isSuccess}
           data-testid="invoice-data-substep-done"
         >
-          {t('invoiceData.substep.done')}
+          {t(inDialog ? 'common.save' : 'invoiceData.substep.done')}
         </Button>
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={save.isPending} data-testid="invoice-data-substep-cancel">
+        <Button type="button" variant={inDialog ? 'outline' : 'ghost'} onClick={onCancel} disabled={save.isPending} data-testid="invoice-data-substep-cancel">
           {t('invoiceData.substep.cancel')}
         </Button>
       </div>

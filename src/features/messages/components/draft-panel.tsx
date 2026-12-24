@@ -20,6 +20,7 @@ import {
 } from '@/features/approvals/lib/approval-model';
 import { assistantProblemMessage, draftOutcomeView, isNotFound, pendingDraftOf, situationText } from '@/features/assistant/lib/assistant-model';
 import { ASSISTANT_SETTINGS_PATH, TODO_LIST_PATH } from '@/features/assistant/lib/assistant-routes';
+import { cn } from '@/lib/utils';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useApproveItem, useEditItem, usePendingApprovals, useRejectItem, useSaveAndApproveItem } from '@/queries/approvalQueue';
@@ -31,6 +32,8 @@ interface DraftPanelProps {
   threadKey: string;
   canAsk: boolean;
   inline?: boolean;
+  /** In a row of buttons: the request is a button like the others, what comes back takes a line of its own. */
+  inToolbar?: boolean;
 }
 
 /**
@@ -42,13 +45,13 @@ interface DraftPanelProps {
  * notice of NF-67 stays in the CasaZen interface). What did not complete is said as such: a draft that was not written (and why), a message the channel has not
  * confirmed, an approval that failed (the draft stays here, with the reason and a retry).
  */
-export function DraftPanel({ threadKey, canAsk, inline }: DraftPanelProps) {
+export function DraftPanel({ threadKey, canAsk, inline, inToolbar }: DraftPanelProps) {
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
 
   const localDrafts = flags.guestPortal && flags.guestPortalAutoReplies && threadKey.startsWith('direct:');
   if ((!flags.messageAssistant && !localDrafts) || !hasPermission('short-rent', 'approval.decide')) return null;
-  return <DraftPanelBody inline={inline} threadKey={threadKey} canAsk={canAsk && flags.messageAssistant} localOnly={!flags.messageAssistant} />;
+  return <DraftPanelBody inline={inline} inToolbar={inToolbar} threadKey={threadKey} canAsk={canAsk && flags.messageAssistant} localOnly={!flags.messageAssistant} />;
 }
 
 interface Notice {
@@ -60,7 +63,7 @@ function noticeOf(outcome: ApprovalOutcome): Notice {
   return { tone: outcome.tone, key: outcome.key };
 }
 
-function DraftPanelBody({ threadKey, canAsk, localOnly, inline }: DraftPanelProps & { localOnly: boolean }) {
+function DraftPanelBody({ threadKey, canAsk, localOnly, inline, inToolbar }: DraftPanelProps & { localOnly: boolean }) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const pending = usePendingApprovals();
@@ -219,13 +222,13 @@ function DraftPanelBody({ threadKey, canAsk, localOnly, inline }: DraftPanelProp
   const requestError = request.isError && draft === null ? request.error : null;
   if (inline && (!draft || pending.isError) && !notice) return null;
   if (!draft && pending.isSuccess && !request.data && !requestError && !notice && canAsk) {
-    return <Button type="button" size="sm" variant="ghost" className="w-fit" onClick={handleAsk} loading={request.isPending}>
-      <Sparkles aria-hidden="true" className="size-4" />{t('assistant.draft.ask')}
+    return <Button type="button" size="sm" variant={inToolbar ? 'outline' : 'ghost'} className="w-fit" onClick={handleAsk} loading={request.isPending}>
+      <Sparkles aria-hidden="true" className="size-4" />{t(inToolbar ? 'assistant.draft.suggest' : 'assistant.draft.ask')}
     </Button>;
   }
 
   return (
-    <section aria-label={t('assistant.draft.title')} className="space-y-3 rounded-xl border bg-card p-4" data-testid="assistant-draft-panel">
+    <section aria-label={t('assistant.draft.title')} className={cn('space-y-3 rounded-xl border bg-card p-4', inToolbar && 'basis-full')} data-testid="assistant-draft-panel">
       <h2 className="flex items-center gap-2 text-base font-semibold leading-none tracking-tight">
         <Sparkles aria-hidden="true" className="size-4 text-primary" />
         {t('assistant.draft.title')}

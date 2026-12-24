@@ -6,7 +6,9 @@ import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { Link } from 'react-router-dom';
 import { useCheckInWizardState } from '@/queries/use-checkin-wizard';
 import { checkInWizardPath } from '../lib/stay-actions';
-import { LockKeyhole } from 'lucide-react';
+import { Copy, Eye, EyeOff, IdCard, Pencil } from 'lucide-react';
+import { InfoCard } from '@/components/shared/calm';
+import { NoticeBar } from '@/components/shared/notice-bar';
 import { accessCodeApi } from '@/api/access-code.api';
 import { bookingsApi } from '@/api/bookings.api';
 import { Button } from '@/components/ui/button';
@@ -45,6 +47,7 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
           : 'checkInFollowUp.error';
   const unlocked = session.data?.manualReleaseAt || release.isSuccess;
   const arrivalCodeAvailable = session.data?.arrivalCodeAvailable === true;
+  const codeReady = Boolean(unlocked) || arrivalCodeAvailable;
 
   async function copy(code: string) {
     try {
@@ -56,67 +59,75 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <section className="flex gap-4 rounded-2xl border border-primary/20 bg-card p-5 shadow-sm">
-      <LockKeyhole aria-hidden="true" className="size-10 shrink-0 rounded-lg bg-primary/10 p-2.5 text-primary" />
-      <div className="min-w-0 space-y-3">
-        <h3 className="font-semibold">{t('checkInFollowUp.title')}</h3>
-        {(unlocked || arrivalCodeAvailable) && (
-          <div className="space-y-3">
-            <p role="status" className="text-sm">{t(arrivalCodeAvailable ? 'checkInFollowUp.arrivalCodeAvailable' : 'checkInFollowUp.released')}</p>
-            {code ? (
-              <>
-                <p className="break-all font-mono text-lg font-semibold tracking-wider">{code}</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => void copy(code)}>{t('checkInFollowUp.copyCode')}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => { lookup.reset(); setCopyStatus(null); }}>{t('checkInFollowUp.hideCode')}</Button>
-                </div>
-                {copyStatus === 'copied' && <p role="status" className="text-sm">{t('checkInFollowUp.codeCopied')}</p>}
-                {copyStatus === 'failed' && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.copyFailed')}</p>}
-              </>
-            ) : (
-              <Button size="sm" variant="outline" loading={lookup.isPending} disabled={lookup.isPending} onClick={() => lookup.mutate()}>
-                {t('checkInFollowUp.showCode')}
-              </Button>
-            )}
-            {lookup.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.codeUnavailable')}</p>}
+    <InfoCard divided title={t('checkInFollowUp.title')} data-testid="booking-manual-checkin">
+      {!unlocked && session.data?.identityAction === 'operator' && (
+        <>
+          <p className="text-sm">{t('checkInFollowUp.review')}</p>
+          {workbench && <div><OpenVerification bookingId={bookingId} /></div>}
+        </>
+      )}
+      {!unlocked && session.data?.identityAction !== 'operator' && (
+        <>
+          <p className="text-[0.8125rem]">{t('checkInFollowUp.instructions')}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to={checkInWizardPath(bookingId, true)}><Pencil aria-hidden="true" className="size-4" />{t('checkInFollowUp.edit')}</Link>
+            </Button>
+            {workbench && <OpenVerification bookingId={bookingId} />}
           </div>
-        )}
-        {!unlocked && session.data?.identityAction === 'operator' && (
-          <div className="space-y-2">
-            <p className="text-sm">{t('checkInFollowUp.review')}</p>
-            {workbench && (
-              <Button asChild size="sm" variant="outline">
-                <Link to={`/app/short-rent/verifications?booking=${encodeURIComponent(bookingId)}`}>{t('checkInFollowUp.openVerification')}</Link>
-              </Button>
-            )}
-          </div>
-        )}
-        {!unlocked && session.data?.identityAction !== 'operator' && (
-          <div className="space-y-3">
-            {wizard.isPending && <p role="status" className="text-sm text-muted-foreground">{t('checkin.sessionLoading')}</p>}
-            {wizard.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.error')}</p>}
-            {issue ? (
-              <div className="space-y-2">
-                <p className="text-sm">{t('checkInFollowUp.instructions')}</p>
-                <Button asChild size="sm"><Link to={checkInWizardPath(bookingId, true)}>{t('checkInFollowUp.edit')}</Link></Button>
-              </div>
-            ) : wizard.data && (
-              <>
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" className="mt-1" checked={verified} onChange={event => setVerified(event.target.checked)} />
-                  {t('checkInFollowUp.confirm')}
-                </label>
-                <Button size="sm" disabled={!verified || !Array.isArray(wizard.data.issues) || release.isPending}
+          {wizard.isPending && <p role="status" className="text-sm text-muted-foreground">{t('checkin.sessionLoading')}</p>}
+          {wizard.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.error')}</p>}
+          {wizard.data && !issue && (
+            <>
+              <label className="flex items-start gap-3 text-sm">
+                <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-(--ink-700)" checked={verified} onChange={event => setVerified(event.target.checked)} />
+                {t('checkInFollowUp.confirm')}
+              </label>
+              <div>
+                <Button size="sm" variant="ink" disabled={!verified || !Array.isArray(wizard.data.issues) || release.isPending}
                   loading={release.isPending} onClick={() => release.mutate()}>
                   {t(arrivalCodeAvailable ? 'checkInFollowUp.confirmIdentity' : 'checkInFollowUp.release')}
                 </Button>
-              </>
+              </div>
+            </>
+          )}
+          {release.isError && <NoticeBar tone="danger">{t(errorKey)}</NoticeBar>}
+        </>
+      )}
+      {codeReady && (
+        <div className="space-y-2.5 rounded-md border bg-[var(--stone-50)] px-3 py-2.5">
+          <p role="status" className="text-[0.8125rem]">{t(arrivalCodeAvailable ? 'checkInFollowUp.arrivalCodeAvailable' : 'checkInFollowUp.released')}</p>
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('checkInFollowUp.codeLabel')}</span>
+            {code
+              ? <span className="break-all font-mono text-lg font-semibold tracking-wider">{code}</span>
+              : <span aria-hidden="true" className="font-mono text-lg tracking-[0.5em]">••••••</span>}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {code ? (
+              <Button size="sm" variant="outline" onClick={() => { lookup.reset(); setCopyStatus(null); }}><EyeOff aria-hidden="true" className="size-4" />{t('checkInFollowUp.hideCode')}</Button>
+            ) : (
+              <Button size="sm" variant="outline" loading={lookup.isPending} disabled={lookup.isPending} onClick={() => lookup.mutate()}>
+                <Eye aria-hidden="true" className="size-4" />{t('checkInFollowUp.showCode')}
+              </Button>
             )}
-            {!arrivalCodeAvailable && <p className="text-sm text-muted-foreground">{t('checkInFollowUp.after')}</p>}
-            {release.isError && <p role="alert" className="text-sm text-destructive">{t(errorKey)}</p>}
+            {code && <Button size="sm" variant="outline" onClick={() => void copy(code)}><Copy aria-hidden="true" className="size-4" />{t('checkInFollowUp.copyCode')}</Button>}
           </div>
-        )}
-      </div>
-    </section>
+          {copyStatus === 'copied' && <p role="status" className="text-sm">{t('checkInFollowUp.codeCopied')}</p>}
+          {copyStatus === 'failed' && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.copyFailed')}</p>}
+          {lookup.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.codeUnavailable')}</p>}
+        </div>
+      )}
+      {!codeReady && session.data?.identityAction !== 'operator' && <p className="text-xs text-muted-foreground">{t('checkInFollowUp.after')}</p>}
+    </InfoCard>
+  );
+}
+
+function OpenVerification({ bookingId }: { bookingId: string }) {
+  const { t } = useTranslation();
+  return (
+    <Button asChild size="sm" variant="outline">
+      <Link to={`/app/short-rent/verifications?booking=${encodeURIComponent(bookingId)}`}><IdCard aria-hidden="true" className="size-4" />{t('checkInFollowUp.openVerification')}</Link>
+    </Button>
   );
 }

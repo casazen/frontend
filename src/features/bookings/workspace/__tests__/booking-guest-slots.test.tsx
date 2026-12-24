@@ -43,7 +43,7 @@ describe('BookingGuestSlotsSection', () => {
     expect(await screen.findByTestId('booking-guest-slots-summary')).toHaveTextContent('1 di 3 completi');
     expect(screen.getByTestId('booking-guest-slot-1')).toHaveTextContent('Greta Test');
     expect(screen.getByTestId('booking-guest-slot-1')).toHaveTextContent('Capogruppo · dal check-in online');
-    expect(screen.getByTestId('booking-guest-slot-1')).toHaveTextContent('Passaporto ****4821');
+    expect(screen.getByTestId('booking-guest-slot-1')).toHaveTextContent('Passaporto •••• 4821');
     expect(screen.getByTestId('booking-guest-slot-1-status')).toHaveTextContent('Completo');
     expect(screen.getByTestId('booking-guest-slot-2')).toHaveTextContent('Ospite 2');
     expect(screen.getByTestId('booking-guest-slot-2')).toHaveTextContent('Posto previsto');

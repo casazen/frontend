@@ -114,6 +114,8 @@ interface AlloggiatiGuestSummaryProps {
   canEdit?: boolean;
   canRevealDocuments?: boolean;
   canDownloadRecordFile?: boolean;
+  /** The card around it already carries the title. */
+  titled?: boolean;
 }
 
 /**
@@ -125,6 +127,7 @@ export function AlloggiatiGuestSummary({
   canEdit = false,
   canRevealDocuments = false,
   canDownloadRecordFile = false,
+  titled = false,
 }: AlloggiatiGuestSummaryProps) {
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useAlloggiatiGuestSummary(bookingId);
@@ -200,9 +203,9 @@ export function AlloggiatiGuestSummary({
   return (
     <div className="space-y-4" data-testid="alloggiati-guest-summary">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold">{t('alloggiati.guestSummary.title')}</h3>
-          <p className="text-sm text-muted-foreground">{t('alloggiati.guestSummary.description')}</p>
+        <div className="min-w-0 flex-1 basis-64">
+          {titled ? null : <h3 className="text-sm font-semibold">{t('alloggiati.guestSummary.title')}</h3>}
+          <p className="text-[0.8125rem] text-muted-foreground">{t('alloggiati.guestSummary.description')}</p>
         </div>
         {canEdit && (
           <Button variant="outline" size="sm" onClick={() => setEditing(true)} data-testid="alloggiati-edit-guests" data-guide-step={!data.dataComplete || undefined}>
@@ -295,11 +298,12 @@ export function AlloggiatiGuestSummary({
         };
 
         return (
-          <div key={guest.stayGuestId ?? `position-${index}`} className="rounded-md border" data-testid={`alloggiati-guest-${index}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
-              <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          <div key={guest.stayGuestId ?? `position-${index}`} data-testid={`alloggiati-guest-${index}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 {t('alloggiati.guestSummary.guestHeading', { index: index + 1 })}
-                <span className="text-muted-foreground">{t(`alloggiati.guestKind.${guest.type}`)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t(`alloggiati.guestKind.${guest.type}`)}</span>
                 {guest.isMinor && <Badge variant="outline">{t('alloggiati.guestSummary.minor')}</Badge>}
                 <GuestStatusBadge guest={guest} />
                 {guest.dataSource !== 'NotRecorded' && guest.enteredAt && (
@@ -309,7 +313,7 @@ export function AlloggiatiGuestSummary({
                 )}
               </span>
               <Button
-                variant="outline"
+                variant="ink"
                 size="sm"
                 onClick={() => void copyAll()}
                 disabled={revealing === index}
@@ -320,15 +324,15 @@ export function AlloggiatiGuestSummary({
               </Button>
             </div>
             {guest.compositionIssue && (
-              <p className="border-b px-3 py-1.5 text-sm text-destructive" data-testid={`alloggiati-guest-${index}-composition`}>
+              <p className="py-1.5 text-sm text-destructive" data-testid={`alloggiati-guest-${index}-composition`}>
                 {t(`alloggiati.guestSummary.compositionIssue.${guest.compositionIssue}`)}
               </p>
             )}
-            <dl className="divide-y text-sm">
+            <dl className="divide-y divide-[var(--stone-100)] text-sm">
               {rows.map((row) => (
-                <div key={row.field} className="flex items-center justify-between gap-3 px-3 py-1.5" data-testid={`alloggiati-field-${row.field}`}>
-                  <dt className="text-muted-foreground">{row.label}</dt>
-                  <dd className="flex flex-wrap items-center justify-end gap-2 text-right">
+                <div key={row.field} className="grid min-h-12 grid-cols-[minmax(6rem,11rem)_minmax(0,1fr)] items-center gap-3 py-1" data-testid={`alloggiati-field-${row.field}`}>
+                  <dt className="text-[0.8125rem] text-muted-foreground">{row.label}</dt>
+                  <dd className="flex min-w-0 flex-wrap items-center gap-2">
                     {row.missing || !row.value ? (
                       <>
                         <span className="text-destructive">{t('alloggiati.guestSummary.missing')}</span>
@@ -371,7 +375,7 @@ export function AlloggiatiGuestSummary({
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7"
+                            className="ml-auto size-9"
                             onClick={() => copy(row.value)}
                             aria-label={t('alloggiati.guestSummary.copyField', { field: row.label })}
                           >
@@ -384,7 +388,7 @@ export function AlloggiatiGuestSummary({
                 </div>
               ))}
               {!guest.requiresDocument && (
-                <div className="flex items-center justify-between gap-3 px-3 py-1.5 text-muted-foreground" data-testid="alloggiati-field-document-not-required">
+                <div className="grid min-h-12 grid-cols-[minmax(6rem,11rem)_minmax(0,1fr)] items-center gap-3 py-1 text-muted-foreground" data-testid="alloggiati-field-document-not-required">
                   <dt>{t('alloggiati.recordField.documentType')}</dt>
                   <dd>{t('alloggiati.guestSummary.notRequired')}</dd>
                 </div>

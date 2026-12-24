@@ -36,4 +36,10 @@ describe('StayPathStripView', () => {
     expect(list.className).toContain('overflow-x-auto');
     expect(screen.getByText('Identità')).not.toHaveClass('max-sm:sr-only');
   });
+
+  it.each([['Alloggiati Web', 'Alloggiati'], ['Notifica cantonale', 'Notifica cantonale']])('writes «%s» as «%s», so a stay in Ticino is never sent to Alloggiati', (label, shown) => {
+    const step = { key: 'alloggiati' as const, label, state: 'Waiting' as const, actor: null, dueAt: null, text: '', task: null };
+    render(<StayPathStripView journey={{ ...journey, nextAction: null, steps: [step] }} onOpenStep={vi.fn()} />);
+    expect(screen.getByTestId('stay-step-alloggiati')).toHaveTextContent(new RegExp(`^${shown}$`));
+  });
 });
