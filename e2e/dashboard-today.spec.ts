@@ -100,6 +100,16 @@ for (const width of [1440, 390]) {
       const said = turns.at(-1)?.text ?? '';
       return route.fulfill({ json: said.startsWith('Paga')
         ? { ...none, outcome: 'Impossible', reason: 'SupplierPayment', message: 'Una routine non può pagare i fornitori.', options: ['Avvisa il team quando un fornitore finisce un lavoro'] }
+        : said.startsWith('Se un ospite') ? { ...none, outcome: 'Proposal', routine: {
+          name: 'Una notte in più (TEST)', summary: 'Quando un ospite chiede una notte in più e accetta il prezzo, allungo il soggiorno e gli scrivo.', eventType: 'StayChangeRequested', days: null, hours: null,
+          propertyId: null, propertyName: null, channels: [], minNights: null, maxNights: null, minGuests: null, maxGuests: null, notCovered: null, checkInLinkDays: null,
+          actions: [{ type: 'ApplyStayChange', kinds: ['Extend'], maxExtraNights: 1, maxPriceDrop: 0 }],
+        } }
+        : said.startsWith('Se un fornitore') ? { ...none, outcome: 'Proposal', routine: {
+          name: 'Fornitore da sostituire (TEST)', summary: 'Quando un fornitore rifiuta un lavoro, avviso il team e aggiungo l’attività di trovarne un altro.', eventType: 'SupplierJobDeclined', days: null, hours: null,
+          propertyId: null, propertyName: null, channels: [], minNights: null, maxNights: null, minGuests: null, maxGuests: null, notCovered: 'La scelta del nuovo fornitore resta a te.', checkInLinkDays: null,
+          actions: [{ type: 'NotifyTeam' }, { type: 'CreateActivity', text: 'Trova un altro fornitore (TEST)', dueInDays: 0 }],
+        } }
         : said.startsWith('Ho troppe')
           ? { ...none, outcome: 'Recurring', recurring: [{ activityType: 'CleaningDue', count: 14, automation: 'Cleaning' }, { activityType: 'AlloggiatiDeadline', count: 6, automation: 'Alloggiati' }, { activityType: 'BookingOverlap', count: 2, automation: null }] }
           : { ...none, outcome: 'Proposal', routine: {
@@ -122,6 +132,14 @@ for (const width of [1440, 390]) {
     await expect(page.getByTestId('automation-limit')).toBeVisible();
     await expect(page.getByTestId('automation-next')).toHaveCount(0);
     await shot('routine-non-si-puo');
+    await reply('Se un ospite vuole aggiungere una notte, controlla se è libera, mandagli il prezzo e quando accetta allunga il soggiorno');
+    await expect(page.getByTestId('stay-change-case')).toBeVisible();
+    await expect(page.getByTestId('automation-next')).toBeEnabled();
+    await shot('routine-caso-intero');
+    await reply('Se un fornitore rifiuta un lavoro, avvisa il team e aggiungi l’attività di trovarne un altro');
+    await expect(page.getByTestId('routine-proposal').getByText('Il fornitore rifiuta un lavoro')).toBeVisible();
+    await expect(page.getByTestId('automation-next')).toBeEnabled();
+    await shot('routine-fornitore');
     await reply('Ho troppe attività da fare');
     await expect(page.getByTestId('automation-recurring')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

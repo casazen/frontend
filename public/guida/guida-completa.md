@@ -718,6 +718,17 @@ Vale quando la richiesta a parole è attiva. Senza, premi Prepara i passi e sceg
 4. Se una parte non si può automatizzare la trovi in «Resta a te». Se non si può fare nulla leggi «Questo non posso farlo» e, quando c'è, quello che CasaZen può fare al suo posto.
 5. Premi Provala, poi Attiva. Il messaggio nuovo resta tra i tuoi modelli solo se attivi la routine.
 Se scrivi «Ho troppe attività da fare, possiamo automatizzarne qualcuna?» vedi le attività tornate più spesso negli ultimi 30 giorni. Con Affidala apri l'automazione adatta; quelle con «Resta a te» non si possono affidare.
+Un caso intero. Se è attivo il cambio di soggiorno automatico, puoi descrivere tutto il caso: «Se un ospite vuole aggiungere una notte, controlla se è libera, mandagli il prezzo e quando accetta allunga il soggiorno». Funziona così:
+1. L'ospite chiede il cambio dal portale ospiti. Il portale controlla il planning e mostra il nuovo prezzo.
+2. Quando l'ospite accetta, la routine controlla di nuovo date e prezzo e cambia il soggiorno. L'ospite riceve l'e-mail e, se c'è una differenza da pagare, il link.
+3. La routine agisce solo entro i limiti che leggi nella proposta: tipo di cambio (notti in più, notti in meno, date diverse, numero di ospiti), notti in più al massimo e quanto può scendere il prezzo. Se non dici nulla sul prezzo, un soggiorno che costa meno resta a te.
+4. Fuori dai limiti, o se una notte non è più libera, la richiesta resta nella prenotazione e rispondi tu.
+Vale per le prenotazioni dirette confermate, prima dell'arrivo. Le prenotazioni dei portali si cambiano sul portale. Per creare, modificare o attivare questa routine serve anche il permesso di gestire i pagamenti.
+Fornitori, extra e pulizie in ritardo. Se questi casi sono attivi, una routine può partire anche quando:
+- un lavoro per un soggiorno è confermato con il fornitore, oppure il fornitore lo rifiuta o manda un preventivo;
+- una pulizia doveva finire da più di un'ora e nessuno l'ha segnata come fatta;
+- un ospite chiede un extra da approvare, oppure ha pagato il check-out posticipato.
+Per esempio: «Se un fornitore rifiuta un lavoro, avvisa il team e aggiungi l'attività di trovarne un altro». La routine avvisa e aggiunge attività. Accettare un preventivo, scegliere un altro fornitore e approvare un extra resta a te. Con una pulizia in ritardo la routine non scrive all'ospite, perché la prenotazione è di chi è già partito.
 Attenzione: una routine non può pagare i fornitori. CasaZen te lo dice e ti propone un'alternativa.
 
 #### Far chiedere a CasaZen saldi e documenti

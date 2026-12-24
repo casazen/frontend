@@ -126,6 +126,8 @@ export type FeatureFlagKey =
   | 'dashboardPlanner'
   | 'dashboardTodayCards'
   | 'routineProposals'
+  | 'routineStayChanges'
+  | 'routineCases'
   | 'reportsSuite'
   | 'dashboardCleaningAssign'
   | 'hostTaskAutomation'
@@ -594,6 +596,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // With `dashboardTodayCards`, «Crea la tua routine» is a conversation: it proposes the whole routine, asks what is missing and says what cannot be done
   // (backend `RoutineProposals`). Off, the sentence of the host fills the lists as before.
   routineProposals: false,
+  // A routine may apply the change of a stay a guest accepted in the portal, within the limits of the host (backend `RoutineStayChanges`).
+  routineStayChanges: false,
+  // A routine may start from what suppliers and guests do around a stay: a refused job, a quote, a late cleaning, an extra (backend `RoutineCases`).
+  routineCases: false,
   reportsSuite: false,
   // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
   // Off, it opens the Interventions page as before.

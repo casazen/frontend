@@ -293,6 +293,25 @@ describe('«Crea la tua routine» in the words of the host', () => {
     expect(screen.queryByTestId('automation-next')).not.toBeInTheDocument();
   });
 
+  it('handles a whole case: shows its limits, sends them as they are and tries it as if the guest had asked', async () => {
+    propose.mockResolvedValue({ ...portal, routine: {
+      ...portal.routine!, name: 'Una notte in più (TEST)', summary: 'Quando un ospite chiede una notte in più, allungo il soggiorno.', eventType: 'StayChangeRequested',
+      actions: [step({ type: 'ApplyStayChange', kinds: ['Extend'], maxExtraNights: 1, maxPriceDrop: 0 })],
+    } });
+    vi.mocked(routinesApi.simulate).mockResolvedValue({
+      conditionsMatched: true, wouldExecute: true, code: null, actions: [{ index: 0, type: 'ApplyStayChange', wouldBlock: false, code: null }],
+    } as never);
+    talk('Se un ospite vuole aggiungere una notte allunga il soggiorno');
+    expect(await screen.findByTestId('stay-change-case')).toHaveTextContent('controlla il planning');
+    for (const limit of ['Notti in più', 'Al massimo 1 notte in più', 'Se il soggiorno costa meno, chiede a te']) expect(screen.getByText(limit)).toBeInTheDocument();
+    expect(screen.getByTestId('routine-proposal')).toHaveTextContent('la richiesta resta a te');
+    next();
+    expect((await screen.findAllByTestId('automation-trial-booking'))[0]).toHaveTextContent('Se l’ospite lo chiedesse: Cambia il soggiorno da sola');
+    expect(routinesApi.create).toHaveBeenCalledWith(expect.objectContaining({
+      eventType: 'StayChangeRequested', actions: [{ type: 'ApplyStayChange', config: { kinds: ['Extend'], maxExtraNights: 1, maxPriceDrop: 0 } }],
+    }));
+  });
+
   it('says what stays with the host and that a link would expire', async () => {
     propose.mockResolvedValue({ ...portal, routine: { ...portal.routine!, notCovered: 'Telefonare all’ospite.', checkInLinkDays: 7 } });
     talk(ASK);

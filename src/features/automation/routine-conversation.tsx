@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { typeTitle } from '@/features/todo/lib/todo-model';
-import { eventLabelKey } from '@/lib/routine-model';
+import { eventLabelKey, stayChangeLimits } from '@/lib/routine-model';
 import type { ProposedAction, ProposedRoutine, RecurringWork, RoutineProposal } from '@/types';
-import { actionTextKey, isTimed, isWithoutAi, messagesOf, TURN_LENGTH, type AutomationKind } from './automation-model';
+import { actionTextKey, changesStay, isTimed, isWithoutAi, messagesOf, TURN_LENGTH, type AutomationKind } from './automation-model';
 import { Flow } from './automation-parts';
 import { MessageText } from './message-text';
 import { useAutomationOffers, type AutomationState } from './use-automation-offers';
@@ -68,6 +68,23 @@ function useSteps(routine: ProposedRoutine) {
   };
 }
 
+function StayChange({ action }: { action: ProposedAction }) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-2" data-testid="stay-change-case">
+      <p>{t('automation.talk.stay.quote')}</p>
+      <p>{t('automation.talk.stay.accept')}</p>
+      <div>
+        <p>{t(actionTextKey(action.type))}</p>
+        <ul role="list" className="text-sm font-normal text-muted-foreground">
+          {stayChangeLimits(action).map(({ key, count }) => <li key={key}>{t(key, { count })}</li>)}
+        </ul>
+      </div>
+      <p>{t('automation.talk.stay.mail')}</p>
+    </div>
+  );
+}
+
 function Proposal({ routine, conversation }: { routine: ProposedRoutine; conversation: RoutineConversationState }) {
   const { t } = useTranslation();
   const steps = useSteps(routine);
@@ -92,7 +109,7 @@ function Proposal({ routine, conversation }: { routine: ProposedRoutine; convers
               const task = action.type === 'CreateActivity' ? steps.task(action) : '';
               return (
                 <li key={index} className="space-y-1.5">
-                  <p>{steps.does(action)}</p>
+                  {action.type === 'ApplyStayChange' ? <StayChange action={action} /> : <p>{steps.does(action)}</p>}
                   {task ? <p className="text-sm font-normal text-muted-foreground">{task}</p> : null}
                   {message >= 0 ? <MessageText value={conversation.bodies[message] ?? ''} onChange={(body) => conversation.setBody(message, body)} /> : null}
                 </li>
@@ -100,7 +117,7 @@ function Proposal({ routine, conversation }: { routine: ProposedRoutine; convers
             })}
           </ol>
         )}
-        fail={t('automation.custom.fail')}
+        fail={t(changesStay(routine.actions) ? 'automation.talk.stay.fail' : 'automation.custom.fail')}
       />
     </div>
   );
