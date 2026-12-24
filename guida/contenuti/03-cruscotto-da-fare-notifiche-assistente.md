@@ -247,6 +247,14 @@ Vale quando «Da fare oggi» è attivo sul Cruscotto.
 3. Se vuoi capire meglio di cosa si tratta, tocca la voce e leggi il dettaglio.
 4. Quando l'elenco è vuoto, guarda «In attesa nelle altre pagine» e le attività più avanti.
 
+### Fare un lavoro senza lasciare il Cruscotto
+Vale quando le schede di oggi sono attive sul Cruscotto.
+1. Premi il pulsante della scheda: il lavoro si apre di lato (dal basso sul telefono), con i dati già inseriti e il campo che manca in evidenza.
+2. Completa ciò che manca e premi il pulsante in fondo. Se il salvataggio non riesce, il motivo compare lì e quello che hai scritto resta.
+3. Dopo il salvataggio puoi passare subito al lavoro successivo.
+
+Si aprono così, tra gli altri: chi pulisce, lo spostamento o l'annullamento di una pulizia, il conto di un intervento, i saldi e i pagamenti falliti, le fatture e le autofatture, gli annunci rifiutati, gli immobili importati, il CIN, i calendari iCal fermi, due prenotazioni sulle stesse notti, i documenti e i soggiorni dei proprietari. Prima di emettere un documento leggi l'avviso: dopo l'emissione non si modifica più.
+
 ### Far fare un lavoro all'AI o a CasaZen
 Vale quando le schede di oggi sono attive sul Cruscotto.
 1. Premi **Falla fare all'AI** o **Automatizza** su una scheda, il pulsante **Automatizza** in alto, oppure scrivilo a **Chiedi a CasaZen**.
