@@ -216,7 +216,7 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
     case 'payManual':
       return block({
         tone: 'warning',
-        title: t('longRentRequests.next.pay.title'),
+        title: t('longRentRequests.next.pay.titleManual'),
         body: amount ? t('longRentRequests.next.pay.bodyManual', { amount }) : t('longRentRequests.next.pay.bodyManualNoAmount'),
         primary: ifAllowed({ label: t('longRentRequests.next.pay.actionManual'), onClick: onMarkPaid }),
       });
