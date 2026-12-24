@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Clock, ExternalLink, Lock, MessageSquare, Phone } from 'lucide-react';
+import { Clock, ExternalLink, Lock, MessageSquare, Phone, UserCog } from 'lucide-react';
 import { answerServiceRequestQuote } from '@/api/service-requests.api';
 import { DeskLines, DeskNotice, DeskQuote, DeskSection, type DeskLine } from '@/components/shared/desk/desk';
 import { MoneySplit } from '@/components/shared/money-split';
@@ -11,6 +11,7 @@ import { heldMoneyParts } from '@/lib/service-money-split';
 import { getProblemMessage } from '@/lib/api-errors';
 import { deskDay, deskDeadline, deskMoment, deskTime, isDeskToday } from '@/lib/desk-when';
 import { commissionCents, grossCents } from '@/lib/supplier-pricing';
+import { useDelegatedPortalPath } from '@/features/supplier/delegation/use-delegated-portal';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { refreshSupplierRequests } from '@/queries/refresh-supplier-requests';
 import { useServicePaymentTerms } from '@/queries/use-service-payment-terms';
@@ -68,6 +69,7 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
   const terms = useServicePaymentTerms();
   const over = closedWithRefund(request);
   const { flags } = useFeatureFlags();
+  const supplierPortal = useDelegatedPortalPath(request.supplierOrgId);
   const guarantee = useHostGuarantee('short-rent', request, permissions.canRequest && !over);
   const { payment, problem } = guarantee;
   const reminded = request.lastRemindedAt;
@@ -411,7 +413,7 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
           {contact?.hostOrigin ? ` · ${t(`${key}.trusted`)}` : ''}
           {contact?.email ? <> · <a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a></> : null}
         </p>
-        {phone || whatsApp ? (
+        {phone || whatsApp || supplierPortal ? (
           <div className="flex flex-wrap gap-2 pt-1">
             {phone ? (
               <Button asChild variant="outline" size="sm" className="bg-card text-[13px]">
@@ -421,6 +423,11 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
             {whatsApp ? (
               <Button asChild variant="outline" size="sm" className="bg-card text-[13px]">
                 <a href={whatsApp} target="_blank" rel="noopener noreferrer" data-testid="intervention-supplier-whatsapp"><MessageSquare aria-hidden="true" className="size-4" />{t('whatsAppLink.open')}</a>
+              </Button>
+            ) : null}
+            {supplierPortal ? (
+              <Button asChild variant="outline" size="sm" className="bg-card text-[13px]">
+                <Link to={supplierPortal} data-testid="intervention-supplier-portal"><UserCog aria-hidden="true" className="size-4" />{t('supplier.trusted.openPortal')}</Link>
               </Button>
             ) : null}
           </div>
