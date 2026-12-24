@@ -17737,7 +17737,7 @@
       "party_fiscal_code_duplicate": "The same fiscal code appears more than once in the lease: change the one of the later entries",
       "property_missing": "Choose the property of the lease",
       "property_ok": "Property chosen",
-      "property_short_mode": "The property is let for short stays: it has to move to long stays to be used in a long-term lease",
+      "property_short_mode": "The property is let for short stays: choose a long-term property for the lease",
       "property_not_in_italy": "The property is not in Italy: long-term rentals are available only for properties in Italy",
       "rent_in_band": "The rent is within the range of the agreement ({{minMonthly}} to {{maxMonthly}} a month)",
       "rent_invalid": "The rent is not valid: it must be more than zero, with at most two decimals",
@@ -17813,7 +17813,7 @@
       "cadastralAdd": "Add them on the property page",
       "importedNotice": "The lease is already signed: we tell you if the APE or the cadastral data are missing, but they do not stop you.",
       "requirementsTitle": "What the lease needs",
-      "shortMode": "This property is let for short stays. You can prepare the lease, but to use it the property has to move to long stays."
+      "shortMode": "This property is let for short stays: choose a long-term property for the lease."
     },
     "reasons": {
       "lease_end_before_start": "the end must be after the start",
