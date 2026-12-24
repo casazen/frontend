@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { COMPLIANCE_ARCHIVE_ERROR, complianceArchiveErrorCode } from '@/api/compliance-archive.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,11 +9,14 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useFeatureFlagsReadAgain } from '@/hooks/use-feature-flags-read-again';
-import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
+import { getProblemMessage } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useReceiptCoverage, useUploadProof } from '@/queries/compliance-archive';
 import type { ComplianceProofKind } from '@/types';
 import { MAX_RECEIPT_FLATS, formatPeriod, isMonthKind, listedMonths } from '../lib/archive-model';
+import { ReceiptCoverageSummary } from './receipt-coverage-summary';
+import { isProofFile, PROOF_ACCEPT } from '../lib/proof-upload';
+import { receiptSummaryRefusal } from '../lib/receipt-coverage';
 import { ReceiptRecoverySteps } from './receipt-recovery-steps';
 
 export interface ProofUploadPrefill {
@@ -33,8 +35,6 @@ export interface ProofUploadProperty {
 
 const MONTH = /^\d{4}-\d{2}$/;
 const FIRST_DAY = '2000-01-01';
-const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-const FILE_ACCEPT = ['.pdf', '.jpg', '.jpeg', '.png', ...ACCEPTED_TYPES];
 
 interface ProofUploadDialogProps {
   open: boolean;
@@ -118,7 +118,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
   const summaryRequired = purgeOn && isReceipt;
   const question = `${day}|${covered.join(',')}`;
   const [confirmedFor, setConfirmedFor] = useState<string | null>(null);
-  const mayGoOnWithoutSummary = summaryRequired && coverageAsked && coverage.isError && summaryRefusal(coverage.error) === undefined;
+  const mayGoOnWithoutSummary = summaryRequired && coverageAsked && coverage.isError && receiptSummaryRefusal(coverage.error) === undefined;
   const goesOnWithoutSummary = mayGoOnWithoutSummary && confirmedFor === question;
   const ready =
     flagsRead && propertyId !== '' && kind !== '' && when !== '' && !dayProblem && file !== null && !fileProblem && (!summaryRequired || coverage.isSuccess || goesOnWithoutSummary);
@@ -146,7 +146,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
     const chosen = files[0] ?? null;
     upload.reset();
     setFile(chosen);
-    setFileProblem(chosen !== null && chosen.type !== '' && !ACCEPTED_TYPES.includes(chosen.type));
+    setFileProblem(chosen !== null && !isProofFile(chosen));
   };
 
   // The next receipt is of another day of the same account: the properties stay chosen.
@@ -219,7 +219,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
   const fileArea = (
     <div className="space-y-1.5" data-testid="proof-upload-file-area">
       <Dropzone
-        accept={FILE_ACCEPT}
+        accept={PROOF_ACCEPT}
         multiple={false}
         onFiles={chooseFile}
         disabled={pending}
@@ -345,7 +345,7 @@ function UploadForm({ onClose, properties: listed, kinds, prefill, alloggiatiPor
         )}
 
         {isReceipt && coverageAsked ? (
-          <CoverageSummary
+          <ReceiptCoverageSummary
             coverage={coverage}
             purge={purgeOn}
             busy={pending}
@@ -417,94 +417,5 @@ function FlatsChoice({ flats, primaryId, added, full, disabled, onToggle }: Flat
         </p>
       ) : null}
     </fieldset>
-  );
-}
-
-function summaryRefusal(error: unknown): 'notFound' | 'coverageInvalid' | undefined {
-  if (getHttpStatus(error) === 404) return 'notFound';
-  return complianceArchiveErrorCode(error) === COMPLIANCE_ARCHIVE_ERROR.proofCoverageInvalid ? 'coverageInvalid' : undefined;
-}
-
-interface CoverageSummaryProps {
-  coverage: ReturnType<typeof useReceiptCoverage>;
-  purge: boolean;
-  busy: boolean;
-  goOn?: { confirmed: boolean; onConfirm: (confirmed: boolean) => void };
-}
-
-/**
- * «Diventano in regola: N soggiorni» (UX-05, riepilogo prima): what the receipt would prove for the days and flats chosen now, from the server (the count of the traffic light: a stay
- * whose communication failed or was only partly accepted is not in it). A read that fails is told as a failure, never as a count, and never with the number of an older choice or an
- * older read: the error comes before the data, and a flat the server does not find (404) is told as such whatever the cache still holds. With the deletion of the documents on, the summary
- * also says that the photos of the documents of those stays will be deleted, and that this cannot be undone; and a failure says why the save waits and how to go on (try again, or confirm).
- */
-function CoverageSummary({ coverage, purge, busy, goOn }: CoverageSummaryProps) {
-  const { t } = useTranslation();
-
-  if (coverage.isError) {
-    const refusal = summaryRefusal(coverage.error);
-    const reason = getProblemMessage(coverage.error, t);
-    const failed = purge ? t('complianceArchive.upload.coverage.failedPurge') : (reason ?? t('complianceArchive.upload.coverage.failed'));
-    return (
-      <div className="space-y-3" data-testid="proof-upload-coverage-failure">
-        <Alert
-          variant="warning"
-          data-testid="proof-upload-coverage-error"
-          action={
-            refusal ? undefined : (
-              <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={busy} onClick={() => void coverage.refetch()} data-testid="proof-upload-coverage-retry">
-                {t('complianceArchive.upload.coverage.retry')}
-              </Button>
-            )
-          }
-        >
-          {refusal === 'notFound' ? t('complianceArchive.upload.coverage.notFound') : refusal === 'coverageInvalid' ? reason : purge && reason ? `${reason} ${failed}` : failed}
-        </Alert>
-        {goOn ? (
-          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
-            <Checkbox
-              checked={goOn.confirmed}
-              disabled={busy}
-              onCheckedChange={(checked) => goOn.onConfirm(checked === true)}
-              className="mt-0.5"
-              data-testid="proof-upload-coverage-go-on"
-            />
-            <span className="min-w-0 break-words">{t('complianceArchive.upload.coverage.goOn')}</span>
-          </label>
-        ) : null}
-      </div>
-    );
-  }
-
-  if (!coverage.data) {
-    return (
-      <p role="status" aria-busy="true" className="text-sm text-muted-foreground" data-testid="proof-upload-coverage-loading">
-        {t('complianceArchive.upload.coverage.loading')}
-      </p>
-    );
-  }
-
-  const { stays, properties } = coverage.data;
-  return (
-    <div className="space-y-2 rounded-lg border border-border p-3 text-sm" data-testid="proof-upload-coverage">
-      <p role="status" className="font-medium" data-testid="proof-upload-coverage-total">
-        {stays > 0 ? t('complianceArchive.upload.coverage.summary', { count: stays }) : t('complianceArchive.upload.coverage.none')}
-      </p>
-      {stays === 0 ? <p className="text-muted-foreground">{t('complianceArchive.upload.coverage.noneHint')}</p> : null}
-      {properties.length > 1 ? (
-        <ul className="space-y-0.5 text-muted-foreground" aria-label={t('complianceArchive.upload.coverage.perFlat')} data-testid="proof-upload-coverage-flats">
-          {properties.map((flat) => (
-            <li key={flat.propertyId} className="break-words">
-              {t('complianceArchive.upload.coverage.flatLine', { name: flat.propertyName, count: flat.stays })}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {purge && stays > 0 ? (
-        <Alert variant="warning" data-testid="proof-upload-purge-warning">
-          {t('complianceArchive.upload.coverage.purge')}
-        </Alert>
-      ) : null}
-    </div>
   );
 }

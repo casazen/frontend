@@ -34,4 +34,6 @@ export const routinesApi = {
 
   simulate: (routineId: string, samplePayload: object) =>
     ApiClient.post<RoutineSimulationResult>(`/routines/${routineId}/simulate`, samplePayload),
+  start: (routineId: string, bookingId: string) =>
+    ApiClient.post<{ done: boolean; outcome: string; code: string | null }>(`/routines/${routineId}/start`, { bookingId }),
 };

@@ -39,6 +39,7 @@ import { Button } from '@/components/ui/button';
 import { getManifestEntry, hasEntryPermission, type PermissionPredicate } from '@/config/route-manifest';
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
 import { CONNECTION_HEALTH_SECTION, POLICE_CREDENTIALS_SECTION } from '@/features/compliance/lib/connection-health-model';
+import { COMPLIANCE_COCKPIT_PATH, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { OWNER_STAY_PARAM } from '@/features/owners/owner-stay-address';
 import { TAX_RATE_PARAM } from '@/features/properties/lib/tax-rate-address';
 import { guideOfActivity, withGuide, type GuideKey } from '@/features/guided-path/guides';
@@ -46,7 +47,7 @@ import { CLEANING_VAT_PARAM, CLEANING_VAT_PERMISSION } from '@/features/owner-ac
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
-import { describeTodo, identityAwaitsGuest, monthOf } from './lib/todo-model';
+import { describeTodo, dayOf, identityAwaitsGuest, monthOf } from './lib/todo-model';
 import { useMovedPagePath } from '@/hooks/use-moved-page-path';
 
 export type TodoRouteTarget = 'entity' | 'property' | 'thread';
@@ -75,6 +76,8 @@ export interface TodoRoute {
    */
   permissions?: readonly string[];
   threadKind?: 'ota' | 'direct';
+  /** The layer over the page, opened on the property and the day of the item (`PropertyDay:2026-11-29`). */
+  layer?: 'ticino';
 }
 
 export interface TodoActionTarget {
@@ -280,6 +283,10 @@ export const ACTION_ROUTE_MAP = {
   ReviewOwnerStay: {
     route: { path: '/app/account/owners', onlyFor: [OWNER_STAY], entityParam: OWNER_STAY_PARAM },
   },
+  NotifyTicinoPolice: {
+    route: { path: COMPLIANCE_COCKPIT_PATH, layer: 'ticino', permissions: ['alloggiati.submit'] },
+    fallback: { path: COMPLIANCE_COCKPIT_PATH, layer: 'ticino', view: true },
+  },
   EnterMunicipalityTaxRate: {
     route: { path: '/app/short-rent/properties/:id', target: 'property', search: { [TAX_RATE_PARAM]: '1' }, permissions: ['property.write'] },
   },
@@ -380,6 +387,7 @@ const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
   ReviewOwnerStatement: FileUser,
   ReviewOwnerStay: CalendarCheck,
   EnterMunicipalityTaxRate: Landmark,
+  NotifyTicinoPolice: Send,
   StateCleaningVat: SprayCan,
 };
 
@@ -407,6 +415,12 @@ function buildRoute(route: TodoRoute, activity: TodoRouteSubject, hasPermission?
   if (!entry) return null;
   if (hasPermission && !hasEntryPermission(entry, hasPermission)) return null;
   if (hasPermission && route.permissions?.some((permission) => !hasPermission(entry.context, permission))) return null;
+
+  if (route.layer === 'ticino') {
+    const id = propertyOf(activity);
+    const day = dayOf(activity.entityType);
+    return id && day ? ticinoLayerPath(id, day) : null;
+  }
 
   let path = entry.path;
   if (route.target === 'thread') {

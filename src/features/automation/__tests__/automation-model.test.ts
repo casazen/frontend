@@ -20,6 +20,12 @@ describe('automationIntent', () => {
     ['automatizza', []],
     ['delega le pulizie all’AI', ['cleaning']],
     ['automatizza un messaggio di benvenuto 2 giorni prima dell’arrivo', ['replies', 'custom']],
+    ['automatizza i saldi mancanti', ['balances']],
+    ['automatizza il promemoria dei documenti', ['guestDocuments']],
+    ['automatizza le polizze dei proprietari', ['ownerDocuments']],
+    ['automatizza le richieste di prenotazione', ['requests']],
+    ['automate unpaid balances', ['balances']],
+    ['automatizza i documenti fiscali', null],
     ['Dove trovo la delega Alloggiati?', null],
     ['la questura ha un delegato?', null],
     ['Come carico la delega del proprietario?', null],
@@ -33,6 +39,13 @@ describe('automationIntent', () => {
 });
 
 describe('customRoutine', () => {
+  it('keeps the wait after an event without days, and the label of the guest', () => {
+    const steps = { ...EMPTY_STEPS, event: 'BookingConfirmed' as const, action: 'AddTag' as const, wait: '2', tag: ' VIP ' };
+    expect(stepsComplete({ ...steps, tag: ' ' })).toBe(false);
+    expect(stepsComplete({ ...steps, wait: '0' })).toBe(false);
+    expect(customRoutine(steps, 'x')).toMatchObject({ actions: [{ type: 'Wait', config: { days: 2, hours: 0 } }, { type: 'AddTag', config: { tag: 'VIP' } }] });
+  });
+
   it('is always a trial and off, with the minimums of the host as conditions', () => {
     const steps = stepsOf({ eventType: 'AfterCheckin', days: 3, action: 'NotifyTeam', minNights: 7, minGuests: null, directOnly: true }, 'Dopo 3 giorni avvisa');
     expect(stepsComplete(steps)).toBe(true);
