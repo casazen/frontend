@@ -243,10 +243,10 @@ export const ASK_TOPICS: readonly AskTopic[] = [
   },
   {
     id: 'alloggiati',
-    hint: 'Guest registration with the police (Alloggiati Web) and ISTAT tourism statistics',
+    hint: 'Guest registration with the police (Alloggiati Web)',
     terms: [
       'alloggiati', 'alloggiati web', 'questura', 'schedine', 'schedina', 'schedine alloggiati', 'comunicazione alla questura',
-      'comunicazione degli ospiti', 'registrare gli ospiti in questura', 'istat', 'police registration', 'guest registration',
+      'comunicazione degli ospiti', 'registrare gli ospiti in questura', 'police registration', 'guest registration',
     ],
     page: '/app/short-rent/alloggiati',
     link: page('/app/short-rent/alloggiati'),
@@ -254,6 +254,18 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     answerKey: 'ask.topics.alloggiati.answer',
     linkKey: 'ask.topics.alloggiati.link',
     subjectKey: 'ask.topics.alloggiati.subject',
+    placeKeys: [],
+  },
+  {
+    id: 'istat',
+    hint: 'ISTAT tourism statistics sent to the regional portal: months to prove, proofs, ROSS1000',
+    terms: ['istat', 'ross1000', 'statistiche istat', 'comunicazione istat', 'movimento turistico', 'tourism statistics'],
+    page: '/app/short-rent/compliance/istat',
+    link: page('/app/short-rent/compliance/istat'),
+    perProperty: false,
+    answerKey: 'ask.topics.istat.answer',
+    linkKey: 'ask.topics.istat.link',
+    subjectKey: 'ask.topics.istat.subject',
     placeKeys: [],
   },
   {

@@ -104,7 +104,7 @@ function SectionTabs({ className, pathCounts }: NavSectionTabsProps) {
     return <DashboardSectionTabs section={section} className={className} />;
   }
   return hasQueryClient && head.path !== '/app/short-rent' && countedPages(head, pages).some((page) => page.navCount) ? (
-    <CountedSectionTabs section={section} className={className} current={standsFor} />
+    <CountedSectionTabs section={section} className={className} current={standsFor} pathCounts={pathCounts} />
   ) : (
     <SectionTabStrip section={section} counts={{}} className={className} current={standsFor} pathCounts={pathCounts} />
   );
@@ -113,12 +113,12 @@ function SectionTabs({ className, pathCounts }: NavSectionTabsProps) {
 const countsItself = (head: RouteManifestEntry) => head.context === 'admin';
 const countedPages = (head: RouteManifestEntry, pages: RouteManifestEntry[]) => (countsItself(head) ? [head, ...pages] : pages);
 
-function CountedSectionTabs({ section, className, current }: { section: RouteManifestEntry[]; className?: string; current?: string }) {
+function CountedSectionTabs({ section, className, current, pathCounts }: { section: RouteManifestEntry[]; className?: string; current?: string; pathCounts?: NavSectionTabsProps['pathCounts'] }) {
   const [head, ...pages] = section;
   const counts = useNavCounts(countedPages(head, pages));
   // Read here and not with the counts of the menu, which would ask for them on every page of the console.
   const payments = useAdminServicePaymentCounts(pages.some(page => page.navCount === 'staffPayments')).data;
-  return <SectionTabStrip section={section} counts={payments ? { ...counts, staffPayments: payments.review } : counts} className={className} current={current} />;
+  return <SectionTabStrip section={section} counts={payments ? { ...counts, staffPayments: payments.review } : counts} className={className} current={current} pathCounts={pathCounts} />;
 }
 
 function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
@@ -161,7 +161,7 @@ function SectionTabStrip({ section, counts, className, current, pathCounts }: { 
       className={className}
       selectTestId="nav-section-select"
       phoneChips={head.path === '/app/short-rent/properties'}
-      selectLabel={head.context === 'admin' ? t('nav.section') : undefined}
+      selectLabel={head.context === 'admin' || head.path === '/app/short-rent/compliance' ? t('nav.section') : undefined}
     />
   );
 }

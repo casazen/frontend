@@ -497,10 +497,10 @@ test.describe('Italian Compliance Golden Path', () => {
 
       const dashboard = page.getByTestId('alloggiati-dashboard');
       await expect(dashboard).toBeVisible({ timeout: 15_000 });
-      await expect(dashboard.getByRole('heading', { name: 'Alloggiati Web' })).toBeVisible();
-      await expect(page.getByTestId(`alloggiati-row-${DEMO_BOOKING_ID}`)).toBeVisible();
-      await expect(page.getByTestId('alloggiati-status-badge').first()).toHaveText(/Da inviare manualmente|To send manually/i);
-      await expect(page.getByTestId('alloggiati-overdue-badge')).toHaveText(/Scadenza superata|Overdue/i);
+      await expect(dashboard.getByRole('heading', { name: 'Alloggiati', exact: true })).toBeVisible();
+      await expect(page.getByTestId(`alloggiati-row-${DEMO_BOOKING_ID}`).filter({ visible: true })).toBeVisible();
+      await expect(page.getByTestId('alloggiati-status-badge').filter({ visible: true }).first()).toHaveText(/Da inviare manualmente|To send manually/i);
+      await expect(page.getByTestId('alloggiati-overdue-badge').filter({ visible: true })).toHaveText(/Scadenza superata|Overdue/i);
     });
 
     test('booking detail: host marks the Alloggiati record as sent manually', async ({ page }) => {
