@@ -709,6 +709,17 @@ Vale quando le schede di oggi sono attive sul Cruscotto.
 3. Premi Provala: vedi cosa sarebbe successo con le ultime prenotazioni. Non parte nulla.
 4. Scegli se farla lavorare davvero o tenerla in prova e premi Attiva.
 
+#### Chiedere una routine con parole tue
+
+Vale quando la richiesta a parole è attiva. Senza, premi Prepara i passi e scegli i passi dagli elenchi.
+1. Scrivi cosa vuoi in Crea la tua routine o a Chiedi a CasaZen, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione».
+2. CasaZen ti propone la routine intera: quando parte, per quali prenotazioni, che cosa fa e il testo del messaggio. Con Cambia il testo lo correggi.
+3. Se manca qualcosa ti fa una domanda. Scegli una risposta o scrivila con parole tue. Per cambiare la proposta scrivi in «Vuoi cambiare qualcosa?».
+4. Se una parte non si può automatizzare la trovi in «Resta a te». Se non si può fare nulla leggi «Questo non posso farlo» e, quando c'è, quello che CasaZen può fare al suo posto.
+5. Premi Provala, poi Attiva. Il messaggio nuovo resta tra i tuoi modelli solo se attivi la routine.
+Se scrivi «Ho troppe attività da fare, possiamo automatizzarne qualcuna?» vedi le attività tornate più spesso negli ultimi 30 giorni. Con Affidala apri l'automazione adatta; quelle con «Resta a te» non si possono affidare.
+Attenzione: una routine non può pagare i fornitori. CasaZen te lo dice e ti propone un'alternativa.
+
 #### Far chiedere a CasaZen saldi e documenti
 
 1. Apri Automatizza e scegli «Chiedi i saldi», «Ricorda i documenti» o «Rinnova i documenti».
@@ -834,7 +845,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 - Il link di videochiamata deve cominciare con https://, non contenere spazi né password e non superare 500 caratteri.
 - Gli avvisi in primo piano compaiono uno alla volta e non durante una procedura guidata. Le scelte di rinvio oltre la scadenza non sono disponibili.
 - Le scadenze di legge nelle notifiche non si possono spegnere del tutto.
-- «Chiedi a CasaZen» salva soltanto la sezione della guida della casa che approvi; il testo che scrivi (al massimo 200 caratteri) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono.
+- «Chiedi a CasaZen» salva soltanto la sezione della guida della casa che approvi; il testo che scrivi (al massimo 200 caratteri, 500 quando puoi chiedere una routine a parole) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono. Le richieste di una routine vanno sempre al servizio AI, senza email e numeri di telefono.
 - L'assistente dei messaggi prepara solo bozze e la firma è lunga al massimo 300 caratteri.
 
 ### Domande frequenti
@@ -2964,7 +2975,7 @@ Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche propo
 
 Una routine è fatta da: un evento (quando parte), un eventuale momento (per esempio «2 giorni prima del check-in»), delle condizioni (a quali prenotazioni si applica) e delle azioni (cosa fa). Ci sono eventi come «Prima del check-in», «Dopo il check-out», «Nuova prenotazione», «Prenotazione confermata», «Prenotazione annullata», «Check-in online completato», «Pagamento riuscito», «Messaggio ospite ricevuto», «Recensione ricevuta» e «Ricorrenza settimanale».
 Cosa possono fare. Le azioni sono: «Invia messaggio all'ospite», «Invia codice di accesso», «Richiedi recensione», «Crea la pulizia», «Crea un promemoria manuale», «Notifica proprietario», «Notifica staff», «Notifica team», «Attendi» (ore o giorni, poi le azioni dopo continuano) e «Aggiungi tag» (solo se è attivo il CRM). Se descrivi a parole una singola operazione («Organizza la pulizia con chi pulisce già la casa»), «Trova operazione» ti propone l'azione giusta.
-«Invia messaggio all'ospite» vuole un modello. L'azione manda un testo scelto tra i «Modello messaggio» presenti nella tua organizzazione. In questa versione l'app non ha una pagina per creare nuovi modelli di messaggio: se la lista è vuota, la routine con un messaggio resta in prova (modalità test) e non puoi attivare l'invio vero («Scegli un modello nella routine prima di attivare l'invio»). Vedi I modelli di messaggio.
+«Invia messaggio all'ospite» vuole un modello. L'azione manda un testo scelto tra i «Modello messaggio» presenti nella tua organizzazione. Se la lista è vuota puoi scrivere il messaggio mentre crei la routine dal Cruscotto (Chiedere una routine con parole tue). In questa pagina, senza un modello, la routine con un messaggio resta in prova (modalità test) e non puoi attivare l'invio vero («Scegli un modello nella routine prima di attivare l'invio»). Vedi I modelli di messaggio.
 «Invia codice di accesso» non apre serrature. CasaZen non crea né revoca codici: manda per e-mail all'ospite il codice che hai scritto tu nell'immobile, e solo se la verifica dell'identità dell'ospite è riuscita (su attivazione: Il codice della serratura: cosa manda CasaZen e cosa no), il soggiorno è in arrivo o in corso e l'ospite ha un'e-mail. Se non lo è, l'azione risulta «Bloccata» nel registro («Il codice di accesso parte solo dopo la verifica dell'identità dell'ospite»). Senza verifica dell'identità non parte nessun codice: dai tu l'accesso all'ospite.
 Condizioni. Puoi limitare la routine per «Immobile», «Canale della prenotazione», «Numero di ospiti», «Notti del soggiorno» e «Giorni tra la prenotazione e l'arrivo» (non vale per i portali: per loro il dato non è noto e la regola non scatta mai). Le condizioni possono essere «tutte vere» oppure «almeno una vera». Senza condizioni la routine parte per ogni prenotazione. In più c'è una condizione AI facoltativa, scritta a parole (per esempio «Solo per soggiorni di almeno tre notti»): l'AI guarda canale, stato, numero di ospiti e notti. Se i dati non bastano per decidere o il servizio AI non risponde, CasaZen riprova una volta. Se l'AI non decide ancora, la richiesta di pulizia parte lo stesso, per non lasciare la casa scoperta, e lo storico lo segnala. Se l'orario della pulizia è già passato, CasaZen usa il primo orario utile della giornata; se non c'è più tempo, la trovi nel Cruscotto; le altre azioni (messaggi, codici di accesso) non partono. Se invece la prenotazione non rispetta la condizione che hai scritto, l'azione viene saltata, anche per la pulizia.
 Tre stati.

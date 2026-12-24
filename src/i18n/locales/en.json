@@ -4458,6 +4458,7 @@
           "dashboardPlanner": "Dashboard: a single list, «To do today», with what the person has to do today: overdue, blocking, due today or a guest waiting for an answer. It gathers the work of every page (stays, Alloggiati, ISTAT, tourist tax, payments, listings, channels, owners, invoices) and each item says what to do, for whom, for which stay and why; its button names the action and opens the exact place where it is done. Below, the later tasks and «Waiting on the other pages», with every menu entry where something waits. Choosing an item opens its detail with the stay, what comes next and the status. Tiles, property filter, numbers and planner are no longer on the page: the other actions are in the «⋯» menu. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. Off: everything as before.",
           "dashboardTodayCards": "Dashboard: «To do today» as full-page cards. The title counts the things to do, the first card is the one to start from and each card has the home, guest, stay, the button that opens the exact place and «Details». «Order» chooses which groups come first, on all the person’s devices; a bar counts what was done today; today’s arrivals and legal deadlines stay on top. «Let AI do it» (cleaning, replies, a routine written in words) and «Automate» (missing balances, guest and owner documents, reports to the police, without AI) open a wizard already filled in, also from «Ask CasaZen»: nothing starts without a trial and a confirmation. Needs «To do today» (dashboardPlanner). Off: the previous list.",
           "reportsSuite": "Report: one section with ten views (Overview, Revenue and prices, Occupancy, Channels, Costs and margins, Payments received, Guests, Operations, Owners, Tax and files) and the same filters, which stay when you move between views. Nights and revenue have one calculation in every view. The old report addresses lead to the right view. Off: the previous reports.",
+          "routineProposals": "Routines in words: «Create your own routine» and «Ask CasaZen» read what the person writes and propose the whole routine with the message text. If something is missing they ask, and if it cannot be done they say so. They also show the tasks that came back most often in the last 30 days. Needs today's cards, routines and the AI module. When off, the sentence only fills in the steps from the lists.",
           "demoBookingSite": "Test site with a fictional guest and confirmation without payment.",
           "propertyStartingValues": "Settings: default values for new properties, shared prices and rules, and «Configure in bulk», which shows a preview before changing several properties together. Confirmed bookings do not change. Off: the three pages do not appear and each property is filled in on its own.",
           "bookingLabels": "Booking labels: the organisation creates them with a name and colour in Settings, assigns them from the booking and uses them to filter the list. Off: no labels, existing ones stay saved.",
@@ -9271,7 +9272,8 @@
           "hostName": "your name as the host",
           "propertyAddress": "the address of the property",
           "propertyName": "the name of the property",
-          "reviewLink": "the review link (it exists only for bookings made on your site)"
+          "reviewLink": "the review link (it exists only for bookings made on your site)",
+          "guestPortalLink": "the guest portal link"
         },
         "willHold": "When the time comes to send it, the message waits until these details are there: the text below does not have them yet."
       },
@@ -9327,7 +9329,8 @@
           "hostName": "Your name",
           "propertyAddress": "Address",
           "propertyName": "Property name",
-          "reviewLink": "Review link"
+          "reviewLink": "Review link",
+          "guestPortalLink": "Guest portal link"
         }
       },
       "edited": "Edited",
@@ -9363,7 +9366,8 @@
       "placeholder": {
         "accessCode": "the access code will be added when the message goes out",
         "checkInLink": "the check-in link will be created when the message goes out",
-        "reviewLink": "the review link will be added when the message goes out"
+        "reviewLink": "the review link will be added when the message goes out",
+        "guestPortalLink": "the guest portal link will be created when the message goes out"
       },
       "reason": {
         "bookingCancelled": "The booking was cancelled: the message does not go out.",
@@ -28414,7 +28418,7 @@
       },
       "bookings": {
         "title": "Bookings and calendar",
-        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner",
+        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner routine in words recurring tasks",
         "steps": [
           "With the check-out cleaning routine active and a supplier configured, CasaZen sends the request at check-in for the departure date. Stay history shows the request, followed by acceptance and completion as they are recorded. In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking. While the routine can still request it, the Dashboard does not ask you to assign the cleaning: the item appears if the supplier declines, if the routine fails or if the stay has begun and the cleaning is still uncovered. If the AI cannot decide, the cleaning is requested anyway. If the routine missed a stay, CasaZen can send the request to the supplier of the property in the 7 days before departure. If the time of the cleaning has passed, it uses the first useful time of the day; if there is no time left, you find it in the Dashboard.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. Above every list there is a single row: search, statuses and, at the end, «Filters», which holds the other filters, the views, the columns and the export. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
@@ -28442,7 +28446,8 @@
           "If the «To do today» cards are on, the title says how many things you have to do and the first card is the one to start from. «Details» opens everything about the stay. «Order» lets you choose which groups come first (on this device); today’s arrivals and legal deadlines stay on top.",
           "If the «To do today» cards are on, one tap on a card opens the work in a panel, with the data already filled in and the missing field highlighted. For guests and check-in you can verify the identity, complete the data, send the link, close the stay and handle personal data requests. For legal obligations you can report guests to Alloggiati Web, upload receipts and proofs, enter and give back the tourist tax and test the credentials. For messages you can reply, approve or reject a draft and decide on a request. «Done» appears only after the service has confirmed: if the portal refuses, the reason stays in the panel with what you wrote. If a reply was not sent, you find it ready to send again. «Next» goes to the following activity.",
           "If today's cards are on, a card about cleanings, money, properties, channels or owners opens the work inside the Dashboard, with the data already filled in and the missing field highlighted. You can assign or move a cleaning, collect a balance, issue an invoice after checking its data, correct a refused listing, replace an iCal calendar that stopped, renew an owner's document or ask the owner for it. The owners' work belongs to who runs the organization. “Open the full page” always takes you to the page of before.",
-          "To take work off your list, press «Let AI do it» on a card, «Automate» at the top, or write to «Ask CasaZen», for example «automate the cleaning». The wizard is already filled in: read what it will do, try it on your latest bookings without sending anything, then press «Turn on». Cleaning, replies, booking requests and routines you write need the AI module; missing balances, guest and owner documents and reports to the police do not. CasaZen writes only once and only to those who have not answered yet; to turn it off, open the same wizard again."
+          "To take work off your list, press «Let AI do it» on a card, «Automate» at the top, or write to «Ask CasaZen», for example «automate the cleaning». The wizard is already filled in: read what it will do, try it on your latest bookings without sending anything, then press «Turn on». Cleaning, replies, booking requests and routines you write need the AI module; missing balances, guest and owner documents and reports to the police do not. CasaZen writes only once and only to those who have not answered yet; to turn it off, open the same wizard again.",
+          "When requests in your own words are on, write what you want in «Create your own routine» or «Ask CasaZen», for example «Send the guest portal link after the booking is confirmed». CasaZen proposes the whole routine with the message text, asks a question if something is missing and tells you if it cannot be done. You can also write «I have too many tasks»: you see the ones that came back most often in the last 30 days and which can be handed over. A routine does not pay suppliers."
         ]
       },
       "ical": {

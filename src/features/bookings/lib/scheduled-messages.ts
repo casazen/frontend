@@ -110,6 +110,7 @@ const MISSING_ITEMS: Readonly<Record<string, MissingItem>> = {
   'variable_missing:access_code': { itemKey: 'booking.scheduledMessages.blocked.variable.accessCode', fix: 'property' },
   'variable_missing:property_address': { itemKey: 'booking.scheduledMessages.blocked.variable.propertyAddress', fix: 'property' },
   'variable_missing:review_link': { itemKey: 'booking.scheduledMessages.blocked.variable.reviewLink', fix: null },
+  'variable_missing:guest_portal_link': { itemKey: 'booking.scheduledMessages.blocked.variable.guestPortalLink', fix: null },
   id_not_verified: { itemKey: 'booking.scheduledMessages.blocked.item.idNotVerified', fix: 'guest' },
   access_code_held: { itemKey: 'booking.scheduledMessages.blocked.item.accessCodeHeld', fix: 'tax' },
   template_missing: { itemKey: 'booking.scheduledMessages.blocked.item.templateMissing', fix: 'routines' },
@@ -190,20 +191,21 @@ export function channelLineOf(message: Pick<ScheduledMessage, 'status' | 'channe
   return { channelKey, reasonKey: (code && Object.hasOwn(NO_CHANNEL_REASONS, code) ? NO_CHANNEL_REASONS[code] : OTHER_NO_CHANNEL_REASON).reasonKey };
 }
 
-const PLACEHOLDERS = ['check_in_link', 'access_code', 'review_link'] as const;
+const PLACEHOLDERS = ['check_in_link', 'access_code', 'review_link', 'guest_portal_link'] as const;
 export type PlaceholderName = (typeof PLACEHOLDERS)[number];
 
 export const PLACEHOLDER_KEYS: Readonly<Record<PlaceholderName, string>> = {
   check_in_link: 'booking.scheduledMessages.placeholder.checkInLink',
   access_code: 'booking.scheduledMessages.placeholder.accessCode',
   review_link: 'booking.scheduledMessages.placeholder.reviewLink',
+  guest_portal_link: 'booking.scheduledMessages.placeholder.guestPortalLink',
 };
 
 const PLACEHOLDER_PATTERN = new RegExp(`\\[(${PLACEHOLDERS.join('|')})\\]`, 'g');
 
 export type TextPart = { kind: 'text'; text: string } | { kind: 'placeholder'; name: PlaceholderName };
 
-/** The text of a message cut at the three placeholders of the preview, so that each is shown as a sentence and not as a code in brackets. */
+/** The text of a message cut at the placeholders of the preview, so that each is shown as a sentence and not as a code in brackets. */
 export function splitPlaceholders(text: string): TextPart[] {
   const parts: TextPart[] = [];
   let from = 0;
@@ -217,7 +219,7 @@ export function splitPlaceholders(text: string): TextPart[] {
 }
 
 /**
- * The text of the preview as the host edits it: the three stand-ins of the preview go back to the variable they stand for (`[check_in_link]` is `{{check_in_link}}`), because a text saved with the
+ * The text of the preview as the host edits it: the stand-ins of the preview go back to the variable they stand for (`[check_in_link]` is `{{check_in_link}}`), because a text saved with the
  * brackets would be sent with the brackets. Saving applies it again, so that a stand-in typed by hand is a variable too.
  */
 export function withVariablesInPlaceOfStandIns(text: string): string {
@@ -238,6 +240,7 @@ export const TEMPLATE_VARIABLES: ReadonlyArray<{ name: string; labelKey: string 
   { name: 'access_code', labelKey: 'booking.scheduledMessages.edit.variable.accessCode' },
   { name: 'property_address', labelKey: 'booking.scheduledMessages.edit.variable.propertyAddress' },
   { name: 'review_link', labelKey: 'booking.scheduledMessages.edit.variable.reviewLink' },
+  { name: 'guest_portal_link', labelKey: 'booking.scheduledMessages.edit.variable.guestPortalLink' },
 ];
 
 export function isTemplateVariable(name: string): boolean {

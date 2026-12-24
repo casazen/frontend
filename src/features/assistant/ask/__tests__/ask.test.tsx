@@ -526,6 +526,17 @@ describe('work handed over from Ask', () => {
     await waitFor(() => expect(useAutomationStore.getState().request).toMatchObject({ kind: 'custom', text: 'Crea una routine per avvisare il team' }));
   });
 
+  it.each([
+    'Invia il link per il portale ospiti automaticamente dopo la conferma della prenotazione',
+    'ho troppe attività da fare, possiamo automatizzarne qualcuna?',
+    'Paga i fornitori in automatico quando ti confermano che l’attività è stata fatta, però prima controllala',
+  ])('hands «%s» to the conversation as it is', async (text) => {
+    view('/app/short-rent', 'A', DRAFTER, { ...CARDS, routineProposals: true });
+    await write(text);
+    await waitFor(() => expect(useAutomationStore.getState().request).toMatchObject({ kind: 'custom', text }));
+    expect(ApiClient.post).not.toHaveBeenCalled();
+  });
+
   it('says it is not available to who may not automate', async () => {
     view('/app/short-rent', 'A', HOST, CARDS);
     await write('Automatizza le pulizie');
