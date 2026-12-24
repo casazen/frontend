@@ -20,6 +20,8 @@ export interface FieldProps {
   error?: FieldErrorInput;
   success?: React.ReactNode;
   optional?: boolean;
+  /** Marks the name with a star; the page says once what it means. */
+  required?: boolean;
   counter?: React.ReactNode;
   id?: string;
   className?: string;
@@ -32,7 +34,7 @@ const SUCCESS_TEXT = "text-[color:var(--color-success-foreground,#166534)]";
 const INVALID_CONTROL =
   "[&_[aria-invalid=true]]:outline [&_[aria-invalid=true]]:outline-1 [&_[aria-invalid=true]]:-outline-offset-1 [&_[aria-invalid=true]]:outline-destructive";
 
-export function Field({ label, hint, example, error, success, optional, counter, id, className, children }: FieldProps) {
+export function Field({ label, hint, example, error, success, optional, required, counter, id, className, children }: FieldProps) {
   const { t, i18n } = useTranslation();
   const generatedId = React.useId();
 
@@ -72,7 +74,7 @@ export function Field({ label, hint, example, error, success, optional, counter,
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", INVALID_CONTROL, className)}>
       <div className="flex items-baseline gap-1.5">
-        <Label htmlFor={controlId} className="leading-snug">
+        <Label htmlFor={controlId} className={cn("leading-snug", required && "after:content-['_*']")}>
           {label}
         </Label>
         {optional && <span className="text-xs text-muted-foreground">{t("ui.field.optional")}</span>}

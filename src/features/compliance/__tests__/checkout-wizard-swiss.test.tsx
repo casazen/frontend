@@ -179,7 +179,7 @@ describe('CheckoutWizardPage for a stay in Switzerland', { timeout: 30000 }, () 
     renderPage('?step=stay-summary');
 
     await onStep('stay-summary');
-    expect(screen.getByTestId('checkout-step-next')).toHaveTextContent(`Continua: ${i18n.t('compliance.checkout.steps.guestNotification.label')}`);
+    expect(screen.getByRole('list', { name: i18n.t('wizard.stepsTitle') })).toHaveTextContent(i18n.t('compliance.checkout.steps.guestNotification.title'));
   });
 
   it('CheckoutWizardPage_TicinoStayClosedNotNotified_SaysSoAndLeadsToTheNotification', async () => {
@@ -216,7 +216,7 @@ describe('CheckoutWizardPage for a stay in Switzerland', { timeout: 30000 }, () 
     await screen.findByRole('heading', { level: 2, name: i18n.t('compliance.checkout.done.title') }, WAIT);
     expect(screen.getByText(i18n.t('compliance.checkout.done.swissNotified'))).toBeInTheDocument();
     expect(screen.getByText(i18n.t('compliance.checkout.done.next.nothing'))).toBeInTheDocument();
-    expect(screen.queryByTestId('checkout-done-guest-notification-link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkout-done-alloggiati-link')).not.toBeInTheDocument();
   });
 
   it('CheckoutWizardPage_ItalianStay_KeepsTheAlloggiatiStep', async () => {

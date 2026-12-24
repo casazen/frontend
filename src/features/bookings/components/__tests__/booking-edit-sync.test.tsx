@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import i18n from '@/i18n/config';
 import type { Booking, BookingOctorateSync } from '@/types';
 import { expectNoAxeViolations } from '@/test/axe';
@@ -112,7 +112,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
   it('render_NotAllowedByTheChannel_SaysNothingWasSent', () => {
     renderSync(booking(sync({ state: 'NotAllowedByChannel' })));
 
-    expect(screen.getByTestId('booking-sync-not-allowed')).toHaveTextContent('al tuo channel manager non è stato inviato nulla');
+    expect(screen.getByTestId('booking-sync-not-allowed')).toHaveTextContent('Al tuo channel manager non è stato inviato nulla');
   });
 
   it('render_FailedThatTheServerRetries_SaysWhyAndThatItTriesAgainAndOffersRetryNow', () => {
@@ -188,12 +188,18 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
       const alert = screen.getByTestId('booking-sync-conflict');
       expect(alert).toHaveAttribute('role', 'alert');
       expect(alert).toHaveTextContent('La prenotazione è stata modificata nel tuo channel manager');
-      const ours = within(screen.getByTestId('booking-conflict-casazen'));
-      expect(ours.getByText(/1 ott 2027 → 5 ott 2027/)).toBeInTheDocument();
-      expect(ours.getByText('2 ospiti')).toBeInTheDocument();
-      const theirs = within(screen.getByTestId('booking-conflict-channel'));
-      expect(theirs.getByText(/3 ott 2027 → 8 ott 2027/)).toBeInTheDocument();
-      expect(theirs.getByText('3 ospiti')).toBeInTheDocument();
+      expect(screen.getByTestId('booking-conflict-casazen-dates')).toHaveTextContent('1 ott 2027 → 5 ott 2027');
+      expect(screen.getByTestId('booking-conflict-casazen-guests')).toHaveTextContent('2 ospiti');
+      expect(screen.getByTestId('booking-conflict-channel-dates')).toHaveTextContent('3 ott 2027 → 8 ott 2027');
+      expect(screen.getByTestId('booking-conflict-channel-guests')).toHaveTextContent('3 ospiti');
+      expect(screen.queryByTestId('booking-conflict-channel-lodging')).not.toBeInTheDocument();
+    });
+
+    it('render_ConflictWithThePriceOfTheChannelManager_ComparesTheLodging', () => {
+      renderSync({ ...booking({ ...conflict, octorateVersion: { ...conflict.octorateVersion!, lodging: 510 } }), basePrice: 450 }, { onUseChannelVersion: vi.fn() });
+
+      expect(screen.getByTestId('booking-conflict-casazen-lodging')).toHaveTextContent('450,00');
+      expect(screen.getByTestId('booking-conflict-channel-lodging')).toHaveTextContent('510,00');
     });
 
     it('render_Conflict_OffersKeepCasazenThatWritesOverTheOtherVersion', () => {
@@ -219,8 +225,7 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
     it('render_ConflictWithTheChannelManagerNotKeepingItsDates_SaysNotAvailableInsteadOfInventingThem', () => {
       renderSync(booking({ ...conflict, octorateVersion: null }), { onUseChannelVersion: undefined });
 
-      const theirs = within(screen.getByTestId('booking-conflict-channel'));
-      expect(theirs.getAllByText(/non disponibile/).length).toBeGreaterThan(0);
+      expect(screen.getByTestId('booking-conflict-channel-dates')).toHaveTextContent('non disponibile');
       expect(screen.queryByRole('button', { name: 'Usa la versione del tuo channel manager' })).not.toBeInTheDocument();
     });
 

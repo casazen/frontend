@@ -9,6 +9,7 @@ import {
   type CheckoutWizardState,
   type CheckoutWizardStepId,
   type TouristTaxCollection,
+  type TouristTaxNotDueReason,
 } from '@/types/compliance.types';
 
 export const DEFAULT_CLEANING_CATEGORY = 'cleaning';
@@ -20,6 +21,7 @@ export interface CheckoutAnswers {
   serviceCategory: string;
   serviceNotes: string;
   touristTaxCollection: TouristTaxCollection | null;
+  touristTaxNotDueReason: TouristTaxNotDueReason | null;
   propertyReady: boolean | null;
   propertyNotes: string;
 }
@@ -41,6 +43,7 @@ export function answersFromState(state: CheckoutWizardState): CheckoutAnswers {
     serviceNotes: state.cleaning.notes ?? '',
     touristTaxCollection:
       state.touristTax.collection ?? (state.touristTax.collectedWithOnlinePayment ? 'CollectedOnline' : null),
+    touristTaxNotDueReason: state.touristTax.notDueReason ?? null,
     propertyReady: state.propertyReady.ready,
     propertyNotes: state.propertyReady.notes ?? '',
   };
@@ -92,6 +95,7 @@ export function progressCommand(answers: CheckoutAnswers, step: CheckoutWizardSt
     serviceCategory: request ? textOrNull(answers.serviceCategory) : null,
     serviceNotes: request ? textOrNull(answers.serviceNotes) : null,
     touristTaxCollection: answers.touristTaxCollection,
+    touristTaxNotDueReason: answers.touristTaxCollection === 'NotDue' ? answers.touristTaxNotDueReason : null,
     propertyReady: answers.propertyReady,
     propertyNotes: textOrNull(answers.propertyNotes),
   };
@@ -106,6 +110,7 @@ export function completeCommand(answers: CheckoutAnswers): CheckoutWizardComplet
     serviceCategory: request ? textOrNull(answers.serviceCategory) : null,
     serviceNotes: request ? textOrNull(answers.serviceNotes) : null,
     touristTaxCollection: answers.touristTaxCollection,
+    touristTaxNotDueReason: answers.touristTaxCollection === 'NotDue' ? answers.touristTaxNotDueReason : null,
     propertyReady: answers.propertyReady === true,
     propertyNotes: textOrNull(answers.propertyNotes),
   };

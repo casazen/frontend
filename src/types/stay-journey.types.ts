@@ -16,6 +16,8 @@ export interface StayJourneyStep {
   actor: StayActor | null;
   dueAt: string | null;
   text: string;
+  /** The text as short as a chip, when the step has one. */
+  shortText?: string | null;
   task: StayTaskType | null;
 }
 

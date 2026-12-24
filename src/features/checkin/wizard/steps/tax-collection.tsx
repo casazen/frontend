@@ -1,7 +1,10 @@
+import { BadgeEuro } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useWorkspace } from '@/hooks/use-workspace';
+import type { StatusTone } from '@/lib/status-dictionary';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { TouristTaxCollection } from '@/types/checkin-wizard.types';
 import {
@@ -12,6 +15,16 @@ import {
   moneyLocaleOf,
   type CollectionOutlook,
 } from '../../lib/tourist-tax-model';
+
+const OUTLOOK_TONE: Record<CollectionOutlook, StatusTone> = {
+  toCollect: 'warning',
+  paidOnline: 'success',
+  paidOnlinePartly: 'warning',
+  paidAtProperty: 'success',
+  collectedByChannel: 'success',
+  includedInBooking: 'success',
+  notDue: 'neutral',
+};
 
 interface TaxCollectionProps {
   collection: TouristTaxCollection;
@@ -71,26 +84,23 @@ export function TaxCollection({ collection, busy, recording, onRecordPaidAtPrope
   return (
     <section
       aria-labelledby="tax-collection-title"
-      className="space-y-2 rounded-md border p-3"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm"
       data-testid="checkin-wizard-tax-collection"
       data-outlook={outlook}
     >
-      <h3 id="tax-collection-title" className="text-base font-semibold">
-        {t('checkin.wizard.tax.collection.title')}
-      </h3>
-      <p className="font-medium" data-testid="tax-collection-state">
-        {state[outlook]}
-      </p>
-      <p className="text-sm text-muted-foreground" data-testid="tax-collection-detail">
-        {detail[outlook]}
-      </p>
+      <h3 id="tax-collection-title" className="sr-only">{t('checkin.wizard.tax.collection.title')}</h3>
+      <span data-testid="tax-collection-state" className="shrink-0">
+        <StatusPill tone={OUTLOOK_TONE[outlook]} icon={BadgeEuro}>{state[outlook]}</StatusPill>
+      </span>
+      <div className="min-w-0 flex-1 basis-60 space-y-1 text-[13px]">
+      <p data-testid="tax-collection-detail">{detail[outlook]}</p>
       {guestMayPay && (
-        <p className="text-sm text-muted-foreground" data-testid="tax-collection-online">
+        <p className="text-muted-foreground" data-testid="tax-collection-online">
           {t('checkin.wizard.tax.collection.guestMayPay', { amount: money(collection.onlinePayable) })}
         </p>
       )}
       {collection.refundedAmount > 0 && (
-        <p className="text-sm text-muted-foreground" data-testid="tax-collection-refunded">
+        <p className="text-muted-foreground" data-testid="tax-collection-refunded">
           {t('checkin.wizard.tax.collection.refunded', { amount: money(collection.refundedAmount) })}
         </p>
       )}
@@ -100,24 +110,16 @@ export function TaxCollection({ collection, busy, recording, onRecordPaidAtPrope
         </Alert>
       )}
       {!hasTaxCurrency(collection.currency) && (
-        <p className="text-sm text-muted-foreground" data-testid="tax-collection-currency-missing">
+        <p className="text-muted-foreground" data-testid="tax-collection-currency-missing">
           {t('checkin.wizard.tax.collection.currencyMissing')}
         </p>
       )}
+        {canRecord && <p className="text-xs text-muted-foreground">{t('checkin.wizard.tax.collection.markPaidHint')}</p>}
+      </div>
       {canRecord && (
-        <div className="space-y-1 pt-1">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            loading={recording}
-            onClick={onRecordPaidAtProperty}
-            data-testid="tax-collection-paid-at-property"
-          >
-            {t('checkin.wizard.tax.collection.markPaid')}
-          </Button>
-          <p className="text-xs text-muted-foreground">{t('checkin.wizard.tax.collection.markPaidHint')}</p>
-        </div>
+        <Button type="button" size="sm" variant="outline" className="max-md:min-h-12 max-md:w-full" disabled={busy} loading={recording} onClick={onRecordPaidAtProperty} data-testid="tax-collection-paid-at-property">
+          {t('checkin.wizard.tax.collection.markPaid')}
+        </Button>
       )}
     </section>
   );

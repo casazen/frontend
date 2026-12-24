@@ -21,7 +21,8 @@ for (const width of [1440, 390]) {
     await page.goto(demoUrl(`/app/short-rent/bookings/${bookingId}`, 'short-stay'));
 
     const header = page.getByTestId('booking-workspace-header');
-    await expect(header.getByRole('heading', { level: 1, name: guestName })).toBeVisible();
+    await expect(header.getByText(guestName, { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: guestName })).toHaveCount(1);
     await expect(page.getByTestId('booking-workspace-money')).toContainText('180');
     await expect(page.getByTestId('booking-workspace-sentence')).toContainText('Casa del porto');
     await expect(page.getByTestId('stay-step-checkin')).toHaveAttribute('aria-label', /Check-in online/);

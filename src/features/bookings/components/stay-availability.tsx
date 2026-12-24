@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Ban, Link2 } from 'lucide-react';
 import { Alert, type AlertProps } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -52,6 +53,7 @@ interface StayAvailabilityNoticeProps {
   availability: StayAvailability | undefined;
   isLoading: boolean;
   link: LinkedBlock | null;
+  stay: { checkIn: string; checkOut: string; from?: string | null; by?: string | null };
   onUseWindow: (window: StayAvailabilityWindow) => void;
   onLink: (block: { blockId: string; channel: BookingChannel | null }) => void;
 }
@@ -81,9 +83,10 @@ export function StayAvailabilityNotice(props: StayAvailabilityNoticeProps) {
   );
 }
 
-function AvailabilityState({ availability, isLoading, link, onUseWindow, onLink }: StayAvailabilityNoticeProps) {
+function AvailabilityState({ availability, isLoading, link, stay, onUseWindow, onLink }: StayAvailabilityNoticeProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
+  const weekday = (day: string) => formatStayDate(day, language, { weekday: 'short', day: '2-digit', month: '2-digit' });
 
   if (!availability) {
     return isLoading ? (
@@ -95,7 +98,13 @@ function AvailabilityState({ availability, isLoading, link, onUseWindow, onLink 
 
   switch (availability.state) {
     case 'ok':
-      return <Notice state="ok" variant="success" title={t('booking.create.availability.ok', { count: availability.nights })} />;
+      return (
+        <Notice state="ok" variant="success" title={t('booking.create.availability.ok', { count: availability.nights })}>
+          {stay.from && stay.by
+            ? t('booking.create.availability.times', { from: weekday(stay.checkIn), fromTime: stay.from.slice(0, 5), to: weekday(stay.checkOut), toTime: stay.by.slice(0, 5) })
+            : null}
+        </Notice>
+      );
 
     case 'belowMinimum':
       return (
@@ -112,10 +121,11 @@ function AvailabilityState({ availability, isLoading, link, onUseWindow, onLink 
         <Notice
           state="occupied"
           variant="danger"
+          icon={Ban}
           title={t('booking.create.availability.occupied.title')}
           action={
             window ? (
-              <Button type="button" size="sm" variant="secondary" data-testid="booking-availability-use-window" onClick={() => onUseWindow(window)}>
+              <Button type="button" size="sm" variant="outline" data-testid="booking-availability-use-window" onClick={() => onUseWindow(window)}>
                 {t('booking.create.availability.occupied.useWindow', { range: stayRange(window.from, window.to, language) })}
               </Button>
             ) : undefined
@@ -157,11 +167,12 @@ function AvailabilityState({ availability, isLoading, link, onUseWindow, onLink 
       return (
         <Notice
           state="linkableBlock"
-          variant="info"
+          variant="warning"
+          icon={Link2}
           title={t('booking.create.availability.link.title', { portal })}
           action={
             blockId ? (
-              <Button type="button" size="sm" variant="secondary" data-testid="booking-availability-link" onClick={() => onLink({ blockId, channel })}>
+              <Button type="button" size="sm" variant="ink" data-testid="booking-availability-link" onClick={() => onLink({ blockId, channel })}>
                 {t('booking.create.availability.link.action')}
               </Button>
             ) : undefined

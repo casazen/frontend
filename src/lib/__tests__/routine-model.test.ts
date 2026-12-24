@@ -380,6 +380,7 @@ describe('the log of an execution', () => {
       'cleaning_staff_not_supported',
       'cleaning_setup_invalid',
       'cleaning_supplier_currency_mismatch',
+      'cleaning_no_time_left',
       'routine_cleaning_already_planned',
       'routine_ai_undecided',
       'service_request_supplier_inactive',

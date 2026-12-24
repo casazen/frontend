@@ -107,6 +107,7 @@ test('scheda prenotazione · correggere un documento e riprendere dal check-in',
   await expect(page.getByTestId('checkin-wizard-issues-warning')).toBeVisible();
   await page.getByTestId('checkin-wizard-issues-blocking').getByTestId('checkin-wizard-issue-fix').click();
   await expect(page.locator('#guest-0-documentNumber')).toBeFocused();
+  await page.getByTestId('wizard-more').click();
   await page.getByTestId('checkin-wizard-save-exit').click();
   await expect(page).toHaveURL(new RegExp(booking + '\\?tab=guest'));
   await expect(page.getByTestId('checkin-session-badge')).toBeVisible();

@@ -37,7 +37,7 @@ export function CaseComparison({ item, today }: { item: VerificationCase; today:
             <li key={row.key} className="flex items-start justify-between gap-3 px-1 py-2 text-[0.8125rem]">
               <div className="min-w-0 break-words">
                 <p className="font-semibold">{field(row.key)}</p>
-                <p className="text-muted-foreground">{t('verification.workbench.data.readLine', { value: read(row.read) })}</p>
+                <p className="text-muted-foreground">{t('verification.workbench.data.readLine', { value: row.readValue ?? read(row.read) })}</p>
                 <p className="text-muted-foreground">{t('verification.workbench.data.enteredLine', { value: row.entered || '—' })}</p>
               </div>
               <StatusPill tone={OUTCOME_LOOK[row.outcome].tone} icon={OUTCOME_LOOK[row.outcome].tone === 'success' ? Check : OUTCOME_LOOK[row.outcome].tone === 'danger' ? X : undefined} className="shrink-0">
@@ -65,7 +65,7 @@ export function CaseComparison({ item, today }: { item: VerificationCase; today:
           {rows.map((row) => (
             <tr key={row.key}>
               <td className="px-3 py-2.5 text-xs text-foreground/75">{field(row.key)}</td>
-              <td className="px-3 py-2.5">{read(row.read)}</td>
+              <td className="break-words px-3 py-2.5">{row.readValue ?? read(row.read)}</td>
               <td className="break-words px-3 py-2.5">{row.entered || '—'}</td>
               <td className={cn('px-3 py-2.5 font-semibold', OUTCOME_LOOK[row.outcome].text)}>{outcome(row.outcome)}</td>
             </tr>

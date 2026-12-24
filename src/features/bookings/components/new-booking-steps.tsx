@@ -1,13 +1,12 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { ArrowRight, IdCard } from 'lucide-react';
+import { Check, CreditCard, Mail, RefreshCw, Tag, type LucideIcon } from 'lucide-react';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Qty } from '@/components/ui/qty';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
@@ -42,15 +41,27 @@ function useShortProperties(propertyId: string | undefined) {
   return { query, list, property: list.find((candidate) => candidate.id === propertyId) };
 }
 
-function GuestCountRow({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
+function CountField({ id, label, hint, value, min, max, required, onChange }: {
+  id: string; label: string; hint: string; value: number; min: number; max: number; required?: boolean; onChange: (next: number) => void;
+}) {
+  const [typed, setTyped] = useState<string>();
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3">
-      <div className="min-w-0 flex-1 basis-40">
-        <p className="break-words text-sm font-medium">{label}</p>
-        <p className="break-words text-sm text-foreground/70">{hint}</p>
-      </div>
-      {children}
-    </div>
+    <Field id={id} label={label} hint={hint} required={required}>
+      <Input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        data-testid={id}
+        value={typed ?? value}
+        onChange={(event) => {
+          setTyped(event.target.value);
+          const next = Number(event.target.value);
+          if (event.target.value !== '' && Number.isInteger(next) && next >= min && next <= max) onChange(next);
+        }}
+        onBlur={() => setTyped(undefined)}
+      />
+    </Field>
   );
 }
 
@@ -96,9 +107,10 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
   };
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
+      <p className="text-xs text-muted-foreground max-md:hidden">{t('booking.create.stay.required')}</p>
       <div className="space-y-2">
-        <Field id="propertyId" label={t('booking.create.stay.property')} error={errors.propertyId}>
+        <Field required hint={capacity !== null && total <= capacity ? t('booking.create.stay.capacity', { count: capacity }) : undefined} id="propertyId" label={t('booking.create.stay.property')} error={errors.propertyId}>
           {(field) => (
             <Select
               {...field}
@@ -132,15 +144,16 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
         )}
       </div>
 
-      <div className="grid gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-2">
-        <Field id="checkInDate" label={t('booking.create.stay.checkIn')} error={errors.checkInDate}>
+      <div className="grid grid-cols-2 items-start gap-4 max-[22rem]:grid-cols-1">
+        <Field required id="checkInDate" label={t('booking.create.stay.checkIn')} error={errors.checkInDate}>
           {(field) => <Input {...field} type="date" min={today} {...register('checkInDate')} />}
         </Field>
         <Field
+          required
           id="checkOutDate"
           label={t('booking.create.stay.checkOut')}
           error={errors.checkOutDate}
-          hint={nights > 0 ? t('booking.create.stay.nights', { count: nights }) : undefined}
+          hint={nights > 0 && !availability.data ? t('booking.create.stay.nights', { count: nights }) : undefined}
         >
           {(field) => <Input {...field} type="date" min={minCheckOut} {...register('checkOutDate')} />}
         </Field>
@@ -151,6 +164,7 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
           availability={availability.data}
           isLoading={availability.isLoading}
           link={activeLink(values)}
+          stay={{ checkIn: values.checkInDate, checkOut: values.checkOutDate, from: property?.checkInFrom, by: property?.checkOutBy }}
           onUseWindow={(window) => {
             setValue('checkInDate', window.from, { shouldDirty: true });
             setValue('checkOutDate', window.to, { shouldDirty: true });
@@ -166,37 +180,18 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
       )}
 
       <fieldset className="min-w-0 space-y-3">
-        <legend className="text-sm font-medium">{t('booking.create.stay.guestsTitle')}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <GuestCountRow label={t('booking.create.stay.adults')} hint={t('booking.create.stay.adultsHint')}>
-            <Qty
-              label={t('booking.create.stay.adults')}
-              value={values.adults}
-              min={1}
-              max={NEW_BOOKING_MAX_GUESTS - values.minors}
-              onChange={(next) => setValue('adults', next, { shouldDirty: true })}
-              testId="booking-adults"
-            />
-          </GuestCountRow>
-          <GuestCountRow label={t('booking.create.stay.minors')} hint={t('booking.create.stay.minorsHint')}>
-            <Qty
-              label={t('booking.create.stay.minors')}
-              value={values.minors}
-              min={0}
-              max={NEW_BOOKING_MAX_GUESTS - values.adults}
-              onChange={changeMinors}
-              testId="booking-minors"
-            />
-          </GuestCountRow>
+        <legend className="sr-only">{t('booking.create.stay.guestsTitle')}</legend>
+        <div className="grid grid-cols-2 items-start gap-4 max-[22rem]:grid-cols-1">
+          <CountField id="booking-adults" required label={t('booking.create.stay.adults')} hint={t('booking.create.stay.adultsHint')} value={values.adults} min={1}
+            max={NEW_BOOKING_MAX_GUESTS - values.minors} onChange={(next) => setValue('adults', next, { shouldDirty: true })} />
+          <CountField id="booking-minors" label={t('booking.create.stay.minors')} hint={t('booking.create.stay.minorsHint')} value={values.minors} min={0}
+            max={NEW_BOOKING_MAX_GUESTS - values.adults} onChange={changeMinors} />
         </div>
-        {capacity !== null &&
-          (total > capacity ? (
-            <Alert variant="warning" data-testid="booking-over-capacity">
-              {t('booking.create.stay.overCapacity', { count: capacity })}
-            </Alert>
-          ) : (
-            <p className="text-sm text-foreground/70">{t('booking.create.stay.capacity', { count: capacity })}</p>
-          ))}
+        {capacity !== null && total > capacity ? (
+          <Alert variant="warning" data-testid="booking-over-capacity">
+            {t('booking.create.stay.overCapacity', { count: capacity })}
+          </Alert>
+        ) : null}
       </fieldset>
 
       {askAges && (
@@ -230,10 +225,11 @@ export function GuestStep() {
 
   return (
     <div className="grid min-w-0 items-start gap-4 sm:grid-cols-2">
-      <Field className="sm:col-span-2" id="guest.name" label={t('booking.create.guest.name')} example={t('booking.create.guest.nameExample')} error={errors.guest?.name}>
+      <Field required className="sm:col-span-2" id="guest.name" label={t('booking.create.guest.name')} example={t('booking.create.guest.nameExample')} error={errors.guest?.name}>
         {(field) => <Input {...field} autoComplete="off" {...register('guest.name')} />}
       </Field>
       <Field
+        required
         id="guest.email"
         label={t('booking.create.guest.email')}
         hint={t('booking.create.guest.emailHint')}
@@ -256,10 +252,7 @@ export function GuestStep() {
       >
         {(field) => <Textarea {...field} rows={3} maxLength={1000} {...register('specialRequests')} />}
       </Field>
-      <p className="flex items-start gap-2 rounded-xl bg-muted/50 p-4 text-sm text-foreground/70 sm:col-span-2">
-        <IdCard aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0 break-words">{t('booking.create.guest.checkinNote')}</span>
-      </p>
+      <p className="text-xs text-muted-foreground sm:col-span-2">{t('booking.create.guest.checkinNote')}</p>
     </div>
   );
 }
@@ -367,10 +360,10 @@ function AgreedPrice({ quote }: { quote: DirectBookingQuote }) {
         )}
       </Field>
       {difference !== 0 && (
-        <div className="space-y-1" aria-live="polite" data-testid="booking-price-difference">
-          <p className="break-words text-sm">
+        <div className="space-y-2" aria-live="polite" data-testid="booking-price-difference">
+          <Alert variant="info" icon={Tag} className="px-3.5 py-2.5">
             {difference < 0 ? t('booking.create.price.discount', { amount }) : t('booking.create.price.surcharge', { amount })}
-          </p>
+          </Alert>
           <Button type="button" size="sm" variant="ghost" onClick={() => setValue('totalPrice', '', { shouldDirty: true })}>
             {t('booking.create.price.reset')}
           </Button>
@@ -421,7 +414,7 @@ export function PriceStep() {
   if (link) return <PortalPayment portal={portalName(link.channel, t)} />;
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <PriceBlock
         hasStay={payload !== null}
         quote={calculated}
@@ -510,29 +503,30 @@ export function SummaryStep({ channelManager, connectorOn }: SummaryStepProps) {
   ];
 
   const mentionsChannelManager = connectorOn && !link;
-  const happens: { id: string; text: string }[] = [
+  const happens: { id: string; text: string; icon: LucideIcon }[] = [
     {
       id: 'casazen',
+      icon: Check,
       text: link ? t('booking.create.summary.willHappen.portalCompleted', { portal }) : t('booking.create.summary.willHappen.casazen'),
     },
-    ...(mentionsChannelManager && channelManager === true ? [{ id: 'channelManager', text: t('booking.create.summary.willHappen.channelManager') }] : []),
-    ...(mentionsChannelManager && channelManager === null ? [{ id: 'channelManagerMaybe', text: t('booking.create.summary.willHappen.channelManagerMaybe') }] : []),
+    ...(mentionsChannelManager && channelManager === true ? [{ id: 'channelManager', icon: RefreshCw, text: t('booking.create.summary.willHappen.channelManager') }] : []),
+    ...(mentionsChannelManager && channelManager === null ? [{ id: 'channelManagerMaybe', icon: RefreshCw, text: t('booking.create.summary.willHappen.channelManagerMaybe') }] : []),
     link
-      ? { id: 'payment', text: t('booking.create.summary.willHappen.portal', { portal }) }
-      : { id: 'payment', text: arrangement !== '' ? t(PAYMENT_HAPPENS_KEYS[arrangement]) : t('booking.create.summary.willHappen.paymentMissing') },
+      ? { id: 'payment', icon: CreditCard, text: t('booking.create.summary.willHappen.portal', { portal }) }
+      : { id: 'payment', icon: arrangement === 'paymentLink' ? Mail : CreditCard, text: arrangement !== '' ? t(PAYMENT_HAPPENS_KEYS[arrangement]) : t('booking.create.summary.willHappen.paymentMissing') },
   ];
 
   return (
-    <div className="min-w-0 space-y-6">
-      <WizardSummary items={items} />
-      <section aria-labelledby={happensId} className="space-y-3 rounded-lg bg-muted p-4" data-testid="booking-summary-what-happens">
-        <h3 id={happensId} className="text-base font-semibold">
+    <div className="min-w-0 space-y-4">
+      <WizardSummary look="plain" items={items} />
+      <section aria-labelledby={happensId} className="rounded-lg border bg-[var(--stone-50)]" data-testid="booking-summary-what-happens">
+        <h3 id={happensId} className="border-b border-muted px-5 py-3.5 text-base font-semibold">
           {t('booking.create.summary.willHappen.title')}
         </h3>
-        <ul className="space-y-2" role="list">
-          {happens.map(({ id, text }) => (
-            <li key={id} className="flex min-w-0 items-start gap-2 text-sm" data-testid={`booking-summary-happens-${id}`}>
-              <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
+        <ul className="space-y-1.5 px-5 py-4" role="list">
+          {happens.map(({ id, text, icon: Icon }) => (
+            <li key={id} className="flex min-w-0 items-start gap-2 text-[13px]" data-testid={`booking-summary-happens-${id}`}>
+              <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
               <span className="min-w-0 break-words">{text}</span>
             </li>
           ))}

@@ -1,9 +1,9 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CheckCircle2, Loader2, Search, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
@@ -13,12 +13,15 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Breadcrumb } from '@/components/shared/breadcrumb';
+import { GUIDED_BUTTON } from '@/components/shared/wizard/guided-button';
 import { useOptionalWizard } from '@/components/shared/wizard/wizard-context';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { WizardSummary } from '@/components/shared/wizard/wizard-summary';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
-import { formatRomeDateTime } from '@/lib/stay-dates';
+import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBooking } from '@/queries/use-bookings';
 import {
@@ -30,7 +33,7 @@ import {
   useStartCheckoutWizard,
 } from '@/features/compliance/use-compliance';
 import { GuestDataNotice } from '@/features/bookings/components/guest-data-notice';
-import { hasStayStarted } from '@/features/bookings/lib/stay-actions';
+import { guestDataCompletionPath, hasStayStarted } from '@/features/bookings/lib/stay-actions';
 import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import {
   CHECKOUT_WIZARD_STEPS,
@@ -74,7 +77,7 @@ import { channelManagerLinked } from './lib/checkout-result';
  */
 export function CheckoutWizardPage() {
   const { id } = useParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const bookingId = id!;
   const compliance = useCommercialModule('compliance');
   const identification = useCommercialModule('identification');
@@ -98,13 +101,11 @@ export function CheckoutWizardPage() {
   if (bookingError) {
     return (
       <AppShell>
-        <div className="space-y-4 max-w-lg mx-auto py-12 text-center" data-testid="checkout-load-error">
-          <h2 className="text-xl font-semibold">{t('compliance.checkout.loadError')}</h2>
-          <p className="text-muted-foreground text-sm">{t('compliance.checkout.loadErrorHint')}</p>
-          <Button asChild>
+        <PageState icon={TriangleAlert} danger title={t('compliance.checkout.loadError')} text={t('compliance.checkout.loadErrorHint')} testId="checkout-load-error">
+          <Button asChild size="sm" variant="outline">
             <Link to="/app/short-rent/bookings">{t('compliance.checkout.backToBookings')}</Link>
           </Button>
-        </div>
+        </PageState>
       </AppShell>
     );
   }
@@ -112,9 +113,7 @@ export function CheckoutWizardPage() {
   if (!booking) {
     return (
       <AppShell>
-        <div className="text-center py-12">
-          <h2 className="text-2xl font-bold mb-2">{t('compliance.checkout.notFound')}</h2>
-        </div>
+        <PageState icon={Search} title={t('compliance.checkout.notFound')} />
       </AppShell>
     );
   }
@@ -143,22 +142,27 @@ export function CheckoutWizardPage() {
   if (!closedHere && !arrivalRegistered && !arrivalMissing) {
     return (
       <AppShell>
-        <div className="space-y-4 max-w-lg mx-auto py-12 text-center" data-testid="checkout-unavailable">
-          <h2 className="text-xl font-semibold">{t('compliance.checkout.unavailable')}</h2>
-          <p className="text-muted-foreground text-sm">{t('compliance.checkout.unavailableHint')}</p>
+        <PageState icon={CalendarDays} title={t('compliance.checkout.unavailable')} text={t('compliance.checkout.unavailableHint')} testId="checkout-unavailable">
           {backToBooking}
-        </div>
+        </PageState>
       </AppShell>
     );
   }
 
   return (
     <AppShell>
-      <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="checkout-wizard-page">
-        <Breadcrumb />
+      <div className="min-w-0 space-y-5" data-testid="checkout-wizard-page">
         <PageHeader
           title={t('compliance.checkout.title')}
-          description={closedHere ? undefined : t('compliance.checkout.description', { guest: guestName })}
+          description={[
+            booking.propertyName,
+            `${formatStayDate(booking.checkInDate, i18n.language, { weekday: 'short', day: 'numeric' })} → ${formatStayDate(booking.checkOutDate, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' })}`,
+          ].filter(Boolean).join(' · ')}
+          crumbs={[
+            { label: t('nav.bookings'), to: BOOKINGS_PATH },
+            { label: guestName, to: `${BOOKINGS_PATH}/${bookingId}` },
+            { label: t('compliance.checkout.title') },
+          ]}
         />
 
         {arrivalMissing && (
@@ -238,14 +242,27 @@ export function CheckoutWizardPage() {
   );
 }
 
+function PageState({ icon: Icon, title, text, danger = false, testId, children }: { icon: LucideIcon; title: string; text?: string; danger?: boolean; testId?: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border bg-card px-5 py-12 text-center" data-testid={testId}>
+      <span aria-hidden="true" className={cn('grid size-10 place-items-center rounded-md', danger ? 'bg-danger-soft text-danger-foreground' : 'bg-muted text-foreground/70')}><Icon className="size-4" /></span>
+      <h2 className="font-semibold">{title}</h2>
+      {text ? <p className="max-w-lg text-sm text-muted-foreground">{text}</p> : null}
+      {children}
+    </div>
+  );
+}
+
 function CheckoutStepPanel({
   step,
   state,
   onCompleteGuestData,
+  onOpenAlloggiati,
 }: {
   step: CheckoutWizardStepId;
   state: CheckoutWizardState;
   onCompleteGuestData?: () => void;
+  onOpenAlloggiati: (values: CheckoutAnswers) => void;
 }) {
   const form = useFormContext<CheckoutAnswers>();
   const answers = useWatch({ control: form.control }) as CheckoutAnswers;
@@ -266,7 +283,7 @@ function CheckoutStepPanel({
       return isSwissNotification(kind) ? (
         <SwissNotificationStep state={state} kind={kind} onCompleteGuestData={onCompleteGuestData} />
       ) : (
-        <AlloggiatiStep state={state} onCompleteGuestData={onCompleteGuestData} />
+        <AlloggiatiStep state={state} onCompleteGuestData={onCompleteGuestData} onOpenAlloggiati={() => onOpenAlloggiati(form.getValues())} />
       );
     }
     case 'cleaning':
@@ -297,6 +314,7 @@ function CheckoutSummary({ answers }: { answers: CheckoutAnswers }) {
     <section className="space-y-2" data-testid="checkout-summary">
       <h3 className="text-sm font-semibold">{t('compliance.checkout.summary.title')}</h3>
       <WizardSummary
+        look="plain"
         items={[
           {
             id: 'departure',
@@ -329,6 +347,7 @@ interface SaveAndExitProps {
 function SaveAndExit({ bookingId, save, busy, onExiting }: SaveAndExitProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const phone = useMediaQuery(PHONE_QUERY);
   const { getValues } = useFormContext<CheckoutAnswers>();
   const stepId = useOptionalWizard()?.stepId;
 
@@ -345,19 +364,17 @@ function SaveAndExit({ bookingId, save, busy, onExiting }: SaveAndExitProps) {
   };
 
   return (
-    <div className="flex justify-end">
-      <Button
-        type="button"
-        variant="ghost"
-        className="min-h-11"
-        disabled={busy}
-        loading={busy}
-        onClick={() => void saveAndExit()}
-        data-testid="checkout-save-exit"
-      >
-        {t('compliance.checkout.saveAndExit')}
-      </Button>
-    </div>
+    <Button
+      type="button"
+      variant={phone ? 'outline' : 'ghost'}
+      className={GUIDED_BUTTON}
+      disabled={busy}
+      loading={busy}
+      onClick={() => void saveAndExit()}
+      data-testid="checkout-save-exit"
+    >
+      {t('compliance.checkout.saveAndExit')}
+    </Button>
   );
 }
 
@@ -375,6 +392,7 @@ function CheckoutWizardForm({
   channelManager: boolean;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const operations = useCommercialModule('operations');
   const compliance = useCommercialModule('compliance');
   const identification = useCommercialModule('identification');
@@ -396,6 +414,19 @@ function CheckoutWizardForm({
     setExiting(value);
   }, []);
 
+  // Leaves for the Alloggiati tab only once the answers are saved: the wizard reopens on this step.
+  const openAlloggiati = async (values: CheckoutAnswers) => {
+    if (exitingRef.current) return;
+    onExiting(true);
+    try {
+      await saveProgressAsync(progressCommand(answersForPlan(values), 'alloggiati'));
+    } catch {
+      onExiting(false);
+      return;
+    }
+    navigate(guestDataCompletionPath(bookingId));
+  };
+
   const swiss = isSwissNotification(state.guestNotification?.kind);
   // The step keeps its id `alloggiati` for a Swiss stay, so that a wizard saved on it resumes there; only its words change.
   const textsOf = (stepId: CheckoutWizardStepId) => (swiss && stepId === 'alloggiati' ? 'guestNotification' : stepId);
@@ -408,7 +439,7 @@ function CheckoutWizardForm({
     purpose: t(`compliance.checkout.steps.${textsOf(stepId)}.hint`),
     schema: checkoutStepSchemas[stepId],
     nextDisabled: exiting,
-    render: () => <CheckoutStepPanel step={stepId} state={state} onCompleteGuestData={identification ? () => setGuestDataOpen(true) : undefined} />,
+    render: () => <CheckoutStepPanel step={stepId} state={state} onCompleteGuestData={identification ? () => setGuestDataOpen(true) : undefined} onOpenAlloggiati={(values) => void openAlloggiati(values)} />,
   }));
 
   /**
@@ -457,9 +488,8 @@ function CheckoutWizardForm({
             </p>
           ) : undefined
         }
-        // Where the link back to the booking was: under the bar of the buttons, after the wizard. Not above the bar, between the message of a refused closing and the
-        // bar: on a phone the page scrolls that message in and the toast comes up over the room of the bar, and a button in between pushes the buttons into the toast.
-        belowFooter={
+        look="checklist"
+        exitAction={
           <SaveAndExit
             bookingId={bookingId}
             save={(values, step) => saveProgressAsync(progressCommand(answersForPlan(values), step))}
@@ -527,7 +557,10 @@ function CheckoutClosed({ bookingId }: { bookingId: string }) {
               </li>
               <li data-testid="checkout-closed-tourist-tax">
                 {state.touristTax.collection
-                  ? t(`compliance.checkout.touristTax.collection.${state.touristTax.collection}`)
+                  ? [
+                      t(`compliance.checkout.touristTax.collection.${state.touristTax.collection}`),
+                      state.touristTax.notDueReason ? t(`compliance.checkout.touristTax.notDueReason.${state.touristTax.notDueReason}`) : null,
+                    ].filter(Boolean).join(' · ')
                   : t('compliance.checkout.closed.touristTaxNotDeclared')}
               </li>
             </ul>

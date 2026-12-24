@@ -1,5 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
+import { ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
@@ -91,12 +92,6 @@ export function SendStep({ bookingId, form, state }: SendStepProps) {
       value: t('checkin.wizard.send.documentsValue', { done: withDocument, total: leaders.length }),
       stepId: 'documents',
     },
-    {
-      id: 'octorate',
-      label: t('checkin.wizard.send.octorate'),
-      value: t(`checkin.wizard.send.route.${route}.short`),
-      stepId: 'guests',
-    },
     { id: 'tax', label: t('checkin.wizard.send.tax.label'), value: taxValue, stepId: 'tax' },
     {
       id: 'warnings',
@@ -108,16 +103,19 @@ export function SendStep({ bookingId, form, state }: SendStepProps) {
 
   return (
     <div className="space-y-5" data-testid="checkin-wizard-send">
-      <p className="text-sm text-muted-foreground">{t('checkin.wizard.send.intro')}</p>
       {blocking > 0 && (
         <Alert variant="danger" title={t('checkin.wizard.send.blockedTitle')} data-testid="checkin-wizard-send-blocked">
           {t('checkin.wizard.send.blockedText')}
         </Alert>
       )}
-      <WizardSummary items={items} />
-      <Alert variant="info" title={t('checkin.wizard.send.routeTitle')} data-testid="checkin-wizard-send-route" data-route={route}>
-        {t(`checkin.wizard.send.route.${route}.long`)}
-      </Alert>
+      <WizardSummary look="plain" items={items} />
+      <section aria-labelledby="checkin-route-title" className="rounded-lg border bg-[var(--stone-50)]" data-testid="checkin-wizard-send-route" data-route={route}>
+        <h3 id="checkin-route-title" className="border-b border-muted px-5 py-3.5 text-base font-semibold">{t('checkin.wizard.send.routeTitle')}</h3>
+        <p className="flex items-start gap-2 px-5 py-4 text-[13px]">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0 wrap-break-word">{t(`checkin.wizard.send.route.${route}.long`)}</span>
+        </p>
+      </section>
     </div>
   );
 }

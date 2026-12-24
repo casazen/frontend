@@ -1,8 +1,8 @@
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, Copy, Link2, Loader2, Mail, RotateCw, Send, Wallet, type LucideIcon } from 'lucide-react';
-import { WizardDone } from '@/components/shared/wizard/wizard-done';
+import { AlertTriangle, Copy, Link2, Mail, RotateCw, Send, Wallet, type LucideIcon } from 'lucide-react';
+import { WizardResult, WizardResultRow, type WizardResultTone } from '@/components/shared/wizard/wizard-result';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -10,7 +10,7 @@ import { useNow } from '@/hooks/use-now';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus, getProblemMessage, translateErrorCode } from '@/lib/api-errors';
 import { formatStayDate } from '@/lib/stay-dates';
-import { cn, copyTextToClipboard } from '@/lib/utils';
+import { copyTextToClipboard } from '@/lib/utils';
 import { useBookingMirror, useCreatePaymentLink, useRetryOctorateSync } from '@/queries/use-bookings';
 import { useProperties } from '@/queries/use-properties';
 import { activeLink, portalName, splitGuestName, type NewBookingResult, type NewBookingValues } from '../lib/new-booking-model';
@@ -29,59 +29,7 @@ import {
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 
-type Tone = 'done' | 'working' | 'problem' | 'todo';
-
-const TONE_ICON: Record<Tone, LucideIcon> = {
-  done: CheckCircle2,
-  working: Loader2,
-  problem: AlertTriangle,
-  todo: Wallet,
-};
-
-const TONE_COLOR: Record<Tone, string> = {
-  done: 'text-[color:var(--color-success-foreground,#166534)]',
-  working: 'text-[color:var(--color-info-foreground,#1f4fa8)] motion-safe:animate-spin',
-  problem: 'text-[color:var(--color-warning-foreground,#8a4b05)]',
-  todo: 'text-foreground/70',
-};
-
-/** The words that say how a line stands, for who does not see the icon. The keys are written out so that the i18n test finds a missing translation. */
-const TONE_LABEL_KEYS: Record<Tone, string> = {
-  done: 'booking.create.done.state.done',
-  working: 'booking.create.done.state.working',
-  problem: 'booking.create.done.state.problem',
-  todo: 'booking.create.done.state.todo',
-};
-
-interface ResultLineProps {
-  testId: string;
-  tone: Tone;
-  title: string;
-  state: string;
-  children: ReactNode;
-  action?: ReactNode;
-}
-
-function ResultLine({ testId, tone, title, state, children, action }: ResultLineProps) {
-  const { t } = useTranslation();
-  const Icon = TONE_ICON[tone];
-
-  return (
-    <li className="flex min-w-0 items-start gap-3 py-3" data-testid={testId} data-state={state} data-tone={tone}>
-      <Icon aria-hidden="true" className={cn('mt-0.5 size-5 shrink-0', TONE_COLOR[tone])} />
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="break-words text-sm font-semibold">
-          {title}
-          <span className="sr-only">: {t(TONE_LABEL_KEYS[tone])}</span>
-        </p>
-        <div className="space-y-1 break-words text-sm text-foreground/80">{children}</div>
-        {action ? <div className="flex flex-wrap items-center gap-2 pt-1">{action}</div> : null}
-      </div>
-    </li>
-  );
-}
-
-const MIRROR_TONE: Record<MirrorLineKind, Tone> = {
+const MIRROR_TONE: Record<MirrorLineKind, WizardResultTone> = {
   pending: 'working',
   synced: 'done',
   failed: 'problem',
@@ -191,26 +139,31 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   };
 
   const busy = retry.isPending || paymentLink.isPending;
-  const next = NEXT_STEP[nextStepOf(mirror, payment)];
+  const nextKey = nextStepOf(mirror, payment);
+  const next = NEXT_STEP[nextKey];
 
   return (
-    <WizardDone
+    <WizardResult
       title={t('booking.create.done.title', { name: fullName })}
-      description={t('booking.create.done.description', { property: propertyName, from, to })}
-      whatNext={[{ text: t(next.key, { name: guestName }), icon: next.icon }]}
+      detail={t('booking.create.done.description', { property: propertyName, from, to })}
       primary={{ label: t('booking.create.done.open'), to: `${BOOKINGS_PATH}/${booking.id}` }}
       secondary={{ label: t('booking.create.done.toList'), to: BOOKINGS_PATH }}
+      footnote={nextKey === 'checkIn' ? undefined : (
+        <p className="flex items-start gap-2 border-t border-border pt-3" data-testid="booking-done-next">
+          <next.icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0 wrap-break-word">{t(next.key, { name: guestName })}</span>
+        </p>
+      )}
     >
-      <ul className="divide-y rounded-lg border px-4" role="list" aria-live="polite" data-testid="booking-done-lines">
-        <ResultLine testId="booking-done-booking" tone="done" state="created" title={t('booking.create.done.booking.title')}>
+        <WizardResultRow data-testid="booking-done-booking" tone="done" data-state="created" title={t('booking.create.done.booking.title')}>
           <p>{t('booking.create.done.calendar', { from, to })}</p>
-        </ResultLine>
+        </WizardResultRow>
 
         {mirror ? (
-          <ResultLine
-            testId="booking-done-channel-manager"
+          <WizardResultRow
+            data-testid="booking-done-channel-manager"
             tone={MIRROR_TONE[mirror.kind]}
-            state={mirror.kind}
+            data-state={mirror.kind}
             title={t('booking.create.done.channelManager.title')}
             action={
               mirror.kind === 'waiting' || mirror.kind === 'unreadable' ? (
@@ -218,7 +171,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
                   {t('booking.create.done.channelManager.refresh')}
                 </Button>
               ) : mirror.canRetry ? (
-                <Button type="button" size="sm" variant="outline" disabled={busy} loading={retry.isPending} data-testid="booking-done-channel-manager-retry" onClick={askAgain}>
+                <Button type="button" size="sm" variant="ink" disabled={busy} loading={retry.isPending} data-testid="booking-done-channel-manager-retry" onClick={askAgain}>
                   <RotateCw aria-hidden="true" className="size-4" />
                   {t('booking.create.done.channelManager.retry')}
                 </Button>
@@ -233,7 +186,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
                 {getProblemMessage(retry.error, t) ?? t('booking.create.done.channelManager.retryFailed')}
               </p>
             ) : null}
-          </ResultLine>
+          </WizardResultRow>
         ) : null}
 
         <PaymentLine
@@ -249,8 +202,10 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
           onCopy={() => void copyLink()}
           onSend={makeLink}
         />
-      </ul>
-    </WizardDone>
+        <WizardResultRow data-testid="booking-done-checkin" data-state="checkIn" tone="todo" title={t('booking.create.done.checkinTitle')}>
+          <p>{t('booking.create.done.checkin', { name: guestName })}</p>
+        </WizardResultRow>
+    </WizardResult>
   );
 }
 
@@ -273,23 +228,23 @@ function PaymentLine({ kind, portalName: portal, link, copy, error, busy, workin
 
   if (kind === 'portal') {
     return (
-      <ResultLine testId="booking-done-payment" tone="todo" state="portal" title={t('booking.create.done.paymentTitle')}>
+      <WizardResultRow data-testid="booking-done-payment" tone="todo" data-state="portal" title={t('booking.create.done.paymentTitle')}>
         <p>{t('booking.create.done.paymentPortal', { portal })}</p>
-      </ResultLine>
+      </WizardResultRow>
     );
   }
   if (kind === 'onSite' || kind === 'bankTransfer') {
     return (
-      <ResultLine testId="booking-done-payment" tone="todo" state={kind} title={t('booking.create.done.paymentTitle')}>
+      <WizardResultRow data-testid="booking-done-payment" tone="todo" data-state={kind} title={t('booking.create.done.paymentTitle')}>
         <p>{t(kind === 'onSite' ? 'booking.create.done.paymentOnSite' : 'booking.create.done.paymentBankTransfer')}</p>
-      </ResultLine>
+      </WizardResultRow>
     );
   }
   if (kind === 'none') {
     return (
-      <ResultLine testId="booking-done-payment" tone="todo" state="none" title={t('booking.create.done.paymentTitle')}>
+      <WizardResultRow data-testid="booking-done-payment" tone="todo" data-state="none" title={t('booking.create.done.paymentTitle')}>
         <p>{t('booking.create.done.payment')}</p>
-      </ResultLine>
+      </WizardResultRow>
     );
   }
 
@@ -311,7 +266,7 @@ function PaymentLine({ kind, portalName: portal, link, copy, error, busy, workin
   if (kind === 'linkMissing') {
     const reason = translateErrorCode(error, t);
     return (
-      <ResultLine testId="booking-done-payment" tone="problem" state="linkMissing" title={t('booking.create.done.paymentLink.title')} action={sendButton}>
+      <WizardResultRow data-testid="booking-done-payment" tone="problem" data-state="linkMissing" title={t('booking.create.done.paymentLink.title')} action={sendButton}>
         <p>{t('booking.create.done.paymentLink.missing')}</p>
         {reason ? <p data-testid="booking-done-payment-reason">{reason}</p> : null}
         {failure ? (
@@ -319,16 +274,16 @@ function PaymentLine({ kind, portalName: portal, link, copy, error, busy, workin
             {failure}
           </p>
         ) : null}
-      </ResultLine>
+      </WizardResultRow>
     );
   }
 
   const notEmailed = link?.emailSent === false;
   return (
-    <ResultLine
-      testId="booking-done-payment"
+    <WizardResultRow
+      data-testid="booking-done-payment"
       tone={notEmailed ? 'problem' : 'done'}
-      state={notEmailed ? 'linkNotEmailed' : 'linkSent'}
+      data-state={notEmailed ? 'linkNotEmailed' : 'linkSent'}
       title={t('booking.create.done.paymentLink.title')}
       action={
         <>
@@ -351,10 +306,8 @@ function PaymentLine({ kind, portalName: portal, link, copy, error, busy, workin
       {canSend ? <p className="text-xs text-foreground/70">{t('booking.create.done.paymentLink.resendHint')}</p> : null}
       {copy === 'failed' && link ? (
         <div className="space-y-1" data-testid="booking-done-payment-fallback">
-          <p role="alert" className="text-destructive">
-            {t('booking.create.done.paymentLink.copyFailed')}
-          </p>
-          <Input value={link.url} readOnly className="font-mono text-xs" aria-label={t('booking.create.done.paymentLink.field')} data-testid="booking-done-payment-field" onFocus={(event) => event.currentTarget.select()} />
+          <p role="alert" className="text-destructive">{t('booking.create.done.paymentLink.copyFailed')}</p>
+          <Input value={link.url} readOnly className="h-9 font-mono text-xs" aria-label={t('booking.create.done.paymentLink.field')} data-testid="booking-done-payment-field" onFocus={(event) => event.currentTarget.select()} />
         </div>
       ) : null}
       {failure ? (
@@ -362,6 +315,6 @@ function PaymentLine({ kind, portalName: portal, link, copy, error, busy, workin
           {failure}
         </p>
       ) : null}
-    </ResultLine>
+    </WizardResultRow>
   );
 }

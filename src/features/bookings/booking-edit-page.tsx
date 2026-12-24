@@ -1,12 +1,14 @@
-import { CalendarDays, House } from 'lucide-react';
+import { CalendarDays, House, RefreshCw, Search, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
-import { FIELD_COLUMNS, FOCUS_COLUMN } from '@/components/layout/page-columns';
+import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ListPanel } from '@/components/shared/list-view/list-panels';
+import { DeskLines } from '@/components/shared/desk/desk';
+import { Alert } from '@/components/ui/alert';
 import { BookingForm, type BookingFormSubmit } from './components/booking-form';
 import { BookingEditSettlement, BookingEditSettlementResult } from './components/booking-edit-settlement';
 import { BookingEditSync } from './components/booking-edit-sync';
@@ -19,8 +21,8 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useBooking, useBookingEditQuote, useRetryOctorateSync, useUpdateBooking } from '@/queries/use-bookings';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
-import { formatStayDate, isStayDate } from '@/lib/stay-dates';
-import { cn, formatCurrency } from '@/lib/utils';
+import { formatStayDate, isStayDate, nightsBetween } from '@/lib/stay-dates';
+import { formatCurrency } from '@/lib/utils';
 import type { Booking, BookingEditQuote, BookingEditSettlement as SavedSettlement, UpdateBookingDto } from '@/types';
 import { channelGuidanceOf, channelVersionChange, settlementHasMoney, stayChanged, stayLockOf } from './lib/booking-change';
 import { useSyncWatch } from './lib/use-sync-watch';
@@ -108,9 +110,11 @@ export function BookingEditPage() {
   if (isError && !gone && !readAfterOpen) {
     return (
       <AppShell>
-        <div className="text-center py-12 space-y-4" role="alert">
-          <p className="text-destructive">{getProblemMessage(error, t) ?? t('booking.detailPage.loadError')}</p>
-          <Button variant="outline" onClick={() => void refetch()}>
+        <div className="flex flex-col items-center gap-3 rounded-lg border bg-card px-5 py-12 text-center" role="alert">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-md bg-danger-soft text-danger-foreground"><TriangleAlert className="size-4" /></span>
+          <p className="font-semibold">{getProblemMessage(error, t) ?? t('booking.detailPage.loadError')}</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            <RefreshCw aria-hidden="true" className="size-4" />
             {t('booking.detailPage.retry')}
           </Button>
         </div>
@@ -121,9 +125,11 @@ export function BookingEditPage() {
   if (gone || !booking) {
     return (
       <AppShell>
-        <div className="text-center py-12">
-          <h2 className="text-2xl font-bold mb-2">{t('booking.edit.notFound')}</h2>
-          <p className="text-muted-foreground">{t('booking.edit.notFoundDescription')}</p>
+        <div className="flex flex-col items-center gap-2 rounded-lg border bg-card px-5 py-12 text-center">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-md bg-muted text-foreground/70"><Search className="size-4" /></span>
+          <h2 className="font-semibold">{t('booking.edit.notFound')}</h2>
+          <p className="text-sm text-muted-foreground">{t('booking.edit.notFoundDescription')}</p>
+          <Button asChild variant="outline" size="sm"><Link to={BOOKINGS_PATH}>{t('booking.create.done.toList')}</Link></Button>
         </div>
       </AppShell>
     );
@@ -190,7 +196,7 @@ export function BookingEditPage() {
 
   const hasConflict = booking.octorateSync?.state === 'Conflict';
   const sync = (
-    <div data-guide={hasConflict ? 'sync-conflict' : undefined} className="rounded-xl">
+    <div data-guide={hasConflict ? 'sync-conflict' : undefined} className="rounded-lg">
       <BookingEditSync
         booking={booking}
         busy={busy}
@@ -206,7 +212,7 @@ export function BookingEditPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="space-y-5">
         {flags.bookingWorkspace ? (
           <div className="space-y-2">
             <PageHeader
@@ -239,7 +245,7 @@ export function BookingEditPage() {
         )}
         {step.name === 'saved' ? (
           <div className={FOCUS_COLUMN}>
-            <div className="space-y-4 rounded-2xl border bg-card p-6" data-testid="booking-edit-saved">
+            <div className="space-y-4 rounded-lg border bg-card p-5" data-testid="booking-edit-saved">
               <p role="status" className="font-medium">
                 {t('booking.edit.saved.title')}
               </p>
@@ -251,24 +257,23 @@ export function BookingEditPage() {
             </div>
           </div>
         ) : stayLock === 'Cancelled' || booking.status === 'Cancelled' ? (
-          <div className="rounded-md border bg-muted/40 px-4 py-6 text-center space-y-3" data-testid="booking-not-editable">
+          <div className="space-y-3 rounded-lg border bg-card px-5 py-6 text-center" data-testid="booking-not-editable">
             <p className="text-sm text-muted-foreground">{t('booking.edit.notEditable')}</p>
             <Link to={detailPath} className="text-primary hover:underline text-sm">
               {t('booking.edit.backToBooking')}
             </Link>
           </div>
         ) : modifyGuidance ? (
-          <div className="rounded-md border bg-muted/40 px-4 py-6 text-center space-y-3" data-testid="booking-edit-channel-guidance">
+          <div className="space-y-3 rounded-lg border bg-card px-5 py-6 text-center" data-testid="booking-edit-channel-guidance">
             <OtaChangeGuidance action="modify" channel={modifyGuidance.channel} className="mx-auto" />
             <Link to={detailPath} className="text-primary hover:underline text-sm">
               {t('booking.edit.backToBooking')}
             </Link>
           </div>
         ) : (
-          <div className={FOCUS_COLUMN}>
-            <div className="space-y-6">
+          <div className="space-y-5">
               {sync}
-              {step.name === 'review' ? (
+              {step.name === 'review' && (
                 <EditReview
                   change={step.change}
                   quote={step.quote}
@@ -285,8 +290,8 @@ export function BookingEditPage() {
                     setStep({ name: 'form' });
                   }}
                 />
-              ) : (
-                <BookingForm
+              )}
+              <BookingForm
                   key={formKey}
                   booking={booking}
                   stayLock={stayLock}
@@ -297,8 +302,6 @@ export function BookingEditPage() {
                   disabled={retry.isPending}
                   submitError={submitError}
                 />
-              )}
-            </div>
           </div>
         )}
       </div>
@@ -320,61 +323,45 @@ interface EditReviewProps {
 
 function EditReview({ change, quote, canMoveMoney, busy, error, language, onConfirm, onBack }: EditReviewProps) {
   const { t } = useTranslation();
-  const day = (value: string) => formatStayDate(value, language, { day: 'numeric', month: 'short', year: 'numeric' });
+  const money = (value: number) => formatCurrency(value, quote.currency);
+  const from = formatStayDate(change.checkInDate, language, { day: '2-digit', month: '2-digit' });
+  const to = formatStayDate(change.checkOutDate, language, { day: '2-digit', month: '2-digit', year: 'numeric' });
   const blocked = quote.action !== 'none' && !canMoveMoney;
 
   return (
-    <Card data-testid="booking-edit-review">
-      <CardHeader>
-        <CardTitle>{t('booking.edit.review.title')}</CardTitle>
-        <CardDescription>{t('booking.edit.review.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="@container space-y-4">
-        <div className={cn(FIELD_COLUMNS, 'gap-y-4')}>
-          <dl className="min-w-0 space-y-3 rounded-xl border bg-muted/40 p-4 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">{t('booking.edit.review.dates')}</dt>
-              <dd>{`${day(change.checkInDate)} → ${day(change.checkOutDate)}`}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted-foreground">{t('booking.edit.review.guests')}</dt>
-              <dd>{t('booking.list.guestCount', { count: change.numberOfGuests })}</dd>
-            </div>
-            <div className="flex justify-between gap-4 border-t pt-3 font-semibold tabular-nums">
-              <dt>{t('booking.edit.review.total')}</dt>
-              <dd data-testid="booking-edit-review-total">{formatCurrency(quote.newTotal, quote.currency)}</dd>
-            </div>
-          </dl>
-
-          <div className="min-w-0">
-            <BookingEditSettlement quote={quote} />
-          </div>
-        </div>
-
-        {blocked && (
-          <p role="alert" className="text-sm text-destructive" data-testid="booking-edit-review-blocked">
-            {t('apiErrors.codes.bookingEditPaymentPermissionRequired')}
-          </p>
-        )}
-        {error && (
-          <div
-            role="alert"
-            data-testid="booking-edit-review-error"
-            className="rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            {error}
-          </div>
-        )}
-
-        <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" disabled={busy} onClick={onBack} data-testid="booking-edit-review-back">
+    <ListPanel
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) onBack();
+      }}
+      eyebrow={t('booking.edit.review.eyebrow')}
+      title={t('booking.edit.review.title')}
+      description={t('booking.edit.review.description')}
+      testId="booking-edit-review"
+      footer={
+        <div className="flex w-full justify-between gap-2 max-md:[&>*]:min-h-12 max-md:[&>*]:flex-1">
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onBack} data-testid="booking-edit-review-back">
             {t('booking.edit.review.back')}
           </Button>
-          <Button type="button" disabled={busy || blocked} onClick={onConfirm} data-testid="booking-edit-review-confirm">
+          <Button type="button" size="sm" disabled={busy || blocked} onClick={onConfirm} data-testid="booking-edit-review-confirm">
             {busy ? t('booking.form.saving') : t('booking.edit.review.confirm')}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      }
+    >
+      <div className="space-y-4">
+        <DeskLines
+          lines={[
+            { label: t('booking.edit.review.dates'), value: `${from} → ${to} · ${t('booking.create.stay.nights', { count: nightsBetween(change.checkInDate, change.checkOutDate) })}` },
+            { label: t('booking.edit.review.guests'), value: t('booking.list.guestCount', { count: change.numberOfGuests }) },
+            { label: t('booking.edit.review.before'), value: money(quote.previousTotal) },
+            { label: t('booking.edit.review.total'), value: <span data-testid="booking-edit-review-total">{money(quote.newTotal)}</span>, total: true },
+          ]}
+        />
+        <BookingEditSettlement quote={quote} />
+        {blocked && <Alert variant="danger" data-testid="booking-edit-review-blocked">{t('apiErrors.codes.bookingEditPaymentPermissionRequired')}</Alert>}
+        {error && <Alert variant="danger" data-testid="booking-edit-review-error">{error}</Alert>}
+      </div>
+    </ListPanel>
   );
 }
