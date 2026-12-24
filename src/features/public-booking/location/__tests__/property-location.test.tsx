@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import i18n from '@/i18n/config';
 import { EmbedContext, type EmbedContextValue } from '@/features/embed/embed-context';
@@ -58,6 +58,24 @@ describe('PropertyLocation', () => {
     expect(screen.getByTestId('property-location-precision')).toHaveTextContent(i18n.t('publicProperty.location.zoneNote'));
     const link = screen.getByRole('link', { name: /Apri la zona in Google Maps/ });
     expect(new URL(link.getAttribute('href')!).searchParams.get('center')).toBe('45.82,9.06');
+  });
+
+  it.each([
+    [property, 'll', '45.82,9.06'],
+    [withPin, 'q', '45.813712,9.082245'],
+  ] as const)('loads Google Maps only on request with the published %s position', async (value, key, point) => {
+    renderLocation(value);
+    await waitFor(() => expect(FakeMap.instances).toHaveLength(1));
+    expect(document.querySelector('iframe')).toBeNull();
+    fireEvent.click(screen.getByTestId('google-map-toggle'));
+    const url = new URL(screen.getByTitle('Google Maps · Lario Suite').getAttribute('src')!);
+    expect(url.origin).toBe('https://www.google.com');
+    expect(url.searchParams.get('output')).toBe('embed');
+    expect(url.searchParams.get(key)).toBe(point);
+    if (key === 'll') expect(url.searchParams.has('q')).toBe(false);
+    fireEvent.click(screen.getByTestId('google-map-toggle'));
+    expect(document.querySelector('iframe')).toBeNull();
+    await waitFor(() => expect(FakeMap.instances).toHaveLength(2));
   });
 
   it('PropertyLocation_MapUnavailable_KeepsOnlyTheLinkWithNoMessage', async () => {
