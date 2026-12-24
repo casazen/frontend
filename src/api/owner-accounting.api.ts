@@ -31,6 +31,8 @@ import type {
   OwnerPayoutPreview,
   OwnerPostingResult,
   OwnerStatementVersion,
+  OwnerStatementNotice,
+  OwnerStatementNoticeOutcome,
   OwnerStatementVersionDetail,
   PropertyOwnerSummary,
   TaxF24Record,
@@ -121,6 +123,11 @@ export const ownerAccountingApi = {
   approveVersion: (versionId: string) => ApiClient.post<OwnerStatementVersion>(`/owner-accounting/versions/${versionId}/approve`),
 
   publishVersion: (versionId: string) => ApiClient.post<OwnerStatementVersion>(`/owner-accounting/versions/${versionId}/publish`),
+
+  getNotice: (versionId: string) => ApiClient.get<OwnerStatementNotice>(`/owner-accounting/versions/${versionId}/notice`),
+
+  resendNotice: (versionId: string, message?: string) =>
+    ApiClient.post<{ outcome: OwnerStatementNoticeOutcome }>(`/owner-accounting/versions/${versionId}/notice`, { message: message ?? null }),
 
   /**
    * One step of the month-end for every owner of the month, or the ones listed (`agency.statement.manage`; the publication needs `agency.statement.publish`; the whole organization). Each owner
