@@ -1,4 +1,4 @@
-import { Check, ImageIcon } from 'lucide-react';
+import { Check, ImageIcon, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DeskPill } from '@/components/shared/desk/desk';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { displayableMediaUrls } from '@/lib/media-url';
 import type { SupplierPicker } from '@/types/service-request';
-import { responseLabel, supplierPriceLabel, supplierReach } from '../lib/supplier-labels';
+import { ratingLabel, responseLabel, supplierPriceLabel, supplierReach } from '../lib/supplier-labels';
 import { RecommendedBadge } from './recommended-badge';
 import { VerifiedBadge } from './verified-badge';
 
@@ -31,12 +31,23 @@ function CoverPhoto({ supplier, className }: { supplier: SupplierPicker; classNa
   );
 }
 
+function SupplierRating({ rating, name }: { rating: string; name: string | null }) {
+  return (
+    <span data-testid="marketplace-supplier-rating">
+      <span aria-hidden="true">{rating}</span>
+      <span className="sr-only">{name}</span>
+    </span>
+  );
+}
+
 export function SupplierCard({ supplier, onOpen, onRequestQuote }: SupplierCardProps) {
   const { t, i18n } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const price = supplierPriceLabel(supplier, t, i18n.language);
   const response = responseLabel(supplier, t);
   const jobs = supplier.completedJobs ? t('marketplace.supplierCard.jobs', { count: supplier.completedJobs }) : null;
+  const rating = ratingLabel(supplier, i18n.language);
+  const ratingName = rating ? t('marketplace.supplierCard.rating', { rating, count: supplier.ratingCount ?? 0 }) : null;
   const reach = supplierReach(supplier, t, i18n.language);
   const trusted = supplier.hostOrigin ? (
     <DeskPill tone="success" className="shrink-0 gap-1" data-testid="supplier-trusted-badge">
@@ -74,10 +85,16 @@ export function SupplierCard({ supplier, onOpen, onRequestQuote }: SupplierCardP
               {badges}
             </div>
             <p className="text-xs text-muted-foreground wrap-break-word" data-testid="marketplace-supplier-categories">{reach}</p>
-            {jobs || price ? (
+            {rating || jobs || price ? (
               <p className="text-xs" data-testid="marketplace-supplier-facts">
-                {jobs ? <span className="font-semibold">{jobs}</span> : null}
-                {jobs && price ? ' · ' : null}
+                {rating || jobs ? (
+                  <span className="font-semibold">
+                    {rating ? <SupplierRating rating={rating} name={ratingName} /> : null}
+                    {rating && jobs ? ' · ' : null}
+                    {jobs}
+                  </span>
+                ) : null}
+                {(rating || jobs) && price ? ' · ' : null}
                 {price}
               </p>
             ) : null}
@@ -109,7 +126,17 @@ export function SupplierCard({ supplier, onOpen, onRequestQuote }: SupplierCardP
       </div>
       <div className="space-y-1.5 px-4 pb-3.5 pt-1.5">
         <p className="text-[13px] text-muted-foreground wrap-break-word" data-testid="marketplace-supplier-categories">{reach}</p>
-        {jobs ? <p className="text-xs text-muted-foreground" data-testid="marketplace-supplier-jobs">{jobs}</p> : null}
+        {rating || jobs ? (
+          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="marketplace-supplier-jobs">
+            {rating ? (
+              <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-foreground">
+                <Star aria-hidden="true" className="size-3.5" />
+                <SupplierRating rating={rating} name={ratingName} />
+              </span>
+            ) : null}
+            {jobs ? <span>{rating ? '· ' : ''}{jobs}</span> : null}
+          </p>
+        ) : null}
         {response ? <p className="text-xs">{response}</p> : null}
         {price ? <p className="text-[13px] font-semibold" data-testid="marketplace-supplier-facts">{price}</p> : null}
       </div>

@@ -68,6 +68,27 @@ describe('the ranking of the suppliers (SP-REL): what the host sees', () => {
     expect(screen.getByTestId('supplier-trusted-badge')).toHaveTextContent('Fidato');
   });
 
+  it('SupplierCard_WithVotes_ShowsTheMeanBeforeTheJobs_AndWithoutThem_ShowsNoStar', () => {
+    renderCard(supplier({ completedJobs: 38, rating: 4.9, ratingCount: 21 }));
+    renderCard(supplier({ orgId: 'org-2', completedJobs: 38 }));
+
+    const voted = within(screen.getByTestId('marketplace-supplier-org-1')).getByTestId('marketplace-supplier-jobs');
+    expect(voted).toHaveTextContent('4,94,9 su 5, da 21 voti· 38 lavori');
+    expect(within(voted).getByText('4,9')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(screen.getByTestId('marketplace-supplier-org-2')).queryByTestId('marketplace-supplier-rating')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['cleaning', 'PerJob', 'a pulizia'],
+    ['laundry', 'PerJob', 'a consegna'],
+    ['maintenance', 'PerJob', 'a visita'],
+    ['plumbing', 'PerJob', 'a intervento'],
+    ['plumbing', 'PerHour', "l'ora"],
+  ] as const)('SupplierCard_ThePriceOf_%s_%s_Is_%s', (category, priceFromUnit, words) => {
+    renderCard(supplier({ categories: [category], priceFromCents: 4500, priceFromUnit, hostOrigin: true }));
+    expect(screen.getByTestId('marketplace-supplier-facts').textContent?.endsWith(` ${words}`)).toBe(true);
+  });
+
   it('useSupplierFilters_TheListStartsFromTheRanking_AndTheOtherOrdersAreOneChoiceAway', () => {
     expect(SUPPLIER_SORTS[0]).toBe('recommended');
     expect(SUPPLIER_SORTS).toEqual(['recommended', 'name', 'price', 'response']);

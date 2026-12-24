@@ -58,7 +58,7 @@ export function MarketplaceFrame({ section, title, phoneTitle, description, crum
           </div>
         ) : null}
       </div>
-      <MarketplaceTabs section={section} />
+      <MarketplaceTabs section={section} select={requests} />
       {canRead ? (
         <Link to={INTERVENTIONS_PATH} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-text md:hidden">
           {t('interventions.title')}

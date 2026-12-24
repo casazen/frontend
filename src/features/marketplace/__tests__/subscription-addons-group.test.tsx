@@ -78,6 +78,18 @@ describe('SubscriptionAddonsGroup', () => {
     vi.clearAllMocks();
   });
 
+  it('opens the details of the channel manager module, and says «Attiva» on every module that can be bought', async () => {
+    renderGroup();
+
+    expect(await screen.findByTestId('marketplace-addon-revenue-action')).toHaveTextContent(/^Attiva$/);
+    expect(screen.queryByTestId('marketplace-addon-revenue-details')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dettagli di Channel manager' }));
+
+    const panel = await screen.findByRole('dialog', { name: 'Channel manager' });
+    expect(panel).toHaveTextContent('15,00');
+    expect(within(panel).getByRole('button', { name: 'Attiva Channel manager' })).toBeInTheDocument();
+  });
+
   it('shows what each add-on costs on top of the subscription, what the plan includes and why one cannot be added', async () => {
     renderGroup();
 

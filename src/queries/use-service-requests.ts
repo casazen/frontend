@@ -35,6 +35,7 @@ import {
   recordOfflineServiceRequestPayment,
   rejectLongRentProposal,
   rejectServiceRequest,
+  rateServiceRequestSupplier,
   reassignServiceRequest,
   rejectServiceRequestProposal,
   remindLongRentServiceRequest,
@@ -570,6 +571,19 @@ function useRequestUpdate<Variables>(run: (variables: Variables) => Promise<Serv
       void queryClient.invalidateQueries({ queryKey: ['latest-interventions'] });
     },
     onError: () => refreshSupplierRequests(queryClient),
+  });
+}
+
+/** One vote at a time, so that the last star chosen is the one that stays. */
+export function useRateInterventionSupplier(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: `rate-supplier-${id}` },
+    mutationFn: (rating: number) => rateServiceRequestSupplier(id, rating),
+    onSuccess: (request) => {
+      queryClient.setQueryData(interventionDetailKey(request.id), request);
+      void queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+    },
   });
 }
 

@@ -27,7 +27,7 @@ function costOf(entry: MarketplaceCatalogEntry, t: TFunction, exists: (key: stri
   if (entry.cost.text) return t('marketplace.card.cost', { text: entry.cost.text, invoicedBy: invoicerOf(entry, t, exists) });
   if (entry.kind === 'LicensedFunction' || (entry.kind === 'Channel' && entry.status !== 'NotActive')) return t('marketplace.card.costFromLicense');
   if (entry.cost.invoicedBy !== 'Unknown') return `${t('marketplace.card.costUnknown')} (${invoicerOf(entry, t, exists)})`;
-  return t('marketplace.card.costUnknown');
+  return t(entry.kind === 'Partner' ? 'marketplace.card.invoicerUnknown' : 'marketplace.card.costUnknown');
 }
 
 /**

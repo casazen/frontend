@@ -4446,6 +4446,7 @@
           "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
+          "supplierRatings": "Supplier ratings: once a job is completed or paid the host chooses from 1 to 5 stars, and the Marketplace cards show the average of the votes. Off: no vote, neither on the job nor on the cards.",
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
           "dashboardPlanner": "Dashboard: a single list, «To do today», with what the person has to do today: overdue, blocking, due today or a guest waiting for an answer. It gathers the work of every page (stays, Alloggiati, ISTAT, tourist tax, payments, listings, channels, owners, invoices) and each item says what to do, for whom, for which stay and why; its button names the action and opens the exact place where it is done. Below, the later tasks and «Waiting on the other pages», with every menu entry where something waits. Choosing an item opens its detail with the stay, what comes next and the status. Tiles, property filter, numbers and planner are no longer on the page: the other actions are in the «⋯» menu. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. Off: everything as before.",
@@ -16009,6 +16010,11 @@
       "completed": "Completed",
       "rejected": "Declined",
       "cancelled": "Canceled"
+    },
+    "rating": {
+      "title": "How did it go?",
+      "legend": "Rate {{supplier}} for this job.",
+      "note": "The Marketplace shows only the average of the votes. You can change yours at any time."
     }
   },
   "invitation": {
@@ -20393,7 +20399,8 @@
     "sections": {
       "label": "Marketplace sections",
       "discover": "Discover",
-      "mine": "Active"
+      "mine": "Active",
+      "field": "Section"
     },
     "search": {
       "label": "Search the Marketplace",
@@ -20643,7 +20650,8 @@
       "requestQuote": "Request a quote",
       "discoverSite": "Discover",
       "discoverSiteAria": "Discover {{name}} on its website",
-      "costFromLicense": "Cost: depends on your license (invoiced by your channel manager)"
+      "costFromLicense": "Cost: depends on your license (invoiced by your channel manager)",
+      "invoicerUnknown": "Who invoices is not specified"
     },
     "detail": {
       "audience": "Who it is for",
@@ -21208,8 +21216,6 @@
         "includedShort": "Included in the plan"
       },
       "action": {
-        "add": "Add to subscription",
-        "addAria": "Add {{name}} to the subscription",
         "turnOn": "Turn on",
         "turnOnAria": "Turn on {{name}}",
         "goToPlan": "Go to the plan",
@@ -21271,7 +21277,15 @@
     "noneOfThese": "No supplier matches the filters.",
     "supplierCard": {
       "jobs_one": "{{count}} job",
-      "jobs_other": "{{count}} jobs"
+      "jobs_other": "{{count}} jobs",
+      "per": {
+        "hour": "per hour",
+        "cleaning": "per cleaning",
+        "delivery": "per delivery",
+        "visit": "per visit"
+      },
+      "rating_one": "{{rating}} out of 5, from {{count}} vote",
+      "rating_other": "{{rating}} out of 5, from {{count}} votes"
     },
     "show": {
       "all": "All",
@@ -28575,7 +28589,8 @@
           "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu.",
           "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens a panel with the supplier already chosen and no service: pick the property, describe the job, add preferred dates if you like and send. The request goes only to that supplier, who answers with a quote: in Jobs the row shows «Review quote».",
           "If the feature is on, the job panel shows «Who pays»: Owner or Agency, as set out in the mandate; costs are not charged to the guest. If the guest breaks something, you settle it with them at the end of the stay. You can change it until the job is completed; Owner can be chosen only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». A job charged to the owner, completed and with the supplier's amount, goes on the statement of the month of the work as an «Intervention» line. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again.",
-          "If the feature is on, whoever asks for a job and the supplier who quotes it can each add up to 5 photos. They are optional: you find them in the Details step of the request, in «Request a quote» and in the «Send a quote» window. Avoid people and documents."
+          "If the feature is on, whoever asks for a job and the supplier who quotes it can each add up to 5 photos. They are optional: you find them in the Details step of the request, in «Request a quote» and in the «Send a quote» window. Avoid people and documents.",
+          "If the feature is on, once a job is completed or paid its panel shows «How did it go?»: choose from 1 to 5 stars for the supplier. You can change your vote at any time. The Marketplace cards show the average of the votes and the number of jobs; without votes there is no star."
         ]
       },
       "troubleshooting": {

@@ -96,7 +96,10 @@ function SalesChannelsGroup() {
 
 // The catalog's own connected tools are portals of the channel manager: only what CasaZen manages directly is offered here.
 function ConnectedToolsGroup() {
-  const cards = useBuiltInCards('connectedTools');
+  const catalog = useMarketplaceCatalog(undefined);
+  const builtIn = useBuiltInCards('connectedTools');
+  const tools = catalog.data && channelManagerAvailable(catalog.data) ? (findMarketplaceGroup(catalog.data, 'connectedTools')?.entries ?? []) : [];
+  const cards = [...builtIn, ...tools.map((entry) => <MarketplaceEntryCard key={`${entry.kind}:${entry.code}`} entry={entry} />)];
   return cards.length > 0 ? (
     <MarketplaceGroup id="connectedTools">
       <MarketplaceCards>{cards}</MarketplaceCards>

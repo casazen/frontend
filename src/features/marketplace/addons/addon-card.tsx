@@ -46,9 +46,8 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, base31,
     ? `${scope} · ${t('marketplace.addons.price.included')}`
     : [...(prices.length > 0 ? [...prices, tax] : [t('marketplace.card.costUnknown')]), vatBased ? null : scope].filter(Boolean).join(' · ');
 
-  const turnOn = addon.includedInPlan || base31;
   const buys = available && mayBuy && !goToPlan;
-  const summary = [addon.includedInPlan ? t('marketplace.addons.price.includedShort') : (prices[0] ?? t('marketplace.card.costUnknown')), buys ? t(turnOn ? 'marketplace.addons.action.turnOn' : 'marketplace.addons.action.addShort') : null]
+  const summary = [addon.includedInPlan ? t('marketplace.addons.price.includedShort') : (prices[0] ?? t('marketplace.card.costUnknown')), buys ? t('marketplace.addons.action.turnOn') : null]
     .filter(Boolean)
     .join(' · ');
   const reason = addon.reason
@@ -64,6 +63,7 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, base31,
       text={description}
       note={<p data-testid={`${testId}-price`}>{note}</p>}
       summary={summary}
+      details={addon.code === 'channels'}
       pill={<MarketplaceStatusBadge status={active ? 'Active' : 'NotActive'} data-testid={`${testId}-status`} />}
       more={
         reason ? (
@@ -74,8 +74,8 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, base31,
       }
       actions={
         buys ? (
-          <Button type="button" size="sm" className={CARD_BUTTON} disabled={disabled} onClick={() => onChoose(addon)} aria-label={t(turnOn ? 'marketplace.addons.action.turnOnAria' : 'marketplace.addons.action.addAria', { name })} data-testid={`${testId}-action`}>
-            {t(turnOn ? 'marketplace.addons.action.turnOn' : 'marketplace.addons.action.add')}
+          <Button type="button" size="sm" className={CARD_BUTTON} disabled={disabled} onClick={() => onChoose(addon)} aria-label={t('marketplace.addons.action.turnOnAria', { name })} data-testid={`${testId}-action`}>
+            {t('marketplace.addons.action.turnOn')}
           </Button>
         ) : increases ? (
           <Button type="button" size="sm" variant="outline" className={CARD_BUTTON} disabled={disabled} onClick={() => onChoose(addon)} data-testid={`${testId}-vats`}>

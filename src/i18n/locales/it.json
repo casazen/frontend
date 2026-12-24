@@ -4446,6 +4446,7 @@
           "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi.",
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
+          "supplierRatings": "Voto ai fornitori: a intervento concluso o pagato l'host sceglie da 1 a 5 stelle e le card del Marketplace mostrano la media dei voti. Spento: nessun voto, né nell'intervento né sulle card.",
           "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
           "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
           "dashboardPlanner": "Cruscotto: un solo elenco, «Da fare oggi», con ciò che la persona deve fare oggi: scaduto, bloccante, in scadenza oggi o un ospite che aspetta una risposta. Raccoglie il lavoro di tutte le pagine (soggiorni, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture) e ogni voce dice cosa fare, per chi, per quale soggiorno e perché; il pulsante porta il nome dell'azione e apre il punto esatto dove si fa. Sotto, le attività più avanti e «In attesa nelle altre pagine», con ogni voce di menu che ha qualcosa in attesa. Toccando una voce si apre il dettaglio con il soggiorno, cosa viene dopo e lo stato. Tessere, filtro immobile, numeri e planner non sono più nella pagina: le altre azioni sono nel menu «⋯». Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima.",
@@ -16009,6 +16010,11 @@
       "completed": "Completato",
       "rejected": "Rifiutato",
       "cancelled": "Annullato"
+    },
+    "rating": {
+      "title": "Com'è andata?",
+      "legend": "Dai un voto a {{supplier}} per questo lavoro.",
+      "note": "Nel Marketplace si vede solo la media dei voti. Puoi cambiarlo quando vuoi."
     }
   },
   "invitation": {
@@ -20393,7 +20399,8 @@
     "sections": {
       "label": "Sezioni del Marketplace",
       "discover": "Scopri",
-      "mine": "Attivi"
+      "mine": "Attivi",
+      "field": "Sezione"
     },
     "search": {
       "label": "Cerca nel Marketplace",
@@ -20643,7 +20650,8 @@
       "requestQuote": "Richiedi un preventivo",
       "discoverSite": "Scopri",
       "discoverSiteAria": "Scopri {{name}} sul suo sito",
-      "costFromLicense": "Costo: dipende dalla tua licenza (fatturato dal tuo channel manager)"
+      "costFromLicense": "Costo: dipende dalla tua licenza (fatturato dal tuo channel manager)",
+      "invoicerUnknown": "Chi fattura non è specificato"
     },
     "detail": {
       "audience": "Per chi è",
@@ -21208,8 +21216,6 @@
         "includedShort": "Incluso nel piano"
       },
       "action": {
-        "add": "Aggiungi all'abbonamento",
-        "addAria": "Aggiungi {{name}} all'abbonamento",
         "turnOn": "Attiva",
         "turnOnAria": "Attiva {{name}}",
         "goToPlan": "Vai al piano",
@@ -21271,7 +21277,15 @@
     "noneOfThese": "Nessun fornitore corrisponde ai filtri.",
     "supplierCard": {
       "jobs_one": "{{count}} lavoro",
-      "jobs_other": "{{count}} lavori"
+      "jobs_other": "{{count}} lavori",
+      "per": {
+        "hour": "l'ora",
+        "cleaning": "a pulizia",
+        "delivery": "a consegna",
+        "visit": "a visita"
+      },
+      "rating_one": "{{rating}} su 5, da {{count}} voto",
+      "rating_other": "{{rating}} su 5, da {{count}} voti"
     },
     "show": {
       "all": "Tutti",
@@ -28575,7 +28589,8 @@
           "Se è attiva la nuova versione del portale fornitori, il menu mostra Oggi, Disponibilità, Vetrina, Incassi e fatture e Impostazioni. In Impostazioni scegli la sezione dal menu a gruppi o cercala; la Guida iCal è in Impostazioni › Calendari. In Disponibilità la settimana è una griglia per ora: «Modifica gli orari» apre un pannello con «Annulla» e «Salva orari», e un lavoro si apre nel pannello della richiesta. In Incassi e fatture una riga degli incassi apre la richiesta e «Nuova fattura» si compila in un pannello laterale. Fatturazione è nel menu del tuo profilo.",
           "Quando la funzione è attiva per la tua organizzazione, la card di un fornitore del Marketplace ha «Vedi la scheda» e «Richiedi un preventivo». «Richiedi un preventivo» (anche nella scheda del fornitore) apre un pannello con il fornitore già scelto e senza servizio: scegli l'immobile, descrivi il lavoro, indica se vuoi le date preferite e invia. La richiesta va solo a quel fornitore, che risponde con il preventivo: in Interventi la riga mostra «Valuta preventivo».",
           "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte.",
-          "Se la funzione è attiva, chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto a testa. Sono facoltative: le trovi nel passo Dettagli della richiesta, in «Richiedi un preventivo» e nella finestra «Invia un preventivo». Evita persone e documenti."
+          "Se la funzione è attiva, chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto a testa. Sono facoltative: le trovi nel passo Dettagli della richiesta, in «Richiedi un preventivo» e nella finestra «Invia un preventivo». Evita persone e documenti.",
+          "Se la funzione è attiva, a lavoro concluso o pagato il pannello dell'intervento mostra «Com'è andata?»: scegli da 1 a 5 stelle per il fornitore. Puoi cambiare il voto quando vuoi. Nelle card del Marketplace si vedono la media dei voti e il numero di lavori; senza voti la stella non compare."
         ]
       },
       "troubleshooting": {

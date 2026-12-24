@@ -42,6 +42,7 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 | Richiedi il servizio | Una sola pagina per chiedere il servizio scelto nel Marketplace: immobile, giorno e orario, note e lista | Marketplace › scheda del fornitore › «Servizi» › «Richiedi» | gestore, amministratore (serve il permesso di richiedere interventi) | Disponibile | Richiedere un servizio dal Marketplace |
 | Richiedi un preventivo | Chiede il prezzo a un fornitore senza scegliere un servizio, con un pannello in cui il fornitore è già scelto | Marketplace › card o scheda del fornitore › «Richiedi un preventivo» | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Chiedere un preventivo a un fornitore |
 | Prenota e paga | Per un servizio a prezzo fisso pagato in app: registra la richiesta e apre subito il pagamento con carta | «Richiedi il servizio» › «Prenota e paga» | gestore, amministratore | Su attivazione | Prenotare e pagare un servizio a prezzo fisso |
+| Voto al fornitore | A lavoro concluso o pagato dai da 1 a 5 stelle; le card del Marketplace mostrano la media dei voti | Interventi › pannello dell'intervento › «Com'è andata?» | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Dare un voto al fornitore |
 | Foto nella richiesta e nel preventivo | Tu e il fornitore potete aggiungere fino a 5 foto a testa (JPEG, PNG o WebP): le tue aiutano il fornitore a fare il prezzo, le sue accompagnano il preventivo. Sono facoltative | Richiedi un intervento › «Dettagli»; Richiedi un preventivo; dettaglio dell'intervento | gestore, amministratore | Su attivazione | Chiedere un preventivo a un fornitore |
 | Richiesta senza immobile | Chiede un servizio che non riguarda una casa (escursione, consegna, evento) con il luogo scritto in «Dove» | Richiedi un intervento › «Nessun immobile»; Richiedi il servizio › «Per quale immobile?» | amministratore e chi ha accesso a tutta l'organizzazione | Su attivazione | Chiedere un servizio senza immobile |
 | Descrivi a parole | L'AI propone servizio, urgenza e chi chiamare da poche righe di testo | Richiedi un intervento › passo «Chi» | gestore, amministratore | Su attivazione | Descrivere il lavoro a parole |
@@ -289,6 +290,12 @@ Errori comuni:
 3. Scegli l'**immobile** (se hai aperto il Marketplace da un immobile è già scelto) e, se il fornitore fa più lavori, il **tipo di intervento**. In «Descrivi il lavoro» scrivi cosa serve. Se vuoi, indica le date preferite in «Dal» e «Al»: il fornitore le legge insieme alla descrizione. Se la funzione è attiva, puoi aggiungere anche fino a 5 foto, senza persone o documenti.
 4. Premi **«Invia la richiesta»**. La richiesta va solo a quel fornitore, senza fornitori di riserva, e non viene mai accettata da sola: il fornitore risponde con il preventivo, che accetti o rifiuti come gli altri ([[marketplace#importo-finale-e-conferma]]).
 5. Quando il fornitore risponde, in **Interventi** la riga mostra «Valuta preventivo»: apri il pannello per leggere le voci, il totale e le foto di entrambi.
+
+### Dare un voto al fornitore
+**Ti serve:** il permesso di richiedere interventi, la funzione attiva per la tua organizzazione e un intervento concluso o pagato.
+1. In **Interventi** apri l'intervento e trova **«Com'è andata?»**.
+2. Scegli da 1 a 5 stelle: il voto si salva subito. Per cambiarlo scegli un'altra stella.
+3. Nel **Marketplace** la card del fornitore mostra la media dei voti e il numero di lavori. Finché non ci sono voti la stella non compare.
 
 ### Prenotare e pagare un servizio a prezzo fisso
 > **Su attivazione:** solo per i fornitori del Marketplace che ricevono pagamenti online da CasaZen.

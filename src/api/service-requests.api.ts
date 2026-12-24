@@ -292,6 +292,11 @@ export async function setServiceRequestPayer(id: string, payer: ServiceRequestPa
   return data;
 }
 
+export async function rateServiceRequestSupplier(id: string, rating: number): Promise<ServiceRequest> {
+  const { data } = await axios.put<ServiceRequest>(`${hostRequestPath(id, false)}/rating`, { rating });
+  return data;
+}
+
 export async function reassignServiceRequest(id: string, supplierOrgId: string, longRent = false): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`${hostRequestPath(id, longRent)}/reassign`, { supplierOrgId });
   return data;

@@ -220,13 +220,12 @@ describe('MarketplacePage · Scopri', () => {
     expect(card.getByTestId('marketplace-entry-Channel-PORTAL1-status')).not.toHaveClass('sr-only');
   });
 
-  it('shows only native tools even when Octorate returns connected tools', async () => {
+  it('shows the tools of the channel manager after the ones of CasaZen', async () => {
     renderAt(<MarketplacePage />);
 
     const tools = within(await screen.findByTestId('marketplace-group-connectedTools'));
-    expect(tools.getByTestId('marketplace-integration-payments')).toBeInTheDocument();
-    expect(tools.queryByTestId('marketplace-entry-Tool-TOOL1')).not.toBeInTheDocument();
-    expect(tools.queryByTestId('marketplace-entry-Tool-TOOL2')).not.toBeInTheDocument();
+    const last = await tools.findByTestId('marketplace-entry-Tool-TOOL1');
+    expect(tools.getByTestId('marketplace-integration-payments').compareDocumentPosition(last)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('MarketplacePage_Scopri_LegacyPropertyLink_ShowsTheAccountCatalogWithoutPropertyOrInterventionControls', async () => {
@@ -258,7 +257,7 @@ describe('MarketplacePage · Scopri', () => {
 
     await screen.findByTestId('marketplace-entry-Channel-PORTAL2-details');
     expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-cost')).toHaveTextContent('Costo: dipende dalla tua licenza (fatturato dal tuo channel manager)');
-    expect(screen.getByTestId('marketplace-entry-Partner-test-checkin-cost')).toHaveTextContent('Costo non specificato');
+    expect(screen.getByTestId('marketplace-entry-Partner-test-checkin-cost')).toHaveTextContent('Chi fattura non è specificato');
   });
 
   it('MarketplacePage_Scopri_NoLogo_ShowsTheInitialsOfTheName', async () => {
@@ -449,7 +448,7 @@ describe('MarketplacePage · Scopri', () => {
 
     await screen.findByTestId('marketplace-integration-calendars');
     expect(screen.queryByTestId('marketplace-integration-payments')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('marketplace-group-connectedTools')).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('marketplace-group-connectedTools')).queryByTestId(/^marketplace-integration-/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Strumenti collegati' })).not.toBeInTheDocument();
     expect(api.getConnectStatus).not.toHaveBeenCalled();
   });

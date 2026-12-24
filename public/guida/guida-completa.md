@@ -7253,6 +7253,7 @@ Funzionalità: Richiedi un intervento; Cosa fa: Guida in sei passi che manda la 
 Funzionalità: Richiedi il servizio; Cosa fa: Una sola pagina per chiedere il servizio scelto nel Marketplace: immobile, giorno e orario, note e lista; Dove si trova: Marketplace › scheda del fornitore › «Servizi» › «Richiedi»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Disponibile; Come si usa: Richiedere un servizio dal Marketplace
 Funzionalità: Richiedi un preventivo; Cosa fa: Chiede il prezzo a un fornitore senza scegliere un servizio, con un pannello in cui il fornitore è già scelto; Dove si trova: Marketplace › card o scheda del fornitore › «Richiedi un preventivo»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Chiedere un preventivo a un fornitore
 Funzionalità: Prenota e paga; Cosa fa: Per un servizio a prezzo fisso pagato in app: registra la richiesta e apre subito il pagamento con carta; Dove si trova: «Richiedi il servizio» › «Prenota e paga»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Prenotare e pagare un servizio a prezzo fisso
+Funzionalità: Voto al fornitore; Cosa fa: A lavoro concluso o pagato dai da 1 a 5 stelle; le card del Marketplace mostrano la media dei voti; Dove si trova: Interventi › pannello dell'intervento › «Com'è andata?»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Su attivazione; Come si usa: Dare un voto al fornitore
 Funzionalità: Foto nella richiesta e nel preventivo; Cosa fa: Tu e il fornitore potete aggiungere fino a 5 foto a testa (JPEG, PNG o WebP): le tue aiutano il fornitore a fare il prezzo, le sue accompagnano il preventivo. Sono facoltative; Dove si trova: Richiedi un intervento › «Dettagli»; Richiedi un preventivo; dettaglio dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Chiedere un preventivo a un fornitore
 Funzionalità: Richiesta senza immobile; Cosa fa: Chiede un servizio che non riguarda una casa (escursione, consegna, evento) con il luogo scritto in «Dove»; Dove si trova: Richiedi un intervento › «Nessun immobile»; Richiedi il servizio › «Per quale immobile?»; Chi può usarla: amministratore e chi ha accesso a tutta l'organizzazione; Disponibilità: Su attivazione; Come si usa: Chiedere un servizio senza immobile
 Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi chiamare da poche righe di testo; Dove si trova: Richiedi un intervento › passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Descrivere il lavoro a parole
@@ -7496,6 +7497,13 @@ Ti serve: il permesso di richiedere interventi e la funzione attiva per la tua o
 3. Scegli l'immobile (se hai aperto il Marketplace da un immobile è già scelto) e, se il fornitore fa più lavori, il tipo di intervento. In «Descrivi il lavoro» scrivi cosa serve. Se vuoi, indica le date preferite in «Dal» e «Al»: il fornitore le legge insieme alla descrizione. Se la funzione è attiva, puoi aggiungere anche fino a 5 foto, senza persone o documenti.
 4. Premi «Invia la richiesta». La richiesta va solo a quel fornitore, senza fornitori di riserva, e non viene mai accettata da sola: il fornitore risponde con il preventivo, che accetti o rifiuti come gli altri (Importo finale e conferma).
 5. Quando il fornitore risponde, in Interventi la riga mostra «Valuta preventivo»: apri il pannello per leggere le voci, il totale e le foto di entrambi.
+
+#### Dare un voto al fornitore
+
+Ti serve: il permesso di richiedere interventi, la funzione attiva per la tua organizzazione e un intervento concluso o pagato.
+1. In Interventi apri l'intervento e trova «Com'è andata?».
+2. Scegli da 1 a 5 stelle: il voto si salva subito. Per cambiarlo scegli un'altra stella.
+3. Nel Marketplace la card del fornitore mostra la media dei voti e il numero di lavori. Finché non ci sono voti la stella non compare.
 
 #### Prenotare e pagare un servizio a prezzo fisso
 
