@@ -43,10 +43,18 @@ function isListed(activity: TodoActivity, listed: ReadonlySet<string>): boolean 
   return work !== undefined && listed.has(`${work}:${activity.entityId}`);
 }
 
+const isSetupLeftHalfway = ({ action, entityType }: TodoActivity) => action === 'ResumeWizard' && entityType === 'OnboardingFlow';
+
+/** The parts of the setup left halfway all open the same summary, which lists what is missing: one line is enough, the newest. */
+function withOneSetup(activities: readonly TodoActivity[]): readonly TodoActivity[] {
+  const newest = activities.filter(isSetupLeftHalfway).reduce<TodoActivity | null>((last, activity) => (last && last.createdAt >= activity.createdAt ? last : activity), null);
+  return activities.filter((activity) => !isSetupLeftHalfway(activity) || activity === newest);
+}
+
 /** The work of the other pages (ISTAT, tourist tax, listings, fiscal documents, owners, channels…), each with the way to the page where it is done. */
 export function activityRows(activities: readonly TodoActivity[], known: readonly HomeRow[], ctx: ActivityContext): HomeRow[] {
   const listed = listedAs(known);
-  return activities
+  return withOneSetup(activities)
     .filter((activity) => !(ctx.aiAccess === false && activity.action === 'ApproveAiDraft') && !(ctx.sdiAccess === false && activity.action === 'CorrectInvoice'))
     .filter((activity) => !ctx.propertyId || !activity.propertyId || activity.propertyId === ctx.propertyId)
     .filter((activity) => !isListed(activity, listed))
@@ -58,6 +66,8 @@ export function activityRows(activities: readonly TodoActivity[], known: readonl
       return {
         id: `activity-${activity.id}`,
         activityType: activity.activityType,
+        source: { activity },
+        entityId: activity.entityId ?? undefined,
         // What there is to do, in the words the page then opens with.
         title: link?.guide ? ctx.t(guideTitleKey(link.guide)) : text.title,
         property: activity.propertyId && name ? { id: activity.propertyId, name } : undefined,

@@ -126,7 +126,13 @@ Quello che il proprietario non può fare: modificare un rendiconto, vedere i dat
 **Cosa vede il proprietario.** Se la funzione è attiva, in **Impostazioni › Proprietari e rendicontazione › Portale proprietari** titolare e amministratori accendono o spengono quattro voci: prenotazioni, rendiconti e distinte, documenti dell'immobile, messaggi con l'agenzia. Una voce spenta sparisce subito dal portale di tutti i proprietari e dei loro contatti; i documenti restano in archivio. Lì scegli anche la lingua del portale per chi inviti.
 
 ### Il lato dell'agenzia di messaggi, documenti e soggiorni dei proprietari
-Il proprietario può scrivere all'agenzia, chiedere un soggiorno nel proprio immobile e ricevere documenti. Nell'app dell'agenzia, per ora, questa parte si vede solo come avviso nel «Da fare» (per esempio «Soggiorno del proprietario da decidere» o «Documento del proprietario in scadenza»). Una schermata dove l'agenzia legge e risponde ai messaggi, carica documenti o decide le richieste dentro CasaZen **non è ancora disponibile**.
+Il proprietario può scrivere all'agenzia, chiedere un soggiorno nel proprio immobile e ricevere documenti. Nell'app dell'agenzia questa parte arriva come attività nel Cruscotto. Con le schede di oggi attive, un tocco sulla scheda apre il lavoro:
+
+- **uso della casa**: vedi il soggiorno chiesto dal proprietario e lo accetti o lo rifiuti;
+- **documento in scadenza**: carichi la nuova versione oppure la chiedi al proprietario, che riceve il messaggio nel suo portale;
+- **dati fiscali del proprietario** e **rendiconto non arrivato**: completi i dati o rimandi l'avviso.
+
+Nella pagina di un proprietario, la sezione dei documenti condivisi mostra la versione in vigore e la scadenza, e da lì carichi il rinnovo. Queste azioni sono riservate a chi amministra l'organizzazione. Una schermata dove l'agenzia legge tutte le conversazioni con i proprietari **non è ancora disponibile**.
 
 ### Commissioni dei canali
 Quando una prenotazione arriva da un portale (per esempio Airbnb o Booking.com) di solito porta con sé la commissione che il portale ha trattenuto. Se non la porta, CasaZen ha bisogno di sapere quanto trattiene quel portale. Lo dici con una **percentuale per portale**, valida **dal giorno** che scegli. Senza una regola, i proprietari di quell'immobile restano fermi alla chiusura del mese con l'anomalia «Manca la commissione di un portale».

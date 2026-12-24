@@ -157,6 +157,15 @@ export interface OwnerStatementVersionDetail {
   touristTax?: OwnerPortalTouristTax[];
 }
 
+/** The e-mail that tells the owner a statement is published. `pending`: it never left. */
+export interface OwnerStatementNotice {
+  versionId: string;
+  pending: boolean;
+  recipients: string[];
+}
+
+export type OwnerStatementNoticeOutcome = 'sent' | 'alreadySent' | 'noRecipients' | 'failed';
+
 export interface OwnerClosePeriod {
   ownerId: string;
   year: number;

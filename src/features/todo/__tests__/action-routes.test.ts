@@ -562,6 +562,7 @@ const BACKEND_ACTIONS = [
   'FixScheduledMessage',
   'StateCleaningVat',
   'ReviewImportedProperty',
+  'NotifyTicinoPolice',
 ] as const;
 
 const ACTIONS_WITHOUT_A_PAGE_YET: readonly string[] = ['RenewOwnerDocument'];

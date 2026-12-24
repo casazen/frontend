@@ -248,7 +248,8 @@ describe('every page of a section has the head that draws the tabs', () => {
   function componentSources(path: string): string[] {
     const start = manifest.indexOf(`path: '${path}',`);
     const block = manifest.slice(start, manifest.indexOf('\n  },', start));
-    const lazy = block.match(/import\('([^']+)'\)\)\.(\w+)/);
+    // A page behind the flag of the reports is the last import: the first one is only the switch between the two.
+    const lazy = [...block.matchAll(/import\('([^']+)'\)\)\.(\w+)/g)].at(-1);
     if (!lazy) return [];
     const [, specifier, name] = lazy;
     if (name === 'default') {
@@ -270,6 +271,10 @@ describe('every page of a section has the head that draws the tabs', () => {
   it('has pages to look at', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(100);
     expect(sectionPages.length).toBeGreaterThanOrEqual(25);
+  });
+
+  it('the new reports render PageHeader too', () => {
+    expect(sources['/src/features/reports/suite/report-suite-layout.tsx']).toMatch(/<PageHeader\b/);
   });
 
   it.each(sectionPages)('%s renders PageHeader', (path) => {

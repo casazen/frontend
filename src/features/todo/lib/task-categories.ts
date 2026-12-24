@@ -39,6 +39,7 @@ export const groups = [
       'ReceiptToRetrieve',
       'MunicipalityTaxRateMissing',
       'TouristTaxDeadline',
+      'PoliceNotificationDue',
       'FiscalDocument',
       'CleaningVatToState',
       'SelfBillingRejected',

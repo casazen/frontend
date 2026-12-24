@@ -67,7 +67,7 @@ function buildTemplates(t: TFunction): LibraryEntry[] {
         description: t('routines.library.documentReminderDescription'),
         eventType: 'BeforeCheckin',
         eventConfig: { days: 3, hours: 0 },
-        actions: [{ type: 'MessageToGuest', config: { channel: 'email' } }],
+        actions: [{ type: 'MessageToGuest', config: { channel: 'email', onlyMissingDocuments: true } }],
       },
     },
   ];
