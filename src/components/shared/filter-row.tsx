@@ -119,6 +119,8 @@ interface FiltersMenuProps {
   onClear?: () => void;
   clearLabel?: string;
   clearTestId?: string;
+  /** With it «Azzera» and this one are two buttons at the end of the panel. The filters are already on: it only closes. */
+  doneLabel?: string;
   onCloseAutoFocus?: (event: Event) => void;
   triggerTestId?: string;
   panelTestId?: string;
@@ -129,7 +131,7 @@ interface FiltersMenuProps {
 
 /** The one «Filtri» button: everything about the list that is not the search or a state is behind it. */
 export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
-  ({ open: openNow, onOpenChange, count = 0, description, onClear, clearLabel, clearTestId, onCloseAutoFocus, triggerTestId, panelTestId, menu, children }, ref) => {
+  ({ open: openNow, onOpenChange, count = 0, description, onClear, clearLabel, clearTestId, doneLabel, onCloseAutoFocus, triggerTestId, panelTestId, menu, children }, ref) => {
     const { t } = useTranslation();
     const [openHere, setOpenHere] = useState(false);
     const open = openNow ?? openHere;
@@ -146,7 +148,16 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
     const content = (
       <>
         {children}
-        {onClear ? (
+        {doneLabel ? (
+          <div className="mt-3 flex justify-between gap-2 max-md:*:min-h-11">
+            <Button type="button" variant="outline" size="sm" onClick={onClear} data-testid={clearTestId}>
+              {clearLabel ?? t('listView.clear')}
+            </Button>
+            <Button type="button" variant="ink" size="sm" onClick={() => changeOpen(false)}>
+              {doneLabel}
+            </Button>
+          </div>
+        ) : onClear ? (
           <Button
             type="button"
             variant="link"

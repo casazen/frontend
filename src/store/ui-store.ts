@@ -52,7 +52,8 @@ interface UiState {
   setBottomBarVisible: (visible: boolean) => void;
   /** The title of the page in the bar of a phone, in place of the name of the area; `null` for a page that shows its own. */
   phoneTitle: string | null;
-  setPhoneTitle: (title: string | null) => void;
+  phoneBack: string | null;
+  setPhoneTitle: (title: string | null, back?: string | null) => void;
   mobilePrimaryVisible: boolean;
   setMobilePrimaryVisible: (visible: boolean) => void;
   /**
@@ -89,7 +90,8 @@ export const useUiStore = create<UiState>()(
       bottomBarVisible: false,
       setBottomBarVisible: (visible) => set({ bottomBarVisible: visible }),
       phoneTitle: null,
-      setPhoneTitle: (title) => set({ phoneTitle: title }),
+      phoneBack: null,
+      setPhoneTitle: (title, back = null) => set({ phoneTitle: title, phoneBack: back }),
       mobilePrimaryVisible: false,
       setMobilePrimaryVisible: (visible) => set({ mobilePrimaryVisible: visible }),
       openWizards: 0,

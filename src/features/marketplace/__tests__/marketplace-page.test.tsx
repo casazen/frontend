@@ -32,6 +32,7 @@ vi.mock('@/api/property-ical.api', () => ({ propertyIcalApi: { getCalendarOvervi
 vi.mock('@/api/connect.api', () => ({ ConnectApi: { getStatus: api.getConnectStatus } }));
 vi.mock('@/queries/use-marketplace', () => ({
   useMarketplaceCatalog: (propertyId?: string) => hooks.catalog(propertyId),
+  useMarketplaceActive: () => ({ data: { integrations: [], providers: [] }, isError: false }),
   useMarketplaceEntry: (kind?: string, code?: string, propertyId?: string) => hooks.entry(kind, code, propertyId),
 }));
 vi.mock('@/queries/use-billing', async (importOriginal) => ({
@@ -196,22 +197,20 @@ describe('MarketplacePage · Scopri', () => {
     expect(await screen.findByTestId('marketplace-category-cleaning')).toBeInTheDocument();
     await screen.findByTestId('marketplace-partners-section');
     const groups = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
-    expect(groups).toEqual(['Canali di vendita', 'Servizi esterni', 'Strumenti collegati', 'Servizi per la casa']);
+    expect(groups).toEqual(['Canali di vendita', 'Strumenti collegati', 'Servizi esterni', 'Servizi per la casa']);
     expect(screen.queryByTestId('marketplace-group-channelManagerFunctions')).not.toBeInTheDocument();
     expect(screen.queryByTestId('marketplace-entry-LicensedFunction-chat')).not.toBeInTheDocument();
     expect(screen.getByTestId('marketplace-group-salesChannels')).toHaveTextContent('I portali dove vendi i tuoi alloggi');
     expect(screen.getByTestId('marketplace-partners-section')).toHaveTextContent('non fornitori CasaZen');
     expect(hooks.catalog).toHaveBeenCalledWith(undefined);
     expect(api.fetchMarketplaceSuppliers).toHaveBeenCalledWith(expect.objectContaining({ accountScope: true }));
-    expect(api.getProperties).not.toHaveBeenCalled();
   });
 
-  it('MarketplacePage_Scopri_AddonsOfAnyOffer_ShowTheAddonsGroupFirst', async () => {
+  it('MarketplacePage_Scopri_AddonsOfAnyOffer_ShowTheAddonsGroup', async () => {
     hooks.addons = [{ code: 'ai' }, { code: 'sdi' }];
     renderAt(<MarketplacePage />);
 
     expect(await screen.findByTestId('subscription-addons-group')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Add-on e ricariche/ })[0]).toHaveAttribute('href', '#catalog-subscriptionAddons');
   });
 
   it('keeps the benefit and inactive status visible on phones', async () => {
@@ -221,13 +220,12 @@ describe('MarketplacePage · Scopri', () => {
     expect(card.getByTestId('marketplace-entry-Channel-PORTAL1-status')).not.toHaveClass('sr-only');
   });
 
-  it('shows only native tools even when Octorate returns connected tools', async () => {
+  it('shows the tools of the channel manager after the ones of CasaZen', async () => {
     renderAt(<MarketplacePage />);
 
     const tools = within(await screen.findByTestId('marketplace-group-connectedTools'));
-    expect(tools.getByTestId('marketplace-integration-payments')).toBeInTheDocument();
-    expect(tools.queryByTestId('marketplace-entry-Tool-TOOL1')).not.toBeInTheDocument();
-    expect(tools.queryByTestId('marketplace-entry-Tool-TOOL2')).not.toBeInTheDocument();
+    const last = await tools.findByTestId('marketplace-entry-Tool-TOOL1');
+    expect(tools.getByTestId('marketplace-integration-payments').compareDocumentPosition(last)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('MarketplacePage_Scopri_LegacyPropertyLink_ShowsTheAccountCatalogWithoutPropertyOrInterventionControls', async () => {
@@ -236,11 +234,10 @@ describe('MarketplacePage · Scopri', () => {
 
     expect(await screen.findByTestId('marketplace-entry-Channel-PORTAL1')).toBeInTheDocument();
     expect(await screen.findByTestId('marketplace-category-cleaning')).toBeInTheDocument();
-    expect(screen.getByTestId('marketplace-search')).toBeInTheDocument();
+    expect(screen.queryByTestId('marketplace-search')).not.toBeInTheDocument();
     expect(screen.queryByTestId('marketplace-property-select')).not.toBeInTheDocument();
     expect(screen.queryByTestId('marketplace-request-intervention')).not.toBeInTheDocument();
     expect(hooks.catalog).toHaveBeenCalledWith(undefined);
-    expect(api.getProperties).not.toHaveBeenCalled();
   });
 
   it('MarketplacePage_Scopri_EveryCardHasNameLogoBenefitCostAndWhereItStands', async () => {
@@ -255,11 +252,12 @@ describe('MarketplacePage · Scopri', () => {
     expect(within(screen.getByTestId('marketplace-group-salesChannels')).getByTestId('marketplace-entry-Channel-PORTAL1')).toBe(portal);
   });
 
-  it('MarketplacePage_Scopri_UnknownCost_LeavesTheCostToTheDetails', async () => {
+  it('MarketplacePage_Scopri_UnknownCost_IsNeverInvented', async () => {
     renderAt(<MarketplacePage />);
 
     await screen.findByTestId('marketplace-entry-Channel-PORTAL2-details');
-    expect(screen.queryByTestId('marketplace-entry-Channel-PORTAL2-cost')).not.toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-cost')).toHaveTextContent('Costo: dipende dalla tua licenza (fatturato dal tuo channel manager)');
+    expect(screen.getByTestId('marketplace-entry-Partner-test-checkin-cost')).toHaveTextContent('Chi fattura non è specificato');
   });
 
   it('MarketplacePage_Scopri_NoLogo_ShowsTheInitialsOfTheName', async () => {
@@ -267,7 +265,7 @@ describe('MarketplacePage · Scopri', () => {
 
     const channel = await screen.findByTestId('marketplace-entry-Channel-PORTAL2');
     expect(within(channel).queryByRole('img')).not.toBeInTheDocument();
-    expect(channel).toHaveTextContent('TA');
+    expect(channel).toHaveTextContent('Ta');
   });
 
   it('MarketplacePage_Scopri_LogoThatIsNotAnHttpsAddress_IsNotDrawn', async () => {
@@ -306,7 +304,7 @@ describe('MarketplacePage · Scopri', () => {
     expect(more).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('MarketplacePage_Scopri_StatusesAndActions_ActivateOpensTheWizard_ManageGoesToActive_FixOpensTheWizard', async () => {
+  it('MarketplacePage_Scopri_StatusesAndActions_ActivateOpensTheWizard_AnActiveOneHasOnlyItsDetails_FixOpensTheWizard', async () => {
     renderAt(<MarketplacePage />);
     await screen.findByTestId('marketplace-entry-Channel-PORTAL1');
 
@@ -317,15 +315,15 @@ describe('MarketplacePage · Scopri', () => {
     expect(activate.params.get('returnTo')).toBe('/app/short-rent/marketplace');
 
     expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-status')).toHaveTextContent('Attivo');
-    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-action')).toHaveTextContent('Gestisci');
-    expect(target('marketplace-entry-Channel-PORTAL2-action').path).toBe('/app/short-rent/marketplace/mine');
-    expect(target('marketplace-entry-Channel-PORTAL2-action').params.has('propertyId')).toBe(false);
+    expect(screen.queryByTestId('marketplace-entry-Channel-PORTAL2-action')).not.toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-details')).toBeInTheDocument();
 
     expect(screen.getByTestId('marketplace-entry-Channel-PORTAL3-status')).toHaveTextContent('Da correggere');
     expect(screen.getByTestId('marketplace-entry-Channel-PORTAL3-action')).toHaveTextContent('Correggi');
     expect(target('marketplace-entry-Channel-PORTAL3-action').path).toBe('/app/short-rent/marketplace/activate/channel/PORTAL3');
 
-    expect(screen.getByTestId('marketplace-entry-Partner-test-cleaners-action')).toHaveAccessibleName('Apri sito di TEST Cleaners');
+    expect(screen.getByTestId('marketplace-entry-Partner-test-cleaners-action')).toHaveAccessibleName('Attiva TEST Cleaners');
+    expect(screen.getByTestId('marketplace-entry-Partner-test-cleaners-site')).toHaveAttribute('href', 'https://example.com/');
     expect(target('marketplace-entry-Partner-test-cleaners-action').path).toBe('/app/short-rent/marketplace/partners/test-cleaners/activate');
   });
 
@@ -351,7 +349,7 @@ describe('MarketplacePage · Scopri', () => {
 
     const section = await screen.findByTestId('marketplace-partners-section');
     expect(within(section).getByTestId('marketplace-entry-Partner-test-cleaners')).toHaveTextContent('TEST Cleaners');
-    expect(within(section).getByTestId('marketplace-entry-Partner-test-cleaners-cost')).toHaveTextContent('Costo: from 10 EUR (fatturato dal servizio esterno)');
+    expect(within(section).getByTestId('marketplace-entry-Partner-test-cleaners-cost')).toHaveTextContent('Costo: from 10 EUR (fatturato dal servizio)');
     expect(within(section).getByTestId('marketplace-entry-Partner-test-checkin')).toHaveTextContent('TEST Check-in');
     expect(within(section).getAllByRole('heading', { level: 3 })).toHaveLength(2);
   });
@@ -364,15 +362,16 @@ describe('MarketplacePage · Scopri', () => {
     expect(within(screen.getByTestId('marketplace-partners-section')).queryAllByRole('heading', { level: 3 })).toHaveLength(0);
   });
 
-  it('MarketplacePage_Scopri_ShowsEveryCategoryAsATileWithItsSuppliers', async () => {
+  it('MarketplacePage_Scopri_ShowsEveryCategoryAsACardWithItsSuppliers', async () => {
     renderAt(<MarketplacePage />);
 
     const cleaning = await screen.findByTestId('marketplace-category-cleaning');
-    expect(cleaning).toHaveTextContent('Pulizie');
-    expect(cleaning).toHaveTextContent('1 fornitore');
-    expect(cleaning).toHaveAttribute('href', expect.stringContaining('/app/short-rent/marketplace/categories/cleaning'));
+    const cards = screen.getByTestId('marketplace-categories');
+    expect(cards).toHaveTextContent('Fornitori CasaZen della tua zona per le pulizie.');
+    expect(cards).toHaveTextContent('1 fornitore');
+    expect(cleaning).toHaveAccessibleName('Vedi i fornitori: Pulizie');
     expect(cleaning).toHaveAttribute('href', '/app/short-rent/marketplace/categories/cleaning');
-    expect(screen.getByTestId('marketplace-category-plumbing')).toHaveTextContent('Ancora nessun fornitore');
+    expect(cards).toHaveTextContent('Ancora nessun fornitore');
     expect(screen.queryByTestId('marketplace-no-network')).not.toBeInTheDocument();
     expect(within(screen.getByTestId('marketplace-suppliers-section')).getByTestId('marketplace-categories')).toBeInTheDocument();
   });
@@ -408,16 +407,14 @@ describe('MarketplacePage · Scopri', () => {
 
     const calendars = await within(await screen.findByTestId('marketplace-group-salesChannels')).findByTestId('marketplace-integration-calendars');
     await waitFor(() => expect(within(calendars).getByTestId('marketplace-integration-calendars-status')).toHaveTextContent('Attivo'));
-    expect(calendars).toHaveTextContent('2 calendari collegati');
-    expect(calendars.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
-    expect(calendars.querySelector('[data-brand-logo="Booking.com"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
-    expect(within(calendars).getByTestId('marketplace-integration-calendars-action')).toHaveTextContent('Gestisci');
-    expect(target('marketplace-integration-calendars-action').path).toBe('/app/short-rent/channels');
+    expect(calendars).toHaveTextContent('Calendari iCal');
+    expect(within(calendars).queryByTestId('marketplace-integration-calendars-action')).not.toBeInTheDocument();
     const payments = within(screen.getByTestId('marketplace-group-connectedTools')).getByTestId('marketplace-integration-payments');
     await waitFor(() => expect(within(payments).getByTestId('marketplace-integration-payments-status')).toHaveTextContent('Attivo'));
-    expect(target('marketplace-integration-payments-action').path).toBe('/app/short-rent/settings/payments');
-    expect(within(calendars).queryByRole('button', { name: /Dettagli/ })).not.toBeInTheDocument();
-    expect(within(calendars).queryByTestId('marketplace-integration-calendars-cost')).not.toBeInTheDocument();
+    expect(within(calendars).getByTestId('marketplace-integration-calendars-cost')).toHaveTextContent('Incluso (fatturato da CasaZen)');
+
+    fireEvent.click(within(calendars).getByRole('button', { name: 'Dettagli di Calendari iCal' }));
+    expect(new URL((await screen.findByTestId('marketplace-entry-action')).getAttribute('href') ?? '', 'http://localhost').pathname).toBe('/app/short-rent/channels');
   });
 
   it('MarketplacePage_Scopri_OwnIntegrationNotConnected_OffersToSetItUp', async () => {
@@ -427,6 +424,7 @@ describe('MarketplacePage · Scopri', () => {
     const payments = await screen.findByTestId('marketplace-integration-payments');
     await waitFor(() => expect(within(payments).getByTestId('marketplace-integration-payments-status')).toHaveTextContent('Non attivo'));
     expect(within(payments).getByTestId('marketplace-integration-payments-action')).toHaveTextContent('Attiva');
+    expect(target('marketplace-integration-payments-action').path).toBe('/app/short-rent/settings/payments');
     await waitFor(() =>
       expect(within(screen.getByTestId('marketplace-integration-calendars')).getByTestId('marketplace-integration-calendars-status')).toHaveTextContent('Non attivo'),
     );
@@ -450,7 +448,7 @@ describe('MarketplacePage · Scopri', () => {
 
     await screen.findByTestId('marketplace-integration-calendars');
     expect(screen.queryByTestId('marketplace-integration-payments')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('marketplace-group-connectedTools')).not.toBeInTheDocument();
+    expect(within(screen.getByTestId('marketplace-group-connectedTools')).queryByTestId(/^marketplace-integration-/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Strumenti collegati' })).not.toBeInTheDocument();
     expect(api.getConnectStatus).not.toHaveBeenCalled();
   });
@@ -479,7 +477,7 @@ describe('MarketplacePage · Scopri', () => {
     expect(screen.queryByTestId('marketplace-octorate-off-channelManagerFunctions')).not.toBeInTheDocument();
     for (const id of ['salesChannels']) {
       const note = await screen.findByTestId(`marketplace-octorate-off-${id}`);
-      expect(note).toHaveTextContent('Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.');
+      expect(note).toHaveTextContent('Per vedere i canali di vendita devi prima collegare il tuo channel manager a CasaZen.');
       const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento al tuo channel manager' }).getAttribute('href')!, location.origin);
       expect(target.pathname).toBe('/app/short-rent/activation');
       expect(target.searchParams.get('returnTo')).toBe('/app/short-rent/marketplace');

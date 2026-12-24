@@ -5,10 +5,8 @@ import { useCallback, useMemo, useReducer, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Store } from 'lucide-react';
 import { z, type ZodType } from 'zod';
 import type { FieldValues } from 'react-hook-form';
-import { EmptyState } from '@/components/shared/empty-state';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -26,9 +24,9 @@ import {
 import { usePanelSteps } from '@/queries/use-onboarding-panel-step';
 import { useProperties } from '@/queries/use-properties';
 import type { MarketplaceActivationPlan, MarketplaceConnectionKind } from '@/types';
-import { SaveAndExit, WizardFrame } from '../components/wizard-frame';
+import { SaveAndExit, WizardFrame, WizardNotFound } from '../components/wizard-frame';
 import { parseMarketplaceEntry } from '../lib/marketplace-entry';
-import { MARKETPLACE_PATH, MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
+import { MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
 import { draftOfThePropertyOf, forgetReturnTo, useWizardLeave, useWizardReturn } from '../lib/use-wizard-exit';
 import {
   ACTIVATION_DRAFT_VERSION,
@@ -365,7 +363,6 @@ function ActivationWizard({ kind, code }: { kind: MarketplaceConnectionKind; cod
   return (
     <WizardFrame
       title={channelName ? t('marketplace.activation.title', { name: channelName }) : t('marketplace.activation.titleGeneric')}
-      description={t('marketplace.activation.description')}
       testId="activation-wizard-page"
     >
       <WizardShell<ActivationWizardValues, ActivationResult>
@@ -382,7 +379,9 @@ function ActivationWizard({ kind, code }: { kind: MarketplaceConnectionKind; cod
           forgetReturnTo(returnKey);
           navigate(exitPath);
         }}
-        aboveFooter={
+        look="steps"
+        flowName={channelName ? t('marketplace.activation.title', { name: channelName }) : t('marketplace.activation.titleGeneric')}
+        footerStart={
           needsPanel && panelAvailability === 'ready' && searchParams.get('step') === ACTIVATION_STEP.access ? null : (
             <SaveAndExit label={t('marketplace.activation.exit.saveAndExit')} onLeave={leave} testId="activation-save-exit" />
           )
@@ -417,12 +416,7 @@ export function ActivationWizardPage() {
   if (!valid) {
     return (
       <WizardFrame title={t('marketplace.activation.titleGeneric')} testId="activation-wizard-page">
-        <EmptyState
-          icon={Store}
-          title={t('marketplace.activation.notFound.title')}
-          description={t('marketplace.activation.notFound.text')}
-          action={{ label: t('marketplace.activation.notFound.back'), href: MARKETPLACE_PATH }}
-        />
+        <WizardNotFound />
       </WizardFrame>
     );
   }

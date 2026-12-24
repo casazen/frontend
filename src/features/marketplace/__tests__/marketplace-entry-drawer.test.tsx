@@ -123,7 +123,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
     renderDrawer();
 
     const cost = within(await screen.findByRole('dialog')).getByTestId('marketplace-detail-cost');
-    expect(cost).toHaveTextContent('Costo non specificato');
+    expect(cost).toHaveTextContent('Non specificato');
     expect(cost.textContent).not.toMatch(/\d/);
     expect(cost).not.toHaveTextContent(/fatturato/i);
   });
@@ -134,7 +134,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
 
     const cost = within(await screen.findByRole('dialog')).getByTestId('marketplace-detail-cost');
     expect(cost).toHaveTextContent('10 EUR al mese');
-    expect(cost).toHaveTextContent('Fatturato dal servizio esterno');
+    expect(cost).toHaveTextContent('fatturato dal servizio');
   });
 
   it('MarketplaceEntryDrawer_LastStepOnThePanel_SaysSoWithoutAnyBrandName', async () => {
@@ -198,7 +198,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
     ['api', 'Channel', 'PORTAL1', 'NotActive', 'Attiva', '/app/short-rent/marketplace/activate/channel/PORTAL1'],
     ['api', 'Tool', 'TOOL1', 'ToFix', 'Correggi', '/app/short-rent/marketplace/activate/tool/TOOL1'],
     ['licenseRequest', 'LicensedFunction', 'rms', 'NotActive', 'Prepara richiesta', '/app/short-rent/marketplace/request/rms'],
-    ['partnerSite', 'Partner', 'test-cleaners', 'NotActive', 'Apri sito', '/app/short-rent/marketplace/partners/test-cleaners/activate'],
+    ['partnerSite', 'Partner', 'test-cleaners', 'NotActive', 'Attiva', '/app/short-rent/marketplace/partners/test-cleaners/activate'],
     ['api', 'Channel', 'PORTAL1', 'Active', 'Gestisci', '/app/short-rent/marketplace/mine'],
     ['partnerSite', 'Partner', 'test-cleaners', 'Pending', 'Gestisci', '/app/short-rent/marketplace/mine'],
   ] as const)('MarketplaceEntryDrawer_Footer_%s_%s_%s_%s_Says_%s', async (type, kind, code, status, label, path) => {
@@ -225,7 +225,6 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).queryByTestId('marketplace-entry-action')).not.toBeInTheDocument();
-    expect(within(dialog).queryByTestId('marketplace-entry-footer')).not.toBeInTheDocument();
     expect(within(dialog).queryByTestId('marketplace-entry-reason')).not.toBeInTheDocument();
   });
 
@@ -297,7 +296,7 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
   it('MarketplaceEntryDrawer_CloseButton_TakesTheParameterAwayAndKeepsTheOthers', async () => {
     renderDrawer('/app/short-rent/marketplace?propertyId=prop-1&q=abc&entry=Channel:PORTAL1');
 
-    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Chiudi' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getAllByRole('button', { name: 'Chiudi' })[0]);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const params = new URLSearchParams(screen.getByTestId('where').textContent ?? '');

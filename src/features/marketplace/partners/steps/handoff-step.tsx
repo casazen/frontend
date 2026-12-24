@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2, ShieldCheck } from 'lucide-react';
+import { MarketplaceNotice } from '../../components/marketplace-notice';
 import { type PartnerContext } from '../partner-wizard-model';
 import { BriefProblem } from './prepare-step';
 
@@ -41,14 +42,9 @@ export function HandoffStep({ context }: HandoffStepProps) {
           </li>
         ))}
       </ol>
-      <p className="flex items-start gap-2 rounded-lg bg-muted p-4 text-sm" data-testid="partner-handoff-nothing-sent">
-        <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0 break-words">{t('marketplace.partnerFlow.handoff.nothingSent', { name: brief.name })}</span>
-      </p>
-      <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <ExternalLink aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-        <span className="min-w-0 break-words">{t('marketplace.partnerFlow.handoff.sameTab')}</span>
-      </p>
+      <MarketplaceNotice tone="info" icon={ShieldCheck} testId="partner-handoff-nothing-sent">
+        {t('marketplace.partnerFlow.handoff.nothingSent', { name: brief.name })} {t('marketplace.partnerFlow.handoff.sameTab')}
+      </MarketplaceNotice>
     </div>
   );
 }
