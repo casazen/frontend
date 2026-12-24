@@ -433,7 +433,7 @@ export function BookingDetailPage() {
           defaultValue="details"
           value={workspace ? activeWorkspaceTab : activeTab}
           rowClassName={workspace ? WORKSPACE_TABS_ROW : undefined}
-          phoneLabel={workspace ? t('bookingWorkspace.tabs.section') : undefined}
+          selectLabel={workspace ? t('bookingWorkspace.tabs.section') : undefined}
           selectTestId="booking-tabs-select"
           className={showMessages ? 'lg:flex lg:min-h-[26rem] lg:flex-1 lg:flex-col' : undefined}
           panelClassName={cn(showMessages && 'lg:flex lg:min-h-0 lg:flex-1 lg:flex-col', workspace && !showMessages && 'space-y-5')}

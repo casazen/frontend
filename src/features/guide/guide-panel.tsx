@@ -199,9 +199,16 @@ function GuidePanel({ opener }: GuidePanelProps) {
     ask?.open({ intent: 'search', question: query.trim() || undefined }, opener.current ?? button);
   };
 
+  // Where the top bar of a phone has no guide button, the guide was opened from «Altro»: the focus goes back there.
+  const giveFocusBack = (event: Event) => {
+    if (!opener.current?.closest('[data-in-more]')) return;
+    event.preventDefault();
+    document.querySelector<HTMLElement>('[data-more-trigger]')?.focus();
+  };
+
   return (
     <Sheet open onOpenChange={setOpen}>
-      <SheetContent side="right" className="w-full sm:max-w-md" data-testid="guide-panel">
+      <SheetContent side="right" className="w-full sm:max-w-md" data-testid="guide-panel" onCloseAutoFocus={giveFocusBack}>
         <SheetHeader className="space-y-1 border-b bg-primary-soft px-6 pb-4 pr-14 pt-6 text-left">
           <SheetTitle className="flex items-center gap-2">
             <Compass aria-hidden="true" className="size-5 text-primary-text" />

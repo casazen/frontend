@@ -12669,7 +12669,19 @@
       "Alloggiati": "Alloggiati Web (police)",
       "Istat": "ISTAT (tourism statistics)"
     },
-    "intro": "Choose who sends the guest data to the State police every day: CasaZen with the direct submission, your channel manager, or you from the portal."
+    "intro": "Choose who sends the guest data to the State police every day: CasaZen with the direct submission, your channel manager, or you from the portal.",
+    "card": {
+      "Alloggiati": "Alloggiati Web",
+      "Istat": "ISTAT",
+      "monthly": "Sent monthly",
+      "daily": "Sent daily",
+      "direct": "CasaZen direct filing",
+      "senderShort": {
+        "CasaZen": "Direct filing",
+        "ChannelManager": "Channel manager",
+        "Manual": "Manual"
+      }
+    }
   },
   "comune": {
     "picker": {
@@ -18950,7 +18962,8 @@
       "takeNotPossible": "The new version can be taken only when the descriptions changed: here you can keep CasaZen's.",
       "title": "Changed outside CasaZen"
     },
-    "syncDelayed": "Sync delayed"
+    "syncDelayed": "Sync delayed",
+    "site": "Website"
   },
   "listView": {
     "board": {
@@ -28236,6 +28249,7 @@
           "In Booking site (with the new navigation Services › Booking engine) › Showcase use “Copy” next to the address for the whole site or “Booking link” next to a property: there you choose the dates and download the QR code as a PNG or print it, even before publication. The switch on the row shows or hides the property on the site. In Preview you can switch between computer and phone. If you administer the organisation, preview changes in Appearance and press “Save” for images too. In Documents check the status and the versions, then press “Publish the version”.",
           "In Short-term rentals › Properties and in Administration › Properties, if you open both areas, choose the view above the list: «List» for everyday work, «People in charge and access» for the person in charge and the people who can work on each property.",
           "The property page shows the short code, status and CIN at the top. In Overview, «What to do now» names the next step; when compliance items are open there is a single row whose «Open» leads to them. Address, rooms, prices, description and amenities are at the bottom, in «Other property details». Whoever runs the agency finds on the property page «Set up the property» and the card «State of the sheet»: every section with its state and «Set up», which opens the sheet in Settings. In General of the sheet you also choose the type; the state is shown read-only, and «Check-in until» is customised like «Arrival from» and must be later than it. In Settings › Properties and listings › Groups and codes you manage property groups and see the short codes.",
+          "On a phone, the top bar of the Properties pages shows the title and the notifications: search, “Guide” and “Customize workspace” are under “More”. In the energy certificate card, “Read from the APE” reads the document again and suggests what it finds: the saved values stay until you save.",
           "When the feature is on for your organisation, General of the sheet also has the regional code (optional: the CIN is never derived from it), the standard occupancy (guests included in the base price), minimum and maximum, «Late arrival until», which must be later than «Check-in until» (when the property has none of its own the agency's applies, marked «(agency default)» and set in Settings › Properties and listings › Default values), and the late arrival supplement, chosen among the agency supplements active on the property («Configure in Settings» opens Guests › Supplements). From the «…» menu at the top: «Duplicate» creates a new property with the same details (it needs a different name and unit; CIN, regional code, photos, access codes, channels, bookings and owners are not copied) and the new property still has to be completed; «Archive» takes it off the lists and the site, but not while it has current or future stays or active leases. Archived properties are in Properties with the «Archived» filter: «Restore», on the row or on the property page, brings them back after you confirm.",
           "When the feature is on for your organisation, in Properties «Export» at the top (on a phone «Export CSV» below the list) downloads the file immobili-YYYY-MM-DD.csv with the properties you can see, archived ones included: name, short code, group, status, address, CIN and its status, capacities, times, late arrival with where it comes from (property or agency), currency and time zone.",
           "In Settings › Properties and listings you also find, when active, «Default values» (what a new property starts from: times, deposit, cleaning, cancellation) and «Bulk settings». In bulk you choose the properties, then the field and the value, and check the preview with today’s value and the new one: nothing changes until you press Apply. The preview also says which properties already have that value."
@@ -28717,18 +28731,20 @@
         "signLine": "Scan the code to leave us a contact and receive news and offers. It is optional.",
         "signTitle": "Welcome!",
         "title": "Welcome QR",
-        "intro": "Whoever scans it can leave you a contact and choose whether to receive your offers."
+        "intro": "Whoever scans it can leave you a contact and choose whether to receive your offers.",
+        "renewNote": "A new QR replaces the old one: the printed one stops working.",
+        "introPortal": "Whoever arrives scans the QR and opens the house information and the check-in."
       },
       "noDescription": "No description yet: guests read it on the booking site, write it from «Edit».",
       "configure": "Set up the property",
       "sheetStatus": {
         "title": "State of the sheet",
-        "summary": "{{complete}} of {{total}} sections complete",
         "section": "Section",
         "state": "State",
         "actions": "Actions",
         "configure": "Set up",
-        "configureSection": "Set up {{section}}"
+        "configureSection": "Set up {{section}}",
+        "where": "“Set up” opens the sheet in Settings › Properties and listings, at the right section."
       },
       "header": {
         "guests_one": "{{count}} guest",
@@ -28736,8 +28752,9 @@
         "guestsWithMax_one": "{{count}} guest (max {{max}})",
         "guestsWithMax_other": "{{count}} guests (max {{max}})"
       },
-      "archivedNotice": "Archived on {{date}}. It is not in the lists or on the site. Bookings, documents and statements stay available.",
-      "published": "Published"
+      "archivedNotice": "It is not in the lists or on the site. Bookings, documents and statements stay available.",
+      "published": "Published",
+      "archivedOn": "Archived on {{date}}."
     },
     "info": {
       "timezone": "Timezone",
@@ -29116,16 +29133,20 @@
     "ape": {
       "title": "Energy certificate (APE)",
       "missing": "The energy certificate of this property is not among the documents yet: the contract needs it.",
-      "upload": "Upload the certificate"
+      "upload": "Upload the certificate",
+      "identification": "Code <mono>{{code}}</mono> · <wide>energy </wide>class {{energyClass}}",
+      "readSame": "Read from the APE: code and class are already these.",
+      "readDifferent": "We read these values on the APE, different from the saved ones: check them and save.",
+      "readNothing": "Code and class cannot be read on the document: the saved ones stay."
     },
     "more": {
       "title": "Other property details",
       "address": "Address"
     },
     "police": {
-      "credentialsSince": "Credentials set on {{date}}",
-      "credentialsSet": "Credentials set",
-      "credentialsMissing": "Alloggiati Web credentials not set",
+      "credentialsSince": "credentials set on {{date}}",
+      "credentialsSet": "credentials set",
+      "credentialsMissing": "credentials not set",
       "setCredentials": "Set the credentials",
       "municipality": "Municipality of {{city}}",
       "perNight": "{{amount}} per person per night",

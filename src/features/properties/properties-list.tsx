@@ -5,13 +5,13 @@ import { Archive, ArchiveRestore, Building2, CalendarDays, CircleCheck, Expand, 
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction, ListSwipeAction } from '@/components/shared/list-view/list-types';
 import { PropertyCode } from './components/property-code';
-import { StatusBadge } from '@/components/shared/status/status-badge';
+import { PropertyStatePill } from './components/property-state-pill';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { propertyStatus, type PropertyStatus } from '@/lib/status-dictionary';
 import { formatStayDate, romeDateOf } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { ListingPropertySummary, Property } from '@/types';
-import { ChannelsCell } from './components/multi-channel-status';
+import { ChannelsCell, ChannelSummary } from './components/multi-channel-status';
 import './components/property-drawer';
 import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
 import {
@@ -64,9 +64,11 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
         t('property.list.guestsCount', { count: property.maxGuests }),
       ].join(' · ');
 
-    const pausedSince = (property: Property): string | null => {
+    const pausedSince = (property: Property, short = false): string | null => {
       if (propertyStatus(property) !== 'Paused' || !property.pausedAt) return null;
-      const day = formatStayDate(romeDateOf(property.pausedAt), language, { day: 'numeric', month: 'long', year: 'numeric' });
+      const paused = romeDateOf(property.pausedAt);
+      const thisYear = paused.slice(0, 4) === romeDateOf(new Date().toISOString()).slice(0, 4);
+      const day = formatStayDate(paused, language, { day: '2-digit', month: '2-digit', year: short && thisYear ? undefined : 'numeric' });
       return day ? t('property.list.pausedSince', { date: day }) : null;
     };
 
@@ -84,7 +86,15 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     };
 
     const stateOf = (property: Property) =>
-      property.archivedAt ? <StatusPill icon={Archive}>{t('propertySheet.archivedPill')}</StatusPill> : <StatusBadge kind="property" status={propertyStatus(property)} />;
+      property.archivedAt ? <StatusPill icon={Archive}>{t('propertySheet.archivedPill')}</StatusPill> : <PropertyStatePill status={propertyStatus(property)} />;
+
+    /** On a phone the pill of a property to complete says what to do: the whole row leads there. */
+    const phoneStateOf = (property: Property) => {
+      const status = propertyStatus(property);
+      return canWrite && !property.archivedAt && (status === 'Pending' || status === 'Suspended')
+        ? <StatusPill tone="warning">{t('property.list.actions.complete')}</StatusPill>
+        : <span className="[&_svg]:hidden">{stateOf(property)}</span>;
+    };
 
     const placeOf = (property: Property) => {
       const street = [property.address, property.unit?.trim()].filter(Boolean).join(', ');
@@ -94,7 +104,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     const priceOf = (property: Property) => (property.nightlyRate > 0 ? formatCurrency(property.nightlyRate, property.currency) : null);
 
     const channelsOf = (property: Property) => (
-      <ChannelsCell propertyId={property.id} summary={channelSummaries?.get(property.id)} known={channelsKnown} canWrite={canWrite} />
+      <ChannelsCell propertyId={property.id} summary={channelSummaries?.get(property.id)} known={channelsKnown} canWrite={canWrite} onSite={!property.archivedAt && property.siteVisibility === 'Published'} />
     );
 
     const primaryAction = (property: Property): ListRowAction | null => {
@@ -160,6 +170,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
 
     return defineList<Property>({
       key: 'properties',
+      menusInRow: true,
       title: t('property.page.title'),
       rowKey: (property) => property.id,
       rowLabel: (property) => property.name,
@@ -173,11 +184,11 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           sort: (property) => property.name,
           render: (property, cell) => (
             <div className="min-w-0">
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-center gap-1.5">
                 <PropertyCode code={property.shortCode} />
                 {cell.open(property.name)}
               </span>
-              <span className="block break-words text-[0.8125rem] font-normal text-foreground/70">{placeOf(property)}</span>
+              <span className="block break-words text-xs font-normal text-foreground/70">{placeOf(property)}</span>
             </div>
           ),
         },
@@ -190,7 +201,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
             const since = archivedSince(property) ?? pausedSince(property);
             const missing = property.archivedAt ? null : missingOf(property);
             return (
-              <div className="flex min-w-0 flex-col items-start gap-1">
+              <div className="flex min-w-0 flex-col items-start">
                 {stateOf(property)}
                 {since ? <span className="text-xs font-normal text-foreground/70">{since}</span> : null}
                 {missing ? <span className="text-xs font-normal text-foreground/70">{missing}</span> : null}
@@ -202,7 +213,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           id: 'spaces',
           label: t('property.list.columns.spaces'),
           default: true,
-          render: spacesOf,
+          render: (property) => <span className="text-foreground">{spacesOf(property)}</span>,
         },
         {
           id: 'price',
@@ -214,8 +225,8 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
             const price = priceOf(property);
             return price ? (
               <>
-                <span className="font-medium">{price}</span>
-                <span className="block text-sm font-normal text-foreground/70">{t('property.list.perNight')}</span>
+                <span className="text-foreground">{price}</span>
+                <span className="block text-xs font-normal text-foreground/70">{t('property.list.perNight')}</span>
               </>
             ) : (
               <span className="text-foreground/70">{t('property.list.priceMissing')}</span>
@@ -276,7 +287,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
         const missing = missingOf(property);
         const line = archivedSince(property)
           ? [property.city, archivedSince(property)]
-          : [missing ?? pausedSince(property) ?? [property.city, t('property.list.guestsCount', { count: property.maxGuests }), priceOf(property)].filter(Boolean).join(' · ')];
+          : [missing ?? pausedSince(property, true) ?? [property.city, t('property.list.guestsCount', { count: property.maxGuests }), priceOf(property)].filter(Boolean).join(' · ')];
         const summary = channelSummaries?.get(property.id);
         const channelProblem = !property.archivedAt && summary && (summary.worstStatus === 'ToFix' || summary.syncAlert);
         return {
@@ -284,8 +295,8 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
           lead: <PropertyCode code={property.shortCode} />,
           title: property.name,
           sub: line.filter(Boolean).join(' · '),
-          status: stateOf(property),
-          foot: channelProblem ? channelsOf(property) : undefined,
+          status: phoneStateOf(property),
+          foot: channelProblem ? <ChannelSummary propertyId={property.id} worstStatus={summary.worstStatus} syncAlert={summary.syncAlert} canWrite={canWrite} /> : undefined,
         };
       },
       detail: archived ? undefined : { drawerKind: PROPERTY_DRAWER_KIND },
