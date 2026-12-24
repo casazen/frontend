@@ -52,7 +52,7 @@ for (const width of [390, 1440]) {
     await page.screenshot({ path: screenshot, fullPage: true });
     await testInfo.attach('payment-overview', { path: screenshot, contentType: 'image/png' });
     await tab.getByTestId('booking-invoice-open').click();
-    await expect(tab.getByTestId('invoice-data-name')).toBeVisible();
+    await expect(page.getByRole('dialog').getByTestId('invoice-data-name')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
@@ -111,7 +111,7 @@ for (const width of [390, 1440]) {
 
     const card = page.getByTestId('booking-fiscal-document');
     await expect(card.getByTestId('booking-fiscal-document-row')).toHaveCount(2);
-    await expect(card.getByTestId('booking-fiscal-document-contents').first()).toContainText('Soggiorno · Imposta di soggiorno');
+    await expect(card.getByTestId('booking-fiscal-document-contents').first()).toContainText('Soggiorno, Imposta di soggiorno');
     await expect(card.getByTestId('booking-fiscal-document-recipient').first()).toContainText('Ospite Demo');
     await expect(page.getByTestId('booking-payment-ledger').getByTestId('payment-ledger-document')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

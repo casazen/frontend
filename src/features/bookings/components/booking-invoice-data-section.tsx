@@ -116,7 +116,7 @@ export function BookingInvoiceDataSection({ bookingId, editing: controlledEditin
         </>
       )}
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto" onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}>
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl" onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}>
           <DialogHeader>
             <DialogTitle>{t('invoiceData.section.title')}</DialogTitle>
             <DialogDescription>{t('invoiceData.section.dialogIntro')}</DialogDescription>

@@ -48,7 +48,7 @@ describe('formatLedgerAmount (money rule: the figure of the server, in the langu
   it('formatLedgerAmount_Euro_ItalianAndEnglishAreWrittenWithTheirOwnSeparators', () => {
     expect(formatLedgerAmount(12345.5, 'EUR', 'it')).toMatch(/^12\.345,50\s€$/);
     expect(formatLedgerAmount(12345.5, 'EUR', 'en')).toBe('€12,345.50');
-    expect(formatLedgerAmount(1234.5, 'EUR', 'it')).toMatch(/^1234,50\s€$/);
+    expect(formatLedgerAmount(1234.5, 'EUR', 'it')).toMatch(/^1\.234,50\s€$/);
   });
 
   it('formatLedgerAmount_Francs_AreFrancsAndNeverEuros', () => {

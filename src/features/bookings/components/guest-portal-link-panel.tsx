@@ -30,7 +30,7 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
           )}
           {shareUrl && !needsPreparation && (
             <>
-              <Button size="sm" variant="outline" onClick={() => void copy(shareUrl)}>
+              <Button size="sm" variant="outline" onClick={() => void copy(shareUrl)} data-guide-step>
                 {copyStatus === 'copied' ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}{t('guestPortal.host.copy')}
               </Button>
               <Button size="sm" variant="outline" disabled={change.isPending} onClick={() => change.mutate('resend')}>

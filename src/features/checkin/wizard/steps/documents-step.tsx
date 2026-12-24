@@ -1,6 +1,6 @@
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { DocumentPhotoReader } from '@/features/checkin/components/document-photo-reader';
+import { DocumentPhotoReader } from '@/features/checkin/wizard/document-photo-reader';
 import { StayGuestDocumentFields } from '@/features/checkin/components/stay-guest-fields';
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
 import { asksSwissDocument, documentLevelsOf } from '@/features/checkin/schemas/checkin.schema';

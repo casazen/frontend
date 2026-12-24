@@ -6,7 +6,6 @@ import i18n from '@/i18n/config';
 import { todayInRome } from '@/lib/stay-dates';
 import { LIST_MAX_DEFAULT_COLUMNS, type ListMenuEntry } from '@/components/shared/list-view/list-types';
 import type { ServiceRequest } from '@/types/service-request';
-import { todayInRome } from '@/lib/stay-dates';
 import { INTERVENTION_CHIPS, type HostPermissions } from '../intervention-model';
 import { useInterventionsList } from '../interventions-list';
 import type { InterventionSteps } from '../use-intervention-actions';

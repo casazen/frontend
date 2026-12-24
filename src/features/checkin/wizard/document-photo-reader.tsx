@@ -9,7 +9,7 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useReadCheckInDocument } from '@/queries/use-checkin-wizard';
 import type { DocumentReading } from '@/types/checkin-wizard.types';
-import { ISSUE_FIELD_LABEL_KEYS, formValuesFromReading, mergeReading, type ReadableGuestField, type ReadingMerge } from '../wizard/lib/checkin-wizard-model';
+import { ISSUE_FIELD_LABEL_KEYS, formValuesFromReading, mergeReading, type ReadableGuestField, type ReadingMerge } from './lib/checkin-wizard-model';
 
 const MAX_PHOTO_BYTES = 10_000_000;
 const PHOTO_TYPES = ['image/jpeg', 'image/png'];

@@ -41,7 +41,7 @@ import {
   type SwissStayRules,
 } from '@/features/checkin/schemas/checkin.schema';
 import { StayGuestDocumentFields, StayGuestPersonalFields, VehiclePlateField } from '@/features/checkin/components/stay-guest-fields';
-import { DocumentPhotoReader } from '@/features/checkin/components/document-photo-reader';
+import { DocumentPhotoReader } from '@/features/checkin/wizard/document-photo-reader';
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
 import { toGuestsSave } from '@/features/checkin/wizard/lib/checkin-wizard-model';
 
