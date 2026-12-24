@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { GoogleMapSwitch } from '@/features/public-booking/location/google-map-switch';
+import { ListingMaps } from '@/features/public-booking/location/listing-maps';
 import { ArrowRight, Home, Info } from 'lucide-react';
 import { RegionMap, useMapLink, type MapPinData } from '@/features/site-maps';
 import { searchHref } from '@/features/public-site/search/search-href';
@@ -74,7 +74,7 @@ export function ZonesSection({ zones, searchPath }: { zones: readonly HomeZone[]
           ))}
         </ul>
         <div className="hm-zones__map">
-          <GoogleMapSwitch places={pins} className="aspect-[4/3]">
+          <ListingMaps places={zones.map((zone) => ({ ...zone, place: zone.name }))} className="aspect-[4/3]">
             <RegionMap
               pins={pins}
               activeId={link.activeId}
@@ -90,7 +90,7 @@ export function ZonesSection({ zones, searchPath }: { zones: readonly HomeZone[]
               <Info aria-hidden="true" />
               {t('siteHome.zones.note')}
             </p>
-          </GoogleMapSwitch>
+          </ListingMaps>
         </div>
       </div>
     </section>

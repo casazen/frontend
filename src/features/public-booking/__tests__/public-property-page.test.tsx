@@ -160,7 +160,7 @@ describe('PublicPropertyPage', () => {
     const zone = await screen.findByTestId('property-zone');
     expect(zone).toHaveAttribute('id', 'zona');
     expect(screen.getByTestId('property-location')).toBeInTheDocument();
-    expect(screen.getByTestId('street-map')).toBeInTheDocument();
+    expect(screen.getByTitle('Google Maps · Villa Mare')).toBeInTheDocument();
     expect(screen.getByTestId('property-place-link')).toHaveAttribute('href', '#zona');
     expect(screen.getByRole('link', { name: /Napoli \(80100\)/ })).toBe(screen.getByTestId('property-place-link'));
   });
@@ -171,8 +171,8 @@ describe('PublicPropertyPage', () => {
     await screen.findByRole('heading', { level: 1, name: 'Villa Mare' });
     expect(screen.queryByTestId('property-energy')).not.toBeInTheDocument();
     expect(screen.queryByTestId('property-floor-plan')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('property-zone')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('property-place-link')).not.toBeInTheDocument();
+    expect(screen.getByTestId('property-zone')).toBeInTheDocument();
+    expect(screen.getByTestId('property-place-link')).toHaveAttribute('href', '#zona');
     expect(screen.queryByTestId('property-rules')).not.toBeInTheDocument();
     expect(screen.queryByTestId('property-host')).not.toBeInTheDocument();
   });

@@ -408,6 +408,7 @@ export interface PublicPropertyDetailDto extends PublicPropertyDto, PublicProper
   weekendSurchargePercent?: number;
   currency: string;
   acceptsBookings?: boolean;
+  mapAddress?: string | null;
   exactPosition?: PublicExactPosition | null;
   hostName?: string | null;
   publicPhone?: string | null;
