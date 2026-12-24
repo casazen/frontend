@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { GoogleMapSwitch } from '@/features/public-booking/location/google-map-switch';
 import { ArrowRight, Home, Info } from 'lucide-react';
 import { RegionMap, useMapLink, type MapPinData } from '@/features/site-maps';
 import { searchHref } from '@/features/public-site/search/search-href';
@@ -32,7 +33,10 @@ export function ZonesSection({ zones, searchPath }: { zones: readonly HomeZone[]
         lon: zone.lon,
         place: zone.name,
         label: zone.name,
-        name: t('siteHome.zones.pinName', { name: zone.name, count: zone.count }),
+        name: t('siteHome.zones.pinName', {
+          name: zone.name,
+          count: zone.count,
+        }),
         tone: 'zone',
       })),
     [zones, t],
@@ -70,21 +74,23 @@ export function ZonesSection({ zones, searchPath }: { zones: readonly HomeZone[]
           ))}
         </ul>
         <div className="hm-zones__map">
-          <RegionMap
-            pins={pins}
-            activeId={link.activeId}
-            onActiveChange={link.setActiveId}
-            onSelect={(id) => {
-              const zone = zones.find((item) => item.id === id);
-              if (zone) navigate(hrefOf(zone));
-            }}
-            labels="major"
-            aspect={4 / 3}
-          />
-          <p className="hm-zones__note">
-            <Info aria-hidden="true" />
-            {t('siteHome.zones.note')}
-          </p>
+          <GoogleMapSwitch places={pins} className="aspect-[4/3]">
+            <RegionMap
+              pins={pins}
+              activeId={link.activeId}
+              onActiveChange={link.setActiveId}
+              onSelect={(id) => {
+                const zone = zones.find((item) => item.id === id);
+                if (zone) navigate(hrefOf(zone));
+              }}
+              labels="major"
+              aspect={4 / 3}
+            />
+            <p className="hm-zones__note">
+              <Info aria-hidden="true" />
+              {t('siteHome.zones.note')}
+            </p>
+          </GoogleMapSwitch>
         </div>
       </div>
     </section>
