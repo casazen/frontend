@@ -1262,15 +1262,41 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     expect(rows[0]).toHaveTextContent(i18n.t('booking.timeline.kind.GuestDocumentsReceived'));
   });
 
-  it('downloads the summary and reads the notes of the channel next to the notes of the team', async () => {
+  it('downloads the summary, and reads what the guest asked for first of all in Dettagli', async () => {
     const { bookingWorkspaceApi } = await import('@/api/booking-workspace.api');
     const pdf = vi.spyOn(bookingWorkspaceApi, 'summaryPdf').mockRejectedValue(new Error('no pdf in the test'));
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ channelNotes: 'Culla richiesta', specialRequests: 'Arrivo in auto' }));
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=notes`, undefined, { bookingWorkspace: true });
     fireEvent.click(await screen.findByTestId('booking-documents-summary', undefined, WAIT));
     await waitFor(() => expect(pdf).toHaveBeenCalledWith(BOOKING_ID, 'it'));
-    expect(screen.getByTestId('booking-received-notes')).toHaveTextContent('Culla richiesta');
-    expect(screen.getByTestId('booking-received-notes')).toHaveTextContent('Arrivo in auto');
+    fireEvent.click(screen.getByTestId('booking-tab-details'));
+    const requests = await screen.findByTestId('booking-special-requests', undefined, WAIT);
+    expect(requests).toHaveTextContent('Arrivo in auto');
+    expect(requests.compareDocumentPosition(screen.getByTestId('booking-stay-overview')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId('booking-channel-notes')).toHaveTextContent('Culla richiesta');
+  });
+
+  it('BookingDetailPage_WorkspaceAlloggiatiLink_OpensTheObligationsInNoteAndLeavesThemOutOfOspiti', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`, undefined, { bookingWorkspace: true });
+
+    expect(await screen.findByTestId('booking-alloggiati-card', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getByTestId('booking-tab-notes')).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByTestId('booking-tab-guests'));
+    expect(await screen.findByTestId('booking-guests-summary', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.queryByTestId('booking-alloggiati-card')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('booking-compliance-section')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('booking-routines')).not.toBeInTheDocument();
+  });
+
+  it('BookingDetailPage_WorkspacePortalLink_OpensTheExtrasOfTheGuestInDettagli', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=portal`, undefined, { bookingWorkspace: true, guestPortal: true, unifiedNavigation: true });
+
+    expect(await screen.findByTestId('booking-stay-orders', undefined, WAIT)).toHaveTextContent("Extra acquistati dall'ospite");
+    expect(screen.getByTestId('booking-extras-configure')).toHaveAttribute('href', expect.stringContaining('/app/settings/guests/extras?propertyId='));
+    expect(screen.queryByTestId('booking-tab-portal')).not.toBeInTheDocument();
   });
 
   it('counts the guests still to complete beside the tab', async () => {

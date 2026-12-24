@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StickyNote, X } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
@@ -15,11 +15,10 @@ import { useAddBookingNote, useBookingNotes, useDeleteBookingNote } from '@/quer
 import type { StatusTone } from '@/lib/status-dictionary';
 import type { Booking } from '@/types';
 import { BOOKING_NOTE_AUDIENCES, type BookingNoteAudience } from '@/types/booking-workspace.types';
-import { BookingReceivedNotes } from './booking-channel-notes';
 import { BookingDocuments } from './booking-documents';
 
-/** Notes per audience: staff, owner, cleaning. The notes the channel sent stay read-only beside them. */
-export function BookingNotesTab({ booking }: { booking: Booking }) {
+/** Notes per audience (staff, owner, cleaning), with the obligations of the stay and its papers beside them. */
+export function BookingNotesTab({ booking, obligations }: { booking: Booking; obligations?: ReactNode }) {
   const bookingId = booking.id;
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
@@ -121,8 +120,8 @@ export function BookingNotesTab({ booking }: { booking: Booking }) {
           </InfoCard>
         </div>
         <div className="min-w-0 space-y-5">
+          {obligations}
           <BookingDocuments booking={booking} />
-          <BookingReceivedNotes booking={booking} />
         </div>
       </div>
     </div>
