@@ -175,9 +175,9 @@ describe('vercel.json routing', () => {
     delete config.redirects;
     const withoutRedirects = JSON.stringify(config);
     const hosts = [...withoutRedirects.matchAll(/https?:\/\/([^\s'";/]+)/g)].map((match) => match[1]);
-    const guidePlayers = ['www.youtube-nocookie.com', 'player.vimeo.com'];
+    const frameHosts = ['www.youtube-nocookie.com', 'player.vimeo.com', 'www.google.com'];
     for (const host of hosts) {
-      expect(guidePlayers.includes(host) || /(^|\.)(stripe\.com|auth0\.com|supabase\.co)$/.test(host), host).toBe(true);
+      expect(frameHosts.includes(host) || /(^|\.)(stripe\.com|auth0\.com|supabase\.co)$/.test(host), host).toBe(true);
     }
     expect(withoutRedirects).not.toMatch(/casazen|vercel\.app|railway\.app/i);
   });

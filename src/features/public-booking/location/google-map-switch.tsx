@@ -32,14 +32,14 @@ export function GoogleMapSwitch({ places, children, className }: { places: reado
           type="button"
           data-testid="google-map-toggle"
           aria-pressed={google}
-          className="min-h-11 rounded-full border border-current px-4 text-sm font-semibold text-[var(--cz-public-primary-text,#145e62)]"
+          className="min-h-11 rounded-full border border-current px-4 text-sm font-semibold text-[var(--cz-public-primary-text)]"
           onClick={() => setSelected(google ? null : current.id)}
         >
           {google ? t('publicProperty.location.originalMap') : 'Google Maps'}
         </button>
         {google && options.length > 1 && (
           <select
-            className="min-h-11 min-w-0 flex-1 rounded-xl border bg-white px-3 text-sm text-slate-900"
+            className="min-h-11 min-w-0 flex-1 rounded-xl border bg-[var(--cz-public-surface)] px-3 text-sm text-[var(--cz-public-text)]"
             aria-label={t('publicProperty.location.mapArea')}
             value={current.id}
             onChange={(event) => setSelected(event.target.value)}
