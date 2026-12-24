@@ -233,3 +233,10 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+/* The panel of an activity of the Cruscotto: the part still to be filled in. */
+[data-panel-needed] {
+  border-radius: var(--radius);
+  outline: 3px solid color-mix(in oklab, var(--color-primary) 30%, transparent);
+  outline-offset: 3px;
+}

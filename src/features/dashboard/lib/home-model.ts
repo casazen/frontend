@@ -1,6 +1,7 @@
 import { guideOfTask, withGuide } from '@/features/guided-path/guides';
 import type { Routine } from '@/types/routine.types';
-import type { StayTaskType } from '@/types/stay-journey.types';
+import type { TodoActivity } from '@/api/internal-activities.api';
+import type { StayTask, StayTaskType } from '@/types/stay-journey.types';
 import { activeStayRoutines } from '@/features/bookings/lib/booking-routines';
 import { parseActions } from '@/lib/routine-model';
 import type { TFunction } from 'i18next';
@@ -69,6 +70,8 @@ export interface HomeRow {
   /** What is known of this very item, for the line under it: what is missing, or the words of the guest. */
   detail?: string;
   activityType?: string;
+  /** What an item of the list of what is to do is about, in the words of the server. */
+  entityId?: string;
   conflictBookingId?: string;
   channel?: MessageHubChannel;
   action?: RowAction;
@@ -79,6 +82,16 @@ export interface HomeRow {
   day?: string;
   stayTask?: StayTaskType;
   arrivalBlocked?: boolean;
+  source?: RowSource;
+}
+
+/** The record the row was made from: what its panel needs to read and save the right thing. */
+export interface RowSource {
+  activity?: TodoActivity;
+  todo?: DashboardTodoItem;
+  thread?: HomeThread;
+  feed?: DashboardIcalFeed;
+  stayTask?: StayTask;
 }
 
 interface Context {
@@ -94,7 +107,7 @@ const clock = (instant: string): string => {
   return wall ? `${String(wall.hour).padStart(2, '0')}:${String(wall.minute).padStart(2, '0')}` : '';
 };
 
-function stayRange(from: string, to: string, locale: string): string {
+export function stayRange(from: string, to: string, locale: string): string {
   const short: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
   return `${formatStayDate(from.slice(0, 10), locale, short)}–${formatStayDate(to.slice(0, 10), locale, short)}`;
 }
@@ -367,6 +380,7 @@ function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
     unread: thread.unreadCount,
     dueToday: true,
     channel: hub ? thread.channel : undefined,
+    source: { thread },
     action: { kind: 'link', label: t('dashboard.todo.RespondToGuest.cta'), to },
   };
 }
@@ -432,6 +446,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         ...(conflict && item.bookingId ? { conflictBookingId: item.bookingId } : {}),
         dueAt: approval?.respondBy ?? item.dueAt,
         priority: item.priority,
+        source: { todo: item },
         action: respond ? { kind: 'respond', label: cta, bookingId: item.bookingId! } : { kind: 'link', label: linkLabel, to },
       };
     });
@@ -452,6 +467,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         sub: translateErrorCode(feed.lastErrorCode, t) ?? feed.lastError ?? undefined,
         note: { text: t('dashboard.todo.ical.note'), tone: 'warning' },
         dueToday: true,
+        source: { feed },
         to: withGuide(`/app/short-rent/properties/${feed.propertyId}?tab=ical`, 'ical'),
         action: { kind: 'link', label: t('dashboard.todo.ical.cta'), to: withGuide(`/app/short-rent/properties/${feed.propertyId}?tab=ical`, 'ical') },
       }),

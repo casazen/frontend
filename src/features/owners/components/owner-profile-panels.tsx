@@ -12,6 +12,7 @@ import { OwnerAddressSection } from './owner-address-form';
 import { OwnerIssuerProfileSection } from './owner-issuer-profile-form';
 import { OwnerMandateSection } from './owner-mandate-form';
 import { OwnerSettlementCompaniesSection } from './owner-settlement-companies-section';
+import { OwnerSharedDocuments } from './owner-shared-documents';
 import { OwnerTaxChecksSection } from './owner-tax-checks-section';
 import { Fact, FactGrid, Metric, MetricRow, OwnerCard, PanelGrid, QuietNote, StateChip } from './owner-ui';
 
@@ -180,6 +181,7 @@ export function DocumentsPanel({ ownerId }: { ownerId: string }) {
   return (
     <div className="space-y-4" data-testid="profile-documents">
       <OwnerIssuerProfileSection ownerId={ownerId} />
+      <OwnerSharedDocuments ownerId={ownerId} />
     </div>
   );
 }

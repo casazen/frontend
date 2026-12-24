@@ -1,31 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { InvoiceDataFields } from '@/components/shared/invoice-data-fields';
 import { getProblemMessage } from '@/lib/api-errors';
 import { INVOICE_FIELDS_COPY } from '@/lib/invoice-data-copy';
-import {
-  createInvoiceDataSchema,
-  invoiceDataFormOf,
-  invoiceFailuresOfZod,
-  invoiceFieldErrorsOf,
-  readInvoiceDataProblems,
-  sameInvoiceData,
-  toSaveInvoiceDataRequest,
-  type InvoiceDataFieldErrors,
-  type InvoiceDataFormValues,
-} from '@/lib/invoice-data-schema';
 import { cn } from '@/lib/utils';
-import { useInvoiceData, useSaveInvoiceData } from '@/queries/use-invoice-data';
-import { INVOICE_DATA_SOURCES, type InvoiceDataField, type InvoiceDataTextField } from '@/types';
-
-function changeOf(field: InvoiceDataField, value: string): Partial<InvoiceDataFormValues> {
-  if (field === 'recipientKind') return { recipientKind: value === 'Company' ? 'Company' : 'Guest' };
-
-  const change: Partial<Record<InvoiceDataTextField, string>> = {};
-  change[field] = value;
-  return change;
-}
+import { useInvoiceDataForm } from './use-invoice-data-form';
+import { INVOICE_DATA_SOURCES } from '@/types';
 
 export interface InvoiceDataSubstepProps {
   bookingId: string;
@@ -48,16 +29,7 @@ export interface InvoiceDataSubstepProps {
 export function InvoiceDataSubstep({ bookingId, onDone, onCancel, inDialog = false }: InvoiceDataSubstepProps) {
   const { t } = useTranslation();
   const titleId = useId();
-  const query = useInvoiceData(bookingId);
-  const save = useSaveInvoiceData(bookingId);
-  const schema = useMemo(() => createInvoiceDataSchema({ requireIdentification: true }), []);
-
-  // What the host typed is kept apart from what the server has, so that a read that comes in while the host types (the guest sent the check-in, the
-  // channel manager filled a field) never wipes what was typed.
-  const base = useMemo(() => invoiceDataFormOf(query.data), [query.data]);
-  const [edits, setEdits] = useState<Partial<InvoiceDataFormValues>>({});
-  const values: InvoiceDataFormValues = { ...base, ...edits };
-  const [errors, setErrors] = useState<InvoiceDataFieldErrors>({});
+  const { query, values, errors, change, submit, saving } = useInvoiceDataForm(bookingId);
   const [problem, setProblem] = useState<string | null>(null);
 
   const panel = useRef<HTMLElement>(null);
@@ -73,41 +45,13 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel, inDialog = fal
     panel.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [focusRequest]);
 
-  const change = (field: InvoiceDataField, value: string) => {
-    setEdits((previous) => ({ ...previous, ...changeOf(field, value) }));
-    setErrors((previous) => {
-      if (!previous[field]) return previous;
-      const next = { ...previous };
-      delete next[field];
-      return next;
-    });
-  };
-
   const done = async () => {
     setProblem(null);
-    const checked = schema.safeParse(values);
-    if (!checked.success) {
-      setErrors(invoiceFieldErrorsOf(invoiceFailuresOfZod(checked.error)));
-      setFocusRequest((count) => count + 1);
-      return;
-    }
-    setErrors({});
-
-    if (sameInvoiceData(values, base)) {
-      onDone();
-      return;
-    }
     try {
-      await save.mutateAsync(toSaveInvoiceDataRequest(values));
-      onDone();
+      if (await submit()) onDone();
+      else setFocusRequest((count) => count + 1);
     } catch (error) {
-      const refused = readInvoiceDataProblems(error);
-      if (refused.length > 0) {
-        setErrors(invoiceFieldErrorsOf(refused));
-        setFocusRequest((count) => count + 1);
-      } else {
-        setProblem(getProblemMessage(error, t) ?? t('invoiceData.substep.saveFailed'));
-      }
+      setProblem(getProblemMessage(error, t) ?? t('invoiceData.substep.saveFailed'));
     }
   };
 
@@ -116,7 +60,7 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel, inDialog = fal
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key !== 'Enter' || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement)) return;
     event.preventDefault();
-    if (query.isSuccess && !save.isPending) void done();
+    if (query.isSuccess && !saving) void done();
   };
 
   const source = query.data?.source;
@@ -166,7 +110,7 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel, inDialog = fal
           values={values}
           errors={errors}
           onChange={change}
-          disabled={save.isPending}
+          disabled={saving}
         />
       )}
 
@@ -180,13 +124,13 @@ export function InvoiceDataSubstep({ bookingId, onDone, onCancel, inDialog = fal
         <Button
           type="button"
           onClick={() => void done()}
-          loading={save.isPending}
+          loading={saving}
           disabled={!query.isSuccess}
           data-testid="invoice-data-substep-done"
         >
           {t(inDialog ? 'common.save' : 'invoiceData.substep.done')}
         </Button>
-        <Button type="button" variant={inDialog ? 'outline' : 'ghost'} onClick={onCancel} disabled={save.isPending} data-testid="invoice-data-substep-cancel">
+        <Button type="button" variant={inDialog ? 'outline' : 'ghost'} onClick={onCancel} disabled={saving} data-testid="invoice-data-substep-cancel">
           {t('invoiceData.substep.cancel')}
         </Button>
       </div>

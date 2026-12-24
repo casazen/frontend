@@ -115,6 +115,23 @@ export function useVersionDetail(versionId: string | undefined) {
   });
 }
 
+export function useStatementNotice(versionId: string | undefined) {
+  return useQuery({
+    queryKey: [OWNER_ACCOUNTING_KEY, 'statement-notice', versionId ?? null],
+    queryFn: () => ownerAccountingApi.getNotice(versionId ?? ''),
+    enabled: Boolean(versionId),
+    refetchOnMount: 'always',
+  });
+}
+
+export function useResendStatementNotice(versionId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (message?: string) => ownerAccountingApi.resendNotice(versionId, message),
+    onSettled: () => client.invalidateQueries({ queryKey: [OWNER_ACCOUNTING_KEY, 'statement-notice', versionId] }),
+  });
+}
+
 // The agency register passes null for all owners. An unresolved owner on a statement must never request that list.
 export function useOwnerPayouts(ownerId: string | null | undefined, enabled = true) {
   return useQuery({
