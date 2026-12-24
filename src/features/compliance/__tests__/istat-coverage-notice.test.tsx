@@ -464,15 +464,21 @@ describe('IstatCoverageNotice: on the page of the property', () => {
     expect(within(bubble).getByRole('link', { name: text('manual.open') })).toHaveAttribute('href', '/guida/alloggiati-istat.html#comunicare-l-istat-della-tua-regione');
   });
 
-  it('ConnectionHealthPanel_ActivationFlagOn_DrawsTheCoverageNoticeUnderTheStatesWithTheProofOfTheMonth', async () => {
+  it('ConnectionHealthPanel_ActivationFlagOnAndTheIstatWorks_IsTheRowAloneWithNoNoticeAndNoProof', async () => {
     wrap(<ConnectionHealthPanel propertyId={PROPERTY_ID} timeZone="Europe/Rome" />);
 
     const panel = await screen.findByTestId('connection-health-panel');
-    const notice = await within(panel).findByTestId('istat-coverage-notice');
-    expect(notice).toHaveAttribute('data-coverage', 'covered');
-    expect(within(panel).getByTestId('connection-health-Istat')).toBeInTheDocument();
-    expect(within(panel).getByTestId('istat-coverage-proof-link')).toBeInTheDocument();
+    await waitFor(() => expect(within(panel).getByTestId('connection-health-Istat')).toHaveAttribute('data-state', 'Active'));
+    expect(within(panel).queryByTestId('istat-coverage-notice')).not.toBeInTheDocument();
+    expect(within(panel).queryByTestId('istat-coverage-proof-link')).not.toBeInTheDocument();
     expect(panel.textContent ?? '').not.toMatch(/octorate/i);
+  });
+
+  it('IstatCoverageNotice_ProofOnly_IsTheLinkToTheProofOfTheMonthWithoutTheNotice', async () => {
+    wrap(<IstatCoverageNotice propertyId={PROPERTY_ID} showProof compact proofOnly />);
+
+    expect(await screen.findByTestId('istat-coverage-proof-link')).toBeInTheDocument();
+    expect(screen.queryByTestId('istat-coverage-region')).not.toBeInTheDocument();
   });
 
   it('ConnectionHealthPanel_ActivationFlagOff_IsWhatItWasWithNoCoverageNoticeAndNoRequest', async () => {
@@ -524,7 +530,6 @@ describe('ConnectionHealthPanel: the row of the ISTAT says «Attivo» only where
     wrap(<ConnectionHealthPanel propertyId={PROPERTY_ID} timeZone="Europe/Rome" />);
 
     const panel = await screen.findByTestId('connection-health-panel');
-    await within(panel).findByTestId('istat-coverage-notice');
     await waitFor(() => expect(within(panel).getByTestId('connection-health-Istat')).toHaveAttribute('data-state', 'Active'));
     expect(within(panel).getByTestId('connection-health-Istat-state')).toHaveTextContent(text('connectionHealth.state.Active'));
   });
