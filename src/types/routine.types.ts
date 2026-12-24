@@ -19,6 +19,12 @@ export type RoutineEventType =
   | 'PaymentFailed'
   | 'ActivityCompleted'
   | 'StayChangeRequested'
+  | 'SupplierJobAgreed'
+  | 'SupplierJobDeclined'
+  | 'SupplierQuoteReceived'
+  | 'CleaningOverdue'
+  | 'ExtraRequested'
+  | 'LateCheckoutConfirmed'
   | 'WeeklyRecurrence';
 
 export type RoutineActionType =

@@ -724,6 +724,11 @@ Un caso intero. Se è attivo il cambio di soggiorno automatico, puoi descrivere 
 3. La routine agisce solo entro i limiti che leggi nella proposta: tipo di cambio (notti in più, notti in meno, date diverse, numero di ospiti), notti in più al massimo e quanto può scendere il prezzo. Se non dici nulla sul prezzo, un soggiorno che costa meno resta a te.
 4. Fuori dai limiti, o se una notte non è più libera, la richiesta resta nella prenotazione e rispondi tu.
 Vale per le prenotazioni dirette confermate, prima dell'arrivo. Le prenotazioni dei portali si cambiano sul portale. Per creare, modificare o attivare questa routine serve anche il permesso di gestire i pagamenti.
+Fornitori, extra e pulizie in ritardo. Se questi casi sono attivi, una routine può partire anche quando:
+- un lavoro per un soggiorno è confermato con il fornitore, oppure il fornitore lo rifiuta o manda un preventivo;
+- una pulizia doveva finire da più di un'ora e nessuno l'ha segnata come fatta;
+- un ospite chiede un extra da approvare, oppure ha pagato il check-out posticipato.
+Per esempio: «Se un fornitore rifiuta un lavoro, avvisa il team e aggiungi l'attività di trovarne un altro». La routine avvisa e aggiunge attività. Accettare un preventivo, scegliere un altro fornitore e approvare un extra resta a te. Con una pulizia in ritardo la routine non scrive all'ospite, perché la prenotazione è di chi è già partito.
 Attenzione: una routine non può pagare i fornitori. CasaZen te lo dice e ti propone un'alternativa.
 
 #### Far chiedere a CasaZen saldi e documenti

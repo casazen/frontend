@@ -4468,6 +4468,7 @@
           "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima.",
           "serviceRequestPhotos": "Chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto facoltative a testa.",
           "hostTaskAutomation": "Attività automatiche: ciò che CasaZen può fare da sola non viene più chiesto. Ogni mattina cerca su Alloggiati Web le ricevute dei giorni di arrivo con le credenziali salvate, chiunque abbia inviato gli ospiti (solo in produzione). Le comunicazioni affidate al channel manager e l'ISTAT che invia non chiedono la ricevuta. La pulizia va al fornitore scelto nella scheda dell'immobile 7 giorni prima della partenza, se l'organizzazione non ha una routine di pulizia. Un calendario iCal che non si aggiorna compare dopo 2 ore. Restano da fare: rifiuti, invii non riusciti, credenziali rifiutate, collegamento non attivo. Spento: ogni voce si chiede come prima.",
+          "routineCases": "Routine a parole: partono anche da ciò che fanno fornitori e ospiti intorno a un soggiorno. Un lavoro confermato o rifiutato, un preventivo, una pulizia in ritardo, un extra da approvare, un check-out posticipato pagato. La routine avvisa o aggiunge attività: accettare preventivi, scegliere un altro fornitore e approvare gli extra resta all’host. Richiede le routine.",
           "routineStayChanges": "Routine a parole: gestiscono da sole il cambio di soggiorno che l’ospite chiede dal portale (notti in più o in meno, altre date, altri ospiti). Il cambio si applica solo entro i limiti scritti dall’host e se le notti sono ancora libere, poi parte l’e-mail con l’eventuale link di pagamento. Il resto resta all’host. Serve chi può gestire i pagamenti per attivarle. Richiede il portale ospiti e le routine."
         }
       },
@@ -28407,7 +28408,8 @@
           "Se le schede di «Da fare oggi» sono attive, un tocco sulla scheda apre il lavoro in un pannello, con i dati già compilati e il campo che manca in evidenza. Per ospiti e check-in puoi verificare l’identità, completare i dati, mandare il link, chiudere il soggiorno e gestire le richieste sui dati personali. Per gli adempimenti puoi comunicare gli ospiti ad Alloggiati Web, caricare ricevute e prove, inserire e restituire l’imposta di soggiorno e provare le credenziali. Per i messaggi puoi rispondere, approvare o rifiutare una bozza e decidere una richiesta. «Fatto» compare solo dopo la conferma del servizio: se il portale rifiuta, il motivo resta nel pannello con ciò che hai scritto. Se una risposta non è partita la ritrovi pronta da inviare di nuovo. «Avanti» passa all’attività successiva.",
           "Se le schede di oggi sono attive, una scheda di pulizie, soldi, immobili, canali o proprietari apre il lavoro nel Cruscotto, con i dati già inseriti e il campo mancante in evidenza. Puoi assegnare o spostare una pulizia, incassare un saldo, emettere una fattura dopo aver controllato i dati, correggere un annuncio rifiutato, sostituire un calendario iCal fermo, rinnovare un documento del proprietario o chiederglielo. I lavori dei proprietari sono di chi amministra l'organizzazione. «Apri la pagina completa» porta sempre alla pagina di prima.",
           "Per togliere lavoro dalla lista premi «Falla fare all’AI» su una scheda, «Automatizza» in alto oppure scrivi a «Chiedi a CasaZen», per esempio «automatizza le pulizie». La procedura è già compilata: leggi che cosa farà, provala sulle ultime prenotazioni senza inviare nulla e premi «Attiva». Pulizie, risposte, richieste di prenotazione e routine scritte da te richiedono l’AI operativa; saldi mancanti, documenti di ospiti e proprietari e invio alla Questura no. CasaZen scrive una volta sola e solo a chi non ha ancora risposto; per spegnerla riapri la stessa procedura.",
-          "Quando la richiesta a parole è attiva, in «Crea la tua routine» o in «Chiedi a CasaZen» scrivi che cosa vuoi, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione». CasaZen propone la routine intera con il testo del messaggio, ti fa una domanda se manca qualcosa e ti dice se non si può fare. Puoi anche scrivere «Ho troppe attività da fare»: vedi quelle tornate più spesso negli ultimi 30 giorni e quali si possono affidare. Una routine non paga i fornitori. Puoi anche descrivere un caso intero, per esempio «Se un ospite chiede una notte in più, controlla se è libera, mandagli il prezzo e quando accetta allunga il soggiorno»: la routine applica il cambio chiesto dal portale solo entro i limiti che leggi nella proposta. Quello che resta fuori aspetta te nella prenotazione."
+          "Quando la richiesta a parole è attiva, in «Crea la tua routine» o in «Chiedi a CasaZen» scrivi che cosa vuoi, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione». CasaZen propone la routine intera con il testo del messaggio, ti fa una domanda se manca qualcosa e ti dice se non si può fare. Puoi anche scrivere «Ho troppe attività da fare»: vedi quelle tornate più spesso negli ultimi 30 giorni e quali si possono affidare. Una routine non paga i fornitori. Puoi anche descrivere un caso intero, per esempio «Se un ospite chiede una notte in più, controlla se è libera, mandagli il prezzo e quando accetta allunga il soggiorno»: la routine applica il cambio chiesto dal portale solo entro i limiti che leggi nella proposta. Quello che resta fuori aspetta te nella prenotazione.",
+          "Se questi casi sono attivi, una routine può partire anche quando un lavoro per un soggiorno è confermato, il fornitore lo rifiuta o manda un preventivo, una pulizia è in ritardo di più di un’ora, un ospite chiede un extra da approvare o paga il check-out posticipato. Per esempio «Se un fornitore rifiuta un lavoro, avvisa il team e aggiungi l’attività di trovarne un altro». La routine avvisa e aggiunge attività: accettare un preventivo, scegliere un altro fornitore e approvare un extra resta a te."
         ]
       },
       "ical": {
@@ -33071,12 +33073,18 @@
       "checkoutOccurred": "Check-out effettuato",
       "guestMessageReceived": "Messaggio ospite ricevuto",
       "idVerificationCompleted": "Verifica identità completata",
-      "onlineCheckinCompleted": "Arrivo registrato",
+      "onlineCheckinCompleted": "Check-in online completato",
       "paymentFailed": "Pagamento fallito",
       "paymentSucceeded": "Pagamento riuscito",
       "reviewReceived": "Recensione ricevuta",
       "weeklyRecurrence": "Ricorrenza settimanale",
-      "stayChangeRequested": "L’ospite chiede di cambiare il soggiorno"
+      "stayChangeRequested": "L’ospite chiede di cambiare il soggiorno",
+      "supplierJobAgreed": "Un lavoro è confermato con il fornitore",
+      "supplierJobDeclined": "Il fornitore rifiuta un lavoro",
+      "supplierQuoteReceived": "Il fornitore manda un preventivo",
+      "cleaningOverdue": "La pulizia è in ritardo di più di un’ora",
+      "extraRequested": "L’ospite chiede un extra da approvare",
+      "lateCheckoutConfirmed": "L’ospite ha pagato il check-out posticipato"
     },
     "eventType": "Tipo di evento",
     "executionLog": "Registro esecuzioni",

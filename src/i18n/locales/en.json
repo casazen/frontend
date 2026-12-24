@@ -4468,6 +4468,7 @@
           "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before.",
           "serviceRequestPhotos": "Whoever asks for a job and the supplier who quotes it can each add up to 5 optional photos.",
           "hostTaskAutomation": "Automatic tasks: what CasaZen can do by itself is no longer asked. Every morning it looks on Alloggiati Web for the receipts of the arrival days with the saved credentials, whoever sent the guests (production only). Communications entrusted to the channel manager, and the ISTAT it sends, do not ask for the receipt. The cleaning goes to the supplier chosen on the property 7 days before departure, if the organization has no cleaning routine. An iCal calendar that does not update shows after 2 hours. Still to do: refusals, failed sends, refused credentials, an inactive connection. Off: every item is asked as before.",
+          "routineCases": "Routines in words: they also start from what suppliers and guests do around a stay. A job agreed or turned down, a quote, a late cleaning, an extra to approve, a late check-out that is paid. The routine alerts people or adds tasks: accepting quotes, choosing another supplier and approving extras stay with the host. Requires the routines.",
           "routineStayChanges": "Routines in words: they handle by themselves the change of stay a guest asks for in the portal (more or fewer nights, other dates, other guests). The change is applied only within the limits written by the host and if the nights are still free, then the email goes out with a payment link if needed. The rest stays with the host. Turning them on needs someone who can manage payments. Requires the guest portal and routines."
         }
       },
@@ -28407,7 +28408,8 @@
           "If the «To do today» cards are on, one tap on a card opens the work in a panel, with the data already filled in and the missing field highlighted. For guests and check-in you can verify the identity, complete the data, send the link, close the stay and handle personal data requests. For legal obligations you can report guests to Alloggiati Web, upload receipts and proofs, enter and give back the tourist tax and test the credentials. For messages you can reply, approve or reject a draft and decide on a request. «Done» appears only after the service has confirmed: if the portal refuses, the reason stays in the panel with what you wrote. If a reply was not sent, you find it ready to send again. «Next» goes to the following activity.",
           "If today's cards are on, a card about cleanings, money, properties, channels or owners opens the work inside the Dashboard, with the data already filled in and the missing field highlighted. You can assign or move a cleaning, collect a balance, issue an invoice after checking its data, correct a refused listing, replace an iCal calendar that stopped, renew an owner's document or ask the owner for it. The owners' work belongs to who runs the organization. “Open the full page” always takes you to the page of before.",
           "To take work off your list, press «Let AI do it» on a card, «Automate» at the top, or write to «Ask CasaZen», for example «automate the cleaning». The wizard is already filled in: read what it will do, try it on your latest bookings without sending anything, then press «Turn on». Cleaning, replies, booking requests and routines you write need the AI module; missing balances, guest and owner documents and reports to the police do not. CasaZen writes only once and only to those who have not answered yet; to turn it off, open the same wizard again.",
-          "When requests in your own words are on, write what you want in «Create your own routine» or «Ask CasaZen», for example «Send the guest portal link after the booking is confirmed». CasaZen proposes the whole routine with the message text, asks a question if something is missing and tells you if it cannot be done. You can also write «I have too many tasks»: you see the ones that came back most often in the last 30 days and which can be handed over. A routine does not pay suppliers. You can also describe a whole case, for example «If a guest asks for one more night, check that it is free, send them the price and when they accept extend the stay»: the routine applies the change asked in the portal only within the limits you read in the proposal. What is outside them waits for you in the booking."
+          "When requests in your own words are on, write what you want in «Create your own routine» or «Ask CasaZen», for example «Send the guest portal link after the booking is confirmed». CasaZen proposes the whole routine with the message text, asks a question if something is missing and tells you if it cannot be done. You can also write «I have too many tasks»: you see the ones that came back most often in the last 30 days and which can be handed over. A routine does not pay suppliers. You can also describe a whole case, for example «If a guest asks for one more night, check that it is free, send them the price and when they accept extend the stay»: the routine applies the change asked in the portal only within the limits you read in the proposal. What is outside them waits for you in the booking.",
+          "If these cases are on, a routine can also start when a job for a stay is agreed, the supplier turns it down or sends a quote, a cleaning is more than an hour late, a guest asks for an extra to approve or pays for a late check-out. For example «If a supplier turns down a job, alert the team and add a task to find another one». The routine alerts people and adds tasks: accepting a quote, choosing another supplier and approving an extra stay with you."
         ]
       },
       "ical": {
@@ -33071,12 +33073,18 @@
       "checkoutOccurred": "Check-out occurred",
       "guestMessageReceived": "Guest message received",
       "idVerificationCompleted": "ID verification completed",
-      "onlineCheckinCompleted": "Arrival recorded",
+      "onlineCheckinCompleted": "Online check-in completed",
       "paymentFailed": "Payment failed",
       "paymentSucceeded": "Payment succeeded",
       "reviewReceived": "Review received",
       "weeklyRecurrence": "Weekly recurrence",
-      "stayChangeRequested": "The guest asks to change the stay"
+      "stayChangeRequested": "The guest asks to change the stay",
+      "supplierJobAgreed": "A job is agreed with the supplier",
+      "supplierJobDeclined": "The supplier turns down a job",
+      "supplierQuoteReceived": "The supplier sends a quote",
+      "cleaningOverdue": "The cleaning is more than an hour late",
+      "extraRequested": "The guest asks for an extra to approve",
+      "lateCheckoutConfirmed": "The guest has paid for a late check-out"
     },
     "eventType": "Event type",
     "executionLog": "Execution log",
