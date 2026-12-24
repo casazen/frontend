@@ -145,6 +145,8 @@ Per un arrivo imminente con check-in incompleto, «Sollecita via email» rimanda
 
 Dall’orario di check-in, un soggiorno con identificazione o check-in in sospeso compare in **Da fare › Arrivi**. Se serve la decisione di un operatore, **Apri la verifica** mostra in **Verifiche** la sola prenotazione selezionata. Con **Mostra tutte le verifiche** torni alla coda completa. Se mancano il selfie o i dati, seleziona **Gestisci identità e accesso** per contattare l’ospite o avviare lo sblocco manuale. Le azioni per l’identità restano disponibili anche se l’ospite ha già inviato il modulo. Dove è attivo l’invio automatico del codice di ingresso, l’ospite lo riceve all’orario di check-in impostato per l’immobile nei canali disponibili e può consultarlo nel portale ospiti. L’attività resta aperta affinché l’agenzia contatti l’ospite per completare l’identificazione e il check-in.
 
+**Con lo spazio di lavoro della prenotazione** la scheda si chiama «Ospiti» e il link ha quattro pulsanti: «Copia link», «Apri il portale», «Scrivi all'ospite» e «Genera link». Il sollecito via email si manda dalla riga dell'ospite con «Chiedi all'ospite» o dalle attività da fare. Alloggiati Web, ISTAT e Cassetto Compliance sono in «Note e documenti».
+
 ### Capire a che punto è il check-in online
 1. Apri la prenotazione › «Check-in online».
 2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link. Quando l'ospite ha inviato il modulo, «Vai ai dati degli ospiti» ti porta alla scheda «Alloggiati Web».

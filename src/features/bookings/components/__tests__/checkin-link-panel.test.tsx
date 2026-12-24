@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
@@ -231,5 +232,19 @@ describe('CheckInLinkPanel (CO-09, A5-26)', () => {
 
     expect(await screen.findByTestId('checkin-link-error')).toHaveTextContent('Impossibile caricare lo stato del link');
     expect(screen.queryByTestId('checkin-session-none')).not.toBeInTheDocument();
+  });
+
+  it('panel_EssentialWithThePortal_HasOnlyTheFourActionsOfTheLink', async () => {
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ ...failedEmail, emailStatus: 'Sent', sentAt: '2026-10-01T08:00:00Z' });
+    vi.mocked(ApiClient.get).mockResolvedValue({ url: '/portal/test', eligible: true });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(createElement(MemoryRouter, null, createElement(QueryClientProvider, { client },
+      createElement(CheckInLinkPanel, { bookingId: BOOKING_ID, canWrite: true, useGuestPortal: true, essential: true, messagesTo: '/messages' }))));
+
+    await screen.findByRole('button', { name: 'Copia link' });
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Copia link', 'Genera link']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Apri il portale', "Scrivi all'ospite"]);
+    fireEvent.click(screen.getByTestId('checkin-generate-button'));
+    expect(ApiClient.post).not.toHaveBeenCalled();
   });
 });

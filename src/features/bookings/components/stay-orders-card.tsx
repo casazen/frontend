@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Clock, Plus, type LucideIcon } from 'lucide-react';
+import { Check, ChevronRight, Clock, Gift, Plus, type LucideIcon } from 'lucide-react';
 import { ApiClient } from '@/api/client';
 import { InfoCard } from '@/components/shared/calm';
 import { NoticeBar } from '@/components/shared/notice-bar';
@@ -35,21 +35,24 @@ const LOOK: Record<HostExtraStatus, { tone: StatusTone; icon?: LucideIcon }> = {
 
 type StayOfOrders = Pick<Booking, 'id' | 'status' | 'checkInDate' | 'checkOutDate'>;
 
-export function StayOrdersCard({ booking, onNewExtra, manageHref }: { booking: StayOfOrders; onNewExtra?: () => void; manageHref?: string | null }) {
+/** The extras of the stay. In Dettagli (`configureTo`) they are what the guest bought: the catalogue is kept in the settings. */
+export function StayOrdersCard({ booking, onNewExtra, manageHref, configureTo }: { booking: StayOfOrders; onNewExtra?: () => void; manageHref?: string | null; configureTo?: string | null }) {
   const { t } = useTranslation();
   const orderPath = `/bookings/${booking.id}/guest-host-extras`;
   const orders = useQuery({ queryKey: [BOOKING_EXTRAS_KEY, booking.id], queryFn: () => ApiClient.get<HostExtraOrder[]>(orderPath) });
   const headers = [t('bookingWorkspace.portal.extra'), t('bookingWorkspace.portal.when'), t('portalSetupDialog.price'), t('bookingWorkspace.portal.state')];
   return (
-    <InfoCard divided title={t('portalSetupDialog.stayOrders')} data-testid="booking-stay-orders" bodyClassName="gap-0 overflow-hidden p-0 sm:p-0"
-      aside={onNewExtra && (
+    <InfoCard divided icon={configureTo === undefined ? undefined : Gift} title={t(configureTo === undefined ? 'portalSetupDialog.stayOrders' : 'bookingWorkspace.extras.title')} data-testid="booking-stay-orders" bodyClassName="gap-0 overflow-hidden p-0 sm:p-0"
+      aside={configureTo ? (
+        <Link to={configureTo} data-testid="booking-extras-configure" className="inline-flex items-center text-[0.8125rem] font-semibold text-primary-text underline underline-offset-2 hover:no-underline pointer-coarse:min-h-11">{t('bookingWorkspace.extras.configure')}</Link>
+      ) : onNewExtra && (
         <Button type="button" size="sm" className="pointer-coarse:min-h-11 max-md:border max-md:border-[var(--stone-400)] max-md:bg-card max-md:text-foreground max-md:hover:bg-muted" onClick={onNewExtra}><Plus aria-hidden="true" className="size-4" />{t('portalSetupDialog.newExtra')}</Button>
       )}>
       {orders.isPending && (
         <div role="status" aria-busy="true" className="space-y-3 p-5"><span className="sr-only">{t('portalSetupDialog.loading')}</span><Skeleton className="h-4 w-1/2" aria-hidden="true" /><Skeleton className="h-4 w-1/3" aria-hidden="true" /></div>
       )}
       {orders.isError && <div className="p-4"><NoticeBar tone="danger">{t('portalSetupDialog.error')}</NoticeBar></div>}
-      {orders.data?.length === 0 && <p className="p-5 text-sm text-muted-foreground">{t('bookingWorkspace.portal.noOrders')}</p>}
+      {orders.data?.length === 0 && <p className="p-5 text-sm text-muted-foreground">{t(configureTo === undefined ? 'bookingWorkspace.portal.noOrders' : 'bookingWorkspace.extras.empty')}</p>}
       {!!orders.data?.length && (
         <table className="block w-full text-sm @2xl:table">
           <thead className="hidden @2xl:table-header-group">

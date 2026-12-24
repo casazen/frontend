@@ -356,7 +356,7 @@ export function TouristTaxStep({
   const { touristTax } = state;
   const reasonId = useId();
   const calculated = useStayTouristTax(state.bookingId).data;
-  const due = calculated && calculated.total !== null && !calculated.stale ? taxBreakdownOf(calculated) : null;
+  const due = calculated && calculated.total != null && !calculated.stale ? taxBreakdownOf(calculated) : null;
   const locale = i18n.language.startsWith('en') ? 'en-GB' : 'it-IT';
   const money = (amount: number) => formatTaxMoney(amount, taxCurrencyOf(calculated), locale);
   const byRate = due && due.perPersonPerNight !== null && Math.abs(due.payingGuests * due.taxableNights * due.perPersonPerNight - (due.total ?? 0)) < 0.005;

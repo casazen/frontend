@@ -5,7 +5,7 @@ import { useRoutines } from '@/queries/routines';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Bed, Brush, ExternalLink, History, Lock, LogIn, LogOut, Mail, MapPin, Moon, Phone, Tag, Workflow, type LucideIcon } from 'lucide-react';
+import { Bed, Brush, ExternalLink, History, Lock, LogIn, LogOut, Mail, MapPin, MessageSquareQuote, Moon, Phone, Tag, Workflow, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useTranslation } from 'react-i18next';
@@ -50,11 +50,13 @@ interface BookingStayTabProps {
   booking: Booking;
   nextStep?: ReactNode;
   flow?: Pick<BookingFlowSettings, 'arrivalMode' | 'departureMode'>;
+  /** What the guest asked for or bought from the portal: with the workspace it has no tab of its own. */
+  guestExtras?: ReactNode;
   /** The scheduled messages are shown next to the conversation instead. */
   withoutScheduled?: boolean;
 }
 
-export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = false }: BookingStayTabProps) {
+export function BookingStayTab({ booking, nextStep, flow, guestExtras, withoutScheduled = false }: BookingStayTabProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -134,7 +136,17 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
   const nights = booking.checkInDate && booking.checkOutDate ? bookingNights(booking) : 0;
 
   return (
-    <div className="@container min-w-0">
+    <div className="@container min-w-0 space-y-5">
+      {flags.bookingWorkspace && booking.specialRequests ? (
+        <section ref={requestsRef} tabIndex={-1} aria-labelledby="stay-requests-heading" data-testid="booking-special-requests" data-guide="special-request"
+          className="flex min-w-0 scroll-mt-20 items-start gap-3 rounded-lg border border-warning-border bg-warning-soft px-4 py-3 text-warning-foreground outline-none focus:outline-2 focus:outline-offset-4 focus:outline-ring">
+          <MessageSquareQuote aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <div className="min-w-0 text-sm">
+            <h2 id="stay-requests-heading" className="font-semibold">{t('booking.detail.specialRequests')}</h2>
+            <p className="mt-0.5 whitespace-pre-line break-words text-foreground">{booking.specialRequests}</p>
+          </div>
+        </section>
+      ) : null}
       <div
         className="grid min-w-0 items-start gap-5 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(20rem,1fr)] @4xl:grid-rows-[auto_1fr]"
         data-testid="booking-stay-overview"
@@ -170,7 +182,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
             </div>
             <DetailRows>
               <DetailRow label={t('booking.detailPage.guests')}>{bookingGuestsText(booking, t, minorAges)}</DetailRow>
-              {booking.specialRequests ? (
+              {booking.specialRequests && !flags.bookingWorkspace ? (
                 <DetailRow label={t('booking.detailPage.requests')} testId="booking-special-requests" data-guide="special-request" focusRef={requestsRef}>
                   <span className="whitespace-pre-line font-normal">{booking.specialRequests}</span>
                 </DetailRow>
@@ -215,6 +227,7 @@ export function BookingStayTab({ booking, nextStep, flow, withoutScheduled = fal
             ) : null}
           </InfoCard>
           {nextStep && <div className="rounded-lg border bg-card px-4 py-3 empty:hidden sm:px-5">{nextStep}</div>}
+          {guestExtras}
           {flags.bookingWorkspace && <BookingChannelNotes booking={booking} />}
           {operations && !showRequests && cleaningAction && <InfoCard divided icon={Brush} title={t('booking.detailPage.servicesTitle')} aside={cleaningAction} />}
           {operations && showRequests && (

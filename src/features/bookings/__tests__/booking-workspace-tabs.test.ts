@@ -5,10 +5,10 @@ describe('workspaceTabOf', () => {
   it.each([
     [null, 'details'],
     ['guest', 'guests'],
-    ['alloggiati', 'guests'],
+    ['alloggiati', 'notes'],
     ['payment', 'payment'],
     ['messages', 'messages'],
-    ['portal', 'portal'],
+    ['portal', 'details'],
     ['notes', 'notes'],
     ['history', 'history'],
     ['unknown', 'details'],
