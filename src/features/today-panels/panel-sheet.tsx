@@ -42,6 +42,7 @@ export function PanelSheet({ item, def, today, calendar, phone, next, onClose, o
     setOutcome({ id, said });
     onDone();
     refreshWork(client, 'write');
+    for (const key of ['alloggiati', 'compliance', 'bookings']) void client.invalidateQueries({ queryKey: [key] });
     void invalidateStayWork(client, bookingId);
   }, [client, id, bookingId, onDone]);
   const leave = useCallback(() => {
@@ -60,8 +61,8 @@ export function PanelSheet({ item, def, today, calendar, phone, next, onClose, o
   }, [busy, dirty, onClose]);
 
   const context = useMemo<PanelContextValue>(
-    () => ({ item, today, calendar, phone, automation: def.automation, done, close: askToClose, stepAside, setDirty, setBusy }),
-    [item, today, calendar, phone, def.automation, done, askToClose, stepAside],
+    () => ({ item, today, calendar, phone, automation: def.automation, done, close: askToClose, leave, stepAside, setDirty, setBusy }),
+    [item, today, calendar, phone, def.automation, done, askToClose, leave, stepAside],
   );
   const said = outcome?.id === id ? outcome.said : null;
 

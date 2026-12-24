@@ -6,7 +6,7 @@ import { capacityText, channelName, detailsLine, listingAddress, listingName, ro
 import { forShortRent, hasSeveralRooms, propertiesTaken, shortRentIdsOf } from '@/features/integrations/octorate/mapping-model';
 import { useConfirmMapping, useFoundListings, useImportListing, useRejectMapping, useShortRentProperties } from '@/queries/use-octorate-mapping';
 import type { OctorateListing, Property } from '@/types';
-import { usePanelAction } from '../panel-context';
+import { usePanel, usePanelAction } from '../panel-context';
 import { PanelFrame } from '../panel-frame';
 import { PanelChoices, PanelNote, PANEL_SELECT } from '../panel-parts';
 
@@ -39,6 +39,7 @@ const OTHER = 'other';
 
 function MatchListing({ listing, left, properties, taken }: Props) {
   const { t } = useTranslation();
+  const { setDirty } = usePanel();
   const action = usePanelAction();
   const confirm = useConfirmMapping();
   const create = useImportListing();
@@ -58,7 +59,10 @@ function MatchListing({ listing, left, properties, taken }: Props) {
     if (choice === NEW_HOME) await create.mutateAsync(listingId);
     else if (choice === NOT_MINE) await reject.mutateAsync(listingId);
     else await confirm.mutateAsync({ listingId, propertyId: linkTo, roomId: asksRoom ? room : undefined });
-    if (left > 0) return;
+    if (left > 0) {
+      setDirty(false);
+      return;
+    }
     if (choice === NEW_HOME) return { title: t('panels.mapping.created', { listing: name }), body: t('panels.mapping.createdBody') };
     if (choice === NOT_MINE) return { title: t('panels.mapping.excluded', { listing: name }) };
     return { title: t('panels.mapping.linked', { listing: name, home: properties.find((property) => property.id === linkTo)?.name ?? '' }), body: t('panels.mapping.linkedBody') };

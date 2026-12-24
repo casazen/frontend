@@ -30,11 +30,14 @@ export interface StayGuestsPanelProps {
 export function StayGuestsPanel(props: StayGuestsPanelProps) {
   const { t } = useTranslation();
   const summary = useAlloggiatiGuestSummary(props.bookingId, { gcTime: 0 });
+  // The first data read is kept: reading again after the save would take the form away together with the error of the step that follows.
+  const [options, setOptions] = useState<StayGuestsFormOptions | null>(null);
   const { loading, failure, ...data } = useStayGuestsData(props.bookingId, summary.data);
   const failed = summary.isError && !summary.data ? { error: getProblemMessage(summary.error, t), onRetry: () => void summary.refetch() }
     : failure ? { error: failure.error, onRetry: failure.retry } : null;
-  if (!summary.data || loading || failed) return <PanelFrame loading={!failed} failed={failed} />;
-  return <GuestsForm {...props} options={{ bookingId: props.bookingId, summary: summary.data, ...data }} />;
+  if (options) return <GuestsForm {...props} options={options} />;
+  if (summary.data && !loading && !failed) setOptions({ bookingId: props.bookingId, summary: summary.data, ...data });
+  return <PanelFrame loading={!failed} failed={failed} />;
 }
 
 function GuestsForm({ options, submitLabel, afterSave, intro, others, open = [] }: StayGuestsPanelProps & { options: StayGuestsFormOptions }) {

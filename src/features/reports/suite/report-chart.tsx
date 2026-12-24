@@ -28,17 +28,19 @@ interface ReportChartProps {
   /** On the axis, when shorter than `text`. */
   axisText?: (value: number) => string;
   max?: number;
+  /** Counts: the axis has no fractions. */
+  whole?: boolean;
   className?: string;
   testId?: string;
 }
 
 const HATCH = `repeating-linear-gradient(135deg, ${REPORT_COLORS.current} 0 3px, #8fb0b1 3px 6px)`;
 
-export function ReportChart({ title, description, kind, points, currentName, previousName, text, axisText = text, max, className, testId }: ReportChartProps) {
+export function ReportChart({ title, description, kind, points, currentName, previousName, text, axisText = text, max, whole, className, testId }: ReportChartProps) {
   const { t } = useTranslation();
   const compared = previousName !== '';
   const values = points.flatMap((point) => [point.current, compared ? point.previous ?? null : null]).filter((value): value is number => value !== null);
-  const ticks = max ? [0, 1, 2, 3, 4].map((step) => (max / 4) * step) : axisTicks(Math.max(0, ...values));
+  const ticks = max ? [0, 1, 2, 3, 4].map((step) => (max / 4) * step) : axisTicks(Math.max(0, ...values), whole);
   const top = ticks[ticks.length - 1];
   const height = (value: number) => `${(Math.max(0, value) / top) * 100}%`;
   const every = Math.max(1, Math.ceil(points.length / 12));

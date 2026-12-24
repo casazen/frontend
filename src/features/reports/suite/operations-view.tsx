@@ -111,6 +111,7 @@ function OperationsContent({ data: { view }, format }: ReportViewContent<Operati
         currentName="CasaZen"
         previousName={t('reportsSuiteMoney.operations.byMonth.team')}
         text={(value) => format.number(value)}
+        whole
         testId="operations-by-month"
       />
     </>

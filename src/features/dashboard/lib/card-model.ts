@@ -97,6 +97,8 @@ export function automationSubject(item: Pick<WorkItem, 'row' | 'bookingId' | 'st
 
 /** Work CasaZen already wrote about and still waits an answer for: it comes back by itself on the day the server says. */
 export function isFollowed(item: WorkItem, following: readonly HostAutomationFollowUp[], today: string): boolean {
+  // A refused card is a new fact: the message about the balance did not say it.
+  if (item.row.taskType === 'ReviewFailedPayment') return false;
   const kind = automationOf(item);
   if (!kind || !isHostKind(kind)) return false;
   const { subjectId } = automationSubject(item);

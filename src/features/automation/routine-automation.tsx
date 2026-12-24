@@ -152,7 +152,7 @@ export function RoutineAutomation({ kind, text: initialText = '', subjectId, sub
       // The routine is on whatever happens now: only this cleaning is said not to be asked for.
       const started = await routinesApi.start(routineId, subjectId).catch(() => null);
       body = t(started === null ? 'automationMore.started.unknown' : started.done ? 'automationMore.cleaning.started' : 'automationMore.cleaning.notStarted');
-      for (const key of ['stay-tasks', 'stay-journey', 'service-requests', 'dashboard', 'activities', 'work-log', 'booking-cleaning']) void queryClient.invalidateQueries({ queryKey: [key] });
+      for (const key of ['stay-tasks', 'stay-journey', 'service-requests', 'dashboard', 'internal-activities', 'work-log', 'booking-cleaning']) void queryClient.invalidateQueries({ queryKey: [key] });
     }
     onDone(mode === 'live'
       ? { title: t('automation.done.ai'), body }

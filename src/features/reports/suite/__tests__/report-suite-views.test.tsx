@@ -119,6 +119,13 @@ describe('Panoramica', () => {
     expect(get.mock.calls[0][1]?.params.get('compare')).toBe('none');
   });
 
+  it('leaves the share of the agency out for who may not read the statements', async () => {
+    answers.overview = { ...overviewAnswer, overview: { ...overviewAnswer.overview, agencyShare: null, previousAgencyShare: null } };
+    show(OverviewView);
+    await screen.findByTestId('kpi-revenue');
+    expect(screen.queryByTestId('kpi-agency')).not.toBeInTheDocument();
+  });
+
   it('keeps the filters in the address and asks the server for them', async () => {
     show(OverviewView, { search: '?period=custom&from=2026-06-01&to=2026-06-30&currency=CHF' });
     await screen.findByTestId('kpi-revenue');

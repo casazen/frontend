@@ -45,7 +45,7 @@ const REFUSALS: Readonly<Record<string, string>> = {
 function Choose({ read, routes }: { read: PropertySender; routes: DirectRoutes }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
-  const { item, close, setDirty } = usePanel();
+  const { item, leave } = usePanel();
   const action = usePanelAction();
   const propertyId = read.propertyId;
   const property = item.row.property?.name ?? '';
@@ -101,8 +101,7 @@ function Choose({ read, routes }: { read: PropertySender; routes: DirectRoutes }
     if (direct) return withCasaZen();
     if (sender === 'ChannelManager') return withChannelManager();
     if (changes) await propertySenderApi.switch(propertyId, toSwitchRequest(values, read));
-    setDirty(false);
-    close();
+    leave();
   }, {
     message: (error) => {
       const known = knownPanelMessage(error);

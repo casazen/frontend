@@ -79,14 +79,16 @@ function Overview({ data, frame, format }: ReportViewContent<ReportOverviewAnswe
         />
         <Kpi label={t('reportsSuite.kpi.adr')} value={money(current.adr)} delta={{ value: percentChange(current.adr, previous?.adr), on }} note={t('reportsSuite.kpi.adrNote')} testId="kpi-adr" />
         <Kpi label={t('reportsSuite.kpi.revPar')} value={money(current.revPar)} delta={{ value: percentChange(current.revPar, previous?.revPar), on }} note={t('reportsSuite.kpi.revParNote')} testId="kpi-revpar" />
-        <Kpi
-          label={t('reportsSuite.kpi.agency')}
-          value={money(agencyShare.amount)}
-          delta={{ value: percentChange(agencyShare.amount, previousAgencyShare), on }}
-          note={t('reportsSuite.kpi.agencyNote')}
-          estimate={agencyShare.estimated && agencyShare.amount !== null}
-          testId="kpi-agency"
-        />
+        {agencyShare ? (
+          <Kpi
+            label={t('reportsSuite.kpi.agency')}
+            value={money(agencyShare.amount)}
+            delta={{ value: percentChange(agencyShare.amount, previousAgencyShare), on }}
+            note={t('reportsSuite.kpi.agencyNote')}
+            estimate={agencyShare.estimated && agencyShare.amount !== null}
+            testId="kpi-agency"
+          />
+        ) : null}
         <Kpi
           label={t('reportsSuite.overview.booked', { months: `${format.month(booked.from)}–${format.month(booked.to)}` })}
           value={format.money(booked.revenue)}

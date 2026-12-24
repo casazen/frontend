@@ -24,8 +24,8 @@ import { PanelChoices, PanelFacts, PanelNote } from '../panel-parts';
 export default function BalancePanel({ item }: { item: WorkItem }) {
   const bookingId = item.bookingId ?? '';
   const booking = useBooking(bookingId, { fresh: true });
-  const money = useBookingMoney(bookingId);
-  if (!booking.data || !money.data) {
+  const money = useBookingMoney(bookingId, true, { refetchOnMount: 'always' });
+  if (!booking.data || !money.data || !money.isFetchedAfterMount) {
     const failed = booking.isError || money.isError;
     return <PanelFrame loading={!failed} failed={failed && { onRetry: () => { void booking.refetch(); void money.refetch(); } }} />;
   }

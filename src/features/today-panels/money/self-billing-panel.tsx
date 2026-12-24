@@ -66,7 +66,7 @@ function SelfBilling({ detail, told, left, onNext, onReplaced }: SelfBillingProp
   const { month } = useOwnerFormat();
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
-  const { done } = usePanel();
+  const { done, setDirty } = usePanel();
   const action = usePanelAction();
   const { invoice, estimatedAmount } = detail;
   const sdiOn = isFeatureEnabled(flags, 'sdiSubmission');
@@ -89,7 +89,11 @@ function SelfBilling({ detail, told, left, onNext, onReplaced }: SelfBillingProp
   const correctable = sdiOn && invoice.canCorrect;
   const closable = sdiOn && canCloseNotDue(invoice);
   const discardable = canDiscardDraft(invoice);
-  const finish = (outcome: PanelOutcome) => (left.length > 0 ? onNext(outcome) : done(outcome));
+  const finish = (outcome: PanelOutcome) => {
+    setDirty(false);
+    if (left.length > 0) onNext(outcome);
+    else done(outcome);
+  };
 
   const submitIssue = () => void action.run(async () => {
     const { invoice: issued } = await issue.mutateAsync({ documentId: invoice.id, request: { acceptEstimate: estimate && accepted } });

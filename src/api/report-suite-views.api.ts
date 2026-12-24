@@ -60,7 +60,8 @@ export interface ReportOverviewAnswer extends ReportSuiteAnswer {
   overview: {
     current: ReportMeasures;
     previous: ReportMeasures | null;
-    agencyShare: { amount: number | null; estimated: boolean };
+    /** Null for who may not read the statements of the owners. */
+    agencyShare: { amount: number | null; estimated: boolean } | null;
     previousAgencyShare: number | null;
     booked: ReportBooked;
     byMonth: boolean;

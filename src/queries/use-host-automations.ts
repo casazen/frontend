@@ -44,6 +44,6 @@ export function useRunHostAutomation() {
   return useMutation({
     mutationFn: ({ kind, subjectId, send }: { kind: HostAutomationKind; subjectId: string; send?: boolean }) => hostAutomationsApi.run(kind, subjectId, send),
     // What was done by the automation changes the lists of the Cruscotto, whichever the answer says.
-    onSettled: () => Promise.all([[KEY], [WORK_LOG_KEY], ['dashboard'], ['activities'], ['bookings'], ['stay-tasks'], ['stay-journey'], ['service-requests']].map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSettled: () => Promise.all([[KEY], [WORK_LOG_KEY], ['dashboard'], ['internal-activities'], ['bookings'], ['stay-tasks'], ['stay-journey'], ['service-requests']].map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }

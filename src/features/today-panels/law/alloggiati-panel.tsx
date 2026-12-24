@@ -25,24 +25,43 @@ export default function AlloggiatiPanel() {
   const { t } = useTranslation();
   const { item } = usePanel();
   const bookingId = item.bookingId ?? '';
-  const status = useAlloggiatiStatus(bookingId);
+  const status = useAlloggiatiStatus(bookingId, true, { refetchOnMount: 'always' });
   const summary = useAlloggiatiGuestSummary(bookingId, { gcTime: 0 });
-  const [receipt, setReceipt] = useState(false);
+  const [round, setRound] = useState(0);
   const failed = [status, summary].find((query) => query.isError && !query.data);
-  if (!status.data || !summary.data) {
+  if (!status.data || !summary.data || !status.isFetchedAfterMount) {
     return <PanelFrame loading={!failed} failed={failed && { error: getProblemMessage(failed.error, t), onRetry: () => void failed.refetch() }} />;
   }
-  const view = stayChannelViewOf(status.data);
-  const read = { bookingId, status: status.data, summary: summary.data, refresh: async () => { await Promise.all([status.refetch(), summary.refetch()]); } };
-  if (view === 'toCorrect') return <ChannelManagerRefusal {...read} />;
-  if (receipt || view === 'receiptMissing' || status.data.status === 'SentReceiptPending') {
-    return <ReceiptUpload onBack={receipt ? () => setReceipt(false) : undefined} />;
+  const refresh = async () => {
+    await Promise.all([status.refetch(), summary.refetch()]);
+    setRound((current) => current + 1);
+  };
+  return <Communication key={round} bookingId={bookingId} status={status.data} summary={summary.data} refresh={refresh} />;
+}
+
+type Step = 'channel' | 'receipt' | 'waiting' | 'correction' | 'direct' | 'byHand';
+
+function stepOf(status: AlloggiatiStatusDto, summary: AlloggiatiGuestSummaryDto): Step {
+  const view = stayChannelViewOf(status);
+  if (view === 'toCorrect') return 'channel';
+  if (view === 'receiptMissing' || status.status === 'SentReceiptPending') return 'receipt';
+  if (!TO_SEND.has(status.status)) return 'waiting';
+  if (REFUSED.has(status.status) || !summary.exportReady) return 'correction';
+  return status.directSubmission ? 'direct' : 'byHand';
+}
+
+/** The step is chosen once: saving the guests changes what is read, and another form in the middle of the sending could send twice and hide the refusal. */
+function Communication(read: StayRead) {
+  const { t } = useTranslation();
+  const [step] = useState(() => stepOf(read.status, read.summary));
+  const [receipt, setReceipt] = useState(false);
+  if (receipt || step === 'receipt') return <ReceiptUpload onBack={receipt ? () => setReceipt(false) : undefined} />;
+  if (step === 'channel') return <ChannelManagerRefusal {...read} />;
+  if (step === 'waiting') {
+    return <PanelFrame><PanelNote testId="alloggiati-waiting">{t(read.status.status === 'ToVerify' ? 'panels.law.send.toVerify' : 'panels.law.send.nothing')}</PanelNote></PanelFrame>;
   }
-  if (!TO_SEND.has(status.data.status)) {
-    return <PanelFrame><PanelNote testId="alloggiati-waiting">{t(status.data.status === 'ToVerify' ? 'panels.law.send.toVerify' : 'panels.law.send.nothing')}</PanelNote></PanelFrame>;
-  }
-  if (REFUSED.has(status.data.status) || !summary.data.exportReady) return <Correction {...read} />;
-  return status.data.directSubmission ? <DirectSend {...read} onReceipt={() => setReceipt(true)} /> : <SendByHand {...read} onReceipt={() => setReceipt(true)} />;
+  if (step === 'correction') return <Correction {...read} />;
+  return step === 'direct' ? <DirectSend {...read} onReceipt={() => setReceipt(true)} /> : <SendByHand {...read} onReceipt={() => setReceipt(true)} />;
 }
 
 interface StayRead {
