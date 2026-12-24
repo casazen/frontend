@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { httpsUrlOrNull, initialsOf, marketplaceAction, marketplaceEntryValue, marketplaceReturnTarget, marketplaceWizardPath, parseMarketplaceEntry } from '../marketplace-entry';
+import { httpsUrlOrNull, marketplaceAction, marketplaceEntryValue, marketplaceReturnTarget, marketplaceWizardPath, parseMarketplaceEntry } from '../marketplace-entry';
 
 describe('parseMarketplaceEntry', () => {
   it.each([
@@ -36,19 +36,6 @@ describe('httpsUrlOrNull', () => {
       expect(httpsUrlOrNull(value)).toBeNull();
     },
   );
-});
-
-describe('initialsOf', () => {
-  it.each([
-    ['TEST Invoicer', 'TI'],
-    ['Portal', 'P'],
-    ['one two three', 'OT'],
-    ['  spaced   out  ', 'SO'],
-    ['', '?'],
-    ['   ', '?'],
-  ])('initialsOf_%j_Is_%s', (name, expected) => {
-    expect(initialsOf(name)).toBe(expected);
-  });
 });
 
 describe('marketplaceReturnTarget', () => {

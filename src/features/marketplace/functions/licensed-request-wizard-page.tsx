@@ -1,13 +1,10 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Store } from 'lucide-react';
-import { EmptyState } from '@/components/shared/empty-state';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { useMarketplaceEntry, useRequestLicensedFunctionForAll } from '@/queries/use-marketplace';
 import type { MarketplaceFunctionBulkRequest } from '@/types';
-import { SaveAndExit, WizardFrame } from '../components/wizard-frame';
+import { SaveAndExit, WizardFrame, WizardNotFound } from '../components/wizard-frame';
 import { parseMarketplaceEntry } from '../lib/marketplace-entry';
-import { MARKETPLACE_PATH } from '../lib/marketplace-paths';
 import { useWizardLeave, useWizardReturn } from '../lib/use-wizard-exit';
 import {
   LICENSED_DRAFT_VERSION,
@@ -57,7 +54,7 @@ function LicensedRequestWizard({ moduleCode }: { moduleCode: string }) {
   const recordRequest = () => requestForAll.mutateAsync(moduleCode);
 
   return (
-    <WizardFrame title={t('marketplace.licensed.title', { name })} description={t('marketplace.licensed.description')} testId="licensed-wizard-page">
+    <WizardFrame title={t('marketplace.licensed.title', { name })} phoneTitle={t('marketplace.licensed.titleGeneric')} testId="licensed-wizard-page">
       <WizardShell<LicensedRequestValues, MarketplaceFunctionBulkRequest>
         id={licensedWizardId(moduleCode)}
         steps={steps}
@@ -67,7 +64,9 @@ function LicensedRequestWizard({ moduleCode }: { moduleCode: string }) {
         finishFailedMessage={t('marketplace.licensed.errors.requestFailed')}
         onFinish={recordRequest}
         onExit={() => navigate(exitPath)}
-        aboveFooter={<SaveAndExit label={t('marketplace.licensed.exit.saveAndExit')} onLeave={leave} testId="licensed-save-exit" />}
+        look="steps"
+        flowName={t('marketplace.licensed.title', { name })}
+        footerStart={<SaveAndExit label={t('marketplace.licensed.exit.saveAndExit')} onLeave={leave} testId="licensed-save-exit" />}
         renderDone={({ result }) => <RequestedStep context={context} result={result} exitPath={exitPath} />}
         testIds={{
           root: 'licensed-wizard',
@@ -90,12 +89,7 @@ export function LicensedRequestWizardPage() {
   if (!valid) {
     return (
       <WizardFrame title={t('marketplace.licensed.titleGeneric')} testId="licensed-wizard-page">
-        <EmptyState
-          icon={Store}
-          title={t('marketplace.licensed.notFound.title')}
-          description={t('marketplace.licensed.notFound.text')}
-          action={{ label: t('marketplace.licensed.backToMarketplace'), href: MARKETPLACE_PATH }}
-        />
+        <WizardNotFound />
       </WizardFrame>
     );
   }

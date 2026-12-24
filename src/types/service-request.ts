@@ -519,6 +519,14 @@ export interface SupplierPicker {
   showcaseSlug?: string | null;
   recommended?: boolean;
   currency?: string;
+  completedJobs?: number;
+}
+
+/** Who has a free slot from today to six days from now. */
+export interface SupplierWeekAvailability {
+  from: string;
+  to: string;
+  supplierOrgIds: string[];
 }
 
 export interface SupplierListResponse {

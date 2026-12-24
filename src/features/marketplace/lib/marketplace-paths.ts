@@ -11,6 +11,8 @@ export const MARKETPLACE_QUERY_PARAM = 'q';
 
 export const MARKETPLACE_SORT_PARAM = 'sort';
 export const MARKETPLACE_VERIFIED_PARAM = 'verified';
+export const MARKETPLACE_SHOW_PARAM = 'show';
+export const MARKETPLACE_ZONE_PARAM = 'zone';
 
 export const MARKETPLACE_ENTRY_PARAM = 'entry';
 

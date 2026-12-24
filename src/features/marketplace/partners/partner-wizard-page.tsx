@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Store } from 'lucide-react';
 import { z, type ZodType } from 'zod';
 import type { FieldValues } from 'react-hook-form';
-import { EmptyState } from '@/components/shared/empty-state';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { writeWizardDraft } from '@/lib/wizard-draft';
 import { useDeclarePartner, usePartnerBrief } from '@/queries/use-marketplace';
 import { useCurrentUser } from '@/queries/use-users';
 import type { MarketplacePartnerActivation } from '@/types';
-import { SaveAndExit, WizardFrame } from '../components/wizard-frame';
+import { SaveAndExit, WizardFrame, WizardNotFound } from '../components/wizard-frame';
 import { httpsUrlOrNull, parseMarketplaceEntry } from '../lib/marketplace-entry';
-import { MARKETPLACE_PATH, MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
+import { MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
 import { useWizardLeave, useWizardReturn } from '../lib/use-wizard-exit';
 import { openPartnerSite } from './partner-site';
 import {
@@ -54,6 +53,7 @@ function PartnerWizard({ code }: { code: string }) {
   const { returnTo, exitPath } = useWizardReturn();
   const leave = useWizardLeave(exitPath, t('marketplace.partnerFlow.exit.saved'));
   const { user, org } = useCurrentUser();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const declare = useDeclarePartner();
   const [failing, setFailing] = useState<'site' | 'declare'>('declare');
 
@@ -100,7 +100,7 @@ function PartnerWizard({ code }: { code: string }) {
       label: t('marketplace.partnerFlow.steps.handoff.label'),
       title: t('marketplace.partnerFlow.steps.handoff.title', { name }),
       purpose: t('marketplace.partnerFlow.steps.handoff.purpose'),
-      nextLabel: t('marketplace.partnerFlow.handoff.go', { name }),
+      nextLabel: isPhone ? t('marketplace.partnerFlow.handoff.goShort') : t('marketplace.partnerFlow.handoff.go', { name }),
       nextDisabled: context.briefStatus !== 'ready',
       beforeNext: async (values) => {
         const site = httpsUrlOrNull(briefQuery.data?.websiteUrl);
@@ -130,7 +130,7 @@ function PartnerWizard({ code }: { code: string }) {
   return (
     <WizardFrame
       title={t('marketplace.partnerFlow.title', { name })}
-      description={t('marketplace.partnerFlow.description')}
+      phoneTitle={t('marketplace.partnerFlow.phoneTitle')}
       testId="partner-wizard-page"
     >
       <WizardShell<PartnerWizardValues, MarketplacePartnerActivation>
@@ -145,7 +145,9 @@ function PartnerWizard({ code }: { code: string }) {
           return declare.mutateAsync({ code, propertyId, declaredOn: values.declaredOn });
         }}
         onExit={() => navigate(exitPath)}
-        aboveFooter={
+        look="steps"
+        flowName={t('marketplace.partnerFlow.title', { name })}
+        footerStart={
           <SaveAndExit
             label={t(onWelcomeBack ? 'marketplace.partnerFlow.welcomeBack.notYet' : 'marketplace.partnerFlow.exit.saveAndExit')}
             onLeave={leave}
@@ -181,12 +183,7 @@ export function PartnerWizardPage() {
   if (!valid) {
     return (
       <WizardFrame title={t('marketplace.partnerFlow.titleGeneric')} testId="partner-wizard-page">
-        <EmptyState
-          icon={Store}
-          title={t('marketplace.partnerFlow.notFound.title')}
-          description={t('marketplace.partnerFlow.notFound.text')}
-          action={{ label: t('marketplace.partnerFlow.backToMarketplace'), href: MARKETPLACE_PATH }}
-        />
+        <WizardNotFound />
       </WizardFrame>
     );
   }

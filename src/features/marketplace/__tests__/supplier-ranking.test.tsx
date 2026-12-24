@@ -19,8 +19,8 @@ const supplier = (overrides: Partial<SupplierPicker> = {}): SupplierPicker => ({
   ...overrides,
 });
 
-function renderCard(item: SupplierPicker, onOpen = vi.fn(), rows = { facts: false, bio: false }) {
-  render(createElement(I18nextProvider, { i18n }, createElement(SupplierCard, { supplier: item, rows, onOpen })));
+function renderCard(item: SupplierPicker, onOpen = vi.fn()) {
+  render(createElement(I18nextProvider, { i18n }, createElement(SupplierCard, { supplier: item, onOpen })));
   return onOpen;
 }
 
@@ -47,26 +47,25 @@ describe('the ranking of the suppliers (SP-REL): what the host sees', () => {
     renderCard(supplier({ orgId: 'org-2' }));
 
     expect(screen.queryByTestId('supplier-recommended-badge')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('marketplace-supplier-org-1'));
+    fireEvent.click(within(screen.getByTestId('marketplace-supplier-org-1')).getByRole('button', { name: 'Vedi la scheda' }));
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('SupplierCard_WithoutAPhoto_ShowsItsInitials_AndWithOne_ShowsTheFirstPhoto', () => {
+  it('SupplierCard_WithoutAPhoto_ShowsThePlaceholder_AndWithOne_ShowsTheFirstPhoto', () => {
     renderCard(supplier());
     renderCard(supplier({ orgId: 'org-2', photoUrls: ['/uploads/old.jpg', 'https://cdn.example.com/team.jpg'] }));
 
-    expect(within(screen.getByTestId('marketplace-supplier-org-1')).getByText('PR')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(screen.getByTestId('marketplace-supplier-org-2')).getByTestId('supplier-photo')).toHaveAttribute('src', 'https://cdn.example.com/team.jpg');
+    expect(within(screen.getByTestId('marketplace-supplier-org-1')).getByTestId('supplier-photo').querySelector('img')).toBeNull();
+    expect(within(screen.getByTestId('marketplace-supplier-org-2')).getByTestId('supplier-photo').querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/team.jpg');
   });
 
-  it('SupplierCard_CategoriesAndFacts_AreShortChipsWithAnIconAndTheirWords', () => {
-    renderCard(supplier({ categories: ['cleaning', 'laundry'], priceFromCents: 3500, priceFromUnit: 'PerVisit', medianResponseMinutes: 30 }), vi.fn(), { facts: true, bio: false });
+  it('SupplierCard_Facts_AreTheServicesTheJobsThePriceWithItsCentsAndTheUsualAnswer', () => {
+    renderCard(supplier({ categories: ['cleaning', 'laundry'], priceFromCents: 3500, priceFromUnit: 'PerVisit', medianResponseMinutes: 30, completedJobs: 38, hostOrigin: true }));
 
-    const chips = within(screen.getByTestId('marketplace-supplier-categories')).getAllByRole('listitem');
-    expect(chips.map((chip) => chip.textContent)).toEqual(['Pulizie', 'Lavanderia']);
-    chips.forEach((chip) => expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true'));
-    const facts = within(screen.getByTestId('marketplace-supplier-facts')).getAllByRole('listitem');
-    expect(facts.map((fact) => fact.textContent)).toEqual([expect.stringContaining('38,50'), 'Risposta in ~30 minuti']);
+    expect(screen.getByTestId('marketplace-supplier-categories')).toHaveTextContent('Pulizie, Lavanderia');
+    expect(screen.getByTestId('marketplace-supplier-jobs')).toHaveTextContent('38 lavori');
+    expect(screen.getByTestId('marketplace-supplier-facts')).toHaveTextContent(/^da 35,00\s€/);
+    expect(screen.getByTestId('supplier-trusted-badge')).toHaveTextContent('Fidato');
   });
 
   it('useSupplierFilters_TheListStartsFromTheRanking_AndTheOtherOrdersAreOneChoiceAway', () => {

@@ -535,7 +535,7 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(demoUrl('/app/short-rent/marketplace/categories/cleaning', 'short-stay'));
 
-      const cards = page.getByTestId('marketplace-supplier-grid').locator('> div');
+      const cards = page.getByTestId('marketplace-supplier-grid').locator('> article');
       await expect(cards).toHaveCount(2);
       await setText(
         cards.nth(0).getByTestId('supplier-name'),
@@ -547,7 +547,7 @@ test.describe('Aligned cards', () => {
       await expectAligned([0, 1].map((index) => cards.nth(index).getByTestId('marketplace-supplier-categories')), 'categories');
       await expectAligned([0, 1].map((index) => cards.nth(index)), 'card', 'bottom');
       await expect(cards.nth(0).getByTestId('marketplace-supplier-categories')).toContainText('Pulizie');
-      await expect(cards.nth(1).getByTestId('marketplace-supplier-categories')).toHaveText('Pulizie');
+      await expect(cards.nth(1).getByTestId('marketplace-supplier-categories')).toHaveText('Pulizie · H501');
     });
   });
 

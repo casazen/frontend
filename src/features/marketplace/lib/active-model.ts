@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+import { isDeskToday } from '@/lib/desk-when';
 import { formatRomeDateTime, formatStayDate, utcStayDate } from '@/lib/stay-dates';
 import type {
   MarketplaceActiveIntegration,
@@ -158,12 +160,17 @@ export function quotaPercent(quota: Pick<MarketplaceQuota, 'used' | 'limit'>): n
   return Math.round((quota.used / quota.limit) * 100);
 }
 
-export function formatInstant(instant: string | null | undefined, language: string): string {
-  return instant ? formatRomeDateTime(instant, language, { dateStyle: 'long', timeStyle: 'short' }) : '';
+const DAY_FORMAT = { day: '2-digit', month: '2-digit', year: 'numeric' } as const;
+
+/** «oggi 09:12», or the day and the hour: the Rome clock, as everywhere in the short rents. */
+export function formatWhen(instant: string | null | undefined, language: string, t: TFunction): string {
+  if (!instant) return '';
+  const time = formatRomeDateTime(instant, language, { hour: '2-digit', minute: '2-digit' });
+  return time ? `${isDeskToday(instant) ? t('desk.today') : formatInstantDay(instant, language)} ${time}` : '';
 }
 
 export function formatInstantDay(instant: string | null | undefined, language: string): string {
-  return instant ? formatRomeDateTime(instant, language, { dateStyle: 'long' }) : '';
+  return instant ? formatRomeDateTime(instant, language, DAY_FORMAT) : '';
 }
 
 export function formatDeclaredDay(declaredAt: string | null | undefined, language: string, kind: string): string {
@@ -171,11 +178,16 @@ export function formatDeclaredDay(declaredAt: string | null | undefined, languag
   if (kind.toLowerCase() !== 'partner') return formatInstantDay(declaredAt, language);
 
   const date = new Date(declaredAt);
-  return Number.isNaN(date.getTime()) ? '' : formatStayDate(utcStayDate(date), language);
+  return Number.isNaN(date.getTime()) ? '' : formatStayDate(utcStayDate(date), language, DAY_FORMAT);
 }
 
 export function fixPathOf(row: Pick<ActiveRow, 'kind' | 'code' | 'property'>, returnTo: string | null): string | null {
   return marketplaceAction({ kind: row.kind, code: row.code, status: 'ToFix', canActivate: true }, row.property?.id, returnTo)?.to ?? null;
+}
+
+/** The tools of the channel manager's catalog are not offered, and without the connector only the services with a site of their own are. */
+export function listedIntegrations(integrations: readonly MarketplaceActiveIntegration[] | undefined, connectorOn: boolean): MarketplaceActiveIntegration[] {
+  return (integrations ?? []).filter(({ kind }) => kind !== 'Tool' && (connectorOn || !goesThroughConnector(kind)));
 }
 
 export function goesThroughConnector(kind: string): boolean {

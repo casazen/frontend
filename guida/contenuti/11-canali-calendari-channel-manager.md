@@ -189,7 +189,7 @@ Su attivazione. Serve che il tuo channel manager sia collegato e che gli immobil
 
 ### Richiedere una funzione del tuo channel manager
 Su attivazione. Alcune funzioni non le accende CasaZen: fanno parte della licenza del tuo channel manager e le chiedi tu.
-1. Apri **Impostazioni › Canali e calendari** e, nella sezione «Funzioni del tuo channel manager», premi «Prepara richiesta» accanto alla funzione. Il primo passo, «Cos'è …», dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il tuo channel manager).
+1. Apri **Impostazioni › Canali e calendari** e, nella sezione «Funzioni del tuo channel manager», premi «Prepara richiesta» accanto alla funzione. Il primo passo dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il tuo channel manager).
 2. Non devi scegliere un immobile: la richiesta vale per tutti gli immobili collegati al tuo channel manager.
 3. Nel passo «Richiesta» CasaZen prepara il testo da mandare al tuo channel manager. Premi «Copia il testo» e invialo tu.
 4. Poi premi «Ho fatto la richiesta». La funzione risulta «Richiesta» sugli immobili collegati che non ce l'hanno ancora, finché non compare nella licenza. Il risultato elenca gli immobili per cui è stata registrata, quelli dove è già attiva, quelli non collegati al tuo channel manager (con il link per collegarli) e quelli rimasti da richiedere perché le risposte si sono interrotte. CasaZen controlla la licenza ogni giorno: quando il modulo compare, la funzione diventa «Attiva».
@@ -209,8 +209,8 @@ Per togliere un add-on usa il portale di fatturazione. Con il piano Agency Base 
 
 ### Attivare un servizio esterno
 Un servizio esterno è offerto da un'azienda esterna, non un fornitore CasaZen. Serve il permesso di gestire i canali.
-1. Nel Marketplace premi «Apri sito» accanto al servizio esterno. Il primo passo, «Cosa preparare per …», elenca i dati della tua casa che il servizio esterno potrebbe chiederti (nome, indirizzo, città, CAP, camere da letto, bagni, ospiti, CIN) con il pulsante «Copia» e la lista di cosa scegliere e autorizzare sul suo sito.
-2. Nel passo «L'attivazione si fa sul sito di …» premi «Vai al sito di …». Il sito si apre nella stessa scheda; CasaZen non invia nulla al servizio esterno: i dati li copi tu.
+1. Nel Marketplace premi «Apri sito» accanto al servizio esterno. Il primo passo, «Cosa serve», elenca i dati della tua casa che il servizio esterno potrebbe chiederti (nome, indirizzo, città, CAP, camere da letto, bagni, ospiti, CIN) con il pulsante «Copia» e la lista di cosa scegliere e autorizzare sul suo sito.
+2. Nel passo «Sito del servizio» premi «Vai al sito di …» (sul telefono «Vai al sito del servizio»). Il sito si apre nella stessa scheda; CasaZen non invia nulla al servizio esterno: i dati li copi tu.
 3. Fai l'attivazione sul sito del servizio esterno, poi torna in CasaZen (con «Indietro» del browser o riaprendo l'app: riprendi da dove eri).
 4. Nel passo «Bentornato» rispondi a «Hai completato l'attivazione su …?» con «Sì, l'ho completata», scegliendo il giorno in cui l'hai fatta («Quando l'hai fatta?», oggi o prima). Se non hai finito scegli «Non ancora: salva ed esci».
 5. Vedi «… risulta attivo»: «Dichiarato da te il …» oppure «Verificato: il collegamento lo mostra attivo».

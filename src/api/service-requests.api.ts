@@ -16,6 +16,7 @@ import type {
   ServiceRequestPayer,
   SupplierListResponse,
   SupplierPicker,
+  SupplierWeekAvailability,
   SupplierPickerSort,
   WorkPhotoPhase,
   WorkProofTemplate,
@@ -183,20 +184,25 @@ export async function fetchSuppliersForOrganization(category?: string): Promise<
   return ApiClient.get<SupplierListResponse>('/suppliers', { accountScope: true, category, includeTrusted: true });
 }
 
-export async function fetchMarketplaceSuppliers(params: {
+export interface MarketplaceSupplierScope {
   includeTrusted?: boolean;
   propertyId?: string;
+  comune?: string;
   accountScope?: boolean;
   category?: string;
-  q?: string;
-  sort?: SupplierPickerSort;
-}): Promise<SupplierListResponse> {
+}
+
+export async function fetchMarketplaceSuppliers(params: MarketplaceSupplierScope & { q?: string; sort?: SupplierPickerSort }): Promise<SupplierListResponse> {
   const { sort, ...rest } = params;
   return ApiClient.get<SupplierListResponse>('/suppliers', sort && sort !== 'recommended' ? { ...rest, sort } : rest);
 }
 
+export async function fetchSupplierWeekAvailability(params: MarketplaceSupplierScope): Promise<SupplierWeekAvailability> {
+  return ApiClient.get<SupplierWeekAvailability>('/suppliers/availability', { ...params });
+}
+
 export async function fetchMarketplaceSupplier(orgId: string): Promise<SupplierPicker> {
-  return ApiClient.get<SupplierPicker>(`/suppliers/${encodeURIComponent(orgId)}`, { accountScope: true });
+  return ApiClient.get<SupplierPicker>(`/suppliers/${encodeURIComponent(orgId)}`, { accountScope: true, includeTrusted: true });
 }
 
 export async function fetchLongRentServiceRequests(params: {

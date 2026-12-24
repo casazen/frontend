@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Copy } from 'lucide-react';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { CopyText } from '../../components/copy-text';
 import type { LicensedContext } from '../licensed-request-model';
+import { FunctionCost, FunctionFacts } from './function-facts';
 
 interface AskStepProps {
   context: LicensedContext;
@@ -11,28 +10,15 @@ interface AskStepProps {
 
 export function AskStep({ context }: AskStepProps) {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const name = context.entry?.name ?? t('marketplace.licensed.thisFunction');
-  const text = t('marketplace.licensed.ask.text', { name });
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t('marketplace.licensed.ask.copied'));
-    } catch {
-      toast.error(t('marketplace.licensed.ask.copyFailed'));
-    }
-  };
 
   return (
-    <div className="flex flex-col gap-4" data-testid="licensed-ask-step">
-      <p className="text-sm">{t('marketplace.licensed.ask.explain')}</p>
-      <div className="space-y-2">
-        <Textarea readOnly rows={4} value={text} aria-label={t('marketplace.licensed.ask.textLabel')} data-testid="licensed-guidance" />
-        <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => void copy()} iconRight={<Copy />} data-testid="licensed-copy">
-          {t('marketplace.licensed.ask.copy')}
-        </Button>
-      </div>
-      <p className="text-sm text-muted-foreground">{t('marketplace.licensed.ask.after')}</p>
+    <div className="flex flex-col gap-3.5" data-testid="licensed-ask-step">
+      {context.entry ? isPhone ? <FunctionCost entry={context.entry} /> : <FunctionFacts entry={context.entry} /> : null}
+      <p className="text-[13px] max-md:hidden">{t('marketplace.licensed.ask.explain')}</p>
+      <CopyText text={t('marketplace.licensed.ask.text', { name })} label={t('marketplace.licensed.ask.textLabel')} testId="licensed" />
+      <p className="text-xs text-muted-foreground">{t('marketplace.licensed.ask.after')}</p>
     </div>
   );
 }
