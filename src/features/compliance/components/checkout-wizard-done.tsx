@@ -13,6 +13,8 @@ import { guestDataCompletionPath } from '@/features/bookings/lib/stay-actions';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { CheckoutResultTone, CheckoutWizardCompleteResult } from '@/types/compliance.types';
+import { useCheckoutWizard } from '../use-compliance';
+import { PropertyReadyDeclaration } from './property-ready-declaration';
 import { NEXT_STEP_KEYS, checkoutNextStepOf, checkoutResultLines, swissNotificationStateOf } from '../lib/checkout-result';
 
 const TONE_ICON: Record<CheckoutResultTone, LucideIcon> = {
@@ -37,11 +39,14 @@ export function CheckoutDone({
   guestName,
   result,
   channelManager,
+  declareReady = false,
 }: {
   bookingId: string;
   guestName: string;
   result: CheckoutWizardCompleteResult;
   channelManager: boolean;
+  /** The property is declared ready here, after the closing (one-page check-out), instead of from the compliance page. */
+  declareReady?: boolean;
 }) {
   const { t } = useTranslation();
   const compliance = useCommercialModule('compliance');
@@ -59,12 +64,14 @@ export function CheckoutDone({
     : !result.serviceRequestId && result.wizard.cleaning.choice === 'Request' && workspace?.hasPermission('short-rent', 'servicerequest.write')
       ? { to: requestInterventionPath(result.wizard.stay.propertyId, { bookingId, type: result.wizard.cleaning.category ?? 'cleaning' }), label: t('requestWizard.housekeeping.request') }
       : undefined;
+  const live = useCheckoutWizard(bookingId, declareReady).data;
+  const ready = live?.propertyReady ?? result.wizard.propertyReady;
   const lines = checkoutResultLines(result, channels && connectorOn && channelManager, t).filter(line =>
-    (operations || line.element !== 'cleaning') && (compliance || (line.element !== 'alloggiati' && line.element !== 'guestNotification')),
+    !(declareReady && line.element === 'propertyReady') && (operations || line.element !== 'cleaning') && (compliance || (line.element !== 'alloggiati' && line.element !== 'guestNotification')),
   );
   const next = checkoutNextStepOf({
     alloggiatiSent: !compliance || result.wizard.alloggiati.sent,
-    propertyReady: result.propertyReady,
+    propertyReady: declareReady ? Boolean(ready.readyAt) : result.propertyReady,
     swissNotification: compliance ? swissNotificationStateOf(result.wizard) : null,
   });
 
@@ -72,7 +79,7 @@ export function CheckoutDone({
   const button = 'h-auto min-h-9 whitespace-normal py-1.5 text-[13px] max-md:min-h-11 max-md:w-full';
 
   return (
-    <InfoCard divided title={t('compliance.checkout.done.title')} titleRef={titleRef} data-testid="checkout-done-details">
+    <InfoCard divided className={declareReady ? 'max-w-3xl' : undefined} title={t(declareReady ? 'compliance.checkout.onePage.doneTitle' : 'compliance.checkout.done.title')} icon={declareReady ? CheckCircle2 : undefined} tone={declareReady ? 'success' : undefined} titleRef={titleRef} data-testid="checkout-done-details">
       <p className="text-sm">{t('compliance.checkout.done.description', { guest: guestName })}</p>
       <section aria-label={t('wizard.done.whatNext')}>
       <ul role="list" className="space-y-1.5 text-[13px]">
@@ -87,12 +94,17 @@ export function CheckoutDone({
         })}
       </ul>
       </section>
+      {declareReady && <PropertyReadyDeclaration bookingId={bookingId} propertyReady={ready} />}
       <div className="space-y-2" data-testid="checkout-done-next">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('compliance.checkout.done.next.title')}</h3>
-        <p className="text-sm">{t(NEXT_STEP_KEYS[next])}</p>
+        {declareReady && next === 'markReady' ? null : (
+          <>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('compliance.checkout.done.next.title')}</h3>
+            <p className="text-sm">{t(NEXT_STEP_KEYS[next])}</p>
+          </>
+        )}
         <div className="flex flex-wrap gap-2 pt-1">
           {compliance && (
-            <Button asChild variant="ink" className={button}>
+            <Button asChild variant={declareReady ? 'outline' : 'ink'} className={button}>
               <Link to="/app/short-rent/compliance" data-testid="wizard-done-secondary">{t('compliance.checkout.done.compliance')}</Link>
             </Button>
           )}

@@ -163,7 +163,7 @@ export function guestsSignature(
 }
 
 export function guestsStepSchema(statisticalFields: readonly StatisticalGuestField[], swiss: SwissStayRules = NO_SWISS_RULES) {
-  return z.object({ guests: createStayGuestListSchema(statisticalFields, 'personal', swiss), vehiclePlate: stayVehiclePlateSchema });
+  return z.object({ guests: createStayGuestListSchema(statisticalFields, 'personal', swiss) });
 }
 
 function documentsSchemaOf(swiss: SwissStayRules) {
@@ -171,13 +171,13 @@ function documentsSchemaOf(swiss: SwissStayRules) {
 }
 
 export function documentsReadyToSave(values: CheckInWizardValues, swiss: SwissStayRules = NO_SWISS_RULES): boolean {
-  return documentsSchemaOf(swiss).safeParse(values.guests).success;
+  return documentsSchemaOf(swiss).safeParse(values.guests).success && stayVehiclePlateSchema.safeParse(values.vehiclePlate).success;
 }
 
 export function documentsStepSchema(isUnchanged: (values: CheckInWizardValues) => boolean, swiss: SwissStayRules = NO_SWISS_RULES) {
   const documentsSchema = documentsSchemaOf(swiss);
   return z
-    .object({ guests: z.array(z.any()) })
+    .object({ guests: z.array(z.any()), vehiclePlate: stayVehiclePlateSchema })
     .superRefine((values, ctx) => {
       if (isUnchanged(values as CheckInWizardValues)) return;
       const result = documentsSchema.safeParse(values.guests);
@@ -202,9 +202,9 @@ const ISSUE_FIELD_TARGETS: Readonly<Record<string, IssueFieldTarget>> = {
   birthProvince: { step: 'guests', field: 'birthProvince' },
   birthCountry: { step: 'guests', field: 'birthCountryName' },
   citizenship: { step: 'guests', field: 'citizenshipName' },
-  residence: { step: 'guests', field: 'residenceInItaly' },
-  residenceComune: { step: 'guests', field: 'residenceComuneName' },
-  residenceCountry: { step: 'guests', field: 'residenceCountryName' },
+  residence: { step: 'documents', field: 'residenceInItaly' },
+  residenceComune: { step: 'documents', field: 'residenceComuneName' },
+  residenceCountry: { step: 'documents', field: 'residenceCountryName' },
   tourismType: { step: 'guests', field: 'tourismType' },
   travelWay: { step: 'guests', field: 'travelWay' },
   educationLevel: { step: 'guests', field: 'educationLevel' },
@@ -214,7 +214,7 @@ const ISSUE_FIELD_TARGETS: Readonly<Record<string, IssueFieldTarget>> = {
   documentExpiresOn: { step: 'documents', field: 'documentExpiresOn' },
 };
 
-const DOCUMENT_FORM_FIELDS: ReadonlySet<keyof StayGuestFormValues> = new Set([
+const DOCUMENT_STEP_FIELDS: ReadonlySet<keyof StayGuestFormValues> = new Set([
   'documentType',
   'documentTypeCode',
   'documentTypeLabel',
@@ -224,10 +224,19 @@ const DOCUMENT_FORM_FIELDS: ReadonlySet<keyof StayGuestFormValues> = new Set([
   'documentIssuePlaceCode',
   'documentIssuedOn',
   'documentExpiresOn',
+  'residenceInItaly',
+  'residenceComuneName',
+  'residenceComuneCode',
+  'residenceProvince',
+  'residenceCountryName',
+  'residenceCountryCode',
+  'residenceStreet',
+  'residencePostalCode',
+  'residenceCityName',
 ]);
 
 export function stepOfGuestField(field: keyof StayGuestFormValues): 'guests' | 'documents' {
-  return DOCUMENT_FORM_FIELDS.has(field) ? 'documents' : 'guests';
+  return DOCUMENT_STEP_FIELDS.has(field) ? 'documents' : 'guests';
 }
 
 export interface IssueTarget {

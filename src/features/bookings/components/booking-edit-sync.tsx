@@ -101,15 +101,17 @@ export function BookingEditSync({ booking, busy, retryError, onRetry, onUseChann
   const day = (value: string | null | undefined) =>
     value ? formatStayDate(stayDateOf(value), i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) : missing;
   const theirs: OctorateVersion | null | undefined = sync.octorateVersion;
-  const versionOf = (checkIn: string | null | undefined, checkOut: string | null | undefined, guests: number | null | undefined, lodging: number | null | undefined) => ({
+  const versionOf = (checkIn: string | null | undefined, checkOut: string | null | undefined, guests: number | null | undefined, price: number | null | undefined) => ({
     dates: `${day(checkIn)} → ${day(checkOut)}`,
     guests: typeof guests === 'number' ? t('booking.list.guestCount', { count: guests }) : missing,
-    lodging: typeof lodging === 'number' ? formatCurrency(lodging, booking.currency ?? 'EUR') : missing,
+    price: typeof price === 'number' ? formatCurrency(price, booking.currency ?? 'EUR') : missing,
   });
-  const ours = versionOf(booking.checkInDate, booking.checkOutDate, booking.numberOfGuests, booking.basePrice);
-  const other = versionOf(theirs?.checkIn, theirs?.checkOut, theirs?.guests, theirs?.lodging);
-  const rows = (['dates', 'guests', ...(typeof theirs?.lodging === 'number' ? (['lodging'] as const) : [])] as const);
-  const rowLabel = { dates: t('booking.edit.review.dates'), guests: t('booking.edit.review.guests'), lodging: t('booking.edit.conflict.lodging') };
+  const withTotal = typeof theirs?.total === 'number';
+  const priced = withTotal || typeof theirs?.lodging === 'number';
+  const ours = versionOf(booking.checkInDate, booking.checkOutDate, booking.numberOfGuests, withTotal ? booking.totalPrice : booking.basePrice);
+  const other = versionOf(theirs?.checkIn, theirs?.checkOut, theirs?.guests, theirs?.total ?? theirs?.lodging);
+  const rows = (['dates', 'guests', ...(priced ? (['price'] as const) : [])] as const);
+  const rowLabel = { dates: t('booking.edit.review.dates'), guests: t('booking.edit.review.guests'), price: t(withTotal ? 'booking.edit.conflict.total' : 'booking.edit.conflict.lodging') };
 
   const keep = sync.canRetry && (
     <Button size="sm" variant="ink" className="max-md:w-full" disabled={busy} onClick={() => onRetry(true)} data-testid="booking-sync-keep-casazen">
@@ -121,7 +123,7 @@ export function BookingEditSync({ booking, busy, retryError, onRetry, onUseChann
       {t('booking.edit.conflict.useChannelManager')}
     </Button>
   );
-  const hints = [keep && t('booking.edit.conflict.keepCasazenHint'), use && t('booking.edit.conflict.useChannelManagerHint')].filter(Boolean).join(' ');
+  const hints = [withTotal && t('booking.edit.conflict.totalHint'), keep && t('booking.edit.conflict.keepCasazenHint'), use && t('booking.edit.conflict.useChannelManagerHint')].filter(Boolean).join(' ');
   const problem = retryError && <p className="text-sm text-destructive">{retryError}</p>;
 
   if (phone) {

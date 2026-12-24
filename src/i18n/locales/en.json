@@ -8612,7 +8612,9 @@
         "title": "The booking was changed in your channel manager",
         "useChannelManager": "Use your channel manager's version",
         "useChannelManagerHint": "The form opens with its dates and guests: you save when you decide to.",
-        "lodging": "Lodging price"
+        "lodging": "Lodging price",
+        "total": "Total",
+        "totalHint": "Your channel manager holds only the price of the lodging: to its total we add the cleaning and the tourist tax of the booking in CasaZen."
       },
       "review": {
         "back": "Back",
@@ -10773,7 +10775,9 @@
         "photoType": "Use a JPEG or PNG photo.",
         "readFailed": "We could not read the photo. Type the data by hand below.",
         "reading": "Reading the document…",
-        "usePhoto": "Use the data from the photo"
+        "usePhoto": "Use the data from the photo",
+        "residence": "Residence",
+        "residenceOf": "Residence of {{name}}"
       },
       "done": {
         "correctionAfterSend": "Data already sent to the police may need a correction on the Alloggiati portal.",
@@ -10958,7 +10962,7 @@
           "title": "What is missing or does not add up"
         },
         "documents": {
-          "help": "You can photograph the document: CasaZen reads the data and proposes them, and the photo is not saved. If you prefer, type the data by hand.",
+          "help": "You can photograph the document: CasaZen reads the data and proposes them, and the photo is not saved. If you prefer, type the data by hand. Here you also enter where each guest lives and, when needed, the car's number plate.",
           "label": "Documents",
           "purpose": "Family members and group members do not need one.",
           "title": "Document of the single guest or the head of the family"
@@ -12197,7 +12201,9 @@
         "guests": "Guests",
         "guestsValue_one": "{{count}} guest, minors: {{children}}",
         "guestsValue_other": "{{count}} guests, minors: {{children}}",
-        "source": "Source"
+        "source": "Source",
+        "departure": "Departure recorded",
+        "departureNotRegistered": "not recorded yet"
       },
       "alloggiati": {
         "status": "Status:",
@@ -12252,7 +12258,8 @@
         "touristTaxNotDeclared": "Tourist tax: collection not stated.",
         "propertyReady": "Property declared ready on {{date}}.",
         "propertyNotReady": "The property has not been declared ready for the next guest yet.",
-        "confirmReady": "Declare the property ready"
+        "confirmReady": "Declare the property ready",
+        "notes": "Notes on the property (optional)"
       },
       "errors": {
         "confirmDeparture": "Confirm that the guest has left the property.",
@@ -12318,6 +12325,37 @@
       "guestNotification": {
         "notBlocking": "The check-out is not blocked.",
         "dataIncomplete": "Some guest data the notification needs are missing."
+      },
+      "onePage": {
+        "title": "Guest check-out",
+        "flow": "Check-out · {{name}}",
+        "heading": "Complete the check-out",
+        "doneTitle": "Check-out completed",
+        "dayAtTime": "{{day}} at {{time}}",
+        "departurePlanned": "Departure expected {{day}}. When you confirm it, we record the date and time.",
+        "cleaning": {
+          "usual": "Request the cleaning from {{supplier}}",
+          "other": "Request it from another supplier",
+          "choose": "Request the cleaning from a supplier",
+          "chooseHint": "Choose the service and the supplier.",
+          "skip": "Skip the cleaning",
+          "skipHint": "No cleaning for this stay.",
+          "today": "Today at {{time}}",
+          "timeToAgree": "Time to be agreed",
+          "priceToAgree": "price to be agreed",
+          "chargedToOwner": "charged to the owner",
+          "toRequest": "Request to a supplier"
+        },
+        "tax": {
+          "CollectedAtProperty": "Collected at the property",
+          "NotCollected": "Not collected",
+          "CollectedOnline": "Collected online",
+          "NotDue": "Not due",
+          "collectedOn": "{{amount}} on {{date}}",
+          "notCollectedHint": "It stays to be collected in the reports.",
+          "onlineHint": "With the payment of the booking.",
+          "notDueHint": "For an exemption or for the number of nights."
+        }
       }
     },
     "safety": {
@@ -28508,7 +28546,8 @@
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
           "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open.",
           "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side (including those the guest had already sent in the check-in before asking for a person, Ticino included); the comparison table shows the data entered by the guest beside those read on the document, until you decide, add the photos received on WhatsApp or by email, write to the guest in the CasaZen chat and on WhatsApp with “Write to the guest”, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. A rejected verification can be reopened with “Reopen the verification” while the stay is active: write the reason, it goes back to “To verify” and you can decide again. Every step stays in the Register, which you can export as CSV with its integrity check.",
-          "In Settings › Compliance › Tourist tax you see the rates in use for each municipality with their source and who collects on each channel. Rates cannot be edited there: if one is missing you can report it to support. Where it is not certain who collects, CasaZen asks on each booking."
+          "In Settings › Compliance › Tourist tax you see the rates in use for each municipality with their source and who collects on each channel. Rates cannot be edited there: if one is missing you can report it to support. Where it is not certain who collects, CasaZen asks on each booking.",
+          "If the one-page check-out is on, «Record departure» opens a single page: confirm that the guest has left, choose whether to ask the usual supplier for the cleaning at the agreed time and price, ask another supplier or skip it, say how the tourist tax was collected and close the stay. The property is declared ready afterwards, from the final page or from Compliance."
         ]
       },
       "payments": {

@@ -8612,7 +8612,9 @@
         "title": "La prenotazione è stata modificata nel tuo channel manager",
         "useChannelManager": "Usa la versione del tuo channel manager",
         "useChannelManagerHint": "Il modulo si apre con le sue date e i suoi ospiti: salvi tu quando vuoi.",
-        "lodging": "Prezzo dell'alloggio"
+        "lodging": "Prezzo dell'alloggio",
+        "total": "Totale",
+        "totalHint": "Il tuo channel manager ha solo il prezzo dell'alloggio: al suo totale aggiungiamo pulizie e imposta di soggiorno della prenotazione in CasaZen."
       },
       "review": {
         "back": "Indietro",
@@ -10773,7 +10775,9 @@
         "photoType": "Usa una foto JPEG o PNG.",
         "readFailed": "Non siamo riusciti a leggere la foto. Scrivi i dati a mano qui sotto.",
         "reading": "Lettura del documento…",
-        "usePhoto": "Usa i dati della foto"
+        "usePhoto": "Usa i dati della foto",
+        "residence": "Residenza",
+        "residenceOf": "Residenza di {{name}}"
       },
       "done": {
         "correctionAfterSend": "I dati già inviati alla Questura potrebbero richiedere una correzione sul portale Alloggiati Web.",
@@ -10958,7 +10962,7 @@
           "title": "Cosa manca o non torna"
         },
         "documents": {
-          "help": "Puoi fotografare il documento: CasaZen legge i dati e te li propone, e la foto non viene salvata. Se preferisci, scrivi i dati a mano.",
+          "help": "Puoi fotografare il documento: CasaZen legge i dati e te li propone, e la foto non viene salvata. Se preferisci, scrivi i dati a mano. Qui scrivi anche la residenza di ogni ospite e, quando serve, la targa dell'auto.",
           "label": "Documenti",
           "purpose": "Per familiari e membri del gruppo non serve.",
           "title": "Documento dell'ospite singolo o del capofamiglia"
@@ -12197,7 +12201,9 @@
         "guests": "Ospiti",
         "guestsValue_one": "{{count}} ospite, di cui minori: {{children}}",
         "guestsValue_other": "{{count}} ospiti, di cui minori: {{children}}",
-        "source": "Provenienza"
+        "source": "Provenienza",
+        "departure": "Partenza registrata",
+        "departureNotRegistered": "non ancora registrata"
       },
       "alloggiati": {
         "status": "Stato:",
@@ -12252,7 +12258,8 @@
         "touristTaxNotDeclared": "Imposta di soggiorno: riscossione non indicata.",
         "propertyReady": "Proprietà dichiarata pronta il {{date}}.",
         "propertyNotReady": "La proprietà non è ancora stata dichiarata pronta per il prossimo ospite.",
-        "confirmReady": "Dichiara la proprietà pronta"
+        "confirmReady": "Dichiara la proprietà pronta",
+        "notes": "Note sulla proprietà (facoltativo)"
       },
       "errors": {
         "confirmDeparture": "Conferma che l'ospite ha lasciato la struttura.",
@@ -12318,6 +12325,37 @@
       "guestNotification": {
         "notBlocking": "Il check-out non è bloccato.",
         "dataIncomplete": "Mancano dati degli ospiti che servono alla notifica."
+      },
+      "onePage": {
+        "title": "Check-out ospite",
+        "flow": "Check-out · {{name}}",
+        "heading": "Completa il check-out",
+        "doneTitle": "Check-out completato",
+        "dayAtTime": "{{day}} alle {{time}}",
+        "departurePlanned": "Partenza prevista {{day}}. Quando la confermi registriamo data e ora.",
+        "cleaning": {
+          "usual": "Richiedi la pulizia a {{supplier}}",
+          "other": "Richiedi a un altro fornitore",
+          "choose": "Richiedi la pulizia a un fornitore",
+          "chooseHint": "Scegli il servizio e il fornitore.",
+          "skip": "Salta le pulizie",
+          "skipHint": "Nessuna pulizia per questo soggiorno.",
+          "today": "Oggi alle {{time}}",
+          "timeToAgree": "Orario da concordare",
+          "priceToAgree": "prezzo da concordare",
+          "chargedToOwner": "addebitati al proprietario",
+          "toRequest": "Richiesta a un fornitore"
+        },
+        "tax": {
+          "CollectedAtProperty": "Incassata in struttura",
+          "NotCollected": "Non incassata",
+          "CollectedOnline": "Riscossa online",
+          "NotDue": "Non dovuta",
+          "collectedOn": "{{amount}} il {{date}}",
+          "notCollectedHint": "Resta da incassare nei report.",
+          "onlineHint": "Con il pagamento della prenotazione.",
+          "notDueHint": "Per esenzione o per il numero di notti."
+        }
       }
     },
     "safety": {
@@ -28508,7 +28546,8 @@
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione.",
           "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte.",
           "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati (anche quelli che l'ospite aveva già inviato nel check-in prima di chiedere una persona, Ticino compreso); nella tabella di confronto trovi i dati inseriti dall'ospite accanto a quelli letti sul documento, finché non decidi, aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Una verifica rifiutata si può riaprire con «Riapri la verifica» finché il soggiorno è attivo: scrivi il motivo, torna in «Da verificare» e puoi decidere di nuovo. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità.",
-          "In Impostazioni › Adempimenti › Imposta di soggiorno vedi le aliquote in uso per ogni comune con la loro fonte e chi incassa su ogni canale. Le aliquote non si modificano da lì: se ne manca una puoi segnalarla all’assistenza. Dove non è certo chi incassa, CasaZen lo chiede su ogni prenotazione."
+          "In Impostazioni › Adempimenti › Imposta di soggiorno vedi le aliquote in uso per ogni comune con la loro fonte e chi incassa su ogni canale. Le aliquote non si modificano da lì: se ne manca una puoi segnalarla all’assistenza. Dove non è certo chi incassa, CasaZen lo chiede su ogni prenotazione.",
+          "Se il check-out su una pagina è attivo, «Registra partenza» apre una pagina sola: conferma che l'ospite ha lasciato la struttura, scegli se chiedere la pulizia al fornitore abituale con orario e prezzo concordati, a un altro fornitore o saltarla, indica come è stata riscossa l'imposta e premi «Chiudi soggiorno». La casa si dichiara pronta dopo, dalla pagina finale o da Adempimenti."
         ]
       },
       "payments": {

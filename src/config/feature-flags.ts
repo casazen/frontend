@@ -131,7 +131,8 @@ export type FeatureFlagKey =
   | 'ownerMonthlyStatement'
   | 'propertyStartingValues'
   | 'bookingLabels'
-  | 'ownerPortalVisibility';
+  | 'ownerPortalVisibility'
+  | 'checkoutOnePage';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -604,6 +605,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   bookingLabels: false,
   // What the owners see in their portal, chosen by the agency (backend `OwnerPortalVisibility`). Off, they see everything as before.
   ownerPortalVisibility: false,
+  // The check-out on one page, with the cleaning of the usual supplier at its time and price (backend `CheckoutOnePage`). Off, the five steps.
+  checkoutOnePage: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

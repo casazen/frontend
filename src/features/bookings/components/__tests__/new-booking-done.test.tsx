@@ -424,14 +424,13 @@ describe('the payment link', () => {
 
   const withLink = { booking: { paymentLinkUrl: LINK }, values: { paymentArrangement: 'paymentLink' } } as const;
 
-  it('NewBookingDone_LinkSent_SaysSoAndTheLinkItselfIsNotPrintedOnTheScreen', () => {
+  it('NewBookingDone_LinkSent_SaysSoAndShowsTheWholeLink', () => {
     renderDone(withLink);
 
     const payment = screen.getByTestId('booking-done-payment');
     expect(payment).toHaveAttribute('data-state', 'linkSent');
     expect(payment).toHaveTextContent(text('booking.create.done.paymentLink.sent'));
-    expect(document.body).not.toHaveTextContent('secret-token');
-    expect(document.body.innerHTML).not.toContain('secret-token');
+    expect(screen.getByTestId('booking-done-payment-field').textContent).toBe(LINK);
   });
 
   it('NewBookingDone_CopyLink_CopiesTheLinkOfTheCreationAnswer', async () => {
@@ -443,14 +442,13 @@ describe('the payment link', () => {
     expect(await screen.findByTestId('booking-done-payment-copy')).toHaveTextContent(text('booking.create.done.paymentLink.copied'));
   });
 
-  it('NewBookingDone_BrowserWillNotCopy_ShowsTheLinkInAFieldToCopyByHand', async () => {
+  it('NewBookingDone_BrowserWillNotCopy_SaysSoNextToTheLink', async () => {
     vi.mocked(copyTextToClipboard).mockRejectedValue(new Error('denied'));
     renderDone(withLink);
 
     fireEvent.click(screen.getByTestId('booking-done-payment-copy'));
 
-    expect(await screen.findByTestId('booking-done-payment-field')).toHaveValue(LINK);
-    expect(screen.getByTestId('booking-done-payment-fallback')).toHaveTextContent(text('booking.create.done.paymentLink.copyFailed'));
+    expect(await screen.findByTestId('booking-done-payment-fallback')).toHaveTextContent(text('booking.create.done.paymentLink.copyFailed'));
   });
 
   it('NewBookingDone_SendAgain_ReplacesTheLinkAndCopiesTheNewOne', async () => {

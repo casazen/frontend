@@ -120,13 +120,20 @@ Il check-out si apre dalla prenotazione o dalla voce «Chiudi la partenza di {no
 **Non è obbligatorio e nessun passo lo blocca**, ma è il momento in cui indichi come è stata riscossa l'imposta di soggiorno, chiedi le pulizie a un fornitore e dichiari la casa pronta per il prossimo ospite. Se lo salti, queste cose restano da fare: la voce «Chiudi la partenza di {nome}» e quella della casa da dichiarare pronta restano in **Adempimenti › Da chiudere**, e può mancare l'indicazione di come è stata riscossa l'imposta di quel soggiorno.
 
 I passi:
-1. **Soggiorno**: riepilogo di ospite, immobile, date, ospiti (minori compresi), provenienza; spunta «Confermo che gli ospiti sono partiti»; puoi scrivere «Note per il fornitore».
+1. **Soggiorno**: riepilogo di ospite, immobile, date, ospiti (minori compresi), provenienza e partenza registrata (il momento in cui l'hai confermata); spunta «Confermo che gli ospiti sono partiti»; puoi scrivere «Note per il fornitore».
 2. **Alloggiati**: ti dice lo stato della comunicazione. Non blocca il check-out; se manca puoi aprire «Completa i dati degli ospiti» senza uscire.
 3. **Pulizie**: se hai già inviato una richiesta per questo soggiorno la vedi con il suo stato. «Vuoi chiedere le pulizie per questo soggiorno?» con «Sì, invia una richiesta a un fornitore» o «No, salta questo passaggio». Se nel comune non ci sono fornitori attivi, puoi saltare.
 4. **Imposta**: «Come è stata riscossa l'imposta?» (vedi sopra).
-5. **Proprietà pronta**: «La proprietà è pronta per il prossimo ospite?» con «Sì, è pronta» o «Non ancora» e una nota facoltativa.
+5. **Proprietà pronta**: «La proprietà è pronta per il prossimo ospite?» con «Sì, è pronta» o «Non ancora» e una nota facoltativa (al massimo 500 caratteri).
 
 Alla fine premi **«Chiudi soggiorno»**: il soggiorno risulta concluso e la pagina riassume com'è andata, con i collegamenti a ciò che resta da fare. Se rispondi «Non ancora», il soggiorno si chiude lo stesso, ma la casa resta tra gli Adempimenti finché non la dichiari pronta («Dichiara la proprietà pronta»). Con il tuo channel manager collegato il check-out è passato in automatico, ma CasaZen non mostra se è arrivato. «Salva ed esci» conserva quello che hai già risposto.
+
+**Su una pagina sola** (su attivazione, [[per-iniziare#cosa-significa-su-attivazione]]). Le stesse domande stanno in una pagina:
+- **Partenza**: spunta «L'ospite ha lasciato la struttura»; sotto compare quando l'hai confermato.
+- **Pulizie**: se per l'immobile hai un fornitore abituale, la prima risposta è «Richiedi la pulizia a {fornitore}» con l'orario e il prezzo già concordati. Puoi anche scegliere «Richiedi a un altro fornitore» o «Salta le pulizie».
+- **Imposta di soggiorno**: «Incassata in struttura», «Non incassata», «Riscossa online» o «Non dovuta».
+
+A destra (sotto, sul telefono) restano lo stato della comunicazione degli ospiti e il riepilogo del soggiorno. Nessuna risposta che costa denaro è già scelta per te. Premi «Chiudi soggiorno»: la casa si dichiara pronta **dopo**, dalla pagina finale o da **Adempimenti › Da chiudere**.
 
 ### Conservazione e privacy dei dati degli ospiti
 CasaZen tiene i dati degli ospiti per obbligo di legge e li cancella dopo un periodo fisso. I periodi, come li vedi nella scheda dell'ospite (scheda **Privacy**, «Conservazione per categoria di dati»):
