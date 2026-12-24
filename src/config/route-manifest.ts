@@ -84,6 +84,9 @@ export type NavCountKey =
   | 'messages'
   | 'approvals'
   | 'verifications'
+  | 'alloggiati'
+  | 'istat'
+  | 'cin'
   | 'paymentsToCollect'
   | 'guestRequests'
   | 'staffInvoices'
@@ -267,6 +270,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'short-rent',
     requiredPermissions: ['property.read', 'booking.read'],
     navKey: 'nav.compliance',
+    navTabKey: 'nav.complianceOverview',
     navGroup: 'everyday',
     navPlacement: 'primary',
     navOrder: 3.5,
@@ -404,6 +408,10 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     path: '/app/short-rent/reports/tourist-tax',
     context: 'short-rent',
     requiredPermissions: ['payment.read'],
+    navKey: 'nav.touristTax',
+    navParent: '/app/short-rent/compliance',
+    navOrder: 1.4,
+    icon: 'Landmark',
     component: async () => ({ default: (await import('@/features/reports/tourist-tax/tourist-tax-summary-page')).TouristTaxSummaryPage }),
   },
   {
@@ -1067,6 +1075,7 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'short-rent',
     requiredPermissions: ['booking.read'],
     navKey: 'nav.alloggiati',
+    navCount: 'alloggiati',
     navParent: '/app/short-rent/compliance',
     navOrder: 1,
     icon: 'ShieldCheck',
@@ -1078,17 +1087,39 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     path: '/app/short-rent/alloggiati/reports',
     context: 'short-rent',
     requiredPermissions: ['booking.read'],
-    navKey: 'nav.alloggiatiReports',
-    navParent: '/app/short-rent/compliance',
-    navOrder: 1.5,
+    navKey: 'nav.complianceProofs',
+    navParent: '/app/short-rent/alloggiati',
+    navOrder: 1,
     icon: 'ShieldCheck',
     component: async () => ({ default: (await import('@/pages/AlloggiatiPage')).AlloggiatiPage }),
+  },
+  {
+    path: '/app/short-rent/compliance/istat',
+    context: 'short-rent',
+    requiredPermissions: ['booking.read'],
+    navKey: 'nav.istat',
+    navCount: 'istat',
+    navParent: '/app/short-rent/compliance',
+    navOrder: 1.2,
+    icon: 'ShieldCheck',
+    component: async () => ({ default: (await import('@/features/compliance/istat/istat-page')).IstatPage }),
+  },
+  {
+    path: '/app/short-rent/compliance/cantonal',
+    context: 'short-rent',
+    requiredPermissions: ['property.read', 'booking.read'],
+    navKey: 'nav.cantonalNotification',
+    navParent: '/app/short-rent/compliance',
+    navOrder: 2.2,
+    icon: 'ShieldCheck',
+    component: async () => ({ default: (await import('@/features/compliance/cantonal/cantonal-notification-page')).CantonalNotificationPage }),
   },
   {
     path: '/app/short-rent/compliance/cin',
     context: 'short-rent',
     requiredPermissions: ['property.read'],
     navKey: 'nav.cin',
+    navCount: 'cin',
     navParent: '/app/short-rent/compliance',
     navOrder: 2,
     icon: 'ShieldCheck',

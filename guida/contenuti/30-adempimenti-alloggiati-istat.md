@@ -8,14 +8,14 @@ riassunto: La pagina Adempimenti ti dice cosa devi fare per essere in regola: co
 chi: [gestore, amministratore]
 dove: Affitti brevi › Adempimenti
 parole_chiave: [adempimenti, alloggiati web, questura, polizia, schedina, schedine, comunicare ospiti, ISTAT, ROSS1000, scadenza 24 ore, ricevuta, channel manager, il tuo channel manager, invio automatico, credenziali alloggiati, file alloggiati, segna come inviato, attivazione immobile, gestisci con AI, prove, archivio delle prove, Cassetto Compliance, sanzione, sono in regola]
-copre: [/app/short-rent/compliance, /app/short-rent/alloggiati, /app/short-rent/alloggiati/reports, /app/short-rent/compliance/sender, /app/short-rent/properties/:id/activation]
+copre: [/app/short-rent/compliance, /app/short-rent/alloggiati, /app/short-rent/alloggiati/reports, /app/short-rent/compliance/istat, /app/short-rent/compliance/sender, /app/short-rent/properties/:id/activation]
 stato: disponibile
 fonte_codice: [frontend/src/features/compliance/compliance-summary-page.tsx, frontend/src/features/compliance/lib/cockpit-model.ts, frontend/src/features/compliance/lib/compliance-tiers.ts, frontend/src/features/alloggiati/alloggiati-dashboard-page.tsx, frontend/src/features/alloggiati/components/alloggiati-booking-panel.tsx, frontend/src/pages/AlloggiatiPage.tsx, frontend/src/features/compliance/sender-wizard/sender-wizard-model.ts, frontend/src/features/compliance/activation-wizard.tsx, frontend/src/features/compliance/autopilot, frontend/src/features/compliance/lib/istat-coverage-model.ts, frontend/src/features/properties/components/property-institutional-portals.tsx, backend/Casazen.Web/Controllers/AlloggiatiController.cs, backend/Casazen.Web/Controllers/DirectPortalRoutesController.cs, backend/Casazen.Core/Regulatory/AlloggiatiTerms.cs, backend/Casazen.Core/Regulatory/AlloggiatiStatusRules.cs, backend/Casazen.Core/Services/StayAlerts.cs, backend/Casazen.Infrastructure/Services/PropertySenderStore.cs, backend/Casazen.Infrastructure/Services/ComplianceStatusService.cs, backend/docs/runbooks/alloggiati.md, backend/docs/runbooks/compliance-autopilot.md, backend/docs/runbooks/direct-institutional-portals.md]
 ---
 
 ## In breve
 
-Quando sono presenti più stati, seleziona un conteggio per vedere solo le attività corrispondenti. Premi di nuovo lo stesso conteggio per tornare a tutte. «Prove» apre direttamente i file archiviati. Un invio in corso non equivale a una ricevuta. I collegamenti a invii e identificazione dipendono dai tuoi permessi.
+Quando sono presenti più stati, seleziona un conteggio per vedere solo le attività corrispondenti. Premi di nuovo lo stesso conteggio per tornare a tutte. Un invio in corso non equivale a una ricevuta. Le schede in alto portano a **Alloggiati**, **ISTAT**, **Imposta di soggiorno**, **CIN**, **Notifica cantonale** e **Verifiche**, secondo i tuoi permessi.
 **Adempimenti** è la pagina che risponde alla domanda «sono in regola?». Mette in cima le cose con una scadenza di legge (soprattutto la comunicazione degli ospiti alla Questura, **Alloggiati Web**, entro 24 ore dall'arrivo), poi gli immobili da attivare e le cose da chiudere dopo un soggiorno.
 
 **Alloggiati Web: CasaZen non avvisa la Questura da sola.** Raccoglie i dati degli ospiti, controlla che siano completi, prepara il file e ti ricorda la scadenza. A trasmettere è chi hai scelto in «Chi invia»: **tu**, caricando il file sul portale della Questura con le tue credenziali di Alloggiati Web (CasaZen non le crea); oppure **il tuo channel manager** ; oppure **CasaZen**, ma solo dove l'invio diretto è stato attivato. Nessun pulsante «Scarica il file», «Conferma e invia» o «Segna come inviato manualmente» trasmette alla Questura (vedi «Cosa fanno davvero i pulsanti»). Per CasaZen una comunicazione è in regola solo con la **ricevuta** del portale.
@@ -32,9 +32,9 @@ Quando sono presenti più stati, seleziona un conteggio per vedere solo le attiv
 | Invio tramite channel manager | Gli ospiti passano al tuo channel manager , che li invia alla Questura | Scelta in «Chi invia» | gestore, amministratore | Su attivazione | Scegliere chi invia i dati degli ospiti |
 | Invio diretto da CasaZen | CasaZen invia con le credenziali Alloggiati Web dell'immobile | Scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Attivare l'invio diretto |
 | Chi invia (procedura guidata) | Sceglie e verifica chi trasmette i dati degli ospiti | Adempimenti › Alloggiati o scheda immobile | chi può modificare gli immobili | Disponibile | Scegliere chi invia i dati degli ospiti |
-| Archivio delle prove (Report Alloggiati) | Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno | Adempimenti › Report Alloggiati | gestore, amministratore | Disponibile | Caricare una ricevuta o una prova |
-| ISTAT | Ti dice se l'ISTAT della tua Regione parte dal tuo channel manager o va fatto sul portale regionale, e conserva la prova | Adempimenti, procedura «Chi invia», scheda immobile | gestore, amministratore | Disponibile | Comunicare l'ISTAT della tua Regione |
-| ROSS1000 (Lombardia) | Anteprima e invio del movimento giornaliero | Scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Comunicare l'ISTAT della tua Regione |
+| Archivio delle prove | Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno | Adempimenti › Alloggiati › Archivio delle prove | gestore, amministratore | Disponibile | Caricare una ricevuta o una prova |
+| ISTAT | Ti dice se l'ISTAT della tua Regione parte dal tuo channel manager o va fatto sul portale regionale, e conserva la prova di ogni mese | Adempimenti › ISTAT, procedura «Chi invia», scheda immobile | gestore, amministratore | Disponibile | Comunicare l'ISTAT della tua Regione |
+| ROSS1000 (Lombardia) | Anteprima e invio del movimento giornaliero | Adempimenti › ISTAT, scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Comunicare l'ISTAT della tua Regione |
 | Attivazione dell'immobile | Procedura guidata con i requisiti per rendere prenotabile la casa | Scheda immobile › «Wizard attivazione» | chi può modificare gli immobili | Disponibile | Attivare gli adempimenti di un immobile |
 | «Gestisci con AI» | Fa al posto tuo alcune cose pratiche (chiedere i dati agli ospiti, chiudere partenze) | Adempimenti, pulsante in alto | chi può modificare le prenotazioni | Disponibile | Usare «Gestisci con AI» |
 | Avvisi sulle scadenze | E-mail e notifiche prima e dopo la scadenza di Alloggiati Web | Arrivano da sole | gestore, amministratore | Disponibile | Capire gli avvisi |
@@ -42,7 +42,7 @@ Quando sono presenti più stati, seleziona un conteggio per vedere solo le attiv
 ## Come funziona
 
 ### Cosa vedi nella pagina Adempimenti
-Il titolo della pagina è «Sono in regola?». Le voci sono divise in tre livelli:
+La scheda **Panoramica** apre la sezione. In alto i numeri di ciò che scade portano alla scheda dove si risolve: schedine da inviare, schedine rifiutate e, con il semaforo, mesi ISTAT da provare e dichiarazioni dell'imposta. «Configura» apre Impostazioni › Adempimenti e compare a chi amministra l'organizzazione. Sotto, le voci sono divise in tre livelli:
 
 - **Scadenze di legge** («Rischi una sanzione»). Alloggiati Web, i dati degli ospiti che servono per inviarlo, ISTAT, l'imposta di soggiorno di un mese, la notifica agli enti svizzeri e l'invio automatico alla Questura quando va sistemato. Questo livello è sempre in vista e il suo numero compare accanto alla voce di menu «Adempimenti». Se c'è una scadenza, la riga la dice in parole: «Entro oggi», «Entro domani», «Scaduto da 3 giorni».
 - **Per iniziare a lavorare**. Gli immobili da attivare (CIN, documenti, checklist di sicurezza). Finché non sono a posto, queste case non si attivano e non si possono prenotare dal tuo sito.
@@ -92,7 +92,7 @@ Chi trasmette si sceglie **immobile per immobile**, nella procedura «Chi invia�
 | «Scarica il file» (scheda «Documenti» della prenotazione) | Prepara il file con i dati degli ospiti, da caricare sul portale | Non invia nulla e non cambia nessuno stato |
 | «Conferma e invia» (check-in guidato, vedi [[ospiti-checkin]]) | Salva i dati confermati in CasaZen. Se il mittente è il tuo channel manager e la prenotazione è collegata, gli manda gli ospiti | Non avvisa la Questura: lo fa il tuo channel manager, con i suoi tempi. Se il mittente sei tu, non manda niente neanche al tuo channel manager |
 | «Segna come inviato manualmente» | Registra che hai già caricato i dati sul portale, con la data che scegli e il tuo nome utente. Spegne gli avvisi su quel soggiorno e chiude il check-in online dell'ospite (il link non gli viene più mandato) | Non trasmette nulla, non riceve la ricevuta e non rende verde la voce. Da questa schermata non si annulla |
-| «Carica la prova» (Report Alloggiati) | Archivia la ricevuta che hai scaricato dal portale | Non invia nulla |
+| «Carica la prova» (ISTAT e Archivio delle prove) | Archivia la ricevuta che hai scaricato dal portale | Non invia nulla |
 | «Gestisci con AI» | Chiede i dati agli ospiti e chiude le partenze | Non invia nulla ad Alloggiati Web o all'ISTAT |
 | Check-in online dell'ospite | L'ospite compila i suoi dati | Non comunica nulla alla Questura |
 
@@ -119,13 +119,13 @@ Quello che fa CasaZen:
 - Per ogni immobile ti dice **se il tuo channel manager invia l'ISTAT della tua Regione**: «copre», «non copre» oppure «da verificare». Dice «copre» o «non copre» solo quando lo staff di CasaZen ha controllato la Regione; altrimenti scrive «da verificare» e non promette niente.
 - Ti mostra il **portale della Regione** e la **scadenza** del flusso: un giorno del mese successivo, ogni giorno, oppure «da verificare». Le scadenze e i portali regionali li leggi nell'avviso ISTAT della scheda dell'immobile e nella procedura «Chi invia»: CasaZen non ne inventa.
 - Ti indica il passo successivo: collegare l'ISTAT nel pannello del tuo channel manager, aprire la guida del portale regionale, oppure chiedere aiuto all'assistenza.
-- Tra gli adempimenti compare «Carica la prova ISTAT di {mese}»: serve la **prova** (la ricevuta del portale) caricata nell'archivio delle prove. La voce compare **solo per le Regioni di cui CasaZen conosce il giorno di scadenza** e solo per i mesi con soggiorni; è verde con la prova caricata, diventa rossa dopo la scadenza se la prova manca.
+- Tra gli adempimenti compare «Carica la prova ISTAT di {mese}»: serve la **prova** (la ricevuta del portale), che carichi nella scheda **ISTAT**. La voce compare **solo per le Regioni di cui CasaZen conosce il giorno di scadenza** e solo per i mesi con soggiorni; è verde con la prova caricata, diventa rossa dopo la scadenza se la prova manca.
 
 **Se non vedi la voce ISTAT** non vuol dire che l'ISTAT non sia dovuto: vuol dire che CasaZen non conosce la scadenza della tua Regione. Apri la scheda dell'immobile, leggi l'avviso ISTAT e controlla sul portale della tua Regione se devi comunicare e quando. CasaZen non decide per te se sei obbligato.
 
 In «Chi invia» c'è anche il campo facoltativo **Credenziali ISTAT** (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del tuo channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
 
-**ROSS1000 Lombardia** (su attivazione): nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
+**ROSS1000 Lombardia** (su attivazione, per gli immobili in provincia di Como): in **Adempimenti › ISTAT** e nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
 
 ### «Gestisci con AI»: cosa fa e cosa non fa mai
 Il pulsante «Gestisci con AI» compare in alto nella pagina Adempimenti quando ci sono soggiorni su cui può lavorare (serve il permesso di modificare le prenotazioni). Ti mostra un piano in tre gruppi (**Faccio io**, **Aspetto**, **Resta a te**) e parte solo quando premi «Avvia».
@@ -167,13 +167,13 @@ Un immobile in attesa non si può prenotare dal sito. La procedura guidata ha qu
 ### Comunicare gli ospiti alla Questura (Alloggiati Web)
 **Ti serve:** il permesso di leggere i dati degli ospiti (per scaricare il file) e quello di inviare i dati degli ospiti (per registrare l'invio); le credenziali di Alloggiati Web rilasciate dalla Questura; i dati completi di tutti gli ospiti, minori compresi, e il documento dell'ospite singolo, del capofamiglia o del capogruppo; un **computer**, perché il file si scarica e poi si carica sul portale (da telefono è scomodo).
 
-1. Apri **Affitti brevi › Adempimenti › Alloggiati**: l'elenco mette in cima gli errori, poi i soggiorni «Da inviare manualmente».
-2. Premi «Prepara i dati» sulla riga: si apre la prenotazione, scheda **Documenti**, sezione «Alloggiati Web».
+1. Apri **Affitti brevi › Adempimenti › Alloggiati**: le schedine da inviare sono divise per giorno di arrivo; sotto trovi quelle da correggere e quelle già inviate. I pulsanti «Da inviare», «Da correggere», «Inviate» e «Tutte» restringono l'elenco; in «Filtri» scegli immobile e periodo.
+2. Premi «Apri» sulla riga («Correggi» se è stata rifiutata): si apre la prenotazione, scheda **Documenti**, sezione «Alloggiati Web».
 3. Controlla le schede degli ospiti: ogni scheda mostra «Completo», «N dati mancanti» oppure «Codici da completare». Se manca qualcosa, vedi «Completare i dati degli ospiti».
 4. Premi «Scarica il file». È disponibile solo se i dati e i codici ufficiali sono completi e il soggiorno non supera 30 notti. Scaricarlo **non invia nulla**.
 5. Sul portale Alloggiati Web della Questura apri il menu **File**, scegli il file, premi «Elabora» e controlla le righe corrette, poi «Prosegui». Se usi il profilo «Gestione Appartamenti» (quello del portale per chi gestisce appartamenti), scegli prima l'appartamento sul portale. Con «Prosegui» la comunicazione è fatta: il portale accetta solo arrivi di oggi o di ieri.
 6. Torna in CasaZen e premi «Segna come inviato manualmente». Scegli la data di invio sul portale (da quella di arrivo a oggi), spunta la conferma e premi «Conferma invio». Prima di confermare la finestra ti dice che cosa succede: CasaZen smette di avvisarti su quel soggiorno e considera concluso il check-in online dell'ospite (il link non gli viene più mandato).
-7. Il giorno dopo scarica dal portale la **ricevuta**: è pronta dal giorno dopo l'invio e resta scaricabile per 30 giorni. Caricala in **Report Alloggiati** (vedi «Caricare una ricevuta o una prova»). Finché non lo fai la voce non diventa verde.
+7. Il giorno dopo scarica dal portale la **ricevuta**: è pronta dal giorno dopo l'invio e resta scaricabile per 30 giorni. Caricala nell'**Archivio delle prove** (vedi «Caricare una ricevuta o una prova»). Finché non lo fai la voce non diventa verde.
 
 > **Attenzione:** premi «Segna come inviato manualmente» solo **dopo** aver caricato il file sul portale e controllato che le righe siano corrette. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno, considera concluso il check-in online dell'ospite (il link non gli viene più mandato) e non controlla che l'invio sia avvenuto. Da questa schermata la dichiarazione non si annulla.
 
@@ -240,7 +240,7 @@ Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio i
 
 > **Attenzione (su attivazione):** quando CasaZen ha la ricevuta di un giorno, cancella le **foto dei documenti degli ospiti** dei soggiorni che quella ricevuta mette in regola. Non si può annullare. I dati degli ospiti restano. Carica la ricevuta solo quando sei pronto a perdere le foto.
 
-1. Apri **Affitti brevi › Adempimenti › Report Alloggiati** («Archivio delle prove»).
+1. Apri **Affitti brevi › Adempimenti › Alloggiati** e premi **Archivio delle prove** nel riquadro «Ricevute giornaliere», dove scarichi anche le ultime ricevute.
 2. Premi «Carica una prova».
 3. In «Cosa dimostra» scegli: «Ricevuta Alloggiati Web», «Prova ISTAT», «Dichiarazione dell'imposta di soggiorno» o «Pagamento dell'imposta di soggiorno».
 4. Scegli l'immobile e il giorno (o il mese). Per una ricevuta Alloggiati vedi quanti soggiorni diventano in regola. Se usi un solo account del portale per più immobili, la ricevuta del giorno li comprende: spunta quelli che copre (tutti devono essere in Italia).
@@ -254,10 +254,10 @@ Nel **Riepilogo** le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in 
 
 ### Comunicare l'ISTAT della tua Regione
 **Ti serve:** sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il tuo channel manager, se lo copre); la ricevuta del portale da caricare.
-1. Apri **Adempimenti** e premi «Carica la prova» sulla voce ISTAT del mese, oppure apri la scheda immobile (così leggi l'avviso anche se la voce non c'è).
-2. Leggi l'avviso: dice se il tuo channel manager invia l'ISTAT della tua Regione, qual è il portale regionale e quando scade.
+1. Apri **Adempimenti › ISTAT** e scegli il mese: per ogni immobile vedi se la prova è archiviata, manca o è da verificare. I mesi ancora da provare hanno un pulsante accanto al mese.
+2. Scegli l'immobile in «Filtri» o apri la sua scheda e leggi l'avviso: dice se il tuo channel manager invia l'ISTAT della tua Regione, qual è il portale regionale e quando scade.
 3. Se è coperto: collega l'ISTAT nel pannello del tuo channel manager (passo guidato). Se non lo è: apri la guida del portale regionale e fai l'invio lì.
-4. Quando hai la ricevuta, caricala in **Report Alloggiati** come «Prova ISTAT» (vedi sopra). CasaZen non controlla il contenuto: conta che l'hai caricata tu.
+4. Quando hai la ricevuta, premi «Carica la prova» sulla riga dell'immobile. CasaZen non controlla il contenuto: conta che l'hai caricata tu.
 
 ### Usare «Gestisci con AI»
 1. Apri **Adempimenti** e premi «Gestisci con AI».
@@ -283,7 +283,7 @@ Se resta qualcosa di consigliato (per esempio la checklist di sicurezza o i docu
 3. Dalle 00:00 del giorno di arrivo la comunicazione passa a «Da inviare manualmente» e compare tra le **Scadenze di legge**.
 4. Tu scarichi il file e lo carichi sul portale della Questura, entro 24 ore dall'arrivo (6 ore se il soggiorno è di una notte o meno).
 5. Registri l'invio con «Segna come inviato manualmente»: la comunicazione diventa «Inviato manualmente».
-6. Il giorno dopo scarichi la ricevuta dal portale e la carichi in **Report Alloggiati**: ora CasaZen ha la prova.
+6. Il giorno dopo scarichi la ricevuta dal portale e la carichi nell'**Archivio delle prove**: ora CasaZen ha la prova.
 
 ### Flusso: dall'arrivo alla ricevuta (con il tuo channel manager)
 1. Dati degli ospiti completi e, se previsto, identità verificata ([[cin-identificazione-ticino#identificazione-degli-ospiti]]).
@@ -318,7 +318,7 @@ Di norma no. Prepara i dati e il file, ti ricorda la scadenza e, se l'immobile �
 Le rilascia la Questura: CasaZen non le crea e non può chiederle per te. Chiedile prima del primo ospite. Senza le credenziali non puoi caricare il file sul portale. Se il tuo channel manager invia per te, le credenziali nel suo pannello servono a lui; in CasaZen le salvi solo se vuoi le ricevute automatiche.
 
 ### Ho inviato dal portale ma la voce non diventa verde. Perché?
-Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in **Report Alloggiati**: la voce si chiude.
+Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in **Archivio delle prove**: la voce si chiude.
 
 ### Quanto tempo ho per comunicare gli ospiti?
 24 ore dall'arrivo, 6 ore se il soggiorno non supera le 24 ore (CasaZen applica le 6 ore ai soggiorni di una notte o meno). Il portale accetta solo arrivi di oggi o di ieri: per stare tranquillo invia il giorno stesso dell'arrivo.

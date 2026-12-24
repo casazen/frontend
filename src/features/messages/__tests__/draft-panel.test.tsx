@@ -181,6 +181,43 @@ describe('the draft of the assistant in the conversation (E05/F05/US04/T01)', ()
     });
   });
 
+  describe('the way to the settings of the assistant', () => {
+    const CONFIGURE = 'Configura l’assistente';
+
+    it('draftPanel_AdministratorOfTheOrganization_LinksToTheAssistantOfTheProperty', async () => {
+      grants.permissions.add('org.billing.admin');
+      renderPanel();
+
+      expect(await screen.findByRole('link', { name: CONFIGURE })).toHaveAttribute('href', '/app/short-rent/settings/assistant?tab=properties&propertyId=p1');
+      expect(screen.getByTestId('assistant-draft-configure')).toHaveTextContent('La risposta non è corretta?');
+    });
+
+    it('draftPanel_DraftWithoutAProperty_LinksToTheRulesOfTheOrganization', async () => {
+      grants.permissions.add('org.billing.admin');
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([item({ propertyId: null })]);
+      renderPanel();
+
+      expect(await screen.findByRole('link', { name: CONFIGURE })).toHaveAttribute('href', '/app/short-rent/settings/assistant');
+    });
+
+    it('draftPanel_WhoCannotOpenTheSettings_SeesNoLink', async () => {
+      renderPanel();
+
+      await screen.findByTestId('assistant-draft-text');
+      expect(screen.queryByRole('link', { name: CONFIGURE })).not.toBeInTheDocument();
+    });
+
+    it('draftPanel_LocalPortalDraft_HasNoLinkToTheAssistant', async () => {
+      grants.permissions.add('org.billing.admin');
+      const threadKey = 'direct:6f1c9a52-1111-4222-8333-944455556666';
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([item({ threadKey, contentVersion: 'portal-local-v1' })]);
+      renderPanel({ portal: true, threadKey });
+
+      await screen.findByTestId('assistant-draft-text');
+      expect(screen.queryByRole('link', { name: CONFIGURE })).not.toBeInTheDocument();
+    });
+  });
+
   describe('approving', () => {
     it('draftPanel_Approve_SendsOnceAndEveryButtonWaitsWhileItGoesOn', async () => {
       const pending = deferred<ApprovalQueueItem>();

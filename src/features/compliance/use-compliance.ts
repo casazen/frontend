@@ -14,6 +14,7 @@ import {
 } from '@/api/compliance.api';
 import { summarizeLights } from '@/features/compliance/lib/compliance-light';
 import { fineCount } from '@/features/compliance/lib/compliance-tiers';
+import { sectionCountsOf, type ComplianceSectionCounts } from '@/features/compliance/lib/section-counts';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import type {
   CheckoutWizardCompleteCommand,
@@ -117,6 +118,11 @@ function useCountedSummary(enabled: boolean) {
 export function useComplianceFineCount(enabled: boolean): number | undefined {
   const query = useCountedSummary(enabled);
   return enabled && query.data && typeof query.data === 'object' ? fineCount(query.data) : undefined;
+}
+
+export function useComplianceSectionCounts(enabled: boolean): ComplianceSectionCounts | undefined {
+  const query = useCountedSummary(enabled);
+  return enabled && query.data && typeof query.data === 'object' ? sectionCountsOf(query.data) : undefined;
 }
 
 /**

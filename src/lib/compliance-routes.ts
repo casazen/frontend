@@ -112,11 +112,11 @@ export const COMPLIANCE_ACTION_TARGETS: Record<ComplianceCockpitAction, Complian
     route: { path: '/app/short-rent/bookings/:id', tab: 'alloggiati' },
     write: 'booking.write',
   },
-  // The proof of an ISTAT period and the tax of a month: the archive of the proofs, opened on the kind, the property and the month. The archive lets only who may submit the Alloggiati upload a proof
+  // The proof of an ISTAT period opens the ISTAT tab, the tax of a month the archive of the proofs, on the property and the month. They let only who may submit the Alloggiati upload a proof
   // (`alloggiati.submit`, the page itself asks it): whoever may only read the bookings is led to the page and told "Apri", never asked to upload what the page will not let them.
   UploadIstatProof: {
     target: 'property',
-    route: { path: '/app/short-rent/alloggiati/reports', query: { kind: 'IstatProof', property: true, period: true, upload: true } },
+    route: { path: '/app/short-rent/compliance/istat', query: { property: true, period: true, upload: true } },
     write: 'alloggiati.submit',
   },
   // The rate is the municipality's of the property: its page opens with the form of the rate, the same as in the guided check-in of a stay.

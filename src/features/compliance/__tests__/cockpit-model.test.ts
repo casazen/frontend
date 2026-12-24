@@ -448,8 +448,8 @@ describe('buildCockpit and the traffic light (NF-52)', () => {
       expect.arrayContaining(['Carica la prova ISTAT di agosto 2026: Casa Como', 'Carica la prova ISTAT di settembre 2026: Casa Como']),
     );
     expect(model.fine.rows.map((row) => row.to).sort()).toEqual([
-      '/app/short-rent/alloggiati/reports?kind=IstatProof&property=p1&period=2026-08&upload=1',
-      '/app/short-rent/alloggiati/reports?kind=IstatProof&property=p1&period=2026-09&upload=1',
+      '/app/short-rent/compliance/istat?property=p1&period=2026-08&upload=1',
+      '/app/short-rent/compliance/istat?property=p1&period=2026-09&upload=1',
     ]);
   });
 
