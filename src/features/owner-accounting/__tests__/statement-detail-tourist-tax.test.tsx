@@ -98,7 +98,7 @@ describe('the tourist tax box of the statement shows the amounts the server carr
 
     const groups = await screen.findByTestId('statement-groups');
     const cell = (key: string) => plain(within(groups).getByTestId(`statement-group-${key}`).textContent ?? '');
-    const euro = (amount: number) => plain(new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(amount));
+    const euro = (amount: number) => plain(new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: 'always' }).format(amount));
     expect(cell('stays')).toContain(euro(1000));
     expect(cell('period')).toContain(euro(1000));
     expect(cell('net')).toContain(euro(800));

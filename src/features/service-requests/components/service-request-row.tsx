@@ -2,11 +2,15 @@ import { useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { Check } from 'lucide-react';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
-import { requestTitle } from '@/features/supplier/requests/request-model';
+import { requestTitle, requestWhen } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { cn } from '@/lib/utils';
+import { formatWorkDuration } from '@/lib/work-duration';
 import { formatRomeDateTime, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { useMarkLongRentServiceRequestPaid, useMarkServiceRequestPaid } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestContextKey } from '@/types/service-request';
@@ -36,6 +40,8 @@ export interface ServiceRequestRowProps {
   showProperty: boolean;
   canManage: boolean;
   compact?: boolean;
+  /** Among the cards of a booking: what and when on the first line, who does it on the second. */
+  inStay?: boolean;
   onOpenDetail: (request: ServiceRequest, event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -59,7 +65,7 @@ function byText(actor: string | null, t: TFunction): string | null {
   return actor === 'Host' || actor === 'Supplier' || actor === 'System' ? t(`serviceRequest.list.by.${actor}`) : null;
 }
 
-export function ServiceRequestRow({ request, requests, context, showStay, showProperty, canManage, compact = false, onOpenDetail }: ServiceRequestRowProps) {
+export function ServiceRequestRow({ request, requests, context, showStay, showProperty, canManage, compact = false, inStay = false, onOpenDetail }: ServiceRequestRowProps) {
   const { t, i18n } = useTranslation();
   const markStayPaid = useMarkServiceRequestPaid();
   const markLongRentPaid = useMarkLongRentServiceRequestPaid();
@@ -78,6 +84,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
       ? 'serviceAuthorization.title'
       : WAITING_HINT_KEYS[request.status];
 
+  const stayWhen = requestWhen(request, i18n.language);
   const when = whenText(request, i18n.language, t);
   const whenLine = [when.day, when.time].filter(Boolean).join(' · ');
   const step = lastStep(request);
@@ -91,10 +98,10 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
   const cancellation = request.status === 'Annullato' ? cancellationReasonOf(request, t) : null;
 
   return (
-    <li className="py-3" data-testid={`service-request-${request.id}`}>
+    <li className={inStay ? 'py-2 first:pt-0 last:pb-0' : 'py-3'} data-testid={`service-request-${request.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 flex-1 basis-52 items-start gap-3">
-          <CategoryMark category={request.category} className="mt-1.5 size-8 rounded-lg" />
+          <CategoryMark category={request.category} className={cn('size-8 rounded-lg', inStay ? 'mt-1 md:hidden' : 'mt-1.5')} />
           <div className="min-w-0 flex-1 space-y-1">
             <Link
               to={context === 'long-rent' ? longRentRequestPath(request.id) : interventionPath(request.id)}
@@ -102,10 +109,21 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
               className={OPEN}
               data-testid={`service-request-open-${request.id}`}
             >
-              {automated && <span className="mb-1 text-xs font-medium text-muted-foreground" data-testid="automatic-cleaning">
+              {inStay ? (
+                <>
+                  <span className="block break-words text-sm">
+                    <span className="font-semibold group-hover/open:underline">{requestTitle(request, t)}</span>
+                    {stayWhen.day ? ` · ${[stayWhen.day, stayWhen.time && request.scheduledStart ? formatRomeDateTime(request.scheduledStart, i18n.language, { hour: '2-digit', minute: '2-digit' }) : null].filter(Boolean).join(', ')}` : null}
+                  </span>
+                  <span className="block break-words text-[0.8125rem] text-foreground/70">
+                    {[supplier, stayWhen.minutes ? formatWorkDuration(stayWhen.minutes, t) : null, closed ? closing : stayWhen.day ? null : t('serviceRequest.list.noTime'), automated ? t('workQueue.fromRoutine') : null].filter(Boolean).join(' · ')}
+                  </span>
+                </>
+              ) : null}
+              {automated && !inStay && <span className="mb-1 text-xs font-medium text-muted-foreground" data-testid="automatic-cleaning">
                 {t('booking.automaticCleaning')}
               </span>}
-              <span className="block break-words">
+              {inStay ? null : <span className="block break-words">
                 <span className="font-semibold group-hover/open:underline">{requestTitle(request, t)}</span>
                 {supplier ? (
                   <span className="text-foreground/70">
@@ -113,8 +131,8 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
                     <Monogram name={supplier} className="inline-flex size-5 rounded-full align-text-bottom text-[0.55rem]" /> {supplier}
                   </span>
                 ) : null}
-              </span>
-              {propertyName || placeless || detail ? (
+              </span>}
+              {!inStay && (propertyName || placeless || detail) ? (
                 <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
                   {propertyName && request.propertyId ? <PropertyNameWithThumb name={propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" /> : null}
                   {placeless ? <span className="min-w-0 break-words" data-testid={`service-request-no-property-${request.id}`}>{placeless}</span> : null}
@@ -195,7 +213,9 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
           </div>
         </div>
 
-        <StatusBadge kind="request" status={request.status} className="shrink-0" />
+        {inStay && request.category === 'cleaning' && request.status === 'PresoInCarico'
+          ? <StatusPill tone="success" icon={Check} className="shrink-0 max-md:ms-11">{t('serviceRequest.list.cleaningAssigned')}</StatusPill>
+          : <StatusBadge kind="request" status={request.status} className="shrink-0" />}
       </div>
 
       {confirmingPaid && request.status === 'Completato' && !request.requiresPrepayment && request.paymentMode === 'Manual' ? (

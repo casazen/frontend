@@ -13,6 +13,8 @@ import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { getManifestCrumbs, type PageCrumb } from '@/lib/page-crumbs';
+import { withListReturn } from '@/lib/list-return';
+import { cn } from '@/lib/utils';
 import { useAppShell } from './app-shell-context';
 import { NavSectionTabs } from './nav-section-tabs';
 import { NavIcon } from './nav-icon';
@@ -24,8 +26,12 @@ import {
   type PageHeaderAction,
   type PageHeaderMenuItem,
 } from './page-header-actions';
-import { StaffPhoneBar } from './staff-phone-bar';
-import { useStaffPhoneBar } from './use-staff-phone-bar';
+import { PhoneTitleBar } from './phone-title-bar';
+import { isPropertiesSection } from './properties-section';
+import { usePhoneTitleBar } from './use-phone-title-bar';
+
+/** «…» as small as the buttons beside it; on a phone it goes up beside the link back, out of the card of the title. */
+const HEAD_CARD_MENU = 'md:h-9! md:w-9! md:bg-card max-md:absolute max-md:right-0 max-md:top-0 max-md:border-0 max-md:bg-transparent';
 
 interface PageHeaderProps {
   title: string;
@@ -154,7 +160,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
   const { pathname } = useLocation();
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
-  const phoneBar = useStaffPhoneBar();
+  const phoneBar = usePhoneTitleBar();
 
   const agencyLayout = useContext(AgencySettingsLayoutContext);
   let trail: PageCrumb[] = [];
@@ -173,22 +179,24 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
     trail = crumbs;
   }
 
-  const area: PageCrumb | null = shell
+  const staff = shell?.contextKey === 'admin';
+  const properties = shell !== null && isPropertiesSection(pathname);
+  const area: PageCrumb | null = shell && !properties
     ? { label: t(getArea(shell.contextKey).nameKey), to: getDefaultRoute(shell.contextKey) }
     : null;
   // The staff boards start the trail from the page above, inside the settings too: the menu already says «Console staff».
-  const staffTrail = shell?.contextKey === 'admin' && Array.isArray(crumbs);
+  const staffTrail = staff && Array.isArray(crumbs);
   const items = staffTrail ? trail : agencyLayout || trail.length === 0 ? [] : area ? [area, ...trail] : trail;
   const back = items
     .slice(0, -1)
     .reverse()
     .find((item) => item.to);
 
-  if (phoneBar) {
+  if (phoneBar && staff) {
     const parent = Array.isArray(crumbs) ? crumbs.slice(0, -1).reverse().find((item) => item.to)?.to : agencyLayout ? STAFF_SETTINGS_PATH : STAFF_BACK_TO_HOME.has(pathname) ? '/app/admin' : undefined;
     return (
       <>
-        <StaffPhoneBar
+        <PhoneTitleBar
           bar={phoneBar}
           title={title}
           back={parent}
@@ -204,23 +212,37 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
     );
   }
 
+  const titleInBar = phoneBar !== null;
   const hasActions = Boolean(action) || Boolean(secondary?.length) || primary !== undefined;
 
   return (
-    <div className="workspace-page-heading flex flex-col gap-2" data-testid="page-header">
+    <div className={cn('workspace-page-heading flex flex-col gap-2', properties && 'md:gap-5', titleInBar && !titleAside && !description && !status && 'contents', titleAside && 'max-md:relative max-md:gap-1')} data-testid="page-header">
+      {phoneBar ? (
+        <PhoneTitleBar
+          bar={phoneBar}
+          title={title}
+          back={back?.to ? { to: withListReturn(back.to), label: t('pageHeader.backTo', { name: back.label }) } : undefined}
+          actions={<>{phoneActions}{secondary?.length ? <PageHeaderMenu items={secondary} className="border-0 bg-transparent" /> : null}</>}
+        />
+      ) : null}
       {items.length > 0 && (
         <div className="hidden items-center gap-2 md:flex">
-          {shell && !Icon && !media && !staffTrail && (
+          {shell && !Icon && !media && !staffTrail && !properties && (
             <span className="cz-icon-tile workspace-page-icon" aria-hidden="true">
               <NavIcon name={getManifestEntry(pathname)?.icon ?? getArea(shell.contextKey).icon} className="size-4" />
             </span>
           )}
-          <PageCrumbs items={items} />
+          <PageCrumbs items={items} underlined={properties} />
         </div>
       )}
-      {back?.to ? <BackLink to={back.to} label={back.label} /> : null}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex min-w-0 grow basis-56 items-start gap-3 sm:gap-4">
+      {back?.to && !titleInBar ? <BackLink to={back.to} label={back.label} /> : null}
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-x-4 gap-y-3',
+          titleAside && 'md:items-end max-md:flex-col max-md:items-stretch max-md:gap-1 max-md:rounded-[10px] max-md:border max-md:bg-card max-md:px-3.5 max-md:py-3',
+        )}
+      >
+        <div className={cn('flex min-w-0 grow basis-56 items-start gap-3 sm:gap-4', titleAside && 'max-md:basis-auto')}>
           {media ? (
             <span aria-hidden="true" className="flex shrink-0" data-testid="page-header-media">
               {media}
@@ -232,11 +254,13 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
           ) : null}
           <div className="min-w-0">
             {titleAside ? (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h1 className="workspace-title">{title}</h1>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-md:gap-x-1.5 max-md:gap-y-1">
+                {titleInBar
+                  ? <p className="text-base font-semibold">{title}</p>
+                  : <h1 className="workspace-title max-md:font-sans max-md:text-base max-md:font-semibold max-md:tracking-normal max-md:text-foreground">{title}</h1>}
                 {titleAside}
               </div>
-            ) : (
+            ) : titleInBar ? null : (
               <h1 className="workspace-title">{title}</h1>
             )}
             {status ? (
@@ -245,7 +269,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
                 {description ? <p className="workspace-description mt-0">{description}</p> : null}
               </div>
             ) : description ? (
-              <p className="workspace-description">{description}</p>
+              <p className={cn('workspace-description', titleAside && 'max-md:text-[0.8125rem]')}>{description}</p>
             ) : null}
           </div>
         </div>
@@ -260,7 +284,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
               </>
             ) : (
               <>
-                {secondary?.length ? <PageHeaderMenu items={secondary} /> : null}
+                {secondary?.length && !titleInBar ? <PageHeaderMenu items={secondary} className={titleAside ? HEAD_CARD_MENU : undefined} /> : null}
                 {primary ? <PageHeaderPrimary action={primary} mode={mobilePrimary} /> : null}
               </>
             )}

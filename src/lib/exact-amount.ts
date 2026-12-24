@@ -9,7 +9,7 @@ export function exactNumberFormat(language: string, currency: string | null): In
   const known = AMOUNT_FORMATS.get(key);
   if (known) return known;
   const options: Intl.NumberFormatOptions = currency
-    ? { style: 'currency', currency: currency.toUpperCase(), maximumFractionDigits: MAX_FRACTION_DIGITS }
+    ? { style: 'currency', currency: currency.toUpperCase(), maximumFractionDigits: MAX_FRACTION_DIGITS, useGrouping: 'always' }
     : { maximumFractionDigits: MAX_FRACTION_DIGITS };
   let format: Intl.NumberFormat;
   try {

@@ -19,7 +19,7 @@ import type { PropertyStatus } from '@/lib/status-dictionary';
 import type { PropertyDetailDto } from '@/types';
 import { isActivationStep, nextStepOf } from '../lib/property-sheet';
 import { PROPERTIES_PATH, propertyWizardPath, propertyCalendarPath, propertyTabPath } from '../properties-paths';
-import { OverviewCard, OverviewRow } from '@/components/shared/overview-card';
+import { OverviewCard, OverviewRow, QUIET_ACTION } from '@/components/shared/overview-card';
 
 interface PropertyNextStepProps {
   property: PropertyDetailDto;
@@ -37,6 +37,9 @@ interface StepView {
   hostTurn?: boolean;
   action: CalmAction;
 }
+
+const WIDE = 'h-9 min-h-9 pointer-coarse:min-h-11 max-md:w-full';
+const QUIET_WIDE = `${WIDE} ${QUIET_ACTION}`;
 
 const inOneLine = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ');
 
@@ -108,7 +111,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
           action: { label: t('property.photos.add'), href: propertyTabPath(property.id, 'photos'), testId: 'property-next-photos' },
         };
       case 'allInOrder': {
-        const arrival = property.bookingsSummary.nextCheckIn ? formatStayDate(stayDateOf(property.bookingsSummary.nextCheckIn), language) : '';
+        const arrival = property.bookingsSummary.nextCheckIn ? formatStayDate(stayDateOf(property.bookingsSummary.nextCheckIn), language, { day: '2-digit', month: '2-digit' }) : '';
         return {
           title: t('property.next.allInOrder.title'),
           detail: arrival ? t('property.next.allInOrder.nextArrival', { date: arrival }) : t('status.property.Active.explain'),
@@ -129,7 +132,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
     <OverviewCard title={t('property.next.heading')} data-testid="property-next-step" data-next-step={showStep ? kind : pending.length > 0 ? 'compliance' : lightsFailed ? 'complianceUnavailable' : 'loading'}>
       {showStep ? (
         <OverviewRow title={view.title} detail={inOneLine(view.hostTurn && t('property.next.whoHost'), view.detail)}>
-          <CalmActionButton action={view.action} size="sm" variant={kind === 'allInOrder' ? 'ghost' : 'ink'} />
+          <CalmActionButton action={view.action} size="sm" variant={kind === 'allInOrder' ? 'ghost' : 'ink'} className={kind === 'allInOrder' ? QUIET_WIDE : WIDE} />
         </OverviewRow>
       ) : null}
       {readingLights ? (
@@ -143,6 +146,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
           <CalmActionButton
             size="sm"
             variant="ghost"
+            className={QUIET_WIDE}
             action={{ label: t('shared.errorState.retry'), onClick: () => void lights.refetch(), loading: lights.isFetching, testId: 'property-next-step-retry' }}
           />
         </OverviewRow>
@@ -162,7 +166,7 @@ function ComplianceRow({ lines, propertyName }: { lines: ComplianceLine[]; prope
   if (lines.length > 1) {
     return (
       <OverviewRow title={t('property.next.compliance.several', { count: lines.length })} detail={t('property.next.compliance.where')} data-testid="property-next-compliance-row">
-        <CalmActionButton action={toCockpit} size="sm" variant="ghost" />
+        <CalmActionButton action={toCockpit} size="sm" variant="ghost" className={QUIET_WIDE} />
       </OverviewRow>
     );
   }
@@ -183,6 +187,7 @@ function ComplianceRow({ lines, propertyName }: { lines: ComplianceLine[]; prope
         action={route && opens ? { label: t('property.next.compliance.open'), href: route, testId: 'property-next-compliance' } : toCockpit}
         size="sm"
         variant="ghost"
+        className={QUIET_WIDE}
       />
     </OverviewRow>
   );

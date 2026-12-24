@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { messageHubApi } from '@/api/message-hub.api';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -16,14 +16,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useOnlineStatus } from '@/hooks/use-online-status';
-import { usePageVisible } from '@/hooks/use-page-visible';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { WhatsAppContextPanel } from './components/whatsapp-context-panel';
 import { withListReturn } from '@/lib/list-return';
 import { MESSAGES_PATH } from '@/lib/message-hub-routes';
-import { useMarkHubThreadRead, useMessageThread, useSendHubReply } from '@/queries/use-message-thread';
 import { useProperties } from '@/queries/use-properties';
 import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
@@ -35,20 +33,12 @@ import { GuestAvatar } from './components/guest-avatar';
 import { InboxPane } from './components/inbox-pane';
 import { MessageBubble, type BubbleActions } from './components/message-bubble';
 import { ReplyComposer } from './components/reply-composer';
+import { cannotReplyKey } from './lib/cannot-reply';
 import { guestProfilePath } from './lib/guest-profile';
 import { isReviewThreadKey } from './lib/review-model';
-import { buildThreadItems, resendKeyOf, resentMessageIds, type HubThreadItem } from './lib/thread-items';
+import type { HubThreadItem } from './lib/thread-items';
+import { useThreadConversation } from './lib/use-thread-conversation';
 import { ReviewThreadView } from './review-thread-page';
-
-function cannotReplyKey(reason: string | null | undefined): string {
-  if (reason === 'mapping_not_confirmed') return 'messages.actions.mappingNotConfirmed';
-  if (reason === 'whatsapp_window_closed') return 'messages.whatsApp.windowClosed';
-  if (reason === 'whatsapp_disconnected') return 'messages.whatsApp.disconnected';
-  if (reason === 'thread_closed') return 'messages.actions.threadClosed';
-  // The chat of the listing is not in the license of the channel manager yet: a reply would be refused, so the box says it instead of failing (E23/F01/US01/T03).
-  if (reason === 'chat_not_licensed') return 'messages.actions.chatNotLicensed';
-  return 'messages.actions.cannotReply';
-}
 
 function ThreadSkeleton({ label }: { label: string }) {
   return (
@@ -190,18 +180,8 @@ function ThreadView({ threadKey }: { threadKey: string }) {
   const { search } = useLocation();
   const navigate = useNavigate();
   const canWrite = hasPermission('short-rent', 'booking.write');
-  const visible = usePageVisible();
   const withList = useMediaQuery(FROM_DESKTOP_QUERY);
   const laptop = useMediaQuery('(width >= 80rem)');
-  const thread = useMessageThread(threadKey);
-  const { mutate: markAsRead } = useMarkHubThreadRead(threadKey);
-  const { pending, send, retry, discard } = useSendHubReply(threadKey);
-  const [draft, setDraft] = useState('');
-  const [resent, setResent] = useState<ReadonlySet<string>>(() => new Set());
-  const data = thread.data;
-  // A refused message offered again loses its «Riprova» at once (`resent`, this page) and for good (a later message of the host with the
-  // same text: the conversation opened again lists it), and the key of the send is made from the message: a second click, from this page
-  // or from another one, never writes it twice.
   const [earlier, setEarlier] = useState<MessageHubMessage[]>([]);
   const [historyComplete, setHistoryComplete] = useState(false);
   const history = useMutation({
@@ -211,45 +191,8 @@ function ThreadView({ threadKey }: { threadKey: string }) {
       else setEarlier(previous => [...page, ...previous]);
     },
   });
-  const messages = useMemo(() => {
-    if (!earlier.length) return data?.messages;
-    return [...new Map([...earlier, ...(data?.messages ?? [])].map(m => [m.id, m])).values()];
-  }, [earlier, data?.messages]);
-  const alreadyResent = useMemo(() => new Set([...resent, ...resentMessageIds(messages ?? [])]), [resent, messages]);
-
-  // The guest's messages are marked as read once the host has the conversation in front of it (the page visible, and the right to write:
-  // marking is a write); the newest one already marked is remembered, so that a failed mark is not repeated at every render.
-  const unread = data?.unreadCount ?? 0;
-  const newest = data?.messages.at(-1)?.id ?? null;
-  const marked = useRef<string | null>(null);
-  useEffect(() => {
-    if (!canWrite || !visible || unread === 0 || newest === null || marked.current === newest) return;
-    marked.current = newest;
-    markAsRead();
-  }, [canWrite, visible, unread, newest, markAsRead]);
-
-  const busy = pending.some((message) => message.status === 'sending');
-  const actions: BubbleActions = {
-    onResend: (message) => {
-      setResent((all) => new Set(all).add(message.id));
-      send(message.text, resendKeyOf(message.id));
-    },
-    onCheck: () => void thread.refetch(),
-    checking: thread.isFetching,
-    onRetryPending: retry,
-    onEditPending: (item) => {
-      setDraft(draft.trim() ? `${item.text}\n\n${draft}` : item.text);
-      discard(item.key);
-    },
-  };
-  const items = data
-    ? buildThreadItems({ ...data, messages: messages ?? [] }, pending, {
-        guest: t('messages.thread.sender.guest'),
-        you: t('messages.thread.sender.you'),
-        assistant: t('messages.thread.sender.assistant'),
-        automation: t('messages.thread.sender.automation'),
-      })
-    : [];
+  const { thread, messages, items, actions, resent, draft, setDraft, busy, sendDraft } = useThreadConversation(threadKey, { canWrite, earlier });
+  const data = thread.data;
 
   const title = data ? data.guestName?.trim() || data.booking?.guestName || (data.kind === 'Request' ? t('messages.thread.request') : t('messages.thread.title')) : t('messages.thread.title');
   usePageTitle(title);
@@ -334,14 +277,11 @@ function ThreadView({ threadKey }: { threadKey: string }) {
           ) : undefined}
           items={items}
           actions={actions}
-          resent={alreadyResent}
+          resent={resent}
           canWrite={canWrite}
           draft={draft}
           onDraft={setDraft}
-          onSend={(text) => {
-            send(text);
-            setDraft('');
-          }}
+          onSend={sendDraft}
           busy={busy}
         />
         {withBookingPane ? <aside aria-label={detailsTitle} className="min-h-0 min-w-0 overflow-y-auto border-l bg-muted/25 p-4">{booking}</aside> : null}

@@ -24,7 +24,7 @@ vi.setConfig({ testTimeout: 30_000 });
 const get = vi.mocked(axios.get);
 
 const plain = (value: string | null) => (value ?? '').replace(/[\u00a0\u202f]/g, ' ');
-const money = (amount: number, currency: string) => plain(new Intl.NumberFormat('it-IT', { style: 'currency', currency }).format(amount));
+const money = (amount: number, currency: string) => plain(new Intl.NumberFormat('it-IT', { style: 'currency', currency, useGrouping: 'always' }).format(amount));
 const figure = (amount: number) => plain(new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount));
 
 function renderPage() {

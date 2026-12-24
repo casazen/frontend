@@ -107,7 +107,7 @@ function BookingReviewsBody({ booking, canWrite, kind, inviteEnabled }: BookingR
   const title = t('reviews.booking.title');
   if ((kind && reviews.isPending) || (inviteEnabled && invite.isPending)) {
     return (
-      <InfoCard icon={Star} tone="warning" title={title} data-testid="booking-reviews">
+      <InfoCard divided icon={Star} tone="warning" title={title} data-testid="booking-reviews">
         <div role="status" aria-busy="true" data-testid="booking-reviews-loading">
           <span className="sr-only">{t('reviews.booking.loading')}</span>
           <Skeleton aria-hidden="true" className="h-16 w-full max-w-xl motion-reduce:animate-none" />
@@ -135,7 +135,7 @@ function BookingReviewsBody({ booking, canWrite, kind, inviteEnabled }: BookingR
   const readAt = data?.lastSyncedAt ? formatRomeDateTime(data.lastSyncedAt, i18n.language) : '';
 
   return (
-    <InfoCard icon={Star} tone="warning" title={title} data-testid="booking-reviews">
+    <InfoCard divided icon={Star} tone="warning" title={title} data-testid="booking-reviews">
       {inviteStatus && inviteView ? (
         <ReviewInviteBlock bookingId={booking.id} status={inviteStatus} view={inviteView} canWrite={canWrite} showReviewsLink={!items.some((item) => item.source === 'Review')} />
       ) : null}

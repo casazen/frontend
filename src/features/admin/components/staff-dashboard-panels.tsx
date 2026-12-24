@@ -14,7 +14,7 @@ import { useStaffAccess } from '../use-staff-access';
 const WORKSPACES = '/app/admin/workspaces';
 const INVOICING_SETTINGS = '/app/admin/settings/invoicing';
 const PLATFORM_INVOICES = '/app/admin/billing';
-const KNOWN_STATES = ['no_property', 'channels_to_connect', 'to_complete', 'active'];
+const KNOWN_STATES = ['no_property', 'channels_to_connect', 'to_complete', 'active', 'supplier_to_activate', 'supplier_suspended'];
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit' };
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 const PILL = 'gap-1 whitespace-nowrap rounded-full font-semibold';
@@ -33,7 +33,7 @@ function ActivationPill({ state }: { state: string }) {
   const active = state === 'active';
   const Icon = active ? CircleCheck : Clock;
   return (
-    <Badge variant={active ? 'success' : 'warning'} className={PILL}>
+    <Badge variant={active ? 'success' : state === 'supplier_suspended' ? 'destructive' : 'warning'} className={PILL}>
       <Icon className="size-3" aria-hidden />
       {t(`admin.dashboard.newWorkspaces.state.${KNOWN_STATES.includes(state) ? state : 'other'}`)}
     </Badge>
@@ -43,6 +43,7 @@ function ActivationPill({ state }: { state: string }) {
 function NewWorkspaces({ rows, phone }: { rows: StaffNewWorkspace[]; phone: boolean }) {
   const { t, i18n } = useTranslation();
   const created = (row: StaffNewWorkspace) => formatRomeDateTime(row.createdAt, i18n.language, DAY);
+  const supplier = (row: StaffNewWorkspace) => row.orgType === 'Supplier' && t('admin.users.directory.Supplier');
   return (
     <Card data-testid="staff-new-workspaces">
       <CardHeader className={phone ? 'px-3.5 pb-2 pt-3' : 'border-b px-5 py-4'}>
@@ -58,7 +59,8 @@ function NewWorkspaces({ rows, phone }: { rows: StaffNewWorkspace[]; phone: bool
                 <Monogram name={row.name} className="size-10 rounded-full text-xs" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{row.name}</span>
-                  <span className="block break-words text-xs text-muted-foreground">{[row.contactEmail, created(row)].filter(Boolean).join(' · ')}</span>
+                  {row.contactEmail && <span className="block truncate text-xs text-muted-foreground">{row.contactEmail}</span>}
+                  <span className="block text-xs text-muted-foreground">{[supplier(row), created(row)].filter(Boolean).join(' · ')}</span>
                 </span>
                 <ActivationPill state={row.activationState} />
               </li>
@@ -78,7 +80,9 @@ function NewWorkspaces({ rows, phone }: { rows: StaffNewWorkspace[]; phone: bool
                 <tr key={row.orgId} data-testid="staff-new-workspace">
                   <td className="px-3 py-2.5 [overflow-wrap:anywhere]">
                     <span className="block font-semibold">{row.name}</span>
-                    {row.contactEmail && <span className="block text-xs text-muted-foreground">{row.contactEmail}</span>}
+                    {(row.contactEmail || supplier(row)) && (
+                      <span className="block text-xs text-muted-foreground">{[supplier(row), row.contactEmail].filter(Boolean).join(' · ')}</span>
+                    )}
                   </td>
                   <td className="px-3 py-2.5"><ActivationPill state={row.activationState} /></td>
                   <td className="px-3 py-2.5 tabular-nums">{created(row)}</td>

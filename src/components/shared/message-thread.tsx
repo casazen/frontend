@@ -25,7 +25,7 @@ interface MessageThreadProps<T extends ThreadItem = ThreadItem> {
   label: string;
   emptyText: string;
   onRetry?: (id: string) => void;
-  renderItem?: (item: T) => ReactNode;
+  renderItem?: (item: T, previous?: T) => ReactNode;
   className?: string;
 }
 
@@ -62,8 +62,8 @@ export function MessageThread<T extends ThreadItem = ThreadItem>({ items, label,
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{emptyText}</p>
       ) : (
-        items.map((item) => renderItem ? (
-          <Fragment key={item.id}>{renderItem(item)}</Fragment>
+        items.map((item, index) => renderItem ? (
+          <Fragment key={item.id}>{renderItem(item, items[index - 1])}</Fragment>
         ) : (
           <div
             key={item.id}

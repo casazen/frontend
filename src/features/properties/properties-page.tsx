@@ -2,7 +2,7 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Download, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, Download, Plus, SlidersVertical } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { PropertyViewSwitch } from '@/features/account/properties/property-view-switch';
 import { Button } from '@/components/ui/button';
@@ -150,7 +150,7 @@ export function PropertiesPage() {
     <>
       {canSetCleaners ? (
         <Button type="button" variant="outline" onClick={() => setCleanersOpen(true)} data-testid="property-cleaning-bulk-open">
-          <Sparkles aria-hidden="true" className="size-4" />
+          <SlidersVertical aria-hidden="true" className="size-4 max-md:hidden" />
           {t('propertyCleaning.bulk.open')}
         </Button>
       ) : null}
@@ -182,7 +182,7 @@ export function PropertiesPage() {
   };
 
   return (
-    <div className="min-w-0 space-y-6" data-testid="properties-page">
+    <div className="min-w-0 space-y-6 max-md:space-y-2.5" data-testid="properties-page">
       <PageHeader
         title={t('property.page.title')}
         crumbs="auto"

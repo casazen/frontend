@@ -27,6 +27,7 @@ interface ServiceRequestsCardProps {
   plain?: boolean;
   icon?: LucideIcon;
   compact?: boolean;
+  divided?: boolean;
 }
 
 /**
@@ -45,6 +46,7 @@ export function ServiceRequestsCard({
   plain = false,
   icon,
   compact = icon !== undefined,
+  divided = false,
 }: ServiceRequestsCardProps) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -68,12 +70,12 @@ export function ServiceRequestsCard({
       {emptyText}
     </p>
   ) : (
-    <ServiceRequestTimeline requests={items} context={context} showStay={showStay} canManage={canManage} compact={compact} />
+    <ServiceRequestTimeline requests={items} context={context} showStay={showStay} canManage={canManage} compact={compact} inStay={divided} />
   );
 
   if (icon) {
     return (
-      <InfoCard icon={icon} title={heading ?? t('serviceRequest.timelineTitle')} aside={action} data-testid={testId}>
+      <InfoCard divided={divided} bodyClassName="[&_ul]:border-y-0" icon={icon} title={heading ?? t('serviceRequest.timelineTitle')} aside={action} data-testid={testId}>
         {content}
       </InfoCard>
     );

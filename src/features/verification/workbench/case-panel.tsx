@@ -1,38 +1,36 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, Clock, ImagePlus, KeyRound, Loader2, Mail, ShieldCheck, XCircle } from 'lucide-react';
+import {
+  AlertCircle, CheckCircle2, Clock, KeyRound, Loader2, Lock, Mail, MessageSquare, MoreHorizontal, RefreshCw, ScanFace, TriangleAlert, XCircle,
+} from 'lucide-react';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Alert } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { AccessCodeDelivery, NewPhotoRequested, PendingVerification, VerificationCase } from '@/types/verification.types';
 import { useRequestNewPhoto, useVerificationCase } from '@/queries/verification';
-import { queueReasonOf } from '@/components/verification/verification-model';
+import { checkKey, queueReasonOf, resultKey, resultTone } from '@/components/verification/verification-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { isFeatureEnabled } from '@/config/feature-flags';
-import { formatRomeDateTime } from '@/lib/stay-dates';
+import { formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
+import type { StatusTone } from '@/lib/status-dictionary';
 import { cn } from '@/lib/utils';
-import { EvidenceImage } from './evidence-image';
 import { DecisionDialog } from './decision-dialog';
 import { AddEvidenceDialog } from './add-evidence-dialog';
 import { AccessCodeDialog, CopyButton } from './access-code-dialog';
-import { GuestMessageAction } from './guest-message-dialog';
+import { CaseComparison } from './case-comparison';
+import { readsAsEntered } from './case-comparison-model';
+import { CasePhotos } from './case-photos';
+import { GuestMessageDialog } from './guest-message-dialog';
 import { ReopenAction } from './reopen-dialog';
-import {
-  channelLabelKey,
-  DATE_FIELDS,
-  defaultComparison,
-  DOCUMENT_FIELDS,
-  evidenceLabelKey,
-  evidenceSourceKey,
-  isFace,
-  showDate,
-} from './workbench-model';
+import { channelLabelKey, isDocument, isExpired, isFace, showStay, workbenchPathOf } from './workbench-model';
 
 const OPERATOR_CHECKS = ['face', 'document', 'data'] as const;
-const FACE_SIDE = 'face';
-const COMPARISON_SIDES = [FACE_SIDE, 'document'] as const;
 type OperatorCheck = (typeof OPERATOR_CHECKS)[number];
 
 function NewPhotoDialog({ result, onClose }: { result: NewPhotoRequested | null; onClose: () => void }) {
@@ -70,105 +68,50 @@ function NewPhotoDialog({ result, onClose }: { result: NewPhotoRequested | null;
   );
 }
 
-function PhotoComparison({ item, onAdd }: { item: VerificationCase; onAdd: () => void }) {
+function WhyHere({ item, queued, today }: { item: VerificationCase; queued?: PendingVerification; today: string }) {
   const { t, i18n } = useTranslation();
-  const initial = useMemo(() => defaultComparison(item.evidence), [item.evidence]);
-  const [picked, setPicked] = useState<{ face?: string; document?: string }>({});
-  const stillThere = (id: string | undefined) => (id && item.evidence.some((e) => e.id === id) ? id : undefined);
-  const face = stillThere(picked.face) ?? initial.face;
-  const document = stillThere(picked.document) ?? initial.document;
-
-  const faceItem = item.evidence.find((e) => e.id === face);
-  const documentItem = item.evidence.find((e) => e.id === document);
-  const slot = (side: (typeof COMPARISON_SIDES)[number], chosen: typeof faceItem) => (
-    <figure key={side} className="min-w-0 space-y-1.5" data-testid={`workbench-compare-${side}`}>
-      {chosen ? (
-        <EvidenceImage bookingId={item.bookingId} item={chosen} className="aspect-[3/4] max-h-[340px] w-full" />
-      ) : (
-        <div className="flex aspect-[3/4] max-h-[340px] w-full items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-          {t('verification.workbench.photos.missing')}
-        </div>
-      )}
-      <figcaption className="text-sm font-medium">{t(`verification.workbench.photos.${side}`)}</figcaption>
-    </figure>
-  );
-
+  const attention = (queued?.reasons ?? []).filter((reason) => resultTone(reason.result) === 'attention');
+  const chips: { key: string; tone: StatusTone; text: string }[] = attention.map((reason) => ({
+    key: `${reason.check}:${reason.result}`,
+    tone: 'warning',
+    text: reason.check === 'similarity' ? t(`verification.workbench.similarity.${reason.result === 'between_thresholds' ? 'uncertain' : 'different'}`) : t('verification.workbench.reason', {
+      check: t(checkKey(reason.check), { code: reason.check }),
+      result: t(resultKey(reason.result), { code: reason.result }),
+    }),
+  }));
+  if (queued && chips.length === 0) chips.push({ key: 'reason', tone: 'warning', text: t(`verification.filter.reasons.${queueReasonOf(queued)}`) });
+  const { expiryDate } = item.prefill;
+  const expiry = expiryDate ? formatStayDate(expiryDate.slice(0, 10), i18n.language, { month: '2-digit', year: 'numeric' }) : '';
+  if (expiry && !isExpired(item.prefill, today) && item.comparison?.expired !== true) chips.push({ key: 'valid', tone: 'success', text: t('verification.workbench.validUntil', { date: expiry }) });
+  if (readsAsEntered(item)) chips.push({ key: 'equal', tone: 'success', text: t('verification.workbench.readsAsEntered') });
+  if (chips.length === 0) return null;
   return (
-    <section aria-labelledby="workbench-photos" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="workbench-photos" className="text-sm font-semibold">{t('verification.workbench.photos.title')}</h3>
-        <Button type="button" variant="outline" size="sm" onClick={onAdd} data-testid="workbench-add-photo">
-          <ImagePlus aria-hidden="true" className="size-4" />
-          {t('verification.workbench.photos.add')}
-        </Button>
-      </div>
-      {item.evidence.length === 0 ? (
-        <Alert variant="info" icon={AlertCircle} title={t('verification.workbench.photos.none')}>
-          {t('verification.workbench.photos.noneHint')}
-        </Alert>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            {COMPARISON_SIDES.map((side) => slot(side, side === FACE_SIDE ? faceItem : documentItem))}
-          </div>
-          <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t('verification.workbench.photos.all')}>
-            {item.evidence.map((evidence) => {
-              const selected = evidence.id === face || evidence.id === document;
-              const label = t(evidenceLabelKey(evidence.kind));
-              return (
-                <li key={evidence.id} className="w-24 shrink-0">
-                  <button
-                    type="button"
-                    aria-pressed={selected}
-                    aria-label={t('verification.workbench.photos.compare', { label })}
-                    onClick={() => setPicked((previous) => (isFace(evidence) ? { ...previous, face: evidence.id } : { ...previous, document: evidence.id }))}
-                    className={cn(
-                      'block w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      selected ? 'ring-2 ring-primary' : '',
-                    )}
-                  >
-                    <EvidenceImage bookingId={item.bookingId} item={evidence} className="aspect-square w-full" fit="cover" />
-                  </button>
-                  <p className="mt-1 truncate text-xs font-medium">{label}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {t(evidenceSourceKey(evidence.source))} · {formatRomeDateTime(evidence.createdAt, i18n.language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="text-xs text-muted-foreground">{t('verification.workbench.photos.retention')}</p>
-        </>
-      )}
-    </section>
+    <div className="flex flex-wrap items-center gap-1.5 rounded-lg border bg-[var(--stone-25)] px-3 py-2.5 text-[0.8125rem] max-md:border-warning-border max-md:bg-warning-soft" data-testid="workbench-why">
+      <span className="font-semibold">{t('verification.workbench.why')}</span>
+      {chips.map((chip) => <StatusPill key={chip.key} tone={chip.tone}>{chip.text}</StatusPill>)}
+    </div>
   );
 }
 
-function CheckInData({ item }: { item: VerificationCase }) {
-  const { t, i18n } = useTranslation();
-  const filled = DOCUMENT_FIELDS.filter((field) => item.prefill[field]);
-  return (
-    <section aria-labelledby="workbench-data" className="space-y-2">
-      <h3 id="workbench-data" className="text-sm font-semibold">{t('verification.workbench.data.title')}</h3>
-      {filled.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('verification.workbench.data.none')}</p>
-      ) : (
-        <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
-          {filled.map((field) => (
-            <div key={field} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{t(`verification.workbench.document.${field}`)}</dt>
-              <dd className="truncate font-medium">
-                {DATE_FIELDS.includes(field) ? showDate(item.prefill[field], i18n.language) : item.prefill[field]}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </section>
-  );
+function uploadedText(item: VerificationCase, t: TFunction, language: string): string | null {
+  const sent = item.evidence.filter((photo) => !photo.source || photo.source === 'checkin');
+  const latest = sent.map((photo) => photo.createdAt).sort().at(-1);
+  if (!latest) return null;
+  const what = sent.some(isFace) ? (sent.some(isDocument) ? 'both' : 'selfie') : 'document';
+  const day = todayInRome(new Date(latest)) === todayInRome() ? t('verification.workbench.uploaded.today') : formatRomeDateTime(latest, language, { day: 'numeric', month: 'short' });
+  return t(`verification.workbench.uploaded.${what}`, { day, time: formatRomeDateTime(latest, language, { hour: '2-digit', minute: '2-digit' }) });
 }
 
-export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string; queued?: PendingVerification; onFinished?: () => void }) {
+interface CasePanelProps {
+  bookingId: string;
+  queued?: PendingVerification;
+  onFinished?: () => void;
+  onApproved?: (delivery: AccessCodeDelivery | null) => void;
+  inPanel?: boolean;
+  arrival?: { text: string; blocked: boolean };
+}
+
+export function CasePanel({ bookingId, queued, onFinished, onApproved, inPanel = false, arrival }: CasePanelProps) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const workbenchCase = useVerificationCase(bookingId);
@@ -176,6 +119,8 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
   const [checks, setChecks] = useState<Record<OperatorCheck, boolean>>({ face: false, document: false, data: false });
   const [deciding, setDeciding] = useState<'approve' | 'reject' | null>(null);
   const [adding, setAdding] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const phone = useMediaQuery(PHONE_QUERY);
   const [codeOpen, setCodeOpen] = useState(false);
   const [delivery, setDelivery] = useState<AccessCodeDelivery | null>(null);
   const [photoRequest, setPhotoRequest] = useState<NewPhotoRequested | null>(null);
@@ -210,9 +155,11 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
   const open = item.canDecide && !approved && !rejected;
   const allChecked = OPERATOR_CHECKS.every((check) => checks[check]);
   const busy = requestPhoto.isPending;
-  const reason = queued ? queueReasonOf(queued) : null;
+  const today = todayInRome();
+  const uploaded = uploadedText(item, t, i18n.language);
   const whatsApp = isFeatureEnabled(flags, 'whatsAppHub');
 
+  const photoLabel = awaiting ? t('verification.workbench.newPhoto.again') : t('verification.workbench.newPhoto.ask');
   const askPhoto = async () => {
     try {
       const result = await requestPhoto.mutateAsync(bookingId);
@@ -223,33 +170,37 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
   };
 
   return (
-    <article className="space-y-6" data-testid="verification-case" data-guide="identity" aria-labelledby="workbench-case-title">
-      <header className="space-y-2">
+    <article className="space-y-4" data-testid="verification-case" data-guide="identity" aria-labelledby="workbench-case-title">
+      <header className={cn('space-y-1.5', inPanel && '-mx-4 border-b px-4 pb-4 sm:-mx-6 sm:px-6')}>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 id="workbench-case-title" className="text-lg font-semibold">{item.guestName}</h2>
+          <h2 id="workbench-case-title" className="text-xl font-semibold">{item.guestName}</h2>
           {approved ? (
-            <Badge variant="success">{t('verification.workbench.status.approved')}</Badge>
+            <StatusPill tone="success" icon={CheckCircle2}>{t('verification.workbench.status.approved')}</StatusPill>
           ) : rejected ? (
-            <Badge variant="destructive">{t('verification.workbench.status.rejected')}</Badge>
+            <StatusPill tone="danger" icon={XCircle}>{t('verification.workbench.status.rejected')}</StatusPill>
           ) : awaiting ? (
-            <Badge variant="warning">{t('verification.workbench.status.awaitingGuest')}</Badge>
+            <StatusPill tone="warning" icon={Clock}>{t('verification.workbench.status.awaitingGuest')}</StatusPill>
           ) : (
-            <Badge variant="secondary">{t('verification.workbench.status.toReview')}</Badge>
+            <StatusPill tone="warning" icon={TriangleAlert}>{t('verification.workbench.status.toReview')}</StatusPill>
           )}
+          {arrival && open ? (
+            <>
+              <StatusPill tone={arrival.blocked ? 'danger' : 'info'} icon={arrival.blocked ? Lock : undefined} className="max-md:hidden">{arrival.text}</StatusPill>
+              <p className={cn('flex w-full items-center gap-1.5 text-[0.8125rem] font-semibold md:hidden', arrival.blocked && 'text-danger-foreground')}>
+                {arrival.blocked ? <Lock aria-hidden="true" className="size-3.5 shrink-0" /> : null}
+                {[arrival.text, arrival.blocked ? t('verification.workbench.arrivalBlocked') : null].filter(Boolean).join(' · ')}
+              </p>
+            </>
+          ) : null}
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t('verification.workbench.stay', {
-            property: item.propertyName,
-            arrival: showDate(item.checkInDate, i18n.language),
-            departure: showDate(item.checkOutDate, i18n.language),
-          })}
+        <p className="text-[0.8125rem] text-muted-foreground">
+          {[
+            item.propertyName,
+            showStay(item.checkInDate, item.checkOutDate, i18n.language),
+            t('verification.workbench.head'),
+            uploaded,
+          ].filter(Boolean).join(' · ')}
         </p>
-        {reason ? (
-          <p className="text-sm">
-            <span className="text-muted-foreground">{t('verification.workbench.why')} </span>
-            {t(`verification.filter.reasons.${reason}`)}
-          </p>
-        ) : null}
         {awaiting && queued?.photoRequestedAt ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="awaiting-since">
             <Clock aria-hidden="true" className="size-4" />
@@ -257,6 +208,8 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
           </p>
         ) : null}
       </header>
+
+      {open ? <WhyHere item={item} queued={queued} today={today} /> : null}
 
       {approved ? (
         <Alert
@@ -293,15 +246,15 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
         </Alert>
       ) : null}
 
-      {open ? <PhotoComparison item={item} onAdd={() => setAdding(true)} /> : null}
-      <CheckInData item={item} />
+      {open ? <CasePhotos item={item} onAdd={() => setAdding(true)} /> : null}
+      <CaseComparison item={item} today={today} />
 
       {open ? (
         <>
-          <fieldset className="space-y-2">
-            <legend className="mb-1 text-sm font-semibold">{t('verification.workbench.checks.title')}</legend>
+          <fieldset className="rounded-lg border px-3.5 pb-3 pt-1 max-md:pt-3">
+            <legend className="px-1 text-sm font-semibold max-md:float-left max-md:mb-1 max-md:w-full max-md:px-0 max-md:text-base">{t('verification.workbench.checks.title')}</legend>
             {OPERATOR_CHECKS.map((check) => (
-              <label key={check} className="flex min-h-9 items-start gap-3 text-sm">
+              <label key={check} className="flex min-h-9 items-center gap-3 text-sm max-md:min-h-12 max-md:clear-both">
                 <Checkbox
                   checked={checks[check]}
                   onCheckedChange={(value) => setChecks((previous) => ({ ...previous, [check]: value === true }))}
@@ -312,28 +265,68 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
             ))}
           </fieldset>
 
-          <div className="flex flex-wrap gap-2 border-t border-border/70 pt-4">
-            <Button type="button" variant="outline" disabled={busy} loading={requestPhoto.isPending} onClick={() => void askPhoto()} data-testid="workbench-request-photo">
-              {awaiting ? t('verification.workbench.newPhoto.again') : t('verification.action.request_photo')}
-            </Button>
-            <GuestMessageAction bookingId={bookingId} guestName={item.guestName} propertyName={item.propertyName} busy={busy} />
-            <Button type="button" variant="danger-outline" disabled={busy} onClick={() => setDeciding('reject')} data-testid="workbench-reject">
-              {t('verification.workbench.reject.open')}
-            </Button>
-            <Button
-              type="button"
-              disabled={busy || !allChecked}
-              aria-describedby={allChecked ? undefined : 'workbench-approve-hint'}
-              onClick={() => setDeciding('approve')}
-              data-testid="workbench-approve"
-            >
-              <ShieldCheck aria-hidden="true" className="size-4" />
-              {t('verification.workbench.approve.open')}
-            </Button>
+          <div className="flex items-start gap-3 rounded-lg border border-dashed border-[var(--stone-400)] p-3 text-[0.8125rem] max-md:border-solid max-md:border-info-border max-md:bg-info-soft max-md:text-info-foreground">
+            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted max-md:size-5 max-md:bg-transparent"><KeyRound aria-hidden="true" className="size-4" /></span>
+            <div>
+              <p className="text-sm font-semibold">{t('verification.workbench.afterApproval.title')}</p>
+              <p className="text-foreground/75 max-md:text-inherit">{t('verification.workbench.afterApproval.text')}</p>
+            </div>
           </div>
-          {!allChecked ? (
-            <p id="workbench-approve-hint" className="text-xs text-muted-foreground">{t('verification.workbench.checks.hint')}</p>
-          ) : null}
+
+          <footer className={cn('space-y-2 border-t bg-card py-3', inPanel && 'sticky bottom-0 z-10 -mx-4 px-4 sm:-mx-6 sm:px-6')}>
+            <div className="flex flex-wrap gap-2">
+              {phone ? null : (
+                <>
+                  <Button type="button" variant="outline" disabled={busy} loading={requestPhoto.isPending} onClick={() => void askPhoto()} data-testid="workbench-request-photo">
+                    {photoLabel}
+                  </Button>
+                  <Button type="button" variant="outline" disabled={busy} onClick={() => setWriting(true)} data-testid="workbench-message-guest">
+                    <MessageSquare aria-hidden="true" className="size-4" />
+                    {t('verification.workbench.message.open')}
+                  </Button>
+                </>
+              )}
+              <Button type="button" variant="danger-outline" className="ms-auto max-md:ms-0 max-md:flex-1" disabled={busy} onClick={() => setDeciding('reject')} data-testid="workbench-reject">
+                {t('verification.workbench.reject.open')}
+              </Button>
+              <Button
+                type="button"
+                variant="ink"
+                className="max-md:flex-1"
+                disabled={busy || !allChecked}
+                aria-describedby={allChecked ? undefined : 'workbench-approve-hint'}
+                onClick={() => setDeciding('approve')}
+                data-testid="workbench-approve"
+              >
+                {t('verification.workbench.approve.open')}
+              </Button>
+              {phone ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" variant="outline" size="icon" aria-label={t('stayJourney.panel.moreActions')} data-testid="workbench-more">
+                      <MoreHorizontal aria-hidden="true" className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-64">
+                    <DropdownMenuItem className="min-h-11" disabled={busy} onSelect={() => void askPhoto()} data-testid="workbench-request-photo">
+                      <RefreshCw aria-hidden="true" className="size-4" />{photoLabel}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="min-h-11" disabled={busy} onSelect={() => setWriting(true)} data-testid="workbench-message-guest">
+                      <MessageSquare aria-hidden="true" className="size-4" />{t('verification.workbench.message.open')}
+                    </DropdownMenuItem>
+                    {inPanel ? (
+                      <DropdownMenuItem asChild className="min-h-11">
+                        <Link to={workbenchPathOf(bookingId)}><ScanFace aria-hidden="true" className="size-4" />{t('verification.workbench.openWorkbench')}</Link>
+                      </DropdownMenuItem>
+                    ) : null}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+            </div>
+            {!allChecked ? (
+              <p id="workbench-approve-hint" className="text-xs text-muted-foreground">{t('verification.workbench.checks.hint')}</p>
+            ) : null}
+          </footer>
         </>
       ) : null}
 
@@ -350,7 +343,9 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
           onOpenChange={(next) => (next ? undefined : setDeciding(null))}
           onDecided={(result) => {
             setDeciding(null);
-            if (result.outcome === 'accept') {
+            if (result.outcome === 'accept' && onApproved) {
+              onApproved(result.accessCode ?? null);
+            } else if (result.outcome === 'accept') {
               setDelivery(result.accessCode ?? null);
               setCodeOpen(true);
             } else {
@@ -360,6 +355,7 @@ export function CasePanel({ bookingId, queued, onFinished }: { bookingId: string
         />
       ) : null}
 
+      <GuestMessageDialog bookingId={bookingId} guestName={item.guestName} propertyName={item.propertyName} open={writing} onOpenChange={setWriting} />
       <AddEvidenceDialog bookingId={bookingId} whatsApp={whatsApp} open={adding} onOpenChange={setAdding} />
 
       {codeOpen ? (

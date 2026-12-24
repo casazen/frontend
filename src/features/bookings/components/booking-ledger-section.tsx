@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { HandCoins, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { InfoCard } from '@/components/shared/calm';
@@ -24,7 +25,7 @@ const NO_LINES: readonly PaymentLedgerLine[] = [];
  * channel could not be read the server answers the amounts it had stored and says so: a calm notice, not an error. «Registra incasso» (above) marks the payments stale
  * when it succeeds, and the ledger is read again.
  */
-export function BookingLedgerSection({ bookingId, channel = null, showDocuments = true }: { bookingId: string; channel?: string | null; showDocuments?: boolean }) {
+export function BookingLedgerSection({ bookingId, channel = null, showDocuments = true, title, action }: { bookingId: string; channel?: string | null; showDocuments?: boolean; title?: string; action?: ReactNode }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -37,7 +38,7 @@ export function BookingLedgerSection({ bookingId, channel = null, showDocuments 
   const ledgerData = read === 'ok' ? ledger.data : undefined;
 
   return (
-    <InfoCard icon={HandCoins} tone="success" title={t('paymentLedger.section.title')} data-testid="booking-payment-ledger">
+    <InfoCard divided icon={HandCoins} tone="success" title={title ?? t('paymentLedger.section.title')} titleAs={title ? 'h3' : 'h2'} aside={action} data-testid="booking-payment-ledger">
       {read === 'notFound' ? (
         <p className="text-sm text-foreground/70" data-testid="payment-ledger-not-found">
           {t('paymentLedger.section.notFound')}

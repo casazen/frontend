@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronRight, ListFilter, Lock, Maximize, Minimize2, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Filter, Lock, Maximize, Minimize2, RefreshCw, X } from 'lucide-react';
 import { FilterPill, FilterRow, FiltersItem, FiltersMenu } from '@/components/shared/filter-row';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -211,7 +211,7 @@ function PlannerPhoneBar(props: PlannerPhoneBarProps) {
                 {t('planner.alertsShort')}
               </FilterPill>
             )}
-            <FilterPill icon={ListFilter} className="sticky end-0" aria-haspopup="dialog" onClick={() => openSheet('filters')} data-testid="planner-filters-open">
+            <FilterPill icon={Filter} className="sticky end-0" aria-haspopup="dialog" onClick={() => openSheet('filters')} data-testid="planner-filters-open">
               {count > 0 ? t('listView.filters.buttonCount', { count }) : t('listView.filters.button')}
             </FilterPill>
           </>

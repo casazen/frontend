@@ -49,7 +49,7 @@ describe('tenant SEPA consent and amounts', () => {
   it('shows rent plus condominium advance and exactly one euro before payment starts', async () => {
     await i18n.changeLanguage('it');
     show(<TenantSepaPayment leaseId="lease-1" dueId="due-1" amount={1100} currency="EUR" />);
-    expect(screen.getByTestId('tenant-sepa-payment')).toHaveTextContent('1101,00');
+    expect(screen.getByTestId('tenant-sepa-payment')).toHaveTextContent('1.101,00');
     expect(ApiClient.post).not.toHaveBeenCalled();
   });
 });

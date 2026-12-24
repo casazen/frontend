@@ -11,6 +11,7 @@ interface TemplatePickerProps {
   threadKey: string;
   withChannelTemplates: boolean;
   onInsert: (text: string) => void;
+  label?: string;
 }
 
 const ROW =
@@ -22,7 +23,7 @@ const ROW =
  * conversation of a channel, the templates the channel keeps, read only, which are copied as they are. What is chosen goes in the draft
  * and is never sent by itself. Nothing is read until the list is opened. The interface says «del canale» and never who keeps them (NF-12).
  */
-export function TemplatePicker({ threadKey, withChannelTemplates, onInsert }: TemplatePickerProps) {
+export function TemplatePicker({ threadKey, withChannelTemplates, onInsert, label }: TemplatePickerProps) {
   const { t } = useTranslation();
   const mineId = useId();
   const channelId = useId();
@@ -53,7 +54,7 @@ export function TemplatePicker({ threadKey, withChannelTemplates, onInsert }: Te
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="sm" data-testid="template-picker-trigger">
           <FileText className="size-4" aria-hidden="true" />
-          {t('messages.composer.templates')}
+          {label ?? t('messages.composer.templates')}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 space-y-4" data-testid="template-picker">

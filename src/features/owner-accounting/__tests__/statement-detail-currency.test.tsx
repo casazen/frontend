@@ -31,7 +31,7 @@ vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { ti
 vi.setConfig({ testTimeout: 30_000 });
 
 const plain = (value: string) => value.replace(/\s/g, ' ');
-const money = (amount: number, currency: string) => plain(new Intl.NumberFormat('it-IT', { style: 'currency', currency }).format(amount));
+const money = (amount: number, currency: string) => plain(new Intl.NumberFormat('it-IT', { style: 'currency', currency, useGrouping: 'always' }).format(amount));
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((done) => {

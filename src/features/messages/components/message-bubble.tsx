@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CircleAlert, Clock, Download, Paperclip, TriangleAlert } from 'lucide-react';
+import { Check, CircleAlert, Clock, Download, FileText, Paperclip, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { messageHubApi } from '@/api/message-hub.api';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,7 @@ import type { MessageHubMessage } from '@/types';
 import { hideCheckInLink } from '../lib/automatic-message';
 import { canRetryReply, replyProblemMessage } from '../lib/reply-problems';
 import type { HubThreadItem } from '../lib/thread-items';
-import { formatMessageTime } from '../lib/thread-format';
+import { formatMessageTime, formatMessageTimeToday } from '../lib/thread-format';
 import { TranslateButton } from './translate-button';
 
 const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
@@ -49,6 +49,9 @@ interface MessageBubbleProps {
   canWrite: boolean;
   resent: ReadonlySet<string>;
   actions: BubbleActions;
+  /** In the page of a booking who wrote it, the template and whether it was read are under the text. */
+  layout?: 'hub' | 'booking';
+  unread?: boolean;
 }
 
 function useBlobSource(elementRef: RefObject<HTMLImageElement | HTMLVideoElement | HTMLAudioElement | null>, blob: Blob) {
@@ -226,7 +229,7 @@ function useTemplatesPath(): string | null {
  * as «sending», and one that did not go says why and offers the way on. The interface says «il canale» and never who carries the
  * message (NF-12).
  */
-export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent, actions }: MessageBubbleProps) {
+export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent, actions, layout = 'hub', unread = false }: MessageBubbleProps) {
   const { t, i18n } = useTranslation();
   const { message, pending } = item;
   const sending = pending?.status === 'sending';
@@ -235,6 +238,49 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
   const text = automatic && !canWrite ? hideCheckInLink(item.text, t('messages.thread.linkHidden')) : item.text;
   const hasText = text.trim().length > 0;
   const templatesPath = useTemplatesPath();
+  const booking = layout === 'booking';
+  const template = message?.template?.name;
+  const delivery = state === 'Sent' ? (
+    <span className="inline-flex items-center gap-0.5" data-testid="delivery-sent">
+      <Check className="size-3" aria-hidden="true" />
+      {t('messages.state.sent')}
+    </span>
+  ) : state === 'Created' || state === 'WaitingAuthorization' ? (
+    <span className="inline-flex items-center gap-0.5" data-testid="delivery-sending">
+      <Clock className="size-3" aria-hidden="true" />
+      {t('messages.state.sending')}
+    </span>
+  ) : null;
+  const when = sending ? t('messageThread.sending') : item.at ? formatMessageTimeToday(item.at, i18n.language) : null;
+  const meta = booking ? (
+    <p className={cn('flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground max-md:text-xs', item.mine ? 'md:justify-end' : 'md:pl-12')}>
+      {template && (
+        <span data-testid="message-template" className="inline-flex max-w-full items-center gap-1 text-xs font-medium text-foreground/85 max-md:text-primary-text md:rounded-full md:border md:border-[var(--stone-300)] md:bg-[var(--stone-50)] md:px-2 md:py-0.5">
+          <FileText aria-hidden="true" className="size-3 shrink-0" />
+          {templatesPath
+            ? <Link to={templatesPath} className="underline-offset-2 hover:underline" data-testid="message-template-link">{t('messages.thread.templateNamed', { name: template })}</Link>
+            : t('messages.thread.templateNamed', { name: template })}
+        </span>
+      )}
+      <span>{[item.author, when].filter(Boolean).join(' · ')}</span>
+      {item.mine && message?.readAt ? <span>· {t('messages.state.read')}</span> : delivery ? <>· {delivery}</> : null}
+      {unread ? <span className="font-semibold text-danger-foreground">· {t('messages.state.unread')}</span> : null}
+    </p>
+  ) : (
+    <p className="flex flex-wrap items-center gap-x-1 px-1 text-xs text-muted-foreground">
+      <span className="font-semibold text-foreground">{item.author}</span>
+      {message?.template?.name && (
+        <span data-testid="message-template">
+          {'· '}
+          {templatesPath ? (
+            <Link to={templatesPath} className="underline-offset-2 hover:underline" data-testid="message-template-link">{t('messages.thread.template', { name: message.template.name })}</Link>
+          ) : t('messages.thread.template', { name: message.template.name })}
+        </span>
+      )}
+      {sending ? <span>{`· ${t('messageThread.sending')}`}</span> : item.at ? <span>{`· ${formatMessageTime(item.at, i18n.language)}`}</span> : null}
+      {delivery}
+    </p>
+  );
 
   return (
     <div
@@ -243,35 +289,15 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
       data-direction={message?.direction ?? 'Outbound'}
       data-origin={message?.origin}
     >
-      <p className="flex flex-wrap items-center gap-x-1 px-1 text-xs text-muted-foreground">
-        <span className="font-semibold text-foreground">{item.author}</span>
-        {message?.template?.name && (
-          <span data-testid="message-template">
-            {'· '}
-            {templatesPath ? (
-              <Link to={templatesPath} className="underline-offset-2 hover:underline" data-testid="message-template-link">{t('messages.thread.template', { name: message.template.name })}</Link>
-            ) : t('messages.thread.template', { name: message.template.name })}
-          </span>
-        )}
-        {sending ? <span>{`· ${t('messageThread.sending')}`}</span> : item.at ? <span>{`· ${formatMessageTime(item.at, i18n.language)}`}</span> : null}
-        {state === 'Sent' ? (
-          <span className="inline-flex items-center gap-0.5" data-testid="delivery-sent">
-            <Check className="size-3" aria-hidden="true" />
-            {t('messages.state.sent')}
-          </span>
-        ) : state === 'Created' || state === 'WaitingAuthorization' ? (
-          <span className="inline-flex items-center gap-0.5" data-testid="delivery-sending">
-            <Clock className="size-3" aria-hidden="true" />
-            {t('messages.state.sending')}
-          </span>
-        ) : null}
-      </p>
+      {booking ? null : meta}
+      <div className={cn(booking ? ['flex max-w-full flex-col gap-1 max-md:max-w-[86%] max-md:rounded-lg max-md:border max-md:px-3 max-md:py-2.5', item.mine ? 'max-md:rounded-br-sm max-md:border-transparent max-md:bg-(--ink-100) md:items-end' : 'max-md:rounded-bl-sm max-md:bg-card md:items-start'] : 'contents')}>
       {hasText ? (
         <div
           className={cn(
             'max-w-[min(85%,60ch)] whitespace-pre-wrap rounded-2xl border px-3.5 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere]',
             item.mine ? 'rounded-tr-sm' : 'rounded-tl-sm',
-            automatic ? 'border-dashed bg-muted text-foreground' : item.mine
+            booking && (item.mine ? 'md:border-primary/25 md:bg-primary-soft' : 'md:border-[var(--stone-200)] md:bg-[var(--stone-50)]'),
+            booking ? 'rounded-lg text-foreground max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:p-0' : automatic ? 'border-dashed bg-muted text-foreground' : item.mine
               ? threadKey.startsWith('wa:') ? 'border-success-border bg-success-soft text-foreground' : 'border-transparent bg-primary text-primary-foreground'
               : 'bg-card shadow-sm',
             sending && 'opacity-70',
@@ -280,6 +306,8 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
           {text}
         </div>
       ) : null}
+      {booking ? meta : null}
+      </div>
       {!hasText && !message?.attachment && threadKey.startsWith('wa:') && <p className="text-sm text-muted-foreground">{t('messages.whatsApp.contentUnavailable')}</p>}
       {message?.attachment ? (
         <MessageAttachment

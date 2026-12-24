@@ -2,9 +2,11 @@ import { useMutation } from '@tanstack/react-query';
 import { alloggiatiApi } from '@/api/alloggiati.api';
 import { saveBlobAs } from '@/lib/file-download';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
+import { InfoCard } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -18,6 +20,8 @@ import { formatRomeDateTime, isAlloggiatiNotDue, isAlloggiatiSent } from '../all
 interface AlloggiatiBookingPanelProps {
   bookingId: string;
   checkInDate: string;
+  /** Two cards side by side, the outcome and the data to type on the portal, each with its own title. */
+  split?: boolean;
 }
 
 const STATUS_READ = { refetchOnMount: 'always', staleTime: 30_000 } as const;
@@ -32,7 +36,7 @@ const STATUS_READ = { refetchOnMount: 'always', staleTime: 30_000 } as const;
  * «Ricevuta archiviata» (green) once it is, «Da correggere» when a guest could not be written, each with what the host can do (`AlloggiatiChannelManagerStatus`).
  * The host does not declare a manual send for such a stay: the channel manager is the sender, and two senders send twice. Any other status reads as it always did.
  */
-export function AlloggiatiBookingPanel({ bookingId, checkInDate }: AlloggiatiBookingPanelProps) {
+export function AlloggiatiBookingPanel({ bookingId, checkInDate, split = false }: AlloggiatiBookingPanelProps) {
   const { t, i18n } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useAlloggiatiStatus(bookingId, true, STATUS_READ);
   const { hasPermission } = useWorkspace();
@@ -42,8 +46,17 @@ export function AlloggiatiBookingPanel({ bookingId, checkInDate }: AlloggiatiBoo
   const queued = status?.directSubmission && (status.status === 'DaInviareManualmente' || status.status === 'DaInviare');
   const receiptArchived = channelView === 'receiptArchived';
 
-  return (
-    <div className="space-y-4" data-testid="booking-alloggiati-section">
+  const due = status !== undefined && !isAlloggiatiNotDue(status.status);
+  const manualNotice = due && status.status === 'DaInviareManualmente' && !status.directSubmission && !receiptArchived;
+  const declares = due && channelView === null && !status.directSubmission;
+  const notice = (
+    <Alert variant="warning" data-testid="alloggiati-manual-notice">
+      {t('alloggiati.manualNotice')}
+    </Alert>
+  );
+
+  const state = (
+    <>
       {isLoading && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -69,7 +82,7 @@ export function AlloggiatiBookingPanel({ bookingId, checkInDate }: AlloggiatiBoo
       {status && (
         <>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-sm text-muted-foreground">{t('booking.detailPage.communicationStatus')}</span>
+            <span className={split ? 'sr-only' : 'text-sm text-muted-foreground'}>{t('booking.detailPage.communicationStatus')}</span>
             {queued && <span className="font-medium">{t('institutionalPortals.directQueue')}</span>}
             {!queued && <AlloggiatiStatusBadge status={status.status} isOverdue={receiptArchived ? false : status.isOverdue} receiptArchived={receiptArchived} />}
           </div>
@@ -91,11 +104,7 @@ export function AlloggiatiBookingPanel({ bookingId, checkInDate }: AlloggiatiBoo
                 </div>
               )}
 
-              {status.status === 'DaInviareManualmente' && !status.directSubmission && !receiptArchived && (
-                <Alert variant="warning" data-testid="alloggiati-manual-notice">
-                  {t('alloggiati.manualNotice')}
-                </Alert>
-              )}
+              {manualNotice && !split && notice}
               {status.status === 'DaInviare' && !receiptArchived && (
                 <p className="text-sm text-muted-foreground">{t('alloggiati.waitingArrivalNotice')}</p>
               )}
@@ -127,29 +136,42 @@ export function AlloggiatiBookingPanel({ bookingId, checkInDate }: AlloggiatiBoo
                 </ul>
               )}
               {status.canDownloadDirectReceipt && <DirectReceiptDownload key={bookingId} bookingId={bookingId} />}
-              {channelView === null && !status.directSubmission && (
-                <MarkSentManuallyButton
-                  bookingId={bookingId}
-                  status={status.status}
-                  checkInDate={checkInDate}
-                  reportedAt={status.reportedAt}
-                />
-              )}
+              {declares && <MarkSentManuallyButton bookingId={bookingId} status={status.status} checkInDate={checkInDate} reportedAt={status.reportedAt} />}
             </>
           )}
         </>
       )}
+    </>
+  );
+  const guests = due ? (
+    <AlloggiatiGuestSummary
+      bookingId={bookingId}
+      canEdit={hasPermission('short-rent', 'booking.write')}
+      canRevealDocuments={hasPermission('short-rent', 'guest.read')}
+      canDownloadRecordFile={!status.directSubmission && hasPermission('short-rent', 'guest.read')}
+      titled={split}
+    />
+  ) : null;
 
-      {status && !isAlloggiatiNotDue(status.status) && (
-        <div className="pt-2">
-          <AlloggiatiGuestSummary
-            bookingId={bookingId}
-            canEdit={hasPermission('short-rent', 'booking.write')}
-            canRevealDocuments={hasPermission('short-rent', 'guest.read')}
-            canDownloadRecordFile={!status.directSubmission && hasPermission('short-rent', 'guest.read')}
-          />
-        </div>
-      )}
+  if (!split) {
+    return (
+      <div className="space-y-4" data-testid="booking-alloggiati-section">
+        {state}
+        {guests ? <div className="pt-2">{guests}</div> : null}
+      </div>
+    );
+  }
+  return (
+    <div className="@container min-w-0" data-testid="booking-alloggiati-section">
+      <div className={cn('grid min-w-0 items-start gap-5', guests && '@4xl:grid-cols-[minmax(18rem,1fr)_minmax(0,2.05fr)]')}>
+        <InfoCard divided title={t('booking.detailPage.alloggiatiWeb')}>{state}</InfoCard>
+        {guests ? (
+          <InfoCard divided title={t('alloggiati.guestSummary.title')}>
+            {manualNotice ? notice : null}
+            {guests}
+          </InfoCard>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -162,7 +184,7 @@ function DirectReceiptDownload({ bookingId }: { bookingId: string }) {
   });
   return (
     <>
-      <Button disabled={download.isPending} variant="outline" onClick={() => download.mutate()}>{t('institutionalPortals.receipt')}</Button>
+      <Button disabled={download.isPending} variant="outline" size="sm" onClick={() => download.mutate()}><Download aria-hidden="true" className="size-4" />{t('institutionalPortals.receipt')}</Button>
       {download.isError && <p role="alert">{t('institutionalPortals.downloadError')}</p>}
     </>
   );

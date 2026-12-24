@@ -72,7 +72,7 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
 
   return (
     <div className="@container min-w-0 space-y-4">
-      <InfoCard icon={ReceiptText} title={t('booking.detailPage.paymentSummaryTitle')} data-testid="booking-payment-summary" data-guide="payment">
+      <InfoCard divided icon={ReceiptText} title={t('booking.detailPage.paymentSummaryTitle')} data-testid="booking-payment-summary" data-guide="payment">
         <div className={cn('grid min-w-0 gap-4', look && '@3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]')}>
           <div className="flex min-w-0 flex-col gap-3">
             {breakdown ? (

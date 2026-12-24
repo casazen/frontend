@@ -261,6 +261,8 @@ export interface ListDefinition<Row> {
   filters?: readonly ListFilter<Row>[];
   defaultSort?: string;
   views?: readonly ListPresetView[];
+  /** «Viste» and «…» have their own buttons at the end of the line, as board 111 draws the properties, instead of a place in «Filtri». */
+  menusInRow?: boolean;
 
   primaryAction?: (row: Row, openDetail?: () => void) => ListRowAction | null | undefined;
   menu?: (row: Row) => readonly ListMenuEntry[];

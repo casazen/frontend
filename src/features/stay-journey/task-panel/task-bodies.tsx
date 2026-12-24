@@ -1,24 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarRange, ClipboardCheck, Copy, HandCoins, KeyRound, MoreHorizontal, Sparkles } from 'lucide-react';
+import { CalendarRange, ClipboardCheck, Copy, HandCoins, MoreHorizontal, Sparkles } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { NoticeBar } from '@/components/shared/notice-bar';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { AlloggiatiBookingPanel } from '@/features/alloggiati/components/alloggiati-booking-panel';
 import { BookingIdentityStatus } from '@/features/bookings/components/booking-identity-status';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
-import { PaymentLinkPanel } from '@/features/bookings/workspace/booking-payments-workspace';
+import { PaymentLinkPanel } from '@/features/bookings/workspace/payments/payment-link-panel';
+import { RecordCollectionDialog } from '@/features/bookings/workspace/payments/record-collection-dialog';
+import { useGuestDues } from '@/features/bookings/workspace/payments/use-guest-dues';
 import { ReminderStatus } from '@/features/dashboard/components/reminder-status';
 import { GuestRequestCard } from '@/features/guest-requests/components/guest-request-card';
 import { GuestRequestDeclineDialog } from '@/features/guest-requests/components/guest-request-decline-dialog';
 import { tabOfRequest } from '@/features/guest-requests/guest-request-model';
-import { RecordPaymentDialog } from '@/features/payments/components/record-payment-dialog';
 import { CasePanel } from '@/features/verification/workbench/case-panel';
-import { AccessCodeDialog } from '@/features/verification/workbench/access-code-dialog';
+import { AccessCodeCard } from '@/features/verification/workbench/access-code-dialog';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -29,8 +31,10 @@ import { useBooking } from '@/queries/use-bookings';
 import { useCreateCheckInLink } from '@/queries/use-checkin';
 import { useGuestExtraRequest } from '@/queries/use-guest-extra-requests';
 import { useRemindCheckIn } from '@/queries/use-stay-journey';
+import { usePendingVerifications } from '@/queries/verification';
 import type { GuestExtraRequest } from '@/types/guest-extra-request.types';
 import type { StayTaskType } from '@/types/stay-journey.types';
+import type { AccessCodeDelivery } from '@/types/verification.types';
 import { plannerPathOf } from '../stay-journey-model';
 import { PaymentReminder } from './payment-reminder';
 
@@ -42,6 +46,10 @@ export interface TaskBodyProps {
   canDecide: boolean;
   text?: string;
   arrival?: string;
+  arrivalNote?: { text: string; blocked: boolean };
+  /** Set right after the approval, also as null: what happened to the access code. */
+  delivery?: AccessCodeDelivery | null;
+  onApproved?: (delivery: AccessCodeDelivery | null) => void;
   onDone: () => void;
 }
 
@@ -71,10 +79,26 @@ function TaskText({ text }: { text?: string }) {
   return text ? <p className="text-sm" data-testid="task-text">{text}</p> : null;
 }
 
-function IdentityBody({ bookingId, guestName, canDecide, onDone }: TaskBodyProps) {
+function IdentityBody({ bookingId, guestName, canDecide, onDone, onApproved, arrivalNote }: TaskBodyProps) {
   const { flags } = useFeatureFlags();
-  if (canDecide && isFeatureEnabled(flags, 'identityOperatorWorkbench')) return <CasePanel bookingId={bookingId} onFinished={onDone} />;
+  if (canDecide && isFeatureEnabled(flags, 'identityOperatorWorkbench')) {
+    return <IdentityCase bookingId={bookingId} onDone={onDone} onApproved={onApproved} arrivalNote={arrivalNote} />;
+  }
   return <BookingIdentityStatus bookingId={bookingId} guestName={guestName} />;
+}
+
+function IdentityCase({ bookingId, onDone, onApproved, arrivalNote }: Pick<TaskBodyProps, 'bookingId' | 'onDone' | 'onApproved' | 'arrivalNote'>) {
+  const pending = usePendingVerifications();
+  return (
+    <CasePanel
+      bookingId={bookingId}
+      queued={pending.data?.find((item) => item.bookingId === bookingId)}
+      onFinished={onDone}
+      onApproved={onApproved}
+      arrival={arrivalNote}
+      inPanel
+    />
+  );
 }
 
 function ExtraRequestBody({ refId, text, onDone }: TaskBodyProps) {
@@ -186,6 +210,7 @@ function PaymentBody({ bookingId, text }: TaskBodyProps) {
   const canRead = hasPermission('short-rent', 'payment.read');
   const booking = useBooking(bookingId);
   const money = useBookingMoney(bookingId, canRead);
+  const dues = useGuestDues(booking.data, money.data) ?? [];
   const [recording, setRecording] = useState(false);
   if (!canRead || !money.data || !booking.data) return <TaskText text={text} />;
   const amount = (value: number) => formatCurrency(value, money.data.currency);
@@ -201,40 +226,32 @@ function PaymentBody({ bookingId, text }: TaskBodyProps) {
         <div><dt className="text-xs text-muted-foreground">{t('bookingWorkspace.payments.collected')}</dt><dd className="font-medium tabular-nums">{amount(money.data.collected)}</dd></div>
         <div><dt className="text-xs text-muted-foreground">{t('bookingWorkspace.toCollect')}</dt><dd className="font-semibold tabular-nums text-warning-foreground">{amount(money.data.toCollect)}</dd></div>
       </dl>
-      {hasPermission('short-rent', 'payment.write') && money.data.toCollectFromGuest > 0 && (
+      {hasPermission('short-rent', 'payment.write') && dues.length > 0 && (
         <Button type="button" variant="outline" className="min-h-11" onClick={() => setRecording(true)} data-testid="task-payment-record">
           <HandCoins aria-hidden="true" />{t('bookingWorkspace.recordPayment')}
         </Button>
       )}
       {canRemind && <PaymentReminder bookingId={bookingId} />}
-      <PaymentLinkPanel booking={booking.data} money={money.data} />
-      <RecordPaymentDialog bookingId={bookingId} balance={money.data.toCollectFromGuest} currency={money.data.currency} open={recording} onOpenChange={setRecording} />
+      <PaymentLinkPanel booking={booking.data} currency={money.data.currency} dues={dues} />
+      <RecordCollectionDialog bookingId={bookingId} currency={money.data.currency} dues={dues} open={recording} onOpenChange={setRecording} />
     </div>
   );
 }
 
-function AccessCodeBody({ bookingId, guestName, text, canDecide, onDone }: TaskBodyProps) {
+function AccessCodeBody({ bookingId, text, canDecide, delivery, onDone }: TaskBodyProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   return (
     <div className="space-y-3">
-      <TaskText text={text} />
-      {canDecide && (
-        <Button type="button" className="min-h-11" onClick={() => setOpen(true)} data-testid="task-access-code">
-          <KeyRound aria-hidden="true" />{t('stayJourney.taskAction.accessCode')}
-        </Button>
+      {delivery === undefined ? <TaskText text={text} /> : (
+        <NoticeBar tone="success">
+          <strong>{t('stayJourney.panel.identityApproved')}</strong> {t('stayJourney.panel.codeUnlocked')}
+        </NoticeBar>
       )}
-      {open && (
-        <AccessCodeDialog
-          bookingId={bookingId}
-          guestName={guestName}
-          open
-          onOpenChange={(next) => {
-            if (next) return;
-            setOpen(false);
-            onDone();
-          }}
-        />
+      {canDecide && (
+        <>
+          <AccessCodeCard bookingId={bookingId} delivery={delivery} />
+          <Button type="button" variant="outline" className="min-h-11 w-full" onClick={onDone} data-testid="task-access-code-done">{t('verification.workbench.close')}</Button>
+        </>
       )}
     </div>
   );

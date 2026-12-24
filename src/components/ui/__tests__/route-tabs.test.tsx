@@ -54,6 +54,18 @@ describe('RouteTabs (UI-15)', () => {
       expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     });
 
+    it('RouteTabs_PhoneChips_StayLinksWithTheCurrentOneMarkedInsteadOfAMenu', async () => {
+      stubViewportWidth(390);
+      const items = ITEMS.map((item, index) => (index === 1 ? { ...item, count: 3 } : item));
+      renderTabs(`${BASE}/guests`, items, { phoneChips: true });
+
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      expect(currentLinks()).toHaveLength(1);
+      expect(currentLinks()[0]).toHaveTextContent('Ospiti3');
+      expect(link('Pagamenti')).toHaveAttribute('href', `${BASE}/payments`);
+      await expectNoAxeViolations(document.body);
+    });
+
     it('RouteTabs_NoItems_RendersNothing', () => {
       const router = createMemoryRouter([{ path: '*', element: <RouteTabs label="Sezioni" items={[]} /> }], { initialEntries: ['/'] });
       const { container } = render(<RouterProvider router={router} />);

@@ -173,7 +173,7 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     await expect(guidance).toBeFocused();
   });
 
-  test('invoice data fills the payment tab on desktop and stacks on mobile', async ({ page }) => {
+  test('invoice data opens over the payment tab, in two columns on desktop and stacked on mobile', async ({ page }) => {
     await page.route(`**/api/bookings/${DEMO_BOOKING_ID}/invoice-data`, (route) => route.fulfill({ json: {
       bookingId: DEMO_BOOKING_ID,
       recipientKind: 'Guest',
@@ -189,9 +189,8 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     const name = page.getByTestId('invoice-data-name');
     const fiscalCode = page.getByTestId('invoice-data-fiscalCode');
     await expect(fiscalCode).toBeVisible();
-    const desktop = (await panel.boundingBox())!;
-    const tab = (await page.getByRole('tabpanel').boundingBox())!;
-    expect(desktop.width).toBeGreaterThan(tab.width * 0.95);
+    await expect(page.getByRole('dialog').getByTestId('invoice-data-substep')).toBeVisible();
+    await page.getByRole('dialog').evaluate((dialog) => Promise.all(dialog.getAnimations().map((animation) => animation.finished)));
     const desktopName = (await name.boundingBox())!;
     const desktopCode = (await fiscalCode.boundingBox())!;
     expect(desktopCode.x).toBeGreaterThan(desktopName.x + desktopName.width);

@@ -24,7 +24,7 @@ describe('cancellation terms of the booking detail', () => {
   });
 
   it('names the language of the guest, chosen at check-in or guessed from the country', () => {
-    expect(guestLanguageText({ language: 'en', source: 'CheckIn' }, i18n.t, 'it')).toBe('Parla inglese');
-    expect(guestLanguageText({ language: 'sv', source: 'Country' }, i18n.getFixedT('en'), 'en')).toBe('Likely language: Swedish');
+    expect(guestLanguageText({ language: 'en', source: 'CheckIn' }, i18n.t, 'it')).toBe('parla inglese');
+    expect(guestLanguageText({ language: 'sv', source: 'Country' }, i18n.getFixedT('en'), 'en')).toBe('probably speaks Swedish');
   });
 });

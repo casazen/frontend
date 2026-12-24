@@ -3,6 +3,29 @@ import type { AlloggiatiRecordField, StayGuestDataSource } from './alloggiati.ty
 import type { DocumentType } from './guest.types';
 import type { StayGuestType } from './public-checkin.types';
 
+export interface BookingMoneyCharge {
+  id: string;
+  name: string;
+  amount: number;
+  inPrice: boolean;
+  settled: boolean;
+  addedByHost: boolean;
+  settledAt: string | null;
+  settledWith: 'Card' | 'Cash' | 'BankTransfer' | null;
+  creditedOn?: string | null;
+  agreedTime: string | null;
+  agreedCalendar: 'None' | 'EarlyCheckIn' | 'LateCheckOut' | null;
+}
+
+export interface BookingMoneyTax {
+  taxedGuests: number;
+  exemptGuests: number;
+  nights: number;
+  ratePerNight: number | null;
+  paidAtProperty: boolean;
+  collectedAt: string | null;
+}
+
 export interface BookingMoneyLine {
   kind: 'Stay' | 'Cleaning' | 'TouristTax' | 'Extra';
   label: string;
@@ -11,6 +34,12 @@ export interface BookingMoneyLine {
   /** Absent on an older backend; null when the state cannot be told. */
   fiscalDocument?: 'Issued' | 'ToIssue' | 'NotRequired' | null;
   fiscalDocumentNumber?: string | null;
+  nights?: number | null;
+  pricePerNight?: number | null;
+  /** Null when the line is paid with the booking as a whole; otherwise whether the guest already paid it on its own. */
+  settled?: boolean | null;
+  charge?: BookingMoneyCharge | null;
+  tax?: BookingMoneyTax | null;
 }
 
 export interface BookingMoney {
@@ -24,6 +53,12 @@ export interface BookingMoney {
   channelCommission: number | null;
   expectedPayout: { amount: number; expectedOn: string | null; source: 'Channel' | 'Stripe' | 'Host' } | null;
   lines: BookingMoneyLine[];
+  /** Absent, like the rest below, on an older backend. */
+  channelShare?: number;
+  guestShare?: number;
+  channelCommissionPercent?: number | null;
+  /** What the portal keeps for the card payment: only when it says the net it will pay out. */
+  channelPaymentFee?: number | null;
 }
 
 export const BOOKING_NOTE_AUDIENCES = ['Staff', 'Owner', 'Cleaning'] as const;
@@ -65,7 +100,16 @@ export interface BookingOwnerNet {
   status: OwnerNetStatus;
   currency: string;
   period: { year: number; month: number };
-  owners: { ownerId: string; ownerName: string; sharePercent: number; lines: OwnerNetLine[]; net: number; adjustments?: OwnerNetAdjustment[] }[];
+  owners: {
+    ownerId: string;
+    ownerName: string;
+    sharePercent: number;
+    lines: OwnerNetLine[];
+    net: number;
+    adjustments?: OwnerNetAdjustment[];
+    agencyRule?: { percent: number; netOfChannel: boolean; includesCleaning: boolean } | null;
+    withholding?: { applies: boolean; ratePercent: number; withheldByPortal: boolean } | null;
+  }[];
   net: number;
   issues: string[];
 }

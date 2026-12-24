@@ -417,7 +417,7 @@ describe('BankStatementImportDialog', () => {
 
     const row = within(screen.getByTestId('bank-import-unmatched-row'));
     expect(row.getByText('STIPENDIO OTTOBRE')).toBeInTheDocument();
-    expect(row.getByText(/2100,00/)).toBeInTheDocument();
+    expect(row.getByText(/2\.100,00/)).toBeInTheDocument();
   });
 
   it('review_NothingMatches_SaysSo_AndNothingCanBeConfirmed', async () => {

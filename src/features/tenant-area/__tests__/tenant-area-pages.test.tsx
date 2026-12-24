@@ -254,7 +254,7 @@ describe('tenant area', () => {
     expect(await screen.findByTestId('tenant-bank')).toHaveTextContent('IT60X0542811101000000123456');
     expect(screen.getByTestId('tenant-bank-reference')).toHaveTextContent('CZ-2026-11-ABC');
     expect(screen.getByTestId('tenant-declare-transfer')).toHaveTextContent('Ho effettuato il bonifico');
-    expect(screen.getByTestId('tenant-sepa-payment')).toHaveTextContent('1051,00');
+    expect(screen.getByTestId('tenant-sepa-payment')).toHaveTextContent('1.051,00');
     expect(screen.queryByTestId('stripe-link-account')).not.toBeInTheDocument();
     expect(screen.queryByText('Accetta e continua')).not.toBeInTheDocument();
     expect(screen.getByTestId('tenant-due-status')).toHaveTextContent('Da pagare');
@@ -434,7 +434,7 @@ describe('tenant area', () => {
     renderAt('/portale-conduttore/contratti/lease-1', <TenantContractPage />);
 
     const next = await screen.findByTestId('tenant-contract-next');
-    expect(next).toHaveTextContent('1050,00 € entro il 05/11/2026');
+    expect(next).toHaveTextContent('1.050,00 € entro il 05/11/2026');
     expect(next).toHaveTextContent('Canone di novembre 900,00 € + acconto condominiale 150,00 €');
     expect(screen.getByRole('link', { name: 'Vedi la scadenza' })).toHaveAttribute('href', '/portale-conduttore/contratti/lease-1/scadenze/due-1');
     expect(screen.getByTestId('tenant-contract-section-documents')).toHaveAttribute('href', '/portale-conduttore/contratti/lease-1/documenti');

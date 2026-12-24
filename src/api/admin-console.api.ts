@@ -9,7 +9,7 @@ export interface StaffNavCounts {
   workspacesAttention: number;
 }
 
-export type StaffActivationState = 'no_property' | 'channels_to_connect' | 'to_complete' | 'active';
+export type StaffActivationState = 'no_property' | 'channels_to_connect' | 'to_complete' | 'active' | 'supplier_to_activate' | 'supplier_suspended';
 
 export interface StaffNewWorkspace {
   orgId: string;
@@ -17,6 +17,8 @@ export interface StaffNewWorkspace {
   /** Absent until the backend adds it to the dashboard read. */
   contactEmail?: string | null;
   createdAt: string;
+  /** Absent with a backend older than the field. */
+  orgType?: 'Host' | 'Supplier' | string;
   properties: number;
   activationState: StaffActivationState | string;
 }

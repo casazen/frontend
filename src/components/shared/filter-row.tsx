@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { ListFilter, Search, type LucideIcon } from 'lucide-react';
+import { Funnel, Search, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -124,12 +124,14 @@ interface FiltersMenuProps {
   onCloseAutoFocus?: (event: Event) => void;
   triggerTestId?: string;
   panelTestId?: string;
+  /** Another menu of the same line, with its own name and icon, instead of «Filtri». */
+  menu?: { title: string; icon: LucideIcon; label?: string };
   children: ReactNode;
 }
 
 /** The one «Filtri» button: everything about the list that is not the search or a state is behind it. */
 export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
-  ({ open: openNow, onOpenChange, count = 0, description, onClear, clearLabel, clearTestId, doneLabel, onCloseAutoFocus, triggerTestId, panelTestId, children }, ref) => {
+  ({ open: openNow, onOpenChange, count = 0, description, onClear, clearLabel, clearTestId, doneLabel, onCloseAutoFocus, triggerTestId, panelTestId, menu, children }, ref) => {
     const { t } = useTranslation();
     const [openHere, setOpenHere] = useState(false);
     const open = openNow ?? openHere;
@@ -138,8 +140,11 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
       onOpenChange?.(next);
     };
     const isPhone = useMediaQuery(PHONE_QUERY);
-    const title = t('listView.filters.title');
-    const text = count > 0 ? t('listView.filters.buttonCount', { count }) : t('listView.filters.button');
+    const title = menu?.title ?? t('listView.filters.title');
+    const filtersText = count > 0 ? t('listView.filters.buttonCount', { count }) : t('listView.filters.button');
+    const text = menu ? (isPhone || !menu.label ? null : <span className="max-w-48 truncate">{menu.label}</span>) : filtersText;
+    const icon = menu?.icon ?? Funnel;
+    const name = menu ? title : undefined;
     const content = (
       <>
         {children}
@@ -174,14 +179,14 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
     if (isPhone) {
       return (
         <>
-          <FilterPill ref={ref} icon={ListFilter} aria-haspopup="dialog" aria-expanded={open} className={tone} onClick={() => changeOpen(true)} data-testid={triggerTestId}>
+          <FilterPill ref={ref} icon={icon} aria-label={name} aria-haspopup="dialog" aria-expanded={open} className={tone} onClick={() => changeOpen(true)} data-testid={triggerTestId}>
             {text}
           </FilterPill>
           <Dialog open={open} onOpenChange={changeOpen}>
             <DialogContent data-testid={panelTestId} onCloseAutoFocus={onCloseAutoFocus}>
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
-                <DialogDescription className={description ? undefined : 'sr-only'}>{description ?? t('listView.filters.description')}</DialogDescription>
+                <DialogDescription className={description ? undefined : 'sr-only'}>{description ?? (menu ? title : t('listView.filters.description'))}</DialogDescription>
               </DialogHeader>
               <div className="min-w-0">{content}</div>
             </DialogContent>
@@ -192,7 +197,7 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
     return (
       <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
-          <FilterPill ref={ref} icon={ListFilter} className={tone} data-testid={triggerTestId}>
+          <FilterPill ref={ref} icon={icon} aria-label={name} className={tone} data-testid={triggerTestId}>
             {text}
           </FilterPill>
         </PopoverTrigger>
@@ -210,6 +215,17 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
   },
 );
 FiltersMenu.displayName = 'FiltersMenu';
+
+/** What a page of numbers shows now, at the start of its row: the choices themselves are in «Filtri». */
+export function FilterSummary({ items, testId }: { items: ReadonlyArray<string | null | undefined>; testId?: string }) {
+  const [first, ...others] = items.filter(Boolean);
+  return (
+    <p className="min-w-0 break-words text-sm text-muted-foreground" data-testid={testId}>
+      <strong className="font-semibold text-foreground">{first}</strong>
+      {others.length > 0 ? ` · ${others.join(' · ')}` : null}
+    </p>
+  );
+}
 
 export function FiltersFields({ children, testId }: { children: ReactNode; testId?: string }) {
   return <div className="space-y-3" data-testid={testId}>{children}</div>;

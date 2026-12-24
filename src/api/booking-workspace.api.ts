@@ -1,11 +1,32 @@
 import type { BookingPaymentLink } from '@/types';
-import type { BookingGuestSlots, BookingMoney, BookingMoved, BookingMoveOptions, BookingNote, BookingNoteAudience, BookingOwnerNet, BookingPaymentReminder } from '@/types/booking-workspace.types';
+import type { BookingGuestSlots, BookingMoney, BookingMoneyCharge, BookingMoved, BookingMoveOptions, BookingNote, BookingNoteAudience, BookingOwnerNet, BookingPaymentReminder } from '@/types/booking-workspace.types';
 import { ApiClient } from './client';
 
 const booking = (id: string) => `/bookings/${encodeURIComponent(id)}`;
 
 export const bookingWorkspaceApi = {
   money: (bookingId: string) => ApiClient.get<BookingMoney>(`${booking(bookingId)}/money`),
+
+  addCharge: (bookingId: string, body: { name: string; amount: number }) =>
+    ApiClient.post<BookingMoneyCharge>(`${booking(bookingId)}/charges`, body),
+
+  removeCharge: (bookingId: string, chargeId: string) =>
+    ApiClient.delete<void>(`${booking(bookingId)}/charges/${encodeURIComponent(chargeId)}`),
+
+  collectCharge: (bookingId: string, chargeId: string, body: { method: 'CashOnArrival' | 'BankTransfer'; receivedOn: string }) =>
+    ApiClient.post<BookingMoneyCharge>(`${booking(bookingId)}/charges/${encodeURIComponent(chargeId)}/collect`, body),
+
+  shareCharge: (bookingId: string, chargeId: string, send: boolean) =>
+    ApiClient.post<{ url: string; sent: boolean }>(`${booking(bookingId)}/charges/${encodeURIComponent(chargeId)}/payment-link`, { send }),
+
+  // The tourist tax is paid in the payments of the guest portal: its link is the link of the portal, opened there.
+  taxLink: async (bookingId: string, send: boolean): Promise<{ url: string; sent: boolean }> => {
+    const { url } = await ApiClient.post<{ url: string }>(`${booking(bookingId)}/guest-portal`);
+    if (send) await ApiClient.post<void>(`${booking(bookingId)}/guest-portal/resend`);
+    const payments = new URL(url, window.location.origin);
+    payments.searchParams.set('page', 'payments');
+    return { url: payments.href, sent: send };
+  },
 
   notes: (bookingId: string) => ApiClient.get<BookingNote[]>(`${booking(bookingId)}/notes`),
 
@@ -18,7 +39,7 @@ export const bookingWorkspaceApi = {
   deleteNote: (bookingId: string, noteId: string) =>
     ApiClient.delete<void>(`${booking(bookingId)}/notes/${encodeURIComponent(noteId)}`),
 
-  paymentLink: (bookingId: string, body: { amount: number | null; description: string | null }) =>
+  paymentLink: (bookingId: string, body: { amount: number | null; description: string | null; send?: boolean }) =>
     ApiClient.post<BookingPaymentLink>(`${booking(bookingId)}/payment-link`, body),
 
   guestSlots: (bookingId: string) => ApiClient.get<BookingGuestSlots>(`${booking(bookingId)}/guest-slots`),

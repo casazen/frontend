@@ -158,7 +158,7 @@ describe('PropertyDocumentsSection (FD-07, A2-03/A2-31)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Leggi dall’APE' }));
 
-    expect(mutate).toHaveBeenCalledWith({ propertyId: PROPERTY_ID, docId: 'doc-ape' });
+    expect(mutate).toHaveBeenCalledWith({ propertyId: PROPERTY_ID, docId: 'doc-ape' }, expect.anything());
   });
 
   it('apeWithoutIdentification_readFoundNothing_asksToEnterThem', () => {
