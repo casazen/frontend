@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { Booking } from '@/types';
-import type { BookingMoneyLine } from '@/types/booking-workspace.types';
+import type { BookingMoney, BookingMoneyLine } from '@/types/booking-workspace.types';
 
 export function chargeName(t: TFunction, line: BookingMoneyLine): string {
   if (line.charge) return line.charge.name;
@@ -36,4 +36,9 @@ function taxDetail(t: TFunction, tax: NonNullable<BookingMoneyLine['tax']>, amou
   if (tax.exemptGuests > 0) parts.push(t(`bookingWorkspace.payments.${minorsExempt ? 'exemptMinors' : 'exemptGuests'}`, { count: tax.exemptGuests }));
   if (tax.ratePerNight) parts.push(t('bookingWorkspace.payments.municipalRate'));
   return parts.join(' · ') || null;
+}
+
+/** The tourist tax inside the total: the host collects it for the municipality, it is not income of the stay. */
+export function touristTaxOf(money: Pick<BookingMoney, 'lines'>): number {
+  return money.lines.reduce((sum, line) => (line.kind === 'TouristTax' ? sum + line.amount : sum), 0);
 }

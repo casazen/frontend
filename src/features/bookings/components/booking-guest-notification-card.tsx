@@ -12,7 +12,7 @@ import { BookingSwissNotification } from './booking-swiss-notification';
 
 type NotifiedStay = Pick<Booking, 'id' | 'propertyId' | 'checkInDate' | 'status'>;
 
-export function BookingGuestNotificationCard({ booking, split = false }: { booking: NotifiedStay; split?: boolean }) {
+export function BookingGuestNotificationCard({ booking, split = false, dataOpen }: { booking: NotifiedStay; split?: boolean; dataOpen?: boolean }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const property = useProperty(hasPermission('short-rent', 'property.read') ? booking.propertyId : '');
@@ -33,7 +33,7 @@ export function BookingGuestNotificationCard({ booking, split = false }: { booki
     return <BookingSwissNotification booking={booking} ticino={ticino} />;
   }
 
-  if (split) return <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} split />;
+  if (split) return <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} split dataOpen={dataOpen} />;
 
   return (
     <InfoCard divided icon={ShieldCheck} tone="success" title={t('booking.detailPage.alloggiatiWeb')}>
