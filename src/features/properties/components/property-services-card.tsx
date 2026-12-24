@@ -72,7 +72,7 @@ function ServiceRow({ request }: { request: ServiceRequest }) {
       role="listitem"
       className="last:border-b max-md:last:border-b-0"
       title={<Link to={interventionPath(request.id)} className="hover:underline focus-visible:outline-2 focus-visible:outline-ring">{title}</Link>}
-      detail={[when, request.supplierName].filter(Boolean).join(' · ')}
+      detail={when}
     >
       <StatusBadge kind="request" status={request.status} look="plain" />
     </OverviewRow>

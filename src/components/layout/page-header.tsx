@@ -21,6 +21,7 @@ import { NavIcon } from './nav-icon';
 import { PageCrumbs } from './page-crumbs';
 import {
   PageHeaderMenu,
+  PageHeaderSheet,
   PageHeaderPrimary,
   type MobilePrimaryMode,
   type PageHeaderAction,
@@ -222,7 +223,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
           bar={phoneBar}
           title={title}
           back={back?.to ? { to: withListReturn(back.to), label: t('pageHeader.backTo', { name: back.label }) } : undefined}
-          actions={<>{phoneActions}{secondary?.length ? <PageHeaderMenu items={secondary} className="border-0 bg-transparent" /> : null}</>}
+          actions={<>{phoneActions}{secondary?.length ? <PageHeaderSheet items={secondary} /> : null}</>}
         />
       ) : null}
       {items.length > 0 && (

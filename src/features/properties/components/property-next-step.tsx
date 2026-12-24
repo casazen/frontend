@@ -11,6 +11,7 @@ import { pendingLines, propertyLinesOf, type ComplianceLine } from '@/features/c
 import { COMPLIANCE_COCKPIT_PATH } from '@/features/compliance/ticino/ticino-layer-address';
 import { lightsCouldNotBeRead, lightsOf, useComplianceActivation, useComplianceLights } from '@/features/compliance/use-compliance';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { COMPLIANCE_ACTION_TARGETS, complianceActionRoute, isCurrentAddress } from '@/lib/compliance-routes';
 import { displayableMediaUrls } from '@/lib/media-url';
@@ -34,6 +35,8 @@ interface PropertyNextStepProps {
 interface StepView {
   title: string;
   detail: string;
+  /** The same in fewer words, for a phone. */
+  shortDetail?: string;
   hostTurn?: boolean;
   action: CalmAction;
 }
@@ -43,8 +46,22 @@ const QUIET_WIDE = `${WIDE} ${QUIET_ACTION}`;
 
 const inOneLine = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' · ');
 
+/** «Tocca a te» opens the detail on a computer and follows the title on a phone. */
+function useRowText() {
+  const { t } = useTranslation();
+  const phone = useMediaQuery(PHONE_QUERY);
+  return (title: string, hostTurn: boolean | undefined, detail: string) => {
+    const turn = hostTurn && t('property.next.whoHost');
+    return phone && turn
+      ? { title: <>{title}<span className="font-normal">{` · ${turn}`}</span></>, detail }
+      : { title, detail: inOneLine(turn, detail) };
+  };
+}
+
 export function PropertyNextStep({ property, status, canWrite, canReadBookings, onReactivate, onEditCin, reactivating }: PropertyNextStepProps) {
   const { t, i18n } = useTranslation();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const rowText = useRowText();
   const language = i18n.language;
   // A bare 403 on this read takes the person to «nessun accesso»: it is asked only by whoever may read the bookings, as the API requires.
   const compliance = useCommercialModule('compliance');
@@ -107,8 +124,9 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
         return {
           title: t('property.next.photos.title'),
           detail: t('property.next.photos.body'),
+          shortDetail: t('property.next.photos.bodyShort'),
           hostTurn: true,
-          action: { label: t('property.photos.add'), href: propertyTabPath(property.id, 'photos'), testId: 'property-next-photos' },
+          action: { label: t('property.next.photos.title'), href: propertyTabPath(property.id, 'photos'), testId: 'property-next-photos' },
         };
       case 'allInOrder': {
         const arrival = property.bookingsSummary.nextCheckIn ? formatStayDate(stayDateOf(property.bookingsSummary.nextCheckIn), language, { day: '2-digit', month: '2-digit' }) : '';
@@ -131,7 +149,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
   return (
     <OverviewCard title={t('property.next.heading')} data-testid="property-next-step" data-next-step={showStep ? kind : pending.length > 0 ? 'compliance' : lightsFailed ? 'complianceUnavailable' : 'loading'}>
       {showStep ? (
-        <OverviewRow title={view.title} detail={inOneLine(view.hostTurn && t('property.next.whoHost'), view.detail)}>
+        <OverviewRow {...rowText(view.title, view.hostTurn, phone ? (view.shortDetail ?? view.detail) : view.detail)}>
           <CalmActionButton action={view.action} size="sm" variant={kind === 'allInOrder' ? 'ghost' : 'ink'} className={kind === 'allInOrder' ? QUIET_WIDE : WIDE} />
         </OverviewRow>
       ) : null}
@@ -160,6 +178,7 @@ function ComplianceRow({ lines, propertyName }: { lines: ComplianceLine[]; prope
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const location = useLocation();
+  const rowText = useRowText();
   const [line] = lines;
   const toCockpit: CalmAction = { label: t('property.next.compliance.open'), href: COMPLIANCE_COCKPIT_PATH, testId: 'property-next-compliance' };
 
@@ -182,7 +201,7 @@ function ComplianceRow({ lines, propertyName }: { lines: ComplianceLine[]; prope
   const deadline = deadlineNote(line.dueAt, { t, locale: i18n.language })?.text;
 
   return (
-    <OverviewRow title={title} detail={inOneLine(hostTurn && t('property.next.whoHost'), reason, deadline)} data-testid="property-next-compliance-row">
+    <OverviewRow {...rowText(title, hostTurn, inOneLine(reason, deadline))} data-testid="property-next-compliance-row">
       <CalmActionButton
         action={route && opens ? { label: t('property.next.compliance.open'), href: route, testId: 'property-next-compliance' } : toCockpit}
         size="sm"

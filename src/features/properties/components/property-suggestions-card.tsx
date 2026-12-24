@@ -13,6 +13,9 @@ import { propertyPricingPath } from '../properties-paths';
 import { OverviewActions, OverviewCard, QUIET_ACTION } from '@/components/shared/overview-card';
 
 const CHART_NIGHTS = 14;
+const NIGHTS_PER_COLUMN = 2;
+
+const averageOf = (amounts: number[]) => amounts.reduce((sum, amount) => sum + amount, 0) / amounts.length;
 
 export function PropertySuggestionsCard({ property, canWrite }: { property: PropertyDetailDto; canWrite: boolean }) {
   const { t, i18n } = useTranslation();
@@ -103,19 +106,21 @@ function SuggestionsChart({ items, currency }: { items: SeasonalSuggestion[]; cu
   const day = (date: string) => formatStayDate(date, i18n.language, { day: 'numeric', month: 'short' });
   const heightOf = (amount: number) => ({ height: `${(amount / highest) * 100}%` });
 
+  const columns = Array.from({ length: Math.ceil(items.length / NIGHTS_PER_COLUMN) }, (_, index) => items.slice(index * NIGHTS_PER_COLUMN, (index + 1) * NIGHTS_PER_COLUMN));
+
   return (
-    <figure className="min-w-0 space-y-2" data-testid="property-suggestions-chart">
+    <figure className="relative min-w-0 md:space-y-2" data-testid="property-suggestions-chart">
       <figcaption className="max-md:sr-only text-xs font-semibold uppercase tracking-wide text-foreground/70">{t('pricing.suggestions.chartTitle', { count: items.length })}</figcaption>
       <div aria-hidden="true">
-        <div className="flex h-[7.5rem] items-end gap-1 max-md:h-[4.5rem] border-b border-border">
-          {items.map((item) => (
+        <div className="flex h-[7.5rem] items-end gap-1.5 border-b border-[var(--stone-300)] pt-1.5 max-md:h-20 max-md:gap-1 max-md:border-b-0">
+          {columns.map((nights) => (
             <div
-              key={item.date}
-              className="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5"
-              title={`${day(item.date)} · ${t('pricing.suggestions.base')} ${money(item.basePrice)} · ${t('pricing.suggestions.suggested')} ${money(item.suggestedPrice)}`}
+              key={nights[0].date}
+              className="flex h-full min-w-0 flex-1 items-end gap-0.5"
+              title={nights.map((item) => `${day(item.date)} · ${t('pricing.suggestions.base')} ${money(item.basePrice)} · ${t('pricing.suggestions.suggested')} ${money(item.suggestedPrice)}`).join('\n')}
             >
-              <span className="w-1/2 rounded-t-[2px] bg-[var(--stone-300)] max-md:hidden" style={heightOf(item.basePrice)} />
-              <span className="w-1/2 rounded-t-[2px] bg-[var(--ink-700)] max-md:w-full" style={heightOf(item.suggestedPrice)} />
+              <span className="flex-1 rounded-t-[3px] bg-[var(--stone-300)] max-md:hidden" style={heightOf(averageOf(nights.map((item) => item.basePrice)))} />
+              <span className="flex-1 rounded-t-[3px] bg-[var(--ink-700)]" style={heightOf(averageOf(nights.map((item) => item.suggestedPrice)))} />
             </div>
           ))}
         </div>

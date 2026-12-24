@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArchiveRestore, Calendar, CheckCircle2, ExternalLink, Settings, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Archive, ArchiveRestore, Calendar, Check, CheckCircle2, ExternalLink, Settings, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { PageHeaderBar } from '@/components/layout/page-header-actions';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { propertySheetPath } from '@/features/settings-center/property-sheet/property-sheet-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { requiresItalianCin } from '@/lib/cin-format';
 import type { PropertyStatus } from '@/lib/status-dictionary';
 import { cn } from '@/lib/utils';
@@ -29,13 +30,14 @@ interface PropertyTitleAsideProps {
 
 export function PropertyTitleAside({ property, record, status, archived, published, onEditCin }: PropertyTitleAsideProps) {
   const { t } = useTranslation();
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
     <>
       <PropertyCode code={record.shortCode} className="max-md:order-first" />
       {archived ? (
         <StatusPill icon={Archive} data-testid="property-status">{t('propertySheet.archivedPill')}</StatusPill>
       ) : published ? (
-        <StatusPill tone="success" icon={CheckCircle2} data-testid="property-status">{t('property.detail.published')}</StatusPill>
+        <StatusPill tone="success" icon={phone ? Check : CheckCircle2} data-testid="property-status">{t('property.detail.published')}</StatusPill>
       ) : (
         <StatusBadge kind="property" status={status} look="pill" data-testid="property-status" />
       )}
@@ -86,11 +88,11 @@ export function PropertyHeaderFacts({ property, record, onEditCin }: { property:
   return (
     <>
       {[record.provinceCode ? `${property.city} (${record.provinceCode})` : property.city, group && t('propertySheet.groupLabel', { name: group.name }), guests].filter(Boolean).join(' · ')}
-      {italian && property.cinCode ? <><span className="max-md:hidden"> · </span><br className="md:hidden" /><span className="break-all font-mono text-[0.8125rem] max-md:text-foreground">{property.cinCode}</span></> : null}
+      {italian && property.cinCode ? <><span className="max-md:hidden"> · </span><br className="md:hidden" /><span className="break-all font-mono text-[0.8125rem] max-md:text-xs max-md:leading-7 max-md:text-foreground">{property.cinCode}</span></> : null}
       {italian && onEditCin ? (
         <>
           {' · '}
-          <button type="button" onClick={onEditCin} className="text-primary-text underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11" data-testid="property-header-edit-cin">
+          <button type="button" onClick={onEditCin} className="text-primary-text underline underline-offset-2 max-md:text-xs hover:no-underline focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11" data-testid="property-header-edit-cin">
             {t('property.detail.editCin')}
           </button>
         </>
@@ -122,7 +124,7 @@ export function PropertyHeaderActions({ propertyId, publicPath, canOpenPlanner, 
   return (
     <>
       {publicPath ? (
-        <Button asChild variant="outline" size="sm" className={cn(SMALL, 'bg-card max-md:h-auto max-md:flex-row-reverse max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:text-primary-text')}>
+        <Button asChild variant="outline" size="sm" className={cn(SMALL, 'bg-card max-md:h-11 max-md:flex-row-reverse max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:text-sm max-md:text-primary-text')}>
           <a href={publicPath} target="_blank" rel="noopener noreferrer" data-testid="host-public-site-link">
             <ExternalLink aria-hidden="true" className="size-4" />
             {t('property.detail.viewOnPublicSite')}

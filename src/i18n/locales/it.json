@@ -12633,7 +12633,6 @@
   "connectionHealth": {
     "activate": "Attiva o ricollega l'invio",
     "archiveLink": "Carica le ricevute nell'archivio delle prove",
-    "description": "Chi invia i dati degli ospiti a Polizia e ISTAT e se l'invio funziona.",
     "instructions": {
       "CasaZen": "Controlla le credenziali del portale Alloggiati Web salvate in CasaZen.",
       "ChannelManager": {
@@ -12646,7 +12645,6 @@
     "loadError": "Non riusciamo a leggere lo stato dell'invio.",
     "loading": "Leggo lo stato dell'invio…",
     "notFound": "Non troviamo questo immobile.",
-    "outsideItaly": "Fuori dall'Italia i dati degli ospiti non si inviano a Polizia e ISTAT da qui.",
     "outsideItalyShort": "Non previsto fuori dall'Italia",
     "reason": {
       "connection_not_checked_yet": "Non l'abbiamo ancora controllata: la leggiamo alla prossima apertura.",
@@ -12658,7 +12656,6 @@
       "octorate_unavailable": "Non siamo riusciti a raggiungere il tuo channel manager: riprova più tardi.",
       "sender_casazen_not_available": "L'invio da parte di CasaZen non è ancora disponibile."
     },
-    "refresh": "Controlla di nuovo",
     "sender": {
       "CasaZen": "CasaZen invia i dati",
       "ChannelManager": "Il tuo channel manager invia i dati",
@@ -12688,7 +12685,8 @@
         "ChannelManager": "Channel manager",
         "Manual": "Manuale"
       }
-    }
+    },
+    "introShort": "Scegli chi invia ogni giorno i dati degli ospiti alla Polizia di Stato."
   },
   "comune": {
     "picker": {
@@ -28658,7 +28656,8 @@
       },
       "photos": {
         "body": "Gli ospiti scelgono anche guardando le immagini: la prima foto è la copertina.",
-        "title": "Aggiungi le foto"
+        "title": "Aggiungi le foto",
+        "bodyShort": "La prima foto è la copertina."
       },
       "suspended": {
         "action": "Risolvi i punti obbligatori",
@@ -28722,7 +28721,6 @@
         "copyFailed": "Non siamo riusciti a copiare: seleziona l'indirizzo e copialo a mano.",
         "create": "Crea il QR",
         "createFailed": "Non siamo riusciti a creare il QR. Riprova tra qualche istante.",
-        "description": "Stampa il cartello e mettilo in casa: chi lo inquadra può lasciarti un contatto e scegliere se ricevere le tue offerte. Per l'ospite è facoltativo e non cambia il suo soggiorno.",
         "linkLabel": "Link",
         "loadError": "Non riusciamo a leggere il QR di benvenuto.",
         "loading": "Leggo il QR di benvenuto…",
@@ -28755,7 +28753,17 @@
         "actions": "Azioni",
         "configure": "Configura",
         "configureSection": "Configura {{section}}",
-        "where": "«Configura» apre la scheda in Impostazioni › Immobili e annunci, alla sezione giusta."
+        "where": "«Configura» apre la scheda in Impostazioni › Immobili e annunci › {{name}}, alla sezione giusta.",
+        "channels": "Canali",
+        "errors_one": "{{count}} errore",
+        "errors_other": "{{count}} errori",
+        "whereShort": "«Configura» apre Impostazioni.",
+        "toReview_one": "{{count}} da rivedere",
+        "toReview_other": "{{count}} da rivedere",
+        "toCorrect_one": "{{count}} da correggere",
+        "toCorrect_other": "{{count}} da correggere",
+        "toVerify_one": "{{count}} da verificare",
+        "toVerify_other": "{{count}} da verificare"
       },
       "header": {
         "guests_one": "{{count}} ospite",
@@ -29160,7 +29168,7 @@
       "credentialsMissing": "credenziali non impostate",
       "setCredentials": "Imposta le credenziali",
       "municipality": "Comune di {{city}}",
-      "perNight": "{{amount}} a persona per notte",
+      "perNight": "{{amount}} a notte",
       "taxSet": "Configurata",
       "taxMissing": "Tariffa mancante",
       "setTax": "Imposta la tariffa"
@@ -40481,7 +40489,8 @@
       "description": "Gli ospiti di questa struttura vanno notificati alla polizia cantonale entro 24 ore dall'arrivo, con il numero identificativo della struttura.",
       "noId": "Numero identificativo non inserito.",
       "open": "Notifica gli ospiti alla polizia",
-      "title": "Notifica alla polizia (Ticino)"
+      "title": "Notifica alla polizia (Ticino)",
+      "descriptionShort": "Per gli immobili in Ticino: entro 24 ore dall'arrivo."
     },
     "receipt": {
       "body": "Salva la pagina di riepilogo del portale (PDF o immagine) o il suo CSV e caricala qui: la conserviamo per 5 anni. Il giorno si chiude anche senza ricevuta.",
