@@ -41,6 +41,7 @@ interface PublicStayCancellation {
 }
 
 export interface PublicStayCard {
+  mapAddress?: string | null;
   id: string;
   slug?: string | null;
   name: string;

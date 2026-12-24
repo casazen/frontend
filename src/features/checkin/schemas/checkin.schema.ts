@@ -339,9 +339,6 @@ function addPersonalIssues(
     issue('dateOfBirth', 'checkin.validation.dateOfBirth.invalid');
   }
   if (!swissStay) addAlloggiatiPersonalIssues(guest, issue);
-  if (guest.residenceInItaly === 'yes' && guest.residenceProvince.trim() && !isItalianProvince(guest.residenceProvince)) {
-    issue('residenceProvince', 'checkin.validation.residenceProvince.invalid');
-  }
   for (const field of required) {
     if (!STATISTICAL_FIELD_OPTIONS[field].some((option) => option.code === guest[field])) {
       issue(field, STATISTICAL_REQUIRED_MESSAGES[field]);
@@ -393,6 +390,10 @@ export function createStayGuestFormSchema(
   return z.object(guestShape).superRefine((guest, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
     if (scope !== 'document') addPersonalIssues(guest, required, issue, swissStay);
+    // The residence is asked with the document where the two parts of the guest are on two steps.
+    if (scope !== 'personal' && guest.residenceInItaly === 'yes' && guest.residenceProvince.trim() && !isItalianProvince(guest.residenceProvince)) {
+      issue('residenceProvince', 'checkin.validation.residenceProvince.invalid');
+    }
     // In Switzerland the document of a single guest or a head is only its kind and number, checked with the other notified guests below.
     if (scope !== 'personal' && !swissStay) addDocumentIssues(guest, issue, reuseDocument);
   });

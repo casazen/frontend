@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { MapLink, RegionMapProps } from '@/features/site-maps';
@@ -41,11 +41,13 @@ function card(id: string, currency: string | undefined, price: Partial<PublicSta
 const LINK: MapLink = { activeId: null, setActiveId: vi.fn(), bind: () => ({}) as ReturnType<MapLink['bind']> };
 
 function renderPane(cards: PublicStayCard[], nights: number | null = null) {
-  return render(
+  render(
     <MemoryRouter>
       <ResultsMapPane cards={cards} orgSlug="villa-rossi" nights={nights} stay={null} link={LINK} />
     </MemoryRouter>,
   );
+  expect(screen.getByTitle('Google Maps · Casa a')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });
 }
 
 const labels = () => (map.props?.pins ?? []).map((pin) => pin.label);

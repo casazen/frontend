@@ -133,7 +133,8 @@ export type FeatureFlagKey =
   | 'propertyStartingValues'
   | 'bookingLabels'
   | 'ownerPortalVisibility'
-  | 'complianceWorkbench';
+  | 'complianceWorkbench'
+  | 'checkoutOnePage';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -612,6 +613,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // The state per property, the police register, the ready reports sent together and the ROSS1000 month day by day (backend `ComplianceWorkbench`).
   // Off, the pages of the section stay as before.
   complianceWorkbench: false,
+  // The check-out on one page, with the cleaning of the usual supplier at its time and price (backend `CheckoutOnePage`). Off, the five steps.
+  checkoutOnePage: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

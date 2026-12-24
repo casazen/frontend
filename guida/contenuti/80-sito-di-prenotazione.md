@@ -122,18 +122,10 @@ L'ospite apre **«Le mie prenotazioni»** dal menu del sito, scrive il **codice 
 Dopo troppi tentativi sbagliati il sito chiede di aspettare qualche minuto. La sessione è a tempo: su un telefono condiviso l'ospite usa «Esci».
 
 ### Mappe
-Le mappe schematiche del sito mostrano **posizioni indicative**: l'indirizzo esatto arriva con la conferma della prenotazione.
 
-Nelle zone, nella ricerca e sulla scheda della casa, con «Google Maps» apri la mappa nella pagina. Google riceve l’indirizzo IP e le coordinate pubbliche solo quando scegli questa vista. Con **Torna alla mappa** rivedi la mappa iniziale.
+Google Maps appare direttamente nelle zone, nei risultati e nella scheda della casa. La mappa usa via e numero civico se pubblicati, altrimenti il comune. Nelle zone con più case mostra il comune. Per confrontare i prezzi scegli «Panoramica» nel menu della mappa. Quando la mappa viene caricata, Google riceve la posizione pubblicata e l’indirizzo IP del visitatore.
 
-Nella pagina della casa la sezione **«Zona»** («Dove si trova») mostra dove si trova la casa su una **mappa stradale** (dati OpenStreetMap) che si carica da sola quando l'ospite arriva alla sezione, senza avvisi sulla pagina (in quel momento il servizio delle mappe, OpenFreeMap, riceve l'indirizzo IP dell'ospite: l'informativa privacy del sito deve citarlo). L'ospite vede le singole vie con i loro nomi, sposta la mappa, la ingrandisce con i pulsanti «+» e «−», un doppio clic o due dita e la apre a schermo intero. Il pulsante **«Vista 3D»** inclina la mappa e mostra gli edifici in rilievo; premuto di nuovo torna alla vista dall'alto. In basso a destra la mappa cita le sue fonti, come chiede la licenza dei dati. Il luogo sotto il nome della casa porta a questa sezione. Nel widget incorporato in un altro sito la mappa non ha lo schermo intero. Se il browser non riesce a disegnare la mappa, la sezione mostra solo il link a Google Maps.
-
-La precisione dipende da un'impostazione della piattaforma:
-
-- con la **posizione esatta** attiva, la mappa mette un **segnaposto** nel punto di Latitudine e Longitudine della scheda, visibile a chiunque già prima della prenotazione, e il link **«Apri la posizione in Google Maps»** apre lo stesso punto;
-- altrimenti la mappa mostra un **cerchio di circa 1 km** intorno alla posizione arrotondata, mai l'indirizzo, e il link **«Apri la zona in Google Maps»** apre la zona senza segnaposto.
-
-La posizione viene da **Latitudine** e **Longitudine** della scheda dell'immobile ([[immobili]]); se mancano, dal centro del comune quando è noto, e allora non c'è segnaposto. Se il punto sulla mappa non è quello giusto, correggi quei due campi.
+La panoramica mostra le posizioni indicative. Puoi scegliere una singola casa dal menu per vedere la sua posizione pubblica.
 
 ## Come fare
 

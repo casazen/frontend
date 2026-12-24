@@ -86,7 +86,7 @@ Restano **a te**: rispondere alle richieste «Da confermare»; la comunicazione 
 La partenza dell'ospite si può registrare in due modi. Non sono la stessa cosa.
 
 - **Partenza registrata da CasaZen.** Con le impostazioni iniziali, all'orario di check-out la prenotazione passa a «Check-out effettuato» da sola. CasaZen non ti chiede nulla: non registra come hai riscosso l'imposta di soggiorno (nella chiusura resta «riscossione non indicata»), lascia le richieste di pulizia alle eventuali routine attive e dichiara la casa pronta solo come hai scelto nel «Flusso» («Al check-out» o «Quando la pulizia è fatta»).
-- **Check-out guidato.** Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà; per un immobile in Svizzera il secondo passo è «Notifica ospiti», vedi [[cin-identificazione-ticino]]) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Se la partenza automatica è attiva, CasaZen chiude il soggiorno al primo controllo utile dopo l’orario di check-out anche con la procedura aperta. I dati già salvati restano disponibili.
+- **Check-out guidato.** Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi, o in una pagina sola se è attivo il check-out su una pagina (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà; per un immobile in Svizzera il secondo passo è «Notifica ospiti», vedi [[cin-identificazione-ticino]]) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Se la partenza automatica è attiva, CasaZen chiude il soggiorno al primo controllo utile dopo l’orario di check-out anche con la procedura aperta. I dati già salvati restano disponibili.
 
 Il check-out guidato **non è obbligatorio** e non è bloccato da Alloggiati o dalla casa non pronta. Se lo salti non perdi nulla del soggiorno, ma queste cose restano da fare a mano: dichiarare la casa pronta (finché non lo fai resta in **Adempimenti › Da chiudere**), dire come hai riscosso l'imposta di soggiorno e chiedere le pulizie. I passi del check-out guidato e la pagina dell'imposta sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
 
@@ -162,7 +162,7 @@ Se elimini un'etichetta, sparisce dalle prenotazioni che la usavano; le prenotaz
 5. Passo **Prezzo**: il prezzo lo calcola CasaZen dalle impostazioni dell'immobile (notti, pulizia, supplemento bambini se impostato, tassa di soggiorno). Cambia il «Totale della prenotazione» solo se hai concordato un altro prezzo; con «Torna al prezzo calcolato» annulli la modifica. La tassa di soggiorno resta quella calcolata.
 6. Passo **Pagamento** (non c'è se stai completando una prenotazione di un portale): scegli «Link di pagamento» (l'ospite paga online con carta e l'incasso si registra da solo), «Bonifico» o «Paga in struttura» (in questi due casi segni tu l'incasso).
 7. Passo **Riepilogo**: leggi «Cosa succede quando crei la prenotazione» e premi «Crea la prenotazione».
-8. Nella schermata finale vedi che cosa è andato a buon fine e cosa resta da fare. Con «Crea e invia il link» mandi il link di pagamento. Con «Apri la prenotazione» passi alla scheda.
+8. Nella schermata finale vedi che cosa è andato a buon fine e cosa resta da fare. Con «Crea e invia il link» mandi il link di pagamento; se lo crei senza inviarlo, il link compare per intero e puoi copiarlo. Chi ha quel link può aprire il pagamento: mandalo solo all'ospite. Con «Apri la prenotazione» passi alla scheda.
 
 Cosa succede dopo: le notti risultano occupate sul calendario, sul sito di prenotazione e nel calendario iCal che i portali leggono. Pochi giorni prima dell'arrivo l'ospite riceve per email il link per il check-in online. Se l'immobile è collegato al tuo channel manager, la prenotazione viene creata anche lì e chiude le date sugli altri canali: se questo non riesce, la schermata finale lo dice e ti offre «Riprova l'invio».
 > **Attenzione:** se il pagamento lo incassa il portale, non registrare l'incasso anche in CasaZen: lo conteremmo due volte nei tuoi ricavi.
@@ -212,7 +212,7 @@ Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registra
 1. Apri la prenotazione e scegli «Modifica prenotazione» dal menu. Se la voce non c'è, la prenotazione non si può modificare da CasaZen (vedi «Regole e limiti»).
 2. Cambia date, numero di ospiti e minori, oppure le note. Il prezzo viene ricalcolato, tassa di soggiorno compresa.
 3. Per una prenotazione del tuo sito già pagata si apre «Controlla prima di salvare»: ti dice il nuovo totale e che cosa succede ai soldi (rimborso sulla carta, addebito sulla carta salvata, link di pagamento per la differenza, oppure niente). Finché non premi «Conferma e salva» non è salvato nulla.
-4. Se l'immobile è collegato al tuo channel manager, la modifica parte anche lì. La pagina ti dice a che punto è; se non è arrivata premi «Riprova ora». Se lì la prenotazione è stata cambiata, le due versioni sono affiancate (date, ospiti e prezzo del soggiorno): scegli «Tieni la versione di CasaZen» oppure «Usa la versione del tuo channel manager».
+4. Se l'immobile è collegato al tuo channel manager, la modifica parte anche lì. La pagina ti dice a che punto è; se non è arrivata premi «Riprova ora». Se lì la prenotazione è stata cambiata, le due versioni sono affiancate (date, ospiti e totale, con pulizie, tassa ed extra di CasaZen compresi in entrambi i totali perché siano confrontabili): scegli «Tieni la versione di CasaZen» oppure «Usa la versione del tuo channel manager».
 
 Se i soldi si muovono serve anche il permesso di gestire i pagamenti; per cambiare solo le note basta quello delle prenotazioni. Se nuove date si sovrappongono a un altro soggiorno o a un blocco, il salvataggio è rifiutato.
 
@@ -382,7 +382,7 @@ No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni a
 - **Channel manager**: il programma che collega CasaZen ai portali. Vedi [[canali-channel-manager]].
 - **Check-in online**: il modulo con i dati e i documenti che l'ospite compila prima di arrivare.
 - **Check-in effettuato**: stato della prenotazione quando l'arrivo è registrato.
-- **Check-out guidato**: la procedura in cinque passi con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.
+- **Check-out guidato**: la procedura (cinque passi, o una pagina sola su attivazione) con cui chiudi il soggiorno dichiarando imposta di soggiorno, pulizie e casa pronta.
 - **iCal**: un calendario condiviso tra programmi; un blocco iCal mostra solo date occupate, senza dati dell'ospite.
 - **Immobile**: la casa o l'appartamento che affitti (in alcune schermate si chiama anche «proprietà» o «alloggio»).
 - **No-show**: l'ospite che non si presenta.
