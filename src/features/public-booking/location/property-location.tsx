@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { GoogleMapSwitch } from '@/features/public-booking/location/google-map-switch';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { useEmbed } from '@/features/embed/embed-context';
 import type { PublicPropertyDetailDto } from '@/types';
@@ -22,16 +23,27 @@ export function PropertyLocation({ property }: { property: PublicPropertyDetailD
 
   return (
     <div className="space-y-3" data-testid="property-location">
-      {unavailable ? null : (
-        <>
-          <StreetMap place={place} name={property.name} fullscreen={!embed} onUnavailable={() => setUnavailable(true)} className={MAP_FRAME} />
-          <p className="flex items-start gap-2 text-sm text-[var(--cz-public-muted)]" data-testid="property-location-precision">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>{t(place.exact ? 'publicProperty.location.exactNote' : 'publicProperty.location.zoneNote')}</span>
-          </p>
-        </>
-      )}
-
+      <GoogleMapSwitch
+        places={[
+          {
+            id: property.id,
+            name: property.name,
+            ...place.point,
+            exact: place.exact,
+          },
+        ]}
+        className={MAP_FRAME}
+      >
+        {unavailable ? null : (
+          <>
+            <StreetMap place={place} name={property.name} fullscreen={!embed} onUnavailable={() => setUnavailable(true)} className={MAP_FRAME} />
+            <p className="flex items-start gap-2 text-sm text-[var(--cz-public-muted)]" data-testid="property-location-precision">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>{t(place.exact ? 'publicProperty.location.exactNote' : 'publicProperty.location.zoneNote')}</span>
+            </p>
+          </>
+        )}
+      </GoogleMapSwitch>
       <a
         href={googleMapsUrl(place)}
         target="_blank"

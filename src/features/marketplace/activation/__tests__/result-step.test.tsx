@@ -82,8 +82,8 @@ describe('the result: each property, what happens next', () => {
     expect(screen.queryByTestId('activation-result-prop-1-fix')).not.toBeInTheDocument();
     expect(screen.getByTestId('activation-result-prop-2-fix')).toBeInTheDocument();
     expect(vi.mocked(activateActivation).mock.calls.map(([id]) => id)).toEqual(['act-1', 'act-2']);
-    expect(screen.getByText(i18n.t('marketplace.activation.result.whatNext.checks'))).toBeInTheDocument();
-    expect(screen.getByTestId('wizard-done-secondary')).toHaveTextContent(i18n.t('marketplace.activation.result.seeActive'));
+    expect(screen.getByTestId('activation-result')).toHaveTextContent(i18n.t('marketplace.activation.result.whatNext.checks'));
+    expect(screen.getByTestId('wizard-done-primary')).toHaveTextContent(i18n.t('marketplace.activation.result.seeActive'));
   });
 
   it('ResultStep_ActivationTheServerRefuses_IsToFixWithItsReasonAndNeverActive', async () => {
@@ -133,7 +133,7 @@ describe('the result: the closing button and the way out', () => {
     vi.mocked(activateActivation).mockResolvedValue(state({ status: 'Active' }));
     await activateAll(`${ACTIVATION_PATH}?step=activate&returnTo=${encodeURIComponent(RETURN_TO)}`);
 
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
 
     expect(await screen.findByTestId('somewhere-else-marker', {}, WAIT)).toBeInTheDocument();
   });
@@ -143,7 +143,7 @@ describe('the result: the closing button and the way out', () => {
     vi.mocked(activateActivation).mockResolvedValue(state({ status: 'Active' }));
     await activateAll();
 
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
 
     expect(await screen.findByTestId('marketplace-marker', {}, WAIT)).toBeInTheDocument();
   });
@@ -155,7 +155,7 @@ describe('the result: the closing button and the way out', () => {
       vi.mocked(activateActivation).mockResolvedValue(state({ status: 'Active' }));
       await activateAll(`${ACTIVATION_PATH}?step=activate&returnTo=${encodeURIComponent(returnTo)}`);
 
-      fireEvent.click(screen.getByTestId('wizard-done-primary'));
+      fireEvent.click(screen.getByTestId('wizard-done-secondary'));
 
       expect(await screen.findByTestId('marketplace-marker', {}, WAIT)).toBeInTheDocument();
       expect(currentLocation()).toBe(MARKETPLACE_PATH);
@@ -168,7 +168,7 @@ describe('the result: the closing button and the way out', () => {
 
     expect(await screen.findByTestId('activation-result', {}, WAIT)).toHaveTextContent(i18n.t('marketplace.activation.result.title.over'));
     expect(screen.queryByTestId('activation-result-list')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
     expect(await screen.findByTestId('somewhere-else-marker', {}, WAIT)).toBeInTheDocument();
   });
 
@@ -233,7 +233,7 @@ describe('the way back after the trip to the panel of the channel manager', () =
     await opened(CAME_BACK);
     fireEvent.click(primaryButton());
     await onStep('fatto');
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
 
     expect(await screen.findByTestId('somewhere-else-marker', {}, WAIT)).toBeInTheDocument();
   });

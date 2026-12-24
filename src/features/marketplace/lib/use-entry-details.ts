@@ -15,7 +15,7 @@ export function useOpenEntryDetails() {
           const next = new URLSearchParams(previous);
           next.set(MARKETPLACE_ENTRY_PARAM, marketplaceEntryValue(entry));
           if (propertyId) next.set(MARKETPLACE_PROPERTY_PARAM, propertyId);
-          else next.delete(MARKETPLACE_PROPERTY_PARAM);
+          else if (propertyId === null) next.delete(MARKETPLACE_PROPERTY_PARAM);
           return next;
         },
         { replace: true, preventScrollReset: true },

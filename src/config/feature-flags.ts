@@ -120,6 +120,7 @@ export type FeatureFlagKey =
   | 'publicSiteTokens'
   | 'propertyGeneralDetails'
   | 'marketplaceQuoteRequest'
+  | 'supplierRatings'
   | 'interventionPayer'
   | 'paymentReceivables'
   | 'dashboardPlanner'
@@ -575,6 +576,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   propertyGeneralDetails: false,
   // «Richiedi un preventivo» on a Marketplace supplier: a request of kind Quote without a service (backend `MarketplaceQuoteRequest`).
   marketplaceQuoteRequest: false,
+  // The vote of the host on a finished job, and the mean of the votes on the Marketplace cards (backend `SupplierRatings`).
+  supplierRatings: false,
   // «Chi paga» and «Cambia» on the panel of an intervention, and the payer chosen with a new request (backend `InterventionPayer`).
   interventionPayer: false,
   // The list «Da incassare» of Incassi: one table per currency with its total, who pays, due date and state (backend `PaymentReceivables`).

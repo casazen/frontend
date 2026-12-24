@@ -1,118 +1,177 @@
-import type { MouseEvent } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
+import type { TFunction } from 'i18next';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { LucideIcon } from 'lucide-react';
-import { BrandLogo } from '@/components/shared/brand-logo';
-import { rememberOpener } from '@/components/shared/detail-drawer/detail-opener';
-import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import type { MarketplaceCatalogEntry } from '@/types';
-import { httpsUrlOrNull, marketplaceAction, marketplaceActionLabel, marketplaceEntryValue, marketplaceReturnTarget, type MarketplaceCardAction } from '../lib/marketplace-entry';
-import { MARKETPLACE_ENTRY_PARAM } from '../lib/marketplace-paths';
+import { BUILT_IN_KIND, builtInKey, builtInStatusOf } from '../lib/built-in';
+import { httpsUrlOrNull, marketplaceAction, marketplaceActionLabel, marketplaceReturnTarget } from '../lib/marketplace-entry';
+import { useOpenEntryDetails } from '../lib/use-entry-details';
+import type { Integration } from '../lib/use-integrations';
+import { EntryChip, EntryTile } from './entry-tile';
+import { CARD_BUTTON, CARD_NOTE, CARD_TEXT, MarketplaceCard } from './marketplace-card';
+import { MarketplaceRow } from './marketplace-list';
 import { MarketplaceStatusBadge } from './marketplace-status-badge';
+import { RecommendedBadge } from './recommended-badge';
 
-export interface BuiltInIntegration {
-  href: string;
-  icon: LucideIcon;
-  detail: string | null;
-  showStatus: boolean;
+function invoicerOf(entry: Pick<MarketplaceCatalogEntry, 'cost'>, t: TFunction, exists: (key: string) => boolean): string {
+  const key = `marketplace.card.invoicedBy.${entry.cost.invoicedBy}`;
+  return t(exists(key) ? key : 'marketplace.card.invoicedBy.Unknown');
 }
 
-interface MarketplaceEntryCardProps {
-  entry: MarketplaceCatalogEntry;
-  builtIn?: BuiltInIntegration;
-  testId?: string;
-}
+const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
-/** The logo the catalogue sends, ours when it sends none or it does not load, then the icon of a CasaZen function or the initials. */
-function EntryLogo({ name, logoUrl, icon: Icon }: { name: string; logoUrl: string | null; icon?: LucideIcon }) {
-  const { t } = useTranslation();
-  const fallback = Icon ? (
-    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-text">
-      <Icon aria-hidden="true" className="size-5" />
-    </span>
-  ) : (
-    <Monogram name={name} />
-  );
-  return <BrandLogo brand={Icon ? null : name} src={httpsUrlOrNull(logoUrl)} variant="tile" alt={t('marketplace.card.logoAlt', { name })} fallback={fallback} />;
+/** Never an invented price: without one the card says that it is not specified or, for a channel already in use, who asks for it. */
+function costOf(entry: MarketplaceCatalogEntry, t: TFunction, exists: (key: string) => boolean): string {
+  if (entry.cost.text) return t('marketplace.card.cost', { text: entry.cost.text, invoicedBy: invoicerOf(entry, t, exists) });
+  if (entry.kind === 'LicensedFunction' || (entry.kind === 'Channel' && entry.status !== 'NotActive')) return t('marketplace.card.costFromLicense');
+  if (entry.cost.invoicedBy !== 'Unknown') return `${t('marketplace.card.costUnknown')} (${invoicerOf(entry, t, exists)})`;
+  return t(entry.kind === 'Partner' ? 'marketplace.card.invoicerUnknown' : 'marketplace.card.costUnknown');
 }
 
 /**
- * A card of the marketplace (MKT-01): the logo, the name, one line on what it is for, what it costs and who invoices (or that the cost
- * is not specified: never an invented price), where it stands, and one action: Activate or Fix (they open the wizard), Manage (the
- * Active tab). «Dettagli» opens the detail card, which the address names (`?entry=<kind>:<code>`) so that it can be shared.
+ * A card of the marketplace (MKT-01): the logo, the name, where it stands, one line on what it is for, what it costs and who invoices,
+ * and its actions. On a phone it is a row that opens the details, which have the same actions. «Dettagli» writes the entry in the
+ * address (`?entry=<kind>:<code>`) so that it can be shared.
  */
-export function MarketplaceEntryCard({ entry, builtIn, testId = `marketplace-entry-${entry.kind}-${entry.code}` }: MarketplaceEntryCardProps) {
+export function MarketplaceEntryCard({ entry }: { entry: MarketplaceCatalogEntry }) {
   const { t, i18n } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const location = useLocation();
-  const [, setSearchParams] = useSearchParams();
+  const openDetails = useOpenEntryDetails();
+  const testId = `marketplace-entry-${entry.kind}-${entry.code}`;
 
-  const action: MarketplaceCardAction | null = builtIn
-    ? { kind: entry.status === 'Active' ? 'manage' : 'activate', to: builtIn.href }
-    : marketplaceAction(entry, undefined, marketplaceReturnTarget(location));
-
-  const label = action && marketplaceActionLabel(action, entry.kind);
+  const action = marketplaceAction(entry, undefined, marketplaceReturnTarget(location));
+  const label = action && action.kind !== 'manage' ? marketplaceActionLabel(action, entry.kind) : null;
   const reasonKey = `marketplace.detail.reason.${entry.reason}`;
-  const reason = !action && !builtIn && entry.reason ? t(i18n.exists(reasonKey) ? reasonKey : 'marketplace.detail.reason.unknown') : null;
+  const reason = !action && entry.reason ? t(i18n.exists(reasonKey) ? reasonKey : 'marketplace.detail.reason.unknown') : null;
+  const website = entry.kind === 'Partner' ? httpsUrlOrNull(entry.websiteUrl) : null;
+  const siteLabel = label ? 'openSite' : 'discoverSite';
+  const recommended = entry.recommended === true && entry.status === 'NotActive';
+  const status = <MarketplaceStatusBadge status={entry.status} data-testid={`${testId}-status`} />;
 
-  const invoicerKey = `marketplace.card.invoicedBy.${entry.cost.invoicedBy}`;
-  const cost = entry.cost.text
-    ? t('marketplace.card.cost', { text: entry.cost.text, invoicedBy: t(i18n.exists(invoicerKey) ? invoicerKey : 'marketplace.card.invoicedBy.Unknown') })
-    : null;
-
-  const openDetails = (event: MouseEvent<HTMLButtonElement>) => {
-    rememberOpener(event.currentTarget);
-    setSearchParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        next.set(MARKETPLACE_ENTRY_PARAM, marketplaceEntryValue(entry));
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
+  if (isPhone) {
+    const working = entry.status === 'Active' || entry.status === 'Pending';
+    const invoicer = entry.kind === 'Channel' ? t('marketplace.card.invoicedBy.ChannelManager') : entry.kind === 'Tool' && entry.cost.invoicedBy === 'Unknown' ? t('marketplace.card.costUnknown') : invoicerOf(entry, t, i18n.exists);
+    const words = working
+      ? [capital(invoicer)]
+      : [recommended ? t('marketplace.recommended') : null, label ? t(`marketplace.card.${label}`) : reason, website ? t(`marketplace.card.${siteLabel}`) : null];
+    return (
+      <MarketplaceRow
+        testId={testId}
+        openTestId={`${testId}-details`}
+        name={entry.name}
+        detail={words.filter(Boolean).join(' · ')}
+        leading={entry.kind === 'Channel' ? <EntryChip name={entry.name} /> : undefined}
+        trailing={status}
+        onOpen={(event) => openDetails(entry, undefined, event.currentTarget)}
+      />
     );
-  };
+  }
 
   return (
-    <li className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-1.5 sm:gap-x-4 sm:px-4 lg:grid-cols-[minmax(14rem,32%)_minmax(0,1fr)_auto]" data-testid={testId}>
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        {builtIn && entry.code === 'calendars' && /airbnb/i.test(entry.name) && /booking\.com/i.test(entry.name) ? (
-          <span aria-hidden="true" className="grid w-[4.5rem] shrink-0 gap-1">
-            {['Airbnb', 'Booking.com'].map((brand) => (
-              <BrandLogo key={brand} brand={brand} variant="chip" className="w-full py-0.5" />
-            ))}
-          </span>
-        ) : (
-          <EntryLogo key={entry.logoUrl ?? ''} name={entry.name} logoUrl={builtIn ? null : entry.logoUrl} icon={builtIn?.icon} />
-        )}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-          <h3 className="break-words text-sm font-semibold">
-            {builtIn ? entry.name : (
-              <button type="button" onClick={openDetails} aria-label={t('marketplace.card.detailsAria', { name: entry.name })}
-                className="inline-flex min-h-11 max-w-full items-center rounded-sm text-start underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring"
-                data-testid={`${testId}-details`}>
-                <span className="min-w-0 [overflow-wrap:anywhere]">{entry.name}</span>
-              </button>
-            )}
-          </h3>
-          {builtIn?.showStatus === false ? null : (
-            <MarketplaceStatusBadge status={entry.status} data-testid={`${testId}-status`} />
-          )}
-        </div>
-      </div>
-      <div className="col-span-2 min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere] lg:col-span-1 lg:col-start-2 lg:row-start-1">
-        {builtIn?.detail ? <p className="font-medium">{builtIn.detail}</p> : null}
-        {entry.benefit && entry.benefit !== builtIn?.detail ? <p>{entry.benefit}</p> : null}
-        {cost && <p className="font-medium text-foreground" data-testid={`${testId}-cost`}>{cost}</p>}
-        {reason && <p data-testid={`${testId}-reason`}>{reason}</p>}
-      </div>
-      {action && label ? (
-        <Button asChild variant={label === 'activate' && !builtIn ? 'default' : 'ghost'} size="sm"
-          className="col-start-2 row-start-1 h-auto min-h-11 max-w-28 justify-self-end whitespace-normal px-2 text-center sm:max-w-none sm:px-3 lg:col-start-3">
-          <Link to={action.to} aria-label={t(`marketplace.card.${label}Aria`, { name: entry.name })} data-testid={`${testId}-action`}>
-            {t(`marketplace.card.${label}`)}
-          </Link>
-        </Button>
-      ) : null}
-    </li>
+    <MarketplaceCard
+      testId={testId}
+      tile={<EntryTile key={entry.logoUrl ?? ''} name={entry.name} logoUrl={entry.logoUrl} />}
+      name={entry.name}
+      pill={status}
+      actions={
+        <>
+          {action && label ? (
+            <Button asChild size="sm" className={CARD_BUTTON}>
+              <Link to={action.to} aria-label={t(`marketplace.card.${label}Aria`, { name: entry.name })} data-testid={`${testId}-action`}>
+                {t(`marketplace.card.${label}`)}
+              </Link>
+            </Button>
+          ) : null}
+          {website ? (
+            <Button asChild variant="outline" size="sm" className={CARD_BUTTON}>
+              <a href={website} target="_blank" rel="noopener noreferrer" aria-label={t(`marketplace.card.${siteLabel}Aria`, { name: entry.name })} data-testid={`${testId}-site`}>
+                <ExternalLink aria-hidden="true" className="size-4" />
+                {t(`marketplace.card.${siteLabel}`)}
+              </a>
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={CARD_BUTTON}
+            onClick={(event) => openDetails(entry, undefined, event.currentTarget)}
+            aria-label={t('marketplace.card.detailsAria', { name: entry.name })}
+            data-testid={`${testId}-details`}
+          >
+            {t('marketplace.card.details')}
+          </Button>
+        </>
+      }
+    >
+      {recommended ? <RecommendedBadge testId={`${testId}-recommended`} /> : null}
+      {entry.benefit ? <p className={CARD_TEXT}>{entry.benefit}</p> : null}
+      <p className={CARD_NOTE} data-testid={`${testId}-cost`}>{costOf(entry, t, i18n.exists)}</p>
+      {reason ? <p className={CARD_NOTE} data-testid={`${testId}-reason`}>{reason}</p> : null}
+    </MarketplaceCard>
+  );
+}
+
+/** What CasaZen connects by itself, in the same card. While its state is being read (or cannot be read) it has no state to show. */
+export function BuiltInEntryCard({ integration }: { integration: Integration }) {
+  const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const openDetails = useOpenEntryDetails();
+  const testId = `marketplace-integration-${integration.id}`;
+  const key = builtInKey(integration.id);
+  const name = t(`${key}.title`);
+  const status = builtInStatusOf(integration.status);
+  const pill = status ? <MarketplaceStatusBadge status={status} data-testid={`${testId}-status`} /> : null;
+  const entry = { kind: BUILT_IN_KIND, code: integration.id };
+
+  if (isPhone) {
+    return (
+      <MarketplaceRow
+        testId={testId}
+        openTestId={`${testId}-details`}
+        name={name}
+        detail={status === 'NotActive' ? t('marketplace.card.activate') : t(`${key}.short`)}
+        leading={integration.id === 'calendars' ? <EntryChip name={t(`${key}.initials`)} /> : undefined}
+        trailing={pill}
+        onOpen={(event) => openDetails(entry, undefined, event.currentTarget)}
+      />
+    );
+  }
+
+  return (
+    <MarketplaceCard
+      testId={testId}
+      tile={<EntryTile name={t(`${key}.initials`)} brand={false} />}
+      name={name}
+      pill={pill}
+      actions={
+        <>
+          {status === 'NotActive' ? (
+            <Button asChild size="sm" className={CARD_BUTTON}>
+              <Link to={integration.href} aria-label={t('marketplace.card.activateAria', { name })} data-testid={`${testId}-action`}>
+                {t('marketplace.card.activate')}
+              </Link>
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={CARD_BUTTON}
+            onClick={(event) => openDetails(entry, undefined, event.currentTarget)}
+            aria-label={t('marketplace.card.detailsAria', { name })}
+            data-testid={`${testId}-details`}
+          >
+            {t('marketplace.card.details')}
+          </Button>
+        </>
+      }
+    >
+      <p className={CARD_TEXT}>{t(`${key}.summary`)}</p>
+      <p className={CARD_NOTE} data-testid={`${testId}-cost`}>{t(`${key}.costLine`)}</p>
+    </MarketplaceCard>
   );
 }

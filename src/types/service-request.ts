@@ -93,6 +93,8 @@ export interface ServiceRequest {
   group?: ServiceRequestGroup | null;
   /** Who pays the work (backend `InterventionPayer`): `null`/absent while the flag is off, and always for a supplier. */
   payer?: ServiceRequestPayer | null;
+  /** The host's vote on the finished job, from 1 to 5 (backend `SupplierRatings`): never sent to the supplier. */
+  hostRating?: number | null;
   reassignedAt?: string | null;
 }
 
@@ -519,6 +521,17 @@ export interface SupplierPicker {
   showcaseSlug?: string | null;
   recommended?: boolean;
   currency?: string;
+  completedJobs?: number;
+  /** The mean of the hosts' votes with one decimal: absent without votes. */
+  rating?: number | null;
+  ratingCount?: number | null;
+}
+
+/** Who has a free slot from today to six days from now. */
+export interface SupplierWeekAvailability {
+  from: string;
+  to: string;
+  supplierOrgIds: string[];
 }
 
 export interface SupplierListResponse {

@@ -281,7 +281,7 @@ export function AccessStep({ context, credentials, onCredentialsChange, showErro
   const missing = missingAccess(requirements, propertyIds, hotelIds, credentials);
 
   return (
-    <div className="flex flex-col gap-6" data-testid="activation-access-step">
+    <div className="flex flex-col gap-3.5" data-testid="activation-access-step">
       {requirements.hotelId ? (
         <div className="min-w-0 space-y-4">
           {propertyIds.map((propertyId) => (

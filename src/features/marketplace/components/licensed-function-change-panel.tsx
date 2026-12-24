@@ -1,14 +1,14 @@
 import { useRef } from 'react';
-import { Copy, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
 import { useRequestFunctionChange } from '@/queries/use-marketplace';
 import type { MarketplaceIntegrationProperty } from '@/types';
 import { changeErrorText, leftUnchanged } from '../lib/change-errors';
+import { CopyText } from './copy-text';
+import { MarketplaceDialog } from './marketplace-dialog';
 
 export interface ChangeTarget {
   activationId: string;
@@ -39,15 +39,6 @@ export function LicensedFunctionChangePanel({ target, request, onClose }: Licens
     onClose();
   };
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t('marketplace.change.function.copied'));
-    } catch {
-      toast.error(t('marketplace.change.function.copyFailed'));
-    }
-  };
-
   const asked = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -64,26 +55,25 @@ export function LicensedFunctionChangePanel({ target, request, onClose }: Licens
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}
+    <MarketplaceDialog
+      title={t('marketplace.change.function.title', { name: target.name })}
+      description={t('marketplace.change.function.explain')}
+      onClose={close}
+      onSubmit={() => void asked()}
+      testId="change-panel"
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={close} disabled={busy}>
+            {t('shared.cancel')}
+          </Button>
+          <Button type="submit" disabled={busy} data-testid="change-asked">
+            {t('marketplace.change.function.ask')}
+          </Button>
+        </>
+      }
     >
-      <DialogContent>
-        <div className="grid gap-4" data-testid="change-panel">
-          <DialogHeader>
-            <DialogTitle>{t('marketplace.change.function.title', { name: target.name })}</DialogTitle>
-            <DialogDescription>{t('marketplace.change.function.explain')}</DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2">
-            <Textarea readOnly rows={5} value={text} aria-label={t('marketplace.change.function.textLabel')} data-testid="change-text" />
-            <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => void copy()} disabled={busy} iconRight={<Copy />} data-testid="change-copy">
-              {t('marketplace.change.function.copy')}
-            </Button>
-          </div>
-          <p className="text-sm text-muted-foreground">{t('marketplace.change.function.after')}</p>
+          <CopyText text={text} label={t('marketplace.change.function.textLabel')} disabled={busy} testId="change" />
+          <p className="text-xs text-muted-foreground">{t('marketplace.change.function.after')}</p>
 
           {busy ? (
             <p className="flex items-center gap-2 text-sm font-medium" role="status" data-testid="change-working">
@@ -97,17 +87,6 @@ export function LicensedFunctionChangePanel({ target, request, onClose }: Licens
               <p>{leftUnchanged(request.error) ? t('marketplace.change.outcome.unchanged') : t('marketplace.change.outcome.unknown')}</p>
             </Alert>
           ) : null}
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={close} disabled={busy}>
-              {t('shared.cancel')}
-            </Button>
-            <Button type="button" onClick={() => void asked()} disabled={busy} data-testid="change-asked">
-              {t('marketplace.change.function.ask')}
-            </Button>
-          </DialogFooter>
-        </div>
-      </DialogContent>
-    </Dialog>
+    </MarketplaceDialog>
   );
 }

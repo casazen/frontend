@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Wrench } from 'lucide-react';
-import { WizardDone } from '@/components/shared/wizard/wizard-done';
+import { CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { translateErrorCode } from '@/lib/api-errors';
+import { WizardOutcome } from '../../components/wizard-frame';
 import { MARKETPLACE_MINE_PATH, marketplaceHref } from '../../lib/marketplace-paths';
 import {
   hasAccessStep,
@@ -42,17 +42,16 @@ export function ResultStep({ context, outcomes, exitPath, onFix }: ResultStepPro
 
   return (
     <div data-testid="activation-result">
-      <WizardDone
+      <WizardOutcome
         title={title}
-        description={counts === null ? undefined : t('marketplace.activation.result.counts', { name, active: counts.active, toFix: counts.toFix })}
-        lead={counts === null ? t('marketplace.activation.result.over', { name }) : undefined}
-        whatNext={[
-          { text: t('marketplace.activation.result.whatNext.checks') },
-          { text: t('marketplace.activation.result.whatNext.todo'), icon: Wrench },
-        ]}
-        primary={{ label: t('marketplace.activation.result.close'), to: exitPath }}
-        secondary={{ label: t('marketplace.activation.result.seeActive'), to: marketplaceHref(MARKETPLACE_MINE_PATH, firstProperty) }}
+        primary={{ label: t('marketplace.activation.result.seeActive'), to: marketplaceHref(MARKETPLACE_MINE_PATH, firstProperty) }}
+        secondary={{ label: t('marketplace.activation.result.close'), to: exitPath }}
       >
+        <p className="text-sm">
+          {counts === null
+            ? t('marketplace.activation.result.over', { name })
+            : t('marketplace.activation.result.counts', { name, active: counts.active, toFix: counts.toFix })}
+        </p>
         {outcomes ? (
           <ul className="space-y-3" role="list" data-testid="activation-result-list">
             {outcomes.map((outcome) => {
@@ -80,7 +79,10 @@ export function ResultStep({ context, outcomes, exitPath, onFix }: ResultStepPro
             })}
           </ul>
         ) : null}
-      </WizardDone>
+        <p className="text-xs text-muted-foreground">
+          {t('marketplace.activation.result.whatNext.checks')} {t('marketplace.activation.result.whatNext.todo')}
+        </p>
+      </WizardOutcome>
     </div>
   );
 }

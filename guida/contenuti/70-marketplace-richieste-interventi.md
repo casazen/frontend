@@ -33,15 +33,16 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
-| Servizi per la casa | Mostra le categorie di lavoro (Pulizie, Idraulico, Elettricista…) con quanti fornitori ci sono nella tua zona | Marketplace › Scopri › «Servizi per la casa» | gestore, amministratore | Disponibile | Trovare un fornitore nel Marketplace |
-| Cerca | Cerca per nome del fornitore, servizio o categoria | Marketplace › casella «Cerca nel Marketplace» | gestore, amministratore | Disponibile | Cercare un fornitore per nome o servizio |
-| Filtri e ordine | Ordina i fornitori e mostra solo quelli «Verificato» | Marketplace › pagina di una categoria o «Cerca» | gestore, amministratore | Disponibile | Trovare un fornitore nel Marketplace |
+| Servizi per la casa | Mostra le categorie di lavoro (Pulizie, Idraulico, Elettricista…) con quanti fornitori ci sono nella tua zona | Marketplace › «Scopri» | gestore, amministratore | Disponibile | Trovare un fornitore nel Marketplace |
+| Cerca | Cerca per nome del fornitore, servizio o categoria | Marketplace › «Vedi i fornitori» › casella «Cerca nel Marketplace» | gestore, amministratore | Disponibile | Cercare un fornitore per nome o servizio |
+| Filtri e ordine | Mostra solo i tuoi fornitori, quelli disponibili questa settimana o quelli con il prezzo online; in «Filtri» scegli zona, immobile, ordine e «Solo verificati» | Marketplace › elenco dei fornitori | gestore, amministratore | Disponibile | Trovare un fornitore nel Marketplace |
 | Scheda del fornitore | Foto, servizi con prezzi, zone, contatti («Scrivi su WhatsApp» solo per i tuoi fornitori di fiducia) e vetrina del fornitore | Marketplace › tocca un fornitore | gestore, amministratore | Disponibile | Aprire la scheda di un fornitore |
 | Attivi | Mostra le integrazioni attive e i fornitori CasaZen a cui hai già chiesto un lavoro | Marketplace › «Attivi» | gestore, amministratore | Disponibile | Ritrovare i fornitori già usati |
 | Richiedi un intervento | Guida in sei passi che manda la richiesta a un fornitore | Immobili › Interventi › «Richiedi un intervento» | gestore, amministratore (serve il permesso di richiedere interventi) | Disponibile | Richiedere un intervento |
 | Richiedi il servizio | Una sola pagina per chiedere il servizio scelto nel Marketplace: immobile, giorno e orario, note e lista | Marketplace › scheda del fornitore › «Servizi» › «Richiedi» | gestore, amministratore (serve il permesso di richiedere interventi) | Disponibile | Richiedere un servizio dal Marketplace |
-| Richiedi un preventivo | Chiede il prezzo a un fornitore senza scegliere un servizio, con il pannello «Richiedi un intervento» già compilato | Marketplace › card o scheda del fornitore › «Richiedi un preventivo» | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Chiedere un preventivo a un fornitore |
+| Richiedi un preventivo | Chiede il prezzo a un fornitore senza scegliere un servizio, con un pannello in cui il fornitore è già scelto | Marketplace › card o scheda del fornitore › «Richiedi un preventivo» | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Chiedere un preventivo a un fornitore |
 | Prenota e paga | Per un servizio a prezzo fisso pagato in app: registra la richiesta e apre subito il pagamento con carta | «Richiedi il servizio» › «Prenota e paga» | gestore, amministratore | Su attivazione | Prenotare e pagare un servizio a prezzo fisso |
+| Voto al fornitore | A lavoro concluso o pagato dai da 1 a 5 stelle; le card del Marketplace mostrano la media dei voti | Interventi › pannello dell'intervento › «Com'è andata?» | gestore, amministratore (serve il permesso di richiedere interventi) | Su attivazione | Dare un voto al fornitore |
 | Foto nella richiesta e nel preventivo | Tu e il fornitore potete aggiungere fino a 5 foto a testa (JPEG, PNG o WebP): le tue aiutano il fornitore a fare il prezzo, le sue accompagnano il preventivo. Sono facoltative | Richiedi un intervento › «Dettagli»; Richiedi un preventivo; dettaglio dell'intervento | gestore, amministratore | Su attivazione | Chiedere un preventivo a un fornitore |
 | Richiesta senza immobile | Chiede un servizio che non riguarda una casa (escursione, consegna, evento) con il luogo scritto in «Dove» | Richiedi un intervento › «Nessun immobile»; Richiedi il servizio › «Per quale immobile?» | amministratore e chi ha accesso a tutta l'organizzazione | Su attivazione | Chiedere un servizio senza immobile |
 | Descrivi a parole | L'AI propone servizio, urgenza e chi chiamare da poche righe di testo | Richiedi un intervento › passo «Chi» | gestore, amministratore | Su attivazione | Descrivere il lavoro a parole |
@@ -71,7 +72,7 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 ## Come funziona
 
 ### Che cosa c'è nel Marketplace
-Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» scegli una categoria nel menu laterale o nella barra sopra l’elenco sul telefono. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
+Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» trovi una card per ogni canale, strumento, servizio e add-on, divise per gruppo; nel gruppo «Servizi per la casa» «Vedi i fornitori» apre l'elenco con le categorie, la ricerca e i filtri. «Attivi» mostra accanto al nome quante integrazioni hai. Premi il nome di un canale, una funzione o un servizio esterno per leggere i dettagli. La riga mostra il costo quando è disponibile. L’azione a destra apre direttamente il percorso previsto.
 
 Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepari il testo da inviare al tuo channel manager. Con «Apri sito» controlli i dati da fornire al servizio esterno prima di continuare sul suo sito. Al ritorno verifica lo stato in «Attivi».
 - «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
@@ -83,7 +84,8 @@ Con «Attiva» scegli gli immobili da collegare. Con «Prepara richiesta» prepa
 Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e un rimando alla sezione «Servizi esterni».
 
 ### Che cosa vedi di un fornitore
-Su ogni scheda trovi il nome, le categorie, il prezzo «da…» (oppure «Su preventivo») e, solo quando è misurato, «Risponde in genere entro…». I segni di fiducia sono:
+Su ogni card trovi il nome, le categorie, le zone, quanti lavori ha concluso con CasaZen, il prezzo «da…» e, solo quando è misurato, «Risponde in genere entro…». I segni di fiducia sono:
+- **«Fidato»**: è uno dei tuoi fornitori, quelli che hai invitato tu. Li ritrovi con «I miei fornitori».
 - **«Consigliato»**: lo ha solo il fornitore messo meglio nell'ordine (vicinanza, poi affidabilità e disponibilità), e solo se è davvero davanti agli altri.
 - **«Verificato»**: il profilo del fornitore è attivo e ha una partita IVA indicata. Compare da solo e non misura la qualità del lavoro ([[area-fornitore#cos-e-verificato-e-come-lo-ottengo]]).
 
@@ -212,21 +214,21 @@ Per gli affitti lunghi esiste la stessa gestione degli interventi (**Affitti lun
 ### Trovare un fornitore nel Marketplace
 **Ti serve:** almeno un immobile con il **comune** scelto dall'elenco ufficiale ([[immobili]]): senza comune CasaZen non sa quale zona cercare.
 1. Apri **Affitti brevi › Marketplace**: si apre la scheda «Scopri».
-2. Premi «Servizi per la casa» tra i pulsanti in alto, oppure scorri fino al gruppo.
-3. Premi la categoria che ti serve (per esempio «Pulizie»). Sotto il nome leggi quanti fornitori ci sono («3 fornitori») oppure «Ancora nessun fornitore».
-4. Nell'elenco apri «Filtri» e usa «Ordina per» (**Consigliati**, **Nome**, **Prezzo**, **Risposta più rapida**); se vuoi, premi «Solo verificati» sopra l'elenco.
-5. Premi un fornitore per vedere la sua scheda.
+2. Nel gruppo «Servizi per la casa» premi «Vedi i fornitori» sulla categoria che ti serve (per esempio «Pulizie»). Sulla card leggi quanti fornitori ci sono nella tua zona. Nella pagina che si apre puoi cambiare categoria dai riquadri in alto.
+3. Sopra l'elenco scegli **Tutti**, **I miei fornitori**, **Disponibili questa settimana** o **Con prezzo online**: il numero dice quanti sono. «Disponibili questa settimana» si basa sull'agenda del fornitore in CasaZen: l'orario lo conferma sempre lui.
+4. In «Filtri» scegli la zona o l'immobile, l'ordine («Ordina per»: **Consigliati**, **Nome**, **Prezzo**, **Risposta più rapida**) e, se vuoi, «Solo verificati».
+5. Premi «Vedi la scheda» per aprire la scheda del fornitore.
 
 Se non vedi nessun fornitore, controlla che i tuoi immobili abbiano il comune: senza comune CasaZen non sa quale zona cercare.
-> **Suggerimento:** se tutti i fornitori sono nascosti da «Solo verificati», premi «Azzera i filtri».
+> **Suggerimento:** se i filtri nascondono tutti i fornitori, premi «Azzera i filtri». «Configura», accanto ai filtri, apre le impostazioni dei fornitori fidati.
 
 ### Cercare un fornitore per nome o servizio
-1. In **Marketplace** scrivi nella casella «Cerca nel Marketplace» (esempio: «Fornitore, servizio o categoria») e premi Invio.
-2. Si apre la pagina «Cerca»: la ricerca trova per nome del fornitore, per servizio e per categoria, anche senza maiuscole o accenti.
-3. Per tornare a tutti i fornitori premi «Azzera la ricerca».
+1. In **Marketplace** apri l'elenco dei fornitori con «Vedi i fornitori», oppure da **Interventi** con «Trova un fornitore», e scrivi nella casella «Cerca nel Marketplace» (esempio: «Fornitore, servizio o categoria»): l'elenco si aggiorna mentre scrivi.
+2. La ricerca trova per nome del fornitore, per servizio e per categoria, anche senza maiuscole o accenti.
+3. Se non trovi nessuno, allarga la zona in «Filtri» o premi «Invita un fornitore». Per tornare a tutti i fornitori svuota la casella.
 
 ### Aprire la scheda di un fornitore
-1. Premi un fornitore nell'elenco: si apre un riquadro a lato.
+1. Premi «Vedi la scheda» sulla card del fornitore: si apre un riquadro a lato (sul telefono sale dal basso).
 2. Leggi «Servizi», «Dove e cosa fa» e «Contatti».
 3. Premi «Apri la pagina» per la pagina intera (il suo indirizzo si può condividere) oppure «Vedi la vetrina» per la pagina pubblica del fornitore.
 
@@ -283,11 +285,17 @@ Errori comuni:
 
 ### Chiedere un preventivo a un fornitore
 **Ti serve:** il permesso di richiedere interventi e la funzione attiva per la tua organizzazione.
-1. In **Marketplace** premi **«Richiedi un preventivo»** sulla card del fornitore (oppure nella sua scheda, dopo «Vedi la scheda»).
+1. In **Marketplace**, nell'elenco dei fornitori, premi **«Richiedi un preventivo»** sulla card del fornitore (oppure nella sua scheda, dopo «Vedi la scheda»).
 2. Si apre il pannello **«Richiedi un preventivo»** con il nome del fornitore in cima. Non scegli un servizio.
 3. Scegli l'**immobile** (se hai aperto il Marketplace da un immobile è già scelto) e, se il fornitore fa più lavori, il **tipo di intervento**. In «Descrivi il lavoro» scrivi cosa serve. Se vuoi, indica le date preferite in «Dal» e «Al»: il fornitore le legge insieme alla descrizione. Se la funzione è attiva, puoi aggiungere anche fino a 5 foto, senza persone o documenti.
 4. Premi **«Invia la richiesta»**. La richiesta va solo a quel fornitore, senza fornitori di riserva, e non viene mai accettata da sola: il fornitore risponde con il preventivo, che accetti o rifiuti come gli altri ([[marketplace#importo-finale-e-conferma]]).
 5. Quando il fornitore risponde, in **Interventi** la riga mostra «Valuta preventivo»: apri il pannello per leggere le voci, il totale e le foto di entrambi.
+
+### Dare un voto al fornitore
+**Ti serve:** il permesso di richiedere interventi, la funzione attiva per la tua organizzazione e un intervento concluso o pagato.
+1. In **Interventi** apri l'intervento e trova **«Com'è andata?»**.
+2. Scegli da 1 a 5 stelle: il voto si salva subito. Per cambiarlo scegli un'altra stella.
+3. Nel **Marketplace** la card del fornitore mostra la media dei voti e il numero di lavori. Finché non ci sono voti la stella non compare.
 
 ### Prenotare e pagare un servizio a prezzo fisso
 > **Su attivazione:** solo per i fornitori del Marketplace che ricevono pagamenti online da CasaZen.
@@ -331,7 +339,7 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 1. Apri **Affitti brevi › Immobili › Interventi**.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
 3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi quando, il fornitore, lo stato e il prezzo («Da definire» se non è ancora noto), con la somma tornata se c'è stato un rimborso. Se il lavoro è oggi e gli ospiti arrivano, sotto il giorno leggi l'orario di arrivo. Sugli schermi più stretti l'elenco diventa a schede. Lo stato «Problema segnalato» indica una segnalazione aperta.
-4. Nel pannello e nella pagina leggi in ordine: cosa succede adesso e cosa succede dopo, dove sono i soldi, i movimenti con i riferimenti Stripe, la prova del fornitore, «Quando e dove», il lavoro, il fornitore (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp») e la «Cronologia». L'urgenza compare in «Quando e dove» solo se è alta o è un'emergenza. I pulsanti di ciò che puoi fare sono in fondo.
+4. Nel pannello e nella pagina leggi in ordine: cosa succede adesso e cosa succede dopo, dove sono i soldi, i movimenti con i riferimenti Stripe, la prova del fornitore, «Quando e dove», il lavoro, il fornitore (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp»; se gestisci il suo portale, anche «Apri portale fornitore») e la «Cronologia». L'urgenza compare in «Quando e dove» solo se è alta o è un'emergenza. I pulsanti di ciò che puoi fare sono in fondo.
 5. Dal menu «⋯» della riga puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
@@ -451,7 +459,7 @@ L'e-mail con il link parte subito. Se dopo qualche minuto il fornitore non l'ha 
 1. Attiva l'opzione in uno di questi modi:
    - nell'invito, spunta «Gestione del portale per conto del fornitore» prima di premere «Invia invito». L'opzione vale dal momento in cui il fornitore accetta;
    - per un fornitore già nell'elenco, in **Fornitori fidati** premi «Modifica», accendi «Gestione del portale per conto del fornitore» e premi «Salva».
-2. Sulla scheda del fornitore leggi «Portale gestibile dall'agenzia per conto del fornitore» e premi «Apri portale fornitore».
+2. Sulla scheda del fornitore leggi «Portale gestibile dall'agenzia per conto del fornitore» e premi «Apri portale fornitore». Trovi lo stesso pulsante nella scheda «Fornitore» di un suo intervento, nel pannello e nella pagina.
 3. In alto compare «Stai operando per conto di…». Usa le schede «Servizi», «Agenda» e «Richieste della tua agenzia».
 4. In «Richieste della tua agenzia» premi «Accetta» sulla richiesta nuova. Compare «Richiesta accettata per conto del fornitore».
 5. Premi «Esci dal portale» per tornare a **Fornitori fidati**.

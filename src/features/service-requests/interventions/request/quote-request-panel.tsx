@@ -3,7 +3,7 @@ import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Send, Wrench } from 'lucide-react';
+import { Check, Send, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -15,7 +15,7 @@ import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { FROM_TABLET_QUERY, PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { useProperties } from '@/queries/use-properties';
@@ -41,7 +41,7 @@ export function QuoteRequestPanel({ supplier, propertyId, onClose }: QuoteReques
   const fromTablet = useMediaQuery(FROM_TABLET_QUERY);
   return (
     <Sheet open={supplier !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent side={fromTablet ? 'right' : 'bottom'} className="flex flex-col gap-0 overflow-hidden bg-card p-0 max-md:max-h-[92dvh] sm:max-w-155" data-testid="quote-request-panel">
+      <SheetContent side={fromTablet ? 'right' : 'bottom'} className="flex flex-col gap-0 overflow-hidden bg-card p-0 max-md:h-[calc(100dvh-1.5rem)] max-md:max-h-none sm:max-w-155" data-testid="quote-request-panel">
         {supplier ? <QuoteRequestForm key={supplier.orgId} supplier={supplier} propertyId={propertyId} onClose={onClose} /> : null}
       </SheetContent>
     </Sheet>
@@ -53,6 +53,7 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
   propertyId?: string;
 }) {
   const { t, i18n } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const properties = useProperties({ mode: 'short' });
   const create = useCreateIntervention();
   const [property, setProperty] = useState(propertyId ?? '');
@@ -95,17 +96,22 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
       setSent(request);
     } catch (error) {
       const problem = requestProblemOf(error);
-      setRefusal(problem ? t(`requestWizard.errors.${problem.kind}`) : getProblemMessage(error, t) ?? t('quoteRequest.errors.send'));
+      setRefusal(problem ? t(`requestWizard.errors.${problem.kind}`) : getProblemMessage(error, t) ?? t('quoteRequest.errors.kept'));
     }
   };
 
-  const head = (
-    <SheetHeader className="space-y-0 border-b border-muted px-5.5 pb-4 pt-5 text-left max-md:px-4">
-      <p className="pb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('quoteRequest.title')}</p>
+  const name = (
+    <>
       <SheetTitle className="wrap-break-word text-[22px] font-bold leading-snug tracking-tight max-md:text-xl" data-testid="quote-request-supplier">{supplier.legalName}</SheetTitle>
-      <SheetDescription className="pt-1.5 text-[13px]">
+      <SheetDescription className="pt-1.5 text-[13px] max-md:text-xs">
         {[supplier.categories.map((code) => getServiceCategoryLabel(code, t)).join(', '), (supplier.comuni ?? []).slice(0, 3).join(', ')].filter(Boolean).join(' · ')}
       </SheetDescription>
+    </>
+  );
+  const head = (
+    <SheetHeader className="space-y-0 border-b border-muted px-5.5 pb-4 pt-5 text-left max-md:px-4 max-md:pb-0">
+      <p className="pb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('quoteRequest.title')}</p>
+      {isPhone ? null : name}
     </SheetHeader>
   );
   const BODY = 'min-h-0 flex-1 space-y-4 overflow-y-auto px-5.5 py-4.5 max-md:px-4';
@@ -116,7 +122,18 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
       <div className="flex min-h-0 flex-1 flex-col" data-testid="quote-request-sent">
         {head}
         <div className={BODY}>
-          <Alert variant="success" title={t('quoteRequest.sent.title', { supplier: supplier.legalName })}>{t('quoteRequest.sent.description', { supplier: supplier.legalName })}</Alert>
+          {isPhone ? (
+            <>
+              <div>{name}</div>
+              <div role="status" className="flex flex-col items-center gap-3 px-4 pt-6 text-center">
+                <span aria-hidden="true" className="grid size-12 place-items-center rounded-[10px] bg-success-soft text-success-foreground"><Check className="size-6" /></span>
+                <p className="text-xl font-bold">{t('quoteRequest.sent.short')}</p>
+                <p className="text-sm text-muted-foreground">{t('quoteRequest.sent.whenAnswered', { supplier: supplier.legalName })}</p>
+              </div>
+            </>
+          ) : (
+            <Alert variant="success" title={t('quoteRequest.sent.title', { supplier: supplier.legalName })}>{t('quoteRequest.sent.description', { supplier: supplier.legalName })}</Alert>
+          )}
         </div>
         <div className={FOOT}>
           <Button type="button" variant="outline" onClick={onClose}>{t('quoteRequest.sent.close')}</Button>
@@ -130,6 +147,7 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
     <form noValidate onSubmit={(event) => void submit(event)} className="flex min-h-0 flex-1 flex-col" data-testid="quote-request-form">
       {head}
       <div className={BODY}>
+        {isPhone ? <div>{name}</div> : null}
         <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground max-md:sr-only">{t('quoteRequest.section')}</h3>
       <Field label={t('quoteRequest.property')} error={propertyError}>
         <Select value={property} onChange={(event) => setProperty(event.target.value)} data-testid="quote-request-property">
@@ -160,7 +178,11 @@ function QuoteRequestForm({ supplier, propertyId, onClose }: Required<Pick<Quote
         <p className="text-xs text-muted-foreground">{t('quoteRequest.datesHint')}</p>
       </div>
       {withPhotos ? <RequestPhotosField photos={photos} onChange={setPhotos} hint={t('requestPhotos.hint.host')} disabled={create.isPending} drop /> : null}
-      {refusal ? <Alert variant="danger"><p role="alert">{refusal}</p></Alert> : null}
+      {refusal ? (
+        <Alert variant="danger" action={<Button type="submit" variant="outline" size="sm" className="max-md:min-h-11" disabled={create.isPending} data-testid="quote-request-retry">{t('shared.errorState.retry')}</Button>}>
+          <p><b>{t('quoteRequest.errors.send')}</b> {refusal}</p>
+        </Alert>
+      ) : null}
       </div>
       <div className={FOOT}>
         <Button type="button" variant="outline" className="max-md:hidden" onClick={onClose} disabled={create.isPending}>{t('common.cancel')}</Button>
