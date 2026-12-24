@@ -46,9 +46,16 @@ describe('the title of a staff page on a phone', () => {
     expect(screen.getByText('Descrizione')).toBeInTheDocument();
   });
 
-  it('of the other pages of the short lets stays in the page', () => {
+  it('of a booking flow is in the top bar with the way back, without the line of purpose', () => {
     stubViewportWidth(390);
-    expect(renderHeader('short-rent', '/app/short-rent/bookings').queryByRole('heading')).toBeNull();
+    const bar = renderHeader('short-rent', '/app/short-rent/bookings/b1/check-in');
+    expect(bar.getByRole('heading', { level: 1, name: 'Utenti' })).toBeVisible();
+    expect(screen.queryByText('Descrizione')).toBeNull();
+  });
+
+  it.each(['bookings', 'bookings/calendar', 'bookings/flow', 'bookings/manual'])('of the other pages of the short lets stays in the page: %s', (page) => {
+    stubViewportWidth(390);
+    expect(renderHeader('short-rent', `/app/short-rent/${page}`).queryByRole('heading')).toBeNull();
   });
 
   it('stays in the page on a computer and in the other areas', () => {

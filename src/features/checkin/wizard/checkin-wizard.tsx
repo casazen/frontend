@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { useFormContext } from 'react-hook-form';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Search, TriangleAlert } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { PageHeader } from '@/components/layout/page-header';
-import { Breadcrumb } from '@/components/shared/breadcrumb';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { useOptionalWizard } from '@/components/shared/wizard/wizard-context';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
+import { GUIDED_BUTTON } from '@/components/shared/wizard/guided-button';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -24,8 +25,10 @@ import {
 import { HelpTip } from '@/components/ui/help-tip';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
+import { asksSwissDocument } from '@/features/checkin/schemas/checkin.schema';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useCheckInWizardState, useConfirmCheckIn, useMarkNoShow, useSaveCheckInGuests } from '@/queries/use-checkin-wizard';
 import type { CheckInConfirmation, CheckInWizardState } from '@/types/checkin-wizard.types';
@@ -47,6 +50,7 @@ import {
 } from './lib/checkin-wizard-model';
 import { applyGuestFieldProblems, guestFieldProblemsOf, type GuestFieldProblem } from './lib/guest-save-errors';
 import { useHostCodeSource } from './lib/use-host-code-source';
+import { CheckInGuestsAside } from './steps/checkin-guests-aside';
 import { CheckInWizardDone } from './steps/checkin-wizard-done';
 import { ChecksStep } from './steps/checks-step';
 import { DocumentsStep } from './steps/documents-step';
@@ -73,31 +77,24 @@ function ApplyFieldProblems({ problems }: { problems: readonly GuestFieldProblem
 interface SaveAndExitProps {
   onSaveAndExit: (values: CheckInWizardValues) => Promise<void>;
   busy: boolean;
-  problem: string | null;
 }
 
-function SaveAndExit({ onSaveAndExit, busy, problem }: SaveAndExitProps) {
+function SaveAndExit({ onSaveAndExit, busy }: SaveAndExitProps) {
   const { t } = useTranslation();
   const { getValues } = useFormContext<CheckInWizardValues>();
+  const phone = useMediaQuery(PHONE_QUERY);
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        className="min-h-11"
-        loading={busy}
-        onClick={() => void onSaveAndExit(getValues())}
-        data-testid="checkin-wizard-save-exit"
-      >
-        {t('checkin.wizard.saveExit')}
-      </Button>
-      {problem && (
-        <p role="alert" className="text-right text-sm text-destructive" data-testid="checkin-wizard-save-exit-problem">
-          {problem}
-        </p>
-      )}
-    </div>
+    <Button
+      type="button"
+      variant={phone ? 'outline' : 'ghost'}
+      className={GUIDED_BUTTON}
+      loading={busy}
+      onClick={() => void onSaveAndExit(getValues())}
+      data-testid="checkin-wizard-save-exit"
+    >
+      {t('checkin.wizard.saveExit')}
+    </Button>
   );
 }
 
@@ -157,7 +154,7 @@ function NoShowAction({ bookingId, returnPath, swiss, correctsArrival, refresh }
 
   return (
     <>
-      <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(true)} data-testid="checkin-wizard-no-show">
+      <Button type="button" variant="danger-outline" className={GUIDED_BUTTON} onClick={() => setOpen(true)} data-testid="checkin-wizard-no-show">
         {t('checkin.wizard.noShow.button')}
       </Button>
       <Dialog
@@ -173,6 +170,7 @@ function NoShowAction({ bookingId, returnPath, swiss, correctsArrival, refresh }
             <DialogTitle>{t('checkin.wizard.noShow.title')}</DialogTitle>
             <DialogDescription>{t('checkin.wizard.noShow.description')}</DialogDescription>
           </DialogHeader>
+          <p aria-hidden="true" className="text-sm font-semibold">{t('checkin.wizard.noShow.consequences')}</p>
           <ul className="list-disc space-y-1 pl-5 text-sm" aria-label={t('checkin.wizard.noShow.consequences')}>
             <li>{t(correctsArrival ? 'checkin.wizard.noShow.correctArrival' : 'checkin.wizard.noShow.consequenceMark')}</li>
             <li>{t(swiss ? 'checkin.wizard.noShow.consequencePoliceSwiss' : 'checkin.wizard.noShow.consequencePolice')}</li>
@@ -187,7 +185,7 @@ function NoShowAction({ bookingId, returnPath, swiss, correctsArrival, refresh }
             <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={noShow.isPending || refreshing}>
               {t('checkin.wizard.noShow.cancel')}
             </Button>
-            <Button type="button" onClick={() => void confirm()} loading={noShow.isPending || refreshing} data-testid="checkin-wizard-no-show-confirm">
+            <Button type="button" variant={requiresRefresh ? 'default' : 'danger-outline'} onClick={() => void confirm()} loading={noShow.isPending || refreshing} data-testid="checkin-wizard-no-show-confirm">
               {t(requiresRefresh ? 'checkin.wizard.noShow.refresh' : 'checkin.wizard.noShow.confirm')}
             </Button>
           </DialogFooter>
@@ -201,9 +199,10 @@ interface CheckInWizardFormProps {
   bookingId: string;
   returnPath: string;
   state: CheckInWizardState;
+  noShow?: ReactNode;
 }
 
-function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormProps) {
+function CheckInWizardForm({ bookingId, state, returnPath, noShow }: CheckInWizardFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [params, setSearchParams] = useSearchParams();
@@ -291,6 +290,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
     {
       id: 'documents',
       ...stepText('documents'),
+      ...(asksSwissDocument(swiss) && { title: t('checkin.wizard.steps.documents.label'), purpose: t('checkin.swiss.documentIntro') }),
       schema: documentsStepSchema(isUnchanged, swiss),
       beforeNext: (values) => saveGuests('documents', values),
       render: ({ form }) => <DocumentsStep bookingId={bookingId} form={form} state={latest} source={source} />,
@@ -354,10 +354,14 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
         const guestName = `${first?.firstName ?? ''} ${first?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
         return <CheckInWizardDone bookingId={bookingId} guestName={guestName} result={result} returnPath={returnPath} />;
       }}
+      look="guided"
+      aside={() => <CheckInGuestsAside state={latest} />}
+      exitAction={<SaveAndExit onSaveAndExit={saveAndExit} busy={exiting} />}
+      moreAction={noShow}
       aboveFooter={
         <>
           <ApplyFieldProblems problems={fieldProblems} />
-          <SaveAndExit onSaveAndExit={saveAndExit} busy={exiting} problem={exitProblem} />
+          {exitProblem && <Alert variant="danger" className="px-3.5 py-2.5" data-testid="checkin-wizard-save-exit-problem">{exitProblem}</Alert>}
         </>
       }
       testIds={{
@@ -388,17 +392,20 @@ export function CheckInWizardPage() {
 
   if (!state) {
     const notFound = getHttpStatus(stateQuery.error) === 404;
+    const Icon = notFound ? Search : TriangleAlert;
     return (
       <AppShell>
-        <div className="mx-auto max-w-lg space-y-4 py-12 text-center" data-testid="checkin-wizard-load-error">
-          <h2 className="text-xl font-semibold">{notFound ? t('checkin.wizard.notFound') : t('checkin.wizard.loadFailed')}</h2>
+        <div className="flex flex-col items-center gap-3 rounded-lg border bg-card px-5 py-12 text-center" data-testid="checkin-wizard-load-error">
+          <span aria-hidden="true" className={cn('grid size-10 place-items-center rounded-md', notFound ? 'bg-muted text-foreground/70' : 'bg-danger-soft text-danger-foreground')}><Icon className="size-4" /></span>
+          <h2 className="font-semibold">{notFound ? t('checkin.wizard.notFound') : t('checkin.wizard.loadFailed')}</h2>
           <div className="flex flex-wrap justify-center gap-2">
             {!notFound && (
-              <Button type="button" variant="outline" onClick={() => void stateQuery.refetch()}>
+              <Button type="button" size="sm" variant="outline" onClick={() => void stateQuery.refetch()}>
+                <RefreshCw aria-hidden="true" className="size-4" />
                 {t('checkin.wizard.retry')}
               </Button>
             )}
-            <Button asChild>
+            <Button asChild size="sm" variant={notFound ? 'outline' : 'ghost'}>
               <Link to={BOOKINGS_PATH}>{t('checkin.wizard.toBookings')}</Link>
             </Button>
           </div>
@@ -416,12 +423,18 @@ export function CheckInWizardPage() {
     </Button>
   );
 
+  const leader = state.guests[0];
+  const crumbs = [
+    { label: t('nav.bookings'), to: BOOKINGS_PATH },
+    { label: `${leader?.firstName ?? ''} ${leader?.lastName ?? ''}`.trim() || t('checkin.wizard.toBooking'), to: `${BOOKINGS_PATH}/${bookingId}` },
+    { label: t('checkin.wizard.title') },
+  ];
+
   if (state.attendance === 'NoShow' || state.attendance === 'Inactive') {
     return (
       <AppShell>
         <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="checkin-wizard-page">
-          <Breadcrumb />
-          <PageHeader title={t('checkin.wizard.title')} />
+          <PageHeader title={t('checkin.wizard.title')} crumbs={crumbs} />
           <Card data-testid="checkin-wizard-not-expected">
             <CardHeader>
               <CardTitle>{t(`checkin.wizard.notExpected.${state.attendance}.title`)}</CardTitle>
@@ -434,22 +447,22 @@ export function CheckInWizardPage() {
     );
   }
 
-  const dates = `${formatStayDate(state.booking.checkIn, i18n.language)} – ${formatStayDate(state.booking.checkOut, i18n.language)}`;
+  const dates = `${formatStayDate(state.booking.checkIn, i18n.language, { weekday: 'short', day: 'numeric' })} → ${formatStayDate(state.booking.checkOut, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`;
 
   return (
     <AppShell>
-      <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="checkin-wizard-page">
-        <Breadcrumb />
+      <div className="min-w-0 space-y-5" data-testid="checkin-wizard-page">
         <PageHeader
           title={t('checkin.wizard.title')}
           description={t('checkin.wizard.description', { property: state.booking.propertyName, dates })}
-          action={stateQuery.isSuccess && state.capabilities.canMarkNoShow ? (
+          crumbs={crumbs}
+        />
+        <CheckInWizardForm key={bookingId} bookingId={bookingId} state={state} returnPath={returnPath}
+          noShow={stateQuery.isSuccess && state.capabilities.canMarkNoShow ? (
             <NoShowAction key={bookingId} bookingId={bookingId} returnPath={returnPath}
               swiss={isSwissNotification(state.guestNotification)} correctsArrival={state.attendance === 'Arrived'}
               refresh={async () => (await stateQuery.refetch()).isSuccess} />
-          ) : undefined}
-        />
-        <CheckInWizardForm key={bookingId} bookingId={bookingId} state={state} returnPath={returnPath} />
+          ) : undefined} />
       </div>
     </AppShell>
   );

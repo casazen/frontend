@@ -18,9 +18,11 @@ export interface InfoCardProps extends Omit<React.HTMLAttributes<HTMLElement>, '
   /** The title in its own band above the content, as the cards of a booking. */
   divided?: boolean;
   bodyClassName?: string;
+  /** Lets a page that has just changed put the focus on the title. */
+  titleRef?: React.Ref<HTMLHeadingElement>;
 }
 
-export function InfoCard({ icon: Icon, title, titleAs: Title = 'h2', tone = 'neutral', status, hint, aside, action, children, divided = false, bodyClassName, className, ...props }: InfoCardProps) {
+export function InfoCard({ icon: Icon, title, titleAs: Title = 'h2', tone = 'neutral', status, hint, aside, action, children, divided = false, bodyClassName, titleRef, className, ...props }: InfoCardProps) {
   const titleId = React.useId();
   const style = tone === 'muted' ? { badge: 'bg-muted', accent: 'text-foreground/70' } : TONE_STYLES[tone];
 
@@ -33,7 +35,7 @@ export function InfoCard({ icon: Icon, title, titleAs: Title = 'h2', tone = 'neu
               <Icon strokeWidth={1.75} />
             </span>
           )}
-          <Title id={titleId} className="min-w-0 break-words text-base font-semibold leading-snug">
+          <Title id={titleId} ref={titleRef} tabIndex={titleRef ? -1 : undefined} className="min-w-0 outline-none break-words text-base font-semibold leading-snug">
             {title}
           </Title>
           {hint}

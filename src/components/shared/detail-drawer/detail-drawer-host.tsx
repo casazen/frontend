@@ -149,14 +149,7 @@ function DetailPanel({ shown, def, close }: PanelProps) {
         </div>
         {desk ? null : inPanel && isPhone && look?.PhoneActions ? (
           <Suspense fallback={null}>{createElement(look.PhoneActions, { id: shown.id })}</Suspense>
-        ) : inPanel && !isPhone && pageHref ? (
-          <div className="flex shrink-0 items-center justify-between gap-2 border-t bg-card px-5 py-3">
-            {look?.Note ? <p className="min-w-0 text-xs text-muted-foreground"><Suspense fallback={null}>{createElement(look.Note)}</Suspense></p> : <span />}
-            <Button asChild variant="outline" size="sm">
-              <Link to={pageHref}>{t('detailDrawer.openPage')}</Link>
-            </Button>
-          </div>
-        ) : pageHref ? (
+        ) : pageHref && !(inPanel && !isPhone) ? (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-4 py-3 md:px-6">
             <Button asChild variant="outline">
               <Link to={pageHref}>{t('detailDrawer.openPage')}</Link>

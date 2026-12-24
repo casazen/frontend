@@ -212,7 +212,7 @@ describe('BookingCreatePage', { timeout: 20000 }, () => {
     await choosePayment('bankTransfer');
     next();
     await screen.findByTestId('booking-summary-what-happens', undefined, WAIT);
-    expect(screen.getByText(/474,00/)).toBeInTheDocument();
+    expect(screen.getAllByText(/474,00/).length).toBeGreaterThan(0);
     expect(screen.getByText(i18n.t('booking.create.summary.paymentValue.bankTransfer'))).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('booking-create-button'));
 
@@ -256,7 +256,7 @@ describe('BookingCreatePage', { timeout: 20000 }, () => {
     renderPage();
 
     await fillStay();
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('qty.increase', { label: i18n.t('booking.create.stay.minors') }) }));
+    fireEvent.change(screen.getByTestId('booking-minors'), { target: { value: '1' } });
     const age = await screen.findByLabelText(i18n.t('touristTaxRules.childAgeLabel', { index: 1 }), undefined, WAIT);
 
     next();

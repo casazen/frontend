@@ -1,25 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FIELD_COLUMNS } from '@/components/layout/page-columns';
+import { InfoCard } from '@/components/shared/calm';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { FormFieldError } from '@/components/shared/form-field-error';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
-import { bookingFormSchema } from '../schemas/booking.schema';
-import { stayDateOf } from '../lib/booking-price';
-import { quoteTouristTaxLabel, quoteTouristTaxText } from '../lib/quote-tourist-tax';
-import { useProperties } from '@/queries/use-properties';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useHostBookingQuote } from '@/queries/use-bookings';
 import { getProblemMessage } from '@/lib/api-errors';
-import { isStayDate } from '@/lib/stay-dates';
+import { formatStayDate, isStayDate, nightsBetween } from '@/lib/stay-dates';
 import { completeChildrenAges, resizeChildrenAges } from '@/lib/tourist-tax';
-import { cn, formatCurrency } from '@/lib/utils';
-import type { BookingFormValues } from '../schemas/booking.schema';
+import { formatCurrency } from '@/lib/utils';
+import { useUiStore } from '@/store/ui-store';
+import { bookingFormSchema, type BookingFormValues } from '../schemas/booking.schema';
+import { stayDateOf } from '../lib/booking-price';
+import { quoteTouristTaxLabel, quoteTouristTaxText } from '../lib/quote-tourist-tax';
 import type { Booking, BookingEditLock, HostBookingQuotePayload } from '@/types';
 import type { DirectBookingQuote } from '@/types/direct-booking.types';
 
@@ -28,11 +28,10 @@ export interface BookingFormSubmit extends BookingFormValues {
 }
 
 interface BookingFormProps {
-  booking?: Booking;
+  booking: Booking;
   stayLock?: BookingEditLock | null;
-  /** The values the form opens with instead of those of `booking`: back from the page that shows what the change does with the money, or the version of the channel manager. */
+  /** The values the form opens with instead of those of `booking`: the dates proposed by the planner, or the version of the channel manager. */
   initialValues?: BookingFormSubmit;
-  initialPropertyId?: string;
   onSubmit: (data: BookingFormSubmit) => void | Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
@@ -40,47 +39,27 @@ interface BookingFormProps {
   submitError?: string | null;
 }
 
-const selectClassName =
-  'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+const wholeNumber = (value: string) => (value.trim() === '' ? Number.NaN : Number(value));
 
 /**
- * Host booking form (PC-01, PC-07). A new booking asks for the guest's contact; a change only touches dates, guests
- * and notes, and dates and guests are locked when the API says so (`stayLock`: a request of the booking site, a booking of a
- * channel, a stay that has started). The price comes from the backend quote, with the tourist tax of BK-03: when the rates of
- * the comune exempt minors by age, the form asks how many guests are minors and their ages.
+ * The change of a booking (PC-07): dates, guests and notes. Dates and guests are locked when the API says so (`stayLock`: a request of the booking
+ * site, a booking of a channel, a stay that has started). The price comes from the backend quote, with the tourist tax of BK-03: when the rates of
+ * the comune exempt minors by age, the form asks their ages.
  */
-export function BookingForm({ booking, stayLock = null, initialValues, initialPropertyId, onSubmit, onCancel, isLoading, disabled = false, submitError }: BookingFormProps) {
-  const { t } = useTranslation();
-  const mode = booking ? 'edit' : 'create';
-  const stayLocked = !!booking && stayLock !== null;
-
-  const {
-    data: propertiesData,
-    isLoading: propertiesLoading,
-    isError: propertiesError,
-  } = useProperties({ mode: 'short' });
-  const properties = propertiesData ?? [];
-  const noProperties = !propertiesLoading && !propertiesError && properties.length === 0;
-
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors },
-  } = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingFormSchema(mode)),
-    defaultValues:
-      initialValues ??
-      (booking
-        ? {
-            propertyId: booking.propertyId,
-            checkInDate: stayDateOf(booking.checkInDate),
-            checkOutDate: stayDateOf(booking.checkOutDate),
-            numberOfGuests: booking.numberOfGuests,
-            numberOfChildren: booking.numberOfChildren ?? 0,
-            specialRequests: booking.specialRequests ?? '',
-          }
-        : { propertyId: initialPropertyId ?? '', numberOfChildren: 0, specialRequests: '' }),
+export function BookingForm({ booking, stayLock = null, initialValues, onSubmit, onCancel, isLoading, disabled = false, submitError }: BookingFormProps) {
+  const { t, i18n } = useTranslation();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const stayLocked = stayLock !== null;
+  const { register, handleSubmit, control, setValue, formState: { errors, isSubmitted } } = useForm<BookingFormValues>({
+    resolver: zodResolver(bookingFormSchema),
+    defaultValues: initialValues ?? {
+      propertyId: booking.propertyId,
+      checkInDate: stayDateOf(booking.checkInDate),
+      checkOutDate: stayDateOf(booking.checkOutDate),
+      numberOfGuests: booking.numberOfGuests,
+      numberOfChildren: booking.numberOfChildren ?? 0,
+      specialRequests: booking.specialRequests ?? '',
+    },
   });
 
   const [childrenAgesState, setChildrenAges] = useState<(number | null)[]>(initialValues?.childrenAges ?? []);
@@ -90,6 +69,11 @@ export function BookingForm({ booking, stayLock = null, initialValues, initialPr
     control,
     name: ['propertyId', 'checkInDate', 'checkOutDate', 'numberOfGuests', 'numberOfChildren'],
   });
+  const adults = numberOfGuests - numberOfChildren;
+  const setParty = (nextAdults: number, nextMinors: number) => {
+    setValue('numberOfChildren', nextMinors, { shouldDirty: true });
+    setValue('numberOfGuests', nextAdults + nextMinors, { shouldDirty: true, shouldValidate: isSubmitted });
+  };
   const guestsValid =
     Number.isInteger(numberOfGuests) &&
     numberOfGuests >= 1 &&
@@ -118,7 +102,6 @@ export function BookingForm({ booking, stayLock = null, initialValues, initialPr
   const quote = useHostBookingQuote(quotePayload);
   const quoteData = quotePayload ? quote.data : undefined;
   const ageRulesApply = quoteData?.touristTax.ageRulesApply === true || quoteData?.childAgesMatter === true;
-  const showChildren = !stayLocked && (ageRulesApply || (Number.isInteger(numberOfChildren) && numberOfChildren > 0));
   const askAges = ageRulesApply && guestsValid && numberOfChildren > 0;
 
   const submit = handleSubmit(async (values) => {
@@ -130,238 +113,97 @@ export function BookingForm({ booking, stayLock = null, initialValues, initialPr
     await onSubmit({ ...values, ...(askAges && completeAges ? { childrenAges: completeAges } : {}) });
   });
 
+  const wasIn = stayDateOf(booking.checkInDate);
+  const wasOut = stayDateOf(booking.checkOutDate);
+  const nights = isStayDate(checkInDate ?? '') && isStayDate(checkOutDate ?? '') ? nightsBetween(checkInDate, checkOutDate) : 0;
+  const added = nights - nightsBetween(wasIn, wasOut);
+  const was = (day: string) => formatStayDate(day, i18n.language, { weekday: 'short', day: '2-digit', month: '2-digit' });
+  const nightsChange = nights > 0 && added !== 0
+    ? t(added > 0 ? 'booking.edit.form.nightsMore' : 'booking.edit.form.nightsLess', { count: Math.abs(added) })
+    : null;
+  const changeOf = (day: string, before: string, withNights: boolean) =>
+    day && day !== before ? [t('booking.edit.form.was', { day: was(before) }), withNights ? nightsChange : null].filter(Boolean).join(': ') : undefined;
+  const busy = isLoading || disabled;
+  const bottomBar = useUiStore((state) => state.bottomBarVisible);
+  const setMobilePrimaryVisible = useUiStore((state) => state.setMobilePrimaryVisible);
+  useEffect(() => {
+    setMobilePrimaryVisible(true);
+    return () => setMobilePrimaryVisible(false);
+  }, [setMobilePrimaryVisible]);
+  const button = 'max-md:min-h-12 max-md:flex-1 max-md:basis-0 md:h-9 md:px-3 md:text-[13px]';
+
   return (
-    <form onSubmit={submit} className="space-y-6" noValidate>
-      {mode === 'create' && (
-        <p
-          data-testid="booking-manual-notice"
-          className="rounded-md border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
-        >
-          {t('booking.form.manualNotice')}
-        </p>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('booking.form.bookingDetails')}</CardTitle>
-          <CardDescription>{t('booking.form.bookingDetailsDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent className="@container">
-          <div className={cn(FIELD_COLUMNS, 'gap-y-4')}>
-            <div className="min-w-0 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="propertyId">{t('booking.form.property')}</Label>
-                <select
-                  id="propertyId"
-                  {...register('propertyId')}
-                  value={propertyId ?? ''}
-                  className={selectClassName}
-                  disabled={!!booking || propertiesLoading || propertiesError}
-                >
-                  <option value="">
-                    {propertiesLoading ? t('booking.form.propertiesLoading') : t('booking.form.selectProperty')}
-                  </option>
-                  {properties.map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name} - {property.city}
-                    </option>
-                  ))}
-                </select>
-                {propertiesError && (
-                  <p role="alert" className="text-sm text-destructive" data-testid="booking-properties-error">
-                    {t('booking.form.propertiesLoadError')}
-                  </p>
-                )}
-                {noProperties && (
-                  <p className="text-sm text-muted-foreground" data-testid="booking-properties-empty">
-                    {t('booking.form.noProperties')}
-                  </p>
-                )}
-                <FormFieldError error={errors.propertyId} />
-              </div>
-
-              {stayLocked && (
-                <p className="rounded-md border bg-muted/40 px-4 py-3 text-sm text-muted-foreground" data-testid="booking-stay-locked">
-                  {stayLock === 'Started' ? t('booking.form.stayLockedStarted') : t('booking.form.stayLockedSource')}
-                </p>
-              )}
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="checkInDate">{t('booking.form.checkInDate')}</Label>
-                  <Input id="checkInDate" type="date" disabled={stayLocked} {...register('checkInDate')} />
-                  <FormFieldError error={errors.checkInDate} />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="checkOutDate">{t('booking.form.checkOutDate')}</Label>
-                  <Input id="checkOutDate" type="date" disabled={stayLocked} {...register('checkOutDate')} />
-                  <FormFieldError error={errors.checkOutDate} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="numberOfGuests">{t('booking.form.numberOfGuests')}</Label>
-                  <Input
-                    id="numberOfGuests"
-                    type="number"
-                    min={1}
-                    disabled={stayLocked}
-                    {...register('numberOfGuests', { valueAsNumber: true })}
-                    placeholder={t('booking.form.numberOfGuestsPlaceholder')}
-                  />
-                  <FormFieldError error={errors.numberOfGuests} />
-                </div>
-
-                {showChildren && (
-                  <div className="space-y-2">
-                    <Label htmlFor="numberOfChildren">{t('booking.form.numberOfChildren')}</Label>
-                    <Input
-                      id="numberOfChildren"
-                      type="number"
-                      min={0}
-                      {...register('numberOfChildren', { valueAsNumber: true })}
-                    />
-                    <p className="text-xs text-muted-foreground">{t('booking.form.numberOfChildrenHint')}</p>
-                    <FormFieldError error={errors.numberOfChildren} />
-                  </div>
-                )}
-              </div>
-
-              {askAges && (
-                <div className="space-y-2">
-                  <ChildrenAgesFields
-                    ages={childrenAges}
-                    idPrefix="booking"
-                    showMissing={showAgesMissing}
-                    onChange={(next) => {
-                      setShowAgesMissing(false);
-                      setChildrenAges(next);
-                    }}
-                  />
-                  {showAgesMissing && (
-                    <p role="alert" className="text-sm text-destructive" data-testid="booking-ages-missing">
-                      {t('booking.form.childrenAgesMissing')}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="min-w-0 space-y-4">
-              {quotePayload && (
-                <StayPriceSummary
-                  quote={quoteData}
-                  isLoading={quote.isLoading}
-                  error={quote.isError ? (getProblemMessage(quote.error, t) ?? t('booking.form.price.loadError')) : null}
-                />
-              )}
-
-              {booking && !stayLocked && (
-                <p className="text-xs text-muted-foreground" data-testid="booking-reprice-notice">
-                  {t('booking.form.repriceNotice')}
-                </p>
-              )}
-
-              <div className="space-y-2">
-                <Label htmlFor="specialRequests">{t('booking.form.specialRequests')}</Label>
-                <Textarea
-                  id="specialRequests"
-                  {...register('specialRequests')}
-                  placeholder={t('booking.form.specialRequestsPlaceholder')}
-                  rows={3}
-                />
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {mode === 'create' && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('booking.form.guestInformation')}</CardTitle>
-            <CardDescription>{t('booking.form.guestInformationDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="guest.firstName">{t('booking.form.firstName')}</Label>
-                <Input
-                  id="guest.firstName"
-                  {...register('guest.firstName')}
-                  placeholder={t('booking.form.firstNamePlaceholder')}
-                />
-                <FormFieldError error={errors.guest?.firstName} />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="guest.lastName">{t('booking.form.lastName')}</Label>
-                <Input
-                  id="guest.lastName"
-                  {...register('guest.lastName')}
-                  placeholder={t('booking.form.lastNamePlaceholder')}
-                />
-                <FormFieldError error={errors.guest?.lastName} />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="guest.email">{t('booking.form.email')}</Label>
-              <Input
-                id="guest.email"
-                type="email"
-                {...register('guest.email')}
-                placeholder={t('booking.form.emailPlaceholder')}
-              />
-              <FormFieldError error={errors.guest?.email} />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="guest.phone">{t('booking.form.phone')}</Label>
-                <Input
-                  id="guest.phone"
-                  type="tel"
-                  {...register('guest.phone')}
-                  placeholder={t('booking.form.phonePlaceholder')}
-                />
-                <FormFieldError error={errors.guest?.phone} />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="guest.country">{t('booking.form.country')}</Label>
-                <Input
-                  id="guest.country"
-                  {...register('guest.country')}
-                  placeholder={t('booking.form.countryPlaceholder')}
-                />
-                <FormFieldError error={errors.guest?.country} />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {submitError && (
-        <div
-          role="alert"
-          data-testid="booking-submit-error"
-          className="rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          {submitError}
+    <form onSubmit={submit} className="space-y-4 max-md:pb-24" noValidate>
+      <InfoCard
+        divided
+        title={t('booking.edit.form.stay')}
+        aside={stayLocked ? undefined : <p className="text-xs text-muted-foreground" data-testid="booking-reprice-notice">{t('booking.form.repriceNotice')}</p>}
+        className="max-md:border-0 max-md:bg-transparent max-md:[&>header]:sr-only"
+        bodyClassName="gap-4 max-md:p-0"
+      >
+        {stayLocked && (
+          <p className="flex items-start gap-2.5 rounded-lg border bg-[var(--stone-50)] px-3.5 py-3 text-[13px]" data-testid="booking-stay-locked">
+            <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span className="min-w-0 wrap-break-word">{stayLock === 'Started' ? t('booking.form.stayLockedStarted') : t('booking.form.stayLockedSource')}</span>
+          </p>
+        )}
+        <div className="grid grid-cols-2 items-start gap-4 max-[22rem]:grid-cols-1">
+          <Field required={!stayLocked} id="checkInDate" label={t('booking.edit.form.checkIn')} error={errors.checkInDate} hint={changeOf(checkInDate, wasIn, checkOutDate === wasOut)}>
+            <Input type="date" disabled={stayLocked} {...register('checkInDate')} />
+          </Field>
+          <Field required={!stayLocked} id="checkOutDate" label={t('booking.edit.form.checkOut')} error={errors.checkOutDate} hint={changeOf(checkOutDate, wasOut, true)}>
+            <Input type="date" disabled={stayLocked} {...register('checkOutDate')} />
+          </Field>
         </div>
-      )}
-
-      <div className="flex justify-end gap-4">
-        <Button type="button" variant="outline" disabled={isLoading || disabled} onClick={onCancel}>
-          {t('booking.form.cancel')}
-        </Button>
-        <Button type="submit" disabled={isLoading || disabled}>
-          {isLoading ? t('booking.form.saving') : booking ? t('booking.form.update') : t('booking.form.create')}
-        </Button>
-      </div>
+        <div className="grid grid-cols-2 items-start gap-4 max-[22rem]:grid-cols-1">
+          <Field required={!stayLocked} id="adults" label={t('booking.edit.form.adults')} error={errors.numberOfGuests}>
+            <Input type="number" inputMode="numeric" min={1} disabled={stayLocked} value={Number.isNaN(adults) ? '' : adults}
+              onChange={(event) => setParty(wholeNumber(event.target.value), numberOfChildren)} />
+          </Field>
+          <Field id="numberOfChildren" label={t('booking.edit.form.minors')} error={errors.numberOfChildren} hint={ageRulesApply ? t('booking.form.numberOfChildrenHint') : undefined}>
+            <Input type="number" inputMode="numeric" min={0} disabled={stayLocked} value={Number.isNaN(numberOfChildren) ? '' : numberOfChildren}
+              onChange={(event) => setParty(Number.isNaN(adults) ? 1 : adults, event.target.value === '' ? 0 : Number(event.target.value))} />
+          </Field>
+        </div>
+        {askAges && (
+          <div className="space-y-2">
+            <ChildrenAgesFields
+              ages={childrenAges}
+              idPrefix="booking"
+              showMissing={showAgesMissing}
+              onChange={(next) => {
+                setShowAgesMissing(false);
+                setChildrenAges(next);
+              }}
+            />
+            {showAgesMissing && (
+              <p role="alert" className="text-sm text-destructive" data-testid="booking-ages-missing">
+                {t('booking.form.childrenAgesMissing')}
+              </p>
+            )}
+          </div>
+        )}
+        <Field id="specialRequests" label={t('booking.edit.form.notes')} error={errors.specialRequests}>
+          <Textarea {...register('specialRequests')} placeholder={t('booking.form.specialRequestsPlaceholder')} rows={3} />
+        </Field>
+        {quotePayload && (
+          <StayPriceSummary
+            quote={quoteData}
+            isLoading={quote.isLoading}
+            error={quote.isError ? (getProblemMessage(quote.error, t) ?? t('booking.form.price.loadError')) : null}
+          />
+        )}
+        {submitError && <Alert variant="danger" data-testid="booking-submit-error">{submitError}</Alert>}
+        <div style={{ '--actions-bottom': bottomBar ? 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))' : 'env(safe-area-inset-bottom, 0px)' } as CSSProperties}
+          className="flex items-center justify-between gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-(--actions-bottom) max-md:z-40 max-md:border-t max-md:bg-card max-md:px-4 max-md:py-2.5 md:-mx-5 md:-mb-4 md:rounded-b-lg md:border-t md:bg-[var(--stone-50)] md:px-5 md:py-3.5">
+          <Button type="button" variant={phone ? 'outline' : 'ghost'} className={button} disabled={busy} onClick={onCancel}>
+            {phone ? t('booking.form.cancel') : t('booking.edit.backToBooking')}
+          </Button>
+          <Button type="submit" className={button} disabled={busy}>
+            {isLoading ? t('booking.form.saving') : t('booking.edit.form.save')}
+          </Button>
+        </div>
+      </InfoCard>
     </form>
   );
 }

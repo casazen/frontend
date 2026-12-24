@@ -77,7 +77,17 @@ export interface VerificationCase {
   comparison?: DocumentComparison | null;
 }
 
-/** How the document compared with what the guest entered: the values read on it are never stored. */
+/** What was read on the document: sent only while the photos of the review are kept. */
+export interface DocumentReading {
+  firstName?: string | null;
+  lastName?: string | null;
+  birthDate?: string | null;
+  documentNumber?: string | null;
+  nationality?: string | null;
+  expiryDate?: string | null;
+}
+
+/** How the document compared with what the guest entered. */
 export interface DocumentComparison {
   read: boolean;
   names?: boolean | null;
@@ -85,6 +95,7 @@ export interface DocumentComparison {
   documentNumber?: boolean | null;
   nationality?: boolean | null;
   expired?: boolean | null;
+  values?: DocumentReading | null;
 }
 
 export interface WorkbenchDecisionRequest {

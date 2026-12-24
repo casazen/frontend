@@ -9,7 +9,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import type { StatusTone } from '@/lib/status-dictionary';
 import { cn } from '@/lib/utils';
-import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
+import { formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperty } from '@/queries/use-properties';
 import { useStayJourney } from '@/queries/use-stay-journey';
@@ -31,16 +31,13 @@ const STATE_LOOK: Record<StayStepState, { tone: StatusTone; icon: LucideIcon }> 
   NotRequired: { tone: 'neutral', icon: Minus },
 };
 
-export function PlannerStayCard({ booking }: { booking: Booking }) {
+/** When the guest arrives and leaves, with the times: the only place of the panel that says the dates. */
+export function PlannerStayDays({ booking }: { booking: Booking }) {
   const { t, i18n } = useTranslation();
-  const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
   const property = useProperty(hasPermission('short-rent', 'property.read') ? booking.propertyId : '').data;
-  const journey = useStayJourney(booking.id, flags.stayJourney).data;
-  const steps = flags.stayJourney && journey
-    ? STAY_STEPS.map((key) => journey.steps.find((step) => step.key === key)).filter((step): step is StayJourneyStep => step !== undefined && step.state !== 'NotRequired')
-    : [];
-  const day = (value: string) => formatStayDate(stayDateOf(value), i18n.language, { weekday: 'short', day: 'numeric', month: 'short' });
+  const year = stayDateOf(booking.checkOutDate).slice(0, 4) === todayInRome().slice(0, 4) ? {} : { year: 'numeric' as const };
+  const day = (value: string) => formatStayDate(stayDateOf(value), i18n.language, { weekday: 'short', day: 'numeric', month: 'short', ...year });
   const agreedIn = clockOf(booking.agreedCheckInTime);
   const agreedOut = clockOf(booking.agreedCheckOutTime);
   const checkInFrom = clockOf(property?.checkInFrom);
@@ -51,30 +48,37 @@ export function PlannerStayCard({ booking }: { booking: Booking }) {
     expected && expected !== agreedIn ? t('planner.drawer.expectedAt', { time: expected }) : '',
   ].filter(Boolean).join(' · ');
   const departureTime = agreedOut ? t('booking.agreedTime', { time: agreedOut }) : checkOutBy ? t('booking.detailPage.checkOutBy', { time: checkOutBy }) : '';
-
   return (
-    <section className="flex flex-col gap-2.5 rounded-lg border bg-card px-4 py-3.5 text-sm" aria-labelledby="planner-drawer-stay" data-testid="planner-drawer-stay">
-      <h3 id="planner-drawer-stay" className="font-sans text-[0.9375rem] font-semibold">{t('planner.drawer.stayTitle')}</h3>
-      <div className="grid grid-cols-2 gap-2">
-        <StayDay label={t('planner.drawer.arrival')} value={day(booking.checkInDate)} time={arrivalTimes} testId="planner-drawer-arrival" />
-        <StayDay label={t('planner.drawer.departure')} value={day(booking.checkOutDate)} time={departureTime} testId="planner-drawer-departure" />
-      </div>
-      {steps.length > 0 ? (
-        <ul className="space-y-2">
-          {steps.map((step) => (
-            <li key={step.key} className="flex flex-wrap items-center gap-2" data-testid={`planner-drawer-step-${step.key}`}>
-              {createElement(STEP_ICONS[step.key], { 'aria-hidden': true, className: cn('size-4 shrink-0', step.state === 'Done' ? undefined : 'text-warning-foreground') })}
-              <span className="min-w-0 flex-1 basis-40">
-                {t('planner.drawer.stepLine', { step: step.label, text: step.text })}
-                {step.dueAt ? ` · ${t('stayJourney.strip.due', { when: formatRomeDateTime(step.dueAt, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}` : ''}
-              </span>
-              {step.key === 'checkin' && step.state === 'GuestTurn' ? <CheckInReminder booking={booking} /> : null}
-              <StatusPill tone={STATE_LOOK[step.state].tone} icon={STATE_LOOK[step.state].icon}>{t(`stayJourney.state.${step.state}`)}</StatusPill>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </section>
+    <div role="group" aria-label={t('planner.drawer.stayTitle')} className="mt-1 grid grid-cols-2 gap-2 text-sm" data-testid="planner-drawer-stay">
+      <StayDay label={t('planner.drawer.arrival')} value={day(booking.checkInDate)} time={arrivalTimes} testId="planner-drawer-arrival" />
+      <StayDay label={t('planner.drawer.departure')} value={day(booking.checkOutDate)} time={departureTime} testId="planner-drawer-departure" />
+    </div>
+  );
+}
+
+/** Under the path of the stay: what the icons cannot say of the three steps that have a deadline. */
+export function PlannerStaySteps({ booking }: { booking: Booking }) {
+  const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const journey = useStayJourney(booking.id, flags.stayJourney).data;
+  const steps = flags.stayJourney && journey
+    ? STAY_STEPS.map((key) => journey.steps.find((step) => step.key === key)).filter((step): step is StayJourneyStep => step !== undefined && step.state !== 'NotRequired')
+    : [];
+  if (steps.length === 0) return null;
+  return (
+    <ul className="space-y-2 text-sm">
+      {steps.map((step) => (
+        <li key={step.key} className="flex flex-wrap items-center gap-2" data-testid={`planner-drawer-step-${step.key}`}>
+          {createElement(STEP_ICONS[step.key], { 'aria-hidden': true, className: cn('size-4 shrink-0', step.state === 'Done' ? undefined : 'text-warning-foreground') })}
+          <span className="min-w-0 flex-1 basis-40">
+            {t('planner.drawer.stepLine', { step: step.label, text: step.text })}
+            {step.dueAt ? ` · ${t('stayJourney.strip.due', { when: formatRomeDateTime(step.dueAt, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}` : ''}
+          </span>
+          <StatusPill tone={STATE_LOOK[step.state].tone} icon={STATE_LOOK[step.state].icon}>{t(`stayJourney.state.${step.state}`)}</StatusPill>
+          {step.key === 'checkin' && step.state === 'GuestTurn' ? <CheckInReminder booking={booking} /> : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -95,7 +99,7 @@ function CheckInReminder({ booking }: { booking: Booking }) {
   const send = useSendCheckInLink();
   if (!identification || !hasPermission('short-rent', 'booking.write') || booking.status !== 'Confirmed') return null;
   return (
-    <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={send.isPending} onClick={() => send.mutate(booking.id)} data-testid="planner-drawer-checkin-reminder">
+    <Button type="button" size="sm" variant="outline" className="ms-6 h-8 px-2.5 text-xs pointer-coarse:min-h-11 [&_svg]:size-4" disabled={send.isPending} onClick={() => send.mutate(booking.id)} data-testid="planner-drawer-checkin-reminder">
       <Send aria-hidden="true" />{t('planner.drawer.checkinReminder')}
     </Button>
   );

@@ -1,13 +1,5 @@
 import { z } from 'zod';
 
-export const guestSchema = z.object({
-  firstName: z.string().min(2, 'booking.validation.firstName.minLength'),
-  lastName: z.string().min(2, 'booking.validation.lastName.minLength'),
-  email: z.string().email('booking.validation.email.format'),
-  phone: z.string().min(10, 'booking.validation.phone.minLength'),
-  country: z.string().min(2, 'booking.validation.country.required'),
-});
-
 const bookingFieldsSchema = z.object({
   propertyId: z.string().min(1, 'booking.validation.propertyId.required'),
   checkInDate: z.string().min(1, 'booking.validation.checkInDate.required'),
@@ -21,15 +13,10 @@ const bookingFieldsSchema = z.object({
     .number({ error: 'booking.validation.numberOfChildren.invalid' })
     .int('booking.validation.numberOfChildren.invalid')
     .min(0, 'booking.validation.numberOfChildren.invalid'),
-  guest: guestSchema.optional(),
   specialRequests: z.string().max(1000).optional(),
 });
 
-export function bookingFormSchema(mode: 'create' | 'edit') {
-  return bookingFieldsSchema.superRefine((data, ctx) => {
-    if (mode === 'create' && !data.guest) {
-      ctx.addIssue({ code: 'custom', path: ['guest', 'firstName'], message: 'booking.validation.firstName.minLength' });
-    }
+export const bookingFormSchema = bookingFieldsSchema.superRefine((data, ctx) => {
     if (data.checkInDate && data.checkOutDate && data.checkOutDate <= data.checkInDate) {
       ctx.addIssue({ code: 'custom', path: ['checkOutDate'], message: 'booking.validation.checkOutDate.afterCheckIn' });
     }
@@ -40,7 +27,6 @@ export function bookingFormSchema(mode: 'create' | 'edit') {
         message: 'booking.validation.numberOfChildren.lessThanGuests',
       });
     }
-  });
-}
+});
 
 export type BookingFormValues = z.infer<typeof bookingFieldsSchema>;

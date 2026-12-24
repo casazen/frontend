@@ -30,12 +30,12 @@ export function BookingGuestPortalPanel({ booking, canManage, canConfigure, onSt
         <div className="@container min-w-0 space-y-5">
           <GuestPortalLinkCard bookingId={booking.id} />
           <GuestStayChangePanel booking={booking} onApproved={onStayChanged} />
-          {canManage && <StayOrdersCard booking={booking} onNewExtra={() => setDraft(emptyHostExtra)} />}
+          {canManage && <StayOrdersCard booking={booking} onNewExtra={() => setDraft(emptyHostExtra)} manageHref={settings} />}
         </div>
         <div className="min-w-0 space-y-5">
           {canManage && <HouseExtrasCard catalog={catalog} currency={booking.currency} manageHref={settings} onEdit={setDraft} />}
           <div data-testid="booking-portal-configure">
-            <NoticeBar tone="neutral" icon={Settings} className="text-[0.8125rem]" actions={settings && (
+            <NoticeBar tone="neutral" icon={Settings} className="text-[0.8125rem] max-md:border-dashed max-md:bg-transparent" actions={settings && (
               <Link to={settings} className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-primary-text hover:underline"><Settings aria-hidden="true" className="size-4" />{t('bookingWorkspace.portal.configure')}</Link>
             )}>
               <Trans i18nKey="bookingWorkspace.portal.configureHint" components={{ b: <b className="font-semibold" /> }} />
