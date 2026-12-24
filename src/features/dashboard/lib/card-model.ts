@@ -23,7 +23,7 @@ const FAMILY_OF_ACTIVITY: Readonly<Record<string, WorkFamily>> = {
   MessageToApprove: 'messages', MessageToReply: 'messages', ScheduledMessageIssue: 'messages',
   CleaningDue: 'homes', CleaningDateChanged: 'homes',
   FiscalDocument: 'money', SelfBillingRejected: 'money', SelfBillingDraftsToReview: 'money', CleaningVatToState: 'money',
-  OwnerStayToReview: 'owners', OwnerStaySyncFailed: 'owners', OwnerDocumentExpiring: 'owners', OwnerStatementNoticeFailed: 'owners', CompanyTenantDecision: 'owners',
+  OwnerStayToReview: 'owners', OwnerStaySyncFailed: 'owners', OwnerDocumentExpiring: 'owners', OwnerStatementNoticeFailed: 'owners', CompanyTenantDecision: 'money',
 };
 
 const LAW_ACTIONS = new Set(['ActivateOctorateSend', 'RenewPoliceCredentials']);
