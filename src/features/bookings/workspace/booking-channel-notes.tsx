@@ -23,26 +23,3 @@ export function BookingChannelNotes({ booking }: { booking: Booking }) {
     </InfoCard>
   );
 }
-
-export function BookingReceivedNotes({ booking }: { booking: Booking }) {
-  const { t } = useTranslation();
-  const { channelNotes, specialRequests } = booking;
-  if (!channelNotes && !specialRequests) return null;
-  const notes = [
-    { from: t('bookingWorkspace.channelNotes.by', { channel: bookingSourceName(booking, t) }), text: channelNotes },
-    { from: t('bookingWorkspace.channelNotes.fromGuest'), text: specialRequests },
-  ].filter((note) => note.text);
-  return (
-    <InfoCard divided title={t(channelNotes ? 'bookingWorkspace.channelNotes.receivedTitle' : 'booking.detail.specialRequests')} data-testid="booking-received-notes">
-      <p className="text-xs text-muted-foreground">{t(channelNotes ? 'bookingWorkspace.channelNotes.receivedHint' : 'bookingWorkspace.channelNotes.guestHint')}</p>
-      <ul className="divide-y divide-[var(--stone-100)] text-sm">
-        {notes.map(({ from, text }) => (
-          <li key={from} className="py-3 first:pt-0 last:pb-0">
-            <p className="font-semibold">{from}</p>
-            <p className="mt-0.5 whitespace-pre-line break-words text-[0.8125rem] text-foreground/75">«{text}»</p>
-          </li>
-        ))}
-      </ul>
-    </InfoCard>
-  );
-}

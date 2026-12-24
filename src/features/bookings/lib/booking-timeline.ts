@@ -1,6 +1,6 @@
 import type { i18n as I18nInstance, TFunction } from 'i18next';
 import { Ban, Brush, CalendarClock, CircleCheck, ClipboardList, Coins, CreditCard, Gift, Hourglass, House, IdCard, Inbox, LogIn, LogOut, Pencil, Plus, Receipt, Send, ShieldCheck, Sparkles, TriangleAlert, Undo2, Wrench, XCircle, type LucideIcon } from 'lucide-react';
-import type { TimelineEvent, TimelineTone } from '@/components/shared/timeline/timeline';
+import type { TimelineEvent, TimelineTone, TimelineTopic } from '@/components/shared/timeline/timeline';
 import { getAlloggiatiStatusLabel, getBookingSourceLabel, getPaymentMethodLabel, getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { hostExtraStatus } from '@/features/guest-portal/guest-host-extra-model';
 import { interventionPath } from '@/features/service-requests/interventions/paths';
@@ -48,6 +48,44 @@ const ICONS: Record<BookingTimelineKind, LucideIcon> = {
   GuestChangeDeclined: XCircle,
   ChargeAdded: Receipt,
 };
+
+function topicOf(kind: BookingTimelineKind): TimelineTopic {
+  switch (kind) {
+    case 'PaymentReceived':
+    case 'PaymentPending':
+    case 'Refund':
+    case 'ChargeAdded':
+    case 'Confirmed':
+    case 'PropertyReady':
+      return 'money';
+    case 'GuestEmailPending':
+    case 'CheckInLinkSent':
+    case 'GuestDocumentsReceived':
+    case 'Arrived':
+    case 'CheckedOut':
+    case 'CheckoutWizardStarted':
+      return 'guest';
+    case 'Alloggiati':
+    case 'NoShowMarked':
+    case 'ApprovalPending':
+    case 'HostConfirmationPending':
+    case 'GuestChangeRequested':
+      return 'compliance';
+    case 'RoutineExecution':
+    case 'GuestExtraRequested':
+      return 'automation';
+    case 'Cancelled':
+    case 'GuestChangeDeclined':
+      return 'cancellation';
+    case 'Created':
+    case 'RequestReceived':
+    case 'BookingModified':
+    case 'GuestChangeAccepted':
+      return 'booking';
+    default:
+      return 'work';
+  }
+}
 
 /**
  * How an entry weighs. What is past is quiet (grey), except the two milestones, the confirmation and the money that came in; what
@@ -257,6 +295,7 @@ export function timelineEventsOf(
     href: canOpenInterventions && event.data.serviceRequestId ? interventionPath(event.data.serviceRequestId) : undefined,
     linkLabel: t('booking.timeline.openIntervention'),
     tone: toneOf(event),
+    topic: topicOf(event.kind),
     icon: ICONS[event.kind],
     };
   });

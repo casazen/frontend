@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleCheck, Clock, Pencil, TrendingUp } from 'lucide-react';
@@ -11,8 +11,9 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { hasAccountBillingPage } from '@/lib/org-billing-admin';
 import { cn, formatCurrency, formatDate } from '@/lib/utils';
 import { useBookingOwnerNet } from '@/queries/use-booking-workspace';
+import { useCurrentUser } from '@/queries/use-users';
 import type { Booking } from '@/types';
-import type { BookingOwnerNet, OwnerNetAdjustment, OwnerNetLine } from '@/types/booking-workspace.types';
+import type { BookingOwnerNet, OwnerNetAdjustment, OwnerNetCost, OwnerNetLine } from '@/types/booking-workspace.types';
 import { BODY_ROW, DETAIL, FOOT_ROW, HEAD_ROW, PaymentPanel, TD, TH } from './payment-panel';
 
 type Owner = BookingOwnerNet['owners'][number];
@@ -20,10 +21,11 @@ type Owner = BookingOwnerNet['owners'][number];
 export function OwnerNetPanel({ booking }: { booking: Booking }) {
   const { t } = useTranslation();
   const net = useBookingOwnerNet(booking.id);
+  const agency = useCurrentUser().org?.name;
   if (net.isLoading) return <Skeleton className="h-40 w-full" />;
   if (net.isError) return <ErrorState title={t('bookingWorkspace.ownerNet.loadError')} error={net.error} onRetry={() => void net.refetch()} />;
   if (!net.data) return null;
-  return <OwnerNetCascade net={net.data} property={{ name: booking.propertyName, code: booking.propertyShortCode }} />;
+  return <OwnerNetCascade net={net.data} agency={agency} property={{ name: booking.propertyName, code: booking.propertyShortCode }} />;
 }
 
 function useStatementPath(net: BookingOwnerNet): string | null {
@@ -38,7 +40,14 @@ function useStatementPath(net: BookingOwnerNet): string | null {
   return list && isEntryFeatureEnabled(list, flags) ? list.path : null;
 }
 
-export function OwnerNetCascade({ net, property }: { net: BookingOwnerNet; property?: { name?: string | null; code?: string | null } }) {
+interface CascadeProps {
+  net: BookingOwnerNet;
+  /** The name of the organization: the commission says whose it is. */
+  agency?: string | null;
+  property?: { name?: string | null; code?: string | null };
+}
+
+export function OwnerNetCascade({ net, agency, property }: CascadeProps) {
   const { t, i18n } = useTranslation();
   const statement = useStatementPath(net);
   const month = new Date(Date.UTC(net.period.year, net.period.month - 1, 1)).toLocaleDateString(i18n.language, { month: 'long', timeZone: 'UTC' });
@@ -52,7 +61,7 @@ export function OwnerNetCascade({ net, property }: { net: BookingOwnerNet; prope
         ? <Link to={statement} className="text-[0.8125rem] font-semibold text-primary-text underline underline-offset-2 hover:no-underline">{period}</Link>
         : <span className="text-[0.8125rem] text-muted-foreground">{period}</span>}
     </>}>
-      {net.owners.map((owner) => <OwnerTable key={owner.ownerId} owner={owner} currency={net.currency} status={statusPill} property={property} />)}
+      {net.owners.map((owner) => <OwnerTable key={owner.ownerId} owner={owner} currency={net.currency} status={statusPill} agency={agency} statement={statement} property={property} />)}
       <div className="space-y-1 px-4 py-3 text-xs text-muted-foreground sm:px-5">
         {net.issues.length > 0 && (
           <ul className="space-y-1 text-warning-foreground">
@@ -65,7 +74,14 @@ export function OwnerNetCascade({ net, property }: { net: BookingOwnerNet; prope
   );
 }
 
-function OwnerTable({ owner, currency, status, property }: { owner: Owner; currency: string; status: React.ReactNode; property?: { name?: string | null; code?: string | null } }) {
+interface OwnerTableProps extends Pick<CascadeProps, 'agency' | 'property'> {
+  owner: Owner;
+  currency: string;
+  status: ReactNode;
+  statement: string | null;
+}
+
+function OwnerTable({ owner, currency, status, agency, statement, property }: OwnerTableProps) {
   const { t, i18n } = useTranslation();
   const amount = (value: number) => formatCurrency(value, currency).replace(/^-/, '−');
   const percent = (value: number) => value.toLocaleString(i18n.language, { maximumFractionDigits: 2 });
@@ -79,10 +95,20 @@ function OwnerTable({ owner, currency, status, property }: { owner: Owner; curre
   ].filter(Boolean).join(' · ');
   const label = (line: OwnerNetLine) => {
     const name = t(`bookingWorkspace.ownerNet.line.${line.kind}`);
-    if (line.kind === 'AgencyCommission' && owner.agencyRule) return `− ${name} (${percent(owner.agencyRule.percent)}%)`;
+    if (line.kind === 'AgencyCommission') {
+      const whose = agency ? t('bookingWorkspace.ownerNet.agencyCommission', { agency }) : name;
+      return owner.agencyRule ? `− ${whose} (${percent(owner.agencyRule.percent)}%)` : `− ${whose}`;
+    }
     if (line.kind === 'Base') return `= ${name}`;
     return line.amount < 0 ? `− ${name}` : name;
   };
+  const costName = ({ kind, description }: OwnerNetCost) =>
+    kind === 'Other' ? description?.trim() || t('bookingWorkspace.ownerNet.cost.Other') : t(`bookingWorkspace.ownerNet.cost.${kind}`);
+  const withholding = owner.withholding?.applies ? owner.withholding : null;
+  const rate = typeof withholding?.ratePercent === 'number' ? `${percent(withholding.ratePercent)}%` : '';
+  const withheld = withholding && !withholding.withheldByPortal && typeof withholding.amount === 'number' && typeof withholding.netAfter === 'number'
+    ? { amount: withholding.amount, base: withholding.baseAmount, netAfter: withholding.netAfter } : null;
+  const beforeWithholding = withholding !== null && !withholding.withheldByPortal && withheld === null;
   const shown = (owner.adjustments ?? []).filter((adjustment) => adjustment.status !== 'Cancelled');
 
   return (
@@ -98,11 +124,18 @@ function OwnerTable({ owner, currency, status, property }: { owner: Owner; curre
         <tbody>
           {owner.lines.filter((line) => line.kind !== 'Net').map((line, index) => {
             const costs = line.kind === 'Costs' && line.manual ? shown : [];
+            const named = line.kind === 'Costs' ? owner.costs ?? [] : [];
             const byHand = costs.filter((adjustment) => adjustment.counted).reduce((sum, adjustment) => sum + Math.abs(adjustment.amount), 0);
-            const rest = Math.round((Math.abs(line.amount) - byHand) * 100) / 100;
-            const itemised = costs.length > 0 && rest >= 0;
+            const rest = Math.round((-line.amount - byHand + named.reduce((sum, cost) => sum + cost.amount, 0)) * 100) / 100;
+            const itemised = costs.length + named.length > 0 && rest >= 0;
             return (
               <Fragment key={`${line.kind}-${index}`}>
+                {itemised && named.map((cost) => (
+                  <tr key={`${cost.kind}-${cost.description ?? ''}`} className={BODY_ROW} data-testid="owner-net-cost">
+                    <th scope="row" className={cn(TD, 'text-left font-normal')}>{cost.amount < 0 ? '− ' : ''}{costName(cost)}</th>
+                    <td className={cn(TD, 'whitespace-nowrap text-right tabular-nums')}>{amount(cost.amount)}</td>
+                  </tr>
+                ))}
                 {(!itemised || rest > 0) && (
                   <tr className={BODY_ROW}>
                     <th scope="row" className={cn(TD, 'text-left', line.subtotal ? 'font-semibold' : 'font-normal')}>{label(line)}</th>
@@ -113,20 +146,42 @@ function OwnerTable({ owner, currency, status, property }: { owner: Owner; curre
               </Fragment>
             );
           })}
-          {owner.withholding?.applies && (
-            <tr className={BODY_ROW}>
-              <th scope="row" className={cn(TD, 'text-left text-[0.8125rem] font-normal text-muted-foreground')}>
-                {t('bookingWorkspace.ownerNet.withholding', { percent: percent(owner.withholding.ratePercent) })}
-                {owner.withholding.withheldByPortal ? ` · ${t('bookingWorkspace.ownerNet.withheldByPortal')}` : ''}
-              </th>
-              <td className={cn(TD, 'whitespace-nowrap text-right text-[0.8125rem] text-muted-foreground')}>{t('bookingWorkspace.ownerNet.inStatement')}</td>
+          {withheld && (
+            <>
+              <tr className={BODY_ROW}>
+                <th scope="row" className={cn(TD, 'text-left font-semibold')}>{t('bookingWorkspace.ownerNet.beforeWithholding')}</th>
+                <td className={cn(TD, 'whitespace-nowrap text-right font-semibold tabular-nums')}>{amount(owner.net)}</td>
+              </tr>
+              <tr className={BODY_ROW} data-testid="owner-net-withholding">
+                <th scope="row" className={cn(TD, 'text-left font-normal')}>
+                  − {typeof withheld.base === 'number'
+                    ? t('bookingWorkspace.ownerNet.withholdingOn', { rate, base: amount(withheld.base) })
+                    : t('bookingWorkspace.ownerNet.withholding', { rate })}
+                  <span className={DETAIL}>{t('bookingWorkspace.ownerNet.withholdingSource', { name: owner.ownerName })}</span>
+                </th>
+                <td className={cn(TD, 'whitespace-nowrap text-right tabular-nums')}>{amount(-withheld.amount)}</td>
+              </tr>
+            </>
+          )}
+          {withholding && !withheld && (
+            <tr className={BODY_ROW} data-testid="owner-net-withholding">
+              <td colSpan={2} className={cn(TD, 'text-[0.8125rem] text-muted-foreground')}>
+                {withholding.withheldByPortal
+                  ? t('bookingWorkspace.ownerNet.withheldByPortal', { rate })
+                  : <>
+                      {t('bookingWorkspace.ownerNet.toWithhold', { rate })}{' '}
+                      {statement
+                        ? <Link to={statement} className="font-semibold text-primary-text underline underline-offset-2 hover:no-underline">{t('bookingWorkspace.ownerNet.seeStatement')}</Link>
+                        : t('bookingWorkspace.ownerNet.inStatement')}
+                    </>}
+              </td>
             </tr>
           )}
         </tbody>
         <tfoot>
           <tr className={FOOT_ROW}>
-            <th scope="row" className={cn(TD, 'py-3 text-left font-semibold')}><span className="inline-flex flex-wrap items-center gap-2">{t('bookingWorkspace.ownerNet.line.Net')}{status}</span></th>
-            <td className={cn(TD, 'whitespace-nowrap py-3 text-right text-base font-bold tabular-nums')}>{amount(owner.net)}</td>
+            <th scope="row" className={cn(TD, 'py-3 text-left font-semibold')}><span className="inline-flex flex-wrap items-center gap-2">{t(beforeWithholding ? 'bookingWorkspace.ownerNet.grossOfWithholding' : 'bookingWorkspace.ownerNet.line.Net')}{status}</span></th>
+            <td className={cn(TD, 'whitespace-nowrap py-3 text-right text-base font-bold tabular-nums')} data-testid="owner-net-total">{amount(withheld ? withheld.netAfter : owner.net)}</td>
           </tr>
         </tfoot>
       </table>

@@ -422,6 +422,7 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'routine_ai_not_selected', labelKey: 'aiSettings.notSelected' },
   { code: 'routine_ai_subscription_required', labelKey: 'routines.log.code.aiModuleRequired' },
   { code: 'routine_ai_condition_unknown', labelKey: 'routines.aiUnknown' },
+  { code: 'routine_ai_undecided', labelKey: 'routines.aiUndecided' },
   { code: 'routine_access_code_unavailable', labelKey: 'routines.log.code.accessCodeUnavailable' },
   { code: 'routine_crm_profile_missing', labelKey: 'routines.log.code.crmProfileMissing' },
   { code: 'routine_message_unconfirmed', labelKey: 'routines.log.code.messageUnconfirmed' },

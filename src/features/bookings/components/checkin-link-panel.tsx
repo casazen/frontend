@@ -53,6 +53,9 @@ interface CheckInLinkPanelProps {
   identity?: ReactNode;
   arrivalActions?: boolean;
   onShowGuestData?: () => void;
+  /** The Ospiti tab: the guests are right above, so the link keeps only its four actions. */
+  essential?: boolean;
+  messagesTo?: string;
 }
 
 function EmailState({ session }: { session: CheckInSessionStatusDto }) {
@@ -145,7 +148,7 @@ function DeliveryState({ delivery, line, link, copied, busy, onCopy }: DeliveryS
  * waiting for the chat, for the conversation or for the IP addresses, or failed, and offers «Copia link» to who may copy a link (`booking.write`). With the
  * connector off, or both flags off, it reads and shows nothing of it.
  */
-export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, arrivalActions, onShowGuestData }: CheckInLinkPanelProps) {
+export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, arrivalActions, onShowGuestData, essential, messagesTo }: CheckInLinkPanelProps) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const { data: session, isLoading, isError, refetch } = useBookingCheckInSession(bookingId);
@@ -184,7 +187,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
   const busy = resend.isPending || create.isPending;
   const swiss = guestData.isSuccess && isSwissNotification(guestData.data.guestNotification);
   // Until the status says which notification the stay owes, the line names none: a Swiss stay must never read "Alloggiati Web", not even for a moment.
-  const completedKey = session.manualReleaseAt ? 'checkInFollowUp.manuallyCompleted' : !guestData.isSuccess
+  const completedKey = session.manualReleaseAt ? 'checkInFollowUp.manuallyCompleted' : !guestData.isSuccess || (essential && guestData.data.dataComplete !== false)
     ? 'checkin.link.submitted'
     : guestData.data.dataComplete === false
       ? 'dashboard.today.note.submittedIncomplete'
@@ -343,7 +346,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
         </div>
       )}
       {useGuestPortal && canWrite && (session.canIssueLink || completed) && (
-        <GuestPortalLinkPanel bookingId={bookingId} checkIn={{
+        <GuestPortalLinkPanel bookingId={bookingId} essential={essential} messagesTo={messagesTo} checkIn={{
           ready: completed || (hasLink && status !== 'Scaduto'),
           reminder: session.showCheckInFollowUp && !completed,
           prepare: session.canIssueLink ? () => create.mutateAsync() : undefined,

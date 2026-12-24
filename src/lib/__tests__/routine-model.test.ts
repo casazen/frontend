@@ -362,6 +362,7 @@ describe('the log of an execution', () => {
       'cleaning_setup_invalid',
       'cleaning_supplier_currency_mismatch',
       'routine_cleaning_already_planned',
+      'routine_ai_undecided',
       'service_request_supplier_inactive',
       'service_request_supplier_outside_comune',
       'supplier_not_found',
