@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import type { MarketplaceActiveIntegration, MarketplaceActivationChange, MarketplaceDeactivationPreview, MarketplaceHealthItem } from '@/types';
 import { buildActiveRows, type ActiveRow } from '../lib/active-model';
-import { ActiveIntegrationCard } from '../components/active-integration-card';
+import { ActiveIntegrationRow } from '../components/active-integration-row';
 
 const api = vi.hoisted(() => ({
   getDeactivationPreview: vi.fn(),
@@ -92,9 +92,9 @@ function renderCard(row: ActiveRow, mayManage = true) {
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
         <MemoryRouter>
-          <ul>
-            <ActiveIntegrationCard row={row} fixTo={null} mayManage={mayManage} />
-          </ul>
+          <table><tbody>
+            <ActiveIntegrationRow row={row} fixTo={null} mayManage={mayManage} />
+          </tbody></table>
         </MemoryRouter>
       </QueryClientProvider>
     </I18nextProvider>,
@@ -137,13 +137,12 @@ describe('DeactivateIntegrationDialog · the effect first', () => {
     expect(api.deactivateActivation).not.toHaveBeenCalled();
   });
 
-  it('DeactivateIntegrationDialog_Buttons_KeepItIsThePrimaryAndDeactivateIsTheQuietRedOneOffUntilTicked', async () => {
+  it('DeactivateIntegrationDialog_Buttons_DeactivateIsTheQuietRedOneOffUntilTicked', async () => {
     const dialog = await openDeactivation();
     await within(dialog).findByTestId('deactivate-effects-list');
 
-    const keep = within(dialog).getByRole('button', { name: "Lascia com'è" });
+    expect(within(dialog).getByRole('button', { name: "Lascia com'è" })).toBeEnabled();
     const deactivate = confirmButton();
-    expect(keep.className).toContain('bg-primary');
     expect(deactivate.className).not.toContain('bg-primary');
     expect(deactivate.className).not.toMatch(/(^|\s)bg-destructive(\s|$)/);
     expect(deactivate.className).toContain('border-destructive/40');
@@ -309,7 +308,7 @@ describe('PartnerDeactivationGuide', () => {
     api.deactivateActivation.mockResolvedValue(change({ activationId: 'act-p', kind: 'Partner', code: 'beds', propertyId: null }));
   });
 
-  it('PartnerDeactivationGuide_ShowsTheInstructionsThenIDidIt_WhichRecordsTheDeactivation', async () => {
+  it('PartnerDeactivationGuide_ShowsTheInstructionsThenDisattiva_WhichRecordsTheDeactivation', async () => {
     const dialog = await openDeactivation(partnerRowWithId());
 
     const guide = await within(dialog).findByTestId('deactivate-partner-guide-text');
@@ -317,9 +316,9 @@ describe('PartnerDeactivationGuide', () => {
     expect(within(dialog).getByText(/per tutta l'organizzazione/)).toBeInTheDocument();
     await within(dialog).findByTestId('deactivate-effects-list');
 
-    expect(confirmButton("L'ho fatto")).toBeDisabled();
+    expect(confirmButton()).toBeDisabled();
     tick();
-    fireEvent.click(confirmButton("L'ho fatto"));
+    fireEvent.click(confirmButton());
 
     await waitFor(() => expect(api.deactivateActivation).toHaveBeenCalledWith('act-p'));
     expect(api.getMarketplaceEntry).toHaveBeenCalledWith('Partner', 'beds', undefined, 'it');
@@ -332,7 +331,7 @@ describe('PartnerDeactivationGuide', () => {
     expect(await within(dialog).findByTestId('deactivate-partner-guide-error')).toHaveTextContent('Non riesco a leggere le istruzioni');
     await within(dialog).findByTestId('deactivate-effects-list');
     tick();
-    expect(confirmButton("L'ho fatto")).toBeEnabled();
+    expect(confirmButton()).toBeEnabled();
   });
 
   it('PartnerDeactivationGuide_Instructions404_AreNotFound', async () => {
@@ -344,14 +343,14 @@ describe('PartnerDeactivationGuide', () => {
 });
 
 describe('the menu of a card', () => {
-  it('ActiveIntegrationCard_WithoutTheRightToWrite_HasNoMenu', async () => {
+  it('ActiveIntegrationRow_WithoutTheRightToWrite_HasNoMenu', async () => {
     renderCard(rowOf(), false);
 
     await screen.findByTestId('marketplace-active-Channel-PORTAL1-prop-1');
     expect(screen.queryByTestId('marketplace-active-Channel-PORTAL1-prop-1-actions')).not.toBeInTheDocument();
   });
 
-  it('ActiveIntegrationCard_WithoutTheIdOfTheActivation_OffersNothing_APartnerOfTheListIncluded', async () => {
+  it('ActiveIntegrationRow_WithoutTheIdOfTheActivation_OffersNothing_APartnerOfTheListIncluded', async () => {
     renderCard(rowOf({}, null));
     await screen.findByTestId('marketplace-active-Channel-PORTAL1-prop-1');
     expect(screen.queryByTestId('marketplace-active-Channel-PORTAL1-prop-1-actions')).not.toBeInTheDocument();
@@ -362,7 +361,7 @@ describe('the menu of a card', () => {
     expect(screen.queryByTestId('marketplace-active-Partner-beds-org-actions')).not.toBeInTheDocument();
   });
 
-  it('ActiveIntegrationCard_ConnectionGone_OffersNoSettings_ButStillTheDeactivation', async () => {
+  it('ActiveIntegrationRow_ConnectionGone_OffersNoSettings_ButStillTheDeactivation', async () => {
     renderCard(rowOf({ status: 'ToFix' }, { status: 'ToFix', error: { code: 'connection_missing', message: 'Il collegamento non c’è più.' } }));
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Azioni per TEST Portal' }), { key: 'Enter' });
     expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Disattiva']);
@@ -374,7 +373,7 @@ describe('the menu of a card', () => {
     expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Modifica impostazioni', 'Disattiva']);
   });
 
-  it('ActiveIntegrationCard_ByKind_OffersTheSettingsAndTheDeactivationOfAChannel_TheChangeOfAFunction_AndNeverADeactivationOfAFunction', async () => {
+  it('ActiveIntegrationRow_ByKind_OffersTheSettingsAndTheDeactivationOfAChannel_TheChangeOfAFunction_AndNeverADeactivationOfAFunction', async () => {
     renderCard(rowOf());
     fireEvent.keyDown(await screen.findByRole('button', { name: 'Azioni per TEST Portal' }), { key: 'Enter' });
     expect(within(await screen.findByRole('menu')).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Modifica impostazioni', 'Disattiva']);

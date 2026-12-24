@@ -18,6 +18,8 @@ export interface StepperProps {
    * `inline` is for a panel: the marks on one line joined by a dash, with only the current name written on a phone.
    */
   orientation?: "horizontal" | "vertical" | "line" | "inline";
+  /** With `line`: a phone keeps the numbers and drops the names, in place of the bars. */
+  numbersOnPhone?: boolean;
   className?: string;
 }
 
@@ -79,7 +81,7 @@ function StepMark({ state, position, tones = NUMBER }: { state: StepState; posit
  * "current step" or "to do" to screen readers; the current one is `aria-current="step"`. `orientation="vertical"` lists the
  * steps one under the other, for a column beside the content.
  */
-export function Stepper({ steps, current, onStepSelect, label, orientation = "horizontal", className }: StepperProps) {
+export function Stepper({ steps, current, onStepSelect, label, orientation = "horizontal", numbersOnPhone = false, className }: StepperProps) {
   const { t } = useTranslation();
   if (steps.length === 0) return null;
 
@@ -132,30 +134,30 @@ export function Stepper({ steps, current, onStepSelect, label, orientation = "ho
 
   if (orientation === "line") {
     return (
-      <ol aria-label={label ?? t("ui.stepper.label")} data-orientation="line" className={cn("flex gap-1 md:flex-wrap md:items-center md:gap-2", className)}>
+      <ol aria-label={label ?? t("ui.stepper.label")} data-orientation="line" className={cn(numbersOnPhone ? "flex flex-wrap items-center gap-2" : "flex gap-1 md:flex-wrap md:items-center md:gap-2", className)}>
         {steps.map((step, position) => {
           const state = stateOf(position, index);
           const content = (
             <>
-              <span aria-hidden="true" className={cn("h-0.75 w-full rounded-full md:hidden", LINE_BAR[state])} />
-              <span aria-hidden="true" className={cn("hidden size-6 shrink-0 place-items-center rounded-full border text-xs font-bold md:grid", LINE_NUMBER[state])}>
+              <span aria-hidden="true" className={cn("h-0.75 w-full rounded-full md:hidden", numbersOnPhone && "hidden", LINE_BAR[state])} />
+              <span aria-hidden="true" className={cn("size-6 shrink-0 place-items-center rounded-full border text-xs font-bold md:grid", numbersOnPhone ? "grid" : "hidden", LINE_NUMBER[state])}>
                 {state === "done" ? <Check className="size-3" strokeWidth={3} /> : position + 1}
               </span>
-              <span className={cn("max-md:text-[11px] max-md:font-semibold max-md:leading-tight group-hover/step:underline md:whitespace-nowrap", LINE_LABEL[state])}>
+              <span className={cn("group-hover/step:underline md:whitespace-nowrap", numbersOnPhone ? "max-md:sr-only" : "max-md:text-[11px] max-md:font-semibold max-md:leading-tight", LINE_LABEL[state])}>
                 {step.label}
                 <span className="sr-only">{` (${stateTextOf(state)})`}</span>
               </span>
             </>
           );
-          const item = "flex w-full min-w-0 flex-col gap-1 text-left text-sm md:w-auto md:flex-row md:items-center md:gap-2";
+          const item = numbersOnPhone ? "flex items-center gap-2 text-left text-sm" : "flex w-full min-w-0 flex-col gap-1 text-left text-sm md:w-auto md:flex-row md:items-center md:gap-2";
           return (
-            <li key={step.id} className="flex min-w-0 flex-1 md:flex-none md:items-center md:gap-2">
+            <li key={step.id} className={numbersOnPhone ? "flex items-center gap-2" : "flex min-w-0 flex-1 md:flex-none md:items-center md:gap-2"}>
               {state === "done" && onStepSelect ? (
                 <button type="button" onClick={() => onStepSelect(position)} className={cn(item, STEP_BUTTON)}>{content}</button>
               ) : (
                 <div aria-current={state === "current" ? "step" : undefined} className={item}>{content}</div>
               )}
-              {position < steps.length - 1 ? <span aria-hidden="true" className="hidden h-px w-6 bg-border-strong md:block" /> : null}
+              {position < steps.length - 1 ? <span aria-hidden="true" className={cn("h-px w-6 bg-border-strong md:block", !numbersOnPhone && "hidden")} /> : null}
             </li>
           );
         })}

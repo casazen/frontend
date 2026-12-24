@@ -1,6 +1,5 @@
 export const MARKETPLACE_PATH = '/app/short-rent/marketplace';
 export const MARKETPLACE_CATEGORIES_PATH = `${MARKETPLACE_PATH}/categories`;
-export const MARKETPLACE_SEARCH_PATH = `${MARKETPLACE_PATH}/search`;
 export const MARKETPLACE_MINE_PATH = `${MARKETPLACE_PATH}/mine`;
 
 export const CHANNELS_PAGE_PATH = '/app/short-rent/channels';
@@ -11,6 +10,8 @@ export const MARKETPLACE_QUERY_PARAM = 'q';
 
 export const MARKETPLACE_SORT_PARAM = 'sort';
 export const MARKETPLACE_VERIFIED_PARAM = 'verified';
+export const MARKETPLACE_SHOW_PARAM = 'show';
+export const MARKETPLACE_ZONE_PARAM = 'zone';
 
 export const MARKETPLACE_ENTRY_PARAM = 'entry';
 

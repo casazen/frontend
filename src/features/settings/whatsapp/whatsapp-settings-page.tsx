@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, MessageCircle, Phone, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { whatsAppSettingsApi, type WhatsAppNumberSetting } from '@/api/whatsapp-settings.api';
@@ -14,8 +14,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MESSAGE_HUB_QUERY } from '@/queries/use-message-hub';
+import { WHATSAPP_NUMBERS_QUERY_KEY, useWhatsAppNumbers } from '@/queries/use-whatsapp-numbers';
 
-const settingsKey = ['settings', 'whatsapp-numbers'] as const;
 const k = 'whatsAppSettings.';
 const setupSteps = ['step1', 'step2', 'step3'];
 function errorKey(error: unknown) {
@@ -83,7 +83,7 @@ function NumberForm({ initial, onClose, onSaved }: {
 export function WhatsAppSettingsPage() {
   const { t, i18n } = useTranslation();
   const cache = useQueryClient();
-  const list = useQuery({ queryKey: settingsKey, queryFn: whatsAppSettingsApi.list });
+  const list = useWhatsAppNumbers();
   const [editor, setEditor] = useState<WhatsAppNumberSetting | 'new' | null>(null);
   const [removing, setRemoving] = useState<WhatsAppNumberSetting | null>(null);
   const [busy, setBusy] = useState('');
@@ -91,7 +91,7 @@ export function WhatsAppSettingsPage() {
   const [error, setError] = useState('');
 
   async function refresh() {
-    await Promise.all([cache.invalidateQueries({ queryKey: settingsKey }), cache.invalidateQueries({ queryKey: [MESSAGE_HUB_QUERY] })]);
+    await Promise.all([cache.invalidateQueries({ queryKey: WHATSAPP_NUMBERS_QUERY_KEY }), cache.invalidateQueries({ queryKey: [MESSAGE_HUB_QUERY] })]);
   }
   function edit(number: WhatsAppNumberSetting | 'new') { setNotice(''); setError(''); setEditor(number); }
   async function act(number: WhatsAppNumberSetting, action: 'verify' | 'disconnect') {

@@ -49,7 +49,7 @@ const feeds = (count: number): CalendarOverview => ({
     {
       propertyId: 'prop-1',
       propertyName: 'Villa Rosa',
-      feeds: Array.from({ length: count }, (_, index) => ({ feedId: `f${index}`, channel: 'Airbnb', syncing: false })),
+      feeds: Array.from({ length: count }, (_, index) => ({ feedId: `f${index}`, channel: 'Airbnb', syncing: false, lastImportAt: `2026-11-1${index}T14:05:00Z` })),
     },
   ] as CalendarOverview['properties'],
 });
@@ -153,16 +153,20 @@ afterEach(async () => {
 
 describe('MarketplaceMinePage · Attivi', () => {
   it('MarketplaceMinePage_IntegrationsAndProviders_AreInTheSameTab', async () => {
+    workspace.permissions.add('short-rent:property.write');
+    api.getConnectStatus.mockResolvedValue({ ...NO_STRIPE, connectedAccountId: 'acct_1', chargesEnabled: true, payoutsEnabled: true, detailsSubmitted: true });
     api.getCalendarOverview.mockResolvedValue(feeds(2));
     api.getMarketplaceActive.mockResolvedValue({ integrations: [row()], providers: [PROVIDER] });
     renderPage();
 
     const list = await screen.findByTestId('marketplace-active-integrations');
     expect(within(list).getByTestId('marketplace-integration-calendars')).toHaveTextContent('2 calendari collegati');
+    expect(within(list).getByTestId('marketplace-integration-calendars-sync')).toHaveTextContent('Ultimo controllo: 11/11/2026 15:05');
+    expect(await screen.findByTestId('marketplace-integration-payments-sync')).toHaveTextContent('Ultimo controllo: oggi');
     expect(within(list).getByTestId('marketplace-active-Channel-PORTAL1-prop-1')).toHaveTextContent('TEST Portal');
     const providers = await screen.findByTestId('marketplace-providers-section');
     expect(within(providers).getByText('Pulizie Express Srl')).toBeInTheDocument();
-    expect(screen.getByTestId('marketplace-provider-sup-1-open')).toHaveTextContent('2 richieste aperte');
+    expect(screen.getByTestId('marketplace-provider-sup-1-facts')).toHaveTextContent('2 richieste aperte');
     expect(providers).toHaveTextContent('Pulizie');
     const link = target('marketplace-provider-sup-1-link');
     expect(link.path).toBe('/app/short-rent/marketplace/suppliers/sup-1');
@@ -221,7 +225,7 @@ describe('MarketplaceMinePage · Attivi', () => {
     const portal = await screen.findByTestId('marketplace-active-Channel-PORTAL1-prop-1');
     expect(within(portal).getByTestId('marketplace-active-Channel-PORTAL1-prop-1-status')).toHaveTextContent('Da correggere');
     const sync = within(portal).getByTestId('marketplace-active-Channel-PORTAL1-prop-1-sync');
-    expect(sync).toHaveTextContent('12 novembre 2026');
+    expect(sync).toHaveTextContent('12/11/2026');
     expect(sync).toHaveTextContent('15:05');
     expect(sync).not.toHaveTextContent('14:05');
     // The problem is in the words the server sent; the quota warning is one sentence.
@@ -231,7 +235,7 @@ describe('MarketplaceMinePage · Attivi', () => {
     const chat = screen.getByTestId('marketplace-active-LicensedFunction-chat-prop-1');
     expect(within(chat).getByTestId('marketplace-active-LicensedFunction-chat-prop-1-status')).toHaveTextContent('Richiesta');
     expect(within(chat).getByTestId('marketplace-active-LicensedFunction-chat-prop-1-sync')).toHaveTextContent('non ancora eseguito');
-    expect(within(chat).getByTestId('marketplace-active-LicensedFunction-chat-prop-1-change')).toHaveTextContent('Modifica richiesta il 11 novembre 2026');
+    expect(within(chat).getByTestId('marketplace-active-LicensedFunction-chat-prop-1-change')).toHaveTextContent('Modifica richiesta il 11/11/2026');
   });
 
   it('MarketplaceMinePage_Declared_SaysDeclaredByYouOnTheDay_AndVerifiedOnlyWhenTheServerSaysSo', async () => {
@@ -246,12 +250,12 @@ describe('MarketplaceMinePage · Attivi', () => {
     renderPage();
 
     const declared = await screen.findByTestId('marketplace-active-Partner-beds-org');
-    expect(within(declared).getByTestId('marketplace-active-Partner-beds-org-trust')).toHaveTextContent('Attivazione dichiarata da te il 10 novembre 2026');
+    expect(within(declared).getByTestId('marketplace-active-Partner-beds-org-trust')).toHaveTextContent('Attivazione dichiarata da te il 10/11/2026');
     expect(declared).toHaveTextContent("Tutta l'organizzazione");
     expect(declared).not.toHaveTextContent(/verificata/i);
     expect(within(declared).queryByTestId('marketplace-active-Partner-beds-org-sync')).not.toBeInTheDocument();
 
-    expect(screen.getByTestId('marketplace-active-Partner-sure-prop-2-trust')).toHaveTextContent('Attivazione verificata il 9 novembre 2026');
+    expect(screen.getByTestId('marketplace-active-Partner-sure-prop-2-trust')).toHaveTextContent('Attivazione verificata il 09/11/2026');
     expect(screen.queryByTestId('marketplace-active-Partner-plain-prop-2-trust')).not.toBeInTheDocument();
   });
 
@@ -265,8 +269,8 @@ describe('MarketplaceMinePage · Attivi', () => {
     });
     renderPage();
 
-    expect(await screen.findByTestId('marketplace-active-LicensedFunction-chat-prop-1-trust')).toHaveTextContent('Attivazione dichiarata da te il 13 novembre 2026');
-    expect(screen.getByTestId('marketplace-active-Partner-beds-org-trust')).toHaveTextContent('Attivazione dichiarata da te il 10 novembre 2026');
+    expect(await screen.findByTestId('marketplace-active-LicensedFunction-chat-prop-1-trust')).toHaveTextContent('Attivazione dichiarata da te il 13/11/2026');
+    expect(screen.getByTestId('marketplace-active-Partner-beds-org-trust')).toHaveTextContent('Attivazione dichiarata da te il 10/11/2026');
   });
 
   it('MarketplaceMinePage_Fix_OpensTheWizardOfTheKindForThatPropertyAndComesBack', async () => {
@@ -329,7 +333,7 @@ describe('MarketplaceMinePage · Attivi', () => {
     expect(screen.queryByTestId('marketplace-health-panel')).not.toBeInTheDocument();
   });
 
-  it('MarketplaceMinePage_PropertyWithoutProblems_ShowsOneCalmLine_AndTheOnesWithProblemsComeFirst', async () => {
+  it('MarketplaceMinePage_IntegrationsWithoutProblems_AreOneCalmLine_AfterTheOnesWithProblems', async () => {
     api.getMarketplaceActive.mockResolvedValue({
       integrations: [row(), row({ code: 'PORTAL2', name: 'TEST Two', property: BLU }), row({ kind: 'Tool', code: 'TOOL1', name: 'TEST Tool', property: BLU })],
       providers: [],
@@ -344,15 +348,10 @@ describe('MarketplaceMinePage · Attivi', () => {
     renderPage();
 
     const panel = await screen.findByTestId('marketplace-health-panel');
-    const groups = within(panel).getByTestId('marketplace-health-properties').children;
-    expect(groups[0]).toHaveAttribute('data-testid', 'marketplace-health-property-prop-1');
-    expect(within(groups[0] as HTMLElement).getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1')).toHaveTextContent('Il canale non ha accettato la richiesta.');
-    expect(groups[1]).toHaveAttribute('data-testid', 'marketplace-health-property-prop-2');
-    expect(within(groups[1] as HTMLElement).queryAllByRole('listitem')).toHaveLength(0);
-    expect(screen.queryByText('TEST Tool')).not.toBeInTheDocument();
-    expect(screen.getByTestId('marketplace-health-property-prop-2-calm')).toHaveTextContent('1 integrazione attiva, nessun problema segnalato.');
-    expect(screen.getByTestId('marketplace-health-property-prop-2-checked')).toHaveTextContent('Ultimo controllo: 12 novembre 2026');
-    expect(screen.getByTestId('marketplace-health-property-prop-2-checked')).toHaveTextContent('15:05');
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(panel).getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1')).toHaveTextContent('Il canale non ha accettato la richiesta.');
+    expect(screen.getByText('TEST Tool')).toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-health-summary')).toHaveTextContent('Altre 2 integrazioni attive non hanno problemi segnalati.');
     expect(screen.getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1-sync')).toHaveTextContent('15:05');
   });
 
@@ -361,14 +360,14 @@ describe('MarketplaceMinePage · Attivi', () => {
     api.getMarketplaceHealth.mockResolvedValue(items(item(), item({ activationId: 'a2', code: 'PORTAL2', name: 'TEST Two', lastSyncedAt: null })));
     renderPage();
 
-    const checked = await screen.findByTestId('marketplace-health-property-prop-1-checked');
-    expect(checked).toHaveTextContent('Ultimo controllo: 12 novembre 2026');
+    const checked = await screen.findByTestId('marketplace-health-summary');
+    expect(checked).toHaveTextContent('Ultimo controllo: 12/11/2026');
     expect(checked).toHaveTextContent('1 non è ancora stata controllata.');
     cleanup();
 
     api.getMarketplaceHealth.mockResolvedValue(items(item({ lastSyncedAt: null }), item({ activationId: 'a2', code: 'PORTAL2', name: 'TEST Two', lastSyncedAt: null })));
     renderPage();
-    const never = await screen.findByTestId('marketplace-health-property-prop-1-checked');
+    const never = await screen.findByTestId('marketplace-health-summary');
     expect(never).toHaveTextContent('2 non sono ancora state controllate.');
     expect(never).not.toHaveTextContent('Ultimo controllo');
   });
@@ -378,10 +377,9 @@ describe('MarketplaceMinePage · Attivi', () => {
     api.getMarketplaceHealth.mockResolvedValue(items(item({ status: 'Pending' })));
     renderPage();
 
-    await screen.findByTestId('marketplace-health-property-prop-1');
-    expect(screen.getByTestId('marketplace-health-property-prop-1-waiting')).toHaveTextContent('1 integrazione in attesa di essere completata.');
-    expect(screen.queryByTestId('marketplace-health-property-prop-1-calm')).not.toBeInTheDocument();
-    expect(screen.getByTestId('marketplace-active-Channel-PORTAL1-prop-1-status')).toHaveTextContent('In attesa');
+    expect(await screen.findByTestId('marketplace-health-summary')).toHaveTextContent('1 integrazione in attesa di essere completata.');
+    expect(screen.getByTestId('marketplace-health-summary')).not.toHaveTextContent('nessun problema');
+    expect(screen.getByTestId('marketplace-active-Channel-PORTAL1-prop-1-status')).toHaveTextContent('In verifica');
   });
 
   it('MarketplaceMinePage_Quota_SaysThePercentOfTheServersNumbers_AndWhenItWasNotRead', async () => {
@@ -418,7 +416,7 @@ describe('MarketplaceMinePage · Attivi', () => {
 
     api.getMarketplaceHealth.mockResolvedValue(items(item()));
     fireEvent.click(within(error).getByRole('button', { name: 'Riprova' }));
-    expect(await screen.findByTestId('marketplace-health-property-prop-1-calm')).toBeInTheDocument();
+    expect(await screen.findByTestId('marketplace-health-summary')).toHaveTextContent('1 integrazione attiva, nessun problema segnalato.');
   });
 
   it('MarketplaceMinePage_Health403And404_AreSaidAsWhatTheyAre_AndLeaveNoRowsOfAnOlderRead', async () => {

@@ -19,7 +19,7 @@ export function PartnerDeactivationGuide({ code, name, propertyId }: PartnerDeac
 
   return (
     <section aria-labelledby={titleId} className="space-y-1.5" data-testid="deactivate-partner-guide">
-      <h3 id={titleId} className="text-sm font-semibold">
+      <h3 id={titleId} className="text-[13px] font-semibold">
         {t('marketplace.deactivate.partner.stepsTitle', { name })}
       </h3>
       {entry.isError ? (
@@ -36,7 +36,7 @@ export function PartnerDeactivationGuide({ code, name, propertyId }: PartnerDeac
           </div>
         )
       ) : entry.data ? (
-        <p className="whitespace-pre-line break-words text-sm text-foreground/80" data-testid="deactivate-partner-guide-text">
+        <p className="whitespace-pre-line text-[13px] wrap-break-word" data-testid="deactivate-partner-guide-text">
           {text || t('marketplace.deactivate.partner.noText')}
         </p>
       ) : (

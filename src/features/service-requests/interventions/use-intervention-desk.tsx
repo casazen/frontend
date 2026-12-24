@@ -34,6 +34,7 @@ import { InterventionGroup } from './intervention-group';
 import { againPathOf, canDo, hostActionKind, phoneHref, remindWaitText, supplierWhatsAppHref, type HostPermissions } from './intervention-model';
 import { exactPriceText, requestMoney } from './intervention-money';
 import { InterventionPayerSection } from './intervention-payer';
+import { InterventionRatingSection } from './intervention-rating';
 import { interventionStateOf } from './intervention-state';
 import { interventionPath } from './paths';
 import { ChangeSupplierButton } from './reassign-supplier';
@@ -376,6 +377,8 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
 
       {problemOpen ? null : complaint}
       {toReview || problemOpen ? null : proofSection}
+
+      <InterventionRatingSection request={request} canRate={canRequest} />
 
       <DeskSection title={t('interventions.card.whenWhere')}>
         <p className="text-sm wrap-break-word" data-testid="intervention-place">{place}</p>

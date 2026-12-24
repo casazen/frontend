@@ -1,49 +1,49 @@
+import { Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import type { MarketplaceActiveProvider } from '@/types';
 import { marketplaceSupplierPath } from '../lib/marketplace-paths';
+import { MarketplaceList, MarketplaceRow } from './marketplace-list';
 
-const GRID = 'grid list-none gap-3 sm:grid-cols-2 xl:grid-cols-3';
-
-interface UsedProvidersListProps {
-  providers: readonly MarketplaceActiveProvider[];
-}
-
-export function UsedProvidersList({ providers }: UsedProvidersListProps) {
+export function UsedProvidersList({ providers }: { providers: readonly MarketplaceActiveProvider[] }) {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   return (
-    <ul role="list" className={GRID} data-testid="marketplace-used-providers">
-      {providers.map((provider) => (
-        <li
-          key={provider.supplierOrgId}
-          className="flex h-full min-w-0 flex-col gap-3 rounded-lg border bg-card p-4"
-          data-testid={`marketplace-provider-${provider.supplierOrgId}`}
-        >
-          <div className="min-w-0 space-y-1">
-            <h3 className="break-words font-medium">{provider.supplierName}</h3>
-            <p className="text-sm text-foreground/70" data-testid={`marketplace-provider-${provider.supplierOrgId}-open`}>
-              {t('marketplace.mine.providers.openRequests', { count: provider.openCount })}
-            </p>
-            {provider.lastCategory ? (
-              <p className="text-sm text-foreground/70">
-                {t('marketplace.mine.providers.lastCategory', { category: getServiceCategoryLabel(provider.lastCategory, t) })}
-              </p>
-            ) : null}
-          </div>
-          <Button asChild variant="outline" size="sm" className="mt-auto self-start">
-            <Link
-              to={marketplaceSupplierPath(provider.supplierOrgId)}
-              aria-label={t('marketplace.mine.providers.viewAria', { name: provider.supplierName })}
-              data-testid={`marketplace-provider-${provider.supplierOrgId}-link`}
-            >
-              {t('marketplace.mine.providers.view')}
-            </Link>
-          </Button>
-        </li>
-      ))}
-    </ul>
+    <MarketplaceList testId="marketplace-used-providers">
+      {providers.map((provider) => {
+        const testId = `marketplace-provider-${provider.supplierOrgId}`;
+        const path = marketplaceSupplierPath(provider.supplierOrgId);
+        const facts = [
+          provider.openCount > 0 ? t('marketplace.mine.providers.openRequests', { count: provider.openCount }) : null,
+          provider.lastCategory ? t('marketplace.mine.providers.lastCategory', { category: getServiceCategoryLabel(provider.lastCategory, t) }) : null,
+        ].filter(Boolean);
+        const detail = <span data-testid={`${testId}-facts`}>{facts.join(' · ')}</span>;
+        if (isPhone) return <MarketplaceRow key={provider.supplierOrgId} testId={testId} openTestId={`${testId}-link`} name={provider.supplierName} detail={detail} to={path} />;
+        return (
+          <MarketplaceRow
+            key={provider.supplierOrgId}
+            testId={testId}
+            name={provider.supplierName}
+            detail={detail}
+            leading={
+              <span aria-hidden="true" className="grid size-8 place-items-center rounded-md bg-primary-soft text-primary-text">
+                <Wrench className="size-4" />
+              </span>
+            }
+            trailing={
+              <Button asChild variant="outline" size="sm" className="h-9 px-3 text-[13px]">
+                <Link to={path} aria-label={t('marketplace.mine.providers.viewAria', { name: provider.supplierName })} data-testid={`${testId}-link`}>
+                  {t('marketplace.mine.providers.view')}
+                </Link>
+              </Button>
+            }
+          />
+        );
+      })}
+    </MarketplaceList>
   );
 }

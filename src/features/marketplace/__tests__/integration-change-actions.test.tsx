@@ -10,7 +10,7 @@ import i18n from '@/i18n/config';
 import { useUpdateActivationSettings } from '@/queries/use-marketplace';
 import type { MarketplaceActiveIntegration, MarketplaceActivationChange, MarketplaceActivationPlan, MarketplaceHealthItem } from '@/types';
 import { buildActiveRows, type ActiveRow } from '../lib/active-model';
-import { ActiveIntegrationCard } from '../components/active-integration-card';
+import { ActiveIntegrationRow } from '../components/active-integration-row';
 
 const api = vi.hoisted(() => ({
   getActivationPlan: vi.fn(),
@@ -105,9 +105,9 @@ function Providers({ children }: { children: ReactNode }) {
 function renderCard(row: ActiveRow) {
   return render(
     <Providers>
-      <ul>
-        <ActiveIntegrationCard row={row} fixTo={null} mayManage />
-      </ul>
+      <table><tbody>
+        <ActiveIntegrationRow row={row} fixTo={null} mayManage />
+      </tbody></table>
     </Providers>,
   );
 }
@@ -312,7 +312,7 @@ describe('LicensedFunctionChangePanel', () => {
     const dialog = await chooseFromMenu('TEST Chat', 'Chiedi una modifica');
 
     expect(within(dialog).getByText(/CasaZen non può cambiarla/)).toBeInTheDocument();
-    const text = (within(dialog).getByTestId('change-text') as HTMLTextAreaElement).value;
+    const text = within(dialog).getByTestId('change-text').textContent;
     expect(text).toContain('«TEST Chat»');
     expect(text).toContain('«Villa Rosa»');
 
@@ -376,7 +376,7 @@ describe('LicensedFunctionChangePanel', () => {
   it('LicensedFunctionChangePanel_ChangeAlreadyRequested_TheCardSaysWhenAndTheMenuOffersNothingAgain', async () => {
     renderCard(functionRow({ changeRequestedAt: '2026-11-11T10:00:00Z' }));
 
-    expect(await screen.findByTestId('marketplace-active-LicensedFunction-chat-prop-1-change')).toHaveTextContent('Modifica richiesta il 11 novembre 2026');
+    expect(await screen.findByTestId('marketplace-active-LicensedFunction-chat-prop-1-change')).toHaveTextContent('Modifica richiesta il 11/11/2026');
     fireEvent.keyDown(screen.getByRole('button', { name: 'Azioni per TEST Chat' }), { key: 'Enter' });
     const item = await screen.findByRole('menuitem', { name: 'Chiedi una modifica' });
     expect(item).toHaveAttribute('aria-disabled', 'true');

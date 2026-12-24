@@ -26,7 +26,7 @@ import { marketplaceSupplierPath } from './lib/marketplace-paths';
 export const MARKETPLACE_SUPPLIER_DRAWER_KIND = 'marketplace-supplier';
 
 function useSupplierOfTheList(id: string) {
-  const suppliers = useMarketplaceSuppliers({ accountScope: true });
+  const suppliers = useMarketplaceSuppliers({ accountScope: true, includeTrusted: true });
 
   return { ...suppliers, supplier: suppliers.data?.items.find((candidate) => candidate.orgId === id) };
 }
@@ -44,6 +44,7 @@ function SupplierDetails({ supplier }: { supplier: SupplierPicker }) {
   return (
     <div className="space-y-6 pb-2" data-testid="marketplace-supplier-detail">
       <SupplierPhotos supplier={supplier} />
+      <SupplierTrust supplier={supplier} />
 
       <div className="flex flex-wrap gap-2">
         {quotes ? (
@@ -59,7 +60,6 @@ function SupplierDetails({ supplier }: { supplier: SupplierPicker }) {
         ) : null}
       </div>
 
-      <SupplierTrust supplier={supplier} />
       <SupplierAbout supplier={supplier} />
       <SupplierServices supplier={supplier} />
       <SupplierCoverage supplier={supplier} />

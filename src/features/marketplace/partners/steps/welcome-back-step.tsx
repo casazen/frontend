@@ -1,13 +1,11 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ListChecks } from 'lucide-react';
-import { WizardDone } from '@/components/shared/wizard/wizard-done';
-import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { todayInRome } from '@/lib/stay-dates';
 import type { MarketplacePartnerActivation } from '@/types';
+import { MarketplaceNotice } from '../../components/marketplace-notice';
+import { WizardOutcome } from '../../components/wizard-frame';
 import { MARKETPLACE_MINE_PATH, marketplaceHref } from '../../lib/marketplace-paths';
 import { dayText, declarationLabel, type PartnerContext, type PartnerWizardValues } from '../partner-wizard-model';
 import { BriefProblem } from './prepare-step';
@@ -32,7 +30,7 @@ export function WelcomeBackStep({ context }: WelcomeBackStepProps) {
 
   return (
     <div className="flex flex-col gap-4" data-testid="partner-welcome-back-step">
-      <p className="text-base font-medium">{t('marketplace.partnerFlow.welcomeBack.question', { name })}</p>
+      <p className="text-sm font-semibold">{t('marketplace.partnerFlow.welcomeBack.question', { name })}</p>
       <Field
         label={t('marketplace.partnerFlow.welcomeBack.dayLabel')}
         hint={t('marketplace.partnerFlow.welcomeBack.dayHint')}
@@ -41,7 +39,7 @@ export function WelcomeBackStep({ context }: WelcomeBackStepProps) {
       >
         <Input type="date" max={todayInRome()} data-testid="partner-declared-on" {...register('declaredOn')} />
       </Field>
-      <p className="text-sm text-muted-foreground" data-testid="partner-not-yet-note">
+      <p className="text-xs text-muted-foreground" data-testid="partner-not-yet-note">
         {t('marketplace.partnerFlow.welcomeBack.notYetNote')}
       </p>
     </div>
@@ -66,36 +64,26 @@ export function PartnerResultStep({ context, activation, exitPath, language }: P
   const label = activation ? declarationLabel(activation) : null;
   const day = label ? dayText(label.day, language) : '';
 
+  const recorded = label === null ? null : label.kind === 'verified' ? t('marketplace.partnerFlow.result.verified', { date: day }) : t('marketplace.partnerFlow.result.declared', { date: day });
+
   return (
     <div data-testid="partner-result">
-      <WizardDone
+      <WizardOutcome
         title={activation ? t('marketplace.partnerFlow.result.title', { name }) : t('marketplace.partnerFlow.result.over')}
-        description={
-          label === null
-            ? undefined
-            : label.kind === 'verified'
-              ? t('marketplace.partnerFlow.result.verified', { date: day })
-              : t('marketplace.partnerFlow.result.declared', { date: day })
-        }
-        lead={activation ? undefined : t('marketplace.partnerFlow.result.overText', { name })}
-        whatNext={[
-          { text: t('marketplace.partnerFlow.result.whatNext.theirSite', { name }), icon: CheckCircle2 },
-          { text: t('marketplace.partnerFlow.result.whatNext.turnOff', { name }), icon: ListChecks },
-        ]}
-        primary={{ label: t('marketplace.partnerFlow.result.close'), to: exitPath }}
-        secondary={{ label: t('marketplace.partnerFlow.result.seeActive'), to: marketplaceHref(MARKETPLACE_MINE_PATH, activation?.propertyId ?? context.propertyId) }}
+        primary={{ label: t('marketplace.partnerFlow.result.seeActive'), to: marketplaceHref(MARKETPLACE_MINE_PATH, activation?.propertyId ?? context.propertyId) }}
+        secondary={{ label: t('marketplace.partnerFlow.result.close'), to: exitPath }}
       >
         {activation ? (
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border p-4" data-testid="partner-result-status">
-            <span className="min-w-0 break-words font-medium">{name}</span>
-            <Badge variant="success" data-testid="partner-result-badge" data-declared={label?.kind === 'declared'}>
-              {t('marketplace.status.Active')}
-            </Badge>
-          </div>
+          <MarketplaceNotice tone="success" testId="partner-result-status">
+            {t('marketplace.partnerFlow.result.recorded')}{' '}
+            <span data-testid="partner-result-badge" data-declared={label?.kind === 'declared'}>{recorded}.</span>{' '}
+            {t('marketplace.partnerFlow.result.whatNext.theirSite', { name })}
+          </MarketplaceNotice>
         ) : (
-          <Alert variant="info">{t('marketplace.partnerFlow.result.overHint')}</Alert>
+          <MarketplaceNotice tone="success">{t('marketplace.partnerFlow.result.overText', { name })}</MarketplaceNotice>
         )}
-      </WizardDone>
+        <p className="text-xs text-muted-foreground">{t('marketplace.partnerFlow.result.whatNext.turnOff', { name })}</p>
+      </WizardOutcome>
     </div>
   );
 }

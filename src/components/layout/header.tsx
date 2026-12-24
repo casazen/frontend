@@ -1,4 +1,4 @@
-import { Compass, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Compass, ShieldCheck } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -54,6 +54,7 @@ export function Header({ search, notifications, help }: HeaderProps) {
   const shell = useAppShell();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const phoneTitle = useUiStore((state) => state.phoneTitle);
+  const phoneBack = useUiStore((state) => state.phoneBack);
 
   const phoneArea = isPhone ? shell?.contextKey : undefined;
   const staff = shell?.contextKey === 'admin';
@@ -67,6 +68,13 @@ export function Header({ search, notifications, help }: HeaderProps) {
       data-testid={isReady ? 'app-ready' : undefined}
       className="safe-area-top sticky top-0 z-40 flex h-[var(--header-height)] items-center gap-1 border-b bg-card px-2 md:gap-3 md:px-6"
     >
+      {isPhone && phoneTitle && phoneBack ? (
+        <Button asChild variant="ghost" size="icon" className="size-11 shrink-0">
+          <Link to={phoneBack} aria-label={t('shared.back')} data-testid="header-phone-back">
+            <ArrowLeft className="size-5" aria-hidden />
+          </Link>
+        </Button>
+      ) : null}
       {isPhone && phoneTitle ? (
         <span aria-hidden="true" className="min-w-0 flex-1 truncate pl-2 text-[17px] font-semibold" data-testid="header-phone-title">
           {phoneTitle}

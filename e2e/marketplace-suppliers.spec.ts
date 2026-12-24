@@ -286,14 +286,15 @@ test.describe('Marketplace suppliers (#340)', () => {
     await expect(page.getByTestId('marketplace-category-cleaning')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('marketplace-partners-section')).toBeVisible();
     await expect(page.getByTestId('marketplace-property-select')).toHaveCount(0);
-    await expect(page.getByTestId('marketplace-request-intervention')).toHaveCount(0);
 
     await page.getByTestId('marketplace-category-cleaning').click();
     await expect(page).toHaveURL(/\/marketplace\/categories\/cleaning/);
     await expect(page.getByTestId('marketplace-supplier-grid')).toBeVisible();
     await expect(page.getByTestId(`marketplace-supplier-${SUPPLIER_ORG_ID}`)).toBeVisible();
 
-    await page.getByTestId('marketplace-section-discover').click();
+    await expect(page.getByTestId('marketplace-filters')).toBeVisible();
+
+    await page.goto(demoUrl('/app/short-rent/marketplace/search', 'short-stay'));
     const searched = page.waitForRequest(
       (request) => new URL(request.url()).pathname === '/api/suppliers' && new URL(request.url()).searchParams.get('q') === 'pulizie' && new URL(request.url()).searchParams.get('accountScope') === 'true',
     );
@@ -303,7 +304,7 @@ test.describe('Marketplace suppliers (#340)', () => {
     await searched;
     await expect(page.getByTestId('marketplace-supplier-grid')).toBeVisible();
 
-    await page.getByTestId(`marketplace-supplier-${SUPPLIER_ORG_ID}`).click();
+    await page.getByTestId(`marketplace-supplier-${SUPPLIER_ORG_ID}`).getByTestId('marketplace-view-sheet').click();
     await expect(page.getByTestId('marketplace-supplier-detail')).toBeVisible();
     await expect(page.getByRole('dialog').getByRole('heading', { name: /Pulizie Express Srl/ })).toBeVisible();
 

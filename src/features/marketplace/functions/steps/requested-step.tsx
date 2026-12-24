@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, ListChecks } from 'lucide-react';
-import { WizardDone } from '@/components/shared/wizard/wizard-done';
-import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import type { MarketplaceFunctionBulkRequest, MarketplacePropertyRef } from '@/types';
-import { WIZARD_LINK_CLASS } from '../../components/wizard-frame';
+import { MarketplaceList, MarketplaceRow } from '../../components/marketplace-list';
+import { MarketplaceNotice } from '../../components/marketplace-notice';
+import { WizardOutcome } from '../../components/wizard-frame';
 import { MARKETPLACE_MINE_PATH } from '../../lib/marketplace-paths';
 import { usePropertyConnectionJourney } from '../../lib/use-property-connection-journey';
 import { requestOutcome, type LicensedContext, type RequestOutcome } from '../licensed-request-model';
@@ -21,20 +21,10 @@ interface RequestedStepProps {
   exitPath: string;
 }
 
-function PropertyList({ title, properties, testId }: { title: string; properties: readonly MarketplacePropertyRef[]; testId: string }) {
+function PropertyGroup({ title, properties, note, testId }: { title: string; properties: readonly MarketplacePropertyRef[]; note?: string; testId: string }) {
   if (properties.length === 0) return null;
-  return (
-    <section className="min-w-0 space-y-1" data-testid={testId}>
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <ul className="list-disc space-y-0.5 pl-5 text-sm">
-        {properties.map((property) => (
-          <li key={property.id} className="break-words">
-            {property.name}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  const names = properties.map((property) => property.name).join(', ');
+  return <MarketplaceRow testId={testId} name={title} detail={note ? `${names} · ${note}` : names} />;
 }
 
 export function RequestedStep({ context, result, exitPath }: RequestedStepProps) {
@@ -44,53 +34,53 @@ export function RequestedStep({ context, result, exitPath }: RequestedStepProps)
   const name = result?.name ?? context.entry?.name ?? t('marketplace.licensed.thisFunction');
   const firstNotLinked = result?.notLinked[0];
 
+  const groups = result ? [result.requested, result.alreadyActive, result.notDone, result.notLinked] : [];
+
   return (
     <div data-testid="licensed-requested">
-      <WizardDone
+      <WizardOutcome
         title={t(TITLE_TEXT[outcome])}
-        description={name}
-        lead={outcome === 'requested' ? t('marketplace.licensed.requested.lead') : undefined}
-        whatNext={[{ text: t('marketplace.licensed.requested.whatNext.daily'), icon: CalendarClock }, { text: t('marketplace.licensed.requested.whatNext.seeActive'), icon: ListChecks }]}
-        primary={{ label: t('marketplace.licensed.requested.done'), to: exitPath }}
+        primary={{ label: t('marketplace.licensed.requested.seeActive'), to: MARKETPLACE_MINE_PATH }}
         secondary={{ label: t('marketplace.licensed.requested.later'), to: exitPath }}
       >
-        <div className="min-w-0 space-y-4 rounded-lg border p-4" data-testid="licensed-requested-status" data-outcome={outcome}>
-          <PropertyList title={t('marketplace.licensed.requested.groups.requested')} properties={result?.requested ?? []} testId="licensed-group-requested" />
-          <PropertyList title={t('marketplace.licensed.requested.groups.alreadyActive')} properties={result?.alreadyActive ?? []} testId="licensed-group-active" />
-          {result && result.notDone.length > 0 ? (
-            <>
-              <PropertyList title={t('marketplace.licensed.requested.groups.notDone')} properties={result.notDone} testId="licensed-group-not-done" />
-              <Alert variant="warning" data-testid="licensed-not-done-note">
-                {t('marketplace.licensed.requested.notDone')}
-              </Alert>
-            </>
+        <div className="space-y-3.5 text-[13px]" data-testid="licensed-requested-status" data-outcome={outcome}>
+          <p className="font-semibold">{name}</p>
+          {outcome === 'requested' ? <p>{t('marketplace.licensed.requested.lead')}</p> : null}
+          {groups.some((group) => group.length > 0) ? (
+            <MarketplaceList>
+              <PropertyGroup title={t('marketplace.licensed.requested.groups.requested')} properties={result?.requested ?? []} testId="licensed-group-requested" />
+              <PropertyGroup title={t('marketplace.licensed.requested.groups.alreadyActive')} properties={result?.alreadyActive ?? []} testId="licensed-group-active" />
+              <PropertyGroup title={t('marketplace.licensed.requested.groups.notDone')} properties={result?.notDone ?? []} testId="licensed-group-not-done" />
+              <PropertyGroup
+                title={t('marketplace.licensed.requested.groups.notLinked')}
+                properties={result?.notLinked ?? []}
+                note={t('marketplace.licensed.requested.linkFirst')}
+                testId="licensed-group-not-linked"
+              />
+            </MarketplaceList>
           ) : null}
-          {result && result.notLinked.length > 0 ? (
-            <>
-              <PropertyList title={t('marketplace.licensed.requested.groups.notLinked')} properties={result.notLinked} testId="licensed-group-not-linked" />
-              <Alert variant="warning" data-testid="licensed-not-linked-note">
-                <p>{t('marketplace.licensed.requested.notLinked')}</p>
-                {firstNotLinked ? (
-                  <Link to={journey(firstNotLinked.id)} className={WIZARD_LINK_CLASS} data-testid="licensed-channels-link">
-                    {t('activationJourney.openPreparation')}
-                  </Link>
-                ) : null}
-              </Alert>
-            </>
+          {result && result.notDone.length > 0 ? (
+            <MarketplaceNotice tone="warning" testId="licensed-not-done-note">{t('marketplace.licensed.requested.notDone')}</MarketplaceNotice>
+          ) : null}
+          {firstNotLinked ? (
+            <MarketplaceNotice
+              tone="warning"
+              testId="licensed-not-linked-note"
+              action={
+                <Button asChild variant="outline" size="sm" className="max-md:min-h-11">
+                  <Link to={journey(firstNotLinked.id)} data-testid="licensed-channels-link">{t('activationJourney.openPreparation')}</Link>
+                </Button>
+              }
+            >
+              {t('marketplace.licensed.requested.notLinked')}
+            </MarketplaceNotice>
           ) : null}
           {outcome === 'nothingToAsk' && result?.notLinked.length === 0 && result.notDone.length === 0 ? (
-            <p className="text-sm" data-testid="licensed-nothing-to-ask">
-              {t('marketplace.licensed.requested.nothingToAsk')}
-            </p>
+            <p data-testid="licensed-nothing-to-ask">{t('marketplace.licensed.requested.nothingToAsk')}</p>
           ) : null}
-          <p className="text-sm" data-testid="licensed-next-step">
-            {t('marketplace.licensed.requested.nextStep')}{' '}
-            <Link to={MARKETPLACE_MINE_PATH} className={WIZARD_LINK_CLASS} data-testid="licensed-see-active">
-              {t('marketplace.licensed.requested.seeActive')}
-            </Link>
-          </p>
+          <p className="text-xs text-muted-foreground">{t('marketplace.licensed.requested.whatNext.daily')}</p>
         </div>
-      </WizardDone>
+      </WizardOutcome>
     </div>
   );
 }

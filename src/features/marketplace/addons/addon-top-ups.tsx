@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { useAddonUsage, useBuyAiCreditTopUp, useBuySdiCreditTopUp } from '@/queries/use-billing';
 import type { AiCreditUsage, SdiQuotaUsage, SdiSendsUsage } from '@/types';
 import { MarketplaceCards } from '../components/marketplace-group';
-import { AddonIcon } from './addon-icon';
+import { CARD_BUTTON } from '../components/marketplace-card';
+import { AddonShell } from './addon-shell';
+import { AddonLabel } from './addon-label';
 
 interface AddonTopUpsProps {
   ai: { offered: boolean; active: boolean };
@@ -14,88 +17,98 @@ interface AddonTopUpsProps {
   quotaBased: boolean;
 }
 
+interface TopUpState {
+  summary: string;
+  body: ReactNode;
+}
+
+const NOTE = 'text-[13px] text-muted-foreground wrap-break-word';
+const euros = (cents: number, language: string) => new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(cents / 100);
+const numberOf = (language: string) => new Intl.NumberFormat(language).format;
+
+const onlyText = (text: string): TopUpState => ({ summary: text, body: <p className={NOTE}>{text}</p> });
+
+function aiLabel(credit: AiCreditUsage, language: string, t: TFunction): string {
+  const tokens = numberOf(language)(credit.topUpSize);
+  return credit.topUpEurCents == null
+    ? t('addonUsage.ai.buy', { tokens })
+    : t('addonUsage.ai.buyPriced', { tokens, price: euros(credit.topUpEurCents, language) });
+}
+
 // Top-ups are one-off Stripe payments on top of an active module: without the module there is no credit to add to.
 export function AddonTopUps({ ai, sdi, returnPath, quotaBased }: AddonTopUpsProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const usage = useAddonUsage(ai.active || sdi.active);
   if (!ai.offered && !sdi.offered) return null;
-  const loading = usage.isPending && (ai.active || sdi.active);
+  const language = i18n.language;
+  const needs = (code: string) => onlyText(t('marketplace.addons.topUps.needsModule', { name: t(`commercial.addons.${code}.title`) }));
+  const credit = usage.data?.ai;
+  const quotas = usage.data?.sdiQuotas;
+
+  const aiState = (): TopUpState => {
+    if (!ai.active) return needs('ai');
+    if (!credit) return onlyText(t('addonUsage.ai.unavailable'));
+    const remaining = t('addonUsage.ai.remaining', { remaining: numberOf(language)(credit.remainingTokens) });
+    return {
+      summary: credit.topUpAvailable ? `${remaining} · ${aiLabel(credit, language, t)}` : remaining,
+      body: <AiTopUp credit={credit} returnPath={returnPath} />,
+    };
+  };
+
+  const sdiState = (): TopUpState => {
+    if (!sdi.active) return needs('sdi');
+    if (quotas) {
+      if (quotas.length === 0) return onlyText(t('addonUsage.sdiQuotas.empty'));
+      return {
+        summary: quotas.map((quota) => `${t('addonUsage.sdiQuotas.vat', { vatNumber: quota.vatNumber })} · ${available(quota, language, t)}`).join(' · '),
+        body: <SdiTopUps quotas={quotas} returnPath={returnPath} />,
+      };
+    }
+    if (quotaBased) return onlyText(t('addonUsage.sdiQuotas.unavailable'));
+    return { summary: t('marketplace.addons.topUps.sdi.noQuota'), body: <SdiWithoutQuota sends={usage.data?.sdi ?? null} /> };
+  };
+
+  const card = (code: 'ai' | 'sdi', state: TopUpState) => (
+    <AddonShell
+      key={code}
+      testId={`marketplace-top-up-${code}`}
+      name={t(`marketplace.addons.topUps.${code}.title`)}
+      text={t(`marketplace.addons.topUps.${code}.text`)}
+      note={<p>{t('marketplace.addons.topUps.oneOff')}</p>}
+      summary={state.summary}
+      more={<div className="mt-auto w-full space-y-2">{state.body}</div>}
+    />
+  );
 
   return (
-    <section aria-labelledby="marketplace-top-ups" className="space-y-1 pt-4" data-testid="marketplace-top-ups">
-      <h3 id="marketplace-top-ups" className="font-semibold">{t('marketplace.addons.topUps.title')}</h3>
-      {loading ? (
-        <SkeletonLine lines={2} label={t('marketplace.addons.loading')} className="pt-2" />
+    <div role="group" aria-labelledby="marketplace-top-ups" className="space-y-2.5" data-testid="marketplace-top-ups">
+      <AddonLabel id="marketplace-top-ups">{t('marketplace.addons.topUps.title')}</AddonLabel>
+      {usage.isPending && (ai.active || sdi.active) ? (
+        <SkeletonLine lines={2} label={t('marketplace.addons.loading')} />
       ) : (
         <MarketplaceCards>
-          {ai.offered ? (
-            <TopUpCard code="ai" title={t('marketplace.addons.topUps.ai.title')} text={t('marketplace.addons.topUps.ai.text')}>
-              {!ai.active ? (
-                <NeedsModule name={t('commercial.addons.ai.title')} />
-              ) : usage.data?.ai ? (
-                <AiTopUp credit={usage.data.ai} returnPath={returnPath} />
-              ) : (
-                <p className="text-sm text-foreground/70">{t('addonUsage.ai.unavailable')}</p>
-              )}
-            </TopUpCard>
-          ) : null}
-          {sdi.offered ? (
-            <TopUpCard code="sdi" title={t('marketplace.addons.topUps.sdi.title')} text={t('marketplace.addons.topUps.sdi.text')}>
-              {!sdi.active ? (
-                <NeedsModule name={t('commercial.addons.sdi.title')} />
-              ) : usage.data?.sdiQuotas ? (
-                <SdiTopUps quotas={usage.data.sdiQuotas} returnPath={returnPath} />
-              ) : !quotaBased ? (
-                <SdiWithoutQuota sends={usage.data?.sdi ?? null} />
-              ) : (
-                <p className="text-sm text-foreground/70">{t('addonUsage.sdiQuotas.unavailable')}</p>
-              )}
-            </TopUpCard>
-          ) : null}
+          {ai.offered ? card('ai', aiState()) : null}
+          {sdi.offered ? card('sdi', sdiState()) : null}
         </MarketplaceCards>
       )}
-      {usage.isError ? <p role="alert" className="text-sm text-destructive">{t('addonUsage.error')}</p> : null}
-    </section>
+      {usage.isError ? <p role="alert" className="text-[13px] text-destructive">{t('addonUsage.error')}</p> : null}
+    </div>
   );
-}
-
-function TopUpCard({ code, title, text, children }: { code: string; title: string; text: string; children: ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    <li className="flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm" data-testid={`marketplace-top-up-${code}`}>
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-text">
-          <AddonIcon code={code} className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1 space-y-1">
-          <h4 className="break-words font-medium">{title}</h4>
-          <p className="text-sm text-foreground/70">{text}</p>
-          <p className="text-sm text-foreground/70">{t('marketplace.addons.topUps.oneOff')}</p>
-        </div>
-      </div>
-      <div className="mt-auto space-y-2 border-t border-border pt-3 text-sm">{children}</div>
-    </li>
-  );
-}
-
-function NeedsModule({ name }: { name: string }) {
-  const { t } = useTranslation();
-  return <p className="text-foreground/70">{t('marketplace.addons.topUps.needsModule', { name })}</p>;
 }
 
 function SdiWithoutQuota({ sends }: { sends: SdiSendsUsage | null }) {
   const { t, i18n } = useTranslation();
-  const number = new Intl.NumberFormat(i18n.language).format;
+  const number = numberOf(i18n.language);
   return (
     <>
       {sends ? (
-        <p className="font-medium">
+        <p className="text-[13px] font-semibold">
           {t('addonUsage.sdi.sent', { sent: number(sends.sent) })} · {sends.excess > 0
             ? t('addonUsage.sdi.excess', { excess: number(sends.excess) })
             : t('addonUsage.sdi.within')}
         </p>
       ) : null}
-      <p className="text-foreground/70" data-testid="marketplace-top-up-sdi-no-quota">{t('marketplace.addons.topUps.sdi.noQuota')}</p>
+      <p className={NOTE} data-testid="marketplace-top-up-sdi-no-quota">{t('marketplace.addons.topUps.sdi.noQuota')}</p>
     </>
   );
 }
@@ -103,56 +116,53 @@ function SdiWithoutQuota({ sends }: { sends: SdiSendsUsage | null }) {
 function AiTopUp({ credit, returnPath }: { credit: AiCreditUsage; returnPath?: string }) {
   const { t, i18n } = useTranslation();
   const topUp = useBuyAiCreditTopUp(returnPath);
-  const number = new Intl.NumberFormat(i18n.language).format;
-  const label = credit.topUpEurCents == null
-    ? t('addonUsage.ai.buy', { tokens: number(credit.topUpSize) })
-    : t('addonUsage.ai.buyPriced', {
-        tokens: number(credit.topUpSize),
-        price: new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' }).format(credit.topUpEurCents / 100),
-      });
 
   return (
     <>
-      <p className="font-medium">{t('addonUsage.ai.remaining', { remaining: number(credit.remainingTokens) })}</p>
+      <p className="text-[13px] font-bold">{t('addonUsage.ai.remaining', { remaining: numberOf(i18n.language)(credit.remainingTokens) })}</p>
       {credit.topUpAvailable ? (
-        <Button type="button" size="sm" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => topUp.mutate()} loading={topUp.isPending}
+        <Button type="button" size="sm" className={`${CARD_BUTTON} max-md:min-h-11`} onClick={() => topUp.mutate()} loading={topUp.isPending}
           data-testid="marketplace-top-up-ai-action">
-          {topUp.isPending ? t('addonUsage.ai.buying') : label}
+          {topUp.isPending ? t('addonUsage.ai.buying') : aiLabel(credit, i18n.language, t)}
         </Button>
       ) : (
-        <p className="text-foreground/70">{t('addonUsage.ai.unavailable')}</p>
+        <p className={NOTE}>{t('addonUsage.ai.unavailable')}</p>
       )}
     </>
   );
 }
 
+const available = (quota: SdiQuotaUsage, language: string, t: TFunction) =>
+  t('addonUsage.sdiQuotas.available', { remaining: numberOf(language)(quota.remaining), total: numberOf(language)(quota.included + quota.topUpDocuments) });
+
+const lowestOf = (quotas: readonly SdiQuotaUsage[]) => quotas.reduce((lowest, quota) => (quota.remaining < lowest.remaining ? quota : lowest)).vatNumber;
+
 function SdiTopUps({ quotas, returnPath }: { quotas: SdiQuotaUsage[]; returnPath?: string }) {
   const { t, i18n } = useTranslation();
   const topUp = useBuySdiCreditTopUp(returnPath);
-  const number = new Intl.NumberFormat(i18n.language).format;
-  const euros = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' });
-  if (quotas.length === 0) return <p className="text-foreground/70">{t('addonUsage.sdiQuotas.empty')}</p>;
+  const lowest = lowestOf(quotas);
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-2">
       {quotas.map((quota) => {
         const label = t('addonUsage.sdiQuotas.vat', { vatNumber: quota.vatNumber });
         const buying = topUp.isPending && topUp.variables === quota.vatNumber;
         return (
-          <li key={quota.vatNumber} className="space-y-1" data-testid={`marketplace-top-up-sdi-${quota.vatNumber}`}>
-            <p className="font-medium">{label}</p>
-            <p>{t('addonUsage.sdiQuotas.available', { remaining: number(quota.remaining), total: number(quota.included + quota.topUpDocuments) })}</p>
+          <li key={quota.vatNumber} className="flex flex-wrap items-center gap-2" data-testid={`marketplace-top-up-sdi-${quota.vatNumber}`}>
+            <p className="min-w-0 flex-[1_1_11rem] text-[13px]">
+              {label} · {available(quota, i18n.language, t)}
+            </p>
             {quota.topUpAvailable && quota.topUpSize > 0 && quota.topUpEurCents > 0 ? (
-              <Button type="button" size="sm" variant={quota.remaining <= 0 ? 'default' : 'outline'} className="h-auto min-h-11 whitespace-normal py-2"
+              <Button type="button" size="sm" variant={quota.vatNumber === lowest ? 'default' : 'outline'} className={`${CARD_BUTTON} max-md:min-h-11`}
                 onClick={() => topUp.mutate(quota.vatNumber)} loading={buying} disabled={topUp.isPending}>
                 {buying ? t('addonUsage.sdiQuotas.buying') : t('addonUsage.sdiQuotas.buy', {
-                  documents: number(quota.topUpSize),
-                  price: euros.format(quota.topUpEurCents / 100),
+                  documents: numberOf(i18n.language)(quota.topUpSize),
+                  price: euros(quota.topUpEurCents, i18n.language),
                 })}
                 <span className="sr-only">{label}</span>
               </Button>
             ) : (
-              <p className="text-foreground/70">{t('addonUsage.sdiQuotas.unavailable')}</p>
+              <p className={NOTE}>{t('addonUsage.sdiQuotas.unavailable')}</p>
             )}
           </li>
         );

@@ -195,7 +195,7 @@ describe('the page of the wizard', () => {
     givenProperties();
     renderActivation('/app/short-rent/marketplace/activate/partner/142');
 
-    expect(await screen.findByText(i18n.t('marketplace.activation.notFound.title'), {}, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t('marketplace.wizardNotFound.text'), {}, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId('activation-wizard')).not.toBeInTheDocument();
     expect(getActivationPlan).not.toHaveBeenCalled();
   });
