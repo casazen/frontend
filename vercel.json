@@ -2,6 +2,14 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "develop": true,
+      "main": true,
+      "preview/**": true
+    }
+  },
   "redirects": [
     {
       "source": "/:path*",

@@ -104,6 +104,8 @@ Il mockup CasaZen è la **Bibbia del design**, obbligatoria per tutti gli agenti
 
 Branch `feature/<nome>`, `fix/<nome>` o simili **da `develop`**; commit in Conventional Commits **senza** riga `Co-Authored-By`; **mai push o merge diretto su `develop` o `main`**; PR verso `develop` con Riepilogo, come verificare e `Closes #N`; non si fa force-push su rami condivisi. Ogni funzione visibile a host, ospite, fornitore o staff aggiorna anche la demo del backend (`DemoShowcaseCatalog`, regola in `backend/.claude/rules/demo-seed.md`).
 
+**Anteprime Vercel.** Vercel pubblica da solo `develop` (ambiente di test) e `main` (produzione). Gli altri rami non hanno un'anteprima, perché il piano limita le pubblicazioni giornaliere e le anteprime bloccavano quelle di `develop`. Se una modifica va vista online prima dell'unione, pubblica lo stesso commit su un ramo `preview/<nome>` ed eliminalo dopo la prova. La regola è in `vercel.json` (`git.deploymentEnabled`).
+
 **Flag in test.** Ogni rilascio sull'ambiente di test (merge in `develop`) accende sul backend di test, su Railway, i flag `Features__<Nome>` delle funzioni rilasciate, perché vanno provate. Restano spenti solo i flag dichiarati senza un flusso completo. In produzione i flag restano spenti finché l'utente non ne approva l'attivazione. La regola completa è nell'`AGENTS.md` del backend.
 
 ## Documentazione: tienila pulita e aggiornata
