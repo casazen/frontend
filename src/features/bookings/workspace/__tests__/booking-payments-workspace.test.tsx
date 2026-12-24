@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { Booking } from '@/types';
 import type { BookingMoney, BookingOwnerNet } from '@/types/booking-workspace.types';
+import { BalancePanel } from '../payments/balance-panel';
 import { ChargesPanel } from '../payments/charges-panel';
 import { OwnerNetCascade } from '../payments/owner-net-panel';
 
@@ -82,5 +83,48 @@ describe('Addebiti of the booking', () => {
     const [approved, pending] = screen.getAllByTestId('owner-net-adjustment');
     expect(approved).toHaveTextContent(/Sostituzione lampadine.*Marta R\..*15\/12/);
     expect(pending).toHaveTextContent('in attesa di approvazione, fuori dal netto');
+  });
+
+  const ownerNet = (owner: Partial<BookingOwnerNet['owners'][number]>): BookingOwnerNet => ({
+    status: 'Estimate', currency: 'EUR', period: { year: 2026, month: 12 }, net: 640, issues: [],
+    owners: [{ ownerId: 'o-1', ownerName: 'Proprietario Test', sharePercent: 100, net: 640, lines: [], ...owner }],
+  });
+
+  it('OwnerNet_CostsOfTheMandate_AreNamedOneByOneAndTheCommissionSaysWhose', () => {
+    render(<OwnerNetCascade agency="Agenzia Test" net={ownerNet({
+      agencyRule: { percent: 20, netOfChannel: true, includesCleaning: false },
+      lines: [
+        { kind: 'AgencyCommission', label: 'Commissione', amount: -160 },
+        { kind: 'Costs', label: 'Costi', amount: -60 },
+      ],
+      costs: [{ kind: 'Cleaning', description: null, amount: -45 }, { kind: 'Linen', description: null, amount: -12 }],
+    })} />);
+    expect(screen.getByRole('row', { name: /− Commissione Agenzia Test \(20%\)/ })).toBeInTheDocument();
+    const [cleaning, linen] = screen.getAllByTestId('owner-net-cost');
+    expect(cleaning).toHaveTextContent(/− Pulizie\s*−45,00/);
+    expect(linen).toHaveTextContent(/− Biancheria\s*−12,00/);
+    expect(screen.getByRole('row', { name: /Altri costi/ })).toHaveTextContent(/−3,00/);
+  });
+
+  it('OwnerNet_WithholdingOfTheOwner_IsTakenOffTheNet', () => {
+    render(<OwnerNetCascade net={ownerNet({ withholding: { applies: true, ratePercent: 21, withheldByPortal: false, baseAmount: 1000, amount: 210, netAfter: 430 } })} />);
+    expect(screen.getByRole('row', { name: /Netto prima della ritenuta/ })).toHaveTextContent(/640,00/);
+    expect(screen.getByTestId('owner-net-withholding')).toHaveTextContent(/Ritenuta 21% su 1\.?000,00.*−210,00/);
+    expect(screen.getByTestId('owner-net-total')).toHaveTextContent(/430,00/);
+  });
+
+  it('OwnerNet_WithholdingNotYetKnown_SaysTheNetIsBeforeIt', () => {
+    render(<OwnerNetCascade net={ownerNet({ withholding: { applies: true, ratePercent: 21, withheldByPortal: false, amount: null, netAfter: null } })} />);
+    expect(screen.getByTestId('owner-net-withholding')).toHaveTextContent("Al lordo: c'è una ritenuta 21% da applicare");
+    expect(screen.getByRole('row', { name: /al lordo della ritenuta/ })).toHaveTextContent(/640,00/);
+  });
+
+  it('Balance_TouristTax_IsToldApartInsideTheTotal', () => {
+    render(<BalancePanel money={{ ...money([
+      { kind: 'Stay', label: 'Soggiorno', amount: 261.3, payer: 'Guest' },
+      { kind: 'TouristTax', label: 'Tassa di soggiorno', amount: 18, payer: 'Guest' },
+    ]), total: 279.3, collected: 279.3, toCollect: 0, toCollectFromGuest: 0, toCollectFromChannel: 0 }} />);
+    expect(screen.getByText('Soggiorno ed extra').closest('div')).toHaveTextContent(/261,30/);
+    expect(screen.getByText(/Tassa di soggiorno/).closest('div')).toHaveTextContent(/da versare al Comune\s*18,00/);
   });
 });

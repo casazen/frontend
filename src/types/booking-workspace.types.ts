@@ -96,6 +96,23 @@ export interface OwnerNetAdjustment {
   editedAt: string;
 }
 
+/** One cost of the mandate behind the `Costs` line, without the ones charged by hand. `description` names an `Other`. */
+export interface OwnerNetCost {
+  kind: 'Cleaning' | 'Linen' | 'PaymentFee' | 'Other';
+  description: string | null;
+  amount: number;
+}
+
+/** What the transfer withholds, from the tax settings of the owner. The amounts are absent or null while they cannot be told: the monthly statement has them. */
+export interface OwnerNetWithholding {
+  applies: boolean;
+  ratePercent: number | null;
+  withheldByPortal: boolean;
+  baseAmount?: number | null;
+  amount?: number | null;
+  netAfter?: number | null;
+}
+
 export interface BookingOwnerNet {
   status: OwnerNetStatus;
   currency: string;
@@ -108,7 +125,9 @@ export interface BookingOwnerNet {
     net: number;
     adjustments?: OwnerNetAdjustment[];
     agencyRule?: { percent: number; netOfChannel: boolean; includesCleaning: boolean } | null;
-    withholding?: { applies: boolean; ratePercent: number; withheldByPortal: boolean } | null;
+    withholding?: OwnerNetWithholding | null;
+    /** Absent on an older backend. */
+    costs?: OwnerNetCost[];
   }[];
   net: number;
   issues: string[];

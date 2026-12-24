@@ -34,7 +34,7 @@ export function taxRecord(tax: StayTouristTax, t: TFunction, language: string, c
   const event: TimelineEvent | null = recorded || c?.status === 'CollectedByChannel' || c?.status === 'IncludedInBookingPayment'
     || (!c && tax.collector === 'Channel') || !!c?.includedInBooking
     ? {
-      id: 'stay-tax', icon: Landmark, at,
+      id: 'stay-tax', icon: Landmark, topic: 'compliance', at,
       title: t('booking.taxLedger.entry', { status: c?.status === 'ToCollect' && c.collectedAmount > 0
         ? t('checkin.wizard.tax.collection.state.paidOnlinePartly') : status }),
       description: details,
