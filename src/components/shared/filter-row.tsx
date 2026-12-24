@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { ListFilter, Search, type LucideIcon } from 'lucide-react';
+import { Filter, Search, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -163,7 +163,7 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
     if (isPhone) {
       return (
         <>
-          <FilterPill ref={ref} icon={ListFilter} aria-haspopup="dialog" aria-expanded={open} className={tone} onClick={() => changeOpen(true)} data-testid={triggerTestId}>
+          <FilterPill ref={ref} icon={Filter} aria-haspopup="dialog" aria-expanded={open} className={tone} onClick={() => changeOpen(true)} data-testid={triggerTestId}>
             {text}
           </FilterPill>
           <Dialog open={open} onOpenChange={changeOpen}>
@@ -181,7 +181,7 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
     return (
       <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
-          <FilterPill ref={ref} icon={ListFilter} className={tone} data-testid={triggerTestId}>
+          <FilterPill ref={ref} icon={Filter} className={tone} data-testid={triggerTestId}>
             {text}
           </FilterPill>
         </PopoverTrigger>
@@ -199,6 +199,17 @@ export const FiltersMenu = forwardRef<HTMLButtonElement, FiltersMenuProps>(
   },
 );
 FiltersMenu.displayName = 'FiltersMenu';
+
+/** What a page of numbers shows now, at the start of its row: the choices themselves are in «Filtri». */
+export function FilterSummary({ items, testId }: { items: ReadonlyArray<string | null | undefined>; testId?: string }) {
+  const [first, ...others] = items.filter(Boolean);
+  return (
+    <p className="min-w-0 break-words text-sm text-muted-foreground" data-testid={testId}>
+      <strong className="font-semibold text-foreground">{first}</strong>
+      {others.length > 0 ? ` · ${others.join(' · ')}` : null}
+    </p>
+  );
+}
 
 export function FiltersFields({ children, testId }: { children: ReactNode; testId?: string }) {
   return <div className="space-y-3" data-testid={testId}>{children}</div>;

@@ -13,7 +13,7 @@ import { useReturnFocus } from './use-return-focus';
 type PanelName = 'filters' | 'views' | 'columns' | 'sort' | 'save-view' | 'delete-views';
 
 /** The toolbar of a list with `singleRow`: the filters, the views, the columns, the order and the export are all in «Filtri». */
-export function ListFilterRow<Row>({ list, listState, rows, chipRows, chipCounts, mode, savedViews, exportLabel, onExport }: ListToolbarProps<Row>) {
+export function ListFilterRow<Row>({ list, listState, rows, chipRows, chipCounts, mode, savedViews, filterEnd, exportLabel, onExport }: ListToolbarProps<Row>) {
   const { t } = useTranslation();
   const { state } = listState;
   const [panel, setPanel] = useState<PanelName | null>(null);
@@ -61,6 +61,7 @@ export function ListFilterRow<Row>({ list, listState, rows, chipRows, chipCounts
           return { id: chip.id, label: chip.label, icon: chip.icon, hint: chip.hint, count, active, onSelect: () => listState.setChip(active && hiddenChip ? hiddenChip.id : chip.id) };
         })}
         note={list.filterNote}
+        end={filterEnd}
         filterCount={activeFilterCount(state)}
         open={panel === 'filters'}
         onOpenChange={(next) => (next ? open('filters') : setPanel((current) => (current === 'filters' ? null : current)))}

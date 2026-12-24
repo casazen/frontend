@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { FilterRow, FilterSummary, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
+import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { CurrencyScopeNote, CurrencySelect } from '@/components/finance/currency-choice';
 import { offersCurrencyChoice, shownCurrency } from '@/components/finance/currency-scope';
@@ -35,34 +37,27 @@ export function HomeNumbersPanel({ overview, period, askedCurrency, onPeriod, on
   const ready = overview.data && !overview.isError && !overview.isPlaceholderData ? overview.data : null;
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-sm font-medium">{t('dashboard.filter.period')}</span>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Select
-            size="sm"
-            aria-label={t('dashboard.filter.period')}
-            wrapperClassName="w-auto max-w-full"
-            data-testid="dashboard-period"
-            value={period}
-            onChange={event => onPeriod(event.target.value as HomePeriod)}
-          >
-            {HOME_PERIODS.map(value => <option key={value} value={value}>{t(`dashboard.period.${value}`)}</option>)}
-          </Select>
-          {currencyChoice && chosenCurrency ? (
-            <label className="flex items-center gap-x-3">
-              <span className="text-sm font-medium">{t('finance.currency.label')}</span>
-              <CurrencySelect
-                size="sm"
-                wrapperClassName="w-auto"
-                currencies={currencyChoice}
-                value={chosenCurrency}
-                onValueChange={onCurrency}
-                data-testid="dashboard-currency"
-              />
-            </label>
-          ) : null}
-        </div>
-      </div>
+      <FilterRow
+        label={t('listView.filters.title')}
+        testId="numbers-filters"
+        start={<FilterSummary items={[t(`dashboard.period.${period}`), currencyChoice ? chosenCurrency : null]} testId="numbers-filters-now" />}
+        end={
+          <FiltersMenu triggerTestId="numbers-filters-button" panelTestId="numbers-filters-panel">
+            <FiltersFields>
+              <Field label={t('dashboard.filter.period')}>
+                <Select data-testid="dashboard-period" value={period} onChange={event => onPeriod(event.target.value as HomePeriod)}>
+                  {HOME_PERIODS.map(value => <option key={value} value={value}>{t(`dashboard.period.${value}`)}</option>)}
+                </Select>
+              </Field>
+              {currencyChoice && chosenCurrency ? (
+                <Field label={t('finance.currency.label')}>
+                  <CurrencySelect currencies={currencyChoice} value={chosenCurrency} onValueChange={onCurrency} data-testid="dashboard-currency" />
+                </Field>
+              ) : null}
+            </FiltersFields>
+          </FiltersMenu>
+        }
+      />
       {currencyChoice && overview.data?.currency ? (
         <CurrencyScopeNote currency={overview.data.currency} scope="money" testId="home-currency-note" />
       ) : null}

@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { DayList } from '@/components/shared/calm';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { EmptyState } from '@/components/shared/empty-state';
-import { FilterPill, FilterRow, FiltersItem, FiltersMenu } from '@/components/shared/filter-row';
+import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { ErrorState } from '@/components/shared/error-state';
 import { downloadCsv } from '@/components/shared/list-view/list-csv';
 import { Alert } from '@/components/ui/alert';
@@ -63,7 +63,6 @@ export function LongRentDeadlinesPage() {
   const { hasPermission } = useWorkspace();
   const [params, setParams] = useSearchParams();
   const filter = deadlineFilterOf(params.get(FILTER_PARAM));
-  const [menuOpen, setMenuOpen] = useState(false);
   const [days, setDays] = useState<number>(FIRST_WINDOW_DAYS);
 
   const today = todayInRome();
@@ -129,20 +128,9 @@ export function LongRentDeadlinesPage() {
                 </FilterPill>
               ))}
               end={
-                <FiltersMenu open={menuOpen} onOpenChange={setMenuOpen} triggerTestId="long-rent-deadlines-filters-button" panelTestId="long-rent-deadlines-filters-panel">
-                  <FiltersItem
-                    icon={Download}
-                    className="w-full disabled:opacity-50"
-                    disabled={shown.length === 0}
-                    onClick={() => {
-                      exportCsv();
-                      setMenuOpen(false);
-                    }}
-                    data-testid="long-rent-deadlines-csv"
-                  >
-                    {t('longRentDeadlines.csv.button')}
-                  </FiltersItem>
-                </FiltersMenu>
+                <FilterPill icon={Download} className="disabled:opacity-50" disabled={shown.length === 0} onClick={exportCsv} title={t('longRentDeadlines.csv.button')} data-testid="long-rent-deadlines-csv">
+                  {t('longRentDeadlines.csv.export')}
+                </FilterPill>
               }
             />
 
