@@ -7,6 +7,7 @@ import { bookingsApi } from '@/api/bookings.api';
 import { routinesApi } from '@/api/routines.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { BulkCleaningDialog } from '@/features/properties/components/bulk-cleaning-dialog';
@@ -17,7 +18,7 @@ import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useRoutines } from '@/queries/routines';
 import type { BookingListItem, RoutineSimulationResult } from '@/types';
-import { cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, messagesOf, NEW_MESSAGE, proposedRoutine, stepsComplete, stepsOf, trialOutcome, type AutomationKind, type CustomSteps } from './automation-model';
+import { actionTextKey, cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, messagesOf, NEW_MESSAGE, proposedRoutine, stepsComplete, stepsOf, trialOutcome, type AutomationKind, type CustomSteps } from './automation-model';
 import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepProps } from './automation-parts';
 import { CustomFlow } from './custom-steps';
 import { deleteDraftMessages, saveDraftMessages, type DraftMessage } from './message-drafts';
@@ -28,12 +29,12 @@ import { useRoutineConversation } from './use-routine-conversation';
 type Mode = 'live' | 'test';
 type Trial = { booking: BookingListItem; result: RoutineSimulationResult };
 
-const TRIAL_BOOKINGS = 3;
+const TRIAL_BOOKINGS = 8;
 const TEXT_LENGTH = 500;
 const NO_CLEANER = 'routine_cleaning_not_configured';
 const IDEAS = ['longStay', 'review', 'groups', 'arrival'] as const;
 
-export function RoutineAutomation({ kind, text: initialText = '', needsModule, onBack, onClose, onDone, onBusy, onPick }: AutomationStepProps & { kind: 'cleaning' | 'custom'; text?: string; onPick: (kind: AutomationKind) => void }) {
+export function RoutineAutomation({ kind, text: initialText = '', subjectId, subject, needsModule, onBack, onClose, onDone, onBusy, onPick }: AutomationStepProps & { kind: 'cleaning' | 'custom'; text?: string; subjectId?: string; subject?: string; onPick: (kind: AutomationKind) => void }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const queryClient = useQueryClient();
@@ -53,6 +54,7 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   const [notice, setNotice] = useState<'ready' | 'partial' | 'byHand' | null>(null);
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<Mode>('live');
+  const [startNow, setStartNow] = useState(true);
   const [trials, setTrials] = useState<Trial[]>([]);
   const [pending, setPending] = useState<'read' | 'try' | 'activate' | 'leave' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -181,8 +183,15 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
       if (gone.current) void dropDraft();
     }
     void refresh();
+    let body = t('automation.done.body');
+    if (starts && startNow && subjectId) {
+      // The routine is on whatever happens now: only this cleaning is said not to be asked for.
+      const started = await routinesApi.start(routineId, subjectId).catch(() => null);
+      body = t(started === null ? 'automationMore.started.unknown' : started.done ? 'automationMore.cleaning.started' : 'automationMore.cleaning.notStarted');
+      for (const key of ['stay-tasks', 'stay-journey', 'service-requests', 'dashboard', 'internal-activities', 'work-log', 'booking-cleaning']) void queryClient.invalidateQueries({ queryKey: [key] });
+    }
     onDone(mode === 'live'
-      ? { title: t('automation.done.ai'), body: t('automation.done.body') }
+      ? { title: t('automation.done.ai'), body }
       : { title: t('automation.done.test'), body: t('automation.done.testBody') });
   });
 
@@ -190,7 +199,7 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
     const outcome = trialOutcome(result);
     if (outcome.would) {
       return outcome.cleaner ? t('automation.trial.wouldAsk', { name: outcome.cleaner })
-        : t('automation.trial.would', { action: result.actions.filter((action) => action.type !== 'Wait').map((action) => t(`automation.custom.does.${action.type}`)).join(', ') });
+        : t('automation.trial.would', { action: result.actions.filter((action) => action.type !== 'Wait').map((action) => t(actionTextKey(action.type))).join(', ') });
     }
     if (!outcome.stopped) return t('automation.trial.unmatched');
     const why = simulationCodeKey(outcome.code);
@@ -199,6 +208,7 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   const noCleaner = trials.some(({ result }) => result.actions.some((action) => action.code === NO_CLEANER));
   const ready = talks ? proposal !== null && conversation.bodies.every((body) => body.trim() !== '') : custom ? steps !== null && stepsComplete(steps) && text.trim() !== '' : text.trim() !== '' && routines.isSuccess && !already;
   const busy = pending !== null;
+  const starts = !custom && mode === 'live' && Boolean(subjectId);
 
   return (
     <>
@@ -283,6 +293,12 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
               { value: 'test', label: t('automation.activate.test'), hint: t('automation.activate.testHint') },
             ]}
           />
+          {starts ? (
+            <div className="flex min-h-11 items-center gap-2.5" data-testid="automation-start">
+              <Checkbox id={`${id}-start`} checked={startNow} onCheckedChange={(checked) => setStartNow(checked === true)} />
+              <Label htmlFor={`${id}-start`} className="wrap-anywhere">{t('automationMore.cleaning.start', { subject: subject ?? t('automationMore.thisWork') })}</Label>
+            </div>
+          ) : null}
           <p className="text-sm text-muted-foreground">{t('automation.activate.where')}</p>
         </div>
       )}

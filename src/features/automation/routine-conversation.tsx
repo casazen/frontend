@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { typeTitle } from '@/features/todo/lib/todo-model';
 import { eventLabelKey } from '@/lib/routine-model';
 import type { ProposedAction, ProposedRoutine, RecurringWork, RoutineProposal } from '@/types';
-import { isTimed, isWithoutAi, messagesOf, TURN_LENGTH, type AutomationKind } from './automation-model';
+import { actionTextKey, isTimed, isWithoutAi, messagesOf, TURN_LENGTH, type AutomationKind } from './automation-model';
 import { Flow } from './automation-parts';
 import { MessageText } from './message-text';
 import { useAutomationOffers, type AutomationState } from './use-automation-offers';
@@ -63,7 +63,7 @@ function useSteps(routine: ProposedRoutine) {
     does: (action: ProposedAction) =>
       action.type === 'Wait' ? t('automation.talk.wait', { time: span(action.days, action.hours) })
         : action.type === 'AddTag' ? t('automation.talk.tag', { tag: action.tag })
-          : t(`automation.custom.does.${action.type}`),
+          : t(actionTextKey(action.type)),
     task: (action: ProposedAction) => [action.text, action.dueInDays ? t('automation.talk.due', { count: action.dueInDays }) : ''].filter(Boolean).join(' · '),
   };
 }
@@ -73,7 +73,7 @@ function Proposal({ routine, conversation }: { routine: ProposedRoutine; convers
   const steps = useSteps(routine);
   const messages = messagesOf(routine);
   return (
-    <div className="space-y-4" data-testid="automation-proposal">
+    <div className="space-y-4" data-testid="routine-proposal">
       <Said>{routine.summary}</Said>
       {routine.notCovered ? <Notice title={t('automation.talk.stays')}>{routine.notCovered}</Notice> : null}
       {routine.checkInLinkDays ? (
@@ -106,9 +106,9 @@ function Proposal({ routine, conversation }: { routine: ProposedRoutine; convers
   );
 }
 
-const KIND_OF: Partial<Record<NonNullable<RecurringWork['automation']>, AutomationKind>> = { Cleaning: 'cleaning', Replies: 'replies', Alloggiati: 'alloggiati' };
+const KIND_OF: Record<NonNullable<RecurringWork['automation']>, AutomationKind> = { Cleaning: 'cleaning', Replies: 'replies', Alloggiati: 'alloggiati', GuestDocuments: 'guestDocuments', OwnerDocuments: 'ownerDocuments' };
 
-function Recurring({ work, onPick, onSend }: { work: readonly RecurringWork[]; onPick: (kind: AutomationKind) => void; onSend: (text: string) => void }) {
+function Recurring({ work, onPick }: { work: readonly RecurringWork[]; onPick: (kind: AutomationKind) => void }) {
   const { t, i18n } = useTranslation();
   const offers = useAutomationOffers();
   if (work.length === 0) return <Said>{t('automation.talk.nothingRecurs')}</Said>;
@@ -118,7 +118,7 @@ function Recurring({ work, onPick, onSend }: { work: readonly RecurringWork[]; o
       <ul role="list" className="divide-y">
         {work.map(({ activityType, count, automation }) => {
           const kind = automation ? KIND_OF[automation] : undefined;
-          const state: AutomationState | undefined = kind ? offers[kind] : automation ? offers.custom : undefined;
+          const state: AutomationState | undefined = kind && offers[kind];
           const title = typeTitle(activityType, { t, exists: (key) => i18n.exists(key) });
           const Icon = kind && isWithoutAi(kind) ? RefreshCw : Sparkles;
           const note = state === 'active' ? t('automation.talk.already') : state ? '' : t('automation.talk.yours');
@@ -128,9 +128,9 @@ function Recurring({ work, onPick, onSend }: { work: readonly RecurringWork[]; o
                 <p className="font-semibold wrap-anywhere">{title}</p>
                 <p className="text-sm text-muted-foreground">{[t('automation.talk.times', { count }), note].filter(Boolean).join(' · ')}</p>
               </div>
-              {state === 'available' || state === 'needsModule' ? (
+              {kind && (state === 'available' || state === 'needsModule') ? (
                 <Button type="button" variant="outline" className="min-h-11 shrink-0" aria-label={t('automation.forWork', { action: t('automation.talk.handOver'), title })}
-                  onClick={() => (kind ? onPick(kind) : onSend(t('automation.talk.checkInLink')))} data-testid={`automation-recurring-${activityType}`}>
+                  onClick={() => onPick(kind)} data-testid={`automation-recurring-${activityType}`}>
                   <Icon aria-hidden="true" className="size-4" />{t('automation.talk.handOver')}
                 </Button>
               ) : null}
@@ -179,7 +179,7 @@ export function RoutineConversation({ conversation, onPick, onManual }: { conver
                   <Notice title={t('automation.talk.cannot')}>{answer.message ?? t('automation.talk.cannotBody')}</Notice>
                   {answer.options.length ? <><p className="font-semibold">{t('automation.talk.instead')}</p><Options options={answer.options} onPick={send} /></> : null}
                 </>
-              ) : answer?.outcome === 'Recurring' ? <Recurring work={answer.recurring} onPick={onPick} onSend={send} />
+              ) : answer?.outcome === 'Recurring' ? <Recurring work={answer.recurring} onPick={onPick} />
                 : answer ? <Said>{t('automation.talk.unclear')}</Said> : null}
       </div>
       {answer ? (

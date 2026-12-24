@@ -161,20 +161,35 @@ export function useRemovePropertyIcalFeed(propertyId: string) {
   });
 }
 
-export function useSyncPropertyIcalFeed(propertyId: string) {
+function keepFeed(queryClient: QueryClient, propertyId: string, feed: PropertyIcalFeed) {
+  queryClient.setQueryData<PropertyIcalFeed[]>(propertyIcalFeedsKey(propertyId), (feeds) =>
+    feeds?.map((current) => (current.id === feed.id ? { ...current, ...feed } : current)),
+  );
+}
+
+export function useSyncPropertyIcalFeed(propertyId: string, { quiet = false }: { quiet?: boolean } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (feedId: string) => propertyIcalApi.syncFeed(propertyId, feedId),
     onSuccess: (feed) => {
-      queryClient.setQueryData<PropertyIcalFeed[]>(propertyIcalFeedsKey(propertyId), (feeds) =>
-        feeds?.map((current) => (current.id === feed.id ? { ...current, ...feed } : current)),
-      );
-      toast.success(i18n.t('ical.syncStarted'));
+      keepFeed(queryClient, propertyId, feed);
+      if (!quiet) toast.success(i18n.t('ical.syncStarted'));
     },
     onError: (error) => {
       refreshFeedsWhenGone(queryClient, propertyId, error);
-      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('ical.feedSyncFailed'));
+      if (!quiet) toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('ical.feedSyncFailed'));
     },
+  });
+}
+
+/** The dates already imported stay blocked until the new address answers. */
+export function useReplacePropertyIcalFeedUrl(propertyId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: ({ feedId, importUrl }: { feedId: string; importUrl: string }) => propertyIcalApi.replaceFeedUrl(propertyId, feedId, importUrl),
+    onSuccess: (feed) => keepFeed(queryClient, propertyId, feed),
+    onError: (error) => refreshFeedsWhenGone(queryClient, propertyId, error),
   });
 }
 

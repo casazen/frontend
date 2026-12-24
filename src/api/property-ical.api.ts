@@ -25,6 +25,9 @@ export const propertyIcalApi = {
   syncFeed: (propertyId: string, feedId: string) =>
     ApiClient.post<PropertyIcalFeed>(`/properties/${propertyId}/ical/feeds/${feedId}/sync`),
 
+  replaceFeedUrl: (propertyId: string, feedId: string, importUrl: string) =>
+    ApiClient.put<PropertyIcalFeed>(`/properties/${propertyId}/ical/feeds/${feedId}/url`, { importUrl }),
+
   getExportUrl: (propertyId: string) =>
     ApiClient.get<PropertyIcalExportUrl>(`/properties/${propertyId}/ical/export-url`),
 

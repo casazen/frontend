@@ -53,7 +53,7 @@ const EXAMPLES = [
 // What the server accepts for a search.
 const QUESTION_LENGTH = 200;
 
-const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'alloggiati'];
+const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'balances'];
 
 function AutomationButton({ kind, hint, onClick }: { kind: AutomationKind; hint?: string; onClick: () => void }) {
   const { t } = useTranslation();

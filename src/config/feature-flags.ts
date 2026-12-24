@@ -125,6 +125,7 @@ export type FeatureFlagKey =
   | 'dashboardPlanner'
   | 'dashboardTodayCards'
   | 'routineProposals'
+  | 'reportsSuite'
   | 'dashboardCleaningAssign'
   | 'hostTaskAutomation'
   | 'ownerMonthlyStatement'
@@ -588,6 +589,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // With `dashboardTodayCards`, «Crea la tua routine» is a conversation: it proposes the whole routine, asks what is missing and says what cannot be done
   // (backend `RoutineProposals`). Off, the sentence of the host fills the lists as before.
   routineProposals: false,
+  reportsSuite: false,
   // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
   // Off, it opens the Interventions page as before.
   dashboardCleaningAssign: false,

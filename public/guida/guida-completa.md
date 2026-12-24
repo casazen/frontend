@@ -532,8 +532,13 @@ Se non hai ancora immobili vedi «Aggiungi il tuo primo immobile» (oppure «Com
 Se devi completare i dati, «Apri check-in» porta alle azioni di arrivo. Negli altri casi «Vedi check-in» apre i dati della prenotazione. Per le partenze trovi «Registra partenza». Se esiste una richiesta di pulizie, vedi il suo stato. «Routine pulizie attiva» indica che esiste un’automazione applicabile all’immobile. Con il cruscotto delle code attivo un soggiorno è una riga sola: la pulizia legata al soggiorno non ha una riga sua, ma ora, fornitore e stato compaiono sotto la partenza (o sotto l’arrivo, se la partenza non è oggi). Il filtro «Pulizie» mostra anche queste partenze; le pulizie senza soggiorno restano righe proprie. La presa in carico richiede conferma del fornitore. Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
 Il Cruscotto delle code (su attivazione). Il titolo diventa «Cruscotto», con il riassunto della giornata sotto; le tessere aprono le code già filtrate e i numeri del mese restano aperti in card, una per valuta, con «Apri Report». Se puoi leggere i pagamenti vedi anche «Da incassare»: l'importo, quante prenotazioni aspettano il saldo e quante sono scadute, e «di cui scaduto …» con l'importo degli ospiti già arrivati. Ogni card dei ricavi dice «di cui … da incassare» e, se c'è, «di cui scaduto …» nella sua valuta: euro e franchi non si sommano mai. In «Oggi» una partenza con un saldo aperto mostra «Saldo da incassare» e, se puoi registrare gli incassi, il pulsante «Registra incasso», che apre la scheda «Pagamento» della prenotazione. Sul telefono le card stanno in due colonne sotto «Il mese».
 Da fare oggi (su attivazione). Il Cruscotto diventa un solo elenco: ciò che devi fare oggi, dal più urgente. Ci trovi le cose scadute, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta. Tessere, filtro immobile, «Oggi», numeri e planner non sono più nella pagina. Il lavoro arriva da tutte le pagine: check-in e identità, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare di chi arriva o parte oggi, pulizie, richieste di prenotazione, annunci, canali, documenti fiscali, proprietari. Ogni voce dice cosa fare e per chi («Verifica l'identità di …», «Incassa … da …»), poi immobile, numero di ospiti, codice e canale della prenotazione, date del soggiorno e orario di arrivo quando c'è, il motivo e la scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa: per esempio «Carica la prova» apre il caricamento con immobile e mese già scelti, «Registra incasso» apre l'incasso di quella prenotazione. Se il pulsante dice «Apri» puoi solo consultare; se manca, il motivo dice cosa fare. Oltre le otto voci premi Vedi tutte. Se una parte dei dati non si carica la pagina lo dice e puoi premere Riprova. Se le attività sono tantissime vedi le più urgenti: completandole compaiono le altre. Se non c'è niente leggi «Per oggi non hai niente da fare».
-Schede di oggi (su attivazione). L'elenco diventa una pagina di schede. Il titolo dice quante cose hai da fare («Oggi hai 5 cose da fare») e la prima scheda, più grande, è quella da cui partire. Ogni scheda mostra scadenza, cosa fare e perché, casa, ospite e soggiorno; il pulsante apre il punto esatto e Dettagli apre tutto sul soggiorno. In cima ci sono sempre chi arriva oggi e le scadenze di legge. Con Ordine sposti gli altri gruppi (chi aspetta una risposta, case da preparare, soldi, proprietari e annunci): l'ordine vale per te, su questo dispositivo, e Ordine consigliato lo riporta com'era. Le attività dei prossimi giorni si aprono in fondo alla pagina.
-Automatizza (su attivazione). Sulle schede che si possono affidare trovi una striscia. Falla fare all'AI (viola) riguarda le pulizie e le risposte agli ospiti; Automatizza (verde) riguarda l'invio degli ospiti alla Questura, che CasaZen fa con regole fisse, senza AI. Dal pulsante Automatizza in alto trovi tutte le procedure e «Una routine tua», che scrivi a parole. Niente parte da solo: prima leggi cosa farà, poi la provi sulle ultime prenotazioni senza inviare nulla, infine premi Attiva. Se manca l'AI operativa la procedura mostra i passi e il prezzo del modulo. Le routine attive si vedono, si mettono in pausa e si cancellano in Automazioni.
+Schede di oggi (su attivazione). L'elenco diventa una pagina di schede. Il titolo dice quante cose hai da fare («Oggi hai 5 cose da fare») e la prima scheda, più grande, è quella da cui partire. Ogni scheda mostra scadenza, cosa fare e perché, casa, ospite e soggiorno; il pulsante apre il punto esatto e Dettagli apre tutto sul soggiorno. In cima ci sono sempre chi arriva oggi e le scadenze di legge. Con Ordine sposti gli altri gruppi (chi aspetta una risposta, case da preparare, soldi, proprietari e annunci): l'ordine vale per te, su tutti i tuoi dispositivi, e Ordine consigliato lo riporta com'era. Lo cambi anche in Impostazioni › Preferenze personali. Sotto il titolo una barra dice quante attività hai già fatto oggi, per esempio «3 di 11 fatte oggi», e a parte quelle fatte da CasaZen. Le attività dei prossimi giorni si aprono in fondo alla pagina.
+Pannelli delle attività (su attivazione). Un tocco sulla scheda apre il lavoro in un pannello, sul telefono dal basso: i dati ci sono già e il campo che manca è in evidenza.
+- Ospiti e check-in: verifica dell'identità, dati degli ospiti, link del check-in, chiusura del soggiorno, casa pronta, richieste e codice di accesso, copia e cancellazione dei dati personali. La copia dei dati si scarica e la consegni tu; la cancellazione è definitiva e il pannello lo dice prima del pulsante.
+- Comunicazioni di legge: invio ad Alloggiati Web, correzione dei dati rifiutati, ricevute, prova ISTAT e dichiarazione dell'imposta sul mese e sull'immobile giusti, aliquota del Comune, imposta da restituire (contanti, bonifico o carta), notifica alla polizia del Ticino, invio automatico e credenziali, provate subito.
+- Messaggi e richieste: risposta all'ospite, bozze da approvare o rifiutare con il motivo, messaggi programmati fermi, richieste di prenotazione. Se una risposta non è partita la trovi pronta da inviare di nuovo.
+Fatto compare solo dopo la conferma del servizio. Se il portale rifiuta, leggi il motivo nel pannello e non perdi ciò che hai scritto. Avanti passa all'attività successiva.
+Automatizza (su attivazione). Sulle schede che si possono affidare trovi una striscia. Falla fare all'AI (viola) riguarda le pulizie, le risposte agli ospiti e le richieste di prenotazione; Automatizza (verde) riguarda i saldi mancanti, i documenti degli ospiti, i documenti dei proprietari e l'invio degli ospiti alla Questura, che CasaZen fa con regole fisse, senza AI. Accanto a ogni procedura leggi quante volte hai fatto quel lavoro nell'ultimo mese. Dal pulsante Automatizza in alto trovi tutte le procedure e «Una routine tua», che scrivi a parole. Niente parte da solo: prima leggi cosa farà, poi la provi sulle ultime prenotazioni senza inviare nulla, infine premi Attiva. Se manca l'AI operativa la procedura mostra i passi e il prezzo del modulo. Le routine attive si vedono, si mettono in pausa e si cancellano in Automazioni.
 Attività automatiche (su attivazione). Ciò che CasaZen può fare da sola non compare più nell'elenco: le ricevute degli invii automatici, l'ISTAT affidato al tuo channel manager, la pulizia con il fornitore già impostato e un calendario iCal fermo da meno di 2 ore. Se qualcosa non riesce, la voce torna qui.
 Percorso guidato. Il pulsante di una voce ti porta dove si fa il lavoro, già pronto: per esempio Carica la ricevuta apre subito il caricamento con immobile e giorno scelti. In alto trovi una striscia che dice cosa fare, con Torna al Cruscotto. Il campo o il pulsante da toccare adesso ha un contorno arancione e un'etichetta («Compila qui», «Scegli qui», «Carica qui il file», «Leggi e spunta», «Ora premi qui») che passa da sola a quello dopo. Se è più sotto, premi Continua più in basso. Quando tocca a te decidere leggi «Decidi qui»: CasaZen mostra il punto e non suggerisce la risposta. Puoi chiudere la striscia con la «×» e continuare da solo. Se una comunicazione ad Alloggiati Web in scadenza non ha una prova, la voce ti chiede di comunicare gli ospiti; se l'hai già fatta premi Ho già la ricevuta. Vale anche dai pulsanti di Da fare.
 Sotto l'elenco, «Altre … attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu che hanno qualcosa in attesa, con lo stesso numero che vedi nel menu (per esempio messaggi, approvazioni, incassi, adempimenti). Il menu «⋯» in alto contiene «Nuova prenotazione», «Apri il planner», le altre pagine della sezione e il Report.
@@ -554,7 +559,7 @@ Le attività che puoi incontrare, per gruppi:
 - Soldi e documenti: documento fiscale da sistemare, autofatture da controllare, rendiconto del proprietario.
 - Messaggi automatici e AI: messaggio da approvare, messaggio programmato da sistemare, promemoria manuale di una routine.
 - Altre: procedura da riprendere, privacy dell'ospite (copia o cancellazione dei dati).
-Nel percorso del soggiorno «Da fare oggi» mostra solo ciò che richiede il tuo intervento. Non compaiono la pulizia di fine soggiorno che una routine attiva creerà per l'immobile, la pulizia già affidata a un fornitore (tocca a lui), il link di check-in che CasaZen invia da solo prima dell'arrivo, il codice di accesso che parte in automatico e i messaggi a cui l'assistente ha già risposto da solo. Il check-in e la verifica dell'identità compaiono quando devi sbloccarli o sollecitare l'ospite. Se l'automazione non riesce più a farlo in tempo, l'attività torna a te.
+Nel percorso del soggiorno «Da fare oggi» mostra solo ciò che richiede il tuo intervento. Non compaiono la pulizia di fine soggiorno che una routine attiva creerà per l'immobile, la pulizia già affidata a un fornitore (tocca a lui), il link di check-in che CasaZen invia da solo prima dell'arrivo, il codice di accesso che parte in automatico e i messaggi a cui l'assistente ha già risposto da solo. Il check-in e la verifica dell'identità compaiono quando devi sbloccarli o sollecitare l'ospite. Se l'automazione non riesce più a farlo in tempo, l'attività torna a te. Con una routine di pulizia attiva la voce «Assegna» compare solo quando serve davvero: il fornitore ha rifiutato, la routine non è riuscita o il soggiorno è iniziato e la pulizia è ancora scoperta.
 Cosa puoi fare su una voce:
 - «Fallo ora» apre la pagina giusta per risolverla.
 - «Segna come fatto» la toglie dall'elenco. CasaZen ti chiede conferma: «Segnare questa attività come fatta?». Se la cosa non è davvero risolta, CasaZen potrebbe riproporla.
@@ -688,6 +693,14 @@ Vale quando «Da fare oggi» è attivo sul Cruscotto.
 3. Se vuoi capire meglio di cosa si tratta, tocca la voce e leggi il dettaglio.
 4. Quando l'elenco è vuoto, guarda «In attesa nelle altre pagine» e le attività più avanti.
 
+#### Fare un lavoro senza lasciare il Cruscotto
+
+Vale quando le schede di oggi sono attive sul Cruscotto.
+1. Premi il pulsante della scheda: il lavoro si apre di lato (dal basso sul telefono), con i dati già inseriti e il campo che manca in evidenza.
+2. Completa ciò che manca e premi il pulsante in fondo. Se il salvataggio non riesce, il motivo compare lì e quello che hai scritto resta.
+3. Dopo il salvataggio puoi passare subito al lavoro successivo.
+Si aprono così, tra gli altri: chi pulisce, lo spostamento o l'annullamento di una pulizia, il conto di un intervento, i saldi e i pagamenti falliti, le fatture e le autofatture, gli annunci rifiutati, gli immobili importati, il CIN, i calendari iCal fermi, due prenotazioni sulle stesse notti, i documenti e i soggiorni dei proprietari. Prima di emettere un documento leggi l'avviso: dopo l'emissione non si modifica più.
+
 #### Far fare un lavoro all'AI o a CasaZen
 
 Vale quando le schede di oggi sono attive sul Cruscotto.
@@ -706,6 +719,21 @@ Vale quando la richiesta a parole è attiva. Senza, premi Prepara i passi e sceg
 5. Premi Provala, poi Attiva. Il messaggio nuovo resta tra i tuoi modelli solo se attivi la routine.
 Se scrivi «Ho troppe attività da fare, possiamo automatizzarne qualcuna?» vedi le attività tornate più spesso negli ultimi 30 giorni. Con Affidala apri l'automazione adatta; quelle con «Resta a te» non si possono affidare.
 Attenzione: una routine non può pagare i fornitori. CasaZen te lo dice e ti propone un'alternativa.
+
+#### Far chiedere a CasaZen saldi e documenti
+
+1. Apri Automatizza e scegli «Chiedi i saldi», «Ricorda i documenti» o «Rinnova i documenti».
+2. Scegli quanti giorni prima e, se serve, per quali case o proprietari. Premi Provala: vedi a chi avrebbe scritto e a chi no, con il motivo.
+3. Scegli In automatico oppure la modalità più prudente e premi Attiva. Se sei partito da una scheda puoi farla subito: alla fine leggi che cosa è successo davvero.
+4. CasaZen scrive una volta sola, tra le 9 e le 20. Chi ha già pagato o già mandato i documenti non riceve nulla. Se non arriva risposta, l'attività torna nel Cruscotto.
+5. Per cambiarla o spegnerla riapri la stessa procedura da Automatizza e premi Spegni.
+
+#### Far valutare le richieste di prenotazione
+
+1. Apri Automatizza e scegli «Valuta le richieste». Serve l'AI operativa.
+2. Con Prepara, decido io trovi il consiglio con il motivo e una risposta da rileggere. Accetti o rifiuti sempre tu.
+3. Con Accetta da sola CasaZen accetta solo se le date sono libere, il prezzo è quello di listino e il voto dell'ospite è almeno 4. Il voto viene dalle recensioni che hai già dato a quell'ospite: se non ce ne sono, decidi tu. Non rifiuta mai da sola.
+4. Un'ora prima della scadenza arriva un avviso sul telefono.
 
 #### Cambiare periodo e immobile
 
@@ -5002,6 +5030,25 @@ ADR (in app «Prezzo medio per notte») è il ricavo medio per notte venduta; Re
 - Incassato e da incassare: quanto è entrato nel periodo (per data, per canale o per metodo), i saldi ancora da incassare (con «Scaduto» sui soggiorni finiti con qualcosa da incassare) e gli accrediti: per i pagamenti con carta, giorno per giorno e al netto delle commissioni di incasso (non è un bonifico sul tuo conto); per i canali, gli importi netti indicati dal tuo channel manager, «Atteso» o «Accreditato».
 - Costi dei canali: per ogni canale il «Lordo», la «Commissione», il «Netto», il «Costo sul lordo» e «Come viene pagata» (trattenuta dal pagamento o fatturata a parte). Se un portale non ha comunicato la sua commissione la vedi come «n.d.»: CasaZen non la conosce e non la inventa, la prendi dagli estratti e dalle fatture del portale.
 
+#### Il nuovo Report a viste (su attivazione)
+
+Quando è attivo, Contabilità › Report ha una riga di viste in alto e un solo pulsante «Filtri»: periodo, confronto, immobili e valuta restano gli stessi mentre passi da una vista all'altra. Senza scelte vedi quest'anno, confrontato con lo stesso periodo di un anno fa.
+- Panoramica: ricavi, occupazione, tariffa media a notte (ADR), ricavo per notte disponibile (RevPAR), quanto resta all'agenzia e quanto è già prenotato nei prossimi tre mesi. «Da guardare» segnala la casa che scende di più nei giorni già passati, le notti isolate del mese prossimo e gli importi scaduti da oltre 30 giorni, ognuno con il collegamento alla pagina dove intervenire.
+- Ricavi e prezzi: valore medio e durata di un soggiorno, anticipo medio, quanto hai perso per cancellazioni, andamento della tariffa, ricavi per casa, già prenotato nei prossimi sei mesi, fine settimana e feriali, prenotato e cancellato negli ultimi 7 giorni.
+- Occupazione: notti libere, isolate e chiuse del mese prossimo, giorno per giorno e casa per casa, occupazione nel tempo e durata dei soggiorni. Non contiene importi: la vede anche chi non può leggere gli incassi.
+- Canali: ricavi, commissioni, netto e cancellazioni di ogni canale, lo stato dei collegamenti e il dettaglio delle commissioni da scaricare in CSV o Excel.
+Un soggiorno a cavallo del periodo conta solo per le sue notti dentro il periodo. I soggiorni senza prezzo (di solito importati da iCal) contano nell'occupazione, ma non nei ricavi né nella tariffa media. Una notte isolata è un buco più corto del soggiorno minimo. Dove CasaZen non conosce il dato e lo stima, leggi «Stima»; dove non lo conosce affatto, leggi «Non disponibile».
+
+#### Costi, incassi, ospiti, operatività, proprietari e file: le altre viste (su attivazione)
+
+- Costi e margini: dove vanno 100 € di ricavi, gli interventi più costosi e il margine casa per casa. I mesi non ancora chiusi sono una previsione. I costi pagati fuori da CasaZen non ci sono finché non li registri come intervento.
+- Incassi: quanto è entrato, da quanto aspetti i saldi e come ti pagano. In «Da incassare adesso» usi «Sollecita», «Registra» o «Invia link»; se il saldo lo paga il canale leggi «Lo paga il canale». Sotto, «Incassi giorno per giorno e accrediti» apre il dettaglio.
+- Ospiti: voto medio, tempo di risposta ai messaggi, check-in online e provenienza. La provenienza è solo una percentuale e i paesi con poche persone stanno in «Altri paesi».
+- Operatività: puntualità delle pulizie, fornitori a confronto, comunicazioni inviate in tempo e attività svolte da CasaZen o dal tuo team.
+- Proprietari: quanto spetta a ciascuno, quanto resta da bonificare, le notti usate da loro e i contratti in scadenza. La vede chi può aprire i rendiconti.
+- Fisco e file: imposta di soggiorno, ritenute e tutti i file da scaricare, compreso «Margine per casa». Se una riga dice «Tutti gli immobili, anche con il filtro», quel file non segue la scelta degli immobili.
+Per ricevere i numeri via e-mail apri Fisco e file › Ricevilo ogni mese, scegli l'indirizzo, quando (il primo giorno del mese o ogni lunedì) e le parti, poi premi «Attiva l'invio». Arriva un PDF. L'indirizzo può essere il tuo o quello di una persona della tua organizzazione che può leggere gli incassi. Puoi spegnere l'invio in ogni momento.
+
 #### Il pacchetto per il commercialista
 
 È un file ZIP (si chiama «casazen-commercialista-AAAA-MM.zip») con sempre la stessa struttura, e un indice che elenca ogni file. Cosa contiene:
@@ -6368,7 +6415,11 @@ Cosa vede il proprietario. Se la funzione è attiva, in Impostazioni › Proprie
 
 #### Il lato dell'agenzia di messaggi, documenti e soggiorni dei proprietari
 
-Il proprietario può scrivere all'agenzia, chiedere un soggiorno nel proprio immobile e ricevere documenti. Nell'app dell'agenzia, per ora, questa parte si vede solo come avviso nel «Da fare» (per esempio «Soggiorno del proprietario da decidere» o «Documento del proprietario in scadenza»). Una schermata dove l'agenzia legge e risponde ai messaggi, carica documenti o decide le richieste dentro CasaZen non è ancora disponibile.
+Il proprietario può scrivere all'agenzia, chiedere un soggiorno nel proprio immobile e ricevere documenti. Nell'app dell'agenzia questa parte arriva come attività nel Cruscotto. Con le schede di oggi attive, un tocco sulla scheda apre il lavoro:
+- uso della casa: vedi il soggiorno chiesto dal proprietario e lo accetti o lo rifiuti;
+- documento in scadenza: carichi la nuova versione oppure la chiedi al proprietario, che riceve il messaggio nel suo portale;
+- dati fiscali del proprietario e rendiconto non arrivato: completi i dati o rimandi l'avviso.
+Nella pagina di un proprietario, la sezione dei documenti condivisi mostra la versione in vigore e la scadenza, e da lì carichi il rinnovo. Queste azioni sono riservate a chi amministra l'organizzazione. Una schermata dove l'agenzia legge tutte le conversazioni con i proprietari non è ancora disponibile.
 
 #### Commissioni dei canali
 

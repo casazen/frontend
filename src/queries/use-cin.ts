@@ -13,7 +13,7 @@ export function useCinCompliance(params?: { cinStatus?: string }) {
   });
 }
 
-export function useUpdatePropertyCin() {
+export function useUpdatePropertyCin({ quiet = false }: { quiet?: boolean } = {}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -22,10 +22,10 @@ export function useUpdatePropertyCin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [CIN_KEY] });
       queryClient.invalidateQueries({ queryKey: ['properties'] });
-      toast.success(i18n.t('toast.cinCodeUpdated'));
+      if (!quiet) toast.success(i18n.t('toast.cinCodeUpdated'));
     },
     onError: (error) => {
-      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('toast.cinCodeUpdateFailed'));
+      if (!quiet) toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('toast.cinCodeUpdateFailed'));
     },
   });
 }

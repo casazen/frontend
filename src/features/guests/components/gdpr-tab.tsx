@@ -16,6 +16,7 @@ import {
 import { PlainSection } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Fact, Facts } from '@/features/bookings/components/booking-facts';
+import { ERASURE_REASON } from '@/features/guests/lib/erasure-reason';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { gdprApi } from '@/api/gdpr.api';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
@@ -27,9 +28,6 @@ import type { Guest, GuestConsentHistoryItem, GuestRetentionScheduleItem } from 
 interface GdprTabProps {
   guest: Guest;
 }
-
-/** Stored on the record: a fixed text, never personal data. */
-const ERASURE_REASON = 'User requested erasure';
 
 const WITHDRAWAL_NOTE_MAX_LENGTH = 500;
 

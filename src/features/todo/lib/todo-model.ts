@@ -41,6 +41,7 @@ const TYPE_KEYS: Record<string, TypeKeys> = {
     whyKey: 'activity.todo.type.ReconnectChannelManager.why',
   },
   IdentityVerification: { titleKey: 'activity.todo.type.IdentityVerification.title', whyKey: 'activity.todo.type.IdentityVerification.why' },
+  PoliceNotificationDue: { titleKey: 'activity.todo.type.PoliceNotificationDue.title', whyKey: 'activity.todo.type.PoliceNotificationDue.why' },
   MunicipalityTaxRateMissing: {
     titleKey: 'activity.todo.type.MunicipalityTaxRateMissing.title',
     whyKey: 'activity.todo.type.MunicipalityTaxRateMissing.why',
@@ -196,6 +197,13 @@ const MONTH_ENTITY = /^(?:PropertyPeriod|SelfBillingPeriod):(\d{4}-(?:0[1-9]|1[0
 /** The month (`yyyy-MM`) an item is about, for the address of the page it opens. */
 export function monthOf(entityType: string): string | null {
   return MONTH_ENTITY.exec(entityType)?.[1] ?? null;
+}
+
+const DAY_ENTITY = /^PropertyDay:(\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))$/;
+
+/** The day (`yyyy-MM-dd`) an item is about. */
+export function dayOf(entityType: string): string | null {
+  return DAY_ENTITY.exec(entityType)?.[1] ?? null;
 }
 
 export function todoMonth(entityType: string, locale: string): string | null {

@@ -113,7 +113,7 @@ for (const width of [1440, 390]) {
     await page.getByRole('button', { name: /Chiedi a CasaZen/ }).first().click();
     await page.getByLabel('La tua domanda').fill('Invia il link per il portale ospiti automaticamente dopo la conferma della prenotazione');
     await page.getByRole('button', { name: 'Chiedi', exact: true }).click();
-    await expect(page.getByTestId('automation-proposal')).toBeVisible();
+    await expect(page.getByTestId('routine-proposal')).toBeVisible();
     await expect(page.getByTestId('automation-next')).toBeEnabled();
     await shot('routine-proposta');
 

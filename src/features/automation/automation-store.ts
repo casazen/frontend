@@ -7,6 +7,10 @@ export interface AutomationRequest {
   /** What the person wrote, for a routine of their own. */
   text?: string;
   propertyId?: string;
+  /** The work of the card it was opened from: the booking, or the version of the document of the owner. */
+  subjectId?: string;
+  /** Who or what that work is about, for «Comincia da …». */
+  subject?: string;
 }
 
 interface AutomationState {

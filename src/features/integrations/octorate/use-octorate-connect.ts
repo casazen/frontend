@@ -46,6 +46,15 @@ export interface OctorateConnect {
   start: () => Promise<void>;
 }
 
+/** It settles only when it fails: when it works the page is left for the one of the channel manager. */
+export async function leaveForConsent(authorizationUrl: string, beforeLeaving?: () => void): Promise<never> {
+  if (!isHttpsAddress(authorizationUrl)) throw new Error('The consent address is not an https address');
+  forgetStaffConsentAgency();
+  beforeLeaving?.();
+  window.location.assign(authorizationUrl);
+  return new Promise<never>(() => undefined);
+}
+
 /**
  * The consent of the host to the connection of the org to its channel manager (E02/F01/US01/T04, ADR-023): starting it, and finishing
  * it when the host comes back to the page with the `code` and the `state` of the callback.
@@ -98,11 +107,7 @@ export function useOctorateConnect(): OctorateConnect {
 
   const start = async (): Promise<void> => {
     const { authorizationUrl } = await startConsent.mutateAsync();
-    if (!isHttpsAddress(authorizationUrl)) throw new Error('The consent address is not an https address');
-    forgetStaffConsentAgency();
-    rememberConnectReturn(scope, inventoryPlanPart(searchParams), searchParams);
-    window.location.assign(authorizationUrl);
-    await new Promise<never>(() => undefined);
+    await leaveForConsent(authorizationUrl, () => rememberConnectReturn(scope, inventoryPlanPart(searchParams), searchParams));
   };
 
   return {

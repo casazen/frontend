@@ -141,6 +141,10 @@ export const bookingsApi = {
   createOtaStay: (blockId: string, data: CreateOtaStayDto) =>
     ApiClient.post<Booking>(`/ical-blocks/${blockId}/ota-stay`, data),
 
+  /** The host read what the guest asked in the booking: the activity closes. */
+  markSpecialRequestsHandled: (id: string) =>
+    ApiClient.post<void>(`/bookings/${id}/special-requests/handled`),
+
   resolveOtaReview: (id: string, data: ResolveOtaReviewDto = {}) =>
     ApiClient.post<Booking>(`/bookings/${id}/ota-review/resolve`, data),
 };

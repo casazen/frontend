@@ -42,7 +42,7 @@ export function useComplianceActivation(propertyId: string) {
   });
 }
 
-export function useCompleteComplianceActivation(propertyId: string) {
+export function useCompleteComplianceActivation(propertyId: string, { quiet = false }: { quiet?: boolean } = {}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -51,6 +51,7 @@ export function useCompleteComplianceActivation(propertyId: string) {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: [COMPLIANCE_KEY] });
       queryClient.invalidateQueries({ queryKey: ['properties'] });
+      if (quiet) return;
       if (result.complianceStatus === 'Active') {
         toast.success(i18n.t('compliance.activation.completed'));
       } else {
@@ -58,7 +59,7 @@ export function useCompleteComplianceActivation(propertyId: string) {
       }
     },
     onError: (error) => {
-      if (getActivationBlockedProblem(error)) return;
+      if (quiet || getActivationBlockedProblem(error)) return;
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('compliance.activation.completeFailed'));
     },
   });

@@ -20,7 +20,7 @@ vi.mock('@/hooks/use-commercial-profile', async (original) => ({
   useCommercialModule: () => access.ai,
 }));
 vi.mock('@/api/routines.api', () => ({
-  routinesApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), simulate: vi.fn(), setActive: vi.fn(), setTestMode: vi.fn(), draft: vi.fn(), propose: vi.fn(), getActionCatalog: vi.fn() },
+  routinesApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), simulate: vi.fn(), setActive: vi.fn(), setTestMode: vi.fn(), draft: vi.fn(), propose: vi.fn(), getActionCatalog: vi.fn(), start: vi.fn() },
 }));
 vi.mock('@/features/onboarding/commercial-access', async (original) => ({
   ...(await original<typeof import('@/features/onboarding/commercial-access')>()), commercialRouteAllowed: () => access.ai,
@@ -93,6 +93,20 @@ describe('AutomationPanel', () => {
     expect(routinesApi.setTestMode).toHaveBeenCalledWith('new', false);
     expect(routinesApi.setActive).toHaveBeenCalledWith('new', true);
   });
+
+  it.each([[true, 'Ha già cominciato da questa: pulizia richiesta.'], [false, 'La routine è attiva, ma questa pulizia non è partita: resta nel Cruscotto.']])(
+    'starts from the cleaning of the card and says how it went (%s)', async (done, said) => {
+      vi.mocked(routinesApi.start).mockResolvedValue({ done, outcome: 'x', code: null });
+      open({ kind: 'cleaning', subjectId: 'b1', subject: 'Ospite Test' });
+      await waitFor(() => expect(screen.getByTestId('automation-next')).toBeEnabled());
+      next();
+      await screen.findByTestId('automation-trial');
+      next();
+      expect(screen.getByLabelText('Comincia da questa: Ospite Test')).toBeChecked();
+      fireEvent.click(screen.getByTestId('automation-activate'));
+      expect(await screen.findByText(said)).toBeInTheDocument();
+      expect(routinesApi.start).toHaveBeenCalledWith('new', 'b1');
+    });
 
   it('takes the trial away when the person leaves, and keeps it once it is on', async () => {
     const left = open({ kind: 'cleaning' });
@@ -219,7 +233,7 @@ describe('«Crea la tua routine» in the words of the host', () => {
   it('proposes the whole routine, saves its message for the trial and keeps both once it is on', async () => {
     propose.mockResolvedValue(portal);
     const view = talk(ASK);
-    expect(await screen.findByTestId('automation-proposal')).toHaveTextContent('Prenotazione confermata');
+    expect(await screen.findByTestId('routine-proposal')).toHaveTextContent('Prenotazione confermata');
     expect(screen.getByTestId('automation-message-read')).toHaveTextContent('Ciao Nome dell');
     expect(screen.getByTestId('automation-message-read')).toHaveTextContent('Link del portale ospiti');
     fireEvent.click(screen.getByTestId('automation-message-edit'));
@@ -239,7 +253,7 @@ describe('«Crea la tua routine» in the words of the host', () => {
   it('takes the trial and its message away when the person leaves', async () => {
     propose.mockResolvedValue(portal);
     const view = talk(ASK);
-    await screen.findByTestId('automation-proposal');
+    await screen.findByTestId('routine-proposal');
     next();
     await screen.findByTestId('automation-trial');
     view.unmount();
@@ -251,7 +265,7 @@ describe('«Crea la tua routine» in the words of the host', () => {
     propose.mockResolvedValue(portal);
     vi.mocked(messageHubApi.createTemplate).mockRejectedValueOnce({ isAxiosError: true, response: { status: 409 } });
     talk(ASK);
-    await screen.findByTestId('automation-proposal');
+    await screen.findByTestId('routine-proposal');
     next();
     await screen.findByTestId('automation-trial');
     expect(messageHubApi.createTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Link del portale (TEST) (2)' }));
@@ -261,7 +275,7 @@ describe('«Crea la tua routine» in the words of the host', () => {
     propose.mockResolvedValueOnce(answer({ outcome: 'Question', message: 'Quanti giorni prima?', options: ['Un giorno prima', 'Tre giorni prima'] })).mockResolvedValueOnce(portal);
     talk('Scrivi prima dell’arrivo');
     fireEvent.click(await screen.findByRole('button', { name: 'Tre giorni prima' }));
-    await screen.findByTestId('automation-proposal');
+    await screen.findByTestId('routine-proposal');
     expect(propose).toHaveBeenLastCalledWith([
       { from: 'host', text: 'Scrivi prima dell’arrivo' },
       { from: 'casazen', text: 'Quanti giorni prima?\nUn giorno prima\nTre giorni prima' },
@@ -282,7 +296,7 @@ describe('«Crea la tua routine» in the words of the host', () => {
   it('says what stays with the host and that a link would expire', async () => {
     propose.mockResolvedValue({ ...portal, routine: { ...portal.routine!, notCovered: 'Telefonare all’ospite.', checkInLinkDays: 7 } });
     talk(ASK);
-    await screen.findByTestId('automation-proposal');
+    await screen.findByTestId('routine-proposal');
     const limits = screen.getAllByTestId('automation-limit');
     expect(limits[0]).toHaveTextContent('Resta a teTelefonare all’ospite.');
     expect(limits[1]).toHaveTextContent('Il link dura 7 giorni');

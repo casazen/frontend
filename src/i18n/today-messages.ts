@@ -23,7 +23,6 @@ export const todayMessages = {
         down: 'Sposta giù: {{name}}',
         moved: '{{name}} è al posto {{position}}',
         reset: 'Ordine consigliato',
-        device: 'L’ordine vale per te, su questo dispositivo.',
         level: {
           arrivals: { name: 'Chi arriva oggi', what: 'Tutto ciò che può lasciare un ospite fuori dalla porta.' },
           law: { name: 'Scadenze di legge', what: 'Questura, ISTAT e imposta di soggiorno.' },
@@ -41,7 +40,7 @@ export const todayMessages = {
       forWork: '{{action}}: {{title}}',
       overview: {
         title: 'Che cosa puoi togliere dalla tua lista',
-        intro: 'Sono i lavori che tornano più spesso. Ogni automazione è già compilata.',
+        intro: 'Sono i lavori che ripeti più spesso. Ogni automazione è già compilata.',
         ai: 'Falle fare all’AI',
         casazen: 'Automatizza con CasaZen',
         toAi: 'All’AI',
@@ -54,6 +53,10 @@ export const todayMessages = {
       kind: {
         cleaning: { title: 'Trova da sola chi pulisce', short: 'Trova chi pulisce', hint: 'Chiede la pulizia a chi la fa di solito' },
         replies: { title: 'Rispondi da sola alle domande semplici', short: 'Rispondi agli ospiti', hint: 'Orari, parcheggio e informazioni sulla casa' },
+        requests: { title: 'Valuta da sola le richieste di prenotazione', short: 'Valuta le richieste', hint: 'Prepara la risposta con il motivo, decidi tu' },
+        balances: { title: 'Chiedi i saldi mancanti', short: 'Chiedi i saldi', hint: 'Automatizza con CasaZen' },
+        guestDocuments: { title: 'Ricorda i documenti prima dell’arrivo', short: 'Ricorda i documenti', hint: 'Agli ospiti che non li hanno ancora mandati' },
+        ownerDocuments: { title: 'Chiedi i documenti che scadono', short: 'Rinnova i documenti', hint: 'Ai proprietari, prima della scadenza' },
         alloggiati: { title: 'Invia gli ospiti alla Questura', short: 'Comunica gli ospiti', hint: 'Le schede partono da sole, senza AI' },
         custom: { title: 'Crea la tua routine', short: 'La tua routine', hint: 'Scrivi che cosa ti serve' },
       },
@@ -124,9 +127,6 @@ export const todayMessages = {
           CreateActivity: 'Crea un’attività da fare',
           RequestReview: 'Chiede una recensione all’ospite',
           CreateCleaningRequest: 'Chiede la pulizia a chi la fa di solito',
-          SendAccessCode: 'Manda all’ospite il codice di accesso, dopo la verifica dell’identità',
-          NotifyStaff: 'Avvisa lo staff della casa',
-          AddTag: 'Aggiunge un’etichetta all’ospite',
         },
       },
       message: {
@@ -177,7 +177,6 @@ export const todayMessages = {
         already: 'Già attiva',
         yours: 'Resta a te',
         handOver: 'Affidala',
-        checkInLink: 'Tre giorni prima dell’arrivo manda all’ospite il link del check-in online.',
       },
       trial: {
         intro: 'Ecco che cosa farebbe con le tue prenotazioni. È una prova: nessuno ha ricevuto nulla.',
@@ -252,7 +251,6 @@ export const todayMessages = {
         down: 'Move down: {{name}}',
         moved: '{{name}} is now number {{position}}',
         reset: 'Suggested order',
-        device: 'This order is yours, on this device.',
         level: {
           arrivals: { name: 'Arriving today', what: 'Anything that could leave a guest at the door.' },
           law: { name: 'Legal deadlines', what: 'Police registration, ISTAT and tourist tax.' },
@@ -270,7 +268,7 @@ export const todayMessages = {
       forWork: '{{action}}: {{title}}',
       overview: {
         title: 'What you can take off your list',
-        intro: 'These are the jobs that come back most often. Each automation is already filled in.',
+        intro: 'These are the jobs you repeat most often. Each automation is already filled in.',
         ai: 'Let AI do them',
         casazen: 'Automate with CasaZen',
         toAi: 'To AI',
@@ -283,6 +281,10 @@ export const todayMessages = {
       kind: {
         cleaning: { title: 'Find who cleans on its own', short: 'Find who cleans', hint: 'Asks the usual cleaner of the home' },
         replies: { title: 'Answer simple questions on its own', short: 'Answer guests', hint: 'Times, parking and facts about the home' },
+        requests: { title: 'Assess booking requests on its own', short: 'Assess requests', hint: 'Prepares the answer with the reason, you decide' },
+        balances: { title: 'Ask for missing balances', short: 'Ask for balances', hint: 'Automate with CasaZen' },
+        guestDocuments: { title: 'Remind guests of their documents before arrival', short: 'Remind of documents', hint: 'To guests who have not sent them yet' },
+        ownerDocuments: { title: 'Ask for documents about to expire', short: 'Renew documents', hint: 'To owners, before the expiry date' },
         alloggiati: { title: 'Send guests to the police', short: 'Report guests', hint: 'Records are sent on their own, without AI' },
         custom: { title: 'Create your own routine', short: 'Your routine', hint: 'Write what you need' },
       },
@@ -353,9 +355,6 @@ export const todayMessages = {
           CreateActivity: 'Creates a task',
           RequestReview: 'Asks the guest for a review',
           CreateCleaningRequest: 'Asks the usual cleaner',
-          SendAccessCode: 'Sends the guest the access code, once the identity is verified',
-          NotifyStaff: 'Alerts the staff of the home',
-          AddTag: 'Adds a tag to the guest',
         },
       },
       message: {
@@ -406,7 +405,6 @@ export const todayMessages = {
         already: 'Already on',
         yours: 'Stays with you',
         handOver: 'Hand it over',
-        checkInLink: 'Three days before the arrival send the guest the online check-in link.',
       },
       trial: {
         intro: 'This is what it would do with your bookings. It is a trial: nobody received anything.',

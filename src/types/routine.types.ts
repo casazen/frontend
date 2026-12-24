@@ -83,6 +83,7 @@ export interface Routine {
 export interface RoutineDraft {
   eventType: RoutineEventType | null;
   days: number | null;
+  waitDays?: number | null;
   action: RoutineActionType | null;
   minNights: number | null;
   minGuests: number | null;
@@ -90,7 +91,7 @@ export interface RoutineDraft {
 }
 
 export type RoutineProposalOutcome = 'Proposal' | 'Question' | 'Impossible' | 'Recurring' | 'Unclear';
-export type RecurringWorkAutomation = 'Cleaning' | 'Replies' | 'Alloggiati' | 'CheckInLink';
+export type RecurringWorkAutomation = 'Cleaning' | 'Replies' | 'Alloggiati' | 'GuestDocuments' | 'OwnerDocuments';
 
 export interface RoutineTurn {
   from: 'host' | 'casazen';
