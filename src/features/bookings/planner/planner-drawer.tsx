@@ -1,8 +1,8 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronRight, ChevronUp, CircleEuro, Copy, ExternalLink, Mail, MessageSquare, MoreHorizontal, Move, Phone, Users, Wallet } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Copy, Mail, MessageSquare, MoreHorizontal, Move, Phone, Wallet } from 'lucide-react';
 import type { DetailTitleProps } from '@/components/shared/detail-drawer/detail-registry';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { Monogram } from '@/components/shared/monogram';
@@ -13,11 +13,12 @@ import { StayPathStrip } from '@/features/stay-journey/stay-path-strip';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useUnreadMessagesByBooking } from '@/queries/use-booking-messages';
 import { useBookingMoney } from '@/queries/use-booking-workspace';
 import { useBooking } from '@/queries/use-bookings';
+import { useStayJourney } from '@/queries/use-stay-journey';
 import type { Booking } from '@/types';
 import type { BookingMoney } from '@/types/booking-workspace.types';
 import type { HostCalendarItemChannel } from '@/types/host-calendar.types';
@@ -31,11 +32,11 @@ import { bookingSourceName } from '../lib/ota-stay';
 import { MoveBookingDialog } from '../workspace/move-booking-dialog';
 import { channelCode } from './planner-model';
 import { neighboursOf, usePlannerOrder } from './planner-order';
-import { PlannerStayCard } from './planner-stay-card';
+import { PlannerStayDays, PlannerStaySteps } from './planner-stay-card';
 import './planner.css';
 
 export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
@@ -43,7 +44,6 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
   const wideScreen = useMediaQuery(FROM_TABLET_QUERY);
   const guestName = guestNameOf(booking);
   const page = `${BOOKINGS_PATH}/${booking.id}`;
-  const amount = (value: number) => formatAmount(value, money.data?.currency ?? booking.currency);
   const channel = channelCode((booking.source ?? undefined) as HostCalendarItemChannel | undefined);
   const channelName = booking.source ? bookingSourceName(booking, t) : '';
 
@@ -56,37 +56,27 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
           <h2 className="min-w-0 break-words font-sans text-xl font-semibold tracking-tight">{guestName}</h2>
           <BookingAttendanceBadge booking={booking} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm" data-testid="planner-drawer-head-money">
-          <span className="inline-flex items-center gap-1.5"><Users aria-hidden="true" className="size-4" />{t('booking.list.guestCount', { count: booking.numberOfGuests })}</span>
-          {money.data ? (
-            <>
-              <span>{t('planner.drawer.total')} <strong className="font-semibold tabular-nums">{amount(money.data.total)}</strong></span>
-              {money.data.toCollect > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-warning bg-warning-soft px-2 py-0.5 text-warning-foreground">
-                  <CircleEuro aria-hidden="true" className="size-4" />
-                  {t('planner.drawer.toCollect')} <strong className="font-semibold tabular-nums">{amount(money.data.toCollect)}</strong>
-                </span>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-        <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.8125rem] text-foreground/85" data-testid="planner-drawer-sentence">
-          {booking.bookingCode ? <><span className="font-mono">{booking.bookingCode}</span><span aria-hidden="true">·</span></> : null}
+        <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-sm" data-testid="planner-drawer-sentence">
           <span className="inline-flex min-w-0 items-center gap-1.5">
             {booking.propertyShortCode ? <span className="planner-code">{booking.propertyShortCode}</span> : null}
-            <span className="min-w-0 break-words">{booking.propertyName}</span>
+            <span className="min-w-0 break-words font-medium">{booking.propertyName}</span>
           </span>
           <span aria-hidden="true">·</span>
-          <span>{stayRangeOf(booking, i18n.language)} · {t('booking.list.nights', { count: bookingNights(booking) })}</span>
+          <span>{t('booking.list.guestCount', { count: booking.numberOfGuests })}</span>
+          <span aria-hidden="true">·</span>
+          <span>{t('booking.list.nights', { count: bookingNights(booking) })}</span>
         </p>
-        {channelName ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-2 text-[0.8125rem]">
+        {channelName || booking.bookingCode ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-foreground/85">
+            {booking.bookingCode ? <span className="font-mono">{booking.bookingCode}</span> : null}
+            {booking.bookingCode && channelName ? <span aria-hidden="true">·</span> : null}
             {channel ? <span className="planner-channel" aria-hidden="true">{channel}</span> : null}
-            <span>{channelName}</span>
+            {channelName ? <span>{channelName}</span> : null}
             {booking.externalCode ? <OtaCode code={booking.externalCode} /> : null}
             <ChannelOriginBadge booking={booking} className="flex w-fit" />
           </div>
         ) : null}
+        <PlannerStayDays booking={booking} />
       </div>
 
       <BookingDrawerNextStep booking={booking} />
@@ -94,16 +84,15 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
       {wideScreen ? <PlannerDrawerActions booking={booking} /> : null}
 
       {flags.stayJourney ? (
-        <StayPathStrip bookingId={booking.id} asList={!wideScreen} onOpenStep={(step) => navigate(`${page}?step=${step}`)} />
+        <div className="flex min-w-0 flex-col gap-3">
+          <StayPathStrip bookingId={booking.id} dense onOpenStep={(step) => navigate(`${page}?step=${step}`)} />
+          <PlannerStaySteps booking={booking} />
+        </div>
       ) : null}
 
       {money.data ? <BalanceCard booking={booking} money={money.data} paymentsHref={`${page}?tab=payment`} boxed={!wideScreen} /> : null}
 
-      <PlannerStayCard booking={booking} />
-
       <GuestCard booking={booking} />
-
-      {wideScreen ? null : <PageLink to={page}>{t('detailDrawer.openPage')}</PageLink>}
     </div>
   );
 }
@@ -111,14 +100,6 @@ export function PlannerBookingDrawer({ booking }: { booking: Booking }) {
 const formatAmount = (value: number, currency: string) => new Intl.NumberFormat('it-IT', { style: 'currency', currency, useGrouping: 'always' }).format(value);
 
 const guestNameOf = (booking: Booking) => `${booking.guest.firstName} ${booking.guest.lastName ?? ''}`.trim();
-
-function stayRangeOf(booking: Booking, language: string): string {
-  const from = stayDateOf(booking.checkInDate);
-  const to = stayDateOf(booking.checkOutDate);
-  const sameMonth = from.slice(0, 7) === to.slice(0, 7);
-  const year = to.slice(0, 4) === todayInRome().slice(0, 4) ? {} : { year: 'numeric' as const };
-  return `${formatStayDate(from, language, { weekday: 'short', day: 'numeric', ...(sameMonth ? {} : { month: 'short' }) })} → ${formatStayDate(to, language, { weekday: 'short', day: 'numeric', month: 'short', ...year })}`;
-}
 
 function PageLink({ to, children }: { to: string; children: ReactNode }) {
   return (
@@ -141,8 +122,8 @@ function OtaCode({ code }: { code: string }) {
   return (
     <>
       <span className="break-all rounded border bg-muted px-1.5 py-0.5 font-mono">{code}</span>
-      <Button type="button" variant="ghost" size="sm" className="px-2 [&_svg]:size-4" onClick={() => void copy()} data-testid="planner-drawer-copy-code">
-        <Copy aria-hidden="true" />{t('planner.drawer.copyCode')}
+      <Button type="button" variant="ghost" size="sm" className="size-8 px-0 pointer-coarse:size-11 [&_svg]:size-4" aria-label={t('planner.drawer.copyCode')} title={t('planner.drawer.copyCode')} onClick={() => void copy()} data-testid="planner-drawer-copy-code">
+        <Copy aria-hidden="true" />
       </Button>
     </>
   );
@@ -158,17 +139,15 @@ export function PlannerDrawerActions({ booking, phone = false }: { booking: Book
   const [moveOpen, setMoveOpen] = useState(false);
   const page = `${BOOKINGS_PATH}/${booking.id}`;
   const canMove = hasPermission('short-rent', 'booking.write') && bookingCanOfferMove(booking, flags.plannerDragMove);
-  const canRecord = canRecordPayment(booking) && hasPermission('short-rent', 'payment.write') && (money.data?.toCollectFromGuest ?? 0) > 0;
+  const journey = useStayJourney(booking.id, flags.stayJourney).data;
+  // The path of the stay already offers «Incassa» as the thing to do now.
+  const collectsInPath = !phone && journey?.nextAction?.actor === 'Host' && journey.nextAction.step === 'payment';
+  const canRecord = !collectsInPath && canRecordPayment(booking) && hasPermission('short-rent', 'payment.write') && (money.data?.toCollectFromGuest ?? 0) > 0;
   const size = phone ? 'default' : 'sm';
   const wide = phone ? 'min-w-0 flex-1 px-2' : undefined;
 
   return (
     <div className={phone ? 'flex shrink-0 gap-2 border-t bg-card px-4 py-2.5' : 'flex flex-wrap items-center gap-2 [&_svg]:size-4'} data-testid="planner-drawer-actions">
-      {phone ? null : (
-        <Button asChild size={size}>
-          <Link to={page} data-testid="planner-drawer-open"><ExternalLink aria-hidden="true" />{t('planner.drawer.open')}</Link>
-        </Button>
-      )}
       <Button asChild variant="outline" size={size} className={wide}>
         <Link to={`${page}?tab=messages`} data-testid="planner-drawer-message">
           {phone ? null : <MessageSquare aria-hidden="true" />}{t('planner.drawer.message')}
@@ -219,12 +198,6 @@ export function PlannerDrawerUnit({ id }: DetailTitleProps) {
   return code ? <span className="md:hidden"> · {code}</span> : null;
 }
 
-export function PlannerDrawerNote() {
-  const { t } = useTranslation();
-  const onPlanner = useLocation().pathname.startsWith(`${BOOKINGS_PATH}/calendar`);
-  return <span data-testid="planner-drawer-esc">{t(onPlanner ? 'planner.drawer.escPlanner' : 'planner.drawer.esc')}</span>;
-}
-
 /** On a phone the panel covers the planner: the arrows go to the booking drawn before or after this one without closing it. */
 export function PlannerDrawerSteps({ id }: DetailTitleProps) {
   const { t } = useTranslation();
@@ -254,7 +227,9 @@ function BalanceCard({ booking, money, paymentsHref, boxed }: { booking: Booking
   const onlyTaxLeft = guestTax > 0 && Math.abs(guestTax - money.toCollectFromGuest) < 0.005;
   const guestPart = !onlyTaxLeft ? t('bookingWorkspace.split.fromGuest')
     : t(stayDateOf(booking.checkInDate) >= todayInRome() ? 'planner.drawer.fromGuestTaxOnArrival' : 'planner.drawer.fromGuestTax');
+  const oneShare = (money.toCollectFromGuest > 0) !== (money.toCollectFromChannel > 0);
   const afterStay = money.expectedPayout?.source === 'Channel' && !!money.expectedPayout.expectedOn && stayDateOf(money.expectedPayout.expectedOn) >= stayDateOf(booking.checkOutDate);
+  const channelPart = channel ? t(afterStay ? 'planner.drawer.fromChannelAfterStay' : 'planner.drawer.fromChannelNamed', { channel }) : t('bookingWorkspace.split.fromChannel');
   const part = boxed ? 'text-xs text-foreground/80' : 'ps-3.5 text-muted-foreground';
   const share = money.total > 0 ? Math.min(1, Math.max(0, money.collected / money.total)) : null;
   const payout = money.expectedPayout;
@@ -269,7 +244,7 @@ function BalanceCard({ booking, money, paymentsHref, boxed }: { booking: Booking
         <h3 id="planner-drawer-balance" className={CARD_TITLE}>{t('planner.drawer.balanceTitle')}</h3>
         <Link to={paymentsHref} className="text-[0.8125rem] font-semibold text-(--terra-800) underline-offset-4 hover:underline">{t('planner.drawer.paymentsLink')}</Link>
       </div>
-      {share !== null && !boxed ? (
+      {share && !boxed ? (
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
           <div className="h-full rounded-full bg-success" style={{ width: `${Math.round(share * 100)}%` }} />
         </div>
@@ -281,17 +256,17 @@ function BalanceCard({ booking, money, paymentsHref, boxed }: { booking: Booking
         <dd className="text-end font-medium tabular-nums">{amount(money.collected)}</dd>
       </dl>
       <dl className={cn('grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5', boxed ? 'rounded-md border border-warning bg-warning-soft px-2.5 py-2' : '-mt-1')}>
-        <dt className="font-semibold">{t('planner.drawer.toCollect')}</dt>
+        <dt className="font-semibold">{t('planner.drawer.toCollect')}{oneShare ? <span className="font-normal text-muted-foreground"> · {money.toCollectFromGuest > 0 ? guestPart : channelPart}</span> : null}</dt>
         <dd className="text-end font-bold tabular-nums">{amount(money.toCollect)}</dd>
-        {money.toCollectFromGuest > 0 ? (
+        {!oneShare && money.toCollectFromGuest > 0 ? (
           <>
             <dt className={part}>{guestPart}</dt>
             <dd className="text-end font-medium tabular-nums">{amount(money.toCollectFromGuest)}</dd>
           </>
         ) : null}
-        {money.toCollectFromChannel > 0 ? (
+        {!oneShare && money.toCollectFromChannel > 0 ? (
           <>
-            <dt className={part}>{channel ? t(afterStay ? 'planner.drawer.fromChannelAfterStay' : 'planner.drawer.fromChannelNamed', { channel }) : t('bookingWorkspace.split.fromChannel')}</dt>
+            <dt className={part}>{channelPart}</dt>
             <dd className="text-end font-medium tabular-nums">{amount(money.toCollectFromChannel)}</dd>
           </>
         ) : null}

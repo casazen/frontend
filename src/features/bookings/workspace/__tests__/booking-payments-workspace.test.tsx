@@ -5,6 +5,7 @@ import i18n from '@/i18n/config';
 import type { Booking } from '@/types';
 import type { BookingMoney, BookingOwnerNet } from '@/types/booking-workspace.types';
 import { ChargesPanel } from '../payments/charges-panel';
+import { CommissionPanel } from '../payments/commission-panel';
 import { OwnerNetCascade } from '../payments/owner-net-panel';
 
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => false }) }));
@@ -39,6 +40,23 @@ describe('Addebiti of the booking', () => {
     expect(screen.getByTestId('booking-money-fiscal-1')).toHaveTextContent('Non previsto');
     expect(screen.getByTestId('booking-money-fiscal-2')).toHaveTextContent('Da emettere');
     expect(screen.getByTestId('booking-money-fiscal-3')).toHaveTextContent('—');
+  });
+
+  it('shows the cost of the payment under the commission of the channel, on what the channel collects', () => {
+    render(<MemoryRouter><CommissionPanel booking={BOOKING} money={{ ...money([]), channelShare: 960, channelCommission: 144, channelCommissionPercent: 15, channelPaymentFee: 13.44,
+      expectedPayout: { amount: 802.56, expectedOn: '2026-12-23', source: 'Channel' } }} /></MemoryRouter>);
+    expect(screen.getByRole('row', { name: /Costo del pagamento \(1,4%\)/ })).toHaveTextContent(/960,00.*−13,44/);
+    expect(screen.getByRole('row', { name: /Accredito atteso/ })).toHaveTextContent('802,56');
+  });
+
+  it('shows what the card payments of a direct booking cost, and nothing without them', () => {
+    const { unmount } = render(<MemoryRouter><CommissionPanel booking={BOOKING} money={{ ...money([]), cardCost: { base: 960, fee: 13.44, net: 946.56 } }} /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Costo dei pagamenti' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Costo del pagamento \(1,4%\)/ })).toHaveTextContent(/960,00.*−13,44/);
+    expect(screen.getByRole('row', { name: /Netto incassato con carta/ })).toHaveTextContent('946,56');
+    unmount();
+    render(<MemoryRouter><CommissionPanel booking={BOOKING} money={money([])} /></MemoryRouter>);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
   it('has no tax document column when the server does not say', () => {

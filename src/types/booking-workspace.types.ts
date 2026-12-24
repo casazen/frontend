@@ -59,6 +59,8 @@ export interface BookingMoney {
   channelCommissionPercent?: number | null;
   /** What the portal keeps for the card payment: only when it says the net it will pay out. */
   channelPaymentFee?: number | null;
+  /** What the card payments of the guest in CasaZen cost: charged, fee and what is left. */
+  cardCost?: { base: number; fee: number; net: number } | null;
 }
 
 export const BOOKING_NOTE_AUDIENCES = ['Staff', 'Owner', 'Cleaning'] as const;

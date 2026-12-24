@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, CircleAlert, Info, Users } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { WizardDone, type WizardDoneProps } from '@/components/shared/wizard/wizard-done';
+import { WizardResult, WizardResultRow, type WizardResultTone } from '@/components/shared/wizard/wizard-result';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { getProblemMessage } from '@/lib/api-errors';
@@ -25,6 +25,24 @@ const OCTORATE_ERROR_KEYS: Readonly<Record<string, string>> = {
 const TAX_REASON_KEYS: Readonly<Record<string, string>> = {
   tax_not_calculable: 'checkin.wizard.done.taxReason.tax_not_calculable',
   booking_not_active: 'checkin.wizard.done.taxReason.booking_not_active',
+};
+
+const OCTORATE_TONE: Record<ReturnType<typeof octorateResultKind>, WizardResultTone> = {
+  sent: 'done',
+  nothingToSend: 'done',
+  failed: 'retry',
+  partlyFailed: 'retry',
+  notConnected: 'check',
+  directSubmission: 'working',
+  notActive: 'skipped',
+  senderNotChannelManager: 'skipped',
+};
+
+const POLICE_TONE: Readonly<Record<string, WizardResultTone>> = {
+  AlreadySent: 'done',
+  ChannelManagerSends: 'working',
+  CasaZen: 'working',
+  NotApplicable: 'skipped',
 };
 
 interface CheckInWizardDoneProps {
@@ -87,61 +105,43 @@ export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: 
     ? state.guestNotification === 'Ticino' ? 'SwissTicino' : 'SwissCanton'
     : alloggiati.step === 'Manual' && alloggiati.sender === 'CasaZen' ? 'CasaZen' : alloggiati.step;
 
-  const whatNext: WizardDoneProps['whatNext'] = [
-    { text: octorateLine, icon: syncFailed ? CircleAlert : Users, tone: syncFailed ? 'problem' : undefined },
-    { text: taxLine, icon: tax.saved ? CheckCircle2 : Info, tone: tax.saved ? undefined : 'attention' },
-    { text: t(`checkin.wizard.done.police.${policeKey}`), icon: Info, tone: policeKey === 'Manual' || swiss ? 'attention' : undefined },
-  ];
-
   const stay = `${BOOKINGS_PATH}/${bookingId}`;
+  const link = (to: string, label: string, testId: string) => (
+    <p data-testid={testId}><Link className="font-medium text-primary-text underline underline-offset-4" to={to}>{label}</Link></p>
+  );
 
   return (
-    <WizardDone
+    <WizardResult
       title={t('checkin.wizard.done.title')}
-      description={t('checkin.wizard.done.description', { guest: guestName })}
-      whatNext={whatNext}
+      data-testid="checkin-wizard-done"
       primary={{ label: t('checkin.wizard.done.toBooking'), to: returnPath }}
       secondary={{ label: t('checkin.wizard.done.toCompliance'), to: '/app/short-rent/compliance' }}
+      footnote={octorate.correctionAfterSend ? (
+        <Alert variant="warning" icon={AlertTriangle} data-testid="checkin-wizard-done-correction">{t('checkin.wizard.done.correctionAfterSend')}</Alert>
+      ) : undefined}
     >
-      <div className="space-y-4" data-testid="checkin-wizard-done">
-        {syncFailed && (
-          <Alert
-            variant="danger"
-            title={t('checkin.wizard.done.retryTitle')}
-            data-testid="checkin-wizard-done-retry"
-            action={
-              <Button type="button" size="sm" onClick={() => void retry()} disabled={confirm.isPending} data-testid="checkin-wizard-retry">
-                {t('checkin.wizard.done.retryNow')}
-              </Button>
-            }
-          >
-            {retryError ?? t('checkin.wizard.done.retryText')}
-          </Alert>
+      <WizardResultRow tone="done" title={t('checkin.wizard.done.description', { guest: guestName })}>
+        {tax.saved ? taxLine : null}
+      </WizardResultRow>
+      {tax.saved ? null : <WizardResultRow tone="check" title={t('checkin.wizard.steps.tax.label')} data-testid="checkin-wizard-done-tax">{taxLine}</WizardResultRow>}
+      <WizardResultRow
+        tone={OCTORATE_TONE[kind]}
+        title={t(syncFailed ? 'checkin.wizard.done.retryTitle' : 'checkin.wizard.done.octorateTitle')}
+        data-testid={syncFailed ? 'checkin-wizard-done-retry' : 'checkin-wizard-done-octorate'}
+        action={syncFailed && (
+          <Button type="button" size="sm" variant="ink" onClick={() => void retry()} loading={confirm.isPending} data-testid="checkin-wizard-retry">
+            {t('checkin.wizard.done.retryNow')}
+          </Button>
         )}
-
-        {policeKey === 'Manual' && (
-          <p className="text-sm" data-testid="checkin-wizard-done-manual">
-            <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`${stay}?tab=alloggiati`}>
-              {t('checkin.wizard.done.manualGuide')}
-            </Link>
-          </p>
-        )}
-
-        {swiss && (
-          <p className="text-sm" data-testid="checkin-wizard-done-guest-notification">
-            <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`${stay}?tab=alloggiati`}>
-              {t('checkin.wizard.done.guestNotificationLink')}
-            </Link>
-          </p>
-        )}
-
-        {octorate.correctionAfterSend && (
-          <Alert variant="warning" icon={AlertTriangle} data-testid="checkin-wizard-done-correction">
-            {t('checkin.wizard.done.correctionAfterSend')}
-          </Alert>
-        )}
-
-      </div>
-    </WizardDone>
+      >
+        <p>{octorateLine}</p>
+        {syncFailed && <p role={retryError ? 'alert' : undefined} className={retryError ? 'text-destructive' : undefined}>{retryError ?? t('checkin.wizard.done.retryText')}</p>}
+      </WizardResultRow>
+      <WizardResultRow tone={POLICE_TONE[policeKey] ?? 'todo'} title={t(swiss ? 'checkin.wizard.done.policeTitleSwiss' : 'checkin.wizard.done.policeTitle')} data-testid="checkin-wizard-done-police">
+        <p>{t(`checkin.wizard.done.police.${policeKey}`)}</p>
+        {policeKey === 'Manual' && link(`${stay}?tab=alloggiati`, t('checkin.wizard.done.manualGuide'), 'checkin-wizard-done-manual')}
+        {swiss && link(`${stay}?tab=alloggiati`, t('checkin.wizard.done.guestNotificationLink'), 'checkin-wizard-done-guest-notification')}
+      </WizardResultRow>
+    </WizardResult>
   );
 }

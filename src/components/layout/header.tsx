@@ -8,7 +8,7 @@ import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useUiStore } from '@/store/ui-store';
 import { useAppShell } from './app-shell-context';
-import { isPropertiesSection } from './properties-section';
+import { isBookingFlow, isPropertiesSection } from './properties-section';
 import { PHONE_TITLE_BAR_ID } from './use-phone-title-bar';
 
 interface HeaderProps {
@@ -59,7 +59,8 @@ export function Header({ search, notifications, help }: HeaderProps) {
   const staff = shell?.contextKey === 'admin';
   const { pathname } = useLocation();
   const properties = isPhone && Boolean(shell) && isPropertiesSection(pathname);
-  const titleOnly = isPhone && (staff || properties);
+  const bookingFlow = isPhone && Boolean(shell) && isBookingFlow(pathname);
+  const titleOnly = isPhone && (staff || properties || bookingFlow);
 
   return (
     <header
@@ -74,8 +75,8 @@ export function Header({ search, notifications, help }: HeaderProps) {
         <span className="flex min-w-0 flex-1 items-center gap-2 pl-2 font-semibold md:hidden">
           <StaffPhoneTitle />
         </span>
-      ) : properties ? <PropertiesPhoneTitle /> : phoneArea ? <OrgBadge area={phoneArea} /> : null}
-      {/* On a phone the staff and the pages of «Immobili» have the search, the guide and the account in «Altro»: the bar keeps the title and the bell. */}
+      ) : properties ? <PropertiesPhoneTitle /> : bookingFlow ? <div id={PHONE_TITLE_BAR_ID} className="flex min-w-0 flex-1 items-center gap-1 pl-2" /> : phoneArea ? <OrgBadge area={phoneArea} /> : null}
+      {/* On a phone the staff, the pages of «Immobili» and the booking flows have the search, the guide and the account in «Altro»: the bar keeps the title and the bell. */}
       {search && !titleOnly ? (
         <div data-testid="header-search" className="min-w-0 max-w-2xl flex-[6] max-md:order-1 max-md:flex-none">
           {search}
@@ -91,7 +92,7 @@ export function Header({ search, notifications, help }: HeaderProps) {
               <span className="hidden text-sm font-medium lg:inline">{t('guide.button')}</span>
             </Link>
           </Button>
-        ) : properties ? <span className="hidden" data-in-more="">{help}</span> : help}
+        ) : properties || bookingFlow ? <span className="hidden" data-in-more="">{help}</span> : help}
         {staff ? (
           <span className="hidden items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-text md:flex">
             <ShieldCheck className="size-4" aria-hidden />

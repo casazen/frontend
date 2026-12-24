@@ -30,6 +30,13 @@ describe('StayPathStripView', () => {
     expect(screen.getByTestId('stay-path-then')).toHaveTextContent('Poi tocca all\'ospite: 2 check-in da completare');
   });
 
+  it('writes the short text on the chip and keeps the full one for whoever listens', () => {
+    const step = { key: 'checkin' as const, label: 'Check-in online', state: 'GuestTurn' as const, actor: 'Guest' as const, dueAt: null, text: '1 di 3 ospiti completati', shortText: 'Ospite · 1 di 3', task: null };
+    render(<StayPathStripView journey={{ ...journey, nextAction: null, steps: [step] }} onOpenStep={vi.fn()} />);
+    expect(screen.getByTestId('stay-step-checkin')).toHaveTextContent('Ospite · 1 di 3');
+    expect(screen.getByTestId('stay-step-checkin')).toHaveAccessibleName(/1 di 3 ospiti completati/);
+  });
+
   it('keeps the labels visible in a row that scrolls on a phone', () => {
     render(<StayPathStripView journey={journey} onOpenStep={vi.fn()} />);
     const list = screen.getByRole('list', { name: /tappe/i });

@@ -17,6 +17,7 @@ const ANSWERS: CheckoutAnswers = {
   serviceCategory: 'cleaning',
   serviceNotes: '',
   touristTaxCollection: 'CollectedAtProperty',
+  touristTaxNotDueReason: null,
   propertyReady: true,
   propertyNotes: '',
 };
@@ -68,6 +69,7 @@ describe('answers from the server', () => {
       serviceCategory: DEFAULT_CLEANING_CATEGORY,
       serviceNotes: '',
       touristTaxCollection: null,
+      touristTaxNotDueReason: null,
       propertyReady: null,
       propertyNotes: '',
     });
@@ -78,7 +80,7 @@ describe('answers from the server', () => {
       state({
         stay: { ...state().stay, departureConfirmed: true },
         cleaning: { choice: 'Request', supplierOrgId: 's-1', category: 'maintenance', notes: 'Rubinetto', requestId: null },
-        touristTax: { recordedAmount: 12, currency: 'EUR', collectedWithOnlinePayment: false, collection: 'NotDue' },
+        touristTax: { recordedAmount: 12, currency: 'EUR', collectedWithOnlinePayment: false, collection: 'NotDue', notDueReason: 'BeyondMaxNights' },
         propertyReady: { ready: false, readyAt: null, notes: 'Manca il letto' },
       }),
     );
@@ -90,6 +92,7 @@ describe('answers from the server', () => {
       serviceCategory: 'maintenance',
       serviceNotes: 'Rubinetto',
       touristTaxCollection: 'NotDue',
+      touristTaxNotDueReason: 'BeyondMaxNights',
       propertyReady: false,
       propertyNotes: 'Manca il letto',
     });
@@ -178,6 +181,13 @@ describe('rules of the steps', () => {
 });
 
 describe('commands for the server', () => {
+  it('commands_ReasonOfATaxThatIsNotDue_IsSentOnlyWithThatAnswer', () => {
+    const notDue: CheckoutAnswers = { ...ANSWERS, touristTaxCollection: 'NotDue', touristTaxNotDueReason: 'MunicipalExemption' };
+    expect(progressCommand(notDue, 'property-ready').touristTaxNotDueReason).toBe('MunicipalExemption');
+    expect(completeCommand(notDue).touristTaxNotDueReason).toBe('MunicipalExemption');
+    expect(completeCommand({ ...notDue, touristTaxCollection: 'NotCollected' }).touristTaxNotDueReason).toBeNull();
+  });
+
   it('progressCommand_Skipped_SendsNoSupplierDataAndTrimsTheNotes', () => {
     const command = progressCommand(
       { ...ANSWERS, supplierOrgId: 's-1', serviceNotes: 'Cambio biancheria', propertyNotes: '  Tutto ok  ' },
@@ -192,6 +202,7 @@ describe('commands for the server', () => {
       serviceCategory: null,
       serviceNotes: null,
       touristTaxCollection: 'CollectedAtProperty',
+      touristTaxNotDueReason: null,
       propertyReady: true,
       propertyNotes: 'Tutto ok',
     });
@@ -226,6 +237,7 @@ describe('commands for the server', () => {
       serviceCategory: 'cleaning',
       serviceNotes: 'Note',
       touristTaxCollection: 'CollectedAtProperty',
+      touristTaxNotDueReason: null,
       propertyReady: true,
       propertyNotes: null,
     });

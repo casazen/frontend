@@ -10,6 +10,7 @@ import { I18nextProvider } from 'react-i18next';
 import { AxiosError, AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import i18n from '@/i18n/config';
+import { PHONE_QUERY } from '@/hooks/use-media-query';
 import { bookingsApi } from '@/api/bookings.api';
 import { ApiClient } from '@/api/client';
 import { accessCodeApi } from '@/api/access-code.api';
@@ -1205,6 +1206,22 @@ describe('BookingDetailPage with BookingWorkspace', { timeout: 20000 }, () => {
     const tabs = screen.getAllByRole('tab').map((tab) => tab.getAttribute('data-testid'));
     expect(tabs).toEqual(['booking-tab-details', 'booking-tab-guests', 'booking-tab-payment', 'booking-tab-notes', 'booking-tab-history']);
     expect(screen.queryByTestId('page-header-media')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { name: 'confirms a booking to confirm', over: { status: 'Pending' as const }, tab: 'details', bar: 'booking-bar-confirm' },
+    { name: 'records a payment in Addebiti', over: {}, tab: 'payment', bar: 'booking-bar-record' },
+  ])('on the phone the bar $name and keeps the message in the menu', async ({ over, tab, bar }) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === PHONE_QUERY, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    try {
+      vi.mocked(bookingsApi.getById).mockResolvedValue(booking(over));
+      renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=${tab}`, undefined, { bookingWorkspace: true });
+      const header = await screen.findByTestId('booking-workspace-header', undefined, WAIT);
+      expect(await within(header).findByTestId(bar, undefined, WAIT)).toBeInTheDocument();
+      expect(within(header).queryByTestId('booking-workspace-message')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('BookingDetailPage_Workspace_OldGuestTabOpensOspiti', async () => {

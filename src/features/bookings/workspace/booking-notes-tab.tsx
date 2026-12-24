@@ -101,10 +101,11 @@ export function BookingNotesTab({ booking }: { booking: Booking }) {
               <ul className="divide-y divide-[var(--stone-100)]">
                 {notes.data.map((note) => {
                   return (
-                    <li key={note.id} className="flex min-w-0 items-center gap-3 py-4 text-sm first:pt-1 last:pb-1">
-                      <StatusPill tone={AUDIENCE_TONE[note.audience]} className="shrink-0">{t(`bookingWorkspace.notes.audience.${note.audience}`)}</StatusPill>
+                    <li key={note.id} className="flex min-w-0 gap-3 py-4 text-sm first:pt-1 last:pb-1 md:items-center">
+                      <StatusPill tone={AUDIENCE_TONE[note.audience]} className="shrink-0 max-md:hidden">{t(`bookingWorkspace.notes.audience.${note.audience}`)}</StatusPill>
                       <div className="min-w-0 flex-1">
-                        <p className="whitespace-pre-line break-words font-semibold">{note.text}</p>
+                        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:hidden">{t(`bookingWorkspace.notes.audience.${note.audience}`)}</p>
+                        <p className="whitespace-pre-line break-words max-md:text-[0.8125rem] md:font-semibold">{note.text}</p>
                         <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{t('bookingWorkspace.notes.by', { name: note.authorName, date: formatDateTime(note.createdAt) })}</p>
                       </div>
                       {note.canEdit && (

@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { Camera, Loader2, ScanLine } from 'lucide-react';
+import { Loader2, ScanLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -90,7 +90,7 @@ export function DocumentPhotoReader({ bookingId, form, index, inline = false }: 
   const nothingRead = review !== null && (review.reading.method === 'None' || review.reading.fields == null);
 
   return (
-    <section className={inline ? 'contents [&>*:not(:first-child)]:order-last [&>*:not(:first-child)]:basis-full' : 'space-y-3 rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-4 sm:p-5'} data-testid={`document-photo-${index}`}>
+    <section className={inline ? 'contents [&>*:not(:first-child)]:order-last [&>*:not(:first-child)]:basis-full' : 'space-y-3'} data-testid={`document-photo-${index}`}>
       <div className={cn('flex flex-wrap items-center justify-between gap-3', inline && 'contents')}>
         <input
           ref={fileInput}
@@ -107,15 +107,15 @@ export function DocumentPhotoReader({ bookingId, form, index, inline = false }: 
           type="button"
           variant="outline"
           size={inline ? 'sm' : 'default'}
-          className={inline ? 'pointer-coarse:min-h-11 max-md:grow' : undefined}
+          className={inline ? 'pointer-coarse:min-h-11 max-md:grow' : 'max-md:min-h-12 max-md:w-full'}
           disabled={read.isPending}
           onClick={() => fileInput.current?.click()}
           data-testid={`document-photo-${index}-button`}
         >
-          {read.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : inline ? <ScanLine aria-hidden="true" className="size-4" /> : <Camera className="mr-2 h-4 w-4" aria-hidden="true" />}
+          {read.isPending ? <Loader2 className="size-4 animate-spin" /> : <ScanLine aria-hidden="true" className="size-4" />}
           {t(inline ? 'bookingWorkspace.guestSlots.readDocument' : 'checkin.wizard.documents.photoButton')}
         </Button>
-        {!inline && <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t('checkin.wizard.documents.photoHint')}</p>}
+        {!inline && <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">{t('checkin.wizard.documents.photoHint')}</p>}
       </div>
 
       {read.isPending && preview && (
@@ -153,12 +153,12 @@ export function DocumentPhotoReader({ bookingId, form, index, inline = false }: 
 
       {review && review.merge.conflicts.length > 0 && (
         <Alert
-          variant="info"
+          variant="warning"
           title={t('checkin.wizard.documents.conflictTitle')}
           data-testid={`document-photo-${index}-conflicts`}
           action={
             <>
-              <Button type="button" size="sm" onClick={applyPhotoValues} data-testid={`document-photo-${index}-use`}>
+              <Button type="button" size="sm" variant="outline" onClick={applyPhotoValues} data-testid={`document-photo-${index}-use`}>
                 {t('checkin.wizard.documents.usePhoto')}
               </Button>
               <Button type="button" size="sm" variant="ghost" onClick={keepTyped} data-testid={`document-photo-${index}-keep`}>

@@ -107,8 +107,8 @@ test.describe('Wizard kit pilot: check-out of a stay (UI-11)', () => {
     await expect(heading(page, 'Riepilogo soggiorno')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText('Controlla il soggiorno e conferma che l\'ospite è partito.')).toBeVisible();
     await expect(step(page)).toHaveAttribute('data-step', 'stay-summary');
-    await expect(page.getByRole('list', { name: 'Passaggi' })).toBeVisible();
-    await expect(next(page)).toHaveText('Continua: Alloggiati');
+    await expect(page.getByRole('list', { name: 'Passi' })).toBeVisible();
+    await expect(next(page)).toHaveText('Avanti');
     expect(new URL(page.url()).searchParams.has('step')).toBe(false);
   });
 
@@ -307,10 +307,12 @@ test.describe('Wizard kit pilot on a phone (UI-11)', () => {
       const bar = await page.getByTestId('checkout-complete-button').boundingBox();
       expect(notes, 'the notes are on the page').not.toBeNull();
       expect(notes!.y + notes!.height, 'the notes end above the buttons').toBeLessThanOrEqual(bar!.y + 1);
+      await expect(page.getByTestId('checkout-save-exit')).toBeHidden();
+      await page.getByTestId('wizard-more').click();
       const exit = await page.getByTestId('checkout-save-exit').boundingBox();
-      expect(exit, '"Save and exit" is on the page').not.toBeNull();
+      expect(exit, '"Save and exit" is behind «…»').not.toBeNull();
       expect(exit!.height, 'a tap target of 44 px').toBeGreaterThanOrEqual(44);
-      expect(exit!.y, 'and it starts below the buttons').toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+      await page.getByTestId('wizard-more').click();
       await expect(page.getByRole('link', { name: 'Torna alla prenotazione' })).toHaveCount(0);
 
       await expect(page.getByTestId('checkout-summary').getByRole('link', { name: /^Modifica / }).first()).toBeVisible();

@@ -8162,18 +8162,11 @@
       "firstName": {
         "minLength": "First name must be at least 2 characters"
       },
-      "lastName": {
-        "minLength": "Last name must be at least 2 characters"
-      },
       "email": {
         "format": "Invalid email address"
       },
       "phone": {
-        "maxLength": "The phone number can have at most 20 characters",
-        "minLength": "Phone number must be at least 10 digits"
-      },
-      "country": {
-        "required": "Country is required"
+        "maxLength": "The phone number can have at most 20 characters"
       },
       "propertyId": {
         "required": "Property is required"
@@ -8310,33 +8303,10 @@
       "guest_other": "guests"
     },
     "form": {
-      "bookingDetails": "Booking Details",
-      "bookingDetailsDescription": "Property and dates information",
-      "property": "Property *",
-      "selectProperty": "Select a property",
-      "checkInDate": "Check-in Date *",
-      "checkOutDate": "Check-out Date *",
-      "numberOfGuests": "Number of Guests *",
-      "numberOfGuestsPlaceholder": "2",
       "specialRequests": "Special Requests",
       "specialRequestsPlaceholder": "Any special requirements or requests...",
-      "guestInformation": "Guest Information",
-      "guestInformationDescription": "Primary guest contact details",
-      "firstName": "First Name *",
-      "firstNamePlaceholder": "John",
-      "lastName": "Last Name *",
-      "lastNamePlaceholder": "Doe",
-      "email": "Email *",
-      "emailPlaceholder": "john.doe@example.com",
-      "phone": "Phone *",
-      "phonePlaceholder": "+1234567890",
-      "country": "Country *",
-      "countryPlaceholder": "USA",
       "cancel": "Cancel",
       "saving": "Saving...",
-      "update": "Update Booking",
-      "create": "Create Booking",
-      "manualNotice": "The booking is saved as confirmed, with source \"Manual\": its dates are taken at once on the booking site and in the exported iCal calendar.",
       "propertiesLoading": "Loading properties...",
       "propertiesLoadError": "Could not load the properties. Reload the page.",
       "noProperties": "No property available: create a property first.",
@@ -8410,7 +8380,8 @@
           "Airbnb": "Airbnb",
           "BookingCom": "Booking.com",
           "Other": "another portal"
-        }
+        },
+        "times": "Arrival {{from}} from {{fromTime}}, departure {{to}} by {{toTime}}."
       },
       "description": "For a booking taken by phone or in person: a few short steps, and the draft saves itself.",
       "done": {
@@ -8473,14 +8444,9 @@
         "paymentOnSite": "The guest pays at the property: when you collect, record the income with “Record payment” in the booking.",
         "paymentPortal": "{{portal}} collects the payment: do not record it here as well.",
         "paymentTitle": "Payment",
-        "state": {
-          "done": "done",
-          "problem": "to check",
-          "todo": "to do",
-          "working": "in progress"
-        },
         "title": "Booking for {{name}} added",
-        "toList": "All bookings"
+        "toList": "All bookings",
+        "checkinTitle": "Online check-in"
       },
       "finish": "Create the booking",
       "guest": {
@@ -8545,7 +8511,8 @@
         "overCapacity_one": "The property sleeps up to {{count}} person: with more guests the booking is not accepted.",
         "overCapacity_other": "The property sleeps up to {{count}} people: with more guests the booking is not accepted.",
         "property": "Property",
-        "propertyPlaceholder": "Choose the property"
+        "propertyPlaceholder": "Choose the property",
+        "required": "* required"
       },
       "steps": {
         "guest": {
@@ -8611,7 +8578,16 @@
           "title": "What happens when you create the booking"
         }
       },
-      "title": "New booking"
+      "title": "New booking",
+      "aside": {
+        "title": "Summary",
+        "nights_one": "{{count}} night × {{perNight}}",
+        "nights_other": "{{count}} nights × {{perNight}}",
+        "dates_one": "{{from}} – {{to}} · {{count}} night",
+        "dates_other": "{{from}} – {{to}} · {{count}} nights",
+        "agreed": "The total is the one agreed with the guest.",
+        "draft": "The draft saves itself: you can leave and pick it up later."
+      }
     },
     "edit": {
       "title": "Edit Booking",
@@ -8631,7 +8607,8 @@
         "notAvailable": "not available",
         "title": "The booking was changed in your channel manager",
         "useChannelManager": "Use your channel manager's version",
-        "useChannelManagerHint": "The form opens with its dates and guests: you save when you decide to."
+        "useChannelManagerHint": "The form opens with its dates and guests: you save when you decide to.",
+        "lodging": "Lodging price"
       },
       "review": {
         "back": "Back",
@@ -8641,7 +8618,10 @@
         "guests": "Guests",
         "quoteFailed": "We cannot work out what happens to the payments. Try again.",
         "title": "Check before saving",
-        "total": "New total"
+        "total": "New total",
+        "eyebrow": "Change · before saving",
+        "before": "Price before",
+        "payments": "What happens to payments"
       },
       "saved": {
         "title": "Booking updated."
@@ -8675,13 +8655,34 @@
           "retrying": "We try again automatically.",
           "title": "Saved in CasaZen, not yet in your channel manager"
         },
-        "notAllowed": "The channel does not allow this change: nothing was sent to your channel manager.",
+        "notAllowed": "Nothing was sent to your channel manager.",
         "pending": "Sending the change to your channel manager…",
         "retry": "Retry now",
         "retryFailed": "We could not send the change again. Try again.",
-        "waiting": "Your channel manager has not answered yet: the change is saved in CasaZen, but the sending is not finished yet."
+        "waiting": "Your channel manager has not answered yet: the change is saved in CasaZen, but the sending is not finished yet.",
+        "title": "Sending to your channel manager",
+        "pill": {
+          "pending": "Sending",
+          "failed": "Not sent",
+          "notAllowed": "Not allowed"
+        },
+        "notAllowedTitle": "The channel does not allow this change"
       },
-      "workspaceDescription": "Update the dates, guests and notes of {{name}}."
+      "workspaceDescription": "Update the dates, guests and notes of {{name}}.",
+      "form": {
+        "stay": "Stay",
+        "checkIn": "Arrival",
+        "checkOut": "Departure",
+        "adults": "Adults",
+        "minors": "Minors",
+        "notes": "Notes",
+        "save": "Save changes",
+        "was": "It was {{day}}",
+        "nightsMore_one": "+{{count}} night",
+        "nightsMore_other": "+{{count}} nights",
+        "nightsLess_one": "−{{count}} night",
+        "nightsLess_other": "−{{count}} nights"
+      }
     },
     "amountSource": {
       "ChannelManager": "From your channel manager",
@@ -10822,7 +10823,10 @@
         "title": "Check-in recorded",
         "toBooking": "Back to the booking",
         "toCompliance": "Go to the compliance page",
-        "guestNotificationLink": "Open the guest notification"
+        "guestNotificationLink": "Open the guest notification",
+        "octorateTitle": "Sending to your channel manager",
+        "policeTitle": "Report to the police",
+        "policeTitleSwiss": "Guest notification"
       },
       "exitIncomplete": "To save we need the complete data of the guests and the document of the single guest or head of family. Complete them and try again.",
       "field": {
@@ -10856,7 +10860,7 @@
       "loadFailed": "We cannot load the check-in of this stay.",
       "loading": "Loading the check-in…",
       "noShow": {
-        "button": "The guest did not arrive",
+        "button": "The guest did not arrive…",
         "cancel": "Cancel",
         "confirm": "Mark as not arrived",
         "consequenceLate": "If the guests arrive later, registering the arrival removes the mark.",
@@ -10895,7 +10899,6 @@
         "guests": "Who stays",
         "guestsValue_one": "1 guest: {{names}}",
         "guestsValue_other": "{{count}} guests: {{names}}",
-        "intro": "Check the summary: nothing is sent until you confirm.",
         "noWarnings": "No warnings",
         "octorate": "Sent to your channel manager",
         "route": {
@@ -10953,8 +10956,8 @@
         "documents": {
           "help": "You can photograph the document: CasaZen reads the data and proposes them, and the photo is not saved. If you prefer, type the data by hand.",
           "label": "Documents",
-          "purpose": "We need the document of the single guest or of the head of family or group.",
-          "title": "Identity documents"
+          "purpose": "Family members and group members do not need one.",
+          "title": "Document of the single guest or the head of the family"
         },
         "guests": {
           "help": "The law (art. 109 TULPS) requires the data of every guest, minors included. They are needed for the communication to the police and, if the booking is on your channel manager, to send the guests.",
@@ -10966,7 +10969,7 @@
         "send": {
           "help": "Nothing is sent until you press “Confirm and send”. Each block has “Edit” to go back to the right step.",
           "label": "Send",
-          "purpose": "Here is what happens when you confirm.",
+          "purpose": "Check the summary: nothing is sent until you confirm.",
           "title": "Summary before sending"
         },
         "tax": {
@@ -11094,12 +11097,29 @@
           },
           "notCalculable": "In Ticino guests under 14 do not pay the tourist tax: enter the date of birth of every guest and we work it out.",
           "channelCollectedText": "For bookings from this portal the portal collects the tourist tax ({{total}}): you do not collect it."
-        }
+        },
+        "exemptionOf": "Exemption of {{name}}",
+        "column": {
+          "guest": "Guest",
+          "nights": "Taxed nights",
+          "amount": "Amount"
+        },
+        "totalPerNight": "Total · {{amount}} per person per night",
+        "collectorChannelHint": "Nothing to collect.",
+        "collectorHostHint": "To collect: {{amount}}."
       },
       "title": "Guest check-in",
       "toBooking": "Back to the booking",
       "toBookings": "Go to the bookings",
-      "guestsIntroSwiss": "Enter every guest staying: their data are needed for the notification of the guests to the cantonal police."
+      "guestsIntroSwiss": "Enter every guest staying: their data are needed for the notification of the guests to the cantonal police.",
+      "aside": {
+        "title": "Guests of the stay",
+        "documentReady": "document on file",
+        "documentMissing": "document to complete",
+        "age_one": "{{count}} year old",
+        "age_other": "{{count}} years old",
+        "complete": "details complete"
+      }
     },
     "redesign": {
       "eyebrow": "Check-in · {{property}}",
@@ -12113,9 +12133,8 @@
       "loadErrorHint": "Check that you are connected to the local API and have access to this booking.",
       "backToBookings": "Back to bookings",
       "guestFallback": "Guest",
-      "title": "Guest check-out",
-      "description": "Complete the check-out for {{guest}}",
-      "confirmDepartureLabel": "I confirm that the guest has left the property.",
+      "title": "Check-out",
+      "confirmDepartureLabel": "I confirm that the guests have left",
       "serviceNotes": "Notes for the supplier",
       "backToBooking": "Back to booking",
       "complete": "Close stay",
@@ -12169,8 +12188,8 @@
         "guest": "Guest",
         "property": "Property",
         "dates": "Stay",
-        "datesValue_one": "{{from}} → {{to}} ({{count}} night)",
-        "datesValue_other": "{{from}} → {{to}} ({{count}} nights)",
+        "datesValue_one": "{{from}} → {{to}} · {{count}} night",
+        "datesValue_other": "{{from}} → {{to}} · {{count}} nights",
         "guests": "Guests",
         "guestsValue_one": "{{count}} guest, minors: {{children}}",
         "guestsValue_other": "{{count}} guests, minors: {{children}}",
@@ -12186,7 +12205,7 @@
       },
       "cleaning": {
         "existingTitle": "Requests already sent for this stay",
-        "question": "Do you want to request a cleaning from a supplier?",
+        "question": "Do you want to ask for cleaning for this stay?",
         "request": "Yes, send a request to a supplier",
         "skip": "No, skip this step",
         "noSuppliers": "No active supplier for this category in {{city}}. You can skip this step."
@@ -12195,20 +12214,31 @@
         "recorded": "Tourist tax recorded with the booking: {{amount}}.",
         "notRecorded": "CasaZen has no tax amount for this stay (channel booking or municipality without a rate): check the amount against the municipality's rules.",
         "paidOnline": "The tax was included in the online payment of the booking.",
-        "question": "How was the tax collected?",
+        "question": "How was it collected?",
         "collection": {
           "CollectedOnline": "Collected online, with the payment of the booking",
           "CollectedAtProperty": "Collected at the property",
           "NotCollected": "Not collected",
           "NotDue": "Not due for this stay"
         },
-        "notCollectedHint": "A tax that is due and not collected must be handled according to the municipality's rules."
+        "notCollectedHint": "A tax that is due and not collected must be handled according to the municipality's rules.",
+        "due": "Due:",
+        "dueByRate": "Due: {{guests}} × {{nights}} × {{rate}} =",
+        "dueGuests_one": "{{count}} guest",
+        "dueGuests_other": "{{count}} guests",
+        "reason": "Reason",
+        "reasonChoose": "Choose the reason",
+        "reasonHint": "Only for “Not due”.",
+        "notDueReason": {
+          "MunicipalExemption": "Exemption in the municipality rules",
+          "BeyondMaxNights": "Stay beyond the maximum number of taxed nights"
+        }
       },
       "propertyReady": {
         "question": "Is the property ready for the next guest?",
         "yes": "Yes, it is ready",
         "no": "Not yet",
-        "notReadyHint": "The stay is closed anyway: the property stays in the compliance overview until you declare it ready.",
+        "notReadyHint": "With “Not yet” the stay is closed all the same: the property stays in the compliance summary until you declare it ready.",
         "notes": "Notes on the property (optional)"
       },
       "closed": {
@@ -28275,7 +28305,7 @@
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
           "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own. The extras guests can request are set up in Settings › Guests and stay › Extras for guests.",
-          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; with the channel amounts beside them. «Add charge» adds an item (for example a late check-out) to what the guest has to pay, without sending a message; a charge added by hand can be removed. «Record payment» keeps the balance of the stay apart from the tourist tax paid at the property. The Payment box in Details shows Total, Collected and To collect. Details also shows the Latest activity: «Open history» leads to the full list, newest first. In Guests the boxes at the top sum up the online check-in, the police report and the expected guests. In Notes and documents you download the PDF summary, the police receipts and the fiscal documents, and read the channel notes. On a phone Message, Record payment and More stay fixed at the bottom. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
+          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; with the channel amounts beside them. «Add charge» adds an item (for example a late check-out) to what the guest has to pay, without sending a message; a charge added by hand can be removed. «Record payment» keeps the balance of the stay apart from the tourist tax paid at the property. The Payment box in Details shows Total, Collected and To collect. Details also shows the Latest activity: «Open history» leads to the full list, newest first. In Guests the boxes at the top sum up the online check-in, the police report and the expected guests. In Notes and documents you download the PDF summary, the police receipts and the fiscal documents, and read the channel notes. On a phone Message, Record payment and More stay fixed at the bottom. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking. On the phone the bar at the bottom offers the action you need: Confirm booking, Guided check-in if guest data are missing, Record payment in Charges and payments; the other actions stay in «…». Charges and payments also shows the cost of card payments. If the tourist tax is not due, the guided check-out asks for the reason.",
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
@@ -28354,7 +28384,7 @@
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
           "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open.",
-          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side (including those the guest had already sent in the check-in before asking for a person, Ticino included), add the photos received on WhatsApp or by email, write to the guest in the CasaZen chat and on WhatsApp with “Write to the guest”, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. A rejected verification can be reopened with “Reopen the verification” while the stay is active: write the reason, it goes back to “To verify” and you can decide again. Every step stays in the Register, which you can export as CSV with its integrity check.",
+          "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side (including those the guest had already sent in the check-in before asking for a person, Ticino included); the comparison table shows the data entered by the guest beside those read on the document, until you decide, add the photos received on WhatsApp or by email, write to the guest in the CasaZen chat and on WhatsApp with “Write to the guest”, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. A rejected verification can be reopened with “Reopen the verification” while the stay is active: write the reason, it goes back to “To verify” and you can decide again. Every step stays in the Register, which you can export as CSV with its integrity check.",
           "In Settings › Compliance › Tourist tax you see the rates in use for each municipality with their source and who collects on each channel. Rates cannot be edited there: if one is missing you can report it to support. Where it is not certain who collects, CasaZen asks on each booking."
         ]
       },
@@ -42247,7 +42277,20 @@
       "editField": "Edit {{field}}",
       "empty": "Not provided"
     },
-    "next": "Next"
+    "next": "Next",
+    "saveExit": "Save and exit",
+    "more": "More actions",
+    "stepDone": "Done",
+    "result": {
+      "done": "Done",
+      "working": "In progress",
+      "problem": "To check",
+      "todo": "To do",
+      "retry": "To retry",
+      "fix": "To fix",
+      "skipped": "Not needed"
+    },
+    "stepsTitle": "Steps"
   },
   "longRentPayments": {
     "title": "Condominium payments",
@@ -45463,7 +45506,10 @@
       "creditedOn": "credited on {{date}}",
       "exemptMinors_one": "minor exempt",
       "exemptMinors_other": "{{count}} minors exempt",
-      "channelAmounts": "What the channel reported"
+      "channelAmounts": "What the channel reported",
+      "cardFee": "Cost of the card payments in CasaZen",
+      "cardTitle": "Cost of the payments",
+      "cardNet": "Net collected by card"
     },
     "ownerNet": {
       "loadError": "The owner net could not be calculated.",
@@ -45699,7 +45745,8 @@
       "needsApproval": "approval required",
       "hoursBefore_one": "{{count}} hour ahead",
       "hoursBefore_other": "{{count}} hours ahead",
-      "manageCatalog": "Manage the service catalogue"
+      "manageCatalog": "Manage the service catalogue",
+      "extrasManage": "House extras · Manage"
     },
     "charges": {
       "add": "Add charge",
@@ -45862,10 +45909,8 @@
       "exit": "Exit full screen"
     },
     "drawer": {
-      "total": "Total",
       "toCollect": "To collect",
       "payout": "Expected payout from the channel {{amount}}, net of commissions ({{commission}}).",
-      "open": "Open booking",
       "message": "Message",
       "record": "Record payment",
       "move": "Move",
@@ -45877,8 +45922,6 @@
       "balanceTitle": "Balance",
       "paymentsLink": "Charges and payments",
       "guestTitle": "Guest",
-      "escPlanner": "Esc closes the panel and takes you back to the same spot in the planner.",
-      "esc": "Esc closes the panel.",
       "previous": "Previous",
       "next": "Next",
       "stayTitle": "Stay",

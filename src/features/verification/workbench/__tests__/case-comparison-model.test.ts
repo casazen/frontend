@@ -19,6 +19,15 @@ describe('comparisonRows', () => {
     expect(outcomes({ ...read, read: false })).toMatchObject({ name: 'toCheck', nationality: 'toCheck' });
   });
 
+  it('shows the values read on the document while they are kept', () => {
+    const values = { firstName: 'Greta', lastName: 'Test', birthDate: '1988-04-03', documentNumber: 'TEST4821', nationality: null, expiryDate: '2030-01-01' };
+    const rows = comparisonRows({ prefill, comparison: { ...read, values } }, '2026-12-23', 'it');
+    const shown = Object.fromEntries(rows.map((row) => [row.key, row.readValue]));
+    expect(shown).toMatchObject({ name: 'Greta Test', document: 'TEST4821' });
+    expect(shown.birth).toContain('1988');
+    expect(shown.nationality).toBeUndefined();
+  });
+
   it('marks an expired document', () => {
     expect(outcomes({ ...read, expired: true }, { expiryDate: '2020-01-01' }).expiry).toBe('expired');
   });

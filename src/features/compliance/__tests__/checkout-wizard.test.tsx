@@ -277,6 +277,7 @@ describe('CheckoutWizardPage (CO-17, A5-24)', { timeout: 30000 }, () => {
         serviceCategory: 'cleaning',
         serviceNotes: 'Cambio biancheria',
         touristTaxCollection: 'CollectedAtProperty',
+        touristTaxNotDueReason: null,
         propertyReady: true,
         propertyNotes: 'Tutto in ordine',
       }),
@@ -338,8 +339,8 @@ describe('CheckoutWizardPage (CO-17, A5-24)', { timeout: 30000 }, () => {
     renderPage();
 
     await onStep('tourist-tax');
-    const progress = screen.getByRole('list', { name: i18n.t('ui.stepper.label') });
-    expect(within(progress).getByRole('button', { name: /Soggiorno/ })).toBeInTheDocument();
+    const progress = screen.getByRole('list', { name: i18n.t('wizard.stepsTitle') });
+    expect(within(progress).getByRole('button', { name: /Riepilogo soggiorno/ })).toBeInTheDocument();
     expect(within(progress).getByRole('button', { name: /Pulizie/ })).toBeInTheDocument();
     expect(within(progress).queryByRole('button', { name: /Imposta/ })).not.toBeInTheDocument();
     expect(within(progress).queryByRole('button', { name: /Proprietà/ })).not.toBeInTheDocument();
@@ -386,6 +387,7 @@ describe('CheckoutWizardPage (CO-17, A5-24)', { timeout: 30000 }, () => {
           cleaningChoice: 'Skip',
           supplierOrgId: null,
           touristTaxCollection: 'CollectedOnline',
+          touristTaxNotDueReason: null,
           propertyReady: false,
         }),
       ),
@@ -694,8 +696,6 @@ describe('CheckoutWizardPage as a WizardShell', { timeout: 30000 }, () => {
     await onStep('stay-summary');
     expect(screen.getByRole('heading', { level: 2, name: i18n.t('compliance.checkout.steps.stay-summary.title') })).toBeInTheDocument();
     expect(screen.getByText(i18n.t('compliance.checkout.steps.stay-summary.hint'))).toBeInTheDocument();
-    expect(screen.getByTestId('checkout-step-next')).toHaveTextContent(
-      `Continua: ${i18n.t('compliance.checkout.steps.alloggiati.label')}`,
-    );
+    expect(screen.getByRole('list', { name: i18n.t('wizard.stepsTitle') })).toHaveTextContent(i18n.t('compliance.checkout.steps.alloggiati.title'));
   });
 });
