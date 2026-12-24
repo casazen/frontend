@@ -18,7 +18,7 @@ import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useRoutines } from '@/queries/routines';
 import type { BookingListItem, RoutineSimulationResult } from '@/types';
-import { actionTextKey, cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, messagesOf, NEW_MESSAGE, proposedRoutine, stepsComplete, stepsOf, trialOutcome, type AutomationKind, type CustomSteps } from './automation-model';
+import { actionTextKey, changesStay, cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, messagesOf, NEW_MESSAGE, proposedRoutine, stepsComplete, stepsOf, trialOutcome, type AutomationKind, type CustomSteps } from './automation-model';
 import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepProps } from './automation-parts';
 import { CustomFlow } from './custom-steps';
 import { deleteDraftMessages, saveDraftMessages, type DraftMessage } from './message-drafts';
@@ -199,7 +199,7 @@ export function RoutineAutomation({ kind, text: initialText = '', subjectId, sub
     const outcome = trialOutcome(result);
     if (outcome.would) {
       return outcome.cleaner ? t('automation.trial.wouldAsk', { name: outcome.cleaner })
-        : t('automation.trial.would', { action: result.actions.filter((action) => action.type !== 'Wait').map((action) => t(actionTextKey(action.type))).join(', ') });
+        : t(changesStay(result.actions) ? 'automation.trial.wouldIfAsked' : 'automation.trial.would', { action: result.actions.filter((action) => action.type !== 'Wait').map((action) => t(actionTextKey(action.type))).join(', ') });
     }
     if (!outcome.stopped) return t('automation.trial.unmatched');
     const why = simulationCodeKey(outcome.code);

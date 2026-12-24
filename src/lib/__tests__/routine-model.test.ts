@@ -6,8 +6,10 @@ import {
   CONDITION_FIELDS,
   EDITOR_EVENT_TYPES,
   actionLabelKey,
-  actionProblemKey,
   actionReasonKey,
+  actionTypesFor,
+  stayChangeLimits,
+  actionProblemKey,
   actionToDraft,
   conditionFromRules,
   draftToAction,
@@ -232,6 +234,23 @@ describe('the actions the editor lists', () => {
     expect(ACTION_TYPES.map((action) => action.type)).toContain(type);
     expect(key).toBeDefined();
     for (const lng of ['it', 'en'] as const) expect(i18n.exists(key!, { lng })).toBe(true);
+  });
+});
+
+describe('the step that changes a stay', () => {
+  it('is kept where it is and never offered', () => {
+    expect(actionTypesFor('').map(({ type }) => type)).not.toContain('ApplyStayChange');
+    expect(actionTypesFor('ApplyStayChange').map(({ type }) => type)).toContain('ApplyStayChange');
+  });
+
+  it('reads the limits as the server applies them, also from a saved routine', () => {
+    expect(stayChangeLimits({ kinds: ['Shorten', 'unknown'], maxPriceDrop: 200 })).toEqual([{ key: 'routines.stayChange.kind.Shorten' }, { key: 'routines.stayChange.drop', count: 200 }]);
+    expect(stayChangeLimits({})).toEqual([{ key: 'routines.stayChange.noDrop' }]);
+  });
+
+  it('says that a refused change waits for the host, whatever the reason', () => {
+    expect(actionReasonKey({ type: 'ApplyStayChange', outcome: 'blocked', code: 'guest_stay_change_stale' })).toBe('routines.log.code.stayChangeRefused');
+    expect(actionReasonKey({ type: 'ApplyStayChange', outcome: 'blocked', code: 'routine_stay_change_outside_limits' })).toBe('routines.log.code.stayChangeOutsideLimits');
   });
 });
 

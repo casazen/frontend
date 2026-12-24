@@ -12,6 +12,7 @@ import type {
   RoutineEventType,
   RoutineExecutionActionResult,
   RoutineExecutionResult,
+  StayChangeKind,
 } from '@/types';
 
 /**
@@ -67,10 +68,34 @@ export const ACTION_TYPES: ReadonlyArray<{ type: RoutineActionType; labelKey: st
   { type: 'SendAccessCode', labelKey: 'routines.actionTypes.sendAccessCode' },
   { type: 'RequestReview', labelKey: 'routines.actionTypes.requestReview' },
   { type: 'AddTag', labelKey: 'routines.actionTypes.addTag' },
+  { type: 'ApplyStayChange', labelKey: 'routines.actionTypes.applyStayChange' },
 ];
 
 export function actionLabelKey(type: string): string | undefined {
   return ACTION_TYPES.find((action) => action.type === type)?.labelKey;
+}
+
+/** The step that changes a stay is made in words, with its limits: the lists of the editor keep one that is there, they never offer it. */
+export function actionTypesFor(current: RoutineActionType | '') {
+  return ACTION_TYPES.filter(({ type }) => type !== 'ApplyStayChange' || type === current);
+}
+
+const STAY_CHANGE_KINDS: readonly StayChangeKind[] = ['Extend', 'Shorten', 'Move', 'Guests'];
+
+export interface StayChangeLimitText {
+  key: string;
+  count?: number;
+}
+
+/** The limits of a routine that changes stays, as the server applies them: nothing said about the price means it may not go down. */
+export function stayChangeLimits(config: { kinds?: unknown; maxExtraNights?: unknown; maxPriceDrop?: unknown }): StayChangeLimitText[] {
+  const kinds = Array.isArray(config.kinds) ? STAY_CHANGE_KINDS.filter((kind) => (config.kinds as unknown[]).includes(kind)) : [];
+  const drop = Number(config.maxPriceDrop) || 0;
+  return [
+    ...kinds.map((kind) => ({ key: `routines.stayChange.kind.${kind}` })),
+    ...(Number(config.maxExtraNights) ? [{ key: 'routines.stayChange.nights', count: Number(config.maxExtraNights) }] : []),
+    drop ? { key: 'routines.stayChange.drop', count: drop } : { key: 'routines.stayChange.noDrop' },
+  ];
 }
 
 export const MAX_ACTIONS = 10;
@@ -432,6 +457,9 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'contact_info_unavailable', labelKey: 'routines.log.code.routineContactMissing' },
   { code: 'routine_ai_condition_false', labelKey: 'routines.aiFalse' },
   { code: 'routine_ai_unavailable', labelKey: 'routines.aiUnavailable' },
+  { code: 'routine_stay_change_missing', labelKey: 'routines.log.code.stayChangeMissing' },
+  { code: 'routine_stay_change_outside_limits', labelKey: 'routines.log.code.stayChangeOutsideLimits' },
+  { code: 'routine_stay_change_closed', labelKey: 'routines.log.code.stayChangeClosed' },
   { code: 'routine_action_error', labelKey: 'routines.log.code.actionError' },
   { code: 'routine_wait_not_scheduled', labelKey: 'routines.log.code.waitNotScheduled' },
   { code: 'routine_activity_needs_booking', labelKey: 'routines.log.code.activityNeedsBooking' },
@@ -469,6 +497,7 @@ export function executionCodeKey(code: string | undefined): string | undefined {
 }
 
 const SIMULATION_CODES: Readonly<Record<string, string>> = {
+  routine_stay_change_closed: 'routines.flow.why.stayChangeClosed',
   routine_ai_subscription_required: 'routines.flow.why.aiModuleRequired',
   routine_booking_not_active: 'routines.flow.why.bookingNotActive',
   routine_cleaning_already_planned: 'routines.flow.why.cleaningAlreadyPlanned',
@@ -495,6 +524,7 @@ export function simulationCodeKey(code: string | null | undefined): string | und
 export function actionReasonKey(action: Pick<RoutineExecutionActionResult, 'type' | 'outcome' | 'code'>): string | undefined {
   const known = executionCodeKey(action.code);
   if (known) return known;
+  if (action.type === 'ApplyStayChange' && action.outcome === 'blocked') return 'routines.log.code.stayChangeRefused';
   return action.type === 'CreateCleaningRequest' && action.outcome === 'failed' ? 'routines.log.code.cleaningFailed' : undefined;
 }
 

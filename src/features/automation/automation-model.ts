@@ -123,12 +123,12 @@ export function customRoutine(steps: CustomSteps, text: string, newTemplateId?: 
   };
 }
 
-const given = (values: Record<string, string | number | null | undefined>) =>
+const given = (values: Record<string, string | number | readonly string[] | null | undefined>) =>
   Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== undefined));
 
 const configOf = (action: ProposedAction, templateId: string | undefined) =>
   action.type === 'MessageToGuest' ? { channel: 'email', ...given({ templateId }) }
-    : given({ text: action.text, dueInDays: action.dueInDays, days: action.days, hours: action.hours, tag: action.tag });
+    : given({ text: action.text, dueInDays: action.dueInDays, days: action.days, hours: action.hours, tag: action.tag, kinds: action.kinds, maxExtraNights: action.maxExtraNights, maxPriceDrop: action.maxPriceDrop });
 
 /**
  * The routine as the person read it. Without an objective, on purpose: with one the AI judges the steps again at every booking, and what was approved could not happen.
@@ -153,6 +153,8 @@ export function proposedRoutine(proposal: ProposedRoutine, templateIds: readonly
     active: false,
   };
 }
+
+export const changesStay = (actions: readonly { type: string }[]): boolean => actions.some((action) => action.type === 'ApplyStayChange');
 
 export const messagesOf = (proposal: ProposedRoutine): ProposedAction[] => proposal.actions.filter((action) => action.type === 'MessageToGuest');
 

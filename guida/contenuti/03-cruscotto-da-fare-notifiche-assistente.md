@@ -280,6 +280,14 @@ Vale quando la richiesta a parole è attiva. Senza, premi **Prepara i passi** e 
 
 Se scrivi «Ho troppe attività da fare, possiamo automatizzarne qualcuna?» vedi le attività tornate più spesso negli ultimi 30 giorni. Con **Affidala** apri l'automazione adatta; quelle con «Resta a te» non si possono affidare.
 
+**Un caso intero.** Se è attivo il cambio di soggiorno automatico, puoi descrivere tutto il caso: «Se un ospite vuole aggiungere una notte, controlla se è libera, mandagli il prezzo e quando accetta allunga il soggiorno». Funziona così:
+1. L'ospite chiede il cambio dal portale ospiti. Il portale controlla il planning e mostra il nuovo prezzo.
+2. Quando l'ospite accetta, la routine controlla di nuovo date e prezzo e cambia il soggiorno. L'ospite riceve l'e-mail e, se c'è una differenza da pagare, il link.
+3. La routine agisce solo entro i limiti che leggi nella proposta: tipo di cambio (notti in più, notti in meno, date diverse, numero di ospiti), notti in più al massimo e quanto può scendere il prezzo. Se non dici nulla sul prezzo, un soggiorno che costa meno resta a te.
+4. Fuori dai limiti, o se una notte non è più libera, la richiesta resta nella prenotazione e rispondi tu.
+
+Vale per le prenotazioni dirette confermate, prima dell'arrivo. Le prenotazioni dei portali si cambiano sul portale. Per creare, modificare o attivare questa routine serve anche il permesso di gestire i pagamenti.
+
 > **Attenzione:** una routine non può pagare i fornitori. CasaZen te lo dice e ti propone un'alternativa.
 
 ### Far chiedere a CasaZen saldi e documenti

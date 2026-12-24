@@ -13,6 +13,8 @@ import { RoutineConditionEditor, type ConditionDraft } from '@/components/routin
 import { useProperties } from '@/queries/use-properties';
 import {
   ACTION_TYPES,
+  actionTypesFor,
+  stayChangeLimits,
   MAX_ACTIONS,
   MAX_ACTIVITY_DUE_IN_DAYS,
   MAX_ACTIVITY_TEXT_LENGTH,
@@ -274,7 +276,7 @@ export function RoutineEditor({ routine, template, availability, onSave, onCance
                       data-testid={`action-type-select-${index}`}
                     >
                       {!action.type && <option value="" disabled>{t('routines.chooseAction')}</option>}
-                      {ACTION_TYPES.map(({ type, labelKey }) => {
+                      {actionTypesFor(action.type).map(({ type, labelKey }) => {
                         const cannotRun = isActionUnavailable(availability, type);
                         return (
                           <option key={type} value={type} disabled={cannotRun}>
@@ -412,6 +414,13 @@ export function RoutineEditor({ routine, template, availability, onSave, onCance
                       )}
                       {templates.map(template => <option key={template.id} value={template.id}>{template.name} ({template.language})</option>)}
                     </Select>
+                  </div>
+                )}
+
+                {action.type === 'ApplyStayChange' && (
+                  <div className="mt-3 text-sm text-muted-foreground" data-testid={`stay-change-limits-${index}`}>
+                    <ul role="list">{stayChangeLimits(action.rest).map(({ key, count }) => <li key={key}>{t(key, { count })}</li>)}</ul>
+                    <p className="mt-1">{t('routines.stayChange.edit')}</p>
                   </div>
                 )}
 

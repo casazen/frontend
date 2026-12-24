@@ -18,6 +18,7 @@ export type RoutineEventType =
   | 'PaymentSucceeded'
   | 'PaymentFailed'
   | 'ActivityCompleted'
+  | 'StayChangeRequested'
   | 'WeeklyRecurrence';
 
 export type RoutineActionType =
@@ -30,7 +31,10 @@ export type RoutineActionType =
   | 'RequestReview'
   | 'AddTag'
   | 'Wait'
-  | 'CreateCleaningRequest';
+  | 'CreateCleaningRequest'
+  | 'ApplyStayChange';
+
+export type StayChangeKind = 'Extend' | 'Shorten' | 'Move' | 'Guests';
 
 export interface RoutineEventConfig {
   days?: number;
@@ -107,6 +111,9 @@ export interface ProposedAction {
   tag: string | null;
   body: string | null;
   language: string | null;
+  kinds?: StayChangeKind[] | null;
+  maxExtraNights?: number | null;
+  maxPriceDrop?: number | null;
 }
 
 export interface ProposedRoutine {
