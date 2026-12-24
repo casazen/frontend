@@ -28,7 +28,7 @@ import {
   type PageHeaderMenuItem,
 } from './page-header-actions';
 import { PhoneTitleBar } from './phone-title-bar';
-import { isPropertiesSection } from './properties-section';
+import { isBookingFlow, isPropertiesSection } from './properties-section';
 import { usePhoneTitleBar } from './use-phone-title-bar';
 
 /** «…» as small as the buttons beside it; on a phone it goes up beside the link back, out of the card of the title. */
@@ -155,7 +155,7 @@ function StaffPhonePrimary({ action }: { action: PageHeaderAction }) {
   );
 }
 
-function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar', phoneActions }: PageHeaderProps) {
+function PageHeaderWithTrail({ title, titleAside, description: text, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar', phoneActions }: PageHeaderProps) {
   const { t } = useTranslation();
   const shell = useAppShell();
   const { pathname } = useLocation();
@@ -214,6 +214,7 @@ function PageHeaderWithTrail({ title, titleAside, description, icon: Icon, media
   }
 
   const titleInBar = phoneBar !== null;
+  const description = titleInBar && isBookingFlow(pathname) ? undefined : text;
   const hasActions = Boolean(action) || Boolean(secondary?.length) || primary !== undefined;
 
   return (

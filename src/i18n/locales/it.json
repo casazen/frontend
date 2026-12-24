@@ -4458,6 +4458,7 @@
           "dashboardPlanner": "Cruscotto: un solo elenco, «Da fare oggi», con ciò che la persona deve fare oggi: scaduto, bloccante, in scadenza oggi o un ospite che aspetta una risposta. Raccoglie il lavoro di tutte le pagine (soggiorni, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture) e ogni voce dice cosa fare, per chi, per quale soggiorno e perché; il pulsante porta il nome dell'azione e apre il punto esatto dove si fa. Sotto, le attività più avanti e «In attesa nelle altre pagine», con ogni voce di menu che ha qualcosa in attesa. Toccando una voce si apre il dettaglio con il soggiorno, cosa viene dopo e lo stato. Tessere, filtro immobile, numeri e planner non sono più nella pagina: le altre azioni sono nel menu «⋯». Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima.",
           "dashboardTodayCards": "Cruscotto: «Da fare oggi» come schede a tutta pagina. Il titolo conta le cose da fare, la prima scheda è quella da cui partire e ogni scheda ha casa, ospite, soggiorno, il pulsante che apre il punto esatto e «Dettagli». «Ordine» sceglie quali gruppi vengono prima, su tutti i dispositivi della persona; una barra conta le attività fatte oggi; chi arriva oggi e le scadenze di legge restano in cima. «Falla fare all’AI» (pulizie, risposte, routine scritta a parole) e «Automatizza» (saldi mancanti, documenti di ospiti e proprietari, invio alla Questura, senza AI) aprono una procedura già compilata, anche da «Chiedi a CasaZen»: niente parte senza una prova e la conferma. Richiede «Da fare oggi» (dashboardPlanner). Spento: l'elenco di prima.",
           "reportsSuite": "Report: un'unica sezione con dieci viste (Panoramica, Ricavi e prezzi, Occupazione, Canali, Costi e margini, Incassi, Ospiti, Operatività, Proprietari, Fisco e file) e gli stessi filtri, che restano passando da una vista all'altra. Notti e ricavi hanno un solo calcolo in tutte le viste. I vecchi indirizzi dei report portano alla vista giusta. Spento: i report di prima.",
+          "routineProposals": "Routine a parole: «Crea la tua routine» e «Chiedi a CasaZen» leggono la richiesta scritta dalla persona e propongono la routine intera con il testo del messaggio. Se manca qualcosa fanno una domanda, se non si può fare lo dicono. Mostrano anche le attività tornate più spesso negli ultimi 30 giorni. Richiede le schede di oggi, le routine e il modulo AI. Da spenta, la frase compila solo i passi degli elenchi.",
           "demoBookingSite": "Sito di prova con ospite fittizio e conferma senza pagamento.",
           "propertyStartingValues": "Impostazioni: valori predefiniti degli immobili nuovi, prezzi e regole comuni, e «Configura in blocco», che mostra l'anteprima prima di cambiare più immobili insieme. Le prenotazioni già confermate non cambiano. Spento: le tre pagine non compaiono e ogni immobile si compila da solo.",
           "bookingLabels": "Etichette delle prenotazioni: l'organizzazione le crea con nome e colore in Impostazioni, le assegna dalla scheda della prenotazione e le usa per filtrare l'elenco. Spento: nessuna etichetta, le esistenti restano salvate.",
@@ -8167,18 +8168,11 @@
       "firstName": {
         "minLength": "Il nome deve essere di almeno 2 caratteri"
       },
-      "lastName": {
-        "minLength": "Il cognome deve essere di almeno 2 caratteri"
-      },
       "email": {
         "format": "Indirizzo email non valido"
       },
       "phone": {
-        "maxLength": "Il numero di telefono può avere al massimo 20 caratteri",
-        "minLength": "Il numero di telefono deve essere di almeno 10 cifre"
-      },
-      "country": {
-        "required": "Il paese è obbligatorio"
+        "maxLength": "Il numero di telefono può avere al massimo 20 caratteri"
       },
       "propertyId": {
         "required": "Scegli l'immobile"
@@ -8315,33 +8309,10 @@
       "guest_other": "ospiti"
     },
     "form": {
-      "bookingDetails": "Dettagli prenotazione",
-      "bookingDetailsDescription": "Informazioni sulla proprieta e le date",
-      "property": "Proprieta *",
-      "selectProperty": "Seleziona una proprieta",
-      "checkInDate": "Data check-in *",
-      "checkOutDate": "Data check-out *",
-      "numberOfGuests": "Numero di ospiti *",
-      "numberOfGuestsPlaceholder": "2",
       "specialRequests": "Richieste speciali",
       "specialRequestsPlaceholder": "Eventuali richieste o necessita particolari...",
-      "guestInformation": "Informazioni ospite",
-      "guestInformationDescription": "Dettagli di contatto dell'ospite principale",
-      "firstName": "Nome *",
-      "firstNamePlaceholder": "Mario",
-      "lastName": "Cognome *",
-      "lastNamePlaceholder": "Rossi",
-      "email": "Email *",
-      "emailPlaceholder": "mario.rossi@esempio.com",
-      "phone": "Telefono *",
-      "phonePlaceholder": "+1234567890",
-      "country": "Paese *",
-      "countryPlaceholder": "Italia",
       "cancel": "Annulla",
       "saving": "Salvataggio...",
-      "update": "Aggiorna prenotazione",
-      "create": "Crea prenotazione",
-      "manualNotice": "La prenotazione viene registrata come confermata, con origine \"Manuale\": le date risultano subito occupate sul sito di prenotazione e nel calendario iCal esportato.",
       "propertiesLoading": "Caricamento immobili...",
       "propertiesLoadError": "Impossibile caricare gli immobili. Ricarica la pagina.",
       "noProperties": "Nessun immobile disponibile: crea prima un immobile.",
@@ -8415,7 +8386,8 @@
           "Airbnb": "Airbnb",
           "BookingCom": "Booking.com",
           "Other": "un altro portale"
-        }
+        },
+        "times": "Arrivo {{from}} dalle {{fromTime}}, partenza {{to}} entro le {{toTime}}."
       },
       "description": "Per una prenotazione presa per telefono o di persona: pochi passi brevi, la bozza si salva da sola.",
       "done": {
@@ -8478,14 +8450,9 @@
         "paymentOnSite": "L'ospite paga in struttura: quando incassi, segna l'incasso con «Registra incasso» nella prenotazione.",
         "paymentPortal": "Il pagamento lo incassa {{portal}}: non registrarlo anche qui.",
         "paymentTitle": "Pagamento",
-        "state": {
-          "done": "fatto",
-          "problem": "da controllare",
-          "todo": "da fare",
-          "working": "in corso"
-        },
         "title": "Prenotazione di {{name}} inserita",
-        "toList": "Tutte le prenotazioni"
+        "toList": "Tutte le prenotazioni",
+        "checkinTitle": "Check-in online"
       },
       "finish": "Crea la prenotazione",
       "guest": {
@@ -8550,7 +8517,8 @@
         "overCapacity_one": "L'immobile ospita al massimo {{count}} persona: con più ospiti la prenotazione non viene accettata.",
         "overCapacity_other": "L'immobile ospita al massimo {{count}} persone: con più ospiti la prenotazione non viene accettata.",
         "property": "Immobile",
-        "propertyPlaceholder": "Scegli l'immobile"
+        "propertyPlaceholder": "Scegli l'immobile",
+        "required": "* obbligatorio"
       },
       "steps": {
         "guest": {
@@ -8616,7 +8584,16 @@
           "title": "Cosa succede quando crei la prenotazione"
         }
       },
-      "title": "Nuova prenotazione"
+      "title": "Nuova prenotazione",
+      "aside": {
+        "title": "Riepilogo",
+        "nights_one": "{{count}} notte × {{perNight}}",
+        "nights_other": "{{count}} notti × {{perNight}}",
+        "dates_one": "{{from}} – {{to}} · {{count}} notte",
+        "dates_other": "{{from}} – {{to}} · {{count}} notti",
+        "agreed": "Il totale è quello concordato con l'ospite.",
+        "draft": "La bozza si salva da sola: puoi uscire e riprendere."
+      }
     },
     "edit": {
       "title": "Modifica prenotazione",
@@ -8636,7 +8613,8 @@
         "notAvailable": "non disponibile",
         "title": "La prenotazione è stata modificata nel tuo channel manager",
         "useChannelManager": "Usa la versione del tuo channel manager",
-        "useChannelManagerHint": "Il modulo si apre con le sue date e i suoi ospiti: salvi tu quando vuoi."
+        "useChannelManagerHint": "Il modulo si apre con le sue date e i suoi ospiti: salvi tu quando vuoi.",
+        "lodging": "Prezzo dell'alloggio"
       },
       "review": {
         "back": "Indietro",
@@ -8646,7 +8624,10 @@
         "guests": "Ospiti",
         "quoteFailed": "Non riusciamo a calcolare cosa succede ai pagamenti. Riprova.",
         "title": "Controlla prima di salvare",
-        "total": "Nuovo totale"
+        "total": "Nuovo totale",
+        "eyebrow": "Modifica · prima di salvare",
+        "before": "Prezzo prima",
+        "payments": "Cosa succede ai pagamenti"
       },
       "saved": {
         "title": "Prenotazione aggiornata."
@@ -8680,13 +8661,34 @@
           "retrying": "Riproviamo in automatico.",
           "title": "Salvata in CasaZen, non ancora nel tuo channel manager"
         },
-        "notAllowed": "Il canale non permette questa modifica: al tuo channel manager non è stato inviato nulla.",
+        "notAllowed": "Al tuo channel manager non è stato inviato nulla.",
         "pending": "Sto inviando la modifica al tuo channel manager…",
         "retry": "Riprova ora",
         "retryFailed": "Non siamo riusciti a rimandare la modifica. Riprova.",
-        "waiting": "Il tuo channel manager non ha ancora risposto: la modifica è salvata in CasaZen, ma l'invio non risulta ancora concluso."
+        "waiting": "Il tuo channel manager non ha ancora risposto: la modifica è salvata in CasaZen, ma l'invio non risulta ancora concluso.",
+        "title": "Invio al tuo channel manager",
+        "pill": {
+          "pending": "In invio",
+          "failed": "Non inviata",
+          "notAllowed": "Non permessa"
+        },
+        "notAllowedTitle": "Il canale non permette questa modifica"
       },
-      "workspaceDescription": "Aggiorna date, ospiti e note di {{name}}."
+      "workspaceDescription": "Aggiorna date, ospiti e note di {{name}}.",
+      "form": {
+        "stay": "Soggiorno",
+        "checkIn": "Arrivo",
+        "checkOut": "Partenza",
+        "adults": "Adulti",
+        "minors": "Minori",
+        "notes": "Note",
+        "save": "Salva le modifiche",
+        "was": "Era {{day}}",
+        "nightsMore_one": "+{{count}} notte",
+        "nightsMore_other": "+{{count}} notti",
+        "nightsLess_one": "−{{count}} notte",
+        "nightsLess_other": "−{{count}} notti"
+      }
     },
     "amountSource": {
       "ChannelManager": "Dal tuo channel manager",
@@ -9271,7 +9273,8 @@
           "hostName": "il tuo nome come host",
           "propertyAddress": "l'indirizzo dell'immobile",
           "propertyName": "il nome dell'immobile",
-          "reviewLink": "il link per la recensione (c'è solo per le prenotazioni fatte dal tuo sito)"
+          "reviewLink": "il link per la recensione (c'è solo per le prenotazioni fatte dal tuo sito)",
+          "guestPortalLink": "il link del portale ospiti"
         },
         "willHold": "Quando arriva il momento di inviarlo, il messaggio resta fermo finché questi dati non ci sono: il testo qui sotto non li ha ancora."
       },
@@ -9327,7 +9330,8 @@
           "hostName": "Il tuo nome",
           "propertyAddress": "Indirizzo",
           "propertyName": "Nome dell'immobile",
-          "reviewLink": "Link per la recensione"
+          "reviewLink": "Link per la recensione",
+          "guestPortalLink": "Link del portale ospiti"
         }
       },
       "edited": "Modificato",
@@ -9363,7 +9367,8 @@
       "placeholder": {
         "accessCode": "il codice d'accesso verrà aggiunto quando il messaggio parte",
         "checkInLink": "il link del check-in verrà creato quando il messaggio parte",
-        "reviewLink": "il link per la recensione verrà aggiunto quando il messaggio parte"
+        "reviewLink": "il link per la recensione verrà aggiunto quando il messaggio parte",
+        "guestPortalLink": "il link del portale ospiti verrà creato quando il messaggio parte"
       },
       "reason": {
         "bookingCancelled": "La prenotazione è stata annullata: il messaggio non parte.",
@@ -10827,7 +10832,10 @@
         "title": "Check-in registrato",
         "toBooking": "Torna alla prenotazione",
         "toCompliance": "Vai agli adempimenti",
-        "guestNotificationLink": "Apri la notifica degli ospiti"
+        "guestNotificationLink": "Apri la notifica degli ospiti",
+        "octorateTitle": "Invio al tuo channel manager",
+        "policeTitle": "Comunicazione alla Questura",
+        "policeTitleSwiss": "Notifica degli ospiti"
       },
       "exitIncomplete": "Per salvare servono i dati completi degli ospiti e il documento dell'ospite singolo o del capofamiglia. Completali e riprova.",
       "field": {
@@ -10861,7 +10869,7 @@
       "loadFailed": "Non riusciamo a caricare il check-in di questo soggiorno.",
       "loading": "Caricamento del check-in…",
       "noShow": {
-        "button": "L'ospite non è arrivato",
+        "button": "L'ospite non è arrivato…",
         "cancel": "Annulla",
         "confirm": "Segna come non arrivato",
         "consequenceLate": "Se gli ospiti arrivano più tardi, registrando l’arrivo il segno viene tolto.",
@@ -10900,7 +10908,6 @@
         "guests": "Chi soggiorna",
         "guestsValue_one": "1 ospite: {{names}}",
         "guestsValue_other": "{{count}} ospiti: {{names}}",
-        "intro": "Controlla il riepilogo: non parte nulla finché non confermi.",
         "noWarnings": "Nessun avviso",
         "octorate": "Invio al tuo channel manager",
         "route": {
@@ -10958,8 +10965,8 @@
         "documents": {
           "help": "Puoi fotografare il documento: CasaZen legge i dati e te li propone, e la foto non viene salvata. Se preferisci, scrivi i dati a mano.",
           "label": "Documenti",
-          "purpose": "Serve il documento dell'ospite singolo o del capofamiglia o capogruppo.",
-          "title": "Documenti d'identità"
+          "purpose": "Per familiari e membri del gruppo non serve.",
+          "title": "Documento dell'ospite singolo o del capofamiglia"
         },
         "guests": {
           "help": "La legge (art. 109 TULPS) chiede i dati di tutti gli ospiti, minorenni compresi. Servono per la comunicazione alla Questura e, se la prenotazione è sul tuo channel manager, per inviare gli ospiti.",
@@ -10971,7 +10978,7 @@
         "send": {
           "help": "Non parte nulla finché non premi «Conferma e invia». Ogni blocco ha «Modifica» per tornare al passo giusto.",
           "label": "Invio",
-          "purpose": "Ecco cosa succede quando confermi.",
+          "purpose": "Controlla il riepilogo: non parte nulla finché non confermi.",
           "title": "Riepilogo prima dell'invio"
         },
         "tax": {
@@ -11099,12 +11106,29 @@
           },
           "notCalculable": "In Ticino chi ha meno di 14 anni non paga la tassa di soggiorno: inserisci la data di nascita di tutti gli ospiti e la calcoliamo.",
           "channelCollectedText": "Per le prenotazioni di questo portale la tassa di soggiorno ({{total}}) la incassa il portale: non devi incassarla tu."
-        }
+        },
+        "exemptionOf": "Esenzione di {{name}}",
+        "column": {
+          "guest": "Ospite",
+          "nights": "Notti tassate",
+          "amount": "Importo"
+        },
+        "totalPerNight": "Totale · {{amount}} a persona per notte",
+        "collectorChannelHint": "Niente da incassare.",
+        "collectorHostHint": "Da incassare: {{amount}}."
       },
       "title": "Check-in degli ospiti",
       "toBooking": "Torna alla prenotazione",
       "toBookings": "Vai alle prenotazioni",
-      "guestsIntroSwiss": "Inserisci tutti gli ospiti che soggiornano: i loro dati servono per la notifica degli ospiti alla polizia del cantone."
+      "guestsIntroSwiss": "Inserisci tutti gli ospiti che soggiornano: i loro dati servono per la notifica degli ospiti alla polizia del cantone.",
+      "aside": {
+        "title": "Ospiti del soggiorno",
+        "documentReady": "documento presente",
+        "documentMissing": "documento da completare",
+        "age_one": "{{count}} anno",
+        "age_other": "{{count}} anni",
+        "complete": "dati completi"
+      }
     },
     "redesign": {
       "eyebrow": "Check-in · {{property}}",
@@ -12118,9 +12142,8 @@
       "loadErrorHint": "Verifica di essere collegato all'API locale e di avere accesso a questa prenotazione.",
       "backToBookings": "Torna alle prenotazioni",
       "guestFallback": "Ospite",
-      "title": "Check-out ospite",
-      "description": "Completa il check-out per {{guest}}",
-      "confirmDepartureLabel": "Confermo che l'ospite ha lasciato la struttura.",
+      "title": "Check-out",
+      "confirmDepartureLabel": "Confermo che gli ospiti sono partiti",
       "serviceNotes": "Note per il fornitore",
       "backToBooking": "Torna alla prenotazione",
       "complete": "Chiudi soggiorno",
@@ -12172,10 +12195,10 @@
       },
       "stay": {
         "guest": "Ospite",
-        "property": "Proprietà",
+        "property": "Immobile",
         "dates": "Soggiorno",
-        "datesValue_one": "{{from}} → {{to}} ({{count}} notte)",
-        "datesValue_other": "{{from}} → {{to}} ({{count}} notti)",
+        "datesValue_one": "{{from}} → {{to}} · {{count}} notte",
+        "datesValue_other": "{{from}} → {{to}} · {{count}} notti",
         "guests": "Ospiti",
         "guestsValue_one": "{{count}} ospite, di cui minori: {{children}}",
         "guestsValue_other": "{{count}} ospiti, di cui minori: {{children}}",
@@ -12191,7 +12214,7 @@
       },
       "cleaning": {
         "existingTitle": "Richieste già inviate per questo soggiorno",
-        "question": "Vuoi richiedere le pulizie a un fornitore?",
+        "question": "Vuoi chiedere le pulizie per questo soggiorno?",
         "request": "Sì, invia una richiesta a un fornitore",
         "skip": "No, salta questo passaggio",
         "noSuppliers": "Nessun fornitore attivo per questa categoria a {{city}}. Puoi saltare questo passaggio."
@@ -12200,20 +12223,31 @@
         "recorded": "Imposta di soggiorno registrata alla prenotazione: {{amount}}.",
         "notRecorded": "CasaZen non ha un importo dell'imposta per questo soggiorno (prenotazione da canale o comune senza tariffa): verifica l'importo con il regolamento del comune.",
         "paidOnline": "L'imposta era inclusa nel pagamento online della prenotazione.",
-        "question": "Come è stata riscossa l'imposta?",
+        "question": "Come è stata riscossa?",
         "collection": {
           "CollectedOnline": "Riscossa online, con il pagamento della prenotazione",
           "CollectedAtProperty": "Riscossa in struttura",
           "NotCollected": "Non riscossa",
           "NotDue": "Non dovuta per questo soggiorno"
         },
-        "notCollectedHint": "Un'imposta dovuta e non riscossa va gestita secondo il regolamento del comune."
+        "notCollectedHint": "Un'imposta dovuta e non riscossa va gestita secondo il regolamento del comune.",
+        "due": "Dovuta:",
+        "dueByRate": "Dovuta: {{guests}} × {{nights}} × {{rate}} =",
+        "dueGuests_one": "{{count}} ospite",
+        "dueGuests_other": "{{count}} ospiti",
+        "reason": "Motivo",
+        "reasonChoose": "Scegli il motivo",
+        "reasonHint": "Solo per «Non dovuta».",
+        "notDueReason": {
+          "MunicipalExemption": "Esenzione prevista dal regolamento comunale",
+          "BeyondMaxNights": "Soggiorno oltre il numero massimo di notti tassate"
+        }
       },
       "propertyReady": {
         "question": "La proprietà è pronta per il prossimo ospite?",
         "yes": "Sì, è pronta",
         "no": "Non ancora",
-        "notReadyHint": "Il soggiorno viene chiuso comunque: la proprietà resta nel riepilogo compliance finché non la dichiari pronta.",
+        "notReadyHint": "Con «Non ancora» il soggiorno viene chiuso comunque: la proprietà resta nel riepilogo compliance finché non la dichiari pronta.",
         "notes": "Note sulla proprietà (opzionale)"
       },
       "closed": {
@@ -28385,9 +28419,9 @@
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner routine a parole attività ricorrenti",
         "steps": [
-          "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione. Finché la routine può ancora richiederla, il Cruscotto non ti chiede di assegnare la pulizia: la voce compare se il fornitore rifiuta, se la routine non riesce o se il soggiorno è iniziato e la pulizia è ancora scoperta. Se l’AI non riesce a decidere, la richiesta di pulizia parte lo stesso. Se la routine ha mancato un soggiorno, CasaZen può inviare la richiesta al fornitore dell’immobile nei 7 giorni prima della partenza.",
+          "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione. Finché la routine può ancora richiederla, il Cruscotto non ti chiede di assegnare la pulizia: la voce compare se il fornitore rifiuta, se la routine non riesce o se il soggiorno è iniziato e la pulizia è ancora scoperta. Se l’AI non riesce a decidere, la richiesta di pulizia parte lo stesso. Se la routine ha mancato un soggiorno, CasaZen può inviare la richiesta al fornitore dell’immobile nei 7 giorni prima della partenza. Se l’orario della pulizia è già passato, usa il primo orario utile della giornata; se non c’è più tempo, la trovi nel Cruscotto.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. Sopra ogni elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri», che raccoglie gli altri filtri, le viste, le colonne e l'esportazione. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
           "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata. Gli orari già concordati e pagati restano validi anche se si disattiva la scelta dei nuovi orari.",
           "Apri «Soggiorno» nella prenotazione e consulta lo «Storico del soggiorno» per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
@@ -28398,7 +28432,7 @@
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
           "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola. Gli extra che gli ospiti possono chiedere si configurano in Impostazioni › Ospiti e soggiorno › Extra per gli ospiti.",
-          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Note e documenti (con Alloggiati Web e ISTAT) e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; accanto trovi gli Importi del canale. «Aggiungi addebito» aggiunge una voce (per esempio un late check-out) a ciò che l’ospite deve pagare, senza mandargli messaggi; un addebito aggiunto a mano si può togliere. «Registra incasso» distingue il saldo del soggiorno dalla tassa di soggiorno pagata in struttura. Il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. Dettagli mostra anche le Ultime attività: «Apri lo Storico» porta all'elenco completo, dal più recente. In Ospiti i riquadri in alto riassumono check-in online e ospiti previsti, e il link di check-in ha quattro pulsanti: Copia link, Apri il portale, Scrivi all'ospite e Genera link. In Note e documenti scarichi il riepilogo in PDF, le ricevute Alloggiati e i documenti fiscali, e segui Alloggiati Web e ISTAT. Sul telefono Messaggio, Registra incasso e Altro restano fissi in basso. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
+          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Note e documenti (con Alloggiati Web e ISTAT) e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; accanto trovi gli Importi del canale. «Aggiungi addebito» aggiunge una voce (per esempio un late check-out) a ciò che l’ospite deve pagare, senza mandargli messaggi; un addebito aggiunto a mano si può togliere. «Registra incasso» distingue il saldo del soggiorno dalla tassa di soggiorno pagata in struttura. Il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. Dettagli mostra anche le Ultime attività: «Apri lo Storico» porta all'elenco completo, dal più recente. In Ospiti i riquadri in alto riassumono check-in online e ospiti previsti, e il link di check-in ha quattro pulsanti: Copia link, Apri il portale, Scrivi all'ospite e Genera link. In Note e documenti scarichi il riepilogo in PDF, le ricevute Alloggiati e i documenti fiscali, e segui Alloggiati Web e ISTAT. Sul telefono Messaggio, Registra incasso e Altro restano fissi in basso. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda. Sul telefono la barra in basso propone l'azione che serve: Conferma prenotazione, Check-in guidato se mancano i dati degli ospiti, Registra incasso in Addebiti e pagamenti; le altre azioni restano in «…». In Addebiti e pagamenti vedi anche il costo dei pagamenti con carta. Se l'imposta non è dovuta, il check-out guidato chiede il motivo.",
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
           "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
@@ -28413,7 +28447,8 @@
           "Se le schede di «Da fare oggi» sono attive, il titolo dice quante cose hai da fare e la prima scheda è quella da cui partire. «Dettagli» apre tutto sul soggiorno. Con «Ordine» scegli quali gruppi vengono prima (vale su questo dispositivo); chi arriva oggi e le scadenze di legge restano in cima.",
           "Se le schede di «Da fare oggi» sono attive, un tocco sulla scheda apre il lavoro in un pannello, con i dati già compilati e il campo che manca in evidenza. Per ospiti e check-in puoi verificare l’identità, completare i dati, mandare il link, chiudere il soggiorno e gestire le richieste sui dati personali. Per gli adempimenti puoi comunicare gli ospiti ad Alloggiati Web, caricare ricevute e prove, inserire e restituire l’imposta di soggiorno e provare le credenziali. Per i messaggi puoi rispondere, approvare o rifiutare una bozza e decidere una richiesta. «Fatto» compare solo dopo la conferma del servizio: se il portale rifiuta, il motivo resta nel pannello con ciò che hai scritto. Se una risposta non è partita la ritrovi pronta da inviare di nuovo. «Avanti» passa all’attività successiva.",
           "Se le schede di oggi sono attive, una scheda di pulizie, soldi, immobili, canali o proprietari apre il lavoro nel Cruscotto, con i dati già inseriti e il campo mancante in evidenza. Puoi assegnare o spostare una pulizia, incassare un saldo, emettere una fattura dopo aver controllato i dati, correggere un annuncio rifiutato, sostituire un calendario iCal fermo, rinnovare un documento del proprietario o chiederglielo. I lavori dei proprietari sono di chi amministra l'organizzazione. «Apri la pagina completa» porta sempre alla pagina di prima.",
-          "Per togliere lavoro dalla lista premi «Falla fare all’AI» su una scheda, «Automatizza» in alto oppure scrivi a «Chiedi a CasaZen», per esempio «automatizza le pulizie». La procedura è già compilata: leggi che cosa farà, provala sulle ultime prenotazioni senza inviare nulla e premi «Attiva». Pulizie, risposte, richieste di prenotazione e routine scritte da te richiedono l’AI operativa; saldi mancanti, documenti di ospiti e proprietari e invio alla Questura no. CasaZen scrive una volta sola e solo a chi non ha ancora risposto; per spegnerla riapri la stessa procedura."
+          "Per togliere lavoro dalla lista premi «Falla fare all’AI» su una scheda, «Automatizza» in alto oppure scrivi a «Chiedi a CasaZen», per esempio «automatizza le pulizie». La procedura è già compilata: leggi che cosa farà, provala sulle ultime prenotazioni senza inviare nulla e premi «Attiva». Pulizie, risposte, richieste di prenotazione e routine scritte da te richiedono l’AI operativa; saldi mancanti, documenti di ospiti e proprietari e invio alla Questura no. CasaZen scrive una volta sola e solo a chi non ha ancora risposto; per spegnerla riapri la stessa procedura.",
+          "Quando la richiesta a parole è attiva, in «Crea la tua routine» o in «Chiedi a CasaZen» scrivi che cosa vuoi, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione». CasaZen propone la routine intera con il testo del messaggio, ti fa una domanda se manca qualcosa e ti dice se non si può fare. Puoi anche scrivere «Ho troppe attività da fare»: vedi quelle tornate più spesso negli ultimi 30 giorni e quali si possono affidare. Una routine non paga i fornitori."
         ]
       },
       "ical": {
@@ -28478,7 +28513,7 @@
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione.",
           "Nell’Archivio delle prove le righe Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in Svizzera, quando CasaZen segue l’obbligo del cantone, compare la riga Notifica al cantone: Apri la notifica del giorno porta alla notifica degli ospiti e la riga risulta provata solo con la ricevuta archiviata. Anche il riepilogo mensile degli adempimenti conta le notifiche svizzere ancora aperte.",
-          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati (anche quelli che l'ospite aveva già inviato nel check-in prima di chiedere una persona, Ticino compreso), aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Una verifica rifiutata si può riaprire con «Riapri la verifica» finché il soggiorno è attivo: scrivi il motivo, torna in «Da verificare» e puoi decidere di nuovo. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità.",
+          "In Adempimenti › Verifiche decidi le identità degli ospiti che aspettano una persona. Dove il banco di verifica è attivo, vedi documento e selfie affiancati (anche quelli che l'ospite aveva già inviato nel check-in prima di chiedere una persona, Ticino compreso); nella tabella di confronto trovi i dati inseriti dall'ospite accanto a quelli letti sul documento, finché non decidi, aggiungi le foto arrivate su WhatsApp o per email, scrivi all'ospite nella chat di CasaZen e su WhatsApp con «Scrivi all'ospite», approvi a mano indicando come hai verificato e i dati del documento, e mandi o mostri il codice di accesso. Una verifica per cui hai chiesto una nuova foto resta in «In attesa dell'ospite» finché non la concludi. Una verifica rifiutata si può riaprire con «Riapri la verifica» finché il soggiorno è attivo: scrivi il motivo, torna in «Da verificare» e puoi decidere di nuovo. Ogni passo resta nel Registro, che puoi esportare in CSV con il controllo di integrità.",
           "In Impostazioni › Adempimenti › Imposta di soggiorno vedi le aliquote in uso per ogni comune con la loro fonte e chi incassa su ogni canale. Le aliquote non si modificano da lì: se ne manca una puoi segnalarla all’assistenza. Dove non è certo chi incassa, CasaZen lo chiede su ogni prenotazione."
         ]
       },
@@ -33147,6 +33182,7 @@
         "cleaningNotConfigured": "Questo immobile non ha chi pulisce, o l'impostazione è spenta: nessuna pulizia creata. Impostala nella scheda dell'immobile.",
         "cleaningSetupInvalid": "L'impostazione della pulizia di questo immobile non è più valida: controllala nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningStaffNotSupported": "Per questo immobile era scelta una persona dello staff, che non è più prevista: scegli un fornitore nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningNoTimeLeft": "L’orario della pulizia era già passato e non c’era più tempo in giornata. Il soggiorno resta tra le attività da fare: scegli tu quando farla.",
         "cleaningSupplierCurrencyMismatch": "Il fornitore scelto lavora in una valuta diversa da quella dell'immobile: scegline uno che lavori nella stessa valuta, nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
@@ -33284,6 +33320,7 @@
         "cleaningNotConfigured": "Nessuna pulizia partirebbe: per questo immobile non è impostato chi pulisce, oppure l’impostazione è spenta. Impostalo nella scheda dell’immobile, in «Pulizie al check-out».",
         "cleaningSetupInvalid": "L’impostazione delle pulizie di questo immobile è incompleta: la pulizia non partirebbe. Controllala nella scheda dell’immobile.",
         "cleaningStaffNotSupported": "Per questo immobile era scelta una persona dello staff, che non è più prevista: la pulizia non partirebbe. Scegli un fornitore nella scheda dell'immobile.",
+        "cleaningNoTimeLeft": "L’orario della pulizia è già passato e oggi non c’è più tempo: la richiesta non partirebbe.",
         "cleaningSupplierCurrencyMismatch": "Il fornitore scelto lavora in una valuta diversa da quella dell'immobile: la richiesta non partirebbe. Scegline uno che lavori nella stessa valuta.",
         "supplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
@@ -42375,7 +42412,20 @@
       "editField": "Modifica {{field}}",
       "empty": "Non indicato"
     },
-    "next": "Avanti"
+    "next": "Avanti",
+    "saveExit": "Salva ed esci",
+    "more": "Altre azioni",
+    "stepDone": "Fatto",
+    "result": {
+      "done": "Fatto",
+      "working": "In corso",
+      "problem": "Da controllare",
+      "todo": "Da fare",
+      "retry": "Da riprovare",
+      "fix": "Da sistemare",
+      "skipped": "Non previsto"
+    },
+    "stepsTitle": "Passi"
   },
   "longRentPayments": {
     "title": "Spese condominiali",
@@ -45582,6 +45632,9 @@
       "exemptMinors_one": "minore esente",
       "exemptMinors_other": "{{count}} minori esenti",
       "channelAmounts": "Cosa ha comunicato il canale",
+      "cardFee": "Costo dei pagamenti con carta in CasaZen",
+      "cardTitle": "Costo dei pagamenti",
+      "cardNet": "Netto incassato con carta",
       "stayAndExtras": "Soggiorno ed extra",
       "touristTax": "Tassa di soggiorno",
       "taxToMunicipality": "da versare al Comune",
@@ -45834,7 +45887,8 @@
       "needsApproval": "approvazione richiesta",
       "hoursBefore_one": "{{count}} ora di anticipo",
       "hoursBefore_other": "{{count}} ore di anticipo",
-      "manageCatalog": "Gestisci il catalogo dei servizi"
+      "manageCatalog": "Gestisci il catalogo dei servizi",
+      "extrasManage": "Extra della casa · Gestisci"
     },
     "charges": {
       "add": "Aggiungi addebito",
@@ -46007,10 +46061,8 @@
       "exit": "Esci dallo schermo intero"
     },
     "drawer": {
-      "total": "Totale",
       "toCollect": "Da incassare",
       "payout": "Accredito atteso dal canale {{amount}} al netto delle commissioni ({{commission}}).",
-      "open": "Apri scheda",
       "message": "Messaggio",
       "record": "Registra incasso",
       "move": "Sposta",
@@ -46022,8 +46074,6 @@
       "balanceTitle": "Saldo",
       "paymentsLink": "Addebiti e pagamenti",
       "guestTitle": "Ospite",
-      "escPlanner": "Esc chiude il pannello e torna allo stesso punto del planner.",
-      "esc": "Esc chiude il pannello.",
       "previous": "Precedente",
       "next": "Successiva",
       "stayTitle": "Soggiorno",

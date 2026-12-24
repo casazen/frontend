@@ -13,12 +13,11 @@ export interface DetailTitleProps {
 
 export type DetailWidth = 'default' | 'wide';
 
-/** The panel of the planner: a named bar with the way to the page, a note at the foot and, on a phone, the actions in reach of the thumb. */
+/** The panel of the planner: a named bar with the way to the page, and, on a phone, the actions in reach of the thumb. */
 export interface DetailPanelLook {
   flag: keyof FeatureFlags;
   Name?: ComponentType<DetailTitleProps>;
   Steps?: ComponentType<DetailTitleProps>;
-  Note?: ComponentType;
   PhoneActions?: ComponentType<DetailTitleProps>;
 }
 

@@ -75,7 +75,9 @@ Dipende dal soggiorno. Nel **check-out** ti viene chiesto «Come è stata riscos
 - **Riscossa online, con il pagamento della prenotazione**: nelle prenotazioni dirette pagate tramite CasaZen l'imposta è compresa nel totale pagato (sul sito di prenotazione l'ospite vede «Tassa di soggiorno (inclusa nel totale)»).
 - **Riscossa in struttura**: l'ospite l'ha pagata da te.
 - **Non riscossa**: «Un'imposta dovuta e non riscossa va gestita secondo il regolamento del comune.»
-- **Non dovuta per questo soggiorno**.
+- **Non dovuta per questo soggiorno**: scegli anche il «Motivo», cioè un'esenzione prevista dal regolamento comunale oppure un soggiorno oltre il numero massimo di notti tassate.
+
+Sopra le risposte leggi l'imposta dovuta: con una tariffa conosciuta vedi anche il conto (ospiti per notti per tariffa).
 
 Per le prenotazioni dei portali (come Airbnb o Booking.com) CasaZen non ha un importo se il portale lo incassa o se il comune non ha tariffa: il check-out lo dice («CasaZen non ha un importo dell'imposta per questo soggiorno: verifica l'importo con il regolamento del comune») e i totali segnalano «Importo incompleto».
 
@@ -118,13 +120,13 @@ Il check-out si apre dalla prenotazione o dalla voce «Chiudi la partenza di {no
 **Non è obbligatorio e nessun passo lo blocca**, ma è il momento in cui indichi come è stata riscossa l'imposta di soggiorno, chiedi le pulizie a un fornitore e dichiari la casa pronta per il prossimo ospite. Se lo salti, queste cose restano da fare: la voce «Chiudi la partenza di {nome}» e quella della casa da dichiarare pronta restano in **Adempimenti › Da chiudere**, e può mancare l'indicazione di come è stata riscossa l'imposta di quel soggiorno.
 
 I passi:
-1. **Soggiorno**: riepilogo di ospite, immobile, date, ospiti (minori compresi), provenienza; spunta «Confermo che l'ospite ha lasciato la struttura.»; puoi scrivere «Note per il fornitore».
+1. **Soggiorno**: riepilogo di ospite, immobile, date, ospiti (minori compresi), provenienza; spunta «Confermo che gli ospiti sono partiti»; puoi scrivere «Note per il fornitore».
 2. **Alloggiati**: ti dice lo stato della comunicazione. Non blocca il check-out; se manca puoi aprire «Completa i dati degli ospiti» senza uscire.
-3. **Pulizie**: «Vuoi richiedere le pulizie a un fornitore?» con «Sì, invia una richiesta a un fornitore» o «No, salta questo passaggio». Se nel comune non ci sono fornitori attivi, puoi saltare.
+3. **Pulizie**: se hai già inviato una richiesta per questo soggiorno la vedi con il suo stato. «Vuoi chiedere le pulizie per questo soggiorno?» con «Sì, invia una richiesta a un fornitore» o «No, salta questo passaggio». Se nel comune non ci sono fornitori attivi, puoi saltare.
 4. **Imposta**: «Come è stata riscossa l'imposta?» (vedi sopra).
 5. **Proprietà pronta**: «La proprietà è pronta per il prossimo ospite?» con «Sì, è pronta» o «Non ancora» e una nota facoltativa.
 
-Alla fine premi **«Chiudi soggiorno»**: il soggiorno risulta concluso. Se rispondi «Non ancora», il soggiorno si chiude lo stesso, ma la casa resta tra gli Adempimenti finché non la dichiari pronta («Dichiara la proprietà pronta»). Con il tuo channel manager collegato il check-out è passato in automatico, ma CasaZen non mostra se è arrivato. «Salva ed esci» conserva quello che hai già risposto.
+Alla fine premi **«Chiudi soggiorno»**: il soggiorno risulta concluso e la pagina riassume com'è andata, con i collegamenti a ciò che resta da fare. Se rispondi «Non ancora», il soggiorno si chiude lo stesso, ma la casa resta tra gli Adempimenti finché non la dichiari pronta («Dichiara la proprietà pronta»). Con il tuo channel manager collegato il check-out è passato in automatico, ma CasaZen non mostra se è arrivato. «Salva ed esci» conserva quello che hai già risposto.
 
 ### Conservazione e privacy dei dati degli ospiti
 CasaZen tiene i dati degli ospiti per obbligo di legge e li cancella dopo un periodo fisso. I periodi, come li vedi nella scheda dell'ospite (scheda **Privacy**, «Conservazione per categoria di dati»):
@@ -207,7 +209,7 @@ Su attivazione.
 ### Chiudere un soggiorno con il check-out
 **Ti serve:** il permesso di modificare le prenotazioni; una prenotazione confermata o con arrivo registrato, dal giorno di arrivo in poi; sapere come è stata riscossa l'imposta di soggiorno.
 1. Apri la prenotazione da **Prenotazioni** e avvia il check-out, oppure premi «Registra partenza» sulla voce «Chiudi la partenza di {nome}» in Adempimenti.
-2. Passo **Soggiorno**: spunta «Confermo che l'ospite ha lasciato la struttura.»
+2. Passo **Soggiorno**: spunta «Confermo che gli ospiti sono partiti»
 3. Passo **Alloggiati** (per un immobile in Svizzera **Notifica ospiti**: mostra lo stato della notifica del giorno di arrivo alla polizia del cantone e non blocca il check-out): leggi lo stato; se mancano dati degli ospiti premi «Completa i dati degli ospiti».
 4. Passo **Pulizie**: scegli il fornitore e il tipo di servizio, oppure salta.
 5. Passo **Imposta**: indica come è stata riscossa.

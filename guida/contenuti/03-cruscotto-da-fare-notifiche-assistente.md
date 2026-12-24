@@ -270,6 +270,18 @@ Vale quando le schede di oggi sono attive sul Cruscotto.
 3. Premi **Provala**: vedi cosa sarebbe successo con le ultime prenotazioni. Non parte nulla.
 4. Scegli se farla lavorare davvero o tenerla in prova e premi **Attiva**.
 
+### Chiedere una routine con parole tue
+Vale quando la richiesta a parole è attiva. Senza, premi **Prepara i passi** e scegli i passi dagli elenchi.
+1. Scrivi cosa vuoi in **Crea la tua routine** o a **Chiedi a CasaZen**, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione».
+2. CasaZen ti propone la routine intera: quando parte, per quali prenotazioni, che cosa fa e il testo del messaggio. Con **Cambia il testo** lo correggi.
+3. Se manca qualcosa ti fa una domanda. Scegli una risposta o scrivila con parole tue. Per cambiare la proposta scrivi in «Vuoi cambiare qualcosa?».
+4. Se una parte non si può automatizzare la trovi in «Resta a te». Se non si può fare nulla leggi «Questo non posso farlo» e, quando c'è, quello che CasaZen può fare al suo posto.
+5. Premi **Provala**, poi **Attiva**. Il messaggio nuovo resta tra i tuoi modelli solo se attivi la routine.
+
+Se scrivi «Ho troppe attività da fare, possiamo automatizzarne qualcuna?» vedi le attività tornate più spesso negli ultimi 30 giorni. Con **Affidala** apri l'automazione adatta; quelle con «Resta a te» non si possono affidare.
+
+> **Attenzione:** una routine non può pagare i fornitori. CasaZen te lo dice e ti propone un'alternativa.
+
 ### Far chiedere a CasaZen saldi e documenti
 1. Apri **Automatizza** e scegli «Chiedi i saldi», «Ricorda i documenti» o «Rinnova i documenti».
 2. Scegli quanti giorni prima e, se serve, per quali case o proprietari. Premi **Provala**: vedi a chi avrebbe scritto e a chi no, con il motivo.
@@ -386,7 +398,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 - Il link di videochiamata deve cominciare con `https://`, non contenere spazi né password e non superare 500 caratteri.
 - Gli avvisi in primo piano compaiono uno alla volta e non durante una procedura guidata. Le scelte di rinvio oltre la scadenza non sono disponibili.
 - Le scadenze di legge nelle notifiche non si possono spegnere del tutto.
-- «Chiedi a CasaZen» salva soltanto la sezione della guida della casa che approvi; il testo che scrivi (al massimo 200 caratteri) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono.
+- «Chiedi a CasaZen» salva soltanto la sezione della guida della casa che approvi; il testo che scrivi (al massimo 200 caratteri, 500 quando puoi chiedere una routine a parole) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono. Le richieste di una routine vanno sempre al servizio AI, senza email e numeri di telefono.
 - L'assistente dei messaggi prepara **solo bozze** e la firma è lunga al massimo 300 caratteri.
 
 ## Domande frequenti

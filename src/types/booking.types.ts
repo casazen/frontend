@@ -103,6 +103,8 @@ export interface OctorateVersion {
   checkIn: string | null;
   checkOut: string | null;
   guests: number | null;
+  /** The price of the lodging alone, without cleaning and tourist tax: the only price the channel manager holds. */
+  lodging?: number | null;
 }
 
 /**

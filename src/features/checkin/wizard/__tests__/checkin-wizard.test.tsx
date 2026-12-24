@@ -687,7 +687,7 @@ describe('CheckInWizardPage', () => {
       renderWizard('?step=send');
 
       const send = await screen.findByTestId('checkin-wizard-send');
-      expect(within(send).getAllByRole('link', { name: /^Modifica/ })).toHaveLength(5);
+      expect(within(send).getAllByRole('link', { name: /^Modifica/ })).toHaveLength(4);
       expect(within(send).getByTestId('checkin-wizard-send-route')).toHaveTextContent('Il tuo channel manager');
       await waitFor(() => expect(send).toHaveTextContent(/Imposta calcolata.*4,00/));
       expect(send).not.toHaveTextContent('da incassare');

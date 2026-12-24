@@ -2,6 +2,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
+import { WizardResultRow } from '@/components/shared/wizard/wizard-result';
 import { Button } from '@/components/ui/button';
 import type { CheckInIssue, CheckInWizardState } from '@/types/checkin-wizard.types';
 import { FOCUS_PARAM, issueTarget, sortedIssues } from '../lib/checkin-wizard-model';
@@ -17,51 +18,35 @@ interface IssueListProps {
 
 function IssueList({ issues, state, tone, onFix }: IssueListProps) {
   const { t } = useTranslation();
-  const byGuest = new Map<number | null, CheckInIssue[]>();
-  for (const issue of issues) {
-    const group = byGuest.get(issue.position);
-    if (group) group.push(issue);
-    else byGuest.set(issue.position, [issue]);
-  }
-
   return (
-    <div className="space-y-4" data-testid={`checkin-wizard-issues-${tone}`}>
-      {Array.from(byGuest, ([position, group]) => {
-        const label = position === null ? t('checkin.wizard.checks.entireStay') : guestLabel(state, position, t);
-        const headingId = `checkin-issues-${tone}-${position ?? -1}`;
+    <ul role="list" className="divide-y divide-border" data-testid={`checkin-wizard-issues-${tone}`}>
+      {issues.map((issue, index) => {
+        const sentence = issueSentence(issue, state, t);
         return (
-          <section key={headingId} aria-labelledby={headingId} className="overflow-hidden rounded-2xl border bg-card">
-            <h4 id={headingId} className="break-words border-b border-border bg-muted/50 px-4 py-3 font-semibold">{label}</h4>
-            <ul className="divide-y divide-border">
-              {group.map((issue, index) => {
-                const sentence = issueSentence(issue, state, t);
-                return (
-                  <li
-                    key={`${issue.code}-${issue.field ?? 'none'}-${index}`}
-                    data-testid="checkin-wizard-issue"
-                    data-blocking={issue.blocking}
-                    className="grid min-w-0 items-center gap-x-4 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"
-                  >
-                    <span className="break-words">{sentence}</span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="link"
-                      className="min-h-11 justify-self-start px-0 text-primary-text"
-                      aria-label={t('checkin.wizard.checks.fixFor', { problem: sentence })}
-                      onClick={() => onFix(issue)}
-                      data-testid="checkin-wizard-issue-fix"
-                    >
-                      {t('checkin.wizard.checks.fix')}
-                    </Button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          <WizardResultRow
+            key={`${issue.position ?? 'stay'}-${issue.code}-${issue.field ?? 'none'}-${index}`}
+            data-testid="checkin-wizard-issue"
+            data-blocking={issue.blocking}
+            tone={tone === 'blocking' ? 'fix' : 'check'}
+            title={sentence}
+            action={
+              <Button
+                type="button"
+                size="sm"
+                variant={tone === 'blocking' ? 'ink' : 'outline'}
+                aria-label={t('checkin.wizard.checks.fixFor', { problem: sentence })}
+                onClick={() => onFix(issue)}
+                data-testid="checkin-wizard-issue-fix"
+              >
+                {t('checkin.wizard.checks.fix')}
+              </Button>
+            }
+          >
+            {issue.position === null ? t('checkin.wizard.checks.entireStay') : guestLabel(state, issue.position, t)}
+          </WizardResultRow>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
@@ -99,20 +84,20 @@ export function ChecksStep({ state }: { state: CheckInWizardState }) {
   return (
     <div className="space-y-6" data-testid="checkin-wizard-checks">
       {blocking.length > 0 && (
-        <section className="space-y-3" aria-labelledby="checkin-wizard-blocking-title">
-          <h3 id="checkin-wizard-blocking-title" className="text-base font-semibold">
+        <section className="space-y-1" aria-labelledby="checkin-wizard-blocking-title">
+          <h3 id="checkin-wizard-blocking-title" className="text-sm font-semibold">
             {t('checkin.wizard.checks.blockingTitle', { count: blocking.length })}
           </h3>
-          <p className="text-sm text-muted-foreground">{t('checkin.wizard.checks.blockingText')}</p>
+          <p className="text-[13px] text-muted-foreground">{t('checkin.wizard.checks.blockingText')}</p>
           <IssueList issues={blocking} state={state} tone="blocking" onFix={fix} />
         </section>
       )}
       {warnings.length > 0 && (
-        <section className="space-y-3" aria-labelledby="checkin-wizard-warnings-title">
-          <h3 id="checkin-wizard-warnings-title" className="text-base font-semibold">
+        <section className="space-y-1" aria-labelledby="checkin-wizard-warnings-title">
+          <h3 id="checkin-wizard-warnings-title" className="text-sm font-semibold">
             {t('checkin.wizard.checks.warningsTitle', { count: warnings.length })}
           </h3>
-          <p className="text-sm text-muted-foreground">{t('checkin.wizard.checks.warningsText')}</p>
+          <p className="text-[13px] text-muted-foreground">{t('checkin.wizard.checks.warningsText')}</p>
           <IssueList issues={warnings} state={state} tone="warning" onFix={fix} />
         </section>
       )}

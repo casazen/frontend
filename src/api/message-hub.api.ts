@@ -87,6 +87,13 @@ export const messageHubApi = {
 
   listTemplates: (signal?: AbortSignal) => ApiClient.get<HostMessageTemplate[]>('/message-templates', { activeOnly: true }, { signal }),
 
+  createTemplate: (template: Pick<HostMessageTemplate, 'name' | 'language' | 'body'>) => ApiClient.post<HostMessageTemplate>('/message-templates', template),
+
+  updateTemplate: (id: string, template: Pick<HostMessageTemplate, 'name' | 'language' | 'body'>) =>
+    ApiClient.put<HostMessageTemplate>(`/message-templates/${encodeURIComponent(id)}`, template),
+
+  deleteTemplate: (id: string) => ApiClient.delete(`/message-templates/${encodeURIComponent(id)}`),
+
   renderTemplate: (templateId: string, threadKey: string, signal?: AbortSignal) =>
     ApiClient.post<RenderedMessageTemplate>(`/message-templates/${encodeURIComponent(templateId)}/render`, { threadKey }, { signal }),
 

@@ -1,10 +1,24 @@
+import { Check, CreditCard, RefreshCw, Send, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InfoCard } from '@/components/shared/calm';
 import { RefundOutcomeMessage } from '@/features/payments/components/refund-outcome';
 import { formatCurrency } from '@/lib/utils';
 import type { BookingEditQuote, BookingEditSettlement as SavedSettlement } from '@/types';
 
 interface BookingEditSettlementProps {
   quote: BookingEditQuote;
+}
+
+const ACTION_ICON: Record<BookingEditQuote['action'], LucideIcon> = { paymentLink: Send, chargeSavedCard: CreditCard, refund: RefreshCw, none: Check };
+
+function Line({ icon: Icon, children, ...props }: { icon: LucideIcon; children: ReactNode; 'data-testid'?: string; 'data-action'?: string }) {
+  return (
+    <p className="flex items-start gap-1.5" {...props}>
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0 wrap-break-word">{children}</span>
+    </p>
+  );
 }
 
 export function BookingEditSettlement({ quote }: BookingEditSettlementProps) {
@@ -23,23 +37,23 @@ export function BookingEditSettlement({ quote }: BookingEditSettlementProps) {
           : t('booking.edit.settlement.preview.noMoney');
 
   return (
-    <div className="space-y-2 text-sm" data-testid="booking-edit-settlement">
-      <p data-testid="booking-edit-settlement-price">
+    <InfoCard divided title={t('booking.edit.review.payments')} titleAs="h3" bodyClassName="gap-2.5 text-[13px]" data-testid="booking-edit-settlement">
+      <Line icon={!priceChanges ? Check : quote.newTotal < quote.previousTotal ? TrendingDown : TrendingUp} data-testid="booking-edit-settlement-price">
         {priceChanges
           ? t('booking.edit.settlement.preview.priceChanges', { from: money(quote.previousTotal), to: money(quote.newTotal) })
           : t('booking.edit.settlement.preview.priceSame')}
-      </p>
+      </Line>
       {(quote.action !== 'none' || priceChanges) && (
-        <p data-testid="booking-edit-settlement-action" data-action={quote.action}>
+        <Line icon={ACTION_ICON[quote.action]} data-testid="booking-edit-settlement-action" data-action={quote.action}>
           {actionText}
-        </p>
+        </Line>
       )}
       {quote.offlineRefundDue > 0 && (
-        <p data-testid="booking-edit-settlement-offline">
+        <Line icon={Wallet} data-testid="booking-edit-settlement-offline">
           {t('booking.edit.settlement.preview.offlineRefundDue', { amount: money(quote.offlineRefundDue) })}
-        </p>
+        </Line>
       )}
-    </div>
+    </InfoCard>
   );
 }
 

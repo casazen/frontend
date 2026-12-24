@@ -608,7 +608,7 @@ describe('the edit of a message', () => {
     fireEvent.click(within(dialog).getByTestId('scheduled-message-variable-guest_name'));
 
     await waitFor(() => expect(field).toHaveValue('Ciao {{guest_name}}, benvenuto!'));
-    expect(within(dialog).getByRole('group', { name: 'Inserisci un dato' }).querySelectorAll('button')).toHaveLength(13);
+    expect(within(dialog).getByRole('group', { name: 'Inserisci un dato' }).querySelectorAll('button')).toHaveLength(14);
   });
 
   it('edit_ATextTheServerRefuses_IsSaidOnTheFieldTheDialogStaysOpenAndNothingIsKept', async () => {

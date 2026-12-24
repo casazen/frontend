@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { selectClassName } from '@/features/checkin/components/stay-guest-fields';
 import { propertyEditPath } from '@/features/properties/properties-paths';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
+import { cn } from '@/lib/utils';
 import {
   useRecordTouristTaxPaidAtProperty,
   useSetTouristTaxCollector,
@@ -19,6 +21,7 @@ import {
 import type { CheckInWizardState, StayTouristTax, StayTouristTaxGuest, SwissStayTouristTax, TouristTaxCollector } from '@/types/checkin-wizard.types';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
 import { exemptionOf, taxBreakdownOf, taxCurrencyOf, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
+import { GuestInitials } from './guest-initials';
 import { TaxCollection } from './tax-collection';
 import { TaxRateSubstep } from './tax-rate-substep';
 
@@ -50,10 +53,11 @@ interface TaxGuestRowProps {
   code: string;
   money: (amount: number) => string;
   busy: boolean;
+  phone: boolean;
   onChange: (code: string) => void;
 }
 
-function TaxGuestRow({ index, guest, name, tax, code, money, busy, onChange }: TaxGuestRowProps) {
+function TaxGuestRow({ index, guest, name, tax, code, money, busy, phone, onChange }: TaxGuestRowProps) {
   const { t } = useTranslation();
   const selectId = `tax-exemption-${index}`;
   const byAge = guest.exemptionKind === 'Age';
@@ -62,47 +66,51 @@ function TaxGuestRow({ index, guest, name, tax, code, money, busy, onChange }: T
   const reasons = tax.reasons;
   const knownCode = code === '' || reasons.some((reason) => reason.code === code);
 
-  return (
-    <li className="space-y-2 rounded-md border p-3" data-testid={`tax-guest-${index}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-medium">{name}</span>
-        <span className="text-sm" data-testid={`tax-guest-${index}-amount`}>
-          {guest.amount === null ? t('checkin.wizard.tax.noAmount') : money(guest.amount)}
+  const amount = guest.amount === null ? t('checkin.wizard.tax.noAmount') : money(guest.amount);
+  const exemption = byAge ? (
+    <span data-testid={`tax-guest-${index}-age`}><StatusPill>{t('checkin.wizard.tax.exemptByAge')}</StatusPill></span>
+  ) : hidden ? (
+    <span className="text-[13px]" data-testid={`tax-guest-${index}-hidden`}>{t('checkin.wizard.tax.exemptHidden')}</span>
+  ) : reasons.length === 0 ? null : (
+    <select
+      id={selectId}
+      aria-label={t('checkin.wizard.tax.exemptionOf', { name })}
+      className={cn(selectClassName, 'h-9 w-auto max-w-full max-md:h-11 max-md:w-full')}
+      value={code}
+      disabled={busy}
+      onChange={(event) => onChange(event.target.value)}
+      data-testid={selectId}
+    >
+      <option value="">{t('checkin.wizard.tax.noExemption')}</option>
+      {!knownCode && <option value={code}>{exemptionLabel(code, undefined, t)}</option>}
+      {reasons.map((reason) => (
+        <option key={reason.code} value={reason.code}>
+          {exemptionLabel(reason.code, reason.labelKey, t)}
+        </option>
+      ))}
+    </select>
+  );
+
+  if (phone) {
+    return (
+      <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3 text-sm" data-testid={`tax-guest-${index}`}>
+        <GuestInitials name={name} />
+        <span className="min-w-0">
+          <span className="block font-semibold wrap-break-word">{name}</span>
+          <span className="block text-xs text-muted-foreground">{t('checkin.wizard.tax.nights', { nights: guest.nights, taxable: guest.taxableNights })}</span>
         </span>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {t('checkin.wizard.tax.nights', { nights: guest.nights, taxable: guest.taxableNights })}
-      </p>
-      {byAge ? (
-        <p className="text-sm" data-testid={`tax-guest-${index}-age`}>
-          {t('checkin.wizard.tax.exemptByAge')}
-        </p>
-      ) : hidden ? (
-        <p className="text-sm" data-testid={`tax-guest-${index}-hidden`}>
-          {t('checkin.wizard.tax.exemptHidden')}
-        </p>
-      ) : reasons.length === 0 ? null : (
-        <div className="space-y-1">
-          <Label htmlFor={selectId}>{t('checkin.wizard.tax.exemptionLabel')}</Label>
-          <select
-            id={selectId}
-            className={`${selectClassName} h-11`}
-            value={code}
-            disabled={busy}
-            onChange={(event) => onChange(event.target.value)}
-            data-testid={selectId}
-          >
-            <option value="">{t('checkin.wizard.tax.noExemption')}</option>
-            {!knownCode && <option value={code}>{exemptionLabel(code, undefined, t)}</option>}
-            {reasons.map((reason) => (
-              <option key={reason.code} value={reason.code}>
-                {exemptionLabel(reason.code, reason.labelKey, t)}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-    </li>
+        <span className="tabular-nums" data-testid={`tax-guest-${index}-amount`}>{amount}</span>
+        {exemption && <div className="col-span-full">{exemption}</div>}
+      </li>
+    );
+  }
+  return (
+    <tr className="border-b border-muted" data-testid={`tax-guest-${index}`}>
+      <th scope="row" className="px-3 py-2.5 text-left font-semibold wrap-break-word">{name}</th>
+      <td className="px-3 py-2">{exemption}</td>
+      <td className="px-3 py-2.5 text-right tabular-nums" title={t('checkin.wizard.tax.nights', { nights: guest.nights, taxable: guest.taxableNights })}>{guest.taxableNights}</td>
+      <td className="px-3 py-2.5 text-right tabular-nums" data-testid={`tax-guest-${index}-amount`}>{amount}</td>
+    </tr>
   );
 }
 
@@ -153,6 +161,7 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
   const setCollector = useSetTouristTaxCollector(bookingId);
   const recordPaidAtProperty = useRecordTouristTaxPaidAtProperty(bookingId);
   const guests = useWatch({ control: form.control, name: 'guests' });
+  const phone = useMediaQuery(PHONE_QUERY);
   const [rateOpen, setRateOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const locale = i18n.language.startsWith('en') ? 'en-GB' : 'it-IT';
@@ -222,9 +231,23 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
   const breakdown = showAmounts ? taxBreakdownOf(tax) : null;
   const canChooseCollector = tax.collectorNeeded || tax.collectorSource === 'HostDeclared';
 
+  const rows = tax.guests.map((guest) => (
+    <TaxGuestRow
+      key={guest.position}
+      index={guest.position}
+      guest={guest}
+      name={nameOf(guest.position)}
+      tax={tax}
+      code={guests[guest.position]?.taxExemptionCode ?? ''}
+      money={money}
+      busy={busy}
+      phone={phone}
+      onChange={(code) => chooseExemption(guest.position, code)}
+    />
+  ));
+
   return (
-    <div className="space-y-5" data-testid="checkin-wizard-tax">
-      <p className="text-sm text-muted-foreground">{t('checkin.wizard.tax.intro')}</p>
+    <div className="space-y-4" data-testid="checkin-wizard-tax">
 
       {outlook === 'missingRate' && swiss && <SwissTaxGap swiss={swiss} propertyId={propertyId} />}
 
@@ -263,48 +286,34 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
         </Alert>
       )}
 
-      {canChooseCollector && (
-        <fieldset className="space-y-2" disabled={busy} data-testid="checkin-wizard-tax-collector">
-          <legend className="text-sm font-medium">{t('checkin.wizard.tax.collectorQuestion')}</legend>
-          {COLLECTORS.map((collector) => (
-            <label key={collector} className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="tax-collector"
-                className="size-4"
-                checked={tax.collector === collector}
-                onChange={() => chooseCollector(collector)}
-                data-testid={`tax-collector-${collector}`}
-              />
-              {collector === 'Channel' ? t('checkin.wizard.tax.collectorChannel') : t('checkin.wizard.tax.collectorHost')}
-            </label>
-          ))}
-        </fieldset>
-      )}
-
-      {showAmounts && (
-        <ul className="space-y-3" data-testid="checkin-wizard-tax-guests">
-          {tax.guests.map((guest) => (
-            <TaxGuestRow
-              key={guest.position}
-              index={guest.position}
-              guest={guest}
-              name={nameOf(guest.position)}
-              tax={tax}
-              code={guests[guest.position]?.taxExemptionCode ?? ''}
-              money={money}
-              busy={busy}
-              onChange={(code) => chooseExemption(guest.position, code)}
-            />
-          ))}
-        </ul>
-      )}
+      {showAmounts && (phone ? (
+        <ul className="divide-y divide-border rounded-lg border bg-card" data-testid="checkin-wizard-tax-guests">{rows}</ul>
+      ) : (
+        <table className="w-full text-sm" data-testid="checkin-wizard-tax-guests">
+          <thead>
+            <tr className="border-b bg-muted text-left text-xs">
+              <th scope="col" className="px-3 py-2.5 font-semibold">{t('checkin.wizard.tax.column.guest')}</th>
+              <th scope="col" className="px-3 py-2.5 font-semibold">{t('checkin.wizard.tax.exemptionLabel')}</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">{t('checkin.wizard.tax.column.nights')}</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">{t('checkin.wizard.tax.column.amount')}</th>
+            </tr>
+          </thead>
+          <tbody>{rows}</tbody>
+        </table>
+      ))}
 
       {breakdown && (
-        <section aria-labelledby="tax-breakdown-title" className="space-y-2" data-testid="checkin-wizard-tax-breakdown">
-          <h3 id="tax-breakdown-title" className="text-base font-semibold">
-            {t('checkin.wizard.tax.breakdownTitle')}
-          </h3>
+        <section aria-label={t('checkin.wizard.tax.breakdownTitle')} className="space-y-2" data-testid="checkin-wizard-tax-breakdown">
+          <p className="flex items-baseline justify-between gap-4 border-t border-(--stone-400) px-3 pt-3 text-sm font-bold">
+            <span>
+              {breakdown.perPersonPerNight === null
+                ? t('checkin.wizard.tax.breakdown.total')
+                : t('checkin.wizard.tax.totalPerNight', { amount: money(breakdown.perPersonPerNight) })}
+            </span>
+            <span className="tabular-nums">{breakdown.total === null ? t('checkin.wizard.tax.noAmount') : money(breakdown.total)}</span>
+          </p>
+          <details className="px-3 text-sm">
+            <summary className="min-h-8 cursor-pointer text-[13px] font-medium text-muted-foreground pointer-coarse:min-h-11">{t('checkin.wizard.tax.breakdownTitle')}</summary>
           <dl className="divide-y rounded-md border text-sm">
             <BreakdownRow label={t('checkin.wizard.tax.breakdown.nights')} value={String(breakdown.nights)} />
             <BreakdownRow label={t('checkin.wizard.tax.breakdown.guests')} value={String(breakdown.guests)} />
@@ -327,18 +336,40 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
                 }
               />
             )}
-            <BreakdownRow
-              label={t('checkin.wizard.tax.breakdown.total')}
-              value={breakdown.total === null ? t('checkin.wizard.tax.noAmount') : money(breakdown.total)}
-              strong
-            />
           </dl>
+          </details>
           {tax.rateSource === 'HostDeclared' && !rateOpen && (
             <Button type="button" size="sm" variant="ghost" onClick={() => setRateOpen(true)} data-testid="checkin-wizard-tax-edit-rate">
               {t('checkin.wizard.tax.editRate')}
             </Button>
           )}
         </section>
+      )}
+
+      {canChooseCollector && (
+        <fieldset className="space-y-2" disabled={busy} data-testid="checkin-wizard-tax-collector">
+          <legend className="pb-2 text-sm font-semibold">{t('checkin.wizard.tax.collectorQuestion')}</legend>
+          {COLLECTORS.map((collector) => (
+            <label key={collector} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-4 py-3 text-sm has-checked:border-(--ink-700) has-checked:bg-[var(--stone-50)] has-checked:ring-1 has-checked:ring-(--ink-700)">
+              <input
+                type="radio"
+                name="tax-collector"
+                className="mt-0.5 size-4 accent-(--ink-700)"
+                checked={tax.collector === collector}
+                onChange={() => chooseCollector(collector)}
+                data-testid={`tax-collector-${collector}`}
+              />
+              <span className="min-w-0">
+                <span className="block font-semibold">{collector === 'Channel' ? t('checkin.wizard.tax.collectorChannel') : t('checkin.wizard.tax.collectorHost')}</span>
+                {collector === 'Channel' ? (
+                  <span className="block text-[13px] text-muted-foreground">{t('checkin.wizard.tax.collectorChannelHint')}</span>
+                ) : tax.total != null ? (
+                  <span className="block text-[13px] text-muted-foreground">{t('checkin.wizard.tax.collectorHostHint', { amount: money(tax.total) })}</span>
+                ) : null}
+              </span>
+            </label>
+          ))}
+        </fieldset>
       )}
 
       {tax.collection && (
@@ -360,11 +391,11 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
   );
 }
 
-function BreakdownRow({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function BreakdownRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className={strong ? 'font-semibold' : 'font-medium'}>{value}</dd>
+      <dd className="font-medium">{value}</dd>
     </div>
   );
 }
