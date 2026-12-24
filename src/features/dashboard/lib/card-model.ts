@@ -18,7 +18,7 @@ const FAMILY_OF_TASK: Readonly<Record<string, WorkFamily>> = {
 
 const FAMILY_OF_ACTIVITY: Readonly<Record<string, WorkFamily>> = {
   CheckInPending: 'guests', CheckInArrivalFollowUp: 'guests', CheckInLinkToSend: 'guests', CheckOutPending: 'guests', IdentityVerification: 'guests',
-  BookingOverlap: 'guests', BookingSyncConflict: 'guests', BookingSpecialRequest: 'messages',
+  BookingOverlap: 'guests', BookingSyncConflict: 'guests', GuestDataCopyRequested: 'guests', GuestDataErasureRequested: 'guests', BookingSpecialRequest: 'messages',
   AlloggiatiDeadline: 'law', IstatDeadline: 'law', ReceiptToRetrieve: 'law', TouristTaxDeadline: 'law', PoliceNotificationDue: 'law', MunicipalityTaxRateMissing: 'law', TouristTaxRefundDue: 'money',
   MessageToApprove: 'messages', MessageToReply: 'messages', ScheduledMessageIssue: 'messages',
   CleaningDue: 'homes', CleaningDateChanged: 'homes',
@@ -26,8 +26,11 @@ const FAMILY_OF_ACTIVITY: Readonly<Record<string, WorkFamily>> = {
   OwnerStayToReview: 'owners', OwnerStaySyncFailed: 'owners', OwnerDocumentExpiring: 'owners', OwnerStatementNoticeFailed: 'owners', CompanyTenantDecision: 'owners',
 };
 
+const LAW_ACTIONS = new Set(['ActivateOctorateSend', 'RenewPoliceCredentials']);
+
 export function familyOf({ row }: Pick<WorkItem, 'row'>): WorkFamily {
   if (row.id.startsWith('message-')) return 'messages';
+  if (LAW_ACTIONS.has(row.source?.activity?.action ?? '')) return 'law';
   const task = row.stayTask ?? row.taskType;
   return (task ? FAMILY_OF_TASK[task] : undefined) ?? (row.activityType ? FAMILY_OF_ACTIVITY[row.activityType] : undefined) ?? 'listings';
 }

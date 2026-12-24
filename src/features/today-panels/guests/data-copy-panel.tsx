@@ -35,7 +35,7 @@ export default function DataCopyPanel() {
       <PanelFacts facts={[
         { label: t('panels.guests.copy.contains'), value: t('panels.guests.copy.contents') },
         { label: t('panels.guests.copy.format'), value: 'JSON' },
-        { label: t('panels.guests.copy.sendTo'), value: booking.guest.email },
+        { label: t('panels.guests.email'), value: booking.guest.email },
       ]} />
       <PanelNote>{t(downloaded ? 'panels.guests.copy.nowSend' : 'panels.guests.copy.why')}</PanelNote>
       <PanelCheck needed={!samePerson} title={t('panels.guests.copy.samePerson')} checked={samePerson} onChange={(event) => setSamePerson(event.target.checked)} />

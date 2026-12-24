@@ -4,9 +4,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MAX_SOURCE_LENGTH, type MunicipalityRateForm, type RateField } from '../use-municipality-rate-form';
 
-export function MunicipalityRateFields({ form }: { form: MunicipalityRateForm }) {
+export function MunicipalityRateFields({ form, highlightNeeded = false }: { form: MunicipalityRateForm; highlightNeeded?: boolean }) {
   const { t } = useTranslation();
   const idOf = (name: RateField) => `tax-rate-${name}`;
+  const neededOf = (name: RateField) => (highlightNeeded && !form.values[name].trim() ? '' : undefined);
   const a11yOf = (name: RateField) => ({
     id: idOf(name),
     'aria-invalid': form.errors[name] ? (true as const) : undefined,
@@ -23,7 +24,7 @@ export function MunicipalityRateFields({ form }: { form: MunicipalityRateForm })
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="space-y-2">
+      <div data-panel-needed={neededOf('rate')} className="space-y-2">
         <Label htmlFor={idOf('rate')}>{t('checkin.wizard.tax.rateForm.rate')}</Label>
         <Input
           inputMode="decimal"
@@ -34,7 +35,7 @@ export function MunicipalityRateFields({ form }: { form: MunicipalityRateForm })
         />
         <FormFieldError id={`${idOf('rate')}-error`} message={form.errors.rate} />
       </div>
-      <div className="space-y-2">
+      <div data-panel-needed={neededOf('minimumAge')} className="space-y-2">
         <Label htmlFor={idOf('minimumAge')}>{t('checkin.wizard.tax.rateForm.age')}</Label>
         <Input
           inputMode="numeric"
@@ -83,7 +84,7 @@ export function MunicipalityRateFields({ form }: { form: MunicipalityRateForm })
         <p className="text-xs text-muted-foreground">{t('checkin.wizard.tax.rateForm.seasonHint')}</p>
         <FormFieldError id={`${idOf('seasonEnd')}-error`} message={form.errors.seasonEnd} />
       </div>
-      <div className="space-y-2 sm:col-span-2">
+      <div data-panel-needed={neededOf('sourceNote')} className="space-y-2 sm:col-span-2">
         <Label htmlFor={idOf('sourceNote')}>{t('checkin.wizard.tax.rateForm.source')}</Label>
         <Input
           className="h-11"

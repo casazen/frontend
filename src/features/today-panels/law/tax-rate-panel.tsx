@@ -25,7 +25,7 @@ export default function TaxRatePanel() {
   return (
     <PanelFrame action={action} submitLabel={t('checkin.wizard.tax.rateForm.save')} onSubmit={save}>
       <p className="text-sm text-muted-foreground">{data.city ? t('checkin.wizard.tax.rateForm.introCity', { city: data.city }) : t('checkin.wizard.tax.rateForm.intro')}</p>
-      <div data-panel-start><MunicipalityRateFields form={form} /></div>
+      <MunicipalityRateFields form={form} highlightNeeded />
     </PanelFrame>
   );
 }
