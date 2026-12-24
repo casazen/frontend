@@ -246,8 +246,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent, panel =
 
       {dialog === 'markPaid' ? (
         <MarkPaidDialog
-          supplierName={request.supplierName}
-          category={getServiceCategoryLabel(request.category, t)}
+          request={request}
           isPending={markPaid.isPending}
           onCancel={() => setDialog(null)}
           onConfirm={() => markPaid.mutate(request.id, { onSuccess: () => setDialog(null) })}

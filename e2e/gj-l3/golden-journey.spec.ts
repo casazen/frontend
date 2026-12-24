@@ -293,6 +293,7 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
 
     await step('Host records settlement of the privately invited supplier', async () => {
       await host.getByTestId(`mark-paid-${ids.serviceRequestId}`).click();
+      await host.getByTestId('mark-paid-checked').click();
       await host.getByTestId('mark-paid-confirm').click();
       await expect
         .poll(async () => (await hostApi.get<ServiceRequest>(`/service-requests/${ids.serviceRequestId}`)).status, {
