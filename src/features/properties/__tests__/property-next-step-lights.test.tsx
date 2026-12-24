@@ -151,7 +151,7 @@ describe('PropertyNextStep and the compliance lights of the property', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByTestId('property-next-compliance')).toHaveAttribute(
       'href',
-      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08&upload=1`,
+      `/app/short-rent/compliance/istat?property=${PROPERTY_ID}&period=2026-08&upload=1`,
     );
   });
 

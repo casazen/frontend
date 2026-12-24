@@ -6,10 +6,11 @@ import { getProblemMessage } from '@/lib/api-errors';
 
 const CIN_KEY = 'cin';
 
-export function useCinCompliance(params?: { cinStatus?: string }) {
+export function useCinCompliance(params?: { cinStatus?: string }, enabled = true) {
   return useQuery({
     queryKey: [CIN_KEY, 'compliance', params],
     queryFn: () => CinApi.getCompliance(params),
+    enabled,
   });
 }
 

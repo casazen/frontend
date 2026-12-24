@@ -198,7 +198,7 @@ describe('Cruscotto with dashboardPlanner', () => {
     await waitFor(() => expect(screen.getAllByTestId('home-work-item')).toHaveLength(2));
     const istat = screen.getAllByTestId('home-work-item').find((item) => item.textContent?.includes('novembre 2026'))!;
     expect(istat).toHaveAttribute('data-group', 'now');
-    expect(within(istat).getByRole('link', { name: /Carica la prova/ })).toHaveAttribute('href', '/app/short-rent/alloggiati/reports?property=p1&period=2026-11&kind=IstatProof&upload=1&guide=istat');
+    expect(within(istat).getByRole('link', { name: /Carica la prova/ })).toHaveAttribute('href', '/app/short-rent/compliance/istat?property=p1&period=2026-11&upload=1&guide=istat');
     expect(screen.getByTestId('home-work-later-toggle')).toHaveTextContent('Altre 2 attività più avanti');
   });
 

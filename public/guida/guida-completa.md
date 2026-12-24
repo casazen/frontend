@@ -123,7 +123,7 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 Le voci di Affitti brevi. Le schede sono le pagine collegate che trovi in alto dentro la pagina. Non c'è una voce «Prezzi»: i prezzi si impostano dalla scheda di ogni immobile (Prezzi e tariffe). In Affitti brevi la pagina iniziale si chiama «Cruscotto» (in alcune schermate «Home»).
 Gruppo: Ogni giorno; Voce: Cruscotto; Schede in alto: Da fare, Da approvare, Verifiche
 Gruppo: Ogni giorno; Voce: Calendario; Schede in alto: –
-Gruppo: Ogni giorno; Voce: Adempimenti; Schede in alto: Alloggiati, Report Alloggiati, CIN
+Gruppo: Ogni giorno; Voce: Adempimenti; Schede in alto: Panoramica, Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale, Verifiche
 Gruppo: Ogni giorno; Voce: Prenotazioni; Schede in alto: Ospiti, Recensioni
 Gruppo: Ogni giorno; Voce: Messaggi; Schede in alto: –
 Gruppo: La tua offerta; Voce: Immobili; Schede in alto: Interventi, Attivazione
@@ -637,7 +637,7 @@ Questa possibilità c'è solo se è attiva per la tua installazione e se puoi mo
 - Aprire una pagina per nome: scrivi «apri i messaggi» o solo il nome. Trova solo le pagine che puoi aprire (permessi, piano e funzioni attive).
 - Trovare una prenotazione: scrivi «prenotazione Rossi» o il codice. Se ce n'è una sola, la apre; altrimenti ne mostra fino a sei e «Cerca nell'elenco prenotazioni».
 - Dirti le attività aperte: «cose da fare» risponde «Ci sono N attività aperte» (o «Tutto in regola. Nessuna attività aperta.»), propone le prime cinque con il pulsante per aprirle e il collegamento a Da fare.
-- Portarti alla pagina giusta: «report alloggiati» (o «ricevute alloggiati») apre Report Alloggiati, mentre «come funziona Alloggiati?» ti spiega cosa fa CasaZen e dove; «fatture di ottobre» apre Documenti fiscali già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre Routine AI (nei modelli o in creazione, secondo le parole usate).
+- Portarti alla pagina giusta: «report alloggiati» (o «ricevute alloggiati») apre l'Archivio delle prove, mentre «come funziona Alloggiati?» ti spiega cosa fa CasaZen e dove; «fatture di ottobre» apre Documenti fiscali già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre Routine AI (nei modelli o in creazione, secondo le parole usate).
 - Trovare i check-in incompleti di oggi: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Chiedi quali check-in mancano oggi») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
 - Preparare un invito: «voglio invitare Marta come manager» (anche con l'email, e con «come amministratore», «come collaboratore» o «come commercialista») apre il modulo «Invita un utente» già compilato con nome, email, ruolo e area. Se indichi un'altra organizzazione ti dice qual è quella attiva. L'invio lo confermi tu e serve poter gestire le persone.
 Cosa non fa:
@@ -3272,7 +3272,7 @@ Sezione: Adempimenti · Si trova in: Affitti brevi › Adempimenti · Per: Gesto
 
 ### In breve
 
-Quando sono presenti più stati, seleziona un conteggio per vedere solo le attività corrispondenti. Premi di nuovo lo stesso conteggio per tornare a tutte. «Prove» apre direttamente i file archiviati. Un invio in corso non equivale a una ricevuta. I collegamenti a invii e identificazione dipendono dai tuoi permessi. Adempimenti è la pagina che risponde alla domanda «sono in regola?». Mette in cima le cose con una scadenza di legge (soprattutto la comunicazione degli ospiti alla Questura, Alloggiati Web, entro 24 ore dall'arrivo), poi gli immobili da attivare e le cose da chiudere dopo un soggiorno.
+Quando sono presenti più stati, seleziona un conteggio per vedere solo le attività corrispondenti. Premi di nuovo lo stesso conteggio per tornare a tutte. Un invio in corso non equivale a una ricevuta. Le schede in alto portano a Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale e Verifiche, secondo i tuoi permessi. Adempimenti è la pagina che risponde alla domanda «sono in regola?». Mette in cima le cose con una scadenza di legge (soprattutto la comunicazione degli ospiti alla Questura, Alloggiati Web, entro 24 ore dall'arrivo), poi gli immobili da attivare e le cose da chiudere dopo un soggiorno.
 Alloggiati Web: CasaZen non avvisa la Questura da sola. Raccoglie i dati degli ospiti, controlla che siano completi, prepara il file e ti ricorda la scadenza. A trasmettere è chi hai scelto in «Chi invia»: tu, caricando il file sul portale della Questura con le tue credenziali di Alloggiati Web (CasaZen non le crea); oppure il tuo channel manager ; oppure CasaZen, ma solo dove l'invio diretto è stato attivato. Nessun pulsante «Scarica il file», «Conferma e invia» o «Segna come inviato manualmente» trasmette alla Questura (vedi «Cosa fanno davvero i pulsanti»). Per CasaZen una comunicazione è in regola solo con la ricevuta del portale.
 
 ### Funzionalità
@@ -3286,9 +3286,9 @@ Funzionalità: «Segna come inviato manualmente»; Cosa fa: Registra che hai inv
 Funzionalità: Invio tramite channel manager; Cosa fa: Gli ospiti passano al tuo channel manager , che li invia alla Questura; Dove si trova: Scelta in «Chi invia»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scegliere chi invia i dati degli ospiti
 Funzionalità: Invio diretto da CasaZen; Cosa fa: CasaZen invia con le credenziali Alloggiati Web dell'immobile; Dove si trova: Scheda immobile › «Portali istituzionali»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Su attivazione; Come si usa: Attivare l'invio diretto
 Funzionalità: Chi invia (procedura guidata); Cosa fa: Sceglie e verifica chi trasmette i dati degli ospiti; Dove si trova: Adempimenti › Alloggiati o scheda immobile; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Scegliere chi invia i dati degli ospiti
-Funzionalità: Archivio delle prove (Report Alloggiati); Cosa fa: Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno; Dove si trova: Adempimenti › Report Alloggiati; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Caricare una ricevuta o una prova
-Funzionalità: ISTAT; Cosa fa: Ti dice se l'ISTAT della tua Regione parte dal tuo channel manager o va fatto sul portale regionale, e conserva la prova; Dove si trova: Adempimenti, procedura «Chi invia», scheda immobile; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Comunicare l'ISTAT della tua Regione
-Funzionalità: ROSS1000 (Lombardia); Cosa fa: Anteprima e invio del movimento giornaliero; Dove si trova: Scheda immobile › «Portali istituzionali»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Su attivazione; Come si usa: Comunicare l'ISTAT della tua Regione
+Funzionalità: Archivio delle prove; Cosa fa: Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno; Dove si trova: Adempimenti › Alloggiati › Archivio delle prove; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Caricare una ricevuta o una prova
+Funzionalità: ISTAT; Cosa fa: Ti dice se l'ISTAT della tua Regione parte dal tuo channel manager o va fatto sul portale regionale, e conserva la prova di ogni mese; Dove si trova: Adempimenti › ISTAT, procedura «Chi invia», scheda immobile; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Comunicare l'ISTAT della tua Regione
+Funzionalità: ROSS1000 (Lombardia); Cosa fa: Anteprima e invio del movimento giornaliero; Dove si trova: Adempimenti › ISTAT, scheda immobile › «Portali istituzionali»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Su attivazione; Come si usa: Comunicare l'ISTAT della tua Regione
 Funzionalità: Attivazione dell'immobile; Cosa fa: Procedura guidata con i requisiti per rendere prenotabile la casa; Dove si trova: Scheda immobile › «Wizard attivazione»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Attivare gli adempimenti di un immobile
 Funzionalità: «Gestisci con AI»; Cosa fa: Fa al posto tuo alcune cose pratiche (chiedere i dati agli ospiti, chiudere partenze); Dove si trova: Adempimenti, pulsante in alto; Chi può usarla: chi può modificare le prenotazioni; Disponibilità: Disponibile; Come si usa: Usare «Gestisci con AI»
 Funzionalità: Avvisi sulle scadenze; Cosa fa: E-mail e notifiche prima e dopo la scadenza di Alloggiati Web; Dove si trova: Arrivano da sole; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Capire gli avvisi
@@ -3297,7 +3297,7 @@ Funzionalità: Avvisi sulle scadenze; Cosa fa: E-mail e notifiche prima e dopo l
 
 #### Cosa vedi nella pagina Adempimenti
 
-Il titolo della pagina è «Sono in regola?». Le voci sono divise in tre livelli:
+La scheda Panoramica apre la sezione. In alto i numeri di ciò che scade portano alla scheda dove si risolve: schedine da inviare, schedine rifiutate e, con il semaforo, mesi ISTAT da provare e dichiarazioni dell'imposta. «Configura» apre Impostazioni › Adempimenti e compare a chi amministra l'organizzazione. Sotto, le voci sono divise in tre livelli:
 - Scadenze di legge («Rischi una sanzione»). Alloggiati Web, i dati degli ospiti che servono per inviarlo, ISTAT, l'imposta di soggiorno di un mese, la notifica agli enti svizzeri e l'invio automatico alla Questura quando va sistemato. Questo livello è sempre in vista e il suo numero compare accanto alla voce di menu «Adempimenti». Se c'è una scadenza, la riga la dice in parole: «Entro oggi», «Entro domani», «Scaduto da 3 giorni».
 - Per iniziare a lavorare. Gli immobili da attivare (CIN, documenti, checklist di sicurezza). Finché non sono a posto, queste case non si attivano e non si possono prenotare dal tuo sito.
 - Da chiudere. La cura dei soggiorni: partenze da chiudere, case da dichiarare pronte per il prossimo ospite, identità degli ospiti da verificare.
@@ -3336,7 +3336,7 @@ Nessun pulsante di CasaZen avvisa la Questura per te, tranne l'invio diretto att
 Pulsante: «Scarica il file» (scheda «Documenti» della prenotazione); Cosa fa: Prepara il file con i dati degli ospiti, da caricare sul portale; Cosa non fa: Non invia nulla e non cambia nessuno stato
 Pulsante: «Conferma e invia» (check-in guidato, vedi Ospiti e check-in online); Cosa fa: Salva i dati confermati in CasaZen. Se il mittente è il tuo channel manager e la prenotazione è collegata, gli manda gli ospiti; Cosa non fa: Non avvisa la Questura: lo fa il tuo channel manager, con i suoi tempi. Se il mittente sei tu, non manda niente neanche al tuo channel manager
 Pulsante: «Segna come inviato manualmente»; Cosa fa: Registra che hai già caricato i dati sul portale, con la data che scegli e il tuo nome utente. Spegne gli avvisi su quel soggiorno e chiude il check-in online dell'ospite (il link non gli viene più mandato); Cosa non fa: Non trasmette nulla, non riceve la ricevuta e non rende verde la voce. Da questa schermata non si annulla
-Pulsante: «Carica la prova» (Report Alloggiati); Cosa fa: Archivia la ricevuta che hai scaricato dal portale; Cosa non fa: Non invia nulla
+Pulsante: «Carica la prova» (ISTAT e Archivio delle prove); Cosa fa: Archivia la ricevuta che hai scaricato dal portale; Cosa non fa: Non invia nulla
 Pulsante: «Gestisci con AI»; Cosa fa: Chiede i dati agli ospiti e chiude le partenze; Cosa non fa: Non invia nulla ad Alloggiati Web o all'ISTAT
 Pulsante: Check-in online dell'ospite; Cosa fa: L'ospite compila i suoi dati; Cosa non fa: Non comunica nulla alla Questura
 Per sapere se la Questura ha ricevuto i dati serve la ricevuta del portale, disponibile dal giorno dopo l'invio.
@@ -3361,10 +3361,10 @@ Quello che fa CasaZen:
 - Per ogni immobile ti dice se il tuo channel manager invia l'ISTAT della tua Regione: «copre», «non copre» oppure «da verificare». Dice «copre» o «non copre» solo quando lo staff di CasaZen ha controllato la Regione; altrimenti scrive «da verificare» e non promette niente.
 - Ti mostra il portale della Regione e la scadenza del flusso: un giorno del mese successivo, ogni giorno, oppure «da verificare». Le scadenze e i portali regionali li leggi nell'avviso ISTAT della scheda dell'immobile e nella procedura «Chi invia»: CasaZen non ne inventa.
 - Ti indica il passo successivo: collegare l'ISTAT nel pannello del tuo channel manager, aprire la guida del portale regionale, oppure chiedere aiuto all'assistenza.
-- Tra gli adempimenti compare «Carica la prova ISTAT di {mese}»: serve la prova (la ricevuta del portale) caricata nell'archivio delle prove. La voce compare solo per le Regioni di cui CasaZen conosce il giorno di scadenza e solo per i mesi con soggiorni; è verde con la prova caricata, diventa rossa dopo la scadenza se la prova manca.
+- Tra gli adempimenti compare «Carica la prova ISTAT di {mese}»: serve la prova (la ricevuta del portale), che carichi nella scheda ISTAT. La voce compare solo per le Regioni di cui CasaZen conosce il giorno di scadenza e solo per i mesi con soggiorni; è verde con la prova caricata, diventa rossa dopo la scadenza se la prova manca.
 Se non vedi la voce ISTAT non vuol dire che l'ISTAT non sia dovuto: vuol dire che CasaZen non conosce la scadenza della tua Regione. Apri la scheda dell'immobile, leggi l'avviso ISTAT e controlla sul portale della tua Regione se devi comunicare e quando. CasaZen non decide per te se sei obbligato.
 In «Chi invia» c'è anche il campo facoltativo Credenziali ISTAT (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del tuo channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
-ROSS1000 Lombardia (su attivazione): nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
+ROSS1000 Lombardia (su attivazione, per gli immobili in provincia di Como): in Adempimenti › ISTAT e nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
 
 #### «Gestisci con AI»: cosa fa e cosa non fa mai
 
@@ -3404,13 +3404,13 @@ Nota: se compare «Non riusciamo a controllare gli adempimenti», non significa 
 #### Comunicare gli ospiti alla Questura (Alloggiati Web)
 
 Ti serve: il permesso di leggere i dati degli ospiti (per scaricare il file) e quello di inviare i dati degli ospiti (per registrare l'invio); le credenziali di Alloggiati Web rilasciate dalla Questura; i dati completi di tutti gli ospiti, minori compresi, e il documento dell'ospite singolo, del capofamiglia o del capogruppo; un computer, perché il file si scarica e poi si carica sul portale (da telefono è scomodo).
-1. Apri Affitti brevi › Adempimenti › Alloggiati: l'elenco mette in cima gli errori, poi i soggiorni «Da inviare manualmente».
-2. Premi «Prepara i dati» sulla riga: si apre la prenotazione, scheda Documenti, sezione «Alloggiati Web».
+1. Apri Affitti brevi › Adempimenti › Alloggiati: le schedine da inviare sono divise per giorno di arrivo; sotto trovi quelle da correggere e quelle già inviate. I pulsanti «Da inviare», «Da correggere», «Inviate» e «Tutte» restringono l'elenco; in «Filtri» scegli immobile e periodo.
+2. Premi «Apri» sulla riga («Correggi» se è stata rifiutata): si apre la prenotazione, scheda Documenti, sezione «Alloggiati Web».
 3. Controlla le schede degli ospiti: ogni scheda mostra «Completo», «N dati mancanti» oppure «Codici da completare». Se manca qualcosa, vedi «Completare i dati degli ospiti».
 4. Premi «Scarica il file». È disponibile solo se i dati e i codici ufficiali sono completi e il soggiorno non supera 30 notti. Scaricarlo non invia nulla.
 5. Sul portale Alloggiati Web della Questura apri il menu File, scegli il file, premi «Elabora» e controlla le righe corrette, poi «Prosegui». Se usi il profilo «Gestione Appartamenti» (quello del portale per chi gestisce appartamenti), scegli prima l'appartamento sul portale. Con «Prosegui» la comunicazione è fatta: il portale accetta solo arrivi di oggi o di ieri.
 6. Torna in CasaZen e premi «Segna come inviato manualmente». Scegli la data di invio sul portale (da quella di arrivo a oggi), spunta la conferma e premi «Conferma invio». Prima di confermare la finestra ti dice che cosa succede: CasaZen smette di avvisarti su quel soggiorno e considera concluso il check-in online dell'ospite (il link non gli viene più mandato).
-7. Il giorno dopo scarica dal portale la ricevuta: è pronta dal giorno dopo l'invio e resta scaricabile per 30 giorni. Caricala in Report Alloggiati (vedi «Caricare una ricevuta o una prova»). Finché non lo fai la voce non diventa verde.
+7. Il giorno dopo scarica dal portale la ricevuta: è pronta dal giorno dopo l'invio e resta scaricabile per 30 giorni. Caricala nell'Archivio delle prove (vedi «Caricare una ricevuta o una prova»). Finché non lo fai la voce non diventa verde.
 Attenzione: premi «Segna come inviato manualmente» solo dopo aver caricato il file sul portale e controllato che le righe siano corrette. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno, considera concluso il check-in online dell'ospite (il link non gli viene più mandato) e non controlla che l'invio sia avvenuto. Da questa schermata la dichiarazione non si annulla.
 Attenzione: il file contiene i dati dei documenti: conservalo con cura ed eliminalo dopo l'invio. Il limite «oggi o ieri» vale quando carichi il file sul portale: se lo carichi prima del giorno di arrivo o dopo il giorno successivo, il portale lo rifiuta.
 
@@ -3468,7 +3468,7 @@ Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio i
 
 Ti serve: la ricevuta scaricata dal portale (PDF, JPG o PNG) e il permesso di inviare i dati degli ospiti; per le prove dell'imposta di soggiorno anche quello sui pagamenti.
 Attenzione (su attivazione): quando CasaZen ha la ricevuta di un giorno, cancella le foto dei documenti degli ospiti dei soggiorni che quella ricevuta mette in regola. Non si può annullare. I dati degli ospiti restano. Carica la ricevuta solo quando sei pronto a perdere le foto.
-1. Apri Affitti brevi › Adempimenti › Report Alloggiati («Archivio delle prove»).
+1. Apri Affitti brevi › Adempimenti › Alloggiati e premi Archivio delle prove nel riquadro «Ricevute giornaliere», dove scarichi anche le ultime ricevute.
 2. Premi «Carica una prova».
 3. In «Cosa dimostra» scegli: «Ricevuta Alloggiati Web», «Prova ISTAT», «Dichiarazione dell'imposta di soggiorno» o «Pagamento dell'imposta di soggiorno».
 4. Scegli l'immobile e il giorno (o il mese). Per una ricevuta Alloggiati vedi quanti soggiorni diventano in regola. Se usi un solo account del portale per più immobili, la ricevuta del giorno li comprende: spunta quelli che copre (tutti devono essere in Italia).
@@ -3480,10 +3480,10 @@ Nel Riepilogo le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Ital
 #### Comunicare l'ISTAT della tua Regione
 
 Ti serve: sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il tuo channel manager, se lo copre); la ricevuta del portale da caricare.
-1. Apri Adempimenti e premi «Carica la prova» sulla voce ISTAT del mese, oppure apri la scheda immobile (così leggi l'avviso anche se la voce non c'è).
-2. Leggi l'avviso: dice se il tuo channel manager invia l'ISTAT della tua Regione, qual è il portale regionale e quando scade.
+1. Apri Adempimenti › ISTAT e scegli il mese: per ogni immobile vedi se la prova è archiviata, manca o è da verificare. I mesi ancora da provare hanno un pulsante accanto al mese.
+2. Scegli l'immobile in «Filtri» o apri la sua scheda e leggi l'avviso: dice se il tuo channel manager invia l'ISTAT della tua Regione, qual è il portale regionale e quando scade.
 3. Se è coperto: collega l'ISTAT nel pannello del tuo channel manager (passo guidato). Se non lo è: apri la guida del portale regionale e fai l'invio lì.
-4. Quando hai la ricevuta, caricala in Report Alloggiati come «Prova ISTAT» (vedi sopra). CasaZen non controlla il contenuto: conta che l'hai caricata tu.
+4. Quando hai la ricevuta, premi «Carica la prova» sulla riga dell'immobile. CasaZen non controlla il contenuto: conta che l'hai caricata tu.
 
 #### Usare «Gestisci con AI»
 
@@ -3511,7 +3511,7 @@ Se resta qualcosa di consigliato (per esempio la checklist di sicurezza o i docu
 3. Dalle 00:00 del giorno di arrivo la comunicazione passa a «Da inviare manualmente» e compare tra le Scadenze di legge.
 4. Tu scarichi il file e lo carichi sul portale della Questura, entro 24 ore dall'arrivo (6 ore se il soggiorno è di una notte o meno).
 5. Registri l'invio con «Segna come inviato manualmente»: la comunicazione diventa «Inviato manualmente».
-6. Il giorno dopo scarichi la ricevuta dal portale e la carichi in Report Alloggiati: ora CasaZen ha la prova.
+6. Il giorno dopo scarichi la ricevuta dal portale e la carichi nell'Archivio delle prove: ora CasaZen ha la prova.
 
 #### Flusso: dall'arrivo alla ricevuta (con il tuo channel manager)
 
@@ -3552,7 +3552,7 @@ Le rilascia la Questura: CasaZen non le crea e non può chiederle per te. Chiedi
 
 #### Ho inviato dal portale ma la voce non diventa verde. Perché?
 
-Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in Report Alloggiati: la voce si chiude.
+Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in Archivio delle prove: la voce si chiude.
 
 #### Quanto tempo ho per comunicare gli ospiti?
 
@@ -3612,7 +3612,7 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 
 ## CIN, identificazione degli ospiti e notifiche in Svizzera
 
-Sezione: Adempimenti · Si trova in: Affitti brevi › Adempimenti › CIN, Verifiche · Impostazioni › Identificazione · Per: Gestore, Amministratore, Ospite
+Sezione: Adempimenti · Si trova in: Affitti brevi › Adempimenti › CIN, Notifica cantonale, Verifiche · Impostazioni › Identificazione · Per: Gestore, Amministratore, Ospite
 
 ### In breve
 
@@ -3629,8 +3629,8 @@ Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta, 
 Funzionalità: Banco di verifica; Cosa fa: Mostra documento e selfie affiancati, tiene la verifica aperta mentre aspetti una nuova foto, permette di aggiungere foto arrivate su WhatsApp o per email e di approvare a mano con i dati del documento; Dove si trova: Adempimenti › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Verificare un ospite a mano
 Funzionalità: Codice di accesso dopo la verifica; Cosa fa: Invia il codice per email, chat del portale o WhatsApp; se l'ospite non ha canali te lo mostra da comunicare tu; Dove si trova: Adempimenti › Verifiche, verifica approvata › «Codice di accesso»; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Dare il codice a un ospite senza email
 Funzionalità: Registro delle verifiche; Cosa fa: Elenco in ordine e concatenato di decisioni, richieste e invii del codice, con controllo di integrità ed esportazione CSV; Dove si trova: Adempimenti › Verifiche › «Registro»; Chi può usarla: chi può decidere le verifiche; Disponibilità: Su attivazione; Come si usa: Esportare il registro delle verifiche
-Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
-Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
+Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti › Notifica cantonale, Panoramica (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
+Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti › Notifica cantonale, Panoramica (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
 Funzionalità: Avvisi sulle 24 ore del Ticino; Cosa fa: E-mail e notifiche prima e dopo la scadenza; Dove si trova: Arrivano da sole; Chi può usarla: chi può inviare i dati degli ospiti; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti alla polizia del Ticino
 
 ### Come funziona
@@ -3776,7 +3776,7 @@ Una verifica approvata non si riapre. Le foto viste prima del rifiuto sono già 
 #### Notificare gli ospiti alla polizia del Ticino
 
 Ti serve: un immobile in Ticino; il permesso di leggere i dati degli ospiti (per scaricare il file) e di inviare i dati degli ospiti (per dichiarare il giorno); le tue credenziali del portale delle notifiche e l'app di autenticazione; un computer (si scarica un file e lo si carica sul portale).
-1. In Adempimenti cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia», oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica alla polizia (Ticino)», e premi «Apri la notifica dell’arrivo». Si apre la finestra «Notifica alla polizia: {immobile}».
+1. In Adempimenti › Notifica cantonale premi «Notifica gli ospiti» sull'immobile, oppure nella Panoramica cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia», oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica alla polizia (Ticino)», e premi «Apri la notifica dell’arrivo». Si apre la finestra «Notifica alla polizia: {immobile}».
 2. Se manca il numero identificativo, scrivilo in «Numero identificativo LEAR / NO-LEAR» e premi «Salva».
 3. Passo Ospiti da notificare: controlla gli arrivi del giorno. Se un ospite non è nel file perché mancano dati, premi «Completa i dati» o apri la prenotazione.
 4. Passo Scarica il file: premi «Scarica il file (CSV)» (o «Scarica in formato XML»). Per un gruppo di 6 o più premi anche «Scarica la scheda del gruppo di {nome}».
@@ -3898,9 +3898,9 @@ Funzionalità: Calcolo dell'imposta; Cosa fa: Calcola l'imposta del soggiorno no
 Funzionalità: Tariffa nell'attivazione; Cosa fa: Mostra tariffa, notti tassate al massimo, esenzione per età, data di inizio, fonte; Dove si trova: Passo «Imposta di soggiorno» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Capire come CasaZen calcola l'imposta
 Funzionalità: Tariffa inserita da te; Cosa fa: Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola; Dove si trova: Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile (solo immobili in Italia); Come si usa: Inserire la tariffa del tuo comune
 Funzionalità: Tassa di soggiorno in Svizzera; Cosa fa: Calcola la tassa in franchi con le regole del cantone, ospite per ospite, e la mette nel prezzo delle prenotazioni; Dove si trova: Check-in guidato › passo «Imposta di soggiorno»; passo «Imposta di soggiorno» dell'attivazione; prezzo sul sito di prenotazione e in «Nuova prenotazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile per i cantoni che CasaZen conosce (per ora il Ticino); Come si usa: Controllare la tassa di un soggiorno in Svizzera
-Funzionalità: Imposta dovuta e versata; Cosa fa: Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute; Dove si trova: Report › Imposta di soggiorno; Chi può usarla: gestore, amministratore, commercialista; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
-Funzionalità: «Registra versamento»; Cosa fa: Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla); Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può modificare i pagamenti; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
-Funzionalità: «Scarica CSV»; Cosa fa: File del riepilogo per il periodo; Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può leggere i pagamenti; Disponibilità: Disponibile; Come si usa: Scaricare il riepilogo dell'imposta
+Funzionalità: Imposta dovuta e versata; Cosa fa: Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute; Dove si trova: Adempimenti › Imposta di soggiorno; Chi può usarla: gestore, amministratore, commercialista; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
+Funzionalità: «Registra versamento»; Cosa fa: Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla); Dove si trova: Adempimenti › Imposta di soggiorno; Chi può usarla: chi può modificare i pagamenti; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
+Funzionalità: «Scarica CSV»; Cosa fa: File del riepilogo per il periodo; Dove si trova: Adempimenti › Imposta di soggiorno; Chi può usarla: chi può leggere i pagamenti; Disponibilità: Disponibile; Come si usa: Scaricare il riepilogo dell'imposta
 Funzionalità: Imposta di soggiorno: fine anno; Cosa fa: Dichiarazione ai comuni, conto dell'agente, conteggio notti del Ticino, in CSV o Excel; Dove si trova: Report › Imposta di soggiorno › fine anno; Chi può usarla: chi può leggere i pagamenti, con accesso a tutti gli immobili; Disponibilità: Su attivazione; Come si usa: Preparare i file di fine anno
 Funzionalità: Pagamento online dell'imposta; Cosa fa: L'ospite paga l'imposta durante il check-in; Dove si trova: Check-in online dell'ospite; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Capire come viene incassata l'imposta
 Funzionalità: Documenti; Cosa fa: Elenco unico dei documenti che puoi leggere, con ricerca e filtri; Dove si trova: Affitti brevi › Incassi › Documenti; Chi può usarla: chi può leggere gli immobili; Disponibilità: Disponibile; Come si usa: Cercare e scaricare un documento
@@ -3955,11 +3955,11 @@ Pagamento online dell'imposta durante il check-in (su attivazione, Cosa signific
 
 #### Come viene rendicontata
 
-La pagina Imposta di soggiorno: dovuta e versata mette insieme, per ogni comune e periodo:
+La pagina Adempimenti › Imposta di soggiorno mette insieme, per ogni comune e periodo:
 - Dovuta: l'imposta registrata sui soggiorni con check-in nel periodo;
 - Versata: i versamenti che hai registrato con periodo compreso nel periodo;
 - Saldo: la differenza dei due totali. Lo stato di ogni comune è «Da versare», «Versata», «Versata in più» o «Nessun importo registrato».
-Il periodo si sceglie tra i periodi proposti o con date a scelta, al massimo un anno. Contano solo gli immobili in Italia. I soggiorni senza imposta registrata non sono contati come zero: sono segnalati («N soggiorni non hanno l'imposta registrata: l'importo dovuto può essere incompleto»). Un versamento è una tua dichiarazione, non un movimento bancario: più versamenti per lo stesso comune e periodo sono rate. Se il tuo accesso copre solo alcuni immobili, vedi l'imposta dovuta su quelli ma non i versamenti, che appartengono a tutta l'organizzazione.
+Il periodo si sceglie in «Filtri», tra i periodi proposti o con date a scelta, al massimo un anno. Contano solo gli immobili in Italia. I soggiorni senza imposta registrata non sono contati come zero: sono segnalati («N soggiorni non hanno l'imposta registrata: l'importo dovuto può essere incompleto»). Un versamento è una tua dichiarazione, non un movimento bancario: più versamenti per lo stesso comune e periodo sono rate. Se il tuo accesso copre solo alcuni immobili, vedi l'imposta dovuta su quelli ma non i versamenti, che appartengono a tutta l'organizzazione.
 Nella scheda dell'immobile, scheda Documenti e adempimenti, riquadro Imposta di soggiorno, trovi il collegamento al rendiconto per comune («Apri il rendiconto per Comune»). Per Como la dichiarazione mensile si fa su StayTour (il portale del comune) con SPID o CIE, cioè con l'identità digitale o la carta d'identità elettronica («Accedi a StayTour Como»), usando il rendiconto per controllare gli importi: CasaZen non la invia. Per gli altri comuni il riquadro rimanda alla procedura prevista dal comune.
 Il riepilogo Dichiarazione mensile · Como, nello stesso riquadro, conta per il mese scelto gli ospiti imponibili, i pernottamenti imponibili e l'imposta a carico del gestore dei soggiorni con uscita nel mese e imposta confermata. Prima di dichiarare su StayTour controlla le causali di esenzione. I soggiorni «da riconciliare» (data di uscita mancante o diversa da quella usata per il calcolo) e quelli «da completare o riconfermare» (dati mancanti o da riconfermare) restano fuori dai totali finché non li sistemi. «Imposta riscossa dal portale» dice per quanti soggiorni l'imposta l'ha già riscossa il portale di prenotazione: controlla sugli estratti degli intermediari tutte le riscossioni del mese, anche quelle dei soggiorni con uscita in altri mesi. «Archivia la conferma di StayTour» salva la conferma nell'archivio e «Consulta le conferme del mese» la ritrova.
 Scadenze. CasaZen non conosce la scadenza della dichiarazione e del versamento del tuo comune e non la inventa: la trovi nel regolamento o sul sito del comune. In Adempimenti le voci «Dichiara e paga l'imposta di soggiorno di {mese}» compaiono quando il mese è finito e ci sono soggiorni con imposta. Con il semaforo la voce è «Da fare» finché non carichi né la dichiarazione né la ricevuta del pagamento, «In corso» con una sola delle due, «In regola» con tutte e due. Il pulsante ti porta all'archivio delle prove, già filtrato sul mese, per caricare la dichiarazione o il pagamento.
@@ -4033,8 +4033,8 @@ Nota: «Inserisci l'imposta del tuo comune» per un immobile in Svizzera non c'�
 #### Registrare un versamento al comune
 
 Ti serve: il permesso di modificare i pagamenti e l'accesso a tutti gli immobili; la ricevuta del versamento (PDF, JPEG o PNG, fino a 10 MB) se vuoi allegarla. Questo pulsante non paga nulla: annota in CasaZen che hai già versato tu al comune, fuori da CasaZen.
-1. Apri il report Imposta di soggiorno: dovuta e versata (dal rendiconto della scheda dell'immobile oppure dalla sezione Report).
-2. Scegli il periodo.
+1. Apri Affitti brevi › Adempimenti › Imposta di soggiorno (la trovi anche in Report e nella scheda dell'immobile).
+2. Scegli il periodo in «Filtri».
 3. Sulla riga del comune premi «Registra versamento».
 4. Compila «Importo versato (€)» (con virgola o punto, per esempio 125,50), «Data del versamento» (non nel futuro), «Periodo pagato, dal» e «al» (massimo un anno), e se vuoi «Riferimento», «Note» e «Ricevuta» (PDF, JPEG o PNG, fino a 10 MB).
 5. Premi «Registra versamento». Compare «Versamento registrato.» e il saldo si aggiorna.
@@ -4042,14 +4042,14 @@ Per correggere un errore premi «Elimina» sul versamento: elimini anche la rice
 
 #### Scaricare il riepilogo dell'imposta
 
-1. Apri Imposta di soggiorno: dovuta e versata.
-2. Scegli il periodo.
+1. Apri Adempimenti › Imposta di soggiorno.
+2. Scegli il periodo in «Filtri».
 3. Premi «Scarica CSV». Nel file i comuni con soggiorni senza importo hanno la nota «Importo incompleto».
 
 #### Preparare i file di fine anno
 
 Su attivazione.
-1. Apri Imposta di soggiorno: fine anno.
+1. Apri Affitti brevi › Adempimenti › Imposta di soggiorno e premi «Prepara i file di fine anno».
 2. In «Anno» scegli l'anno.
 3. Leggi le cifre di ogni sezione.
 4. In «File da consegnare» premi «Scarica CSV» o «Scarica Excel» per la dichiarazione ai comuni, il conto dell'agente o il conteggio delle notti del Ticino.
@@ -4093,7 +4093,7 @@ Se non hai risposto a un passo obbligatorio compare un avviso (per esempio «Con
 1. Prenotazione (diretta, inserita da te o da un portale): CasaZen calcola l'imposta o segnala che manca la tariffa (in quel caso la inserisci tu, vedi «Inserire la tariffa del tuo comune»).
 2. Check-in (Ospiti e check-in online): l'ospite indica età dei minori e, dove attivo, paga l'imposta online.
 3. Check-out: indichi come è stata riscossa.
-4. Ogni mese o periodo apri Imposta di soggiorno: dovuta e versata e controlli «Dovuta».
+4. Ogni mese o periodo apri Adempimenti › Imposta di soggiorno e controlli «Dovuta».
 5. Fai il versamento o la dichiarazione al comune (per Como su StayTour), poi premi «Registra versamento» con la ricevuta.
 6. A fine anno, se attivo, scarichi i file della pagina di fine anno e li consegni.
 

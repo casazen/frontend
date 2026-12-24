@@ -21608,7 +21608,6 @@
     "marketplace": "Marketplace",
     "calendar": "Calendar",
     "alloggiati": "Alloggiati",
-    "alloggiatiReports": "Alloggiati reports",
     "cin": "CIN",
     "identification": "Identification",
     "fiscal": "Fiscal regime",
@@ -21761,7 +21760,13 @@
       "longRentRequests_one": "{{count}} request waiting for you",
       "longRentRequests_other": "{{count}} requests waiting for you",
       "supplierDisputes_one": "{{count}} dispute to answer",
-      "supplierDisputes_other": "{{count}} disputes to answer"
+      "supplierDisputes_other": "{{count}} disputes to answer",
+      "alloggiati_one": "{{count}} police report to handle",
+      "alloggiati_other": "{{count}} police reports to handle",
+      "istat_one": "{{count}} ISTAT report to prove",
+      "istat_other": "{{count}} ISTAT reports to prove",
+      "cin_one": "{{count}} CIN to fix",
+      "cin_other": "{{count}} CINs to fix"
     },
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
@@ -21813,7 +21818,12 @@
     "propertyBalances": "Balance per property",
     "supplierDisputes": "Disputes",
     "adminServicePayments": "Payments",
-    "searchStaff": "Search the staff console"
+    "searchStaff": "Search the staff console",
+    "complianceOverview": "Overview",
+    "istat": "ISTAT",
+    "touristTax": "Tourist tax",
+    "complianceProofs": "Proof archive",
+    "cantonalNotification": "Cantonal notification"
   },
   "notFound": {
     "title": "Page not found",
@@ -28336,10 +28346,11 @@
         "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs verifications selfie document register access code",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use your channel manager, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
-          "When several statuses appear in Compliance, select a count to show just those rows. Open Tourist tax to see municipalities with a balance due first and download available receipts.",
-          "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
+          "When several statuses appear in Compliance, select a count to show just those rows. The tabs at the top lead to Alloggiati, ISTAT, Tourist tax, CIN, Cantonal notification and Verifications. Open Tourist tax to see municipalities with a balance due first and download available receipts.",
+          "Check required guest details and deadlines in the Alloggiati tab for each stay: reports to send are grouped by arrival day, with statuses and filters on one line. On the side you download the latest receipts and open the Proof archive. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there. If automatic tasks are on, save the Alloggiati Web credentials once in the police and ISTAT sending settings of the property: every morning CasaZen looks for the receipts of the arrival days and archives them, whoever sent the guests. Communications sent by your channel manager or by CasaZen are under «CasaZen takes care of it» and ask for nothing. We tell you if the credentials are refused, if a send fails or if the receipt cannot be found after 5 days. The receipt of the day does not list the guests and by itself does not prove a single stay.",
+          "In Compliance › ISTAT choose the month and check, property by property, whether the proof of submission is archived, missing or to verify. Upload proof archives the receipt of the regional portal. For properties in the province of Como you prepare the daily ROSS1000 report here; CasaZen sends it only where direct submission is active.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
@@ -46756,5 +46767,103 @@
     "assignError": "The labels could not be updated.",
     "manage": "Manage the labels",
     "all": "All labels"
+  },
+  "complianceSection": {
+    "description": "Police, ISTAT, tourist tax and CIN for every property.",
+    "configure": "Configure",
+    "configureSubject": "Configure: {{subject}}",
+    "tiles": {
+      "label": "Compliance deadlines",
+      "toSend": "Police reports to send",
+      "rejected": "Rejected police reports",
+      "istat": "ISTAT months to prove",
+      "touristTax": "Tax declarations"
+    }
+  },
+  "alloggiatiPage": {
+    "description": "The reports for the State Police, within 24 hours of arrival.",
+    "side": "Receipts and portal",
+    "views": {
+      "toSend": "To send",
+      "rejected": "To fix",
+      "sent": "Sent",
+      "all": "All"
+    },
+    "columns": {
+      "guests": "Guests",
+      "property": "Property",
+      "status": "Status"
+    },
+    "filters": {
+      "from": "Arrival from",
+      "to": "Arrival to"
+    },
+    "arrivals": {
+      "today": "Today’s arrivals, {{date}}",
+      "tomorrow": "Tomorrow’s arrivals, {{date}}",
+      "day": "Arrivals on {{date}}"
+    },
+    "others": "To fix and already sent",
+    "open": "Open",
+    "fix": "Fix",
+    "empty": {
+      "title": "No police report to send",
+      "description": "Reports appear here with the next arrivals.",
+      "filtered": "No police report matches these filters",
+      "filteredHint": "Change status, property or period."
+    },
+    "receipts": {
+      "title": "Daily receipts",
+      "empty": "No receipt has been archived yet.",
+      "of": "Receipt of {{date}}",
+      "download": "Download the receipt of {{date}}, {{property}}"
+    },
+    "portal": {
+      "title": "Portal connection",
+      "description": "The portal user, password and key can only be changed in Settings and are never shown again."
+    }
+  },
+  "istatPage": {
+    "description": "Arrival and stay statistics, month by month, with the proof of every submission.",
+    "month": "Month",
+    "pendingMonths": "Months to prove",
+    "toProve": "To prove: {{month}}",
+    "loadError": "Unable to load the ISTAT submissions.",
+    "tableLabel": "ISTAT, {{month}}",
+    "download": "Download proof",
+    "downloadOf": "Download proof: {{property}}",
+    "uploadOf": "Upload proof: {{property}}",
+    "daily": "Daily submission to ROSS1000",
+    "dailyProperty": "Property to submit to ROSS1000",
+    "state": {
+      "proven": "Proof archived",
+      "toVerify": "To verify",
+      "missing": "Proof missing",
+      "open": "Month in progress",
+      "notApplicable": "Not due",
+      "noProof": "No proof uploaded"
+    },
+    "done": {
+      "title": "All sent",
+      "description": "The statistics of the month are up to date."
+    },
+    "empty": {
+      "title": "No property with ISTAT submissions",
+      "description": "Short-let properties in Italy appear here."
+    },
+    "sender": {
+      "title": "Who submits",
+      "description": "Where direct submission is active, CasaZen sends the data to the portal. For the other properties you submit on the regional portal and upload the proof here."
+    }
+  },
+  "cantonalPage": {
+    "description": "The guests of your properties in Switzerland, to be notified to the cantonal authority.",
+    "open": "Notify guests",
+    "days": "Arrivals to notify: {{days}}",
+    "loadError": "Unable to load the properties.",
+    "empty": {
+      "title": "No property in Switzerland",
+      "description": "The cantonal notification only concerns properties in Switzerland."
+    }
   }
 }

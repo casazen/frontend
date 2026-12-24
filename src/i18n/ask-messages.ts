@@ -122,9 +122,14 @@ export const askMessages = {
         subject: 'i calendari iCal',
       },
       alloggiati: {
-        answer: 'La comunicazione degli ospiti alla Questura (Alloggiati Web) va fatta entro 24 ore dall’arrivo. CasaZen raccoglie i dati dal check-in online, prepara il file e ti ricorda la scadenza; la trasmette chi hai scelto in «Chi invia». Sei in regola solo con la ricevuta del portale, che trovi in «Report Alloggiati». Per l’ISTAT CasaZen ti indica portale e scadenza.',
+        answer: 'La comunicazione degli ospiti alla Questura (Alloggiati Web) va fatta entro 24 ore dall’arrivo. CasaZen raccoglie i dati dal check-in online, prepara il file e ti ricorda la scadenza; la trasmette chi hai scelto in «Chi invia». Sei in regola solo con la ricevuta del portale, che trovi in «Archivio delle prove».',
         link: 'Apri Alloggiati',
         subject: 'la comunicazione degli ospiti alla Questura',
+      },
+      istat: {
+        answer: 'Le statistiche su arrivi e presenze si comunicano al portale della tua Regione, con le sue scadenze. In «ISTAT» scegli il mese, vedi per quali immobili manca la prova e la carichi. CasaZen invia i dati solo dove l’invio diretto è attivo.',
+        link: 'Apri ISTAT',
+        subject: 'le statistiche ISTAT',
       },
       touristTax: {
         answer: 'CasaZen calcola l’imposta di soggiorno notte per notte con le tariffe dei comuni che conosce; se il tuo comune manca, la tariffa la inserisci tu. Non paga il comune e non presenta la dichiarazione: «Registra versamento» annota solo quanto hai già versato.',
@@ -339,9 +344,14 @@ export const askMessages = {
         subject: 'the iCal calendars',
       },
       alloggiati: {
-        answer: 'Guests must be reported to the police (Alloggiati Web) within 24 hours of arrival. CasaZen collects the data from the online check-in, prepares the file and reminds you of the deadline; whoever you chose in “Who sends” transmits it. You comply only with the portal receipt, which you find in “Alloggiati reports”. For ISTAT, CasaZen shows you the portal and the deadline.',
+        answer: 'Guests must be reported to the police (Alloggiati Web) within 24 hours of arrival. CasaZen collects the data from the online check-in, prepares the file and reminds you of the deadline; whoever you chose in “Who sends” transmits it. You comply only with the portal receipt, which you find in “Proof archive”.',
         link: 'Open Alloggiati',
         subject: 'the guest registration with the police',
+      },
+      istat: {
+        answer: 'Arrival and stay statistics are reported to the portal of your region, with its own deadlines. In “ISTAT” you pick the month, see which properties still lack the proof and upload it. CasaZen sends the data only where direct submission is active.',
+        link: 'Open ISTAT',
+        subject: 'the ISTAT statistics',
       },
       touristTax: {
         answer: 'CasaZen computes the tourist tax night by night with the rates of the towns it knows; if your town is missing, you enter the rate yourself. It does not pay the town or file the return: “Record payment” only notes what you have already paid.',
