@@ -47,10 +47,10 @@ describe('route manifest: the tourist tax at year end (E18/F01/US02/T03, NF-117)
     }
   });
 
-  it('RouteManifest_TouristTaxYearEnd_HasATrailThroughIncassiAndTheListOfReports', () => {
+  it('RouteManifest_TouristTaxYearEnd_HasATrailThroughAdempimentiAndTheTouristTax', () => {
     const trail = getManifestCrumbs({ contextKey: 'short-rent', pathname: PATH, current: 'Fine anno', t: ((key: string) => key) as never });
 
-    expect(trail.map((step) => step.to)).toEqual(['/app/short-rent/payments', '/app/short-rent/reports', undefined]);
+    expect(trail.map((step) => step.to)).toEqual(['/app/short-rent/compliance', '/app/short-rent/reports/tourist-tax', undefined]);
   });
 });
 

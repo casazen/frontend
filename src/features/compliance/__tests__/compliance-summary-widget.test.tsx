@@ -507,7 +507,7 @@ describe('ComplianceSummaryWidget traffic light', () => {
     fireEvent.click(links[0]);
 
     expect(await screen.findByTestId('current-location')).toHaveTextContent(
-      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08`,
+      `/app/short-rent/compliance/istat?property=${PROPERTY_ID}&period=2026-08`,
     );
   });
 

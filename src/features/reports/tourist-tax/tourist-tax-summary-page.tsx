@@ -9,12 +9,14 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
+import { FilterRow, FilterSummary, FiltersFields, FiltersMenu } from '@/components/shared/filter-row';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { ComplianceConfigureLink } from '@/features/compliance/components/compliance-configure-link';
 import { FIRST_FISCAL_YEAR } from '@/features/fiscal/fiscal-format';
 import { PERIOD_PRESETS, periodProblem, presetPeriod, type PeriodPresetId } from '@/features/reports/report-period';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -74,9 +76,12 @@ export function TouristTaxSummaryPage() {
     <AppShell>
       <div className="space-y-4" data-testid="tourist-tax-summary-page">
         <PageHeader
-          title={t('reports.touristTax.title')}
+          title={t('nav.touristTax')}
+          description={t('reports.touristTax.description')}
           crumbs="auto"
           action={
+            <div className="flex flex-wrap items-center gap-2">
+            <ComplianceConfigureLink page="tourist-tax" subject={t('nav.touristTax')} testId="tourist-tax-configure" />
             <Button
               type="button"
               variant="outline"
@@ -88,57 +93,71 @@ export function TouristTaxSummaryPage() {
               <Download aria-hidden="true" className="size-4" />
               {t('reports.touristTax.csv.download')}
             </Button>
+            </div>
           }
         />
 
-        <div role="group" aria-label={t('reports.dialog.period')} className="flex flex-wrap items-end gap-x-5 gap-y-1 border-y py-2" data-testid="tourist-tax-filters">
-          <Field label={t('reports.dialog.period')} className="w-full sm:w-56">
-            <Select value={preset} onChange={(event) => choosePreset(event.target.value as PeriodPresetId)} data-testid="tourist-tax-period">
-              {PERIOD_PRESETS.map((id) => (
-                <option key={id} value={id}>
-                  {t(`reports.preset.${id}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
-          {preset === 'custom' ? (
+        <FilterRow
+          label={t('reports.dialog.period')}
+          testId="tourist-tax-filters"
+          start={
+            <FilterSummary
+              testId="tourist-tax-range"
+              items={[
+                t('reports.dialog.range', {
+                  from: formatStayDate(period.from, i18n.language, SHORT_DATE),
+                  to: formatStayDate(period.to, i18n.language, SHORT_DATE),
+                }),
+              ]}
+            />
+          }
+          end={
             <>
-              <Field label={t('reports.dialog.customFrom')} className="w-full sm:w-44">
-                <Input
-                  type="date"
-                  value={custom.from}
-                  min="2000-01-01"
-                  max="2100-12-31"
-                  onChange={(event) => setCustom((current) => ({ ...current, from: event.target.value }))}
-                  data-testid="tourist-tax-from"
-                />
-              </Field>
-              <Field label={t('reports.dialog.customTo')} className="w-full sm:w-44">
-                <Input
-                  type="date"
-                  value={custom.to}
-                  min="2000-01-01"
-                  max="2100-12-31"
-                  onChange={(event) => setCustom((current) => ({ ...current, to: event.target.value }))}
-                  data-testid="tourist-tax-to"
-                />
-              </Field>
+              {showYearEnd && (
+                <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline" to="/app/short-rent/reports/tourist-tax/year-end">
+                  {t('workQueue.yearEnd')}
+                </Link>
+              )}
+              <FiltersMenu count={preset === 'thisYear' ? 0 : 1} onClear={preset === 'thisYear' ? undefined : () => setPreset('thisYear')} triggerTestId="tourist-tax-filters-button">
+                <FiltersFields>
+                  <Field label={t('reports.dialog.period')}>
+                    <Select value={preset} onChange={(event) => choosePreset(event.target.value as PeriodPresetId)} data-testid="tourist-tax-period">
+                      {PERIOD_PRESETS.map((id) => (
+                        <option key={id} value={id}>
+                          {t(`reports.preset.${id}`)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  {preset === 'custom' ? (
+                    <>
+                      <Field label={t('reports.dialog.customFrom')}>
+                        <Input
+                          type="date"
+                          value={custom.from}
+                          min="2000-01-01"
+                          max="2100-12-31"
+                          onChange={(event) => setCustom((current) => ({ ...current, from: event.target.value }))}
+                          data-testid="tourist-tax-from"
+                        />
+                      </Field>
+                      <Field label={t('reports.dialog.customTo')}>
+                        <Input
+                          type="date"
+                          value={custom.to}
+                          min="2000-01-01"
+                          max="2100-12-31"
+                          onChange={(event) => setCustom((current) => ({ ...current, to: event.target.value }))}
+                          data-testid="tourist-tax-to"
+                        />
+                      </Field>
+                    </>
+                  ) : null}
+                </FiltersFields>
+              </FiltersMenu>
             </>
-          ) : (
-            <p className="pb-2 text-sm text-foreground/70" data-testid="tourist-tax-range">
-              {t('reports.dialog.range', {
-                from: formatStayDate(period.from, i18n.language, SHORT_DATE),
-                to: formatStayDate(period.to, i18n.language, SHORT_DATE),
-              })}
-            </p>
-          )}
-          {showYearEnd && (
-            <Link className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text hover:underline sm:ml-auto" to="/app/short-rent/reports/tourist-tax/year-end">
-              {t('workQueue.yearEnd')}
-            </Link>
-          )}
-        </div>
+          }
+        />
 
         {problem ? (
           <p role="alert" className="text-sm text-destructive" data-testid="tourist-tax-problem">

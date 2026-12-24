@@ -63,7 +63,7 @@ const EXPECTED: Record<R6Action, string> = {
   CompleteCheckOut: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
   VerifyIdentity: `/app/short-rent/verifications?booking=${BOOKING_ID}`,
   UploadAlloggiatiProof: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
-  UploadIstatProof: `/app/short-rent/alloggiati/reports?property=${PROPERTY_ID}&kind=IstatProof&upload=1`,
+  UploadIstatProof: `/app/short-rent/compliance/istat?property=${PROPERTY_ID}&upload=1`,
   FixListingError: `/app/short-rent/properties/create?propertyId=${PROPERTY_ID}&step=channels`,
   ReplyToMessage: `/app/short-rent/messages/direct%3A${BOOKING_ID}`,
   ApproveAiDraft: '/app/short-rent/approval-queue',
@@ -622,7 +622,7 @@ describe('todoActionLink: the exact place and the words of the button', () => {
   it('todoActionLink_UploadIstatProof_NamesTheMonthAndIsOnlyOpenForWhoMayNotUpload', () => {
     const item = { action: 'UploadIstatProof', entityType: 'PropertyPeriod:2026-11', entityId: PROPERTY_ID, propertyId: PROPERTY_ID as string | null };
 
-    expect(todoActionLink(item)?.to).toBe(`/app/short-rent/alloggiati/reports?property=${PROPERTY_ID}&period=2026-11&kind=IstatProof&upload=1`);
+    expect(todoActionLink(item)?.to).toBe(`/app/short-rent/compliance/istat?property=${PROPERTY_ID}&period=2026-11&upload=1`);
     expect(todoActionLink(item, permissions(['property.read', 'booking.read']))).toEqual({ to: '/app/short-rent/compliance', labelKey: 'dashboard.todo.open' });
   });
 

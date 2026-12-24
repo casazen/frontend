@@ -372,6 +372,10 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/settings', 'settingsTodo'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
+      // The tabs of Adempimenti: the two from the summary of the cockpit, the CIN from its own page.
+      ['/app/short-rent/alloggiati', 'alloggiati'],
+      ['/app/short-rent/compliance/istat', 'istat'],
+      ['/app/short-rent/compliance/cin', 'cin'],
       ['/app/short-rent/payments', 'paymentsToCollect'],
       // The staff work queues, from the light counts of the console.
       ['/app/admin/workspaces', 'staffWorkspaces'],
@@ -526,10 +530,13 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/admin/billing': ['/app/admin/sdi-usage', '/app/admin/platform-invoices'],
     '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/templates', '/app/short-rent/crm/social', '/app/short-rent/crm/merge', '/app/short-rent/crm/consents'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
+    '/app/short-rent/alloggiati': ['/app/short-rent/alloggiati/reports'],
     '/app/short-rent/compliance': [
       '/app/short-rent/alloggiati',
-      '/app/short-rent/alloggiati/reports',
+      '/app/short-rent/compliance/istat',
+      '/app/short-rent/reports/tourist-tax',
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/compliance/cantonal',
       '/app/short-rent/verifications',
     ],
     '/app/short-rent/properties': [
@@ -600,7 +607,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
-      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests', '/app/admin/suppliers/payments']).toContain(entry.path);
+      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue', '/app/short-rent/check-ins', '/app/short-rent/guest-requests', '/app/admin/suppliers/payments', '/app/short-rent/alloggiati', '/app/short-rent/compliance/istat', '/app/short-rent/compliance/cin']).toContain(entry.path);
     }
   });
 
@@ -611,8 +618,10 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(visible).not.toContain('/app/short-rent/compliance/identification');
     expect(paths(getNavChildren('/app/short-rent/compliance', allowAll))).toEqual([
       '/app/short-rent/alloggiati',
-      '/app/short-rent/alloggiati/reports',
+      '/app/short-rent/compliance/istat',
+      '/app/short-rent/reports/tourist-tax',
       '/app/short-rent/compliance/cin',
+      '/app/short-rent/compliance/cantonal',
       '/app/short-rent/verifications',
     ]);
     expect(paths(getNavMatchEntries('short-rent', allowAll))).toEqual(
@@ -654,6 +663,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
 
   it('lists only the pages the user may open', () => {
     expect(paths(getNavChildren('/app/short-rent/compliance', without('booking.read')))).toEqual([
+      '/app/short-rent/reports/tourist-tax',
       '/app/short-rent/compliance/cin',
       '/app/short-rent/verifications',
     ]);
@@ -774,6 +784,13 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : flags));
+      if (entry.path === '/app/short-rent/alloggiati/reports') {
+        // A page of a tab, not a tab: the strip stays the one of Adempimenti.
+        expect(tabs[0]).toBe('/app/short-rent/compliance');
+        expect(tabs).toContain(entry.navParent);
+        expect(tabs).not.toContain(entry.path);
+        continue;
+      }
       expect(tabs[0], entry.path).toBe(entry.navParent);
       expect(tabs, entry.path).toContain(entry.path);
     }

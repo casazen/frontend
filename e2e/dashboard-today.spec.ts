@@ -30,7 +30,7 @@ for (const width of [1440, 390]) {
     await page.screenshot({ path: SHOTS ? `${SHOTS}/cruscotto-${width}.png` : test.info().outputPath(`cruscotto-${width}.png`) });
 
     await items.filter({ hasText: 'ISTAT' }).getByRole('link', { name: /Carica la prova/ }).click();
-    await expect(page).toHaveURL(/\/app\/short-rent\/alloggiati\/reports\?.*period=2026-11/);
+    await expect(page).toHaveURL(/\/app\/short-rent\/compliance\/istat\?.*period=2026-11/);
     await expect(page.getByTestId('proof-upload-dialog')).toBeVisible();
     await expect(page.getByTestId('proof-upload-month')).toHaveValue('2026-11');
   });
