@@ -3,7 +3,7 @@ id: immobili
 titolo: Immobili
 sezione: Affitti brevi
 ordine: 10
-riassunto: Come aggiungere e gestire le case che affitti a notte. L'elenco, la procedura guidata «Aggiungi immobile», la scheda, l'attivazione (con il CIN), la pausa, l'eliminazione, il passaggio tra affitto breve e lungo e il codice QR.
+riassunto: Come aggiungere e gestire le case che affitti a notte. L'elenco, la procedura guidata «Aggiungi immobile», la scheda, l'attivazione (con il CIN), la pausa, l'eliminazione e il codice QR.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Immobili
 parole_chiave: [immobile, duplica, duplicare un immobile, archivia, archiviati, ripristina, codice regionale, occupazione standard, occupazione minima, arrivo tardi, valori predefiniti, predefinito dell'agenzia, esporta, esportare immobili, csv, supplemento per arrivo tardi, appartamento, aggiungere appartamento, inserire casa, aggiungere immobile, procedura guidata, attivazione, non riesco ad attivare, Da completare, mostra sul sito, pausa, eliminare immobile, foto, dotazioni, regole della casa, capienza, CIN, chi invia, cambio modalità, affitto lungo, QR]
@@ -13,7 +13,7 @@ fonte_codice: [frontend/src/features/properties/properties-page.tsx, frontend/sr
 ---
 
 ## In breve
-**Immobili** è l'elenco delle case che affitti a notte. Da qui aggiungi una casa con una procedura guidata a passi, la attivi quando è tutto a posto e la gestisci nel tempo: modifica, pausa, eliminazione, passaggio all'affitto lungo.
+**Immobili** è l'elenco delle case che affitti a notte. Da qui aggiungi una casa con una procedura guidata a passi, la attivi quando è tutto a posto e la gestisci nel tempo: modifica, pausa, eliminazione.
 Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la attivi. Ogni passo della procedura viene salvato: puoi chiudere e riprendere quando vuoi.
 
 **Prima di attivare tieni pronti:** il prezzo base, il **CIN** (il codice nazionale che ogni casa in affitto breve in Italia deve avere: si chiede sul portale del Ministero del Turismo, quindi **se non ce l'hai chiedilo subito**: vedi «Cosa serve per attivare una casa»), i documenti richiesti dalla tua regione e la scelta di chi invia i dati degli ospiti a Polizia e ISTAT.
@@ -30,7 +30,7 @@ Una casa nuova nasce «Da completare» e non riceve prenotazioni finché non la 
 | Attivazione dell'immobile | Passa la casa da «Da completare» ad «Attivo» | Ultimo passo della procedura; Immobili › Attivazione | gestore, amministratore (permesso di modifica) | Disponibile | Completare l'attivazione di un immobile |
 | Pausa e riattivazione | Toglie la casa dalla vendita senza cancellarla | Riga › «⋯» › «Metti in pausa» / «Riattiva» | gestore, amministratore (permesso di modifica) | Disponibile | Mettere in pausa e riattivare un immobile |
 | Elimina immobile | Nasconde la casa dall'elenco | Riga o scheda › «⋯» › «Elimina immobile» | gestore, amministratore (permesso di modifica) | Disponibile | Eliminare un immobile |
-| Cambia modalità | Programma il passaggio da affitto breve a lungo (e viceversa) | Scheda › «⋯» › «Cambia modalità» | gestore, amministratore (permesso di modifica) | Disponibile | Passare un immobile all'affitto lungo (o breve) |
+| Passaggio programmato | Annulla un passaggio all'affitto lungo già in programma | Scheda › avviso «Passaggio all'affitto lungo il …» | gestore, amministratore (permesso di modifica) | Disponibile | Annullare un passaggio all'affitto lungo già programmato |
 | Duplica immobile | Crea un nuovo immobile con i dati di uno esistente, da completare | Scheda › «…» › «Duplica» (anche in Impostazioni › Immobili e annunci › immobile) | amministratore (permesso di modifica) | Su attivazione | Duplicare un immobile |
 | Archivia e ripristina | Toglie la casa dagli elenchi e dal sito tenendo lo storico; la riporta con «Ripristina» | Scheda › «…» › «Archivia»; Immobili › filtro «Archiviati» | amministratore (permesso di modifica) | Su attivazione | Archiviare e ripristinare un immobile |
 | Esporta gli immobili | Scarica in un file CSV i dati di tutti gli immobili che puoi vedere, archiviati compresi | Immobili › «Esporta» in alto (sul telefono «Esporta CSV» sotto l'elenco) | gestore, amministratore | Su attivazione | Esportare gli immobili |
@@ -216,19 +216,14 @@ La pausa si può sempre annullare. Non cancella nulla.
 
 > **Attenzione:** dall'app non esiste un pulsante per ripristinare una casa eliminata. Se vuoi solo fermare le vendite per un po' usa la pausa.
 
-### Passare un immobile all'affitto lungo (o breve)
-Un immobile sta in una sola modalità alla volta. Il passaggio è programmato per un giorno preciso, non è immediato. Serve il permesso di modifica degli immobili.
-1. Apri la scheda dell'immobile (in Affitti brevi) e il menu «⋯», poi «Cambia modalità». Per il passaggio inverso apri l'immobile in **Affitti lunghi** e usa lo stesso comando.
-2. **Scelta.** Scegli «Passa all'affitto lungo» (contratti e canoni al posto delle prenotazioni: la casa esce dal sito di prenotazione) oppure «Passa all'affitto breve» (prenotazioni e sito di prenotazione al posto dei contratti). Premi «Scegli la data».
-3. **Data.** Indica «Primo giorno in affitto lungo» (o «breve»). Si può partire da domani; CasaZen suggerisce il primo giorno possibile («Usa il …») in base all'ultimo soggiorno, all'ultimo blocco di date sui portali o all'ultimo contratto. La data più lontana è tra dieci anni. Il passaggio avviene all'inizio del giorno scelto. Premi «Controlla la data».
-4. **Controlli.** CasaZen guarda soggiorni, date occupate sui portali e contratti. Se qualcosa impedisce il passaggio in quel giorno vedi «Il … non è possibile» con le cause e un pulsante per ciascuna: «Apri la prenotazione», «Apri il contratto», «Apri i calendari», «Apri la bozza». Risolvi o scegli un altro giorno. Le date dei portali si liberano quando finiscono o se scolleghi il calendario. Una bozza di contratto va eliminata prima del passaggio. Quando è libero leggi «Tutto a posto per il …». Premi «Rivedi e conferma».
-5. **Conferma.** Controlla il riepilogo («Cosa succede») e premi «Programma il passaggio all'affitto lungo» (o «breve»).
-6. Vedi «Passaggio programmato» e ricevi un'email di conferma.
+### Annullare un passaggio all'affitto lungo già programmato
+Un immobile sta in una sola modalità alla volta. Da un immobile in affitto breve **non si può più programmare il passaggio all'affitto lungo**. Il passaggio contrario, da affitto lungo a breve, si fa da **Affitti lunghi**: vedi [[affitti-lunghi#passare-un-immobile-da-affitto-lungo-ad-affitto-breve]].
 
-Cosa succede, verso l'affitto lungo: da subito il sito e i portali non accettano più prenotazioni con partenza dalla data scelta in poi; dal giorno scelto il sito di prenotazione non mostra più l'immobile e la casa compare in Affitti lunghi; i soggiorni già prenotati che finiscono prima di quel giorno restano validi. Le notti chiuse per il passaggio compaiono nel calendario come «Passaggio all'affitto lungo» e non si riaprono da lì.
-Verso l'affitto breve: fino alla data contratti e canoni restano come sono; dal giorno scelto l'immobile compare in Affitti brevi e, per accettare prenotazioni, dovrai completare l'annuncio: prezzi, ospiti e CIN.
+Se un passaggio all'affitto lungo era già in programma, resta valido e lo puoi annullare fino al giorno prima. Serve il permesso di modifica degli immobili.
+1. Apri la scheda dell'immobile: l'avviso «Passaggio all'affitto lungo il …» ti dice che fino ad allora la casa resta in Affitti brevi.
+2. Premi «Annulla il passaggio» e conferma. Il calendario si riapre: le notti chiuse per il passaggio tornano prenotabili sul sito e sui portali.
 
-**Si può tornare indietro?** Sì, fino al giorno prima: nella scheda dell'immobile un avviso («Passaggio all'affitto lungo il …») ti dice che fino ad allora la casa resta dov'è; premi «Annulla il passaggio». Il calendario si riapre. Finché c'è un passaggio in programma non se ne può programmare un altro («C'è già un passaggio in programma»).
+Se non lo annulli, il sito e i portali non accettano prenotazioni con partenza da quel giorno in poi, e nel calendario quelle notti compaiono come «Passaggio all'affitto lungo». Dal giorno scelto la casa compare in Affitti lunghi e il sito di prenotazione non la mostra più. I soggiorni già prenotati che finiscono prima restano validi.
 
 ### Stampare il codice QR
 1. Apri la pagina del codice QR dell'immobile (si apre dai link dell'app per l'immobile).
@@ -253,12 +248,6 @@ Su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]). **Ti serve:** i
 5. Accetti i Termini e premi «Attiva l'immobile»: la casa è «Attivo» ([[immobili#completare-l-attivazione-di-un-immobile]]).
 6. Accendi «Mostra la casa sul sito» (di partenza è già acceso) e condividi il tuo sito di prenotazione ([[sito-prenotazione]]). Le prenotazioni si gestiscono in [[prenotazioni]].
 
-### Flusso: da affitto breve ad affitto lungo
-1. Controlli in [[prenotazioni]] i soggiorni in corso e futuri della casa.
-2. Programmi il passaggio da «Cambia modalità» scegliendo un giorno dopo l'ultimo soggiorno.
-3. CasaZen chiude le notti da quel giorno in poi e ti scrive una conferma.
-4. Nel giorno scelto la casa passa in Affitti lunghi, dove prepari il contratto ([[affitti-lunghi]], [[contratti]]).
-
 ## Regole e limiti
 - Il tuo piano limita il numero di immobili (brevi e lunghi insieme). Il server decide: una pagina non aggiornata non aggira il limite.
 - Nome: da 3 a 100 caratteri. Indirizzo: con numero civico o «snc». Piano e interno: al massimo 30 caratteri. Ospiti da 1 a 100, camere da letto da 0 a 100, letti da 1 a 100, bagni da 1 a 50, superficie da 1 a 9999 m², al massimo 20 camere elencate.
@@ -266,7 +255,7 @@ Su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]). **Ti serve:** i
 - Titolo dell'annuncio al massimo 60 caratteri; descrizione al massimo 10.000; «Altre regole» al massimo 1000.
 - Una casa «Da completare» o «Sospeso» non riceve prenotazioni. Una casa in pausa non è pubblicata.
 - Si elimina un immobile solo se non ha soggiorni da concludere né contratti in corso; per confermare si scrive il nome della casa.
-- Il passaggio di modalità si programma al massimo tra dieci anni, parte all'inizio del giorno scelto e si può annullare fino al giorno prima.
+- Un immobile in affitto breve non può passare all'affitto lungo. Un passaggio già in programma parte all'inizio del giorno scelto e si può annullare fino al giorno prima.
 - Il CIN ha questo formato: IT + codice ISTAT del comune (6 cifre) + categoria (2 caratteri) + fino a 8 caratteri; spazi e trattini sono ignorati. Esempio: IT015146C2ABCDEFGH. Lasciare il campo vuoto rimuove il CIN registrato.
 - Per le case in Svizzera il CIN italiano non si applica; CasaZen non verifica la registrazione cantonale (vedi [[cin-identificazione-ticino]]).
 
@@ -302,8 +291,8 @@ Nella finestra di conferma devi scrivere il nome della casa, come compare nell'e
 ### Cosa succede alle prenotazioni quando metto in pausa?
 La pausa toglie la casa dalla pubblicazione. Le prenotazioni già registrate restano nel tuo elenco: gestiscile in [[prenotazioni]].
 
-### Posso cambiare idea dopo aver programmato il passaggio all'affitto lungo?
-Sì, fino al giorno prima, con «Annulla il passaggio».
+### Posso passare una casa da affitto breve ad affitto lungo?
+No, dall'app non si può più. Se avevi già programmato un passaggio, puoi annullarlo fino al giorno prima: vedi [[immobili#annullare-un-passaggio-all-affitto-lungo-gia-programmato]].
 
 ## Glossario
 - **Da completare**: stato di una casa a cui manca almeno un punto per essere attivata.
@@ -311,7 +300,7 @@ Sì, fino al giorno prima, con «Annulla il passaggio».
 - **Mostra la casa sul sito**: interruttore che decide se la casa compare sul tuo sito di prenotazione.
 - **CIN**: Codice Identificativo Nazionale: il codice che identifica una casa in affitto breve in Italia. Va esposto fuori dalla casa e scritto in ogni annuncio; si chiede sul portale del Ministero del Turismo (BDSR).
 - **Scheda di sicurezza**: elenco delle dotazioni di sicurezza che dichiari per la casa.
-- **Cambia modalità**: passaggio programmato tra affitto breve e affitto lungo.
+- **Cambia modalità**: passaggio programmato di una casa da affitto lungo ad affitto breve, dalla sua scheda in Affitti lunghi.
 
 ## Vedi anche
 - [[prezzi-tariffe]]: prezzo base, weekend, pulizia, sconti e prezzi per data.
