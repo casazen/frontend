@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, AlertTriangle, CheckCircle2, Sparkles } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Settings2, Sparkles } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,8 @@ import {
   type ApprovalOutcome,
 } from '@/features/approvals/lib/approval-model';
 import { assistantProblemMessage, draftOutcomeView, isNotFound, pendingDraftOf, situationText } from '@/features/assistant/lib/assistant-model';
-import { ASSISTANT_SETTINGS_PATH, TODO_LIST_PATH } from '@/features/assistant/lib/assistant-routes';
+import { ASSISTANT_SETTINGS_PATH, TODO_LIST_PATH, assistantPropertyPath } from '@/features/assistant/lib/assistant-routes';
+import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -84,6 +85,7 @@ function DraftPanelBody({ threadKey, canAsk, localOnly, inline, inToolbar }: Dra
   }, [localOnly, pending.data, threadKey]);
   const busy = approve.isPending || edit.isPending || saveAndApprove.isPending || reject.isPending || request.isPending;
   const canOpenSettings = hasPermission('short-rent', 'property.write');
+  const canConfigure = !localOnly && canOpenSettings && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION);
 
   const handleApprove = (item: ApprovalQueueItem) => {
     setFailure(null);
@@ -199,6 +201,19 @@ function DraftPanelBody({ threadKey, canAsk, localOnly, inline, inToolbar }: Dra
                 {t('assistant.draft.reject')}
               </Button>
             </div>
+
+            {canConfigure && draft.contentVersion !== 'portal-local-v1' ? (
+              <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground" data-testid="assistant-draft-configure">
+                {t('assistant.draft.wrongAnswer')}
+                <Link
+                  to={draft.propertyId ? assistantPropertyPath(draft.propertyId) : ASSISTANT_SETTINGS_PATH}
+                  className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary-text hover:underline"
+                >
+                  <Settings2 aria-hidden="true" className="size-4" />
+                  {t('booking.messages.configureAssistant')}
+                </Link>
+              </p>
+            ) : null}
           </>
         )}
       </div>

@@ -18,7 +18,7 @@ import { PropertyAssistantPanel } from './components/property-assistant-panel';
 import { RulesForm } from './components/rules-form';
 import { SettingsError, SettingsLoading, SettingsNoAccess, SettingsNotFound } from './components/settings-states';
 import { SituationsTable } from './components/situations-table';
-import { ASSISTANT_SETTINGS_PATH, ASSISTANT_TABS, type AssistantTab } from './lib/assistant-routes';
+import { ASSISTANT_TABS, assistantPropertyPath, type AssistantTab } from './lib/assistant-routes';
 
 function tabOf(value: string | null): AssistantTab {
   return ASSISTANT_TABS.find((tab) => tab === value) ?? 'rules';
@@ -69,7 +69,7 @@ function PropertiesTab({ propertyId, canReadRules, canReadProperty, canWriteProp
             return (
               <li key={property.id}>
                 <Link
-                  to={`${ASSISTANT_SETTINGS_PATH}?tab=properties&propertyId=${encodeURIComponent(property.id)}`}
+                  to={assistantPropertyPath(property.id)}
                   aria-current={current ? 'page' : undefined}
                   className={cn(
                     'flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm break-words hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
