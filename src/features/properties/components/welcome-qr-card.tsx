@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Check, Copy, Loader2, Printer, QrCode, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
-import { ManualHint } from '@/components/shared/manual-hint';
 import { OverviewActions, OverviewCard, QUIET_ACTION } from '@/components/shared/overview-card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,7 @@ interface WelcomeQrCardProps {
   propertyName: string;
 }
 
-const QR_BOX = 'size-[7.5rem] shrink-0 rounded-md border border-[var(--stone-300)] bg-white p-1.5 max-md:size-24';
+const QR_BOX = 'size-24 shrink-0 rounded-md border border-[var(--stone-300)] bg-white p-1';
 
 export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) {
   const { t, i18n } = useTranslation();
@@ -186,11 +185,6 @@ export function WelcomeQrCard({ propertyId, propertyName }: WelcomeQrCardProps) 
   return (
     <OverviewCard
       title={t('property.detail.welcomeQr.title')}
-      hint={
-        <ManualHint page="immobili" anchor="stampare-il-qr-di-benvenuto" title={t('property.detail.welcomeQr.title')}>
-          {t('property.detail.welcomeQr.description')}
-        </ManualHint>
-      }
       data-testid="welcome-qr-card"
     >
       {body}

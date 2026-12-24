@@ -143,7 +143,7 @@ function StayRow({ booking }: { booking: BookingListItem }) {
         <Link to={`${BOOKINGS_PATH}/${booking.id}`} className="break-words hover:underline focus-visible:outline-2 focus-visible:outline-ring" data-testid="property-overview-stay">{name}</Link>
       </th>
       <td className={TD}>{`${from} → ${to} · ${t('booking.list.nights', { count: bookingNights(booking) })}`}</td>
-      <td className={TD}>{booking.source ? <ChannelTag name={bookingSourceName(booking, t)} /> : '—'}</td>
+      <td className={TD}>{booking.source ? <ChannelTag name={bookingSourceName(booking, t)} code={/^booking/i.test(booking.source) ? 'Bk' : undefined} /> : '—'}</td>
       <td className={TD}><StatusBadge kind="booking" status={booking.status} look="plain" /></td>
     </tr>
   );

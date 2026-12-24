@@ -15,20 +15,15 @@ import { isFeatureEnabled } from '@/config/feature-flags';
 import { OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
-import { useOwnerIssuerProfile, useSaveOwnerIssuerProfile } from '@/queries/use-owner-issuer-profile';
+import { useOwnerIssuerProfile } from '@/queries/use-owner-issuer-profile';
 import { OWNER_ISSUER_REGIMES, type OwnerIssuerProfile, type OwnerIssuerRegime } from '@/types';
 import {
-  followedForm,
-  formOf,
-  isChanged,
   isItalianProfile,
   issuesInvoices,
   missingFieldsOf,
-  refusedFieldsOf,
-  requestOf,
   type OwnerIssuerField,
-  type OwnerIssuerForm,
 } from '../owner-issuer-model';
+import { useOwnerIssuerForm } from '../use-owner-issuer-form';
 import { Fact, FactGrid, OwnerCard, QuietNote, StateChip } from './owner-ui';
 
 function OwnerIssuerState({ profile }: { profile: Pick<OwnerIssuerProfile, 'exists' | 'canIssue' | 'missingFields'> }) {
@@ -62,108 +57,72 @@ interface OwnerIssuerProfileFormProps {
   onCancel?: () => void;
 }
 
-/**
- * The form of the issuer profile of an Italian owner (E17/F03/US01/T01, NF-116, NF-118): who issues the documents of the stays of the owner, a private person (a receipt, with the stamp duty when it is due: the
- * threshold and the amount are the rule in force, never a figure written in the form) or a company or a professional (a FatturaPA), with its data, its sezionale (the series of its numbers), the VAT of the stay (⚖ I1) and the reference of the stamp duty (⚖ I4). The choices marked ⚖
- * are prudent defaults that the accountant confirms: the form says so next to them and writes nothing the person did not choose. It saves the profile as a whole (the server clears what is left out), a
- * profile that misses something is saved and says what (the state above the form), and a value the server refuses is shown on its field with the sentence of the code. The caller who may not change the
- * profile never gets this form: the server masks the data for them (`OwnerIssuerProfileFacts`).
- */
-export function OwnerIssuerProfileForm({ ownerId, profile, onSaved, onCancel }: OwnerIssuerProfileFormProps) {
+interface OwnerIssuerFieldsProps {
+  profile: OwnerIssuerProfile;
+  state: Pick<ReturnType<typeof useOwnerIssuerForm>, 'form' | 'set' | 'errorOf'>;
+  /** What a panel of the Cruscotto points at until it is filled in. */
+  needed?: readonly OwnerIssuerField[];
+}
+
+export function OwnerIssuerFields({ profile, state: { form, set, errorOf }, needed = [] }: OwnerIssuerFieldsProps) {
   const { t } = useTranslation();
-  const save = useSaveOwnerIssuerProfile(ownerId);
-  const stored = formOf(profile);
-  const [form, setForm] = useState<OwnerIssuerForm>(stored);
-  const [base, setBase] = useState<OwnerIssuerForm>(stored);
-  if (isChanged(stored, base)) {
-    setBase(stored);
-    setForm(followedForm(form, base, stored));
-  }
-  const [refused, setRefused] = useState<readonly OwnerIssuerField[]>([]);
-  const [problem, setProblem] = useState<string | null>(null);
-  const changed = isChanged(form, stored);
   const invoice = issuesInvoices(form.regime);
-
-  const set = (patch: Partial<OwnerIssuerForm>) => {
-    setForm((current) => ({ ...current, ...patch }));
-    const touched = Object.keys(patch) as OwnerIssuerField[];
-    setRefused((current) => (current.some((field) => touched.includes(field)) ? current.filter((field) => !touched.includes(field)) : current));
-  };
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (save.isPending || (!changed && profile.exists)) return;
-    setProblem(null);
-    setRefused([]);
-    try {
-      const saved = await save.mutateAsync(requestOf(form));
-      setForm(formOf(saved));
-      toast.success(saved.canIssue ? t('ownerIssuer.saved.ready') : t('ownerIssuer.saved.incomplete'));
-      onSaved?.();
-    } catch (error) {
-      setRefused(refusedFieldsOf(error));
-      setProblem(getProblemMessage(error, t) ?? t('ownerIssuer.saveFailed'));
-    }
-  };
-
-  const errorOf = (field: OwnerIssuerField) => (refused.includes(field) ? t('ownerIssuer.refused') : undefined);
-
+  const needs = (field: OwnerIssuerField) => (needed.includes(field) && form[field].trim() === '' ? '' : undefined);
   return (
-    <form onSubmit={(event) => void submit(event)} noValidate className="grid gap-5" data-testid="owner-issuer-form">
-      <OwnerIssuerState profile={profile} />
-
-      <ChoiceGroup legend={t('ownerIssuer.regime.legend')} legendVisible minCardWidth={14}>
-        {OWNER_ISSUER_REGIMES.map((regime: OwnerIssuerRegime) => (
-          <ChoiceCard
-            key={regime}
-            type="radio"
-            name="owner-issuer-regime"
-            checked={form.regime === regime}
-            onChange={() => set({ regime })}
-            title={t(`ownerIssuer.regime.${regime}.title`)}
-            description={t(`ownerIssuer.regime.${regime}.description`)}
-            data-testid={`owner-issuer-regime-${regime}`}
-          />
-        ))}
-      </ChoiceGroup>
-      {refused.includes('regime') ? (
+    <>
+      <div data-panel-needed={needs('regime')}>
+        <ChoiceGroup legend={t('ownerIssuer.regime.legend')} legendVisible minCardWidth={14}>
+          {OWNER_ISSUER_REGIMES.map((regime: OwnerIssuerRegime) => (
+            <ChoiceCard
+              key={regime}
+              type="radio"
+              name="owner-issuer-regime"
+              checked={form.regime === regime}
+              onChange={() => set({ regime })}
+              title={t(`ownerIssuer.regime.${regime}.title`)}
+              description={t(`ownerIssuer.regime.${regime}.description`)}
+              data-testid={`owner-issuer-regime-${regime}`}
+            />
+          ))}
+        </ChoiceGroup>
+      </div>
+      {errorOf('regime') ? (
         <p role="alert" className="text-sm text-destructive">
-          {t('ownerIssuer.refused')}
+          {errorOf('regime')}
         </p>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t(invoice ? 'ownerIssuer.fields.legalName.labelCompany' : 'ownerIssuer.fields.legalName.label')} error={errorOf('legalName')} className="sm:col-span-2">
-          <Input value={form.legalName} maxLength={200} autoComplete="off" onChange={(event) => set({ legalName: event.target.value })} data-testid="owner-issuer-legal-name" />
+          <Input value={form.legalName} maxLength={200} autoComplete="off" onChange={(event) => set({ legalName: event.target.value })} data-panel-needed={needs('legalName')} data-testid="owner-issuer-legal-name" />
         </Field>
         <Field label={t('ownerIssuer.fields.fiscalCode.label')} hint={t('ownerIssuer.fields.fiscalCode.hint')} error={errorOf('fiscalCode')}>
-          <Input value={form.fiscalCode} maxLength={16} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ fiscalCode: event.target.value })} data-testid="owner-issuer-fiscal-code" />
+          <Input value={form.fiscalCode} maxLength={16} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ fiscalCode: event.target.value })} data-panel-needed={needs('fiscalCode')} data-testid="owner-issuer-fiscal-code" />
         </Field>
         {invoice ? (
           <Field label={t('ownerIssuer.fields.vatNumber.label')} hint={t('ownerIssuer.fields.vatNumber.hint')} error={errorOf('vatNumber')}>
-            <Input value={form.vatNumber} maxLength={14} inputMode="numeric" autoComplete="off" onChange={(event) => set({ vatNumber: event.target.value })} data-testid="owner-issuer-vat-number" />
+            <Input value={form.vatNumber} maxLength={14} inputMode="numeric" autoComplete="off" onChange={(event) => set({ vatNumber: event.target.value })} data-panel-needed={needs('vatNumber')} data-testid="owner-issuer-vat-number" />
           </Field>
         ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <Field label={t('ownerIssuer.fields.addressStreet.label')} error={errorOf('addressStreet')}>
-          <Input value={form.addressStreet} maxLength={200} autoComplete="off" onChange={(event) => set({ addressStreet: event.target.value })} data-testid="owner-issuer-street" />
+          <Input value={form.addressStreet} maxLength={200} autoComplete="off" onChange={(event) => set({ addressStreet: event.target.value })} data-panel-needed={needs('addressStreet')} data-testid="owner-issuer-street" />
         </Field>
         <Field label={t('ownerIssuer.fields.addressCivic.label')} optional error={errorOf('addressCivic')}>
-          <Input value={form.addressCivic} maxLength={20} autoComplete="off" onChange={(event) => set({ addressCivic: event.target.value })} data-testid="owner-issuer-civic" />
+          <Input value={form.addressCivic} maxLength={20} autoComplete="off" onChange={(event) => set({ addressCivic: event.target.value })} data-panel-needed={needs('addressCivic')} data-testid="owner-issuer-civic" />
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-[1fr_2fr_1fr]">
         <Field label={t('ownerIssuer.fields.postalCode.label')} error={errorOf('postalCode')}>
-          <Input value={form.postalCode} maxLength={5} inputMode="numeric" autoComplete="off" onChange={(event) => set({ postalCode: event.target.value })} data-testid="owner-issuer-postal-code" />
+          <Input value={form.postalCode} maxLength={5} inputMode="numeric" autoComplete="off" onChange={(event) => set({ postalCode: event.target.value })} data-panel-needed={needs('postalCode')} data-testid="owner-issuer-postal-code" />
         </Field>
         <Field label={t('ownerIssuer.fields.city.label')} error={errorOf('city')}>
-          <Input value={form.city} maxLength={100} autoComplete="off" onChange={(event) => set({ city: event.target.value })} data-testid="owner-issuer-city" />
+          <Input value={form.city} maxLength={100} autoComplete="off" onChange={(event) => set({ city: event.target.value })} data-panel-needed={needs('city')} data-testid="owner-issuer-city" />
         </Field>
         <Field label={t('ownerIssuer.fields.province.label')} hint={t('ownerIssuer.fields.province.hint')} error={errorOf('province')}>
-          <Input value={form.province} maxLength={2} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ province: event.target.value })} data-testid="owner-issuer-province" />
+          <Input value={form.province} maxLength={2} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ province: event.target.value })} data-panel-needed={needs('province')} data-testid="owner-issuer-province" />
         </Field>
       </div>
 
@@ -180,13 +139,13 @@ export function OwnerIssuerProfileForm({ ownerId, profile, onSaved, onCancel }: 
             </Select>
           </Field>
           <Field label={t('ownerIssuer.fields.fatturaPaRegimeCode.label')} hint={regimeCodeHint(profile, t)} optional error={errorOf('fatturaPaRegimeCode')}>
-            <Input value={form.fatturaPaRegimeCode} maxLength={4} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ fatturaPaRegimeCode: event.target.value })} data-testid="owner-issuer-regime-code" />
+            <Input value={form.fatturaPaRegimeCode} maxLength={4} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ fatturaPaRegimeCode: event.target.value })} data-panel-needed={needs('fatturaPaRegimeCode')} data-testid="owner-issuer-regime-code" />
           </Field>
           <Field label={t('ownerIssuer.fields.issuerSdiRecipientCode.label')} hint={t('ownerIssuer.fields.issuerSdiRecipientCode.hint')} optional error={errorOf('issuerSdiRecipientCode')}>
-            <Input value={form.issuerSdiRecipientCode} maxLength={7} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ issuerSdiRecipientCode: event.target.value })} data-testid="owner-issuer-sdi-code" />
+            <Input value={form.issuerSdiRecipientCode} maxLength={7} autoCapitalize="characters" autoComplete="off" onChange={(event) => set({ issuerSdiRecipientCode: event.target.value })} data-panel-needed={needs('issuerSdiRecipientCode')} data-testid="owner-issuer-sdi-code" />
           </Field>
           <Field label={t('ownerIssuer.fields.issuerPec.label')} optional error={errorOf('issuerPec')} className="sm:col-span-2">
-            <Input type="email" value={form.issuerPec} maxLength={200} autoComplete="off" onChange={(event) => set({ issuerPec: event.target.value })} data-testid="owner-issuer-pec" />
+            <Input type="email" value={form.issuerPec} maxLength={200} autoComplete="off" onChange={(event) => set({ issuerPec: event.target.value })} data-panel-needed={needs('issuerPec')} data-testid="owner-issuer-pec" />
           </Field>
         </div>
       ) : null}
@@ -198,12 +157,47 @@ export function OwnerIssuerProfileForm({ ownerId, profile, onSaved, onCancel }: 
           optional
           error={errorOf('guestDocumentSeries')}
         >
-          <Input value={form.guestDocumentSeries} maxLength={20} autoComplete="off" onChange={(event) => set({ guestDocumentSeries: event.target.value })} data-testid="owner-issuer-series" />
+          <Input value={form.guestDocumentSeries} maxLength={20} autoComplete="off" onChange={(event) => set({ guestDocumentSeries: event.target.value })} data-panel-needed={needs('guestDocumentSeries')} data-testid="owner-issuer-series" />
         </Field>
         <Field label={t('ownerIssuer.fields.stampDutyReference.label')} hint={t('ownerIssuer.fields.stampDutyReference.hint')} optional error={errorOf('stampDutyReference')}>
-          <Input value={form.stampDutyReference} maxLength={60} autoComplete="off" onChange={(event) => set({ stampDutyReference: event.target.value })} data-testid="owner-issuer-stamp" />
+          <Input value={form.stampDutyReference} maxLength={60} autoComplete="off" onChange={(event) => set({ stampDutyReference: event.target.value })} data-panel-needed={needs('stampDutyReference')} data-testid="owner-issuer-stamp" />
         </Field>
       </div>
+    </>
+  );
+}
+
+/**
+ * The form of the issuer profile of an Italian owner (E17/F03/US01/T01, NF-116, NF-118): who issues the documents of the stays of the owner, a private person (a receipt, with the stamp duty when it is due: the
+ * threshold and the amount are the rule in force, never a figure written in the form) or a company or a professional (a FatturaPA), with its data, its sezionale (the series of its numbers), the VAT of the stay (⚖ I1) and the reference of the stamp duty (⚖ I4). The choices marked ⚖
+ * are prudent defaults that the accountant confirms: the form says so next to them and writes nothing the person did not choose. It saves the profile as a whole (the server clears what is left out), a
+ * profile that misses something is saved and says what (the state above the form), and a value the server refuses is shown on its field with the sentence of the code. The caller who may not change the
+ * profile never gets this form: the server masks the data for them (`OwnerIssuerProfileFacts`).
+ */
+export function OwnerIssuerProfileForm({ ownerId, profile, onSaved, onCancel }: OwnerIssuerProfileFormProps) {
+  const { t } = useTranslation();
+  const state = useOwnerIssuerForm(ownerId, profile);
+  const [problem, setProblem] = useState<string | null>(null);
+  const { changed, isPending } = state;
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (isPending || (!changed && profile.exists)) return;
+    setProblem(null);
+    try {
+      const saved = await state.send();
+      toast.success(saved.canIssue ? t('ownerIssuer.saved.ready') : t('ownerIssuer.saved.incomplete'));
+      onSaved?.();
+    } catch (error) {
+      setProblem(getProblemMessage(error, t) ?? t('ownerIssuer.saveFailed'));
+    }
+  };
+
+  return (
+    <form onSubmit={(event) => void submit(event)} noValidate className="grid gap-5" data-testid="owner-issuer-form">
+      <OwnerIssuerState profile={profile} />
+      <OwnerIssuerFields profile={profile} state={state} />
 
       <p className="text-sm text-foreground/70" data-testid="owner-issuer-confirm-note">
         {t('ownerIssuer.confirmNote')}
@@ -216,11 +210,11 @@ export function OwnerIssuerProfileForm({ ownerId, profile, onSaved, onCancel }: 
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="sm" loading={save.isPending} disabled={profile.exists && !changed} data-testid="owner-issuer-save">
+        <Button type="submit" size="sm" loading={isPending} disabled={profile.exists && !changed} data-testid="owner-issuer-save">
           {t('ownerIssuer.save')}
         </Button>
         {onCancel ? (
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={save.isPending} data-testid="owner-issuer-cancel">
+          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isPending} data-testid="owner-issuer-cancel">
             {t('shared.cancel')}
           </Button>
         ) : null}

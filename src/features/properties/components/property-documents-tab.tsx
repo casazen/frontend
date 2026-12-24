@@ -6,6 +6,7 @@ import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-dr
 import { ManualHint } from '@/components/shared/manual-hint';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
+import { IstatCoverageNotice } from '@/features/compliance/components/istat-coverage-notice';
 import { TICINO_LAYER_KIND, ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { TicinoStructureIdForm } from '@/features/compliance/ticino/ticino-structure-id-form';
 import { POLICE_CREDENTIALS_SECTION } from '@/features/compliance/lib/connection-health-model';
@@ -104,6 +105,7 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
           {property.country === 'IT' && (
             <div ref={credentialsRef} data-guide="police-credentials" tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-4 outline-none">
               <PropertyInstitutionalPortals key={property.id} property={property} canWrite={canWrite} />
+              <IstatCoverageNotice propertyId={property.id} showProof compact proofOnly />
             </div>
           )}
         </div>

@@ -110,6 +110,7 @@ const BY_ACTION: Readonly<Record<string, GuideKey>> = {
   UploadIstatProof: 'istat',
   DeclareTouristTax: 'touristTax',
   EnterMunicipalityTaxRate: 'taxRate',
+  NotifyTicinoPolice: 'authorityNotice',
   FixListingError: 'listingFix',
   CheckImportedListing: 'listingCheck',
   ReplyToMessage: 'reply',

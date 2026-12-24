@@ -33,6 +33,9 @@ export const alloggiatiApi = {
   retryOctorateWrite: (bookingId: string) =>
     ApiClient.post<AlloggiatiStatusDto>(`/alloggiati/${encodeURIComponent(bookingId)}/retry-octorate-write`),
 
+  /** Resolves only when the police took the communication; anything else is an error with its code. */
+  send: (bookingId: string) => ApiClient.post<AlloggiatiStatusDto>(`/alloggiati/${encodeURIComponent(bookingId)}/send`),
+
   /** Per-guest data to copy on the Questura portal, in the order of the Alloggiati record. */
   getGuestSummary: (bookingId: string) =>
     ApiClient.get<AlloggiatiGuestSummaryDto>(`/alloggiati/${bookingId}/guest-summary`),

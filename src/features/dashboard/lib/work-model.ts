@@ -246,6 +246,7 @@ export function stayTaskRows(tasks: readonly StayTask[], propertyId: string, t: 
     dueAt: task.dueAt,
     day: task.arrival.slice(0, 10),
     stayTask: task.type,
+    source: { stayTask: task },
     ...(task.arrivalBlocked ? { arrivalBlocked: true } : {}),
     ...(task.text ? { reason: task.text } : {}),
     ...(task.dueAt ? { note: urgencyOf(task.dueAt, { t, locale }, now) } : {}),
