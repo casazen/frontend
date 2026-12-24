@@ -205,26 +205,6 @@ describe('ConnectionHealthPanel', () => {
     expect(screen.getByTestId('connection-health-panel').textContent ?? '').not.toMatch(/credenziali/i);
   });
 
-  it('ConnectionHealthPanel_Hint_IsTheOnlyExplanationAndLeadsToTheSectionOfTheManual', () => {
-    vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValue(health());
-    renderPanel(false);
-
-    fireEvent.click(screen.getByRole('button', { name: "Cos'è: Polizia di Stato, ISTAT e imposta" }));
-
-    expect(screen.getByText("Chi invia i dati degli ospiti a Polizia e ISTAT e se l'invio funziona.")).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Apri nel manuale' })).toHaveAttribute('href', '/guida/alloggiati-istat.html#chi-invia-i-dati-degli-ospiti');
-  });
-
-  it('ConnectionHealthPanel_PropertyOutsideItaly_TheHintSaysWhyNothingIsSentFromHere', async () => {
-    vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValue(health({ applies: false }));
-    renderPanel(false);
-    await screen.findByTestId('connection-health-outside');
-
-    fireEvent.click(screen.getByRole('button', { name: "Cos'è: Polizia di Stato, ISTAT e imposta" }));
-
-    expect(screen.getByText("Fuori dall'Italia i dati degli ospiti non si inviano a Polizia e ISTAT da qui.")).toBeInTheDocument();
-  });
-
   it('ConnectionHealthPanel_PersonWhoMayNotOpenTheSenderWizard_ShowsTheInstructionsAndNoActivateButton', async () => {
     vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValue(health({ alloggiati: line({ state: 'Inactive' }) }));
     renderPanel(false);
@@ -315,36 +295,6 @@ describe('ConnectionHealthPanel', () => {
     vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValueOnce(health());
     fireEvent.click(within(error).getByRole('button', { name: /riprova/i }));
     await screen.findByTestId('connection-health-Alloggiati');
-  });
-
-  it('ConnectionHealthPanel_404AfterAnAnswer_IsNotFoundNeverTheOlderState', async () => {
-    vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValueOnce(health());
-    renderPanel(false);
-    await screen.findByTestId('connection-health-Alloggiati');
-    expect(state('Alloggiati')).toHaveTextContent('Attivo');
-
-    vi.mocked(complianceHealthApi.getConnectionHealth).mockRejectedValueOnce(problem(404));
-    fireEvent.click(screen.getByTestId('connection-health-refresh'));
-
-    expect(await screen.findByTestId('connection-health-not-found')).toHaveTextContent('Non troviamo questo immobile.');
-    expect(screen.queryByTestId('connection-health-Alloggiati')).not.toBeInTheDocument();
-  });
-
-  it('ConnectionHealthPanel_Refresh_ReadsAgainAndWaitsWhileItDoes', async () => {
-    vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValueOnce(health({ alloggiati: line({ state: 'Unknown', lastAutomaticRunAt: null }) }));
-    renderPanel(false);
-    await screen.findByTestId('connection-health-Alloggiati');
-    expect(state('Alloggiati')).toHaveTextContent('Non verificabile');
-
-    let answer: (value: ComplianceConnectionHealth) => void = () => undefined;
-    vi.mocked(complianceHealthApi.getConnectionHealth).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-    const refresh = screen.getByTestId('connection-health-refresh');
-    fireEvent.click(refresh);
-    await waitFor(() => expect(refresh).toBeDisabled());
-
-    answer(health());
-    await waitFor(() => expect(state('Alloggiati')).toHaveTextContent('Attivo'));
-    expect(refresh).not.toBeDisabled();
   });
 
   it.each(['it', 'en'])('ConnectionHealthPanel_UnknownAndInactiveLines_HaveNoAccessibilityViolation_%s', async (language) => {

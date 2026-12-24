@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Ellipsis, Plus, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
 
@@ -172,5 +173,64 @@ export function PageHeaderMenu({ items, trigger = 'more', className }: PageHeade
         })}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+const SHEET_ROW =
+  'flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2 text-left text-[0.9375rem] font-medium outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-50';
+
+/** The same actions on a phone, in a sheet from the bottom. */
+export function PageHeaderSheet({ items }: { items: PageHeaderMenuItem[] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const actions = items.filter((item): item is PageHeaderMenuAction => !('separator' in item));
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button type="button" size="icon" variant="ghost" className="size-11 [&_svg]:size-[22px]" aria-label={t('pageHeader.moreActions')} data-testid="page-header-more">
+          <Ellipsis className="h-5 w-5" aria-hidden="true" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="bottom" aria-describedby={undefined} className="bg-card [&>button>svg]:size-5" onCloseAutoFocus={keepFocusTheActionMoved} data-testid="page-header-sheet">
+        <header className="border-b border-border px-4 pb-3 pr-14">
+          <SheetTitle className="font-sans text-xs uppercase tracking-wide text-foreground/70">{t('pageHeader.moreActions')}</SheetTitle>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-2.5">
+          <ul className="divide-y divide-border/70 overflow-hidden rounded-[10px] border border-border bg-card">
+            {actions.map((action) => {
+              const Icon = action.icon;
+              const rowClass = cn(SHEET_ROW, action.danger && 'text-destructive');
+              const content = (
+                <>
+                  {Icon ? <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-text"><Icon className="size-4" aria-hidden="true" /></span> : null}
+                  <span className="min-w-0 flex-1 break-words">{action.label}</span>
+                </>
+              );
+              return (
+                <li key={action.label}>
+                  {action.to ? (
+                    <Link to={action.to} className={rowClass} onClick={() => setOpen(false)} data-testid={action.testId}>{content}</Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className={rowClass}
+                      disabled={action.disabled}
+                      onClick={() => {
+                        setOpen(false);
+                        action.onClick?.();
+                      }}
+                      data-testid={action.testId}
+                    >
+                      {content}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

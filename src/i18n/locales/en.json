@@ -12626,7 +12626,6 @@
   "connectionHealth": {
     "activate": "Activate or reconnect the submission",
     "archiveLink": "Upload the receipts to the proof archive",
-    "description": "Who sends the guest data to the police and ISTAT, and whether the submission works.",
     "instructions": {
       "CasaZen": "Check the Alloggiati Web portal credentials saved in CasaZen.",
       "ChannelManager": {
@@ -12639,7 +12638,6 @@
     "loadError": "We couldn't read the state of the submission.",
     "loading": "Reading the state of the submission…",
     "notFound": "We can't find this property.",
-    "outsideItaly": "Outside Italy the guest data are not sent to the police and ISTAT from here.",
     "outsideItalyShort": "Not applicable outside Italy",
     "reason": {
       "connection_not_checked_yet": "We haven't checked it yet: we read it the next time you open this page.",
@@ -12651,7 +12649,6 @@
       "octorate_unavailable": "We couldn't reach your channel manager: try again later.",
       "sender_casazen_not_available": "Sending by CasaZen is not available yet."
     },
-    "refresh": "Check again",
     "sender": {
       "CasaZen": "CasaZen sends the data",
       "ChannelManager": "Your channel manager sends the data",
@@ -12681,7 +12678,8 @@
         "ChannelManager": "Channel manager",
         "Manual": "Manual"
       }
-    }
+    },
+    "introShort": "Choose who sends the guests' data to the State Police every day."
   },
   "comune": {
     "picker": {
@@ -28432,7 +28430,7 @@
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
           "For short-term rentals, Host Base and Agency Base include Channel Manager and direct bookings. Guest identification and NFC reading are available where the service is enabled and with the guest’s consent. For earlier offers, check your agreed terms.",
           "Where CasaZen records it, a person's sheet (People › name) shows «Last access», for example «today 09:12»; the Administration Home lists under «To check» the renewal date, the properties to complete with what is missing and those without Alloggiati Web credentials.",
-          "In Administration, Properties shows how complete each short-rental property is and what is missing; «Assign» chooses the person in charge and «Configure» opens the sheet in Settings. In People the status also says when an invitation expires, «Roles and permissions» is next to «Invite» and, during an invitation, «Previous steps» sums up the answers already given."
+          "In Administration, Properties shows how complete each short-rental property is and what is missing; «Assign» chooses the person in charge and “Set up” opens the sheet in Settings. In People the status also says when an invitation expires, «Roles and permissions» is next to «Invite» and, during an invitation, «Previous steps» sums up the answers already given."
         ]
       },
       "leases": {
@@ -28647,7 +28645,8 @@
       },
       "photos": {
         "body": "Guests also choose by looking at the pictures: the first photo is the cover.",
-        "title": "Add the photos"
+        "title": "Add the photos",
+        "bodyShort": "The first photo is the cover."
       },
       "suspended": {
         "action": "Fix the mandatory items",
@@ -28711,7 +28710,6 @@
         "copyFailed": "We could not copy it: select the address and copy it by hand.",
         "create": "Create the QR",
         "createFailed": "We could not create the QR. Please try again in a moment.",
-        "description": "Print the sign and put it in the house: whoever scans it can leave you a contact and choose whether to receive your offers. It is optional for the guest and changes nothing about their stay.",
         "linkLabel": "Link",
         "loadError": "We cannot read the welcome QR.",
         "loading": "Reading the welcome QR…",
@@ -28744,7 +28742,17 @@
         "actions": "Actions",
         "configure": "Set up",
         "configureSection": "Set up {{section}}",
-        "where": "“Set up” opens the sheet in Settings › Properties and listings, at the right section."
+        "where": "“Set up” opens the sheet in Settings › Properties and listings › {{name}}, at the right section.",
+        "channels": "Channels",
+        "errors_one": "{{count}} error",
+        "errors_other": "{{count}} errors",
+        "whereShort": "“Set up” opens Settings.",
+        "toReview_one": "{{count}} to review",
+        "toReview_other": "{{count}} to review",
+        "toCorrect_one": "{{count}} to correct",
+        "toCorrect_other": "{{count}} to correct",
+        "toVerify_one": "{{count}} to verify",
+        "toVerify_other": "{{count}} to verify"
       },
       "header": {
         "guests_one": "{{count}} guest",
@@ -29149,7 +29157,7 @@
       "credentialsMissing": "credentials not set",
       "setCredentials": "Set the credentials",
       "municipality": "Municipality of {{city}}",
-      "perNight": "{{amount}} per person per night",
+      "perNight": "{{amount}} per night",
       "taxSet": "Set",
       "taxMissing": "Rate missing",
       "setTax": "Set the rate"
@@ -40469,7 +40477,8 @@
       "description": "The guests of this property must be notified to the cantonal police within 24 hours of the arrival, with the identification number of the property.",
       "noId": "Identification number not entered.",
       "open": "Notify the guests to the police",
-      "title": "Police notification (Ticino)"
+      "title": "Police notification (Ticino)",
+      "descriptionShort": "For properties in Ticino: within 24 hours of arrival."
     },
     "receipt": {
       "body": "Save the summary page of the portal (PDF or image) or its CSV and upload it here: we keep it for 5 years. The day closes without a receipt too.",
