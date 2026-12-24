@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEmbed } from '@/features/embed/embed-context';
 import { googleMapSource } from './map-links';
 
 interface Destination {
@@ -26,6 +27,9 @@ export function GoogleMap({ name, src, className }: { name: string; src: string;
 export function ListingMaps({ places, children, className }: { places: readonly Destination[]; children: ReactNode; className: string }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
+  // External widgets keep their in-frame pin navigation and do not load third-party frames.
+  const embed = useEmbed();
+  if (embed) return <>{children}</>;
   const options = places.filter(({ place, mapAddress }) => place?.trim() || mapAddress?.trim());
   const current = options.find(({ id }) => id === selected) ?? options[0];
   if (!current) return <>{children}</>;

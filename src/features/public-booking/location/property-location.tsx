@@ -12,7 +12,7 @@ export function PropertyLocation({ property }: { property: PublicPropertyDetailD
   const embed = useEmbed();
   const [unavailable, setUnavailable] = useState(false);
   const src = googleMapSource(property.city, property.mapAddress);
-  if (src) {
+  if (src && !embed) {
     return (
       <div data-testid="property-location">
         <GoogleMap name={property.name} src={src} className={MAP_FRAME} />
