@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Copy, Link2, Mail, RotateCw, Send, Wallet, type LucideIcon } from 'lucide-react';
 import { WizardResult, WizardResultRow, type WizardResultTone } from '@/components/shared/wizard/wizard-result';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useNow } from '@/hooks/use-now';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -303,13 +302,18 @@ function PaymentLine({ kind, portalName: portal, link, copy, error, busy, workin
       }
     >
       <p>{t(notEmailed ? 'booking.create.done.paymentLink.notEmailed' : 'booking.create.done.paymentLink.sent')}</p>
-      {canSend ? <p className="text-xs text-foreground/70">{t('booking.create.done.paymentLink.resendHint')}</p> : null}
-      {copy === 'failed' && link ? (
-        <div className="space-y-1" data-testid="booking-done-payment-fallback">
-          <p role="alert" className="text-destructive">{t('booking.create.done.paymentLink.copyFailed')}</p>
-          <Input value={link.url} readOnly className="h-9 font-mono text-xs" aria-label={t('booking.create.done.paymentLink.field')} data-testid="booking-done-payment-field" onFocus={(event) => event.currentTarget.select()} />
-        </div>
+      {link ? (
+        <p
+          className="select-all break-all rounded-md border border-border-strong bg-card px-3 py-2 font-mono text-xs text-foreground"
+          aria-label={t('booking.create.done.paymentLink.field')}
+          role="group"
+          data-testid="booking-done-payment-field"
+        >
+          {link.url}
+        </p>
       ) : null}
+      {copy === 'failed' ? <p role="alert" className="text-destructive" data-testid="booking-done-payment-fallback">{t('booking.create.done.paymentLink.copyFailed')}</p> : null}
+      {canSend ? <p className="text-xs text-foreground/70">{t('booking.create.done.paymentLink.resendHint')}</p> : null}
       {failure ? (
         <p role="alert" className="text-destructive" data-testid="booking-done-payment-error">
           {failure}

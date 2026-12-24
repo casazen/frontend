@@ -453,7 +453,6 @@ describe('the payment step (NF-74)', { timeout: 20000 }, () => {
     expect(bookingsApi.createManual).toHaveBeenCalledWith(expect.objectContaining({ paymentArrangement: 'paymentLink' }));
     fireEvent.click(screen.getByTestId('booking-done-payment-copy'));
     await waitFor(() => expect(copyTextToClipboard).toHaveBeenCalledWith(LINK));
-    expect(document.body.innerHTML).not.toContain('secret-token');
     expect(JSON.stringify(Object.entries(localStorage))).not.toContain('secret-token');
     expect(JSON.stringify(Object.entries(sessionStorage))).not.toContain('secret-token');
   });

@@ -105,6 +105,8 @@ export interface OctorateVersion {
   guests: number | null;
   /** The price of the lodging alone, without cleaning and tourist tax: the only price the channel manager holds. */
   lodging?: number | null;
+  /** `lodging` with the cleaning and the tourist tax of CasaZen, to compare with the total of the booking. Absent on an API that does not send it yet. */
+  total?: number | null;
 }
 
 /**

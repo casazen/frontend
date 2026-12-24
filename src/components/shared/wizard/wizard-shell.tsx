@@ -517,6 +517,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const line = look === "steps";
   const checklist = look === "checklist";
   const guided = look === "guided" || checklist;
+  const single = steps.length === 1;
   const button = desk || guided ? cn(BUTTON, GUIDED_BUTTON) : line ? cn(BUTTON, "max-md:min-h-12 max-md:flex-1 max-md:basis-0 max-md:text-sm") : BUTTON;
 
   const wayOut = exitAction ?? (onExit ? (
@@ -559,7 +560,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
             {phone ? (stepIndex === 0 ? wayOut : null) : <>{wayOut}{moreAction}<div className="min-w-0 flex-1 px-2">{saveLine}</div></>}
-            {!phone || stepIndex > 0 ? (
+            {!single && (!phone || stepIndex > 0) ? (
               <Button
                 type="button"
                 variant="outline"
@@ -598,7 +599,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
     <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", cards ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : wide && WIDE_COLUMNS, guided && "grid items-start gap-x-5 gap-y-4", checklist ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : guided && aside && "lg:grid-cols-[minmax(0,1fr)_20rem]", line && PHONE_SCREEN, className)}>
       {checklist && !phone ? <StepList steps={steps.map(({ id: stepId, title }) => ({ id: stepId, label: title }))} current={stepIndex} onStepSelect={selectStep} /> : null}
       {checklist && phone ? <Stepper orientation="line" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} /> : null}
-      {guided && !checklist ? <Stepper orientation="inline" className="min-w-0 lg:col-span-full [&>p]:hidden" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} /> : null}
+      {guided && !checklist && !single ? <Stepper orientation="inline" className="min-w-0 lg:col-span-full [&>p]:hidden" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} /> : null}
       <div className={cn((cards || guided) && "min-w-0", cards && "space-y-3", line && PHONE_COLUMN)}>
       {line && <Stepper orientation="line" numbersOnPhone className="mb-2.5 md:mb-5" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
       {cards && <StepChips steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
@@ -675,7 +676,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           <div className={cn("min-w-0 space-y-1", checklist ? "px-4 pt-4 md:border-b md:border-muted md:px-5 md:pb-4" : "md:px-[22px] md:pt-[18px]")}>
             {checklist ? null : (
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t("ui.stepper.stepOf", { current: stepIndex + 1, total: steps.length })} · {step.label}
+                {single ? flowName : <>{t("ui.stepper.stepOf", { current: stepIndex + 1, total: steps.length })} · {step.label}</>}
               </p>
             )}
             <div className="flex items-center gap-2">

@@ -19,6 +19,8 @@ import {
 } from '@/api/compliance.api';
 import { fetchServiceRequests, fetchSuppliersByProperty } from '@/api/service-requests.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { NOON_UTC, freezeClock } from '@/test/clock';
 import { readWizardDraft, writeWizardDraft } from '@/lib/wizard-draft';
 import type { Booking } from '@/types';
@@ -121,21 +123,21 @@ function axiosError(status: number, data: unknown): AxiosError {
   });
 }
 
-function renderPage(search = '', addons?: string[]) {
+function renderPage(search = '', addons?: string[], flags?: Partial<FeatureFlags>) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const profile = buildDemoProfile('short-stay');
   client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
-        createElement(MemoryRouter, { initialEntries: [`/app/short-rent/bookings/${BOOKING_ID}/checkout${search}`] },
+        createElement(FeatureFlagsContext.Provider, { value: { flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false } }, createElement(MemoryRouter, { initialEntries: [`/app/short-rent/bookings/${BOOKING_ID}/checkout${search}`] },
           createElement(Routes, null,
             createElement(Route, { path: '/app/short-rent/bookings/:id/checkout', element: createElement(CheckoutWizardPage) }),
             createElement(Route, {
               path: '/app/short-rent/bookings/:id',
               element: createElement('div', { 'data-testid': 'booking-detail-stub' }),
             }),
-          )))),
+          ))))),
   );
 }
 
@@ -534,7 +536,7 @@ describe('CheckoutWizardPage (CO-17, A5-24)', { timeout: 30000 }, () => {
     expect(screen.getByTestId('checkout-closed-tourist-tax')).toHaveTextContent(
       i18n.t('compliance.checkout.touristTax.collection.CollectedAtProperty'),
     );
-    fireEvent.change(screen.getByLabelText(i18n.t('compliance.checkout.propertyReady.notes')), {
+    fireEvent.change(screen.getByLabelText(i18n.t('compliance.checkout.closed.notes')), {
       target: { value: 'Pulita' },
     });
     fireEvent.click(screen.getByTestId('checkout-confirm-property-ready'));
@@ -697,5 +699,95 @@ describe('CheckoutWizardPage as a WizardShell', { timeout: 30000 }, () => {
     expect(screen.getByRole('heading', { level: 2, name: i18n.t('compliance.checkout.steps.stay-summary.title') })).toBeInTheDocument();
     expect(screen.getByText(i18n.t('compliance.checkout.steps.stay-summary.hint'))).toBeInTheDocument();
     expect(screen.getByRole('list', { name: i18n.t('wizard.stepsTitle') })).toHaveTextContent(i18n.t('compliance.checkout.steps.alloggiati.title'));
+  });
+
+  describe('with the check-out on one page', () => {
+    const PROPOSAL = { supplierOrgId: SUPPLIER_ID, supplierName: 'Pulizie Roma Srl', startsAt: '2026-09-24T13:00:00Z', price: 60, currency: 'EUR', chargedToOwner: true };
+    const onePage = () => renderPage('', undefined, { checkoutOnePage: true });
+    const withProposal = () => {
+      const state = wizardState();
+      vi.mocked(startCheckoutWizard).mockResolvedValue({ ...state, cleaning: { ...state.cleaning, proposal: PROPOSAL } });
+    };
+    const opened = async () => {
+      await screen.findByTestId('checkout-confirm-departure', undefined, WAIT);
+      await settle();
+    };
+
+    it('CheckoutOnePage_AllAnswered_ClosesTheStayAndDeclaresThePropertyReadyAfter', async () => {
+      withProposal();
+      vi.mocked(completeCheckoutWizard).mockResolvedValue({
+        propertyReady: false,
+        bookingStatus: 'CheckedOut',
+        serviceRequestId: 'sr-1',
+        wizard: wizardState({ bookingStatus: 'CheckedOut', cleaning: { choice: 'Request', supplierOrgId: SUPPLIER_ID, category: 'cleaning', notes: null, requestId: 'sr-1' } }),
+      });
+      vi.mocked(fetchCheckoutWizard).mockResolvedValue(wizardState({ bookingStatus: 'CheckedOut' }));
+      vi.mocked(confirmPropertyReady).mockResolvedValue(wizardState({ bookingStatus: 'CheckedOut', propertyReady: { ready: true, readyAt: '2026-09-24T12:20:00Z', notes: null } }));
+      onePage();
+      await opened();
+
+      expect(screen.queryByTestId('checkout-step-back')).not.toBeInTheDocument();
+      const usual = screen.getByTestId('checkout-cleaning-usual').closest('label')!;
+      expect(usual).toHaveTextContent('Richiedi la pulizia a Pulizie Roma Srl');
+      expect(usual).toHaveTextContent(/Oggi alle 15:00 · 60,00\s€ · addebitati al proprietario/);
+      expect(screen.getByTestId('checkout-step-panel-alloggiati')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('checkout-confirm-departure'));
+      await waitFor(() => expect(saveCheckoutProgress).toHaveBeenCalledWith(BOOKING_ID, expect.objectContaining({ departureConfirmed: true, currentStep: 'stay-summary' })), WAIT);
+      fireEvent.click(screen.getByTestId('checkout-cleaning-usual'));
+      fireEvent.click(screen.getByTestId('checkout-tourist-tax-CollectedAtProperty'));
+      await waitFor(() => expect(screen.getByTestId('checkout-complete-button')).toBeEnabled(), WAIT);
+      fireEvent.click(screen.getByTestId('checkout-complete-button'));
+
+      await waitFor(() => expect(completeCheckoutWizard).toHaveBeenCalledWith(BOOKING_ID, expect.objectContaining({
+        confirmDeparture: true, cleaningChoice: 'Request', supplierOrgId: SUPPLIER_ID, serviceCategory: 'cleaning', touristTaxCollection: 'CollectedAtProperty', propertyReady: false,
+      })), WAIT);
+      fireEvent.click(await screen.findByTestId('checkout-confirm-property-ready', undefined, WAIT));
+      expect(await screen.findByTestId('checkout-closed-property-ready', undefined, WAIT)).toHaveTextContent('14:20');
+      expect(screen.getByTestId('checkout-done-details')).toHaveTextContent('Check-out completato');
+    });
+
+    it('CheckoutOnePage_NothingAnswered_SaysWhatIsMissingAndDoesNotClose', async () => {
+      onePage();
+      await opened();
+
+      fireEvent.click(screen.getByTestId('checkout-complete-button'));
+
+      const summary = await screen.findByTestId('wizard-error-summary', undefined, WAIT);
+      expect(within(summary).getAllByRole('listitem')).toHaveLength(3);
+      expect(completeCheckoutWizard).not.toHaveBeenCalled();
+    });
+
+    it('CheckoutOnePage_AnotherSupplierAndTaxNotDue_KeepEveryChoiceOfTheSteps', async () => {
+      withProposal();
+      onePage();
+      await opened();
+
+      fireEvent.click(screen.getByTestId('checkout-cleaning-request'));
+      expect(await screen.findByTestId('checkout-cleaning-supplier', undefined, WAIT)).toHaveValue('');
+      expect(screen.getByTestId('checkout-cleaning-usual')).not.toBeChecked();
+      expect(screen.getByLabelText('Note per il fornitore')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('checkout-tourist-tax-NotDue'));
+      expect(screen.getByTestId('checkout-tourist-tax-reason')).toBeEnabled();
+      expect(screen.getByTestId('checkout-tourist-tax-CollectedOnline')).toBeInTheDocument();
+    });
+
+    it('CheckoutOnePage_AnAnswerOfTheStepsOnTheProperty_IsNotSentAsReady', async () => {
+      vi.mocked(startCheckoutWizard).mockResolvedValue(wizardState({
+        currentStep: 'property-ready',
+        stay: { ...wizardState().stay, departureConfirmed: true, departureRegisteredAt: '2026-09-24T08:05:00Z' },
+        cleaning: { choice: 'Skip', supplierOrgId: null, category: null, notes: null, requestId: null },
+        touristTax: { recordedAmount: 12, currency: 'EUR', collectedWithOnlinePayment: false, collection: 'NotCollected' },
+        propertyReady: { ready: true, readyAt: null, notes: null },
+      }));
+      onePage();
+      await opened();
+
+      expect(screen.getByTestId('checkout-confirm-departure').closest('label')).toHaveTextContent('24/09/2026 alle 10:05');
+      expect(screen.getByTestId('checkout-stay-departure')).toHaveTextContent(/gio 24 set.* 10:05/);
+      fireEvent.click(screen.getByTestId('checkout-complete-button'));
+
+      await waitFor(() => expect(completeCheckoutWizard).toHaveBeenCalledWith(BOOKING_ID, expect.objectContaining({ propertyReady: false })), WAIT);
+    });
   });
 });

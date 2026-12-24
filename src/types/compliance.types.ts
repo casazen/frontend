@@ -330,6 +330,16 @@ export interface CheckoutGuestNotification {
   dueAt: string | null;
 }
 
+/** The cleaning the check-out would ask to the usual supplier of the property (backend flag `CheckoutOnePage`). */
+export interface CheckoutCleaningProposal {
+  supplierOrgId: string;
+  supplierName: string;
+  startsAt: string | null;
+  price: number | null;
+  currency: string;
+  chargedToOwner: boolean;
+}
+
 export interface CheckoutWizardState {
   bookingId: string;
   bookingStatus: string;
@@ -351,6 +361,8 @@ export interface CheckoutWizardState {
     arrivedAt: string | null;
     source: string;
     departureConfirmed: boolean;
+    /** When the host said that the guests left. Absent on an API that does not send it yet. */
+    departureRegisteredAt?: string | null;
   };
   alloggiati: {
     status: AlloggiatiWebStatus;
@@ -365,6 +377,7 @@ export interface CheckoutWizardState {
     category: string | null;
     notes: string | null;
     requestId: string | null;
+    proposal?: CheckoutCleaningProposal | null;
   };
   touristTax: {
     recordedAmount: number | null;

@@ -287,13 +287,14 @@ describe('CheckInWizardPage', () => {
     await screen.findByTestId('stay-guest-0');
 
     fillBookerPersonalData();
-    const card = within(screen.getByTestId('stay-guest-0'));
-    change(card, /^Residenza/, 'yes');
-    change(card, /^Comune di residenza/, 'Roma');
-    change(card, /^Provincia di residenza/, 'rm');
+    expect(screen.queryByLabelText(/^Residenza/)).not.toBeInTheDocument();
     next();
 
     await screen.findByTestId('checkin-wizard-documents');
+    const residence = within(screen.getByTestId('stay-guest-0-residence'));
+    change(residence, /^Residenza/, 'yes');
+    change(residence, /^Comune di residenza/, 'Roma');
+    change(residence, /^Provincia di residenza/, 'rm');
     expect(checkInWizardApi.saveGuests).not.toHaveBeenCalled();
 
     fillBookerDocument();

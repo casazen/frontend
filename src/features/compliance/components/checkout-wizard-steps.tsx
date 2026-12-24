@@ -44,7 +44,8 @@ import { alloggiatiNow } from '../lib/checkout-result';
 const selectClass =
   'flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-const NOTES_MAX = 1000;
+/** The limit of the server (`StayCheckoutRules.PropertyNotesMaxLength`). */
+export const PROPERTY_NOTES_MAX = 500;
 
 const requestTone = (status: ServiceRequestStatus): StatusTone =>
   status === 'Richiesto' ? 'info' : status === 'Rifiutato' || status === 'Annullato' ? 'neutral' : 'success';
@@ -72,6 +73,51 @@ function RadioRow({ name, testId, checked, onChange, children }: { name: string;
   );
 }
 
+export function StayFacts({ state }: { state: CheckoutWizardState }) {
+  const { t, i18n } = useTranslation();
+  const { stay } = state;
+  const propertyPhotos = usePropertyPhotoMap();
+
+  return (
+    <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+      <SummaryRow label={t('compliance.checkout.stay.guest')} value={stay.guestName || t('compliance.checkout.guestFallback')} />
+      <SummaryRow
+        label={t('compliance.checkout.stay.property')}
+        value={<PropertyNameWithThumb name={stay.propertyName} photoUrls={propertyPhotos.get(stay.propertyId)} className="max-w-full" />}
+        testId="checkout-stay-property"
+      />
+      <SummaryRow
+        label={t('compliance.checkout.stay.dates')}
+        value={t('compliance.checkout.stay.datesValue', {
+          from: formatStayDate(stay.checkInDate, i18n.language, { weekday: 'short', day: 'numeric' }),
+          to: formatStayDate(stay.checkOutDate, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }),
+          count: stay.nights,
+        })}
+        testId="checkout-stay-dates"
+      />
+      <SummaryRow
+        label={t('compliance.checkout.stay.guests')}
+        value={t('compliance.checkout.stay.guestsValue', {
+          count: stay.numberOfGuests,
+          children: stay.numberOfChildren,
+        })}
+      />
+      <SummaryRow
+        label={t('compliance.checkout.stay.source')}
+        value={<ChannelName name={getBookingSourceLabel(stay.source, t)} brand={stay.source} icon={CHANNEL_ICONS[channelOf(stay.source)]} />}
+        testId="checkout-stay-source"
+      />
+      <SummaryRow
+        label={t('compliance.checkout.stay.departure')}
+        value={stay.departureRegisteredAt
+          ? formatRomeDateTime(stay.departureRegisteredAt, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+          : <span className="font-normal text-muted-foreground">{t('compliance.checkout.stay.departureNotRegistered')}</span>}
+        testId="checkout-stay-departure"
+      />
+    </dl>
+  );
+}
+
 export function StaySummaryStep({
   state,
   draft,
@@ -81,41 +127,11 @@ export function StaySummaryStep({
   draft: CheckoutAnswers;
   onChange: DraftChange;
 }) {
-  const { t, i18n } = useTranslation();
-  const { stay } = state;
-  const propertyPhotos = usePropertyPhotoMap();
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-4" data-testid="checkout-step-panel-stay-summary">
-      <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-        <SummaryRow label={t('compliance.checkout.stay.guest')} value={stay.guestName || t('compliance.checkout.guestFallback')} />
-        <SummaryRow
-          label={t('compliance.checkout.stay.property')}
-          value={<PropertyNameWithThumb name={stay.propertyName} photoUrls={propertyPhotos.get(stay.propertyId)} className="max-w-full" />}
-          testId="checkout-stay-property"
-        />
-        <SummaryRow
-          label={t('compliance.checkout.stay.dates')}
-          value={t('compliance.checkout.stay.datesValue', {
-            from: formatStayDate(stay.checkInDate, i18n.language, { weekday: 'short', day: 'numeric' }),
-            to: formatStayDate(stay.checkOutDate, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }),
-            count: stay.nights,
-          })}
-          testId="checkout-stay-dates"
-        />
-        <SummaryRow
-          label={t('compliance.checkout.stay.guests')}
-          value={t('compliance.checkout.stay.guestsValue', {
-            count: stay.numberOfGuests,
-            children: stay.numberOfChildren,
-          })}
-        />
-        <SummaryRow
-          label={t('compliance.checkout.stay.source')}
-          value={<ChannelName name={getBookingSourceLabel(stay.source, t)} brand={stay.source} icon={CHANNEL_ICONS[channelOf(stay.source)]} />}
-          testId="checkout-stay-source"
-        />
-      </dl>
+      <StayFacts state={state} />
       <div className="flex items-start gap-3">
         <Checkbox
           id="confirm-departure"
@@ -222,6 +238,120 @@ export function SwissNotificationStep({
   );
 }
 
+type StepProps = { state: CheckoutWizardState; draft: CheckoutAnswers; onChange: DraftChange };
+
+export function CleaningNotes({ draft, onChange }: Pick<StepProps, 'draft' | 'onChange'>) {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="checkout-cleaning-notes">{t('compliance.checkout.serviceNotes')}</Label>
+      <Textarea
+        id="checkout-cleaning-notes"
+        value={draft.serviceNotes}
+        maxLength={1000}
+        onChange={(e) => onChange({ serviceNotes: e.target.value })}
+        rows={3}
+      />
+    </div>
+  );
+}
+
+export function CleaningRequestFields({ state, draft, onChange }: StepProps) {
+  const { t } = useTranslation();
+  const category = draft.serviceCategory || undefined;
+  const suppliers = useSuppliersByProperty(category ? state.stay.propertyId : undefined, category);
+  const supplierOptions = suppliers.data?.items ?? [];
+
+  return (
+    <div className="space-y-4 rounded-md border p-4">
+      <div className="space-y-2">
+        <Label htmlFor="checkout-cleaning-category">{t('serviceRequest.category')}</Label>
+        <ServiceCategorySelect
+          id="checkout-cleaning-category"
+          value={draft.serviceCategory}
+          onChange={(value) => onChange({ serviceCategory: value, supplierOrgId: null })}
+          data-testid="checkout-cleaning-category"
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="checkout-cleaning-supplier">{t('serviceRequest.supplier')}</Label>
+        {suppliers.isLoading ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="checkout-suppliers-loading">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t('serviceRequest.suppliersLoading')}
+          </p>
+        ) : suppliers.isError ? (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-destructive" role="alert" data-testid="checkout-suppliers-error">
+            <span>{getProblemMessage(suppliers.error, t) ?? t('serviceRequest.suppliersLoadError')}</span>
+            <Button type="button" size="sm" variant="outline" onClick={() => void suppliers.refetch()}>
+              {t('serviceRequest.retry')}
+            </Button>
+          </div>
+        ) : supplierOptions.length === 0 ? (
+          <p className="text-sm text-muted-foreground" data-testid="checkout-suppliers-empty">
+            {t('compliance.checkout.cleaning.noSuppliers', { city: state.stay.propertyCity })}
+          </p>
+        ) : (
+          <select
+            id="checkout-cleaning-supplier"
+            className={selectClass}
+            value={supplierOptions.some((s) => s.orgId === draft.supplierOrgId) ? (draft.supplierOrgId ?? '') : ''}
+            onChange={(e) => onChange({ supplierOrgId: e.target.value || null })}
+            data-testid="checkout-cleaning-supplier"
+          >
+            <option value="">{t('serviceRequest.selectSupplier')}</option>
+            {supplierOptions.map((supplier) => (
+              <option key={supplier.orgId} value={supplier.orgId}>
+                {supplier.legalName}{supplier.hostOrigin !== undefined && ` · ${t(supplier.hostOrigin ? 'supplier.trusted.privateSupplier' : 'supplier.trusted.marketplace')}`}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <CleaningNotes draft={draft} onChange={onChange} />
+    </div>
+  );
+}
+
+export function CleaningExistingRequests({ bookingId, hideEmpty = false }: { bookingId: string; hideEmpty?: boolean }) {
+  const { t } = useTranslation();
+  const existing = useServiceRequests({ bookingId, pageSize: 20 });
+  if (hideEmpty && !existing.isError && !existing.data?.items.length) return null;
+
+  return (
+    <div className="space-y-2">
+      <p className={OVERLINE}>{t('compliance.checkout.cleaning.existingTitle')}</p>
+      {existing.isLoading ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          {t('serviceRequest.listLoading')}
+        </p>
+      ) : existing.isError ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive" data-testid="checkout-cleaning-existing-error">
+          {getProblemMessage(existing.error, t) ?? t('serviceRequest.listLoadError')}
+          <Button type="button" size="sm" variant="outline" onClick={() => void existing.refetch()}>{t('serviceRequest.retry')}</Button>
+        </div>
+      ) : (existing.data?.items.length ?? 0) === 0 ? (
+        <p className="text-sm text-muted-foreground" data-testid="checkout-cleaning-existing-empty">
+          {t('serviceRequest.emptyForStay')}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border text-sm" data-testid="checkout-cleaning-existing">
+          {existing.data?.items.map((request) => (
+            <li key={request.id} className="flex items-center gap-3 py-2.5">
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{getServiceCategoryLabel(request.category, t)}</span>
+                {request.supplierName ? <span className="block text-[13px] text-muted-foreground">{request.supplierName}</span> : null}
+              </span>
+              <StatusPill tone={requestTone(request.status)}>{getServiceRequestStatusLabel(request.status, t)}</StatusPill>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function CleaningStep({
   state,
   draft,
@@ -233,10 +363,6 @@ export function CleaningStep({
 }) {
   const { t } = useTranslation();
   const requesting = draft.cleaningChoice === 'Request';
-  const category = draft.serviceCategory || undefined;
-  const suppliers = useSuppliersByProperty(requesting && category ? state.stay.propertyId : undefined, category);
-  const supplierOptions = suppliers.data?.items ?? [];
-  const existing = useServiceRequests({ bookingId: state.bookingId, pageSize: 20 });
 
   return (
     <div className="space-y-4" data-testid="checkout-step-panel-cleaning">
@@ -250,111 +376,16 @@ export function CleaningStep({
         </RadioRow>
       </fieldset>
 
-      {requesting && (
-        <div className="space-y-4 rounded-md border p-4">
-          <div className="space-y-2">
-            <Label htmlFor="checkout-cleaning-category">{t('serviceRequest.category')}</Label>
-            <ServiceCategorySelect
-              id="checkout-cleaning-category"
-              value={draft.serviceCategory}
-              onChange={(value) => onChange({ serviceCategory: value, supplierOrgId: null })}
-              data-testid="checkout-cleaning-category"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="checkout-cleaning-supplier">{t('serviceRequest.supplier')}</Label>
-            {suppliers.isLoading ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="checkout-suppliers-loading">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t('serviceRequest.suppliersLoading')}
-              </p>
-            ) : suppliers.isError ? (
-              <div className="flex flex-wrap items-center gap-2 text-sm text-destructive" role="alert" data-testid="checkout-suppliers-error">
-                <span>{getProblemMessage(suppliers.error, t) ?? t('serviceRequest.suppliersLoadError')}</span>
-                <Button type="button" size="sm" variant="outline" onClick={() => void suppliers.refetch()}>
-                  {t('serviceRequest.retry')}
-                </Button>
-              </div>
-            ) : supplierOptions.length === 0 ? (
-              <p className="text-sm text-muted-foreground" data-testid="checkout-suppliers-empty">
-                {t('compliance.checkout.cleaning.noSuppliers', { city: state.stay.propertyCity })}
-              </p>
-            ) : (
-              <select
-                id="checkout-cleaning-supplier"
-                className={selectClass}
-                value={supplierOptions.some((s) => s.orgId === draft.supplierOrgId) ? (draft.supplierOrgId ?? '') : ''}
-                onChange={(e) => onChange({ supplierOrgId: e.target.value || null })}
-                data-testid="checkout-cleaning-supplier"
-              >
-                <option value="">{t('serviceRequest.selectSupplier')}</option>
-                {supplierOptions.map((supplier) => (
-                  <option key={supplier.orgId} value={supplier.orgId}>
-                    {supplier.legalName}{supplier.hostOrigin !== undefined && ` · ${t(supplier.hostOrigin ? 'supplier.trusted.privateSupplier' : 'supplier.trusted.marketplace')}`}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="checkout-cleaning-notes">{t('compliance.checkout.serviceNotes')}</Label>
-            <Textarea
-              id="checkout-cleaning-notes"
-              value={draft.serviceNotes}
-              maxLength={1000}
-              onChange={(e) => onChange({ serviceNotes: e.target.value })}
-              rows={3}
-            />
-          </div>
-        </div>
-      )}
+      {requesting && <CleaningRequestFields state={state} draft={draft} onChange={onChange} />}
 
-      <div className="space-y-2">
-        <p className={OVERLINE}>{t('compliance.checkout.cleaning.existingTitle')}</p>
-        {existing.isLoading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            {t('serviceRequest.listLoading')}
-          </p>
-        ) : existing.isError ? (
-          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive" data-testid="checkout-cleaning-existing-error">
-            {getProblemMessage(existing.error, t) ?? t('serviceRequest.listLoadError')}
-            <Button type="button" size="sm" variant="outline" onClick={() => void existing.refetch()}>{t('serviceRequest.retry')}</Button>
-          </div>
-        ) : (existing.data?.items.length ?? 0) === 0 ? (
-          <p className="text-sm text-muted-foreground" data-testid="checkout-cleaning-existing-empty">
-            {t('serviceRequest.emptyForStay')}
-          </p>
-        ) : (
-          <ul className="divide-y divide-border text-sm" data-testid="checkout-cleaning-existing">
-            {existing.data?.items.map((request) => (
-              <li key={request.id} className="flex items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{getServiceCategoryLabel(request.category, t)}</span>
-                  {request.supplierName ? <span className="block text-[13px] text-muted-foreground">{request.supplierName}</span> : null}
-                </span>
-                <StatusPill tone={requestTone(request.status)}>{getServiceRequestStatusLabel(request.status, t)}</StatusPill>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <CleaningExistingRequests bookingId={state.bookingId} />
     </div>
   );
 }
 
-export function TouristTaxStep({
-  state,
-  draft,
-  onChange,
-}: {
-  state: CheckoutWizardState;
-  draft: CheckoutAnswers;
-  onChange: DraftChange;
-}) {
+export function TouristTaxFacts({ state }: { state: CheckoutWizardState }) {
   const { t, i18n } = useTranslation();
   const { touristTax } = state;
-  const reasonId = useId();
   const calculated = useStayTouristTax(state.bookingId).data;
   const due = calculated && calculated.total != null && !calculated.stale ? taxBreakdownOf(calculated) : null;
   const locale = i18n.language.startsWith('en') ? 'en-GB' : 'it-IT';
@@ -362,7 +393,7 @@ export function TouristTaxStep({
   const byRate = due && due.perPersonPerNight !== null && Math.abs(due.payingGuests * due.taxableNights * due.perPersonPerNight - (due.total ?? 0)) < 0.005;
 
   return (
-    <div className="space-y-4" data-testid="checkout-step-panel-tourist-tax">
+    <>
       {due && due.total !== null && (
         <p className="text-[13px]" data-testid="checkout-tourist-tax-due">
           {byRate
@@ -391,6 +422,46 @@ export function TouristTaxStep({
           {t('compliance.checkout.touristTax.paidOnline')}
         </p>
       )}
+    </>
+  );
+}
+
+export function TouristTaxReason({ draft, onChange }: Pick<StepProps, 'draft' | 'onChange'>) {
+  const { t } = useTranslation();
+  const reasonId = useId();
+
+  return (
+    <Field id={reasonId} label={t('compliance.checkout.touristTax.reason')} hint={t('compliance.checkout.touristTax.reasonHint')}>
+      <select
+        className={selectClass}
+        disabled={draft.touristTaxCollection !== 'NotDue'}
+        value={draft.touristTaxCollection === 'NotDue' ? (draft.touristTaxNotDueReason ?? '') : ''}
+        onChange={(event) => onChange({ touristTaxNotDueReason: (event.target.value || null) as TouristTaxNotDueReason | null })}
+        data-testid="checkout-tourist-tax-reason"
+      >
+        <option value="">{t('compliance.checkout.touristTax.reasonChoose')}</option>
+        {TOURIST_TAX_NOT_DUE_REASONS.map((reason) => (
+          <option key={reason} value={reason}>{t(`compliance.checkout.touristTax.notDueReason.${reason}`)}</option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+export function TouristTaxStep({
+  state,
+  draft,
+  onChange,
+}: {
+  state: CheckoutWizardState;
+  draft: CheckoutAnswers;
+  onChange: DraftChange;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-4" data-testid="checkout-step-panel-tourist-tax">
+      <TouristTaxFacts state={state} />
       <fieldset>
         <legend className={`${OVERLINE} pb-1`}>{t('compliance.checkout.touristTax.question')}</legend>
         {TOURIST_TAX_COLLECTIONS.map((collection: TouristTaxCollection) => (
@@ -399,20 +470,7 @@ export function TouristTaxStep({
           </RadioRow>
         ))}
       </fieldset>
-      <Field id={reasonId} label={t('compliance.checkout.touristTax.reason')} hint={t('compliance.checkout.touristTax.reasonHint')}>
-        <select
-          className={selectClass}
-          disabled={draft.touristTaxCollection !== 'NotDue'}
-          value={draft.touristTaxCollection === 'NotDue' ? (draft.touristTaxNotDueReason ?? '') : ''}
-          onChange={(event) => onChange({ touristTaxNotDueReason: (event.target.value || null) as TouristTaxNotDueReason | null })}
-          data-testid="checkout-tourist-tax-reason"
-        >
-          <option value="">{t('compliance.checkout.touristTax.reasonChoose')}</option>
-          {TOURIST_TAX_NOT_DUE_REASONS.map((reason) => (
-            <option key={reason} value={reason}>{t(`compliance.checkout.touristTax.notDueReason.${reason}`)}</option>
-          ))}
-        </select>
-      </Field>
+      <TouristTaxReason draft={draft} onChange={onChange} />
       {draft.touristTaxCollection === 'NotCollected' && (
         <p className="flex items-start gap-2 text-sm text-amber-800" role="status">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -451,12 +509,12 @@ export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers;
           <Textarea
             data-testid="checkout-property-notes"
             value={draft.propertyNotes}
-            maxLength={NOTES_MAX}
+            maxLength={PROPERTY_NOTES_MAX}
             onChange={(e) => onChange({ propertyNotes: e.target.value })}
             rows={3}
           />
         </Field>
-        <p className="pt-1 text-right text-xs font-semibold tabular-nums text-muted-foreground" aria-hidden="true">{`${draft.propertyNotes.length}/${NOTES_MAX}`}</p>
+        <p className="pt-1 text-right text-xs font-semibold tabular-nums text-muted-foreground" aria-hidden="true">{`${draft.propertyNotes.length}/${PROPERTY_NOTES_MAX}`}</p>
         <p className="text-xs text-muted-foreground">{t('compliance.checkout.propertyReady.notReadyHint')}</p>
       </div>
     </div>
