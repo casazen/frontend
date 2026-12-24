@@ -99,6 +99,11 @@ export interface AlloggiatiSummaryDto {
   hoursUntilDeadline: number;
   deadlineAt: string;
   isShortStay: boolean;
+  propertyId?: string;
+  bookingCode?: string;
+  guestCount?: number;
+  /** CasaZen can send it now: route, credentials and data are all there. */
+  readyToSend?: boolean;
 }
 
 /**

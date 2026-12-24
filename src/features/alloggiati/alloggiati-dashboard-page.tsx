@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { Info, ShieldCheck } from 'lucide-react';
+import { Info, Send, ShieldCheck } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -19,10 +19,14 @@ import { Select } from '@/components/ui/select';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { NoteLine } from '@/features/dashboard/components/note-line';
 import { urgencyOf, type RowNote } from '@/features/dashboard/lib/home-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { addDays, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useAlloggiatiSummary } from '@/queries/use-alloggiati';
 import type { AlloggiatiSummaryDto } from '@/types/alloggiati.types';
 import { AlloggiatiSideColumn } from './components/alloggiati-side-column';
+import { RegisterExport } from './components/register-export';
+import { SendReadyDialog } from './components/send-ready-dialog';
 import { MarkSentManuallyButton } from './components/resend-button';
 import { ALLOGGIATI_VIEWS, countViews, groupOf, matchesFilters, readView, sectionsOf, type AlloggiatiView } from './alloggiati-list-model';
 import { formatRecordDate } from './alloggiati-status.utils';
@@ -67,10 +71,14 @@ function Guest({ row, withProperty = false }: { row: AlloggiatiSummaryDto; withP
   const { t } = useTranslation();
   return (
     <span className="block min-w-0 break-words">
-      <Link to={bookingPath(row)} className="font-semibold hover:underline focus-visible:outline-2">{row.guestName}</Link>
+      <Link to={bookingPath(row)} className="font-semibold hover:underline focus-visible:outline-2">
+        {row.guestName}{row.guestCount && row.guestCount > 1 ? ` +${row.guestCount - 1}` : ''}
+      </Link>
       <span className="block text-sm font-normal text-muted-foreground">
         {withProperty ? `${row.propertyName} · ` : ''}{t('alloggiati.checkIn')} {formatRecordDate(row.checkInDate)}
+        {row.bookingCode ? ` · ${t('alloggiatiPage.booking', { code: row.bookingCode })}` : ''}
       </span>
+      {withProperty && row.guestCount ? <span className="block text-sm font-normal text-muted-foreground">{t('alloggiatiPage.cards', { count: row.guestCount })}</span> : null}
       {row.dataComplete ? null : <span className="block text-sm font-normal text-warning-foreground">{t('alloggiati.incompleteData')}</span>}
     </span>
   );
@@ -82,6 +90,9 @@ function CommunicationsTable({ label, rows }: { label: string; rows: AlloggiatiS
   const columns: DataColumn<AlloggiatiSummaryDto>[] = [
     { key: 'guestName', header: t('alloggiatiPage.columns.guests'), rowHeader: true, cell: (row) => <Guest row={row} /> },
     { key: 'propertyName', header: t('alloggiatiPage.columns.property') },
+    ...(rows.some((row) => row.guestCount !== undefined)
+      ? [{ key: 'guestCount', header: t('alloggiatiPage.columns.cards'), align: 'end' as const, cell: (row: AlloggiatiSummaryDto) => row.guestCount ?? '—' }]
+      : []),
     { key: 'status', header: t('alloggiatiPage.columns.status'), cell: status },
     { key: 'deadlineAt', header: t('alloggiati.deadline'), cell: (row) => <Deadline row={row} /> },
   ];
@@ -122,6 +133,9 @@ export function AlloggiatiDashboardPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const view = readView(params.get('state'));
+  const { hasPermission } = useWorkspace();
+  const workbench = useFeatureFlags().flags.complianceWorkbench;
+  const [sending, setSending] = useState<AlloggiatiSummaryDto[] | null>(null);
 
   const setView = (next: AlloggiatiView) => {
     const address = new URLSearchParams(params);
@@ -139,6 +153,7 @@ export function AlloggiatiDashboardPage() {
   const filtered = rows.filter(
     (row) => matchesFilters(row, { property, from, to }) && matchesSearch([row.guestName, row.propertyName, formatRecordDate(row.checkInDate)].join(' '), query),
   );
+  const ready = workbench && hasPermission('short-rent', 'alloggiati.submit') ? filtered.filter((row) => row.readyToSend) : NO_ROWS;
   const counts = countViews(filtered);
   const shown = view === 'all' ? filtered : filtered.filter((row) => groupOf(row) === view);
   const sections = sectionsOf(shown);
@@ -148,7 +163,14 @@ export function AlloggiatiDashboardPage() {
   return (
     <AppShell>
       <div className="space-y-6" data-testid="alloggiati-dashboard">
-        <PageHeader title={t('nav.alloggiati')} description={t('alloggiatiPage.description')} crumbs="auto" />
+        <PageHeader
+          title={t('nav.alloggiati')}
+          description={t('alloggiatiPage.description')}
+          crumbs="auto"
+          action={workbench ? <RegisterExport from={from} to={to} propertyId={rows.find((row) => row.propertyName === property)?.propertyId} /> : undefined}
+          primary={ready.length > 0 ? { label: t('alloggiatiPage.send.button', { count: ready.length }), icon: Send, onClick: () => setSending(ready), testId: 'alloggiati-send-ready' } : undefined}
+        />
+        <SendReadyDialog rows={sending} onClose={() => setSending(null)} />
 
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0 space-y-6">

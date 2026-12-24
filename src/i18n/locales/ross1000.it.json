@@ -39,6 +39,8 @@
     "manual_correction": "Sono state rimosse registrazioni già trasmesse. Riconciliale sul portale prima di procedere.",
     "preview_changed": "I dati sono cambiati. Prepara una nuova anteprima.",
     "already_processing": "È già in corso un invio per questo giorno.",
-    "request_failed": "Richiesta non completata. Riapri l’anteprima per verificare lo stato."
+    "request_failed": "Richiesta non completata. Riapri l’anteprima per verificare lo stato.",
+    "file_empty": "Nel mese non c’è ancora un giorno concluso.",
+    "file_days_incomplete": "Alcuni giorni sono da completare: correggili prima di scaricare il file."
   }
 }

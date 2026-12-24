@@ -34,7 +34,7 @@ Quando sono presenti più stati, seleziona un conteggio per vedere solo le attiv
 | Chi invia (procedura guidata) | Sceglie e verifica chi trasmette i dati degli ospiti | Adempimenti › Alloggiati o scheda immobile | chi può modificare gli immobili | Disponibile | Scegliere chi invia i dati degli ospiti |
 | Archivio delle prove | Conserva ricevute Alloggiati, prove ISTAT e ricevute dell'imposta di soggiorno | Adempimenti › Alloggiati › Archivio delle prove | gestore, amministratore | Disponibile | Caricare una ricevuta o una prova |
 | ISTAT | Ti dice se l'ISTAT della tua Regione parte dal tuo channel manager o va fatto sul portale regionale, e conserva la prova di ogni mese | Adempimenti › ISTAT, procedura «Chi invia», scheda immobile | gestore, amministratore | Disponibile | Comunicare l'ISTAT della tua Regione |
-| ROSS1000 (Lombardia) | Anteprima e invio del movimento giornaliero | Adempimenti › ISTAT, scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Comunicare l'ISTAT della tua Regione |
+| ROSS1000 (Lombardia) | Anteprima e invio del movimento giornaliero; con il mese giorno per giorno anche camere, file del mese e invio dei giorni pronti | Adempimenti › ISTAT, scheda immobile › «Portali istituzionali» | chi può modificare gli immobili | Su attivazione | Comunicare l'ISTAT della tua Regione |
 | Attivazione dell'immobile | Procedura guidata con i requisiti per rendere prenotabile la casa | Scheda immobile › «Wizard attivazione» | chi può modificare gli immobili | Disponibile | Attivare gli adempimenti di un immobile |
 | «Gestisci con AI» | Fa al posto tuo alcune cose pratiche (chiedere i dati agli ospiti, chiudere partenze) | Adempimenti, pulsante in alto | chi può modificare le prenotazioni | Disponibile | Usare «Gestisci con AI» |
 | Avvisi sulle scadenze | E-mail e notifiche prima e dopo la scadenza di Alloggiati Web | Arrivano da sole | gestore, amministratore | Disponibile | Capire gli avvisi |
@@ -55,6 +55,8 @@ Sotto trovi due elenchi chiusi: «N adempimenti in regola» e «N case in regola
 Il **semaforo** dà a ogni voce uno stato: «Da fare», «In corso», «In regola» o «Da verificare». È su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]): lo accende CasaZen per la tua organizzazione, chiedilo all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»). Il verde compare **solo quando CasaZen ha la prova** (per esempio la ricevuta archiviata). Senza la prova la voce resta gialla o «Da verificare», anche se hai già inviato.
 
 Il pulsante «Verifica nel tuo Cassetto Compliance» compare, con il semaforo, accanto alle voci il cui esito si vede solo nell'area del tuo channel manager. CasaZen non legge quell'esito e non lo registra come prova: ti porta nella sezione giusta e ti dice cosa controllare.
+
+Su attivazione, in fondo alla **Panoramica** la tabella «Stato per immobile» mostra per ogni immobile polizia, ISTAT, imposta di soggiorno e CIN, con le viste «Tutti», «Con problemi» e, se servono, «Italia», «Ticino» e «Altri cantoni». «Niente in scadenza» non è una prova di invio: solo «In regola» lo è. Se ROSS1000 rifiuta le credenziali, un avviso in alto dice per quali immobili.
 
 ### Alloggiati Web: la regola, il termine, il portale
 Chi dà alloggio deve comunicare alla Questura i dati di ogni ospite, minori compresi (una «schedina» per persona), usando **Alloggiati Web**, il servizio della Polizia di Stato. La legge (art. 109 del Testo Unico delle Leggi di Pubblica Sicurezza) chiede di farlo **entro 24 ore dall'arrivo**, oppure **entro 6 ore** se il soggiorno non supera le 24 ore. Un'omissione può portare a una sanzione.
@@ -111,6 +113,9 @@ Per sapere se la Questura ha ricevuto i dati serve la **ricevuta** del portale, 
 - **Trasmissione in corso**, **Acquisizione parziale · verifica gli ospiti sul portale**, **Esito incerto · verifica sul portale prima di ripetere l'invio**, **Inviato, ricevuta in attesa**: stati dell'invio diretto.
 - **Non dovuta**: non c'è niente da comunicare (per esempio l'ospite non è mai arrivato).
 
+### Inviare insieme le schedine pronte (su attivazione)
+Dove è attivo l'invio diretto di CasaZen, in **Adempimenti › Alloggiati** compare «Invia le schedine» con il numero di prenotazioni pronte: credenziali, dati degli ospiti e giorno di arrivo sono a posto. Premi il pulsante, controlla l'elenco e conferma: CasaZen le manda una alla volta e alla fine ti dice quali sono partite e quali sono da controllare. Le schedine rifiutate si correggono e si inviano dalla prenotazione. Se il pulsante non compare, nessuna schedina può partire da CasaZen in quel momento.
+
 ### ISTAT: cosa fa CasaZen e cosa resta a te
 L'**ISTAT** qui è la rilevazione statistica sul movimento dei clienti (arrivi e presenze) che le strutture comunicano alla propria **Regione**. Non è la comunicazione alla Questura. Ogni Regione ha il suo portale (in Lombardia si chiama **ROSS1000**), la sua frequenza e le sue regole. CasaZen **non invia l'ISTAT**, salvo il caso su attivazione di ROSS1000 in Lombardia.
 
@@ -126,6 +131,13 @@ Quello che fa CasaZen:
 In «Chi invia» c'è anche il campo facoltativo **Credenziali ISTAT** (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del tuo channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
 
 **ROSS1000 Lombardia** (su attivazione, per gli immobili in provincia di Como): in **Adempimenti › ISTAT** e nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
+
+**Il mese di ROSS1000 giorno per giorno (su attivazione).** In **Adempimenti › ISTAT** il pannello lascia il posto alla tabella del mese dell'immobile: per ogni giorno vedi arrivi, presenze, «Camere occupate / disponibili», letti occupati e stato.
+1. Se compare «Portale non configurato», inserisci codice struttura e credenziali da «Configura».
+2. Camere e letti segnati «Da confermare» sono proposti dalla scheda dell'immobile. Premi «Controlla» sul giorno, correggi i valori (o togli la spunta a «Struttura aperta») e premi «Salva».
+3. Dove l'invio diretto è attivo, «Invia i giorni pronti» manda alla Regione i giorni conclusi mai inviati, dal più vecchio, dopo la tua conferma. L'esito compare giorno per giorno; se il portale rifiuta le credenziali l'invio si ferma. Il giorno in corso resta fuori.
+4. Dove l'invio diretto non è attivo, «Scarica il file del mese» prepara il file da caricare su ROSS1000 con tutti i giorni conclusi, compresi quelli senza ospiti. Se un giorno è «Da completare» il file non si scarica finché non lo correggi. Scaricare il file **non invia nulla**.
+5. Un giorno rifiutato si apre con «Correggi e invia di nuovo». Per gli esiti incerti verifica prima sul portale.
 
 ### «Gestisci con AI»: cosa fa e cosa non fa mai
 Il pulsante «Gestisci con AI» compare in alto nella pagina Adempimenti quando ci sono soggiorni su cui può lavorare (serve il permesso di modificare le prenotazioni). Ti mostra un piano in tre gruppi (**Faccio io**, **Aspetto**, **Resta a te**) e parte solo quando premi «Avvia».
@@ -167,7 +179,7 @@ Un immobile in attesa non si può prenotare dal sito. La procedura guidata ha qu
 ### Comunicare gli ospiti alla Questura (Alloggiati Web)
 **Ti serve:** il permesso di leggere i dati degli ospiti (per scaricare il file) e quello di inviare i dati degli ospiti (per registrare l'invio); le credenziali di Alloggiati Web rilasciate dalla Questura; i dati completi di tutti gli ospiti, minori compresi, e il documento dell'ospite singolo, del capofamiglia o del capogruppo; un **computer**, perché il file si scarica e poi si carica sul portale (da telefono è scomodo).
 
-1. Apri **Affitti brevi › Adempimenti › Alloggiati**: le schedine da inviare sono divise per giorno di arrivo; sotto trovi quelle da correggere e quelle già inviate. I pulsanti «Da inviare», «Da correggere», «Inviate» e «Tutte» restringono l'elenco; in «Filtri» scegli immobile e periodo.
+1. Apri **Affitti brevi › Adempimenti › Alloggiati**: le schedine da inviare sono divise per giorno di arrivo; sotto trovi quelle da correggere e quelle già inviate. I pulsanti «Da inviare», «Da correggere», «Inviate» e «Tutte» restringono l'elenco; in «Filtri» scegli immobile e periodo. Dove è attivo, «Esporta il registro» scarica un CSV con arrivi, prenotazioni, numero di schedine, stato e data di invio, senza documenti né date di nascita.
 2. Premi «Apri» sulla riga («Correggi» se è stata rifiutata): si apre la prenotazione, scheda **Documenti**, sezione «Alloggiati Web».
 3. Controlla le schede degli ospiti: ogni scheda mostra «Completo», «N dati mancanti» oppure «Codici da completare». Se manca qualcosa, vedi «Completare i dati degli ospiti».
 4. Premi «Scarica il file». È disponibile solo se i dati e i codici ufficiali sono completi e il soggiorno non supera 30 notti. Scaricarlo **non invia nulla**.

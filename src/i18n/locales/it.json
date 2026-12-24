@@ -4463,6 +4463,7 @@
           "propertyStartingValues": "Impostazioni: valori predefiniti degli immobili nuovi, prezzi e regole comuni, e «Configura in blocco», che mostra l'anteprima prima di cambiare più immobili insieme. Le prenotazioni già confermate non cambiano. Spento: le tre pagine non compaiono e ogni immobile si compila da solo.",
           "bookingLabels": "Etichette delle prenotazioni: l'organizzazione le crea con nome e colore in Impostazioni, le assegna dalla scheda della prenotazione e le usa per filtrare l'elenco. Spento: nessuna etichetta, le esistenti restano salvate.",
           "ownerPortalVisibility": "Portale proprietari: in Impostazioni l'organizzazione sceglie se i proprietari vedono prenotazioni, rendiconti e documenti, se possono scrivere e in quale lingua si apre. Spento: i proprietari vedono tutto come prima.",
+          "complianceWorkbench": "Lavoro sugli adempimenti: stato di polizia, ISTAT, imposta di soggiorno e CIN per ogni immobile, registro delle schedine in CSV, invio in un solo gesto delle schedine pronte e mese ROSS1000 giorno per giorno con camere, file da caricare e invio dei giorni pronti. Spento: le pagine restano come prima.",
           "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
           "dashboardCleaningAssign": "Cruscotto: in «Da fare oggi», «Assegna» su una pulizia da assegnare apre un riquadro sulla voce con i fornitori di pulizia dell'immobile, il predefinito per primo e già scelto e i tuoi fornitori segnati; «Assegna a …» crea l'intervento con un clic e dice a chi è andato, e gli errori (pulizia già assegnata, soggiorno non ancora da pulire, fornitore non disponibile) restano nel riquadro. Senza fornitori il riquadro porta alla pagina Interventi. Spento: «Assegna» apre la richiesta di pulizia già compilata con il soggiorno.",
           "ownerMonthlyStatement": "Chiusura mensile: «Estratto del proprietario» (un estratto per proprietario e mese con tutti i suoi immobili, soggiorni senza dati degli ospiti, spese ed extra, netto proprietario per immobile e un totale per valuta, poi ritenuta, bonifici e saldo), «Calendario dei bonifici» (una tabella per valuta con data prevista e stato) e «Saldo per immobile» (una tabella per valuta, «A debito» quando il proprietario deve all'agenzia). Nel portale proprietari, «Estratto del mese» in Distinte e rendiconti. Spento: tutto come prima.",
@@ -28541,11 +28542,11 @@
         "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi verifiche selfie documento registro codice accesso",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii al tuo channel manager o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
-          "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Le schede in alto portano ad Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale e Verifiche. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili.",
-          "Controlla per ogni soggiorno i dati richiesti e le scadenze nella scheda Alloggiati: le schedine da inviare sono divise per giorno di arrivo, con stati e filtri nella stessa riga. A lato scarichi le ultime ricevute e apri l’Archivio delle prove. La completezza del check-in non costituisce prova di trasmissione.",
-          "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
+          "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Le schede in alto portano ad Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale e Verifiche. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili. Dove è attivo, la Panoramica mostra in fondo lo Stato per immobile: polizia, ISTAT, imposta di soggiorno e CIN.",
+          "Controlla per ogni soggiorno i dati richiesti e le scadenze nella scheda Alloggiati: le schedine da inviare sono divise per giorno di arrivo, con stati e filtri nella stessa riga. A lato scarichi le ultime ricevute e apri l’Archivio delle prove. La completezza del check-in non costituisce prova di trasmissione. Dove è attivo, Esporta il registro scarica l’elenco delle comunicazioni in CSV, senza documenti né date di nascita.",
+          "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta. Quando più schedine sono pronte, Invia le schedine le manda una prenotazione alla volta dopo la tua conferma e ti dice quali controllare.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla. Se le attività automatiche sono attive, salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca e archivia le ricevute dei giorni di arrivo, chiunque abbia inviato gli ospiti. Le comunicazioni inviate dal tuo channel manager o da CasaZen stanno in «Ci pensa CasaZen» e non chiedono nulla. Ti avvisiamo se le credenziali sono rifiutate, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti e da sola non prova il singolo soggiorno.",
-          "In Adempimenti › ISTAT scegli il mese e controlli, immobile per immobile, se la prova dell’invio è archiviata, manca o è da verificare. Con Carica la prova archivi la ricevuta del portale regionale. Per gli immobili in provincia di Como prepari da qui il movimento del giorno per ROSS1000; CasaZen lo invia solo dove l’invio diretto è attivo.",
+          "In Adempimenti › ISTAT scegli il mese e controlli, immobile per immobile, se la prova dell’invio è archiviata, manca o è da verificare. Con Carica la prova archivi la ricevuta del portale regionale. Per gli immobili in provincia di Como prepari da qui il movimento del giorno per ROSS1000; CasaZen lo invia solo dove l’invio diretto è attivo. Dove è attivo il mese giorno per giorno, controlli camere e letti di ogni giorno, scarichi il file del mese da caricare sul portale oppure, con l’invio diretto, usi Invia i giorni pronti. Scaricare il file non invia nulla.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
@@ -47571,6 +47572,57 @@
       "rejected": "Schedine rifiutate",
       "istat": "Mesi ISTAT da provare",
       "touristTax": "Dichiarazioni imposta"
+    },
+    "obligations": {
+      "title": "Stato per immobile",
+      "loadError": "Impossibile caricare lo stato degli immobili.",
+      "search": "Cerca un immobile",
+      "open": "Apri",
+      "openOf": "Apri {{property}}",
+      "empty": "Nessun immobile",
+      "emptyHint": "Gli immobili in affitto breve compaiono qui.",
+      "filtered": "Nessun immobile con questi filtri",
+      "filteredHint": "Cambia la ricerca o la vista.",
+      "views": {
+        "all": "Tutti",
+        "problems": "Con problemi",
+        "italy": "Italia",
+        "ticino": "Ticino",
+        "switzerland": "Altri cantoni"
+      },
+      "columns": {
+        "property": "Immobile",
+        "police": "Polizia · Alloggiati",
+        "istat": "ISTAT",
+        "touristTax": "Imposta di soggiorno",
+        "cin": "CIN"
+      },
+      "state": {
+        "NotRequired": "Non richiesto",
+        "NothingDue": "Niente in scadenza",
+        "Compliant": "In regola",
+        "InProgress": "In corso",
+        "NotActive": "Non attivo in prova"
+      },
+      "todo": {
+        "police": "Da inviare: {{count}}",
+        "istat": "Da provare: {{count}}",
+        "touristTax": "Da dichiarare: {{count}}"
+      },
+      "problem": {
+        "credentials_refused": "Credenziali rifiutate",
+        "deadline_overdue": "Scaduto",
+        "other": "Da correggere"
+      },
+      "cin": {
+        "Valid": "Valido",
+        "Missing": "Mancante",
+        "Invalid": "Non valido"
+      },
+      "refused": {
+        "title": "Credenziali ISTAT rifiutate",
+        "description": "ROSS1000 non accetta le credenziali di: {{properties}}. Gli invii restano fermi finché non le aggiorni."
+      }
     }
   },
   "alloggiatiPage": {
@@ -47585,7 +47637,8 @@
     "columns": {
       "guests": "Ospiti",
       "property": "Immobile",
-      "status": "Stato"
+      "status": "Stato",
+      "cards": "Schedine"
     },
     "filters": {
       "from": "Arrivo dal",
@@ -47614,6 +47667,31 @@
     "portal": {
       "title": "Collegamento al portale",
       "description": "Utente, password e chiave del portale si cambiano solo in Impostazioni e non si rileggono."
+    },
+    "booking": "Prenotazione {{code}}",
+    "cards_one": "{{count}} schedina",
+    "cards_other": "{{count}} schedine",
+    "send": {
+      "button": "Invia le schedine ({{count}})",
+      "title_one": "Inviare le schedine di {{count}} prenotazione?",
+      "title_other": "Inviare le schedine di {{count}} prenotazioni?",
+      "description": "CasaZen le manda ad Alloggiati Web una prenotazione alla volta. Un invio accettato non si annulla.",
+      "confirm": "Invia le schedine",
+      "progress": "Invio {{current}} di {{total}}. Lascia aperta questa finestra.",
+      "done_one": "{{count}} prenotazione inviata.",
+      "done_other": "{{count}} prenotazioni inviate.",
+      "none": "Nessuna schedina inviata.",
+      "failures": "Da controllare",
+      "failed": "Invio non riuscito. Apri la prenotazione per controllare."
+    },
+    "register": {
+      "button": "Esporta il registro",
+      "title": "Esporta il registro",
+      "description": "Un file CSV con arrivo, prenotazione, immobile, numero di schedine, stato e data di invio. Non contiene documenti né date di nascita.",
+      "from": "Arrivo dal",
+      "to": "Arrivo al",
+      "confirm": "Scarica il CSV",
+      "failed": "Registro non scaricato. Riprova."
     }
   },
   "istatPage": {
@@ -47647,6 +47725,77 @@
     "sender": {
       "title": "Chi invia",
       "description": "Dove l’invio diretto è attivo, CasaZen manda i dati al portale. Per gli altri immobili invii tu sul portale della regione e carichi qui la prova."
+    },
+    "ross": {
+      "title": "ROSS1000 · Lombardia · {{property}}",
+      "tableLabel": "ROSS1000, {{property}}, {{month}}",
+      "loadError": "Impossibile caricare i giorni di ROSS1000.",
+      "file": "Scarica il file del mese",
+      "fileFailed": "File non scaricato. Riprova.",
+      "sendReady": "Invia i giorni pronti ({{count}})",
+      "proposed": "Da confermare",
+      "columns": {
+        "day": "Giorno",
+        "arrivals": "Arrivi",
+        "present": "Presenze",
+        "rooms": "Camere occupate / disponibili",
+        "beds": "Letti occupati",
+        "status": "Stato"
+      },
+      "state": {
+        "open": "Giorno in corso",
+        "problem": "Da completare",
+        "preview_only": "Da caricare sul portale",
+        "ready": "Da inviare",
+        "correction": "Da rettificare",
+        "sending": "Invio in corso",
+        "unknown": "Da verificare",
+        "partial": "Accettato in parte",
+        "accepted": "Inviato",
+        "rejected": "Rifiutato dal portale",
+        "credentials_rejected": "Credenziali rifiutate"
+      },
+      "closed": "Chiusa",
+      "card_one": "{{count}} arrivo",
+      "card_other": "{{count}} arrivi",
+      "cardPresent_one": "{{count}} presenza",
+      "cardPresent_other": "{{count}} presenze",
+      "cardRooms": "{{occupied}}/{{available}} camere",
+      "rejectedOn": "Il portale ha rifiutato il {{date}}.",
+      "fix": "Correggi e invia di nuovo",
+      "edit": "Controlla",
+      "editOf": "Controlla il {{date}}",
+      "notConfigured": {
+        "title": "Portale non configurato",
+        "description": "Inserisci codice struttura e credenziali ROSS1000 per preparare i giorni."
+      },
+      "empty": "Niente da inviare",
+      "sent": "I giorni conclusi del mese sono stati inviati.",
+      "proposedNote": "Camere e letti segnati «Da confermare» sono proposti dalla scheda dell’immobile. Controllali prima di inviare.",
+      "credentialsSet": "Credenziali impostate il {{date}}",
+      "modeDirect": "Invia CasaZen, quando lo chiedi",
+      "modeFile": "Scarichi il file e lo carichi sul portale",
+      "dialog": {
+        "title": "ROSS1000, {{date}}",
+        "description": "Controlla apertura, camere e letti del giorno. Arrivi e partenze vengono dai check-in e check-out registrati.",
+        "save": "Salva",
+        "saveAndSend": "Salva e invia",
+        "saved": "Giorno salvato",
+        "sent": "Movimento accettato"
+      },
+      "send": {
+        "title_one": "Inviare {{count}} giorno a ROSS1000?",
+        "title_other": "Inviare {{count}} giorni a ROSS1000?",
+        "description": "CasaZen li manda alla Regione dal più vecchio, uno alla volta. Se il portale rifiuta le credenziali si ferma.",
+        "unconfirmed_one": "{{count}} giorno ha camere e letti proposti dalla scheda dell’immobile: inviando li confermi.",
+        "unconfirmed_other": "{{count}} giorni hanno camere e letti proposti dalla scheda dell’immobile: inviando li confermi.",
+        "confirm": "Invia i giorni",
+        "done_one": "{{count}} giorno inviato.",
+        "done_other": "{{count}} giorni inviati.",
+        "none": "Nessun giorno inviato.",
+        "stopped": "Invio fermato: controlla il portale prima di continuare."
+      },
+      "emptyHint": "Il mese non ha ancora giorni da comunicare."
     }
   },
   "cantonalPage": {

@@ -36,6 +36,14 @@ export const alloggiatiApi = {
   /** Resolves only when the police took the communication; anything else is an error with its code. */
   send: (bookingId: string) => ApiClient.post<AlloggiatiStatusDto>(`/alloggiati/${encodeURIComponent(bookingId)}/send`),
 
+  exportRegister: async (query: { from: string; to: string; propertyId?: string }): Promise<Blob> => {
+    try {
+      return (await axios.get<Blob>('/alloggiati/register/export', { params: query, responseType: 'blob' })).data;
+    } catch (error) {
+      throw await withJsonErrorBody(error);
+    }
+  },
+
   /** Per-guest data to copy on the Questura portal, in the order of the Alloggiati record. */
   getGuestSummary: (bookingId: string) =>
     ApiClient.get<AlloggiatiGuestSummaryDto>(`/alloggiati/${bookingId}/guest-summary`),
