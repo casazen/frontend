@@ -21,6 +21,8 @@ interface AlloggiatiBookingPanelProps {
   checkInDate: string;
   /** A card with its own title, the data to type on the portal folded inside: whoever needs them opens them. */
   split?: boolean;
+  /** The folded data start open: the reader came here for them. */
+  dataOpen?: boolean;
 }
 
 const STATUS_READ = { refetchOnMount: 'always', staleTime: 30_000 } as const;
@@ -35,7 +37,7 @@ const STATUS_READ = { refetchOnMount: 'always', staleTime: 30_000 } as const;
  * «Ricevuta archiviata» (green) once it is, «Da correggere» when a guest could not be written, each with what the host can do (`AlloggiatiChannelManagerStatus`).
  * The host does not declare a manual send for such a stay: the channel manager is the sender, and two senders send twice. Any other status reads as it always did.
  */
-export function AlloggiatiBookingPanel({ bookingId, checkInDate, split = false }: AlloggiatiBookingPanelProps) {
+export function AlloggiatiBookingPanel({ bookingId, checkInDate, split = false, dataOpen = false }: AlloggiatiBookingPanelProps) {
   const { t, i18n } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useAlloggiatiStatus(bookingId, true, STATUS_READ);
   const { hasPermission } = useWorkspace();
@@ -165,7 +167,7 @@ export function AlloggiatiBookingPanel({ bookingId, checkInDate, split = false }
       <InfoCard divided icon={ShieldCheck} title={t('booking.detailPage.alloggiatiWeb')}>
         {state}
         {guests ? (
-          <details className="border-t border-[var(--stone-100)] pt-3" data-testid="booking-alloggiati-data">
+          <details open={dataOpen} className="border-t border-[var(--stone-100)] pt-3" data-testid="booking-alloggiati-data">
             <summary className="w-fit cursor-pointer rounded-sm text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:py-2.5">{t('alloggiati.guestSummary.byHand')}</summary>
             <div className="mt-3 space-y-3">
               {manualNotice ? notice : null}

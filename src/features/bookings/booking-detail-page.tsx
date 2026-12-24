@@ -552,7 +552,7 @@ export function BookingDetailPage() {
           {workspace && activeWorkspaceTab === 'notes' && <BookingNotesTab booking={booking} obligations={compliance && (
             <>
               <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-20 rounded-lg outline-none" data-testid="booking-alloggiati-card" data-guide="alloggiati">
-                <BookingGuestNotificationCard booking={booking} split />
+                <BookingGuestNotificationCard booking={booking} split dataOpen={scrollToAlloggiati} />
                 {canOpenCheckInWizard && !session.isLoading && needsGuestData && (
                   <Button asChild size="sm" variant="outline" className="mt-3 pointer-coarse:min-h-11">
                     <Link to={checkInWizardPath(booking.id, true)} data-testid="booking-open-checkin-wizard"><ClipboardCheck aria-hidden="true" className="size-4" />{t('booking.detailPage.openCheckInWizard')}</Link>
