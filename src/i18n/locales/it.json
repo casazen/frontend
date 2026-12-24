@@ -17746,7 +17746,7 @@
       "party_fiscal_code_duplicate": "Lo stesso codice fiscale compare più volte nel contratto: cambia quello delle ultime voci",
       "property_missing": "Scegli l'immobile del contratto",
       "property_ok": "Immobile scelto",
-      "property_short_mode": "L'immobile è in affitto breve: per usarlo in un contratto lungo deve passare in affitto lungo",
+      "property_short_mode": "L'immobile è in affitto breve: per il contratto scegli un immobile in affitto lungo",
       "property_not_in_italy": "L'immobile non è in Italia: gli affitti lunghi valgono solo per gli immobili in Italia",
       "rent_in_band": "Il canone è nella fascia dell'accordo (da {{minMonthly}} a {{maxMonthly}} al mese)",
       "rent_invalid": "Il canone non è valido: deve essere maggiore di zero, con al massimo due decimali",
@@ -17822,7 +17822,7 @@
       "cadastralAdd": "Aggiungili nella scheda dell'immobile",
       "importedNotice": "Il contratto è già firmato: se mancano l'APE o i dati catastali te lo diciamo, ma non ti fermano.",
       "requirementsTitle": "Cosa serve per il contratto",
-      "shortMode": "Questo immobile è in affitto breve. Puoi preparare il contratto, ma per usarlo l'immobile deve passare in affitto lungo."
+      "shortMode": "Questo immobile è in affitto breve: per il contratto scegli un immobile in affitto lungo."
     },
     "reasons": {
       "lease_end_before_start": "la fine deve essere dopo l'inizio",
