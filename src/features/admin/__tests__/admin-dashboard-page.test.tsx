@@ -86,6 +86,21 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByRole('link', { name: /Configura/ })).toHaveAttribute('href', '/app/admin/settings/invoicing');
   });
 
+  it('shows a supplier with its own state, never with properties to add', async () => {
+    vi.mocked(AdminConsoleApi.getDashboard).mockReset().mockResolvedValue({
+      newWorkspaces: [
+        { orgId: 'o1', name: 'Lavanderia Test', contactEmail: 'lavanderia@example.com', createdAt: '2026-12-18T09:00:00Z', orgType: 'Supplier', properties: 0, activationState: 'supplier_to_activate' },
+        { orgId: 'o2', name: 'Escursioni Test', contactEmail: 'escursioni@example.com', createdAt: '2026-12-17T09:00:00Z', orgType: 'Supplier', properties: 0, activationState: 'supplier_suspended' },
+      ],
+    });
+    setup(true, true);
+    const rows = await screen.findAllByTestId('staff-new-workspace');
+    expect(rows[0]).toHaveTextContent('Fornitore');
+    expect(rows[0]).toHaveTextContent('Da attivare');
+    expect(rows[1]).toHaveTextContent('Sospeso');
+    expect(screen.queryByText('Nessun immobile')).not.toBeInTheDocument();
+  });
+
   it('keeps the overview whole without the staff console or when the extra read fails', async () => {
     vi.mocked(AdminConsoleApi.getDashboard).mockReset().mockRejectedValue(new Error('404'));
     setup(true);
