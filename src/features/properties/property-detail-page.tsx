@@ -2,7 +2,7 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Archive, Building2, Copy, Pause, Pencil, Plus, Power, Trash2, Wrench } from 'lucide-react';
+import { Archive, Ban, Building2, Copy, Pencil, Plus, Power, Wrench, X } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
@@ -166,7 +166,7 @@ export function PropertyDetailPage() {
       : null;
 
   const remove: PageHeaderMenuItem[] = canWrite
-    ? [{ label: t('property.list.actions.delete'), icon: Trash2, danger: true, onClick: () => setDeleteOpen(true), disabled: busy, testId: 'property-delete' }]
+    ? [{ label: t('property.list.actions.delete'), icon: X, danger: true, onClick: () => setDeleteOpen(true), disabled: busy, testId: 'property-delete' }]
     : [];
   const duplicate: PageHeaderMenuItem[] = canArchive
     ? [{ label: t('propertySheet.actions.duplicate'), icon: Copy, onClick: () => setRecordDialog('duplicate'), testId: 'property-duplicate' }]
@@ -184,7 +184,7 @@ export function PropertyDetailPage() {
         ...duplicate,
         ...modeChangeItems,
         ...(canWrite && status === 'Active'
-          ? [{ label: t('property.list.actions.pause'), icon: Pause, onClick: () => pauseProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
+          ? [{ label: t('property.list.actions.pause'), icon: Ban, onClick: () => pauseProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
           : []),
         ...(canWrite && status === 'Paused'
           ? [{ label: t('property.list.actions.reactivate'), icon: Power, onClick: () => activateProperty.mutate(property.id), disabled: busy, testId: 'property-pause-toggle' }]
@@ -248,7 +248,6 @@ export function PropertyDetailPage() {
               canCreateBooking={canCreateBooking && !archived}
               canConfigure={canConfigure}
               welcomeQr={crmEnabled === true && canWrite}
-              openPricing={tabParam === 'pricing'}
               nextStep={
                 archived ? null : (
                   <PropertyNextStep

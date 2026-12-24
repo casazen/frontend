@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import { Archive, CheckCircle2, CircleHelp, Globe, Hand, History, RefreshCw, XCircle, type LucideIcon } from 'lucide-react';
+import { Archive, CheckCircle2, CircleHelp, Globe, Hand, History, XCircle, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { IconFact, IconFacts } from '@/components/shared/calm';
-import { ManualHint } from '@/components/shared/manual-hint';
 import { OverviewActions, OverviewCard, OverviewFact } from '@/components/shared/overview-card';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import type { StatusTone } from '@/lib/status-dictionary';
-import { cn } from '@/lib/utils';
 import { useConnectionHealth } from '@/queries/compliance-health';
 import { useIstatCoverage } from '@/queries/use-istat-regions';
 import type { ConnectionHealthLine, ConnectionHealthSender, ConnectionHealthState } from '@/types';
@@ -183,7 +181,6 @@ export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, poli
   if (!canRead) return null;
 
   const archivePath = `/app/short-rent/alloggiati/reports?${new URLSearchParams({ property: propertyId, tab: 'proofs' }).toString()}`;
-  const outside = health.data?.applies === false && !health.isError;
   let body: ReactNode;
 
   if (health.isError) {
@@ -216,7 +213,7 @@ export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, poli
     const istatWorks = istatRow && data.istat.state === 'Active';
     body = (
       <>
-        <p className="text-[0.8125rem]">{t('connectionHealth.intro')}</p>
+        <p className="text-[0.8125rem]">{t(phone ? 'connectionHealth.introShort' : 'connectionHealth.intro')}</p>
         <ul className="space-y-3.5 max-md:space-y-1.5">
           <HealthRow
             topic="Alloggiati"
@@ -235,10 +232,9 @@ export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, poli
             <IstatSeeNoticeRow title={istatText.title} />
           )}
         </ul>
-        {/* What the region table says of the ISTAT of this property (E21/F01/US02/T01): whether the channel manager sends it, the deadline, the one thing to do next and the upload of the proof of the month. Behind the flag of the activation. */}
-        {istatWorks ? extraRow : null}
-        <IstatCoverageNotice propertyId={propertyId} showProof compact proofOnly={istatWorks} />
-        {istatWorks ? null : extraRow}
+        {/* What the region table says of the ISTAT of this property (E21/F01/US02/T01), only where the row above cannot say that it works. */}
+        {istatWorks ? null : <IstatCoverageNotice propertyId={propertyId} compact />}
+        {extraRow}
         <CredentialsLine usable={data.credentialsUsable} archivePath={archivePath} />
         {phone && policeAction ? <OverviewActions>{policeAction}</OverviewActions> : null}
       </>
@@ -251,28 +247,6 @@ export function ConnectionHealthPanel({ propertyId, timeZone, policeDetail, poli
       tabIndex={-1}
       className="scroll-mt-6 outline-none"
       title={t('connectionHealth.title')}
-      hint={
-        <ManualHint page="alloggiati-istat" anchor="chi-invia-i-dati-degli-ospiti" title={t('connectionHealth.title')}>
-          {t(outside ? 'connectionHealth.outsideItaly' : 'connectionHealth.description')}
-        </ManualHint>
-      }
-      aside={
-        health.data && !health.isError && health.data.applies ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="min-h-11 min-w-11"
-            onClick={() => void health.refetch()}
-            disabled={health.isFetching}
-            title={t('connectionHealth.refresh')}
-            aria-label={t('connectionHealth.refresh')}
-            data-testid="connection-health-refresh"
-          >
-            <RefreshCw className={cn('size-4', health.isFetching && 'animate-spin motion-reduce:animate-none')} aria-hidden="true" />
-          </Button>
-        ) : undefined
-      }
       data-testid="connection-health-panel"
     >
       {body}

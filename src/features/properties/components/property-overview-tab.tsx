@@ -22,16 +22,15 @@ interface PropertyOverviewTabProps {
   canCreateBooking: boolean;
   canConfigure: boolean;
   welcomeQr: boolean;
-  openPricing: boolean;
 }
 
-export function PropertyOverviewTab({ property, nextStep, canWrite, canReadBookings, canCreateBooking, canConfigure, welcomeQr, openPricing }: PropertyOverviewTabProps) {
+export function PropertyOverviewTab({ property, nextStep, canWrite, canReadBookings, canCreateBooking, canConfigure, welcomeQr }: PropertyOverviewTabProps) {
   const revenue = useCommercialModule('revenue');
   const operations = useCommercialModule('operations');
   const compliance = useCommercialModule('compliance');
 
   const phone = useMediaQuery(PHONE_QUERY);
-  const sheetStatus = canConfigure ? <PropertySheetStatusCard propertyId={property.id} /> : null;
+  const sheetStatus = canConfigure ? <PropertySheetStatusCard propertyId={property.id} propertyName={property.name} /> : null;
 
   const italian = requiresItalianCin(property.country);
 
@@ -55,7 +54,7 @@ export function PropertyOverviewTab({ property, nextStep, canWrite, canReadBooki
           </div>
         </div>
       </div>
-      <PropertyMoreDetails property={property} canWrite={canWrite} id={revenue ? undefined : PRICING_SECTION_ID} defaultOpen={openPricing && !revenue} />
+      <PropertyMoreDetails property={property} canWrite={canWrite} id={revenue ? undefined : PRICING_SECTION_ID} />
     </div>
   );
 }
