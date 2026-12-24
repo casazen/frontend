@@ -49,7 +49,7 @@ const feeds = (count: number): CalendarOverview => ({
     {
       propertyId: 'prop-1',
       propertyName: 'Villa Rosa',
-      feeds: Array.from({ length: count }, (_, index) => ({ feedId: `f${index}`, channel: 'Airbnb', syncing: false })),
+      feeds: Array.from({ length: count }, (_, index) => ({ feedId: `f${index}`, channel: 'Airbnb', syncing: false, lastImportAt: `2026-11-1${index}T14:05:00Z` })),
     },
   ] as CalendarOverview['properties'],
 });
@@ -153,12 +153,16 @@ afterEach(async () => {
 
 describe('MarketplaceMinePage · Attivi', () => {
   it('MarketplaceMinePage_IntegrationsAndProviders_AreInTheSameTab', async () => {
+    workspace.permissions.add('short-rent:property.write');
+    api.getConnectStatus.mockResolvedValue({ ...NO_STRIPE, connectedAccountId: 'acct_1', chargesEnabled: true, payoutsEnabled: true, detailsSubmitted: true });
     api.getCalendarOverview.mockResolvedValue(feeds(2));
     api.getMarketplaceActive.mockResolvedValue({ integrations: [row()], providers: [PROVIDER] });
     renderPage();
 
     const list = await screen.findByTestId('marketplace-active-integrations');
     expect(within(list).getByTestId('marketplace-integration-calendars')).toHaveTextContent('2 calendari collegati');
+    expect(within(list).getByTestId('marketplace-integration-calendars-sync')).toHaveTextContent('Ultimo controllo: 11/11/2026 15:05');
+    expect(await screen.findByTestId('marketplace-integration-payments-sync')).toHaveTextContent('Ultimo controllo: oggi');
     expect(within(list).getByTestId('marketplace-active-Channel-PORTAL1-prop-1')).toHaveTextContent('TEST Portal');
     const providers = await screen.findByTestId('marketplace-providers-section');
     expect(within(providers).getByText('Pulizie Express Srl')).toBeInTheDocument();
@@ -346,8 +350,8 @@ describe('MarketplaceMinePage · Attivi', () => {
     const panel = await screen.findByTestId('marketplace-health-panel');
     expect(within(panel).getAllByRole('listitem')).toHaveLength(1);
     expect(within(panel).getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1')).toHaveTextContent('Il canale non ha accettato la richiesta.');
-    expect(screen.queryByText('TEST Tool')).not.toBeInTheDocument();
-    expect(screen.getByTestId('marketplace-health-summary')).toHaveTextContent("Un'altra integrazione attiva non ha problemi segnalati.");
+    expect(screen.getByText('TEST Tool')).toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-health-summary')).toHaveTextContent('Altre 2 integrazioni attive non hanno problemi segnalati.');
     expect(screen.getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1-sync')).toHaveTextContent('15:05');
   });
 

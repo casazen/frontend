@@ -1,6 +1,5 @@
 export const MARKETPLACE_PATH = '/app/short-rent/marketplace';
 export const MARKETPLACE_CATEGORIES_PATH = `${MARKETPLACE_PATH}/categories`;
-export const MARKETPLACE_SEARCH_PATH = `${MARKETPLACE_PATH}/search`;
 export const MARKETPLACE_MINE_PATH = `${MARKETPLACE_PATH}/mine`;
 
 export const CHANNELS_PAGE_PATH = '/app/short-rent/channels';

@@ -117,7 +117,7 @@ function ProblemNotice({ item, mayFix, isPhone }: { item: MarketplaceHealthItem;
 export function IntegrationHealthPanel({ query, mayFix }: IntegrationHealthPanelProps) {
   const { t, i18n } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const items = query.data?.outcome === 'items' ? query.data.items.filter(({ kind }) => kind !== 'Tool') : [];
+  const items = query.data?.outcome === 'items' ? query.data.items : [];
   let body;
 
   if (query.isError) {

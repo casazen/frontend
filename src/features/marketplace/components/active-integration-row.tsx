@@ -57,7 +57,7 @@ function useActivationLines(row: ActiveRow, testId: string) {
     : row.isDeclared
       ? declared ? t('marketplace.mine.card.declared', { date: declared }) : t('marketplace.mine.card.declaredNoDate')
       : null;
-  const sync = row.kind === 'Partner' ? null : lastSync ? t('marketplace.mine.card.lastSync', { when: lastSync }) : t('marketplace.mine.card.neverSynced');
+  const sync = lastSync ? t('marketplace.mine.card.lastSync', { when: lastSync }) : row.kind === 'Partner' ? null : t('marketplace.mine.card.neverSynced');
 
   return (
     <>
@@ -223,7 +223,8 @@ export function ActiveIntegrationRow({ row, fixTo, mayManage }: ActiveIntegratio
 }
 
 export function BuiltInIntegrationRow({ integration }: { integration: Integration }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const checked = formatWhen(integration.checkedAt ?? null, i18n.language, t);
   const navigate = useNavigate();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const openDetails = useOpenEntryDetails();
@@ -257,7 +258,12 @@ export function BuiltInIntegrationRow({ integration }: { integration: Integratio
       chip={chip}
       where={where}
       status={pill}
-      activation={<p>{t(`${key}.detail`, { count: integration.count ?? 0 })}</p>}
+      activation={
+        <>
+          <p>{t(`${key}.detail`, { count: integration.count ?? 0 })}</p>
+          {checked ? <p className="text-xs text-muted-foreground" data-testid={`${testId}-sync`}>{t('marketplace.mine.card.lastSync', { when: checked })}</p> : null}
+        </>
+      }
       actions={
         <>
           <Button

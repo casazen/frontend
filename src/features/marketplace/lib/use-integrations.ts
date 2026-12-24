@@ -19,9 +19,13 @@ export interface Integration {
   href: string;
   status: IntegrationStatus;
   count?: number;
+  /** The last import of the calendars, or the last time the state was read from the provider. */
+  checkedAt?: string | null;
   /** Reads its state again: what a page offers when the state is `unknown` (the read failed), so that it is never told as «nothing is on». */
   reload?: () => void;
 }
+
+const readAt = (at: number) => (at > 0 ? new Date(at).toISOString() : null);
 
 export function useIntegrations(): Integration[] {
   const { contexts, hasPermission } = useWorkspace();
@@ -43,6 +47,7 @@ export function useIntegrations(): Integration[] {
       href: CHANNELS_PATH,
       status: properties ? (linked > 0 ? 'active' : 'inactive') : calendars.isPending ? 'loading' : 'unknown',
       count: linked,
+      checkedAt: properties?.flatMap((property) => (Array.isArray(property.feeds) ? property.feeds : [])).map((feed) => feed.lastImportAt).filter((at): at is string => !!at).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null,
       reload: () => void calendars.refetch(),
     });
   }
@@ -53,6 +58,7 @@ export function useIntegrations(): Integration[] {
       id: 'payments',
       href: PAYMENTS_PATH,
       status: connect === 'active' ? 'active' : connect === 'pending' ? 'pending' : connect ? 'inactive' : payments.isPending ? 'loading' : 'unknown',
+      checkedAt: connect ? readAt(payments.dataUpdatedAt) : null,
       reload: () => void payments.refetch(),
     });
   }
@@ -65,6 +71,7 @@ export function useIntegrations(): Integration[] {
       href: WHATSAPP_PATH,
       status: numbers ? (connected > 0 ? 'active' : 'inactive') : whatsApp.isPending ? 'loading' : 'unknown',
       count: connected,
+      checkedAt: numbers ? readAt(whatsApp.dataUpdatedAt) : null,
       reload: () => void whatsApp.refetch(),
     });
   }

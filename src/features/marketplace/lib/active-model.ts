@@ -185,9 +185,9 @@ export function fixPathOf(row: Pick<ActiveRow, 'kind' | 'code' | 'property'>, re
   return marketplaceAction({ kind: row.kind, code: row.code, status: 'ToFix', canActivate: true }, row.property?.id, returnTo)?.to ?? null;
 }
 
-/** The tools of the channel manager's catalog are not offered, and without the connector only the services with a site of their own are. */
+/** Without the connector only the services with a site of their own are. */
 export function listedIntegrations(integrations: readonly MarketplaceActiveIntegration[] | undefined, connectorOn: boolean): MarketplaceActiveIntegration[] {
-  return (integrations ?? []).filter(({ kind }) => kind !== 'Tool' && (connectorOn || !goesThroughConnector(kind)));
+  return (integrations ?? []).filter(({ kind }) => connectorOn || !goesThroughConnector(kind));
 }
 
 export function goesThroughConnector(kind: string): boolean {

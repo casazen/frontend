@@ -53,7 +53,7 @@ export function MarketplaceEntryCard({ entry }: { entry: MarketplaceCatalogEntry
 
   if (isPhone) {
     const working = entry.status === 'Active' || entry.status === 'Pending';
-    const invoicer = entry.kind === 'Channel' ? t('marketplace.card.invoicedBy.ChannelManager') : invoicerOf(entry, t, i18n.exists);
+    const invoicer = entry.kind === 'Channel' ? t('marketplace.card.invoicedBy.ChannelManager') : entry.kind === 'Tool' && entry.cost.invoicedBy === 'Unknown' ? t('marketplace.card.costUnknown') : invoicerOf(entry, t, i18n.exists);
     const words = working
       ? [capital(invoicer)]
       : [recommended ? t('marketplace.recommended') : null, label ? t(`marketplace.card.${label}`) : reason, website ? t(`marketplace.card.${siteLabel}`) : null];
