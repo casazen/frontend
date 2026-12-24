@@ -113,5 +113,5 @@ export function hasMapPosition(property: Pick<PublicPropertyDetailDto, 'latitude
 }
 
 export function propertyHasZone(property: PublicPropertyDetailDto): boolean {
-  return Boolean(property.zone) || Boolean(property.near) || usablePoints(property).length > 0 || hasMapPosition(property);
+  return Boolean(property.city?.trim() || property.mapAddress?.trim()) || Boolean(property.zone) || Boolean(property.near) || usablePoints(property).length > 0 || hasMapPosition(property);
 }

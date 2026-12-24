@@ -280,7 +280,7 @@ describe('the words of a scheduled message', () => {
 });
 
 describe('the text of a scheduled message', () => {
-  it('splitPlaceholders_TheThreeStandInsOfThePreview_AreSeparatedFromTheWords', () => {
+  it('splitPlaceholders_TheStandInsOfThePreview_AreSeparatedFromTheWords', () => {
     expect(splitPlaceholders('Ciao Mario, il tuo link: [check_in_link]. Il codice è [access_code]!\nRecensisci: [review_link]')).toEqual([
       { kind: 'text', text: 'Ciao Mario, il tuo link: ' },
       { kind: 'placeholder', name: 'check_in_link' },
@@ -303,7 +303,7 @@ describe('the text of a scheduled message', () => {
     expect(withVariablesInPlaceOfStandIns(withVariablesInPlaceOfStandIns('[access_code]'))).toBe('{{access_code}}');
   });
 
-  it('templateVariables_AreTheThirteenOfTheServerInItsOrder_EachOnceWithAButton', () => {
+  it('templateVariables_AreTheOnesOfTheServerInItsOrder_EachOnceWithAButton', () => {
     expect(VARIABLES).toEqual([
       'guest_name',
       'property_name',
@@ -318,11 +318,12 @@ describe('the text of a scheduled message', () => {
       'access_code',
       'property_address',
       'review_link',
+      'guest_portal_link',
     ]);
-    expect(new Set(TEMPLATE_VARIABLES.map((variable) => variable.labelKey)).size).toBe(13);
+    expect(new Set(TEMPLATE_VARIABLES.map((variable) => variable.labelKey)).size).toBe(14);
   });
 
-  it('isTemplateVariable_OnlyTheThirteenNamesAreVariables_TheCodesOfTheServerAreNot', () => {
+  it('isTemplateVariable_OnlyTheirNamesAreVariables_TheCodesOfTheServerAreNot', () => {
     for (const name of VARIABLES) expect(isTemplateVariable(name), name).toBe(true);
     for (const code of ['template_missing', 'message_text_invalid', 'constructor', '', 'Guest_Name']) expect(isTemplateVariable(code), code).toBe(false);
   });

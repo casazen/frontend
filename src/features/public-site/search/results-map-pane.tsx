@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GoogleMapSwitch } from '@/features/public-booking/location/google-map-switch';
+import { ListingMaps } from '@/features/public-booking/location/listing-maps';
 import { Info } from 'lucide-react';
 import { MapCard, RegionMap, mapCardOfPin, type MapLink, type MapPinData } from '@/features/site-maps';
 import { useEmbed } from '@/features/embed/embed-context';
@@ -66,7 +66,7 @@ export function ResultsMapPane({ cards, orgSlug, nights, stay, link }: ResultsMa
 
   return (
     <div className="sr-map" data-testid="results-map">
-      <GoogleMapSwitch places={pins} className="sr-map__box">
+      <ListingMaps places={cards.map(({ id, name, comune, mapAddress }) => ({ id, name, place: comune, mapAddress }))} className="sr-map__box">
         <RegionMap
           pins={pins}
           activeId={link.activeId}
@@ -80,7 +80,7 @@ export function ResultsMapPane({ cards, orgSlug, nights, stay, link }: ResultsMa
           <Info aria-hidden="true" />
           {t('siteSearch.map.note')}
         </p>
-      </GoogleMapSwitch>
+      </ListingMaps>
     </div>
   );
 }
