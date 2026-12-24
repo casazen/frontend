@@ -119,7 +119,7 @@ function ActivateHome({ property, activation }: { property: Property; activation
       {asksSafety ? (
         <section className="space-y-3">
           <h3 className="font-semibold">{t('panels.activate.safety')}</h3>
-          <SafetyQuickSheet propertyId={property.id} amenities={property.amenities ?? []} areaSqm={property.areaSqm ?? null} saver={saveSafety} />
+          <SafetyQuickSheet propertyId={property.id} amenities={property.amenities ?? []} areaSqm={property.areaSqm ?? null} saverRef={saveSafety} />
         </section>
       ) : null}
       {reminders.length > 0 ? (

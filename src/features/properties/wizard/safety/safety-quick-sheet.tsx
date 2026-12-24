@@ -40,7 +40,7 @@ export interface SafetyQuickSheetProps {
   onSaved?: (checklist: SafetyChecklist) => void;
   onOpenFull?: () => void;
   /** The screen around has its own button and saves the sheet with it: the sheet shows none. False when the answers are not complete. */
-  saver?: RefObject<(() => Promise<boolean>) | null>;
+  saverRef?: RefObject<(() => Promise<boolean>) | null>;
 }
 
 /**
@@ -50,7 +50,7 @@ export interface SafetyQuickSheetProps {
  * the sheet does not have yet, each marked «Precompilato» with its reason; the host checks and confirms. It saves the body of the
  * full form, so the server decides what is missing exactly as before.
  */
-export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOpenFull, saver }: SafetyQuickSheetProps) {
+export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOpenFull, saverRef }: SafetyQuickSheetProps) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const checklist = useSafetyChecklist(propertyId);
@@ -93,7 +93,7 @@ export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOp
       hints={hints}
       onSaved={onSaved}
       onOpenFull={onOpenFull}
-      saver={saver}
+      saverRef={saverRef}
     />
   );
 }
@@ -138,10 +138,10 @@ interface QuickEditorProps {
   onSaved?: (checklist: SafetyChecklist) => void;
   onOpenFull?: () => void;
   /** The screen around has its own button and saves the sheet with it: the sheet shows none. False when the answers are not complete. */
-  saver?: RefObject<(() => Promise<boolean>) | null>;
+  saverRef?: RefObject<(() => Promise<boolean>) | null>;
 }
 
-function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull, saver }: QuickEditorProps) {
+function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull, saverRef }: QuickEditorProps) {
   const { t } = useTranslation();
   const save = useSaveSafetyChecklist(propertyId);
   const [initial] = useState(() => initialQuickState(checklist, hints));
@@ -200,10 +200,10 @@ function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull, saver 
   };
 
   useEffect(() => {
-    if (!saver) return;
-    saver.current = () => (dirty ? handleSave() : Promise.resolve(true));
+    if (!saverRef) return;
+    saverRef.current = () => (dirty ? handleSave() : Promise.resolve(true));
     return () => {
-      saver.current = null;
+      saverRef.current = null;
     };
   });
 
@@ -401,7 +401,7 @@ function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull, saver 
         <span>{t('compliance.safety.confirm')}</span>
       </label>
 
-      {saver ? null : <div className="flex flex-wrap items-center justify-between gap-3">
+      {saverRef ? null : <div className="flex flex-wrap items-center justify-between gap-3">
         <Button onClick={() => void handleSave()} disabled={save.isPending} data-testid="safety-quick-save">
           {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           {t(`${T}.save`)}
