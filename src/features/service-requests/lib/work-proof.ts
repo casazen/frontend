@@ -51,6 +51,10 @@ export function workProofStatus(request: WorkProofFields): WorkProofStatus | nul
   };
 }
 
+export function hasWorkProof(request: Pick<WorkProofFields, 'checklist' | 'workPhotos'>): boolean {
+  return (request.workPhotos ?? []).length > 0 || (request.checklist ?? []).some((item) => item.done);
+}
+
 export function workProofProgress(status: WorkProofStatus, t: TFunction): string {
   const parts: string[] = [];
   if (status.requiredBefore > 0) {

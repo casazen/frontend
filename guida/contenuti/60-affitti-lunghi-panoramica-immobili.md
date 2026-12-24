@@ -25,7 +25,7 @@ L'inquilino non usa questa area: ha una sua pagina, l'[[area-inquilino]].
 | Nuovo immobile | Procedura in quattro passi: indirizzo, dati catastali, APE, riepilogo | Immobili › «Aggiungi immobile» | chi può modificare gli immobili | Disponibile | Aggiungere un immobile in affitto lungo |
 | Scheda dell'immobile | Contratti collegati, dati, documenti, spese condominiali, manutenzione e interventi | Immobili › apri la riga › «Scheda completa» | gestore, amministratore | Disponibile | Completare APE e dati catastali |
 | Modifica immobile | Cambia i dati della casa | Scheda dell'immobile › «Modifica» | chi può modificare gli immobili | Disponibile | Modificare un immobile in affitto lungo |
-| Cambio di modalità | Passa una casa da affitto breve a lungo, o il contrario, in un giorno scelto | Procedura «Che cosa vuoi fare con questo immobile?» | chi può modificare gli immobili | Disponibile | Passare un immobile da affitto breve ad affitto lungo |
+| Cambio di modalità | Passa una casa da affitto lungo a breve, in un giorno scelto | Scheda dell'immobile › «Altre azioni» › «Cambia modalità» | chi può modificare gli immobili | Disponibile | Passare un immobile da affitto lungo ad affitto breve |
 | Report fiscale | Canoni dell'anno e imposte stimate per contratto, da portare al commercialista | Affitti lunghi › Report fiscale | gestore, amministratore (chi può leggere i contratti) | Disponibile | Leggere il report fiscale e scaricare il riepilogo |
 | Spese condominiali | Registro delle spese del condominio per ogni casa, anche senza contratto | Affitti lunghi › Spese condominiali | gestore, amministratore | Disponibile | Registrare le spese condominiali |
 | Interventi | Riparazioni e manutenzione affidate a un fornitore, dalla richiesta al pagamento | Immobili › scheda › «Interventi» e «Vedi tutti gli interventi» | gestore, amministratore | Disponibile | Chiedere un intervento a un fornitore per una casa in affitto lungo |
@@ -78,17 +78,14 @@ La scheda ha sei sezioni, in quest'ordine (una casa senza contratti ne mostra so
 
 Una casa libera ha il blocco «Crea il contratto» (con la ricordata necessità di APE e dati catastali). Una casa con un contratto in corso o in preparazione mostra lo stato del contratto e i link «Verifica i canoni» e «Apri l'elenco degli inquilini».
 
-### Passare da affitto breve ad affitto lungo (e ritorno)
-Una casa può stare in **Affitti brevi** (prenotazioni, sito di prenotazione) oppure in **Affitti lunghi** (contratti, canoni). Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e valgono **solo per le case in Italia**: una casa in Svizzera resta in affitto breve, non può passare all'affitto lungo e non può avere contratti. Il passaggio è una procedura con una data:
-1. scegli la direzione: «Passa all'affitto lungo» oppure «Passa all'affitto breve»;
-2. scegli il giorno («Primo giorno in affitto lungo» o «Primo giorno in affitto breve»): CasaZen ti dice da quando puoi partire e perché;
-3. leggi cosa succede e confermi. Ricevi una e-mail di conferma.
+### Tornare da affitto lungo ad affitto breve
+Una casa può stare in **Affitti brevi** (prenotazioni, sito di prenotazione) oppure in **Affitti lunghi** (contratti, canoni). Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e valgono **solo per le case in Italia**: una casa in Svizzera resta in affitto breve e non può avere contratti.
 
-Cosa blocca il passaggio, e quindi la data più vicina possibile:
-- verso l'**affitto lungo**: i soggiorni già prenotati e le date occupate dai portali che finiscono dopo quel giorno, e le bozze di contratto (vanno eliminate prima). Si può partire dal giorno dopo l'ultimo soggiorno;
-- verso l'**affitto breve**: i contratti che finiscono dopo quel giorno e le bozze di contratto. Si può partire dal giorno dopo la fine del contratto, e il contratto in scadenza deve avere la disdetta registrata, altrimenti si rinnova da solo e il passaggio non riesce.
+Puoi portare una casa **da affitto lungo ad affitto breve**, in un giorno che scegli tu. Il contrario non si può: da una casa in affitto breve non si programma più il passaggio all'affitto lungo. Se ne avevi già programmato uno, vedi [[immobili#annullare-un-passaggio-all-affitto-lungo-gia-programmato]].
 
-Cosa succede, verso l'affitto lungo: da subito il sito e i portali non accettano più prenotazioni con partenza dal giorno scelto in poi; dal giorno scelto il sito non mostra più la casa; i soggiorni già prenotati che finiscono prima restano validi. Cosa succede, verso l'affitto breve: fino a quel giorno contratti e canoni restano come sono; per accettare prenotazioni dovrai completare l'annuncio (prezzi, ospiti e CIN). **Puoi annullare il passaggio fino al giorno prima** con «Annulla il passaggio».
+Cosa blocca il passaggio, e quindi la data più vicina possibile: i contratti che finiscono dopo quel giorno e le bozze di contratto. Si può partire dal giorno dopo la fine del contratto, e il contratto in scadenza deve avere la disdetta registrata, altrimenti si rinnova da solo e il passaggio non riesce.
+
+Cosa succede: fino a quel giorno contratti e canoni restano come sono; dal giorno scelto la casa compare in Affitti brevi e, per accettare prenotazioni, dovrai completare l'annuncio (prezzi, ospiti e CIN). **Puoi annullare il passaggio fino al giorno prima** con «Annulla il passaggio».
 
 ### Il report fiscale
 Il **Report fiscale** elenca, per un anno che scegli, i contratti in vigore con i canoni di competenza e l'imposta stimata. È pensato per darlo al commercialista, e dice chiaramente che è una **stima da validare**: non tiene conto di altri redditi, detrazioni e addizionali.
@@ -121,7 +118,7 @@ La pagina elenca gli interventi con le pillole «Aperti», «Chiusi» e «Tutti�
 - **Il fornitore non è disponibile**: «Invia a un altro fornitore»; i dati restano compilati.
 - **Intervento confermato** e poi **Il fornitore è al lavoro**.
 - **Conferma l'importo finale**: se il fornitore chiede più del preventivo devi confermarlo prima di poter pagare.
-- **Lavoro fatto: resta il pagamento**: «Paga [importo]» con la carta, senza uscire da CasaZen (il pagamento è elaborato da Stripe e l'intervento risulta pagato quando Stripe lo conferma), oppure «Segna come pagato» se il pagamento è fuori da CasaZen (CasaZen registra solo che l'hai fatto, non paga lui).
+- **Paga il servizio** o **Controlla il lavoro, poi paga il fornitore**: «Paga [importo]» con la carta, senza uscire da CasaZen (il pagamento è elaborato da Stripe e l'intervento risulta pagato quando Stripe lo conferma), oppure «Segna come pagato» se il pagamento è fuori da CasaZen (CasaZen registra solo che l'hai fatto, non paga lui). Prima di confermare vedi lista, foto e resoconto del fornitore e spunti di averli controllati.
 - **Intervento concluso e pagato**: puoi chiederlo di nuovo con «Richiedi di nuovo».
 
 Con «Annulla intervento» scrivi il motivo (il fornitore lo legge e riceve subito un avviso). Un intervento annullato **non si riapre**: per riavere il lavoro lo richiedi di nuovo. Se il lavoro era già iniziato, accordatevi direttamente con il fornitore.
@@ -173,19 +170,16 @@ Senza questi dati un contratto fatto in CasaZen si ferma prima della revisione; 
 1. Apri **Immobili**, scegli la casa e premi «Modifica» (dalla riga o dalla scheda).
 2. Cambia i dati e salva.
 
-### Passare un immobile da affitto breve ad affitto lungo
-**Ti serve:** il permesso di modificare gli immobili. Prima chiudi ciò che occupa la casa: bozze di contratto e soggiorni o date dei portali che durano oltre il giorno scelto.
-1. Apri la procedura di cambio di modalità della casa (per i dettagli sulla scheda dell'immobile in affitto breve vedi [[immobili]]).
-2. Scegli «Passa all'affitto lungo».
-3. Scegli «Primo giorno in affitto lungo». CasaZen mostra l'intervallo possibile («Puoi scegliere da … a …») e, se un giorno non va bene, perché: puoi aprire la prenotazione o il contratto che lo blocca.
-4. Leggi «Cosa succede» e conferma.
-
-Reversibile: sì, con «Annulla il passaggio», fino al giorno prima della data scelta. Dopo, la casa è nell'altra area.
-
 ### Passare un immobile da affitto lungo ad affitto breve
+**Ti serve:** il permesso di modificare gli immobili.
 1. Se c'è un contratto in corso, aprilo e **registra prima la disdetta** (vedi [[contratti#registrare-una-disdetta]]): senza disdetta il contratto si rinnova da solo e il passaggio non riesce.
-2. Dalla scheda del contratto in scadenza apri il menu e scegli «Passa ad affitto breve», poi «Vai al cambio di modalità». CasaZen indica il primo giorno possibile: il giorno dopo la fine del periodo in corso.
-3. Scegli «Passa all'affitto breve», il giorno e conferma.
+2. Apri la scheda dell'immobile, poi «Altre azioni» e «Cambia modalità». Dalla scheda del contratto in scadenza puoi anche aprire il menu, scegliere «Passa ad affitto breve» e poi «Vai al cambio di modalità».
+3. **Scelta.** Leggi «Passa all'affitto breve» e premi «Scegli la data».
+4. **Data.** Indica «Primo giorno in affitto breve»: si può partire da domani e CasaZen indica il primo giorno possibile («Usa il …»), cioè quello dopo la fine del contratto. La data più lontana è tra dieci anni. Premi «Controlla la data».
+5. **Controlli.** Se qualcosa impedisce il passaggio vedi «Il … non è possibile» con le cause e un pulsante per aprirle, come «Apri il contratto» o «Apri la bozza». Risolvi o scegli un altro giorno. Quando leggi «Tutto a posto per il …» premi «Rivedi e conferma».
+6. **Conferma.** Leggi «Cosa succede» e premi «Programma il passaggio all'affitto breve». Vedi «Passaggio programmato» e ricevi un'e-mail di conferma.
+
+Reversibile: sì, con «Annulla il passaggio», fino al giorno prima della data scelta. Finché c'è un passaggio in programma non se ne può programmare un altro.
 
 Dopo il passaggio la casa compare in Affitti brevi e, per accettare prenotazioni, devi completare l'annuncio.
 
@@ -242,8 +236,8 @@ Per segnare come pagata una scadenza di una casa premi «Segna come pagato» e p
 
 ## Regole e limiti
 - Per creare un contratto in CasaZen servono APE (con codice e classe) e dati catastali della casa. Per aggiungere la casa bastano indirizzo e comune. Per un contratto già firmato mancano solo gli avvisi.
-- Una casa in affitto breve non si può usare in un contratto lungo: deve prima passare in affitto lungo.
-- Gli affitti lunghi valgono solo per le case in Italia: una casa in Svizzera non passa all'affitto lungo, non compare tra le case di un nuovo contratto e non riceve promemoria RLI o della Questura.
+- Una casa in affitto breve non si può usare in un contratto lungo, e dall'app non può passare in affitto lungo.
+- Gli affitti lunghi valgono solo per le case in Italia: una casa in Svizzera non compare tra le case di un nuovo contratto e non riceve promemoria RLI o della Questura.
 - Due contratti non possono coprire gli stessi giorni sulla stessa casa.
 - Il passaggio di modalità non parte il giorno stesso: va scelto un giorno non prima del primo giorno possibile mostrato; si annulla fino al giorno prima.
 - Il report fiscale è una stima: conta mesi interi e usa solo gli incassi registrati in CasaZen.
