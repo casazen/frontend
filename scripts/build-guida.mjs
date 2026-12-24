@@ -1087,6 +1087,14 @@ function coverageReport(pages) {
   return { total: routes.length, covered: routes.length - missing.length, missing };
 }
 
+// Una voce per riga: su una riga sola due rami che toccano la guida vanno sempre in conflitto.
+export function renderIndice({ versione, aggiornato, pagine, rotte, voci }) {
+  const righe = (valori) => (valori.length ? `\n${valori.join(',\n')}\n` : '');
+  const oggetto = (valore) => `{${righe(Object.entries(valore).map(([chiave, v]) => `${JSON.stringify(chiave)}:${JSON.stringify(v)}`))}}`;
+  const elenco = `[${righe(voci.map((voce) => JSON.stringify(voce)))}]`;
+  return `window.GUIDA_INDICE={\n"versione":${versione},\n"aggiornato":${JSON.stringify(aggiornato)},\n"pagine":${oggetto(pagine)},\n"rotte":${oggetto(rotte)},\n"voci":${elenco}\n};\n`;
+}
+
 export function buildGuida() {
   const errors = [];
   const warnings = [];
@@ -1151,7 +1159,7 @@ export function buildGuida() {
       (rotte[c.trim()] ??= []).push(p.id);
     }
   }
-  files.set('guida-indice.js', `window.GUIDA_INDICE=${JSON.stringify({ versione: 2, aggiornato: meta.aggiornato, pagine: pagineKw, rotte, voci: idx })};\n`);
+  files.set('guida-indice.js', renderIndice({ versione: 2, aggiornato: meta.aggiornato, pagine: pagineKw, rotte, voci: idx }));
 
   const chunks = data.chunks.map((c) => ({ ...c, url: `${BASE_URL_PATH}${c.url}` }));
   files.set('guida-chunks.json', `${JSON.stringify({ versione: 1, aggiornato: meta.aggiornato, lingua: 'it', base: BASE_URL_PATH, note: 'Ogni chunk è autosufficiente. «testo» è in italiano semplice. Usa «url» per citare la fonte.', chunks }, null, 1)}\n`);
