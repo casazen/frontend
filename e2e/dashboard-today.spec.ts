@@ -84,6 +84,51 @@ for (const width of [1440, 390]) {
   });
 }
 
+for (const width of [1440, 390]) {
+  test(`a routine is asked for in the words of the host, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    const shot = async (name: string) => { await page.waitForTimeout(400); await page.screenshot({ path: SHOTS ? `${SHOTS}/${name}-${width}.png` : test.info().outputPath(`${name}-${width}.png`) }); };
+    await mockArrivalJourney(page);
+    await mockNewScreens(page);
+    await mockPlanner(page);
+    await mockFeatureFlags(page, { ...NEW_SCREENS, dashboardPlanner: true, dashboardTodayCards: true, routines: true, routineProposals: true, messageAssistant: true, assistantAutoSend: true });
+    await page.route(/\/api\/me\/activities(\?|$)/, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/api\/routines(\?|$)/, (route) => route.fulfill({ json: [] }));
+    const none = { message: null, reason: null, options: [], routine: null, recurring: [] };
+    await page.route(/\/api\/routines\/proposals$/, (route) => {
+      const { turns } = route.request().postDataJSON() as { turns: { text: string }[] };
+      const said = turns.at(-1)?.text ?? '';
+      return route.fulfill({ json: said.startsWith('Paga')
+        ? { ...none, outcome: 'Impossible', reason: 'SupplierPayment', message: 'Una routine non può pagare i fornitori.', options: ['Avvisa il team quando un fornitore finisce un lavoro'] }
+        : said.startsWith('Ho troppe')
+          ? { ...none, outcome: 'Recurring', recurring: [{ activityType: 'CleaningDue', count: 14, automation: 'Cleaning' }, { activityType: 'AlloggiatiDeadline', count: 6, automation: 'Alloggiati' }, { activityType: 'BookingOverlap', count: 2, automation: null }] }
+          : { ...none, outcome: 'Proposal', routine: {
+            name: 'Link del portale (TEST)', summary: 'Quando una prenotazione è confermata, mando all’ospite il link del portale ospiti.', eventType: 'BookingConfirmed', days: null, hours: null,
+            propertyId: null, propertyName: null, channels: [], minNights: null, maxNights: null, minGuests: null, maxGuests: null, notCovered: null, checkInLinkDays: null,
+            actions: [{ type: 'MessageToGuest', body: 'Ciao {{guest_name}}, grazie per aver prenotato {{property_name}}! Qui trovi tutto per il tuo soggiorno: {{guest_portal_link}}', language: 'it' }],
+          } } });
+    });
+    await page.goto(demoUrl('/app/short-rent', 'short-stay'));
+
+    await page.getByRole('button', { name: /Chiedi a CasaZen/ }).first().click();
+    await page.getByLabel('La tua domanda').fill('Invia il link per il portale ospiti automaticamente dopo la conferma della prenotazione');
+    await page.getByRole('button', { name: 'Chiedi', exact: true }).click();
+    await expect(page.getByTestId('automation-proposal')).toBeVisible();
+    await expect(page.getByTestId('automation-next')).toBeEnabled();
+    await shot('routine-proposta');
+
+    const reply = async (text: string) => { await page.getByTestId('automation-reply').fill(text); await page.keyboard.press('Enter'); };
+    await reply('Paga i fornitori quando finiscono');
+    await expect(page.getByTestId('automation-limit')).toBeVisible();
+    await expect(page.getByTestId('automation-next')).toHaveCount(0);
+    await shot('routine-non-si-puo');
+    await reply('Ho troppe attività da fare');
+    await expect(page.getByTestId('automation-recurring')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await shot('routine-ricorrenti');
+  });
+}
+
 interface Path {
   name: string;
   activity: Record<string, unknown>;

@@ -10,16 +10,20 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { BulkCleaningDialog } from '@/features/properties/components/bulk-cleaning-dialog';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { describeRoutineError } from '@/lib/routine-errors';
 import { simulationCodeKey } from '@/lib/routine-model';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useRoutines } from '@/queries/routines';
 import type { BookingListItem, RoutineSimulationResult } from '@/types';
-import { cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, stepsComplete, stepsOf, trialOutcome, type CustomSteps } from './automation-model';
+import { cleaningRoutine, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, messagesOf, NEW_MESSAGE, proposedRoutine, stepsComplete, stepsOf, trialOutcome, type AutomationKind, type CustomSteps } from './automation-model';
 import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepProps } from './automation-parts';
 import { CustomFlow } from './custom-steps';
+import { deleteDraftMessages, saveDraftMessages, type DraftMessage } from './message-drafts';
+import { RoutineConversation } from './routine-conversation';
 import { ROUTINES_PATH } from './use-automation-offers';
+import { useRoutineConversation } from './use-routine-conversation';
 
 type Mode = 'live' | 'test';
 type Trial = { booking: BookingListItem; result: RoutineSimulationResult };
@@ -29,11 +33,17 @@ const TEXT_LENGTH = 500;
 const NO_CLEANER = 'routine_cleaning_not_configured';
 const IDEAS = ['longStay', 'review', 'groups', 'arrival'] as const;
 
-export function RoutineAutomation({ kind, text: initialText = '', needsModule, onBack, onClose, onDone, onBusy }: AutomationStepProps & { kind: 'cleaning' | 'custom'; text?: string }) {
+export function RoutineAutomation({ kind, text: initialText = '', needsModule, onBack, onClose, onDone, onBusy, onPick }: AutomationStepProps & { kind: 'cleaning' | 'custom'; text?: string; onPick: (kind: AutomationKind) => void }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const queryClient = useQueryClient();
   const custom = kind === 'custom';
+  const { flags } = useFeatureFlags();
+  const [byHand, setByHand] = useState(false);
+  const talks = custom && flags.routineProposals && !byHand;
+  const conversation = useRoutineConversation();
+  const talking = talks && conversation.turns.length > 0;
+  const proposal = talking && conversation.answer !== 'failed' ? conversation.answer?.routine ?? null : null;
   const routines = useRoutines(!custom && !needsModule);
   const already = !custom && hasLiveCleaning(routines.data);
   const existing = custom ? undefined : cleaningRoutineOf(routines.data);
@@ -49,6 +59,8 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   const [cleanersOpen, setCleanersOpen] = useState(false);
   // The routine made only to be tried: it goes away with the panel unless it is switched on.
   const draftId = useRef<string | null>(null);
+  // The messages written for it go away with it: a template no routine uses is only noise in the list of the host.
+  const messageIds = useRef<string[]>([]);
   const gone = useRef(false);
   const activating = useRef(false);
   const reading = useRef(0);
@@ -57,7 +69,13 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   const dropDraft = useCallback(() => {
     const left = draftId.current;
     draftId.current = null;
-    if (left) void routinesApi.delete(left).catch(() => undefined).then(() => queryClient.invalidateQueries({ queryKey: ['routines'] }));
+    const messages = messageIds.current;
+    messageIds.current = [];
+    if (!left && messages.length === 0) return Promise.resolve();
+    return (left ? routinesApi.delete(left) : Promise.resolve()).catch(() => undefined)
+      .then(() => deleteDraftMessages(messages))
+      .then(() => queryClient.invalidateQueries({ queryKey: ['routines'] }))
+      .then(() => undefined);
   }, [queryClient]);
 
   useEffect(() => {
@@ -65,11 +83,15 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
     return () => {
       gone.current = true;
       reading.current += 1;
-      if (!activating.current) dropDraft();
+      if (!activating.current) void dropDraft();
     };
   }, [dropDraft]);
 
   const read = async (words: string) => {
+    if (talks) {
+      conversation.send(words);
+      return;
+    }
     const turn = ++reading.current;
     setWritten(words);
     setError(null);
@@ -109,12 +131,26 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
   };
 
   const tryIt = () => run('try', async () => {
-    const dto = custom ? customRoutine(steps ?? EMPTY_STEPS, text) : cleaningRoutine(t('automation.kind.cleaning.title'), text);
+    const messages: DraftMessage[] = proposal
+      ? messagesOf(proposal).map((action, index) => ({ name: proposal.name, language: action.language ?? i18n.language, body: conversation.bodies[index].trim() }))
+      : custom && steps?.action === 'MessageToGuest' && steps.templateId === NEW_MESSAGE
+        ? [{ name: text.trim(), language: i18n.language.slice(0, 2), body: steps.body.trim() }]
+        : [];
+    if (messageIds.current.length > 0) await dropDraft();
+    if (messages.length > 0) {
+      await saveDraftMessages(messages, messageIds.current);
+      if (gone.current) {
+        void dropDraft();
+        return;
+      }
+    }
+    const dto = proposal ? proposedRoutine(proposal, messageIds.current)
+      : custom ? customRoutine(steps ?? EMPTY_STEPS, text, messageIds.current[0]) : cleaningRoutine(t('automation.kind.cleaning.title'), text);
     // Always on a copy: a routine of the organization changes only with «Attiva».
     if (draftId.current) await routinesApi.update(draftId.current, dto);
     else draftId.current = (await routinesApi.create(dto)).id;
     if (gone.current) {
-      dropDraft();
+      void dropDraft();
       return;
     }
     const routineId = draftId.current;
@@ -135,14 +171,14 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
       } catch (failure) {
         // The answer can be lost after the routine was switched on: only the list says it, and what is on is never thrown away.
         const list = await routinesApi.getAll().catch(() => null);
-        if (!list) draftId.current = null;
+        if (!list) { draftId.current = null; messageIds.current = []; }
         if (!list?.some((routine) => routine.id === routineId && routine.active)) throw failure;
       }
-      if (existing) dropDraft();
-      else draftId.current = null;
+      if (existing) void dropDraft();
+      else { draftId.current = null; messageIds.current = []; }
     } finally {
       activating.current = false;
-      if (gone.current) dropDraft();
+      if (gone.current) void dropDraft();
     }
     void refresh();
     onDone(mode === 'live'
@@ -154,14 +190,14 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
     const outcome = trialOutcome(result);
     if (outcome.would) {
       return outcome.cleaner ? t('automation.trial.wouldAsk', { name: outcome.cleaner })
-        : t('automation.trial.would', { action: t(`automation.custom.does.${result.actions[0].type}`) });
+        : t('automation.trial.would', { action: result.actions.filter((action) => action.type !== 'Wait').map((action) => t(`automation.custom.does.${action.type}`)).join(', ') });
     }
     if (!outcome.stopped) return t('automation.trial.unmatched');
     const why = simulationCodeKey(outcome.code);
     return why ? t(why) : t('automation.trial.stopped');
   };
   const noCleaner = trials.some(({ result }) => result.actions.some((action) => action.code === NO_CLEANER));
-  const ready = custom ? steps !== null && stepsComplete(steps) && text.trim() !== '' : text.trim() !== '' && routines.isSuccess && !already;
+  const ready = talks ? proposal !== null && conversation.bodies.every((body) => body.trim() !== '') : custom ? steps !== null && stepsComplete(steps) && text.trim() !== '' : text.trim() !== '' && routines.isSuccess && !already;
   const busy = pending !== null;
 
   return (
@@ -170,18 +206,22 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
 
       {step === 0 ? (
         <div className="space-y-5">
-          <div className="space-y-2">
+          {talking ? (
+            <RoutineConversation conversation={conversation} onPick={onPick}
+              onManual={() => { setWritten(conversation.turns[0].text); setSteps(EMPTY_STEPS); setNotice(null); setByHand(true); }} />
+          ) : null}
+          {talking ? null : <div className="space-y-2">
             <Label htmlFor={id} className="text-base font-semibold">{t(custom ? 'automation.custom.label' : 'automation.steps.what')}</Label>
             <Textarea id={id} rows={3} maxLength={TEXT_LENGTH} value={text} disabled={needsModule} aria-describedby={custom ? `${id}-hint` : undefined} data-testid="automation-text"
               onChange={(event) => {
                 reading.current += 1;
                 setPending(null);
                 setWritten(event.target.value);
-                if (custom) { setSteps(null); setNotice(null); }
+                if (custom && !byHand) { setSteps(null); setNotice(null); }
               }} />
             {custom ? <p id={`${id}-hint`} className="text-sm text-muted-foreground">{t('automation.custom.hint')}</p> : null}
-          </div>
-          {custom && !steps && pending !== 'read' ? (
+          </div>}
+          {custom && !talking && !steps && pending !== 'read' ? (
             <div className="space-y-2">
               <p className="text-sm text-muted-foreground">{t('automation.custom.ideas')}</p>
               <div className="flex flex-wrap gap-2">
@@ -253,9 +293,9 @@ export function RoutineAutomation({ kind, text: initialText = '', needsModule, o
         {step === 0 ? (
           <>
             <Button type="button" variant="outline" disabled={pending === 'try'} onClick={onBack ?? onClose}>{t(onBack ? 'automation.back' : 'automation.cancel')}</Button>
-            {needsModule ? null : custom && !steps ? (
-              <Button type="button" disabled={!text.trim() || busy} onClick={() => void read(text)} data-testid="automation-read">{t('automation.custom.read')}</Button>
-            ) : (
+            {needsModule ? null : custom && !talking && !steps ? (
+              <Button type="button" disabled={!text.trim() || busy} onClick={() => void read(text)} data-testid="automation-read">{t(talks ? 'automation.talk.start' : 'automation.custom.read')}</Button>
+            ) : talking && !proposal ? null : (
               <Button type="button" disabled={!ready || (busy && pending !== 'try')} loading={pending === 'try'} onClick={() => void tryIt()} data-testid="automation-next">{t('automation.try')}</Button>
             )}
           </>

@@ -89,6 +89,60 @@ export interface RoutineDraft {
   directOnly: boolean;
 }
 
+export type RoutineProposalOutcome = 'Proposal' | 'Question' | 'Impossible' | 'Recurring' | 'Unclear';
+export type RecurringWorkAutomation = 'Cleaning' | 'Replies' | 'Alloggiati' | 'CheckInLink';
+
+export interface RoutineTurn {
+  from: 'host' | 'casazen';
+  text: string;
+}
+
+export interface ProposedAction {
+  type: RoutineActionType;
+  text: string | null;
+  dueInDays: number | null;
+  days: number | null;
+  hours: number | null;
+  tag: string | null;
+  body: string | null;
+  language: string | null;
+}
+
+export interface ProposedRoutine {
+  name: string;
+  summary: string;
+  eventType: RoutineEventType;
+  days: number | null;
+  hours: number | null;
+  propertyId: string | null;
+  propertyName: string | null;
+  channels: string[];
+  minNights: number | null;
+  maxNights: number | null;
+  minGuests: number | null;
+  maxGuests: number | null;
+  actions: ProposedAction[];
+  /** What the host asked for and the routine does not do. */
+  notCovered: string | null;
+  /** How many days the online check-in link of the message lasts, when it may expire before the arrival. */
+  checkInLinkDays: number | null;
+}
+
+export interface RecurringWork {
+  activityType: string;
+  count: number;
+  automation: RecurringWorkAutomation | null;
+}
+
+export interface RoutineProposal {
+  outcome: RoutineProposalOutcome;
+  message: string | null;
+  reason: string | null;
+  options: string[];
+  routine: ProposedRoutine | null;
+  recurring: RecurringWork[];
+}
+
 export interface CreateRoutineDto {
   agentObjective?: string | null;
   name: string;

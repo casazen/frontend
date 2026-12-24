@@ -7,8 +7,9 @@ import { Select } from '@/components/ui/select';
 import { eventLabelKey, MAX_ACTIVITY_TEXT_LENGTH } from '@/lib/routine-model';
 import { useMessageTemplates } from '@/queries/use-message-thread';
 import type { RoutineEventType } from '@/types';
-import { CUSTOM_ACTIONS, CUSTOM_EVENTS, isTimed, type CustomSteps } from './automation-model';
+import { CUSTOM_ACTIONS, CUSTOM_EVENTS, isTimed, NEW_MESSAGE, type CustomSteps } from './automation-model';
 import { Flow } from './automation-parts';
+import { MessageText } from './message-text';
 
 export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: (steps: CustomSteps) => void }) {
   const { t } = useTranslation();
@@ -58,14 +59,14 @@ export function CustomFlow({ steps, onChange }: { steps: CustomSteps; onChange: 
             {CUSTOM_ACTIONS.map((action) => <option key={action} value={action}>{t(`automation.custom.does.${action}`)}</option>)}
           </Select>
           {steps.action === 'MessageToGuest' ? (
-            templates.isSuccess && list.length === 0 ? (
-              <p className="text-sm font-normal text-muted-foreground" data-testid="automation-no-templates">{t('automation.custom.noTemplates')}</p>
-            ) : (
+            <>
               <Select aria-label={t('automation.custom.template')} value={steps.templateId} data-testid="automation-template" onChange={(event) => set({ templateId: event.target.value })}>
                 <option value="">{t('automation.custom.chooseTemplate')}</option>
+                <option value={NEW_MESSAGE}>{t('automation.custom.newMessage')}</option>
                 {list.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
               </Select>
-            )
+              {steps.templateId === NEW_MESSAGE ? <MessageText value={steps.body} onChange={(body) => set({ body })} startOpen /> : null}
+            </>
           ) : null}
           {steps.action === 'CreateActivity' ? (
             <Input aria-label={t('automation.custom.task')} maxLength={MAX_ACTIVITY_TEXT_LENGTH} value={steps.task} onChange={(event) => set({ task: event.target.value })} />

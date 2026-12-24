@@ -9259,7 +9259,8 @@
           "hostName": "your name as the host",
           "propertyAddress": "the address of the property",
           "propertyName": "the name of the property",
-          "reviewLink": "the review link (it exists only for bookings made on your site)"
+          "reviewLink": "the review link (it exists only for bookings made on your site)",
+          "guestPortalLink": "the guest portal link"
         },
         "willHold": "When the time comes to send it, the message waits until these details are there: the text below does not have them yet."
       },
@@ -9315,7 +9316,8 @@
           "hostName": "Your name",
           "propertyAddress": "Address",
           "propertyName": "Property name",
-          "reviewLink": "Review link"
+          "reviewLink": "Review link",
+          "guestPortalLink": "Guest portal link"
         }
       },
       "edited": "Edited",
@@ -9351,7 +9353,8 @@
       "placeholder": {
         "accessCode": "the access code will be added when the message goes out",
         "checkInLink": "the check-in link will be created when the message goes out",
-        "reviewLink": "the review link will be added when the message goes out"
+        "reviewLink": "the review link will be added when the message goes out",
+        "guestPortalLink": "the guest portal link will be created when the message goes out"
       },
       "reason": {
         "bookingCancelled": "The booking was cancelled: the message does not go out.",
@@ -28255,7 +28258,7 @@
       },
       "bookings": {
         "title": "Bookings and calendar",
-        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner",
+        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner routine in words recurring tasks",
         "steps": [
           "With the check-out cleaning routine active and a supplier configured, CasaZen sends the request at check-in for the departure date. Stay history shows the request, followed by acceptance and completion as they are recorded. In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. Above every list there is a single row: search, statuses and, at the end, «Filters», which holds the other filters, the views, the columns and the export. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
@@ -28281,7 +28284,8 @@
           "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page. If automatic tasks are on, what CasaZen can do by itself does not appear: receipts of automatic sends, ISTAT entrusted to your channel manager, the cleaning with the supplier already set and iCal calendars stuck for less than 2 hours. If something fails, the item comes back here.",
           "When active, in Settings › Bookings and prices you create the labels (name and colour) in «Statuses and labels»: you assign them from the booking and use them to filter the list. «Prices and rules» gathers the shared rules, such as weekend, 7 and 28 night discounts and minimum stay: they apply to new properties, and each property can have its own.",
           "If the «To do today» cards are on, the title says how many things you have to do and the first card is the one to start from. «Details» opens everything about the stay. «Order» lets you choose which groups come first (on this device); today’s arrivals and legal deadlines stay on top.",
-          "To take work off your list, press «Let AI do it» on a card, «Automate» at the top, or write to «Ask CasaZen», for example «automate the cleaning». The wizard is already filled in: read what it will do, try it on your latest bookings without sending anything, then press «Turn on». Cleaning, replies and routines you write need the AI module; reporting guests to the police does not."
+          "To take work off your list, press «Let AI do it» on a card, «Automate» at the top, or write to «Ask CasaZen», for example «automate the cleaning». The wizard is already filled in: read what it will do, try it on your latest bookings without sending anything, then press «Turn on». Cleaning, replies and routines you write need the AI module; reporting guests to the police does not.",
+          "When requests in your own words are on, write what you want in «Create your own routine» or «Ask CasaZen», for example «Send the guest portal link after the booking is confirmed». CasaZen proposes the whole routine with the message text, asks a question if something is missing and tells you if it cannot be done. You can also write «I have too many tasks»: you see the ones that came back most often in the last 30 days and which can be handed over. A routine does not pay suppliers."
         ]
       },
       "ical": {

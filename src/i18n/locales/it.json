@@ -9259,7 +9259,8 @@
           "hostName": "il tuo nome come host",
           "propertyAddress": "l'indirizzo dell'immobile",
           "propertyName": "il nome dell'immobile",
-          "reviewLink": "il link per la recensione (c'è solo per le prenotazioni fatte dal tuo sito)"
+          "reviewLink": "il link per la recensione (c'è solo per le prenotazioni fatte dal tuo sito)",
+          "guestPortalLink": "il link del portale ospiti"
         },
         "willHold": "Quando arriva il momento di inviarlo, il messaggio resta fermo finché questi dati non ci sono: il testo qui sotto non li ha ancora."
       },
@@ -9315,7 +9316,8 @@
           "hostName": "Il tuo nome",
           "propertyAddress": "Indirizzo",
           "propertyName": "Nome dell'immobile",
-          "reviewLink": "Link per la recensione"
+          "reviewLink": "Link per la recensione",
+          "guestPortalLink": "Link del portale ospiti"
         }
       },
       "edited": "Modificato",
@@ -9351,7 +9353,8 @@
       "placeholder": {
         "accessCode": "il codice d'accesso verrà aggiunto quando il messaggio parte",
         "checkInLink": "il link del check-in verrà creato quando il messaggio parte",
-        "reviewLink": "il link per la recensione verrà aggiunto quando il messaggio parte"
+        "reviewLink": "il link per la recensione verrà aggiunto quando il messaggio parte",
+        "guestPortalLink": "il link del portale ospiti verrà creato quando il messaggio parte"
       },
       "reason": {
         "bookingCancelled": "La prenotazione è stata annullata: il messaggio non parte.",
@@ -28255,7 +28258,7 @@
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner routine a parole attività ricorrenti",
         "steps": [
           "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. Sopra ogni elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri», che raccoglie gli altri filtri, le viste, le colonne e l'esportazione. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
@@ -28281,7 +28284,8 @@
           "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Ogni voce dice cosa fare e per chi, poi immobile, ospiti, codice e canale della prenotazione, date del soggiorno, motivo e scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa, per esempio il caricamento della prova ISTAT con immobile e mese già scelti. Nella pagina una striscia dice cosa fare e il campo o il pulsante da toccare adesso ha un contorno e un'etichetta, per esempio «Compila qui» o «Carica qui il file», che passa da sola a quello dopo. Dove devi decidere tu leggi «Decidi qui». «Torna al Cruscotto» ti riporta all'elenco. Se dice «Apri» puoi solo consultare. Se una parte non si carica premi «Riprova». Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la richiesta già compilata con il soggiorno. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi. Se le attività automatiche sono attive, ciò che CasaZen può fare da sola non compare: ricevute degli invii automatici, ISTAT affidato al tuo channel manager, pulizia con il fornitore impostato e calendari iCal fermi da meno di 2 ore. Se qualcosa non riesce, la voce torna qui.",
           "Se sono attive, in Impostazioni › Prenotazioni e prezzi crei le etichette (nome e colore) in «Stati ed etichette»: le assegni dalla scheda della prenotazione e le usi per filtrare l’elenco. «Prezzi e regole» raccoglie le regole comuni, come weekend, sconti da 7 e 28 notti e soggiorno minimo: valgono per gli immobili nuovi, e ogni immobile può averne di proprie.",
           "Se le schede di «Da fare oggi» sono attive, il titolo dice quante cose hai da fare e la prima scheda è quella da cui partire. «Dettagli» apre tutto sul soggiorno. Con «Ordine» scegli quali gruppi vengono prima (vale su questo dispositivo); chi arriva oggi e le scadenze di legge restano in cima.",
-          "Per togliere lavoro dalla lista premi «Falla fare all’AI» su una scheda, «Automatizza» in alto oppure scrivi a «Chiedi a CasaZen», per esempio «automatizza le pulizie». La procedura è già compilata: leggi che cosa farà, provala sulle ultime prenotazioni senza inviare nulla e premi «Attiva». Pulizie, risposte e routine scritte da te richiedono l’AI operativa; l’invio degli ospiti alla Questura no."
+          "Per togliere lavoro dalla lista premi «Falla fare all’AI» su una scheda, «Automatizza» in alto oppure scrivi a «Chiedi a CasaZen», per esempio «automatizza le pulizie». La procedura è già compilata: leggi che cosa farà, provala sulle ultime prenotazioni senza inviare nulla e premi «Attiva». Pulizie, risposte e routine scritte da te richiedono l’AI operativa; l’invio degli ospiti alla Questura no.",
+          "Quando la richiesta a parole è attiva, in «Crea la tua routine» o in «Chiedi a CasaZen» scrivi che cosa vuoi, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione». CasaZen propone la routine intera con il testo del messaggio, ti fa una domanda se manca qualcosa e ti dice se non si può fare. Puoi anche scrivere «Ho troppe attività da fare»: vedi quelle tornate più spesso negli ultimi 30 giorni e quali si possono affidare. Una routine non paga i fornitori."
         ]
       },
       "ical": {

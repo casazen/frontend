@@ -121,7 +121,7 @@ export default function AutomationPanel({ request, onClose }: { request: Automat
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
           {done ? <Done done={done} onClose={onClose} />
-            : kind === 'cleaning' || kind === 'custom' ? <RoutineAutomation key={kind} kind={kind} text={kind === 'custom' ? request.text : undefined} {...shared} />
+            : kind === 'cleaning' || kind === 'custom' ? <RoutineAutomation key={kind} kind={kind} text={kind === 'custom' ? request.text : undefined} onPick={setPicked} {...shared} />
               : kind === 'replies' ? <RepliesAutomation {...shared} />
                 : kind === 'alloggiati' ? <AlloggiatiAutomation propertyId={request.propertyId} {...shared} />
                   : <Overview offers={offers} onPick={setPicked} />}

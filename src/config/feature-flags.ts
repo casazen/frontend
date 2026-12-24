@@ -124,6 +124,7 @@ export type FeatureFlagKey =
   | 'paymentReceivables'
   | 'dashboardPlanner'
   | 'dashboardTodayCards'
+  | 'routineProposals'
   | 'dashboardCleaningAssign'
   | 'hostTaskAutomation'
   | 'ownerMonthlyStatement'
@@ -584,6 +585,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   // With `dashboardPlanner`, the Cruscotto is one page of cards in the order of the person, and what comes back every day can be given to the AI or
   // to CasaZen from a card, from «Automatizza» and from «Chiedi a CasaZen» (backend `DashboardTodayCards`). Off, the list of before.
   dashboardTodayCards: false,
+  // With `dashboardTodayCards`, «Crea la tua routine» is a conversation: it proposes the whole routine, asks what is missing and says what cannot be done
+  // (backend `RoutineProposals`). Off, the sentence of the host fills the lists as before.
+  routineProposals: false,
   // «Assegna» on a cleaning to assign in «Da fare oggi» opens the choice of the cleaner on the spot (backend `DashboardCleaningAssign`).
   // Off, it opens the Interventions page as before.
   dashboardCleaningAssign: false,

@@ -11,7 +11,8 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { useCommandContext } from '@/components/shared/command-palette/use-command-context';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
-import { automationIntent, canBeHandedOver, isWithoutAi, type AutomationKind } from '@/features/automation/automation-model';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { automationIntent, canBeHandedOver, isWithoutAi, TURN_LENGTH, type AutomationKind } from '@/features/automation/automation-model';
 import { useAutomationStore } from '@/features/automation/automation-store';
 import { isOffered, ROUTINES_PATH, useAutomationOffers } from '@/features/automation/use-automation-offers';
 import { asksForIncompleteArrivals } from './arrivals-capability';
@@ -48,6 +49,9 @@ const EXAMPLES = [
   { topic: 'access-wifi', key: 'ask.examples.wifi' },
   { topic: 'local-tips', key: 'ask.examples.localTips' },
 ] as const;
+
+// What the server accepts for a search.
+const QUESTION_LENGTH = 200;
 
 const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'alloggiati'];
 
@@ -98,6 +102,9 @@ export default function AskPanel({
   const navigate = useNavigate();
   const offers = useAutomationOffers(area === 'short-rent');
   const automates = Object.keys(offers).length > 0;
+  const { flags } = useFeatureFlags();
+  // The sentence is handed over as it is to the conversation of «Crea la tua routine», which asks and answers there.
+  const talks = automates && flags.routineProposals && Boolean(offers.custom);
   const openAutomation = useAutomationStore((state) => state.open);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
@@ -118,7 +125,7 @@ export default function AskPanel({
   };
   const ask = async (value: string) => {
     pending.current?.abort();
-    const wanted = automates ? automationIntent(value) : null;
+    const wanted = automates ? automationIntent(value, talks) : null;
     if (wanted) {
       chooseAutomation(wanted, value.trim());
       return;
@@ -131,7 +138,7 @@ export default function AskPanel({
     pending.current = controller;
     setView({ kind: 'thinking' });
     try {
-      const next = await resolveAsk(value.trim(), context, orgName, controller.signal);
+      const next = await resolveAsk(value.trim().slice(0, QUESTION_LENGTH), context, orgName, controller.signal);
       if (controller.signal.aborted) return;
       const topic = topicById(next.topic);
       if (topic) {
@@ -217,10 +224,10 @@ export default function AskPanel({
             <Input
               id={id}
               autoComplete="off"
-              maxLength={200}
+              maxLength={talks ? TURN_LENGTH : QUESTION_LENGTH}
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder={t(automates ? 'automation.ask.placeholder' : 'ask.placeholder')}
+              placeholder={t(talks ? 'automation.ask.talk' : automates ? 'automation.ask.placeholder' : 'ask.placeholder')}
               className="min-w-0 flex-1"
             />
             <Button type="submit" disabled={!term.trim()} aria-label={t('ask.submit')}>

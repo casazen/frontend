@@ -7,6 +7,8 @@ import type {
   RoutineExecution,
   RoutineSimulationResult,
   RoutineDraft,
+  RoutineProposal,
+  RoutineTurn,
 } from '@/types';
 
 export const routinesApi = {
@@ -14,6 +16,8 @@ export const routinesApi = {
     ApiClient.post<{ type: 'CreateCleaningRequest' | 'RequestReview' | null }>('/routines/suggest-action', { instruction }),
 
   draft: (instruction: string) => ApiClient.post<RoutineDraft>('/routines/draft', { instruction }),
+
+  propose: (turns: RoutineTurn[]) => ApiClient.post<RoutineProposal>('/routines/proposals', { turns }),
 
   getAll: () => ApiClient.get<Routine[]>('/routines'),
 

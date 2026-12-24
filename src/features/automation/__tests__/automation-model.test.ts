@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Routine, RoutineSimulationResult } from '@/types';
-import { automationIntent, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, stepsComplete, stepsOf, trialOutcome } from '../automation-model';
+import type { ProposedRoutine, Routine, RoutineSimulationResult } from '@/types';
+import { automationIntent, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, NEW_MESSAGE, proposedRoutine, saidBy, stepsComplete, stepsOf, trialOutcome, turnsToSend } from '../automation-model';
 
 const routine = (extra: Partial<Routine>): Routine => ({
   id: 'r', orgId: 'o', name: 'Test', eventType: 'CheckinOccurred', eventConfig: '{}', conditionJson: '{}',
@@ -32,7 +32,76 @@ describe('automationIntent', () => {
   ])('%s', (text, kinds) => expect(automationIntent(text)).toEqual(kinds));
 });
 
+describe('automationIntent with the conversation', () => {
+  it.each([
+    ['Invia il Link per il portale ospiti automaticamente dopo la conferma della prenotazione.', ['custom']],
+    ['ho troppe attivita da fare, possiamo automatizzarne qualcuna?', ['custom']],
+    ['Paga i fornitori in automatico quando ti confermano che l’attività è stata fatta, però prima controllala', ['custom']],
+    ['I have too many tasks', ['custom']],
+    ['automatizza le fatture', ['custom']],
+    ['automatizza un messaggio di benvenuto 2 giorni prima dell’arrivo', ['custom']],
+    ['automatizza le pulizie', ['cleaning']],
+    ['automatizza pulizie e risposte', ['cleaning', 'replies']],
+    ['automatizza', []],
+    ['Come imposto le risposte automatiche?', null],
+    ['Come si invia automaticamente la ricevuta?', null],
+    ['come faccio a disattivare la routine automatizzata delle pulizie?', null],
+    ['Che cosa ho da fare oggi?', null],
+    ['Apri la prenotazione di Mia Test', null],
+  ])('%s', (text, kinds) => expect(automationIntent(text, true)).toEqual(kinds));
+});
+
+const action = { text: null, dueInDays: null, days: null, hours: null, tag: null, body: null, language: null };
+const proposal: ProposedRoutine = {
+  name: 'Prova TEST', summary: 'Tre giorni prima dell’arrivo scrivo all’ospite.', eventType: 'BeforeCheckin', days: 3, hours: null, propertyId: 'p1', propertyName: 'Villa Test',
+  channels: ['Airbnb', 'Direct'], minNights: 3, maxNights: 7, minGuests: 1, maxGuests: 4, notCovered: null, checkInLinkDays: null,
+  actions: [
+    { ...action, type: 'MessageToGuest', body: 'Uno', language: 'it' },
+    { ...action, type: 'Wait', days: 1 },
+    { ...action, type: 'MessageToGuest', body: 'Due', language: 'it' },
+    { ...action, type: 'CreateActivity', text: 'Prepara la culla', dueInDays: 0 },
+  ],
+};
+
+describe('proposedRoutine', () => {
+  it('carries every step and every limit the person read, as a trial that is off and is not judged again by the AI', () => {
+    const dto = proposedRoutine(proposal, ['t1', 't2']);
+    expect(dto).toEqual({
+      name: 'Prova TEST', eventType: 'BeforeCheckin', eventConfig: { days: 3, hours: 0 }, testMode: true, active: false,
+      condition: { version: expect.any(String), groups: [{ operator: 'AND', rules: [
+        { fieldId: 'propertyId', operator: 'in', value: ['p1'] },
+        { fieldId: 'channel', operator: 'in', value: ['Airbnb', 'Direct'] },
+        { fieldId: 'stayDuration', operator: 'greaterThan', value: 2 },
+        { fieldId: 'stayDuration', operator: 'lessThan', value: 8 },
+        { fieldId: 'guestCount', operator: 'lessThan', value: 5 },
+      ] }] },
+      actions: [
+        { type: 'MessageToGuest', config: { channel: 'email', templateId: 't1' } },
+        { type: 'Wait', config: { days: 1 } },
+        { type: 'MessageToGuest', config: { channel: 'email', templateId: 't2' } },
+        { type: 'CreateActivity', config: { text: 'Prepara la culla', dueInDays: 0 } },
+      ],
+    });
+  });
+
+  it('tells the next turn the texts as the person left them, and never forgets the request', () => {
+    expect(saidBy({ outcome: 'Proposal', message: null, reason: null, options: [], routine: proposal, recurring: [] }, ['Mio testo'])).toBe(`${proposal.summary}\nMio testo`);
+    const turns = Array.from({ length: 20 }, (_, index) => ({ from: index % 2 ? 'casazen' as const : 'host' as const, text: `t${index}` }));
+    const sent = turnsToSend([...turns, { from: 'host', text: 'x'.repeat(600) }]);
+    expect(sent).toHaveLength(12);
+    expect(sent[0].text).toBe('t0');
+    expect(sent.at(-1)?.text).toHaveLength(500);
+  });
+});
+
 describe('customRoutine', () => {
+  it('uses the message written on the spot once it is saved', () => {
+    const steps = { ...EMPTY_STEPS, event: 'BookingConfirmed' as const, action: 'MessageToGuest' as const, templateId: NEW_MESSAGE };
+    expect(stepsComplete(steps)).toBe(false);
+    expect(stepsComplete({ ...steps, body: 'Ciao' })).toBe(true);
+    expect(customRoutine({ ...steps, body: 'Ciao' }, 'Saluta', 'saved').actions[0].config).toEqual({ channel: 'email', templateId: 'saved' });
+  });
+
   it('is always a trial and off, with the minimums of the host as conditions', () => {
     const steps = stepsOf({ eventType: 'AfterCheckin', days: 3, action: 'NotifyTeam', minNights: 7, minGuests: null, directOnly: true }, 'Dopo 3 giorni avvisa');
     expect(stepsComplete(steps)).toBe(true);

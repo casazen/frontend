@@ -3,11 +3,13 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { bookingsApi } from '@/api/bookings.api';
+import { messageHubApi } from '@/api/message-hub.api';
 import { routinesApi } from '@/api/routines.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import type { AssistantRules } from '@/types/assistant-settings.types';
+import type { ProposedAction, RoutineProposal } from '@/types';
 import AutomationPanel from '../automation-panel';
 import type { AutomationRequest } from '../automation-store';
 
@@ -18,11 +20,12 @@ vi.mock('@/hooks/use-commercial-profile', async (original) => ({
   useCommercialModule: () => access.ai,
 }));
 vi.mock('@/api/routines.api', () => ({
-  routinesApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), simulate: vi.fn(), setActive: vi.fn(), setTestMode: vi.fn(), draft: vi.fn(), getActionCatalog: vi.fn() },
+  routinesApi: { getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), simulate: vi.fn(), setActive: vi.fn(), setTestMode: vi.fn(), draft: vi.fn(), propose: vi.fn(), getActionCatalog: vi.fn() },
 }));
 vi.mock('@/features/onboarding/commercial-access', async (original) => ({
   ...(await original<typeof import('@/features/onboarding/commercial-access')>()), commercialRouteAllowed: () => access.ai,
 }));
+vi.mock('@/api/message-hub.api', () => ({ messageHubApi: { listTemplates: vi.fn(async () => []), createTemplate: vi.fn(), deleteTemplate: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { search: vi.fn() } }));
 const assistant = vi.hoisted(() => ({ rules: undefined as unknown, save: vi.fn() }));
 vi.mock('@/queries/use-assistant-settings', () => ({
@@ -36,9 +39,9 @@ const rules: AssistantRules = {
   confidenceThreshold: 0.85, autoSend: false, instructionVersion: 3,
 };
 
-function open(request: AutomationRequest = {}) {
+function open(request: AutomationRequest = {}, more: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}) {
   const onClose = vi.fn();
-  const flags = { ...DEFAULT_FEATURE_FLAGS, routines: true, dashboardPlanner: true, dashboardTodayCards: true, messageAssistant: true, assistantAutoSend: true };
+  const flags = { ...DEFAULT_FEATURE_FLAGS, routines: true, dashboardPlanner: true, dashboardTodayCards: true, messageAssistant: true, assistantAutoSend: true, ...more };
   const view = render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
@@ -189,5 +192,126 @@ describe('AutomationPanel', () => {
     open({ kind: 'cleaning' });
     expect(screen.queryByTestId('automation-flow')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Non ci sono automazioni disponibili');
+  });
+});
+
+describe('«Crea la tua routine» in the words of the host', () => {
+  const ASK = 'Invia il link per il portale ospiti automaticamente dopo la conferma della prenotazione.';
+  const talk = (text?: string) => open({ kind: 'custom', text }, { routineProposals: true });
+  const answer = (extra: Partial<RoutineProposal>): RoutineProposal => ({ outcome: 'Unclear', message: null, reason: null, options: [], routine: null, recurring: [], ...extra });
+  const step = (extra: Partial<ProposedAction>): ProposedAction => ({ type: 'NotifyTeam', text: null, dueInDays: null, days: null, hours: null, tag: null, body: null, language: null, ...extra });
+  const portal = answer({
+    outcome: 'Proposal',
+    routine: {
+      name: 'Link del portale (TEST)', summary: 'Quando una prenotazione è confermata, mando il link del portale.', eventType: 'BookingConfirmed', days: null, hours: null, propertyId: null, propertyName: null,
+      channels: [], minNights: null, maxNights: null, minGuests: null, maxGuests: null, notCovered: null, checkInLinkDays: null,
+      actions: [step({ type: 'MessageToGuest', body: 'Ciao {{guest_name}}: {{guest_portal_link}}', language: 'it' })],
+    },
+  });
+  const propose = vi.mocked(routinesApi.propose);
+
+  beforeEach(() => {
+    propose.mockReset();
+    vi.mocked(messageHubApi.createTemplate).mockReset().mockResolvedValue({ id: 'template' } as never);
+    vi.mocked(messageHubApi.deleteTemplate).mockReset().mockResolvedValue(undefined as never);
+  });
+
+  it('proposes the whole routine, saves its message for the trial and keeps both once it is on', async () => {
+    propose.mockResolvedValue(portal);
+    const view = talk(ASK);
+    expect(await screen.findByTestId('automation-proposal')).toHaveTextContent('Prenotazione confermata');
+    expect(screen.getByTestId('automation-message-read')).toHaveTextContent('Ciao Nome dell');
+    expect(screen.getByTestId('automation-message-read')).toHaveTextContent('Link del portale ospiti');
+    fireEvent.click(screen.getByTestId('automation-message-edit'));
+    fireEvent.change(screen.getByTestId('automation-message'), { target: { value: 'Benvenuto: {{guest_portal_link}}' } });
+    next();
+    await screen.findByTestId('automation-trial');
+    expect(messageHubApi.createTemplate).toHaveBeenCalledExactlyOnceWith({ name: 'Link del portale (TEST)', language: 'it', body: 'Benvenuto: {{guest_portal_link}}' });
+    expect(routinesApi.create).toHaveBeenCalledWith(expect.objectContaining({ eventType: 'BookingConfirmed', testMode: true, active: false, actions: [{ type: 'MessageToGuest', config: { channel: 'email', templateId: 'template' } }] }));
+    next();
+    fireEvent.click(screen.getByTestId('automation-activate'));
+    await screen.findByTestId('automation-done');
+    view.unmount();
+    expect(routinesApi.delete).not.toHaveBeenCalled();
+    expect(messageHubApi.deleteTemplate).not.toHaveBeenCalled();
+  });
+
+  it('takes the trial and its message away when the person leaves', async () => {
+    propose.mockResolvedValue(portal);
+    const view = talk(ASK);
+    await screen.findByTestId('automation-proposal');
+    next();
+    await screen.findByTestId('automation-trial');
+    view.unmount();
+    await waitFor(() => expect(messageHubApi.deleteTemplate).toHaveBeenCalledWith('template'));
+    expect(routinesApi.delete).toHaveBeenCalledWith('new');
+  });
+
+  it('never writes over a message of the host with the same name', async () => {
+    propose.mockResolvedValue(portal);
+    vi.mocked(messageHubApi.createTemplate).mockRejectedValueOnce({ isAxiosError: true, response: { status: 409 } });
+    talk(ASK);
+    await screen.findByTestId('automation-proposal');
+    next();
+    await screen.findByTestId('automation-trial');
+    expect(messageHubApi.createTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Link del portale (TEST) (2)' }));
+  });
+
+  it('asks what is missing and goes on with the answer', async () => {
+    propose.mockResolvedValueOnce(answer({ outcome: 'Question', message: 'Quanti giorni prima?', options: ['Un giorno prima', 'Tre giorni prima'] })).mockResolvedValueOnce(portal);
+    talk('Scrivi prima dell’arrivo');
+    fireEvent.click(await screen.findByRole('button', { name: 'Tre giorni prima' }));
+    await screen.findByTestId('automation-proposal');
+    expect(propose).toHaveBeenLastCalledWith([
+      { from: 'host', text: 'Scrivi prima dell’arrivo' },
+      { from: 'casazen', text: 'Quanti giorni prima?\nUn giorno prima\nTre giorni prima' },
+      { from: 'host', text: 'Tre giorni prima' },
+    ]);
+    expect(screen.getByText('Quanti giorni prima?')).toBeInTheDocument();
+    expect(screen.queryByText(/Un giorno prima/)).not.toBeInTheDocument();
+  });
+
+  it('says what it cannot do, offers what comes close and has nothing to try', async () => {
+    propose.mockResolvedValue(answer({ outcome: 'Impossible', reason: 'SupplierPayment', message: 'Una routine non può pagare i fornitori.', options: ['Avvisa il team quando un fornitore finisce'] }));
+    talk('Paga i fornitori in automatico');
+    expect(await screen.findByTestId('automation-limit')).toHaveTextContent('Questo non posso farloUna routine non può pagare i fornitori.');
+    expect(screen.getByRole('button', { name: 'Avvisa il team quando un fornitore finisce' })).toBeInTheDocument();
+    expect(screen.queryByTestId('automation-next')).not.toBeInTheDocument();
+  });
+
+  it('says what stays with the host and that a link would expire', async () => {
+    propose.mockResolvedValue({ ...portal, routine: { ...portal.routine!, notCovered: 'Telefonare all’ospite.', checkInLinkDays: 7 } });
+    talk(ASK);
+    await screen.findByTestId('automation-proposal');
+    const limits = screen.getAllByTestId('automation-limit');
+    expect(limits[0]).toHaveTextContent('Resta a teTelefonare all’ospite.');
+    expect(limits[1]).toHaveTextContent('Il link dura 7 giorni');
+  });
+
+  it('shows the work that comes back and opens the automation for it', async () => {
+    propose.mockResolvedValue(answer({ outcome: 'Recurring', recurring: [
+      { activityType: 'CleaningDue', count: 14, automation: 'Cleaning' }, { activityType: 'BookingOverlap', count: 2, automation: null },
+    ] }));
+    talk('Ho troppe attività da fare, possiamo automatizzarne qualcuna?');
+    const list = await screen.findByTestId('automation-recurring');
+    expect(list).toHaveTextContent('Comparsa 14 volte');
+    expect(list).toHaveTextContent('Comparsa 2 volte · Resta a te');
+    await waitFor(() => expect(screen.getByTestId('automation-recurring-CleaningDue')).toBeEnabled());
+    fireEvent.click(screen.getByTestId('automation-recurring-CleaningDue'));
+    expect(screen.getByTestId('automation-panel')).toHaveAttribute('data-kind', 'cleaning');
+  });
+
+  it('without an answer the steps can be chosen by hand, message included', async () => {
+    propose.mockRejectedValue(new Error('503'));
+    talk('Saluta gli ospiti');
+    fireEvent.click(await screen.findByTestId('automation-manual'));
+    fireEvent.change(screen.getByTestId('automation-event'), { target: { value: 'BookingConfirmed' } });
+    fireEvent.change(screen.getByTestId('automation-action'), { target: { value: 'MessageToGuest' } });
+    fireEvent.change(screen.getByTestId('automation-template'), { target: { value: 'new' } });
+    expect(screen.getByTestId('automation-next')).toBeDisabled();
+    fireEvent.change(screen.getByTestId('automation-message'), { target: { value: 'Ciao {{guest_name}}' } });
+    next();
+    await screen.findByTestId('automation-trial');
+    expect(messageHubApi.createTemplate).toHaveBeenCalledWith({ name: 'Saluta gli ospiti', language: 'it', body: 'Ciao {{guest_name}}' });
   });
 });
