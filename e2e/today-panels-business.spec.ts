@@ -113,7 +113,7 @@ test('a document of the owner is renewed from the card, once', async ({ page }) 
   let sent = 0;
   await page.route(/\/owner-collaboration\/documents\/doc1\/versions$/, (route) => { sent += 1; return route.fulfill({ status: 201, json: documentTest }); });
   await page.goto(demoUrl('/app/short-rent', 'short-stay'));
-  await page.locator('[data-panel-open]').first().click();
+  await page.locator('[data-card="TEST-P1"], [data-card$="TEST-P1"]').first().locator('[data-panel-open]').click();
   const panel = page.getByTestId('today-panel');
   await panel.locator('input[type="file"]').setInputFiles({ name: 'polizza-test.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 TEST') });
   await panel.getByLabel('Scade il').fill(addDays(today, 370));
