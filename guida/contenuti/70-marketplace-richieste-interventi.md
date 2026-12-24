@@ -331,7 +331,7 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 1. Apri **Affitti brevi › Immobili › Interventi**.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
 3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi quando, il fornitore, lo stato e il prezzo («Da definire» se non è ancora noto), con la somma tornata se c'è stato un rimborso. Se il lavoro è oggi e gli ospiti arrivano, sotto il giorno leggi l'orario di arrivo. Sugli schermi più stretti l'elenco diventa a schede. Lo stato «Problema segnalato» indica una segnalazione aperta.
-4. Nel pannello e nella pagina leggi in ordine: cosa succede adesso e cosa succede dopo, dove sono i soldi, i movimenti con i riferimenti Stripe, la prova del fornitore, «Quando e dove», il lavoro, il fornitore (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp») e la «Cronologia». L'urgenza compare in «Quando e dove» solo se è alta o è un'emergenza. I pulsanti di ciò che puoi fare sono in fondo.
+4. Nel pannello e nella pagina leggi in ordine: cosa succede adesso e cosa succede dopo, dove sono i soldi, i movimenti con i riferimenti Stripe, la prova del fornitore, «Quando e dove», il lavoro, il fornitore (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp»; se gestisci il suo portale, anche «Apri portale fornitore») e la «Cronologia». L'urgenza compare in «Quando e dove» solo se è alta o è un'emergenza. I pulsanti di ciò che puoi fare sono in fondo.
 5. Dal menu «⋯» della riga puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
@@ -451,7 +451,7 @@ L'e-mail con il link parte subito. Se dopo qualche minuto il fornitore non l'ha 
 1. Attiva l'opzione in uno di questi modi:
    - nell'invito, spunta «Gestione del portale per conto del fornitore» prima di premere «Invia invito». L'opzione vale dal momento in cui il fornitore accetta;
    - per un fornitore già nell'elenco, in **Fornitori fidati** premi «Modifica», accendi «Gestione del portale per conto del fornitore» e premi «Salva».
-2. Sulla scheda del fornitore leggi «Portale gestibile dall'agenzia per conto del fornitore» e premi «Apri portale fornitore».
+2. Sulla scheda del fornitore leggi «Portale gestibile dall'agenzia per conto del fornitore» e premi «Apri portale fornitore». Trovi lo stesso pulsante nella scheda «Fornitore» di un suo intervento, nel pannello e nella pagina.
 3. In alto compare «Stai operando per conto di…». Usa le schede «Servizi», «Agenda» e «Richieste della tua agenzia».
 4. In «Richieste della tua agenzia» premi «Accetta» sulla richiesta nuova. Compare «Richiesta accettata per conto del fornitore».
 5. Premi «Esci dal portale» per tornare a **Fornitori fidati**.
