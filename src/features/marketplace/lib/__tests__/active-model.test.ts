@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import type { MarketplaceActiveIntegration, MarketplaceHealthItem } from '@/types';
 import {
@@ -6,7 +7,7 @@ import {
   checkedOf,
   fixPathOf,
   formatDeclaredDay,
-  formatInstant,
+  formatWhen,
   groupHealthByProperty,
   itemHasProblem,
   mayManageKind,
@@ -187,25 +188,27 @@ describe('quota', () => {
 });
 
 describe('the words of a date', () => {
-  it('formatInstant_UtcInstant_IsToldInRome', () => {
-    expect(formatInstant('2026-07-12T13:05:00Z', 'it')).toContain('15:05');
-    expect(formatInstant('2026-11-12T14:05:00Z', 'it')).toContain('15:05');
-    expect(formatInstant(null, 'it')).toBe('');
-    expect(formatInstant('not a date', 'it')).toBe('');
+  it('formatWhen_UtcInstant_IsToldInRome_AndTheOneOfTodayAsToday', () => {
+    const words = ((key: string) => key) as unknown as TFunction;
+    expect(formatWhen('2026-07-12T13:05:00Z', 'it', words)).toBe('12/07/2026 15:05');
+    expect(formatWhen('2026-11-12T14:05:00Z', 'it', words)).toBe('12/11/2026 15:05');
+    expect(formatWhen(new Date().toISOString(), 'it', words)).toMatch(/^desk\.today \d{2}:\d{2}$/);
+    expect(formatWhen(null, 'it', words)).toBe('');
+    expect(formatWhen('not a date', 'it', words)).toBe('');
   });
 
   it('formatDeclaredDay_PartnerMidnightUtcOfTheDay_IsThatDayWhateverTheZone', () => {
-    expect(formatDeclaredDay('2026-11-10T00:00:00Z', 'it', 'Partner')).toBe('10 novembre 2026');
-    expect(formatDeclaredDay('2026-11-10T00:00:00Z', 'en', 'Partner')).toBe('November 10, 2026');
+    expect(formatDeclaredDay('2026-11-10T00:00:00Z', 'it', 'Partner')).toBe('10/11/2026');
+    expect(formatDeclaredDay('2026-11-10T00:00:00Z', 'en', 'Partner')).toBe('11/10/2026');
     expect(formatDeclaredDay(null, 'it', 'Partner')).toBe('');
   });
 
   it('formatDeclaredDay_InstantOfAnotherKind_IsTheDayInRome_NotTheUtcOne', () => {
-    expect(formatDeclaredDay('2026-11-12T23:30:00Z', 'it', 'LicensedFunction')).toBe('13 novembre 2026');
-    expect(formatDeclaredDay('2026-11-12T23:30:00Z', 'en', 'LicensedFunction')).toBe('November 13, 2026');
-    expect(formatDeclaredDay('2026-07-12T22:30:00Z', 'it', 'LicensedFunction')).toBe('13 luglio 2026');
-    expect(formatDeclaredDay('2026-07-12T21:30:00Z', 'it', 'LicensedFunction')).toBe('12 luglio 2026');
-    expect(formatDeclaredDay('2026-11-12T23:30:00Z', 'it', 'Partner')).toBe('12 novembre 2026');
+    expect(formatDeclaredDay('2026-11-12T23:30:00Z', 'it', 'LicensedFunction')).toBe('13/11/2026');
+    expect(formatDeclaredDay('2026-11-12T23:30:00Z', 'en', 'LicensedFunction')).toBe('11/13/2026');
+    expect(formatDeclaredDay('2026-07-12T22:30:00Z', 'it', 'LicensedFunction')).toBe('13/07/2026');
+    expect(formatDeclaredDay('2026-07-12T21:30:00Z', 'it', 'LicensedFunction')).toBe('12/07/2026');
+    expect(formatDeclaredDay('2026-11-12T23:30:00Z', 'it', 'Partner')).toBe('12/11/2026');
     expect(formatDeclaredDay('not a date', 'it', 'LicensedFunction')).toBe('');
     expect(formatDeclaredDay('not a date', 'it', 'Partner')).toBe('');
   });

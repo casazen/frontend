@@ -1,11 +1,13 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { Plug, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PlainSection } from '@/components/shared/calm';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import type { MarketplaceGroupId } from '@/types';
 import { usePropertyConnectionJourney } from '../lib/use-property-connection-journey';
+import { MarketplaceList } from './marketplace-list';
+import { MarketplaceNotice, MarketplaceProblem } from './marketplace-notice';
 
 const GROUP_TEST_ID: Record<MarketplaceGroupId, string> = {
   subscriptionAddons: 'marketplace-group-subscriptionAddons',
@@ -16,21 +18,32 @@ const GROUP_TEST_ID: Record<MarketplaceGroupId, string> = {
   partners: 'marketplace-partners-section',
 };
 
-export function MarketplaceGroup({ id, children }: { id: MarketplaceGroupId; children: ReactNode }) {
+/** The action stays on the line of the title on a computer; on a phone it comes after the list. */
+export function MarketplaceGroup({ id, action, children }: { id: MarketplaceGroupId; action?: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
+  const titleId = useId();
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
-  const compact = id !== 'homeServices' && id !== 'subscriptionAddons';
   return (
-    <PlainSection id={`catalog-${id}`} tabIndex={-1} className="scroll-mt-4 rounded-lg focus-visible:outline-2 focus-visible:outline-ring" title={t(`marketplace.groups.${id}.title`)} data-testid={GROUP_TEST_ID[id]}>
-      <p className={compact ? 'sr-only' : 'text-sm text-foreground/70'}>{t(`marketplace.groups.${id}.description`)}</p>
+    <section id={`catalog-${id}`} aria-labelledby={titleId} className="min-w-0 scroll-mt-4 space-y-2.5" data-testid={GROUP_TEST_ID[id]}>
+      <div className="flex flex-wrap items-center gap-2 max-md:pt-1">
+        <h2 id={titleId} className="min-w-0 flex-1 text-[19px] font-semibold leading-snug text-(--ink-800) max-md:text-xs max-md:uppercase max-md:tracking-[0.04em] max-md:text-muted-foreground">
+          {t(`marketplace.groups.${id}.title`)}
+        </h2>
+        {isPhone ? null : action}
+      </div>
+      <p className="text-sm text-foreground/75 max-md:sr-only">{t(`marketplace.groups.${id}.description`)}</p>
       {children}
-    </PlainSection>
+      {isPhone ? action : null}
+    </section>
   );
 }
 
-export function MarketplaceCards({ children, rows = false }: { children: ReactNode; rows?: boolean }) {
+export function MarketplaceCards({ children, testId }: { children: ReactNode; testId?: string }) {
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  if (isPhone) return <MarketplaceList testId={testId}>{children}</MarketplaceList>;
   return (
-    <ul role="list" className={rows ? 'min-w-0 list-none divide-y divide-border rounded-lg border border-border bg-card' : 'grid list-none gap-3 pt-2 sm:grid-cols-2 xl:grid-cols-3'}>
+    <ul role="list" data-testid={testId} className="grid list-none gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
       {children}
     </ul>
   );
@@ -42,12 +55,18 @@ export function ChannelManagerOffNote({ groupId }: { groupId: MarketplaceGroupId
   const journey = usePropertyConnectionJourney();
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2" data-testid={`marketplace-octorate-off-${groupId}`}>
-      <p className="min-w-0 flex-1 text-sm">{t('marketplace.groups.octorateOff')}</p>
-      <Button asChild variant="outline" size="sm">
-        <Link to={journey()}>{t('activationJourney.openPreparation')}</Link>
-      </Button>
-    </div>
+    <MarketplaceNotice
+      tone="neutral"
+      icon={Plug}
+      testId={`marketplace-octorate-off-${groupId}`}
+      action={
+        <Button asChild variant="outline" size="sm">
+          <Link to={journey()}>{t('activationJourney.openPreparation')}</Link>
+        </Button>
+      }
+    >
+      {t('marketplace.groups.octorateOff')}
+    </MarketplaceNotice>
   );
 }
 
@@ -55,16 +74,14 @@ export function MarketplaceGroupError({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
 
   return (
-    <Alert
-      variant="danger"
-      className="mt-2"
+    <MarketplaceProblem
+      title={t('marketplace.groups.loadError')}
       action={
         <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+          <RefreshCw aria-hidden="true" className="size-4" />
           {t('shared.errorState.retry')}
         </Button>
       }
-    >
-      {t('marketplace.groups.loadError')}
-    </Alert>
+    />
   );
 }

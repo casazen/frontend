@@ -23,6 +23,8 @@ import {
   fetchLongRentSuppliers,
   fetchMarketplaceSupplier,
   fetchMarketplaceSuppliers,
+  fetchSupplierWeekAvailability,
+  type MarketplaceSupplierScope,
   fetchServiceRequestPhoto,
   fetchServiceRequests,
   fetchSuppliersByProperty,
@@ -33,6 +35,7 @@ import {
   recordOfflineServiceRequestPayment,
   rejectLongRentProposal,
   rejectServiceRequest,
+  rateServiceRequestSupplier,
   reassignServiceRequest,
   rejectServiceRequestProposal,
   remindLongRentServiceRequest,
@@ -337,23 +340,25 @@ export function useRequestSuppliers(propertyId: string | null, category?: string
  * category, are never shown as this one's). Read again when the page is opened and the answer is older than the stale time: the
  * suppliers of a comune change when one is activated or changes its prices.
  */
-export function useMarketplaceSuppliers(params: {
-  includeTrusted?: boolean;
-  propertyId?: string;
-  accountScope?: boolean;
-  category?: string;
-  q?: string;
-  sort?: SupplierPickerSort;
-}) {
-  const { propertyId, accountScope, category, q, sort, includeTrusted } = params;
-  const scopeKey = accountScope ? 'account' : propertyId;
+export function useMarketplaceSuppliers(params: MarketplaceSupplierScope & { q?: string; sort?: SupplierPickerSort; enabled?: boolean }) {
+  const { propertyId, comune, accountScope, category, q, sort, includeTrusted, enabled = true } = params;
+  const scopeKey = accountScope ? 'account' : (comune ?? propertyId);
+  const scope = accountScope ? { accountScope } : comune ? { comune } : { propertyId };
   return useQuery({
     queryKey: ['suppliers', 'marketplace', scopeKey, category ?? '', q ?? '', sort ?? 'recommended', includeTrusted === true],
-    queryFn: () => fetchMarketplaceSuppliers({ ...(accountScope ? { accountScope } : { propertyId }), ...(includeTrusted ? { includeTrusted } : {}), category, q, sort }),
-    enabled: accountScope === true || !!propertyId,
+    queryFn: () => fetchMarketplaceSuppliers({ ...scope, ...(includeTrusted ? { includeTrusted } : {}), category, q, sort }),
+    enabled: enabled && scopeKey !== undefined,
     refetchOnMount: true,
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[2] === scopeKey && previousQuery?.queryKey[3] === (category ?? '') && previousQuery?.queryKey[6] === (includeTrusted === true) ? previous : undefined,
+  });
+}
+
+export function useSupplierWeekAvailability(scope: MarketplaceSupplierScope, enabled = true) {
+  return useQuery({
+    queryKey: ['suppliers', 'week-availability', scope],
+    queryFn: () => fetchSupplierWeekAvailability(scope),
+    enabled,
   });
 }
 
@@ -566,6 +571,19 @@ function useRequestUpdate<Variables>(run: (variables: Variables) => Promise<Serv
       void queryClient.invalidateQueries({ queryKey: ['latest-interventions'] });
     },
     onError: () => refreshSupplierRequests(queryClient),
+  });
+}
+
+/** One vote at a time, so that the last star chosen is the one that stays. */
+export function useRateInterventionSupplier(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: `rate-supplier-${id}` },
+    mutationFn: (rating: number) => rateServiceRequestSupplier(id, rating),
+    onSuccess: (request) => {
+      queryClient.setQueryData(interventionDetailKey(request.id), request);
+      void queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+    },
   });
 }
 

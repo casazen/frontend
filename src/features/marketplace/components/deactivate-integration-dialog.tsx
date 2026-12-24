@@ -1,8 +1,7 @@
 import { useId, useRef, useState } from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,6 +11,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { useDeactivateActivation, useDeactivationPreview } from '@/queries/use-marketplace';
 import type { MarketplaceActivationStatus, MarketplaceEntryKind, MarketplaceIntegrationProperty } from '@/types';
 import { changeErrorText, leftUnchanged } from '../lib/change-errors';
+import { MarketplaceDialog } from './marketplace-dialog';
 import { PartnerDeactivationGuide } from './partner-deactivation-guide';
 
 export interface DeactivateTarget {
@@ -32,10 +32,10 @@ interface DeactivateIntegrationDialogProps {
 /**
  * Turns an integration off, after saying what that does (E09/F03/US02/T02, MKT-05, NF-58, AC-NF58-2). The dialog opens by reading `GET …/deactivation-preview` and shows the effect in
  * the server's own sentences, with the name of the integration and the property: without them the button that deactivates stays off, and so it does until the person ticks that they read
- * them. «Lascia com'è» is the main button; «Disattiva» is the quiet, red one, and nothing is the default action (the focus starts on the tick). The call carries `confirmed: true` and is
+ * them. «Disattiva» is the quiet, red button, and nothing is the default action (the focus starts on the tick). The call carries `confirmed: true` and is
  * made once: the buttons are shut and the dialog stays while the answer is on its way, a refusal or an answer that never came is said (and whether the activation was left as it was),
- * and an answer that is not `Deactivated` is said as what it is and is never a success. A partner is turned off on its own site: its guide goes first, and the step is «L'ho fatto».
- * It is mounted by the card only while it is open, and it is not inside a form (the dialog of the app stops the submit of its own form from reaching one around it all the same).
+ * and an answer that is not `Deactivated` is said as what it is and is never a success. A partner is turned off on its own site: its guide goes first, and the tick says that it was already done there.
+ * It is mounted by the row only while it is open.
  */
 export function DeactivateIntegrationDialog({ target, deactivate, onClose }: DeactivateIntegrationDialogProps) {
   const { t } = useTranslation();
@@ -48,8 +48,8 @@ export function DeactivateIntegrationDialog({ target, deactivate, onClose }: Dea
   const busy = deactivate.isPending;
   const ready = !!preview.data && !preview.isError && confirmed;
 
-  const handleOpenChange = (open: boolean) => {
-    if (open || inFlight.current) return;
+  const close = () => {
+    if (inFlight.current) return;
     deactivate.reset();
     onClose();
   };
@@ -62,9 +62,13 @@ export function DeactivateIntegrationDialog({ target, deactivate, onClose }: Dea
       const change = await deactivate.mutateAsync(target.activationId);
       if (change.status !== 'Deactivated') {
         setNotDone(change.status);
-        throw new Error('The activation was not deactivated');
+        return;
       }
       toast.success(t('marketplace.deactivate.done', { name: target.name }));
+      deactivate.reset();
+      onClose();
+    } catch {
+      // The refusal is on the screen (`deactivate.error`).
     } finally {
       inFlight.current = false;
     }
@@ -77,24 +81,27 @@ export function DeactivateIntegrationDialog({ target, deactivate, onClose }: Dea
     : t('marketplace.deactivate.descriptionOrganization', { name: target.name });
 
   return (
-    <ConfirmationDialog
-      open
-      onOpenChange={handleOpenChange}
+    <MarketplaceDialog
       title={t('marketplace.deactivate.title', { name: target.name })}
       description={description}
-      confirmLabel={partner ? t('marketplace.deactivate.partner.confirm') : t('marketplace.deactivate.confirm')}
-      cancelLabel={t('marketplace.deactivate.keep')}
-      variant="danger-outline"
-      cancelVariant="default"
-      confirmDisabled={!ready}
-      isLoading={busy}
-      onConfirm={confirm}
+      onClose={close}
+      onSubmit={() => void confirm()}
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={close} disabled={busy}>
+            {t('marketplace.deactivate.keep')}
+          </Button>
+          <Button type="submit" variant="danger-outline" disabled={busy || !ready}>
+            {t('marketplace.deactivate.confirm')}
+          </Button>
+        </>
+      }
     >
-      <div className="grid gap-4" data-testid="deactivate-dialog-body">
+      <div className="space-y-3" data-testid="deactivate-dialog-body">
         {partner ? <PartnerDeactivationGuide code={target.code} name={target.name} propertyId={target.property?.id} /> : null}
 
         <section className="space-y-1.5" aria-label={t('marketplace.deactivate.effectsTitle')} data-testid="deactivate-effects">
-          <h3 className="text-sm font-semibold">{t('marketplace.deactivate.effectsTitle')}</h3>
+          <h3 className="text-[13px] font-semibold">{t('marketplace.deactivate.effectsTitle')}</h3>
           {preview.isError ? (
             getHttpStatus(preview.error) === 404 ? (
               <Alert variant="warning" data-testid="deactivate-preview-not-found">
@@ -114,24 +121,21 @@ export function DeactivateIntegrationDialog({ target, deactivate, onClose }: Dea
               </Alert>
             )
           ) : preview.data ? (
-            <ul role="list" className="grid gap-2" data-testid="deactivate-effects-list">
+            <ul role="list" className="list-disc space-y-1 pl-4.5 text-[13px]" data-testid="deactivate-effects-list">
               {preview.data.effects.map((effect, index) => (
-                <li key={`${index}-${effect}`} className="flex items-start gap-2 text-sm">
-                  <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-600" />
-                  <span className="min-w-0 break-words">{effect}</span>
-                </li>
+                <li key={`${index}-${effect}`} className="wrap-break-word">{effect}</li>
               ))}
+              {target.kind === 'Channel' ? <li>{t('marketplace.deactivate.channelNote')}</li> : null}
+              <li>{t('marketplace.deactivate.reactivate')}</li>
             </ul>
           ) : (
             <SkeletonLine lines={3} label={t('marketplace.deactivate.previewLoading')} />
           )}
-          {target.kind === 'Channel' && preview.data ? <p className="text-sm text-foreground/80">{t('marketplace.deactivate.channelNote')}</p> : null}
-          {preview.data ? <p className="text-sm text-foreground/80">{t('marketplace.deactivate.reactivate')}</p> : null}
         </section>
 
-        <div className="flex min-h-11 items-start gap-3 rounded-md border p-3">
+        <div className="flex min-h-11 items-start gap-3 rounded-lg border border-border-strong bg-card px-3.5 py-3">
           <Checkbox id={tickId} checked={confirmed} onCheckedChange={(value) => setConfirmed(value === true)} disabled={busy || !preview.data} className="mt-0.5" data-testid="deactivate-confirm-check" />
-          <Label htmlFor={tickId} className="min-w-0 flex-1 cursor-pointer break-words text-sm font-medium leading-snug">
+          <Label htmlFor={tickId} className="min-w-0 flex-1 cursor-pointer break-words text-sm font-semibold leading-snug">
             {partner ? t('marketplace.deactivate.partner.confirmCheck', { name: target.name }) : t('marketplace.deactivate.confirmCheck', { name: target.name })}
           </Label>
         </div>
@@ -154,6 +158,6 @@ export function DeactivateIntegrationDialog({ target, deactivate, onClose }: Dea
           </Alert>
         ) : null}
       </div>
-    </ConfirmationDialog>
+    </MarketplaceDialog>
   );
 }

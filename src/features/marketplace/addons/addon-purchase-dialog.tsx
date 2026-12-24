@@ -3,13 +3,15 @@ import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { getErrorCode, redirectToStripe } from '@/features/billing/billing-utils';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { ORG_ADDONS_QUERY_KEY, BILLING_SUBSCRIPTION_QUERY_KEY, useBuyOrgAddon } from '@/queries/use-billing';
 import type { BillingSubscription, OrgAddon, OrgAddonQuote } from '@/types';
+import { MarketplaceDialog } from '../components/marketplace-dialog';
 import { MAX_VAT_COUNT, formatMoney, hasPrice, monthlyCostOf } from './addon-model';
 
 interface AddonPurchaseDialogProps {
@@ -25,6 +27,7 @@ interface AddonPurchaseDialogProps {
 
 export function AddonPurchaseDialog({ addon, name, subscription, pricesIncludeVat, refreshing, vatBased, onProcessing, onClose }: AddonPurchaseDialogProps) {
   const { t, i18n } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const buy = useBuyOrgAddon();
   const included = addon.includedInPlan;
   const client = useQueryClient();
@@ -47,8 +50,19 @@ export function AddonPurchaseDialog({ addon, name, subscription, pricesIncludeVa
   };
   const money = (amount: number) => formatMoney(amount, addon.currency, i18n.language);
 
-  const confirm = async () => {
-    const result = await buy.mutateAsync({ code: addon.code, quote }, {
+  const mayConfirm = !buy.isPending && !refreshing && knownQuantity && !invalidVats && (included || hasPrice(addon));
+  const close = () => {
+    if (!buy.isPending) onClose();
+  };
+
+  const confirm = () => {
+    if (!mayConfirm) return;
+    buy.mutate({ code: addon.code, quote }, {
+      onSuccess: (result) => {
+        if (result.status === 'payment_required') redirectToStripe(result.paymentUrl);
+        else onProcessing(addon.code, vatBased ? vats : undefined);
+        onClose();
+      },
       onError: (error) => {
         if (getErrorCode(error) === 'commercial_quote_changed') {
           void client.invalidateQueries({ queryKey: ORG_ADDONS_QUERY_KEY });
@@ -56,47 +70,43 @@ export function AddonPurchaseDialog({ addon, name, subscription, pricesIncludeVa
         }
       },
     });
-    if (result.status === 'payment_required') {
-      redirectToStripe(result.paymentUrl);
-    } else {
-      onProcessing(addon.code, vatBased ? vats : undefined);
-    }
   };
 
   return (
-    <ConfirmationDialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !buy.isPending) onClose();
-      }}
+    <MarketplaceDialog
       title={increasing ? t('commercial.increaseVatCount') : t(included ? 'marketplace.addons.dialog.titleIncluded' : 'marketplace.addons.dialog.title', { name })}
       description={t('marketplace.addons.dialog.scopeNote')}
-      confirmLabel={t(increasing ? 'commercial.increaseVatCount' : included ? 'marketplace.addons.dialog.confirmIncluded' : 'marketplace.addons.dialog.confirm')}
-      cancelLabel={t('marketplace.addons.dialog.cancel')}
-      variant="default"
-      cancelVariant="outline"
-      isLoading={buy.isPending}
-      confirmDisabled={refreshing || !knownQuantity || invalidVats || (!included && !hasPrice(addon))}
-      onConfirm={confirm}
+      onClose={close}
+      onSubmit={confirm}
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={close} disabled={buy.isPending}>
+            {t('marketplace.addons.dialog.cancel')}
+          </Button>
+          <Button type="submit" disabled={!mayConfirm}>
+            {t(increasing ? 'commercial.increaseVatCount' : included ? 'marketplace.addons.dialog.confirmIncluded' : isPhone ? 'marketplace.addons.action.addShort' : 'marketplace.addons.dialog.confirm')}
+          </Button>
+        </>
+      }
     >
-      <div className="grid gap-3 text-sm" data-testid="addon-dialog-body">
+      <div className="grid gap-3 text-[13px]" data-testid="addon-dialog-body">
         {included ? (
           <p>{t('marketplace.addons.dialog.included')}</p>
         ) : (
-          <section aria-label={t('marketplace.addons.dialog.costTitle')} className="grid gap-2 rounded-lg border border-border p-3">
+          <section aria-label={t('marketplace.addons.dialog.costTitle')} className="grid gap-3">
             <h3 className="font-semibold">{t('marketplace.addons.dialog.costTitle')}</h3>
             {vatBased ? (
-              <div className="grid gap-2">
+              <div className="grid gap-1.5">
                 <Label htmlFor={vatInputId}>{t('commercial.totalVats')}</Label>
                 <Input id={vatInputId} type="number" inputMode="numeric" min={currentVats + 1} max={MAX_VAT_COUNT} step={1} required
                   value={vatDraft} onChange={(event) => setVatDraft(event.target.value)} disabled={buy.isPending}
-                  aria-invalid={invalidVats} aria-describedby={`${vatInputId}-hint`} data-testid="addon-dialog-vats" />
-                <p id={`${vatInputId}-hint`} className="text-foreground/80" role={invalidVats ? 'alert' : undefined}>
+                  aria-invalid={invalidVats} aria-describedby={`${vatInputId}-hint`} className="bg-card md:max-w-35" data-testid="addon-dialog-vats" />
+                <p id={`${vatInputId}-hint`} className={invalidVats ? "text-xs text-destructive" : "text-xs text-muted-foreground"} role={invalidVats ? 'alert' : undefined}>
                   {t('commercial.vatRange', { min: currentVats + 1, max: MAX_VAT_COUNT })}
                 </p>
               </div>
             ) : null}
-            <dl className="grid gap-1">
+            <dl className="grid gap-2">
               {vatBased ? (
                 <div className="flex justify-between gap-4">
                   <dt>{t('marketplace.addons.dialog.perVat', { amount: money(cost.base), count: shownVats })}</dt>
@@ -114,13 +124,13 @@ export function AddonPurchaseDialog({ addon, name, subscription, pricesIncludeVa
                   <dd>{money(cost.perProperty * cost.properties)}</dd>
                 </div>
               ) : null}
-              <div className="flex justify-between gap-4 border-t border-border pt-1 font-semibold" data-testid="addon-dialog-total">
+              <div className="flex justify-between gap-4 font-semibold" data-testid="addon-dialog-total">
                 <dt>{t('marketplace.addons.dialog.total')}</dt>
                 <dd>{money(extra)}</dd>
               </div>
             </dl>
-            <p className="text-foreground/80">{t('commercial.addonCharge', { price: money(recurring) + t('commercial.monthSuffix'), tax: pricesIncludeVat == null ? '' : t(pricesIncludeVat ? 'commercial.compareNoteVatIncluded' : 'commercial.taxNote') })}</p>
-            {cost.perProperty !== null ? <p className="text-foreground/80">{t('marketplace.addons.dialog.perPropertyNote')}</p> : null}
+            <p className="text-xs text-muted-foreground">{t('commercial.addonCharge', { price: money(recurring) + t('commercial.monthSuffix'), tax: pricesIncludeVat == null ? '' : t(pricesIncludeVat ? 'commercial.compareNoteVatIncluded' : 'commercial.taxNote') })}</p>
+            {cost.perProperty !== null ? <p className="text-xs text-muted-foreground">{t('marketplace.addons.dialog.perPropertyNote')}</p> : null}
           </section>
         )}
         {buy.isPending ? (
@@ -135,6 +145,6 @@ export function AddonPurchaseDialog({ addon, name, subscription, pricesIncludeVa
           </Alert>
         ) : null}
       </div>
-    </ConfirmationDialog>
+    </MarketplaceDialog>
   );
 }

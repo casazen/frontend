@@ -164,9 +164,9 @@ describe('the request', () => {
     givenTheHost();
     renderWizard(`${PATH}?step=ask`);
 
-    const text = await screen.findByTestId('licensed-guidance', {}, WAIT);
+    const text = await screen.findByTestId('licensed-text', {}, WAIT);
     const expected = i18n.t('marketplace.licensed.ask.text', { name: 'Chat con gli ospiti' });
-    await waitFor(() => expect(text).toHaveValue(expected), WAIT);
+    await waitFor(() => expect(text).toHaveTextContent(expected), WAIT);
     fireEvent.click(screen.getByTestId('licensed-copy'));
     await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expected), WAIT);
     expect(screen.getByTestId('licensed-ask-step')).not.toHaveTextContent(/octorate/i);
@@ -183,7 +183,7 @@ describe('the request', () => {
     expect(screen.getByTestId('licensed-requested-status')).toHaveAttribute('data-outcome', 'requested');
     expect(screen.getByTestId('licensed-group-requested')).toHaveTextContent('Casa Rosa');
     expect(screen.getByTestId('licensed-group-active')).toHaveTextContent('Casa Azzurra');
-    expect(screen.getByTestId('licensed-see-active')).toBeInTheDocument();
+    expect(screen.getByTestId('wizard-done-primary')).toHaveAttribute('href', '/app/short-rent/marketplace/mine');
   });
 
   it('RequestedStep_PropertiesWithoutAListing_AreToldWithTheWayToLinkThem', async () => {
@@ -241,15 +241,8 @@ describe('the request', () => {
 });
 
 describe('the way out', () => {
-  it('RequestedStep_DoneAndLater_BothGoBackToTheValidReturnTo', async () => {
+  it('RequestedStep_Later_GoesBackToTheValidReturnTo', async () => {
     givenTheHost();
-    renderWizard(`${PATH}?returnTo=${encodeURIComponent(RETURN_TO)}`);
-    await askAndFinish();
-    fireEvent.click(await screen.findByTestId('wizard-done-primary', {}, WAIT));
-    expect(await screen.findByTestId('somewhere-else-marker', {}, WAIT)).toBeInTheDocument();
-
-    cleanup();
-    sessionStorage.clear();
     renderWizard(`${PATH}?returnTo=${encodeURIComponent(RETURN_TO)}`);
     await askAndFinish();
     fireEvent.click(await screen.findByTestId('wizard-done-secondary', {}, WAIT));
@@ -273,7 +266,7 @@ describe('the way out', () => {
     givenTheHost();
     renderWizard('/app/short-rent/marketplace/request/bad%20code');
 
-    expect(await screen.findByText(i18n.t('marketplace.licensed.notFound.title'), {}, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t('marketplace.wizardNotFound.text'), {}, WAIT)).toBeInTheDocument();
     expect(getMarketplaceEntry).not.toHaveBeenCalled();
     expect(requestLicensedFunctionForAll).not.toHaveBeenCalled();
   });

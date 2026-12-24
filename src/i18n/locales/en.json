@@ -4452,6 +4452,7 @@
           "publicSiteTokens": "Booking site, «Find a home», widget and supplier showcase in the CasaZen style: Pietra background, terracotta primary, the radii of the app, selected filters in ink and the checkout in four steps (Stay, Guests, Payment, Confirmation). The widget takes only the button color from the host. The supplier showcase takes the header and cards of the booking site but keeps the colors of the style the supplier chose. Off: today's themes.",
           "propertyGeneralDetails": "Property sheet: optional regional code (never used for the CIN), standard and minimum occupancy, «Late arrival until» with the linked agency supplement; Duplicate, Archive and Restore in the «…» menu; «Archived» filter in the property list. Off: today's sheet and list.",
           "marketplaceQuoteRequest": "Marketplace: «Request a quote» on the supplier card opens «Request a job» already filled in with that supplier, with no service chosen; the request shows in the jobs as a quote. Off: only «Request» with a service.",
+          "supplierRatings": "Supplier ratings: once a job is completed or paid the host chooses from 1 to 5 stars, and the Marketplace cards show the average of the votes. Off: no vote, neither on the job nor on the cards.",
           "interventionPayer": "Jobs: «Who pays» (owner or agency, as set out in the mandate; never the guest) on the job panel and when requesting, and «Change» supplier while the request has not been taken and has no backup suppliers. A job charged to the owner, completed and with the supplier's amount, goes on the month's statement as an «Intervention» line. Off: everything as before.",
           "paymentReceivables": "Payments: with the «To collect» filter the collection list appears, one table per currency with its total, who pays, due date, status (Due soon, Overdue, Link sent, From the channel) and the actions Send link, Record and Remind; filters Payment link, Overdue, Within 7 days, From the guest, From the channel. «Waiting to be collected» also says how much is overdue. Off: everything as before.",
           "dashboardPlanner": "Dashboard: a single list, «To do today», with what the person has to do today: overdue, blocking, due today or a guest waiting for an answer. It gathers the work of every page (stays, Alloggiati, ISTAT, tourist tax, payments, listings, channels, owners, invoices) and each item says what to do, for whom, for which stay and why; its button names the action and opens the exact place where it is done. Below, the later tasks and «Waiting on the other pages», with every menu entry where something waits. Choosing an item opens its detail with the stay, what comes next and the status. Tiles, property filter, numbers and planner are no longer on the page: the other actions are in the «⋯» menu. Planner: the icons of the tasks to do (check-in and identity, payment, Alloggiati, approval) on the booking's day. Off: everything as before.",
@@ -16016,6 +16017,11 @@
       "completed": "Completed",
       "rejected": "Declined",
       "cancelled": "Canceled"
+    },
+    "rating": {
+      "title": "How did it go?",
+      "legend": "Rate {{supplier}} for this job.",
+      "note": "The Marketplace shows only the average of the votes. You can change yours at any time."
     }
   },
   "invitation": {
@@ -20396,24 +20402,48 @@
   },
   "marketplace": {
     "title": "Marketplace",
-    "description": "Suppliers near your properties, external services and integrations.",
+    "description": "Channels, tools, services and add-ons you can connect or buy for CasaZen.",
     "requestIntervention": "Request an intervention",
     "sections": {
       "label": "Marketplace sections",
       "discover": "Discover",
-      "mine": "Active"
+      "mine": "Active",
+      "field": "Section"
     },
     "search": {
       "label": "Search the Marketplace",
       "placeholder": "Supplier, service or category",
       "title": "Search",
-      "description": "By supplier name, service or category."
+      "description": "Suppliers, services and tools for your properties."
     },
     "casazenSuppliers": "CasaZen suppliers",
     "categories": {
       "count_one": "{{count}} supplier",
       "count_other": "{{count}} suppliers",
-      "none": "No suppliers yet"
+      "none": "No suppliers yet",
+      "title": "Categories",
+      "see": "See the suppliers",
+      "seeAria": "See the suppliers: {{name}}",
+      "countIn_one": "{{count}} supplier in {{place}}",
+      "countIn_other": "{{count}} suppliers in {{place}}",
+      "countNear_one": "{{count}} supplier in the area",
+      "countNear_other": "{{count}} suppliers in the area",
+      "countShort_one": "{{count}} nearby",
+      "countShort_other": "{{count}} nearby",
+      "text": {
+        "cleaning": "CasaZen suppliers in your area for cleaning.",
+        "maintenance": "Plumbers, electricians, gardeners.",
+        "linen": "Linen hire and washing.",
+        "laundry": "Washing of the household linen.",
+        "plumbing": "Leaks, drains, boilers.",
+        "electrical": "Faults and electrical systems.",
+        "check-in": "Welcoming guests and handing over the keys.",
+        "gardening": "Care of the garden and outdoor areas.",
+        "events": "Parties and special occasions.",
+        "rental": "Bikes, boats and equipment for guests.",
+        "excursions": "Tours and experiences for guests.",
+        "breakfast": "Breakfast brought to the property."
+      }
     },
     "partnerFlow": {
       "backToMarketplace": "Back to the Marketplace",
@@ -20432,24 +20462,21 @@
       "handoff": {
         "go": "Go to the site of {{name}}",
         "nothingSent": "CasaZen sends nothing to {{name}}: you copy the data and type it on its site yourself.",
-        "sameTab": "The site opens in this tab. To come back here use the “Back” button of your browser, or open CasaZen again: you pick up where you were.",
+        "sameTab": "The site opens in this tab; when you open CasaZen again you pick up where you were.",
         "steps": {
           "activate": "Do the activation there, following the list of the previous step.",
           "comeBack": "Then come back here and tell us you did it: we ask you for the day.",
           "go": "Go to the site of {{name}}, in this tab."
-        }
-      },
-      "notFound": {
-        "text": "This address does not lead to an external service of the Marketplace.",
-        "title": "External service not found"
+        },
+        "goShort": "Go to the service's site"
       },
       "prepare": {
-        "checklistTitle": "What to choose and authorise on the site of {{name}}",
+        "checklistTitle": "What to choose and authorise on the site of the service",
         "copied": "Copied: {{field}}",
         "copy": "Copy",
         "copyField": "Copy {{field}}",
         "copyFailed": "We could not copy: select it and copy it by hand.",
-        "dataHint": "{{name}} may ask you for this data of your property: copy it where it is needed.",
+        "dataHint": "{{name}} may ask you for this data: copy it where it is needed.",
         "dataTitle": "The data of your property",
         "fields": {
           "address": "Address",
@@ -20479,19 +20506,19 @@
         "close": "Close",
         "declared": "Declared by you on {{date}}",
         "over": "The activation is recorded",
-        "overHint": "There is nothing else to do here.",
         "overText": "The activation of {{name}} was recorded. You will find it among the active ones.",
         "seeActive": "See the active ones",
         "title": "{{name}} is active",
-        "verified": "Verified: the connection shows it active (activation of {{date}})",
+        "verified": "Verified: the connection shows it as active",
         "whatNext": {
-          "theirSite": "What you set up stays on the site of {{name}}: CasaZen does not change it.",
+          "theirSite": "What you set up stays on the site of the service.",
           "turnOff": "If one day you switch it off on the site of {{name}}, tell us here and we stop showing it as active."
-        }
+        },
+        "recorded": "The activation is recorded."
       },
       "steps": {
         "handoff": {
-          "label": "External service's site",
+          "label": "Site of the service",
           "purpose": "Go to the external service's site, do the activation there and come back.",
           "title": "The activation is done on the site of {{name}}"
         },
@@ -20512,11 +20539,12 @@
       "welcomeBack": {
         "dayHint": "Today, or a day in the past.",
         "dayLabel": "When did you do it?",
-        "notYet": "Not yet: save and exit",
+        "notYet": "Not yet",
         "notYetNote": "If you have not finished, choose “Not yet”: we keep where you are and you pick up whenever you like.",
         "question": "Did you complete the activation on {{name}}?",
         "yes": "Yes, I completed it"
-      }
+      },
+      "phoneTitle": "External service"
     },
     "partners": {
       "learnMore": "Learn more",
@@ -20536,15 +20564,48 @@
       "externalActions": "With permission, you can disconnect the service and update login details where supported. Use {{name}} for its specific features.",
       "items": {
         "calendars": {
-          "title": "Airbnb and Booking.com calendars",
-          "summary": "Link the calendars of the portals (iCal) to avoid double bookings.",
+          "title": "iCal calendars",
+          "summary": "Keeps the dates in line with the portals that do not connect to your channel manager.",
           "detail_one": "{{count}} calendar linked",
-          "detail_other": "{{count}} calendars linked"
+          "detail_other": "{{count}} calendars linked",
+          "initials": "Ic",
+          "short": "Included",
+          "costLine": "Included (invoiced by CasaZen)",
+          "what": "Reads the busy dates from the portals' calendars and blocks them in CasaZen, and gives the portals an address with yours. It does not transfer prices or guest data.",
+          "audience": "Homes and apartments listed on portals that give an iCal address.",
+          "requirements": "The iCal address of the calendar, found in the portal's panel.",
+          "costDetail": "Included in CasaZen.",
+          "data": "The busy dates of the property.",
+          "deactivation": "Remove the calendar from the channels page: the dates already imported from it are no longer updated."
         },
         "payments": {
           "title": "Card payments",
-          "summary": "Connect Stripe to accept card payments. In CasaZen you can check your verification status and open the Stripe dashboard.",
-          "detail": "Card payments are on."
+          "summary": "Get paid online with Stripe on your booking site.",
+          "detail": "Stripe account active",
+          "initials": "St",
+          "short": "Stripe",
+          "costLine": "Fees of the payment provider",
+          "what": "Connects Stripe to accept card payments. In CasaZen you can check the state of the verification and open the Stripe dashboard.",
+          "audience": "Anyone taking direct bookings or asking guests for payments.",
+          "requirements": "The details of the business and a bank account to give to Stripe.",
+          "costDetail": "The fees on payments are those of Stripe.",
+          "data": "The data of the payments and the contacts of the payer.",
+          "deactivation": "It is disconnected from the payments page in the settings."
+        },
+        "whatsapp": {
+          "title": "WhatsApp Business",
+          "initials": "Wa",
+          "short": "Messages to guests",
+          "summary": "Write to guests on WhatsApp from the CasaZen inbox.",
+          "costLine": "Cost not specified",
+          "what": "Connects your WhatsApp Business number: you write and reply to guests from the CasaZen inbox.",
+          "audience": "Anyone writing to guests on WhatsApp with a business number.",
+          "requirements": "A WhatsApp Business number to connect.",
+          "costDetail": "Not specified: it depends on WhatsApp Business rates.",
+          "data": "The guests' phone numbers and the messages.",
+          "deactivation": "It is disconnected from the WhatsApp page in the settings.",
+          "detail_one": "{{count}} number connected",
+          "detail_other": "{{count}} numbers connected"
         }
       }
     },
@@ -20556,11 +20617,19 @@
     },
     "results": {
       "count_one": "{{count}} supplier",
-      "count_other": "{{count}} suppliers"
+      "count_other": "{{count}} suppliers",
+      "of": "{{name}} · {{shown}} of {{total}}",
+      "suppliers": "Suppliers"
     },
     "filters": {
-      "title": "Filters and order",
-      "description": "Choose how to order the suppliers."
+      "title": "Filters",
+      "description": "Choose how to order the suppliers.",
+      "clear": "Clear",
+      "show": "Show the results",
+      "zone": "Area",
+      "everyZone": "All areas",
+      "property": "Property",
+      "everyProperty": "All properties"
     },
     "card": {
       "activate": "Activate",
@@ -20579,20 +20648,24 @@
       "invoicedBy": {
         "CasaZen": "invoiced by CasaZen",
         "ChannelManager": "invoiced by your channel manager",
-        "Partner": "invoiced by the external service",
+        "Partner": "invoiced by the service",
         "Unknown": "who invoices is not specified"
       },
       "logoAlt": "{{name}} logo",
       "manage": "Manage",
       "manageAria": "Manage {{name}}",
       "viewSheet": "See the profile",
-      "requestQuote": "Request a quote"
+      "requestQuote": "Request a quote",
+      "discoverSite": "Discover",
+      "discoverSiteAria": "Discover {{name}} on its website",
+      "costFromLicense": "Cost: depends on your license (invoiced by your channel manager)",
+      "invoicerUnknown": "Who invoices is not specified"
     },
     "detail": {
       "audience": "Who it is for",
       "cost": "Cost and who invoices",
-      "costLicensed": "Cost not specified: it depends on your license and is invoiced by your channel manager",
-      "costUnknown": "Cost not specified",
+      "costLicensed": "Not specified: it depends on your license",
+      "costUnknown": "Not specified",
       "dataShared": "What data is shared",
       "deactivation": "How to deactivate",
       "deactivationGuided": "It is deactivated on the provider's site.",
@@ -20628,7 +20701,7 @@
         "title": "Home services"
       },
       "loadError": "I cannot load this part of the Marketplace.",
-      "octorateOff": "To see these cards, first connect your channel manager to CasaZen.",
+      "octorateOff": "To see the sales channels, first connect your channel manager to CasaZen.",
       "partners": {
         "description": "Services from outside companies, not CasaZen suppliers: the work is arranged with them. Check that they serve your area.",
         "empty": "There are no external services to show for now.",
@@ -20642,7 +20715,7 @@
       "showMore": "Show other channels ({{count}})",
       "subscriptionAddons": {
         "title": "Add-ons and top-ups",
-        "description": "CasaZen modules and top-ups for the whole organization, not for a single property. Modules are added to your subscription, top-ups are paid once."
+        "description": "CasaZen modules and top-ups for the whole organization, not for a single property. Prices from the current price list, VAT excluded: modules are added to your subscription, top-ups are paid once."
       }
     },
     "activation": {
@@ -20767,11 +20840,6 @@
         "skip": "Do not link this room",
         "undecided": "Choose a room or “Do not link this room”."
       },
-      "notFound": {
-        "back": "Back to the Marketplace",
-        "text": "This address does not lead to a channel or a tool of the Marketplace.",
-        "title": "Integration not found"
-      },
       "property": {
         "legend": "Properties to connect",
         "loadError": "We could not load your properties.",
@@ -20794,7 +20862,10 @@
         "showPortfolio": "Show other properties",
         "selected_one": "{{count}} property chosen",
         "selected_other": "{{count}} properties chosen",
-        "unread": "We could not read the status of: {{names}}. Try again to see them in the list."
+        "unread": "We could not read the status of: {{names}}. Try again to see them in the list.",
+        "alreadyActive_one": "This channel is already active for {{count}} property.",
+        "alreadyActive_other": "This channel is already active for {{count}} properties.",
+        "channelsPage": "Channels and calendars"
       },
       "result": {
         "close": "Close",
@@ -20853,13 +20924,12 @@
     "licensed": {
       "ask": {
         "after": "When you have made the request, press “I made the request”: we mark the function as “Requested” on every linked property that does not have it yet, until it shows up in your license.",
-        "copied": "Text copied",
-        "copy": "Copy the text",
-        "copyFailed": "We could not copy the text: select it and copy it by hand.",
-        "explain": "CasaZen cannot switch this function on: it is part of your channel manager's license and you ask for it, once for all your linked properties. We prepare the text for you.",
+        "explain": "CasaZen cannot turn this function on: it is part of your channel manager's license and you are the one who asks for it. We prepare the text for you.",
         "finish": "I made the request",
         "textLabel": "Text of the request to your channel manager",
-        "text": "Hello, I would like to activate the function “{{name}}” on the license of all my linked properties. Could you add it? Thank you."
+        "text": "Hello, I would like to activate the function “{{name}}” on the license of all my linked properties. Could you add it? Thank you.",
+        "costShort": "Cost: {{cost}}.",
+        "costOnLicense": "it depends on your licence"
       },
       "backToMarketplace": "Back to the Marketplace",
       "description": "We explain the function and prepare the request for your channel manager.",
@@ -20878,11 +20948,7 @@
         "loading": "Loading the card…",
         "whatItDoes": "What it does",
         "scopeTitle": "For which properties",
-        "scope": "You ask for it once and it covers all the properties linked to your channel manager: you do not have to pick one."
-      },
-      "notFound": {
-        "text": "This address does not lead to a function of your channel manager.",
-        "title": "Function not found"
+        "scope": "All those connected to your channel manager: you ask only once."
       },
       "requested": {
         "done": "Done",
@@ -20896,7 +20962,6 @@
           "nothingToAsk": "No request recorded"
         },
         "whatNext": {
-          "seeActive": "You can find the status of the function among the active ones.",
           "daily": "We check your license every day and switch the card to “Active” when the module shows up."
         },
         "groups": {
@@ -20907,7 +20972,8 @@
         },
         "notDone": "Your channel manager stopped answering: repeat the request in a moment for these properties.",
         "notLinked": "These properties are not linked to your channel manager, so the function cannot be requested for them. Link the properties and try again.",
-        "nothingToAsk": "There are no properties linked to your channel manager to ask this function for."
+        "nothingToAsk": "There are no properties linked to your channel manager to ask this function for.",
+        "linkFirst": "link the properties and try again"
       },
       "steps": {
         "ask": {
@@ -20935,10 +21001,9 @@
     "suppliersLoadError": "Could not load the suppliers. Please try again later.",
     "noNetwork": "There is no CasaZen network in this area yet for this category.",
     "noNetworkPartners": "See External services.",
-    "noMatch": "No supplier matches the search.",
+    "noMatch": "No supplier for “{{words}}” in this area. Widen the area or invite one of your suppliers.",
     "noVerified": "None of these suppliers is verified.",
     "clearFilters": "Clear the filters",
-    "clearSearch": "Clear the search",
     "loading": "Loading…",
     "propertiesLoadError": "Could not load the properties.",
     "propertyLabel": "Property",
@@ -20958,7 +21023,6 @@
     "verifiedOnly": "Verified only",
     "verified": "Verified",
     "respondsWithin": "Usually responds within {{time}}",
-    "respondsIn": "Replies in ~{{time}}",
     "drawer": {
       "photoAlt": "{{name}}, photo {{index}}",
       "showcase": "See the showcase",
@@ -21010,6 +21074,7 @@
         "nothingGiven": "Fill in at least one field to change.",
         "nothingToChange": "This channel has no settings to change from here.",
         "password": "Password",
+        "passwordPlaceholder": "Type the password",
         "planError": "I cannot read what this channel asks for.",
         "planLoading": "Reading what this channel asks for…",
         "planNotFound": "We can no longer find this channel: close and check the list.",
@@ -21071,6 +21136,7 @@
       "quota": {
         "label": "Your channel manager's quota used",
         "readAt": "Read on {{when}}.",
+        "short": "Your channel manager's quota: {{percent}}%",
         "units": "Your channel manager's quota: {{used}} of {{limit}} units used.",
         "unknown": "Your channel manager's quota has not been read yet.",
         "usage": "Your channel manager's quota used: {{percent}}% ({{used}} of {{limit}} units).",
@@ -21079,13 +21145,16 @@
       "refresh": "Refresh",
       "title": "State of the connections",
       "toFixNoDetail": "This connection needs fixing.",
+      "toFixShort": "{{name}} needs fixing",
       "waiting_one": "{{count}} integration is waiting to be completed.",
       "waiting_other": "{{count}} integrations are waiting to be completed."
     },
     "mine": {
       "card": {
         "actionsAria": "Actions for {{name}}",
+        "changeAlreadyAsked": "You already asked for a change",
         "changeRequested": "Change requested on {{date}}",
+        "deactivateHint": "What happens, and confirmation",
         "declared": "Activation declared by you on {{date}}",
         "declaredNoDate": "Activation declared by you",
         "details": "Details",
@@ -21093,6 +21162,7 @@
         "errorGeneric": "There is a problem with this connection.",
         "fix": "Fix",
         "fixAria": "Fix {{name}}",
+        "included": "Included",
         "lastSync": "Last check: {{when}}",
         "neverSynced": "Last check: not done yet",
         "property": "Property: {{name}}",
@@ -21100,6 +21170,13 @@
         "verified": "Activation verified on {{date}}",
         "verifiedNoDate": "Activation verified",
         "wholeOrganization": "The whole organization"
+      },
+      "columns": {
+        "actions": "Actions",
+        "activation": "Activation",
+        "name": "Integration",
+        "status": "Status",
+        "where": "Where"
       },
       "description": "The integrations and the CasaZen suppliers you are using, with where each connection stands.",
       "discover": "Discover the integrations",
@@ -21142,15 +21219,16 @@
         "month": "{{amount}} per month",
         "perProperty": "+ {{amount}} per month for each property",
         "tax": "VAT excluded",
-        "included": "Included in your plan, at no extra cost"
+        "included": "included in your plan, at no extra cost",
+        "taxIncluded": "VAT included",
+        "includedShort": "Included in the plan"
       },
       "action": {
-        "add": "Add to subscription",
-        "addAria": "Add {{name}} to the subscription",
         "turnOn": "Turn on",
         "turnOnAria": "Turn on {{name}}",
         "goToPlan": "Go to the plan",
-        "goToPlanAria": "Go to the plan for {{name}}"
+        "goToPlanAria": "Go to the plan for {{name}}",
+        "addShort": "Add"
       },
       "adminOnly": "Only whoever manages the organization's billing can add it.",
       "reason": {
@@ -21195,7 +21273,37 @@
           "text": "Adds invoices to the VAT number you choose, until the end of the month (Italian time).",
           "noQuota": "Your contract has no monthly SDI invoice quota: you can keep sending without top-ups."
         }
-      }
+      },
+      "billingNote": "Only whoever manages the organization's billing can buy: everyone else sees modules and prices, with no buttons or top-ups. After paying for a top-up you go back to the billing page with the updated credit.",
+      "paymentPending": "The payment is not confirmed yet."
+    },
+    "trusted": "Trusted",
+    "trustedHint": "My suppliers: the ones you trust",
+    "configure": "Set up",
+    "configureTitle": "Settings › Operations and suppliers › Trusted suppliers",
+    "inviteSupplier": "Invite a supplier",
+    "noneOfThese": "No supplier matches the filters.",
+    "supplierCard": {
+      "jobs_one": "{{count}} job",
+      "jobs_other": "{{count}} jobs",
+      "per": {
+        "hour": "per hour",
+        "cleaning": "per cleaning",
+        "delivery": "per delivery",
+        "visit": "per visit"
+      },
+      "rating_one": "{{rating}} out of 5, from {{count}} vote",
+      "rating_other": "{{rating}} out of 5, from {{count}} votes"
+    },
+    "show": {
+      "all": "All",
+      "mine": "My suppliers",
+      "week": "Available this week",
+      "priced": "With an online price"
+    },
+    "wizardNotFound": {
+      "text": "This address does not lead to a service of the Marketplace.",
+      "back": "Back to the Marketplace"
     }
   },
   "messageThread": {
@@ -28465,7 +28573,7 @@
         "title": "Suppliers and service requests",
         "keywords": "cleaning maintenance availability marketplace add-ons top-ups quote whatsapp trusted suppliers on behalf delegation portal proof of work list photos complaint refund authorization card 48 hours AI assessment review person what you ask come back to fix breakfast label problem reported showcase my request come back review by request the service book and pay retry the payment service booked without property no property where meeting point who pays owner statement agency guest charge change supplier",
         "steps": [
-          "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed. For short stays, if a job is linked to a booking, the guest’s name and stay dates appear below the property.",
+          "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed. For short stays, if a job is linked to a booking, the guest’s name and stay dates appear below the property. To find a supplier open Marketplace › Discover and, under home services, press “See the suppliers”; on that page you can change category or type in the Marketplace search. Above the list, the buttons “All”, “My suppliers”, “Available this week” and “With an online price” show how many suppliers there are; area, property, order and “Verified only” are under “Filters”. The card shows the jobs completed with CasaZen, the response time when it is measured and the starting price. Under “Active” you find the integrations with their status and the suppliers you have already used: “Fix” appears only where there is a problem.",
           "When you book a service, choose the time: “From 13:00 to 17:00” says when it starts and when it ends. In Services › Supplier requests open the request: a bar shows how much came back to you, how much the supplier receives and the guarantee, which stays with CasaZen even after a full refund. Below, under Movements, each charge, refund and transfer has its date, amount, state and Stripe references. Open the PDF of the invoice or credit note when available. The supplier sees the same money from its side: what it receives, what went back to the customer and the guarantee.",
           "In the Marketplace, “Request” on a service card opens “Request the service”, a single page: at the top you see the chosen service with its photo, supplier, price and duration, and the CasaZen guarantee when the service is paid in the app. You fill in only what the supplier needs: for which property, the day and a free time, the notes and the to-do list; with a property you can also link a stay (optional). Then press “Send the request”. To choose the category and the supplier step by step, use “Request a job” in Jobs. With the new navigation, under the title of Interventions you find two sections, «Interventions» and «Find a supplier» (the Marketplace search); the admin also sees how many trusted suppliers there are and «Configure», which opens Settings › Operations › Trusted suppliers.",
           "If the service has a fixed price and you pay a marketplace supplier in the app, the button is “Book and pay”: the request is recorded and the card payment opens at once. The amount is only authorized: it is charged when the supplier accepts and, if the supplier declines, it is released on the card. Once authorized you see “Service booked” with the time by which the supplier confirms; “See the service” opens the request. If you close the payment or the card is not authorized, the request stays recorded: choose “Retry the payment”, which pays the same request without creating another. The supplier can confirm only after the authorization. Services on quote, without a fixed price or with your own supplier keep the usual request.",
@@ -28493,7 +28601,8 @@
           "If the new version of the supplier portal is on, the menu shows Today, Availability, Showcase, Earnings and invoices and Settings. In Settings pick the section from the grouped menu or search for it; the iCal guide is in Settings › Calendars. In Availability the week is an hour grid: «Edit your hours» opens a panel with «Cancel» and «Save hours», and a job opens in the request panel. In Earnings and invoices an earnings row opens the request and «New invoice» is filled in a side panel. Invoicing is in your profile menu.",
           "When the feature is on for your organisation, a supplier card in the Marketplace has «See the profile» and «Request a quote». «Request a quote» (also in the supplier panel) opens a panel with the supplier already chosen and no service: pick the property, describe the job, add preferred dates if you like and send. The request goes only to that supplier, who answers with a quote: in Jobs the row shows «Review quote».",
           "If the feature is on, the job panel shows «Who pays»: Owner or Agency, as set out in the mandate; costs are not charged to the guest. If the guest breaks something, you settle it with them at the end of the stay. You can change it until the job is completed; Owner can be chosen only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». A job charged to the owner, completed and with the supplier's amount, goes on the statement of the month of the work as an «Intervention» line. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again.",
-          "If the feature is on, whoever asks for a job and the supplier who quotes it can each add up to 5 photos. They are optional: you find them in the Details step of the request, in «Request a quote» and in the «Send a quote» window. Avoid people and documents."
+          "If the feature is on, whoever asks for a job and the supplier who quotes it can each add up to 5 photos. They are optional: you find them in the Details step of the request, in «Request a quote» and in the «Send a quote» window. Avoid people and documents.",
+          "If the feature is on, once a job is completed or paid its panel shows «How did it go?»: choose from 1 to 5 stars for the supplier. You can change your vote at any time. The Marketplace cards show the average of the votes and the number of jobs; without votes there is no star."
         ]
       },
       "troubleshooting": {
@@ -46125,13 +46234,16 @@
       "property": "Choose the property.",
       "category": "Choose the type of job.",
       "notes": "Write what job is needed.",
-      "send": "The request could not be sent. Your answers stay in the form."
+      "send": "The request could not be sent.",
+      "kept": "Your answers stay in the form."
     },
     "sent": {
       "title": "Request sent to {{supplier}}.",
       "description": "When they answer you find the quote in Jobs.",
       "open": "Open Jobs",
-      "close": "Close"
+      "close": "Close",
+      "short": "Request sent",
+      "whenAnswered": "When {{supplier}} answers, you find the quote in Jobs."
     },
     "section": "The request",
     "from": "From",

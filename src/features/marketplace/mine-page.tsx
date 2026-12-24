@@ -1,24 +1,23 @@
 import { useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Plug } from 'lucide-react';
-import { PlainSection } from '@/components/shared/calm';
-import { EmptyState } from '@/components/shared/empty-state';
-import { ErrorState } from '@/components/shared/error-state';
+import { Loader2, Plug, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useMarketplaceActive, useMarketplaceHealth } from '@/queries/use-marketplace';
-import { ActiveIntegrationCard, BuiltInIntegrationCard } from './components/active-integration-card';
+import { ActiveIntegrationRow, BuiltInIntegrationRow } from './components/active-integration-row';
+import { ActiveIntegrationsTable } from './components/active-integrations-table';
 import { IntegrationHealthPanel } from './components/integration-health-panel';
 import { MarketplaceEntryDrawer } from './components/marketplace-entry-drawer';
 import { MarketplaceFrame } from './components/marketplace-frame';
+import { MarketplaceProblem } from './components/marketplace-notice';
+import { MineCard } from './components/mine-card';
 import { UsedProvidersList } from './components/used-providers-list';
-import { buildActiveRows, fixPathOf, goesThroughConnector, mayManageKind, rowHasProblem } from './lib/active-model';
+import { buildActiveRows, fixPathOf, listedIntegrations, mayManageKind, rowHasProblem } from './lib/active-model';
 import { marketplaceReturnTarget } from './lib/marketplace-entry';
 import { MARKETPLACE_PATH } from './lib/marketplace-paths';
 import { useIntegrations } from './lib/use-integrations';
-
-const GRID = 'grid list-none gap-3 sm:grid-cols-2 xl:grid-cols-3';
 
 /**
  * Attivi (MKT-01, MKT-04, NF-54, NF-57): what the host has on, in one page: the integrations (the channels, the functions of the license and the partners the server lists,
@@ -55,11 +54,7 @@ function ActiveTab() {
   const healthItems = canReadHealth && !health.isError && health.data?.outcome === 'items' ? health.data.items : null;
   const activeData = active.isError ? undefined : active.data;
   const rows = useMemo(
-    () => {
-      if (!activeData) return [];
-      const visible = activeData.integrations.filter(({ kind }) => kind !== 'Tool' && (connectorOn || !goesThroughConnector(kind)));
-      return buildActiveRows(visible, healthItems);
-    },
+    () => buildActiveRows(listedIntegrations(activeData?.integrations, connectorOn), healthItems),
     [activeData, connectorOn, healthItems],
   );
   const providers = activeData?.providers ?? [];
@@ -81,55 +76,71 @@ function ActiveTab() {
 
   if (!active.isPending && !active.isError && rows.length === 0 && providers.length === 0 && builtInActive.length === 0 && !builtInReading && builtInsUnread.length === 0) {
     return (
-      <EmptyState
-        icon={Plug}
-        title={t('marketplace.mine.emptyTitle')}
-        description={t('marketplace.mine.emptyHint')}
-        action={{ label: t('marketplace.mine.discover'), href: MARKETPLACE_PATH }}
-        className="py-8"
-      />
+      <div className="flex flex-col items-center gap-2 rounded-lg border bg-card px-4 py-8 text-center" data-testid="marketplace-mine-empty">
+        <span aria-hidden="true" className="grid size-8 place-items-center rounded-md bg-primary-soft text-primary-text">
+          <Plug className="size-4" />
+        </span>
+        <h2 className="font-semibold">{t('marketplace.mine.emptyTitle')}</h2>
+        <p className="max-w-md text-[13px]">{t('marketplace.mine.emptyHint')}</p>
+        <Button asChild size="sm">
+          <Link to={MARKETPLACE_PATH}>{t('marketplace.mine.discover')}</Link>
+        </Button>
+      </div>
     );
   }
 
   return (
-    <div className="min-w-0 space-y-8">
+    <>
       {canReadHealth ? <IntegrationHealthPanel query={health} mayFix={mayFix} /> : null}
 
-      <PlainSection title={t('marketplace.mine.integrations.title')} data-testid="marketplace-active-section" data-guide="resume">
+      <MineCard title={t('marketplace.mine.integrations.title')} phoneTitle={false} flush testId="marketplace-active-section" guide="resume">
         {builtInActive.length + rows.length > 0 ? (
-          <ul role="list" className={GRID} data-testid="marketplace-active-integrations">
-            {builtInActive.map((integration) => (
-              <BuiltInIntegrationCard key={integration.id} integration={integration} />
-            ))}
+          <ActiveIntegrationsTable>
             {rows.map((row) => (
-              <ActiveIntegrationCard key={row.key} row={row} fixTo={rowHasProblem(row) && mayFix(row.kind) ? fixPathOf(row, returnTo) : null} mayManage={mayFix(row.kind)} />
+              <ActiveIntegrationRow key={row.key} row={row} fixTo={rowHasProblem(row) && mayFix(row.kind) ? fixPathOf(row, returnTo) : null} mayManage={mayFix(row.kind)} />
             ))}
-          </ul>
+            {builtInActive.map((integration) => (
+              <BuiltInIntegrationRow key={integration.id} integration={integration} />
+            ))}
+          </ActiveIntegrationsTable>
         ) : null}
         {builtInsUnread.length > 0 ? (
-          <ErrorState
-            testId="marketplace-builtins-error"
-            title={t('marketplace.mine.integrations.builtInsLoadError')}
-            onRetry={() => builtInsUnread.forEach((integration) => integration.reload?.())}
-          />
+          <div className="md:px-5 md:pb-4">
+            <MarketplaceProblem
+              testId="marketplace-builtins-error"
+              title={t('marketplace.mine.integrations.builtInsLoadError')}
+              action={<Retry onClick={() => builtInsUnread.forEach((integration) => integration.reload?.())} />}
+            />
+          </div>
         ) : null}
         {active.isPending ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status" data-testid="marketplace-active-loading">
+          <p className="flex items-center gap-2 text-[13px] text-muted-foreground md:px-5 md:pb-4" role="status" data-testid="marketplace-active-loading">
             <Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
             {t('marketplace.loading')}
           </p>
         ) : null}
         {active.isError ? (
-          <ErrorState testId="marketplace-active-error" title={t('marketplace.mine.integrations.loadError')} error={active.error} onRetry={() => void active.refetch()} />
+          <div className="md:px-5 md:pb-4">
+            <MarketplaceProblem testId="marketplace-active-error" title={t('marketplace.mine.integrations.loadError')} action={<Retry onClick={() => void active.refetch()} />} />
+          </div>
         ) : null}
-      </PlainSection>
+      </MineCard>
 
       {providers.length > 0 ? (
-        <PlainSection title={t('marketplace.mine.providers.title')} data-testid="marketplace-providers-section">
-          <p className="text-sm text-foreground/70">{t('marketplace.mine.providers.description')}</p>
+        <MineCard title={t('marketplace.mine.providers.title')} description={t('marketplace.mine.providers.description')} testId="marketplace-providers-section">
           <UsedProvidersList providers={providers} />
-        </PlainSection>
+        </MineCard>
       ) : null}
-    </div>
+    </>
+  );
+}
+
+function Retry({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Button type="button" variant="outline" size="sm" onClick={onClick}>
+      <RefreshCw aria-hidden="true" className="size-4" />
+      {t('shared.errorState.retry')}
+    </Button>
   );
 }

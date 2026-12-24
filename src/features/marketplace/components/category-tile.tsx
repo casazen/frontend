@@ -1,38 +1,41 @@
 import { createElement } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import { categoryIcon } from '../lib/category-icons';
 import { marketplaceCategoryPath } from '../lib/marketplace-paths';
 
-const ICON_CLASS = 'size-5';
+const ICON = { className: 'size-4' };
 
 interface CategoryTileProps {
   category: string;
   count: number;
+  current: boolean;
 }
 
-export function CategoryTile({ category, count }: CategoryTileProps) {
+export function CategoryTile({ category, count, current }: CategoryTileProps) {
   const { t } = useTranslation();
-
+  const isPhone = useMediaQuery(PHONE_QUERY);
   return (
     <Link
       to={marketplaceCategoryPath(category)}
-      className="flex min-h-16 min-w-0 items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-current={current ? 'page' : undefined}
+      className={cn(
+        'flex min-w-0 rounded-lg border bg-card hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        isPhone ? 'min-h-13 items-center gap-2.5 px-3 py-2' : 'flex-col gap-2 p-3.5',
+        current && 'border-primary bg-primary-soft',
+      )}
       data-testid={`marketplace-category-${category}`}
     >
-      <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
-        {createElement(categoryIcon(category), { className: ICON_CLASS })}
+      <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md bg-primary-soft text-primary-text">
+        {createElement(categoryIcon(category), ICON)}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block break-words font-medium">{getServiceCategoryLabel(category, t)}</span>
-        <span className={cn('block text-sm', count > 0 ? 'text-foreground/70' : 'text-muted-foreground')}>
-          {count > 0 ? t('marketplace.categories.count', { count }) : t('marketplace.categories.none')}
-        </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <b className="text-sm wrap-break-word">{getServiceCategoryLabel(category, t)}</b>
+        <span className="text-xs text-muted-foreground">{t(isPhone ? 'marketplace.categories.countShort' : 'marketplace.categories.countNear', { count })}</span>
       </span>
-      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
     </Link>
   );
 }

@@ -1,25 +1,24 @@
-import { useRef, useState, type ReactNode, type RefObject } from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { ChevronDown, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { focusedElement, rememberOpenerIfNone, takeOpener } from '@/components/shared/detail-drawer/detail-opener';
-import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/dialog';
-import { SheetHandle } from '@/components/ui/sheet';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useMarketplaceEntry } from '@/queries/use-marketplace';
 import type { MarketplaceEntryDetail } from '@/types';
-import { marketplaceAction, marketplaceActionLabel, marketplaceReturnTarget, parseMarketplaceEntry } from '../lib/marketplace-entry';
+import { BUILT_IN_KIND, builtInKey, builtInStatusOf } from '../lib/built-in';
+import { httpsUrlOrNull, marketplaceAction, marketplaceActionLabel, marketplaceReturnTarget, parseMarketplaceEntry } from '../lib/marketplace-entry';
 import { MARKETPLACE_ENTRY_PARAM, MARKETPLACE_MINE_PATH, MARKETPLACE_PROPERTY_PARAM } from '../lib/marketplace-paths';
+import { useIntegrations } from '../lib/use-integrations';
+import { EntryPanel, EntrySheet } from './entry-panel';
+import { MarketplaceProblem } from './marketplace-notice';
 import { MarketplaceStatusBadge } from './marketplace-status-badge';
 
 function DetailSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`marketplace-detail-${id}`} className="space-y-1.5" data-testid={`marketplace-detail-${id}`}>
-      <h3 id={`marketplace-detail-${id}`} className="text-sm font-semibold">
+    <section aria-labelledby={`marketplace-detail-${id}`} className="space-y-2" data-testid={`marketplace-detail-${id}`}>
+      <h3 id={`marketplace-detail-${id}`} className="text-[13px] font-semibold">
         {title}
       </h3>
       {children}
@@ -28,92 +27,73 @@ function DetailSection({ id, title, children }: { id: string; title: string; chi
 }
 
 function Prose({ children }: { children: ReactNode }) {
-  return <p className="whitespace-pre-line break-words text-sm text-foreground/80">{children}</p>;
+  return <p className="whitespace-pre-line text-[13px] wrap-break-word">{children}</p>;
 }
 
-function sentence(text: string): string {
-  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+function Lines({ lines }: { lines: readonly string[] }) {
+  if (lines.length === 1) return <Prose>{lines[0]}</Prose>;
+  return (
+    <ul role="list" className="list-disc space-y-1 pl-5 text-[13px]">
+      {lines.map((line, index) => (
+        <li key={`${index}-${line}`} className="wrap-break-word">
+          {line}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-function EntryDetail({ detail }: { detail: MarketplaceEntryDetail }) {
-  const { t, i18n } = useTranslation();
+const withoutStop = (text: string) => text.replace(/\.\s*$/, '');
+
+interface DetailText {
+  what: string;
+  audience?: string | null;
+  requirements: readonly string[];
+  panelStep?: boolean;
+  cost: string;
+  data: readonly string[];
+  deactivation: readonly string[];
+  faq?: MarketplaceEntryDetail['faq'];
+}
+
+function DetailBody({ text, status }: { text: DetailText; status?: ReactNode }) {
+  const { t } = useTranslation();
   const notSpecified = t('marketplace.detail.notSpecified');
-  const invoicerKey = `marketplace.card.invoicedBy.${detail.cost.invoicedBy}`;
-  const invoicer = t(i18n.exists(invoicerKey) ? invoicerKey : 'marketplace.card.invoicedBy.Unknown');
-  const requirements = detail.activation.requirements;
 
   return (
-    <div className="space-y-6 pb-2" data-testid="marketplace-entry-detail">
-      <div className="flex flex-wrap items-center gap-2">
-        <MarketplaceStatusBadge status={detail.status} data-testid="marketplace-entry-detail-status" />
-      </div>
-
+    <div className="space-y-3.5" data-testid="marketplace-entry-detail">
+      {status ? <div className="flex md:hidden">{status}</div> : null}
       <DetailSection id="what" title={t('marketplace.detail.whatItDoes')}>
-        {detail.kind === 'Tool' ? (
-          <Prose>
-            {t('marketplace.integrations.externalStatus', { name: detail.name })}{' '}
-            {t('marketplace.integrations.externalActions', { name: detail.name })}
-          </Prose>
-        ) : (
-          <Prose>{detail.whatItDoes || notSpecified}</Prose>
-        )}
+        <Prose>{text.what || notSpecified}</Prose>
       </DetailSection>
-
       <DetailSection id="audience" title={t('marketplace.detail.audience')}>
-        <Prose>{detail.audience || notSpecified}</Prose>
+        <Prose>{text.audience || notSpecified}</Prose>
       </DetailSection>
-
       <DetailSection id="requirements" title={t('marketplace.detail.requirements')}>
-        {requirements.length > 0 ? (
-          <ul role="list" className="list-disc space-y-1 pl-5 text-sm text-foreground/80">
-            {requirements.map((requirement) => (
-              <li key={requirement.code} className="break-words">
-                {requirement.text}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Prose>{t('marketplace.detail.noRequirements')}</Prose>
-        )}
-        {detail.activation.needsOctoratePanel ? (
-          <p className="text-sm font-medium" data-testid="marketplace-detail-panel-step">
+        {text.requirements.length > 0 ? <Lines lines={text.requirements} /> : text.panelStep ? null : <Prose>{t('marketplace.detail.noRequirements')}</Prose>}
+        {text.panelStep ? (
+          <p className="text-[13px]" data-testid="marketplace-detail-panel-step">
             {t('marketplace.detail.needsPanel')}
           </p>
         ) : null}
       </DetailSection>
-
       <DetailSection id="cost" title={t('marketplace.detail.cost')}>
-        <Prose>{detail.cost.text || t(detail.kind === 'LicensedFunction' ? 'marketplace.detail.costLicensed' : 'marketplace.detail.costUnknown')}</Prose>
-        {detail.cost.invoicedBy !== 'Unknown' ? <Prose>{sentence(invoicer)}</Prose> : null}
+        <Prose>{text.cost}</Prose>
       </DetailSection>
-
       <DetailSection id="data" title={t('marketplace.detail.dataShared')}>
-        {detail.dataShared.length > 0 ? (
-          <ul role="list" className="list-disc space-y-1 pl-5 text-sm text-foreground/80">
-            {detail.dataShared.map((line, index) => (
-              <li key={`${index}-${line}`} className="break-words">
-                {line}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Prose>{notSpecified}</Prose>
-        )}
+        {text.data.length > 0 ? <Lines lines={text.data} /> : <Prose>{notSpecified}</Prose>}
       </DetailSection>
-
       <DetailSection id="deactivation" title={t('marketplace.detail.deactivation')}>
-        {detail.deactivation.text ? <Prose>{detail.deactivation.text}</Prose> : detail.deactivation.guided ? null : <Prose>{notSpecified}</Prose>}
-        {detail.deactivation.guided ? <Prose>{t('marketplace.detail.deactivationGuided')}</Prose> : null}
+        {text.deactivation.length > 0 ? text.deactivation.map((line) => <Prose key={line}>{line}</Prose>) : <Prose>{notSpecified}</Prose>}
       </DetailSection>
-
-      {detail.faq.length > 0 ? (
+      {text.faq && text.faq.length > 0 ? (
         <DetailSection id="faq" title={t('marketplace.detail.faq')}>
-          <ul role="list" className="list-none divide-y rounded-lg border">
-            {detail.faq.map((item, index) => (
-              <li key={`${index}-${item.q}`}>
+          <ul role="list" className="list-none space-y-2">
+            {text.faq.map((item, index) => (
+              <li key={`${index}-${item.q}`} className="rounded-[10px] border bg-card">
                 <details className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                    <span className="min-w-0 break-words">{item.q}</span>
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0 wrap-break-word">{item.q}</span>
                     <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-foreground/70 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
                   </summary>
                   <div className="px-3 pb-3">
@@ -129,109 +109,145 @@ function EntryDetail({ detail }: { detail: MarketplaceEntryDetail }) {
   );
 }
 
-function EntryFooter({ detail, propertyId }: { detail: MarketplaceEntryDetail; propertyId?: string }) {
+function useDetailText(detail: MarketplaceEntryDetail): DetailText {
+  const { t, i18n } = useTranslation();
+  const invoicerKey = `marketplace.card.invoicedBy.${detail.cost.invoicedBy}`;
+  const invoicer = t(i18n.exists(invoicerKey) ? invoicerKey : 'marketplace.card.invoicedBy.Unknown');
+  const cost = detail.cost.text || t(detail.kind === 'LicensedFunction' ? 'marketplace.detail.costLicensed' : 'marketplace.detail.costUnknown');
+  return {
+    what:
+      detail.kind === 'Tool'
+        ? `${t('marketplace.integrations.externalStatus', { name: detail.name })} ${t('marketplace.integrations.externalActions', { name: detail.name })}`
+        : detail.whatItDoes,
+    audience: detail.audience,
+    requirements: detail.activation.requirements.map((requirement) => requirement.text),
+    panelStep: detail.activation.needsOctoratePanel,
+    cost: detail.cost.invoicedBy === 'Unknown' ? cost : `${withoutStop(cost)} · ${invoicer}.`,
+    data: detail.dataShared,
+    deactivation: [detail.deactivation.text, detail.deactivation.guided ? t('marketplace.detail.deactivationGuided') : null].filter((line): line is string => !!line),
+    faq: detail.faq,
+  };
+}
+
+function CatalogEntry({ detail, propertyId }: { detail: MarketplaceEntryDetail; propertyId?: string }) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
+  const text = useDetailText(detail);
   const action = marketplaceAction(
     { kind: detail.kind, code: detail.code, status: detail.status, canActivate: detail.actions.canActivate },
     propertyId,
     marketplaceReturnTarget(location),
     detail.activation.type,
   );
-  if (action?.kind === 'manage' && location.pathname === MARKETPLACE_MINE_PATH) return null;
-
+  const alreadyThere = action?.kind === 'manage' && location.pathname === MARKETPLACE_MINE_PATH;
   const reasonKey = `marketplace.detail.reason.${detail.actions.reason}`;
-  const reason = t(detail.actions.reason && i18n.exists(reasonKey) ? reasonKey : 'marketplace.detail.reason.unknown');
+  const website = detail.kind === 'Partner' ? httpsUrlOrNull(detail.websiteUrl) : null;
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-4 py-3 md:px-6" data-testid="marketplace-entry-footer">
-      {action ? (
-        <Button asChild variant={action.kind === 'manage' ? 'outline' : 'default'}>
-          <Link to={action.to} data-testid="marketplace-entry-action">
-            {t(`marketplace.card.${marketplaceActionLabel(action, detail.kind, detail.activation.type)}`)}
-          </Link>
-        </Button>
-      ) : (
-        <p className="min-w-0 flex-1 text-sm text-foreground/80" data-testid="marketplace-entry-reason">
-          {reason}
+    <EntryPanel
+      title={detail.name}
+     
+      status={<MarketplaceStatusBadge status={detail.status} data-testid="marketplace-entry-detail-status" />}
+      action={
+        <>
+          {website ? (
+            <Button asChild variant="outline">
+              <a href={website} target="_blank" rel="noopener noreferrer" data-testid="marketplace-entry-site">
+                {t(`marketplace.card.${action ? 'openSite' : 'discoverSite'}`)}
+              </a>
+            </Button>
+          ) : null}
+          {action && !alreadyThere ? (
+            <Button asChild variant={action.kind === 'manage' ? 'outline' : 'default'}>
+              <Link to={action.to} data-testid="marketplace-entry-action">
+                {t(`marketplace.card.${marketplaceActionLabel(action, detail.kind, detail.activation.type)}`)}
+              </Link>
+            </Button>
+          ) : null}
+        </>
+      }
+    >
+      <DetailBody text={text} status={<MarketplaceStatusBadge status={detail.status} />} />
+      {action ? null : (
+        <p className="text-[13px] text-muted-foreground" data-testid="marketplace-entry-reason">
+          {t(detail.actions.reason && i18n.exists(reasonKey) ? reasonKey : 'marketplace.detail.reason.unknown')}
         </p>
       )}
+    </EntryPanel>
+  );
+}
+
+function NotAvailable() {
+  const { t } = useTranslation();
+  return (
+    <div role="status" className="space-y-1" data-testid="marketplace-entry-not-found">
+      <p className="font-semibold">{t('marketplace.detail.notFound')}</p>
+      <p className="text-[13px] text-foreground/75">{t('marketplace.detail.notFoundDescription')}</p>
     </div>
   );
 }
 
-function EntryPanelContent({ kind, code, propertyId, bodyRef }: { kind: string; code: string; propertyId?: string; bodyRef: RefObject<HTMLDivElement | null> }) {
+function CatalogPanel({ kind, code, propertyId }: { kind: string; code: string; propertyId?: string }) {
   const { t } = useTranslation();
   const entry = useMarketplaceEntry(kind, code, propertyId);
-
-  const detail = entry.data;
-  const notAvailable = !detail && entry.isError && getHttpStatus(entry.error) === 404;
+  if (entry.data) return <CatalogEntry detail={entry.data} propertyId={propertyId} />;
 
   return (
-    <>
-      <div className="shrink-0 px-4 pb-3 pr-16 md:pb-4 md:pl-6 md:pr-16 md:pt-6">
-        <DialogTitle className="break-words text-lg leading-snug">{detail?.name ?? t('marketplace.detail.fallbackTitle')}</DialogTitle>
-      </div>
-      <div
-        ref={bodyRef}
-        tabIndex={-1}
-        data-testid="marketplace-entry-drawer-body"
-        className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain break-words px-4 pb-6 outline-none md:px-6"
-      >
-        {detail ? (
-          <EntryDetail detail={detail} />
-        ) : notAvailable ? (
-          <div role="status" className="space-y-1 py-4" data-testid="marketplace-entry-not-found">
-            <p className="font-semibold">{t('marketplace.detail.notFound')}</p>
-            <p className="text-sm text-foreground/70">{t('marketplace.detail.notFoundDescription')}</p>
-          </div>
-        ) : entry.isError ? (
-          <ErrorState title={t('marketplace.detail.loadError')} error={entry.error} onRetry={() => void entry.refetch()} testId="marketplace-entry-error" />
-        ) : (
-          <SkeletonLine lines={5} label={t('marketplace.detail.loading')} />
-        )}
-      </div>
-      {detail ? <EntryFooter detail={detail} propertyId={propertyId} /> : null}
-    </>
+    <EntryPanel title={t('marketplace.detail.fallbackTitle')}>
+      {entry.isError && getHttpStatus(entry.error) === 404 ? (
+        <NotAvailable />
+      ) : entry.isError ? (
+        <MarketplaceProblem
+          testId="marketplace-entry-error"
+          title={t('marketplace.detail.loadError')}
+          action={<Button type="button" size="sm" variant="outline" onClick={() => void entry.refetch()}>{t('shared.errorState.retry')}</Button>}
+        />
+      ) : (
+        <SkeletonLine lines={5} label={t('marketplace.detail.loading')} />
+      )}
+    </EntryPanel>
   );
 }
 
-function EntryPanel({ kind, code, propertyId }: { kind: string; code: string; propertyId?: string }) {
+function BuiltInPanel({ code }: { code: string }) {
   const { t } = useTranslation();
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const integration = useIntegrations().find(({ id }) => id === code);
+  if (!integration) {
+    return (
+      <EntryPanel title={t('marketplace.detail.fallbackTitle')}>
+        <NotAvailable />
+      </EntryPanel>
+    );
+  }
+  const key = builtInKey(integration.id);
+  const status = builtInStatusOf(integration.status);
+  const start = status === 'NotActive';
 
   return (
-    <DialogPortal>
-      <DialogOverlay className="bg-black/50 md:bg-black/80" />
-      <DialogPrimitive.Content
-        data-detail-sheet=""
-        data-testid="marketplace-entry-drawer"
-        aria-describedby={undefined}
-        onOpenAutoFocus={(event) => {
-          rememberOpenerIfNone(focusedElement());
-          event.preventDefault();
-          bodyRef.current?.focus({ preventScroll: true });
+    <EntryPanel
+      title={t(`${key}.title`)}
+     
+      status={status ? <MarketplaceStatusBadge status={status} data-testid="marketplace-entry-detail-status" /> : null}
+      action={
+        <Button asChild variant={start ? 'default' : 'outline'}>
+          <Link to={integration.href} data-testid="marketplace-entry-action">
+            {t(start ? 'marketplace.card.activate' : 'marketplace.card.manage')}
+          </Link>
+        </Button>
+      }
+    >
+      <DetailBody
+        status={status ? <MarketplaceStatusBadge status={status} /> : null}
+        text={{
+          what: t(`${key}.what`),
+          audience: t(`${key}.audience`),
+          requirements: [t(`${key}.requirements`)],
+          cost: t(`${key}.costDetail`),
+          data: [t(`${key}.data`)],
+          deactivation: [t(`${key}.deactivation`)],
         }}
-        onCloseAutoFocus={(event) => {
-          const opener = takeOpener();
-          if (!opener) return;
-          event.preventDefault();
-          opener.focus();
-        }}
-        className="fixed z-50 flex flex-col bg-background text-foreground shadow-lg outline-none max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[92dvh] max-md:rounded-t-2xl max-md:border-t max-md:pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-0 md:w-full md:max-w-xl md:border-l md:data-[state=open]:animate-in md:data-[state=open]:slide-in-from-right md:data-[state=open]:duration-300 md:data-[state=closed]:animate-out md:data-[state=closed]:slide-out-to-right md:data-[state=closed]:duration-200"
-      >
-        <SheetHandle className="md:hidden" onClose={() => closeRef.current?.click()} />
-        <EntryPanelContent kind={kind} code={code} propertyId={propertyId} bodyRef={bodyRef} />
-        <DialogPrimitive.Close
-          ref={closeRef}
-          className="absolute right-2 top-1.5 flex size-11 items-center justify-center rounded-full opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:right-3 md:top-3"
-        >
-          <X className="size-4" aria-hidden="true" />
-          <span className="sr-only">{t('shared.close')}</span>
-        </DialogPrimitive.Close>
-      </DialogPrimitive.Content>
-    </DialogPortal>
+      />
+    </EntryPanel>
   );
 }
 
@@ -265,13 +281,12 @@ export function MarketplaceEntryDrawer() {
     );
 
   return (
-    <Dialog
-      open={requested !== null}
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}
-    >
-      {shown ? <EntryPanel key={`${shown.kind}:${shown.code}`} {...shown} /> : null}
-    </Dialog>
+    <EntrySheet open={requested !== null} onClose={close} testId="marketplace-entry-drawer">
+      {shown?.kind === BUILT_IN_KIND ? (
+        <BuiltInPanel key={shown.code} code={shown.code} />
+      ) : shown ? (
+        <CatalogPanel key={`${shown.kind}:${shown.code}`} {...shown} />
+      ) : null}
+    </EntrySheet>
   );
 }

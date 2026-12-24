@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { PHONE_QUERY } from '@/hooks/use-media-query';
 import type { SupplierPicker } from '@/types/service-request';
 import { SupplierGrid } from '../components/supplier-grid';
 
@@ -42,10 +43,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('Marketplace: «Richiedi un preventivo»', () => {
-  it('keeps the card as one button with the flag off', () => {
+  it('shows only the sheet with the flag off', () => {
     renderGrid(false);
     const card = screen.getByTestId('marketplace-supplier-sup-1');
-    expect(card).toHaveAttribute('role', 'button');
+    expect(within(card).getByRole('button', { name: 'Vedi la scheda' })).toBeInTheDocument();
     expect(screen.queryByTestId('marketplace-request-quote')).not.toBeInTheDocument();
   });
 
@@ -76,5 +77,37 @@ describe('Marketplace: «Richiedi un preventivo»', () => {
     }));
     const sent = await screen.findByTestId('quote-request-sent');
     expect(within(sent).getByRole('link', { name: 'Apri Interventi' })).toHaveAttribute('href', '/app/short-rent/interventions/r1');
+  });
+
+  it('keeps the answers when the request is not sent, and «Riprova» sends it again', async () => {
+    createServiceRequest.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ id: 'r1', kind: 'Quote' });
+    renderGrid(true, '/app/short-rent/marketplace?propertyId=p2');
+    fireEvent.click(screen.getByTestId('marketplace-request-quote'));
+    const panel = await screen.findByTestId('quote-request-form');
+    fireEvent.change(within(panel).getByTestId('quote-request-notes'), { target: { value: 'Perdita sotto il lavello' } });
+    fireEvent.click(within(panel).getByTestId('quote-request-send'));
+
+    expect(await within(panel).findByRole('alert')).toHaveTextContent('Impossibile inviare la richiesta.');
+    expect(within(panel).getByTestId('quote-request-notes')).toHaveValue('Perdita sotto il lavello');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Riprova' }));
+    expect(await screen.findByTestId('quote-request-sent')).toBeInTheDocument();
+    expect(createServiceRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it('says on a phone that the request was sent, with the name of the supplier who answers', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ ...original(query), matches: query === PHONE_QUERY })) as typeof window.matchMedia;
+    try {
+      createServiceRequest.mockResolvedValue({ id: 'r1', kind: 'Quote' });
+      renderGrid(true, '/app/short-rent/marketplace?propertyId=p2');
+      fireEvent.click(screen.getByTestId('marketplace-request-quote'));
+      fireEvent.change(await screen.findByTestId('quote-request-notes'), { target: { value: 'Perdita sotto il lavello' } });
+      fireEvent.click(screen.getByTestId('quote-request-send'));
+
+      const sent = await screen.findByTestId('quote-request-sent');
+      expect(within(sent).getByRole('status')).toHaveTextContent('Richiesta inviataQuando Idraulica Bellagio Test risponde, trovi il preventivo in Interventi.');
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });

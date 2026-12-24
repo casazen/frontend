@@ -78,19 +78,31 @@ describe('SubscriptionAddonsGroup', () => {
     vi.clearAllMocks();
   });
 
+  it('opens the details of the channel manager module, and says «Attiva» on every module that can be bought', async () => {
+    renderGroup();
+
+    expect(await screen.findByTestId('marketplace-addon-revenue-action')).toHaveTextContent(/^Attiva$/);
+    expect(screen.queryByTestId('marketplace-addon-revenue-details')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dettagli di Channel manager' }));
+
+    const panel = await screen.findByRole('dialog', { name: 'Channel manager' });
+    expect(panel).toHaveTextContent('15,00');
+    expect(within(panel).getByRole('button', { name: 'Attiva Channel manager' })).toBeInTheDocument();
+  });
+
   it('shows what each add-on costs on top of the subscription, what the plan includes and why one cannot be added', async () => {
     renderGroup();
 
     const revenue = await screen.findByTestId('marketplace-addon-revenue');
     expect(within(revenue).getByTestId('marketplace-addon-revenue-price')).toHaveTextContent('29,00');
-    expect(within(revenue).getByText('Per tutta l\'organizzazione')).toBeInTheDocument();
+    expect(revenue).toHaveTextContent('Per tutta l\'organizzazione');
 
     const channels = screen.getByTestId('marketplace-addon-channels-price');
     expect(channels).toHaveTextContent('15,00');
     expect(channels).toHaveTextContent('4,00');
     expect(channels).toHaveTextContent('per ogni immobile');
 
-    expect(screen.getByTestId('marketplace-addon-direct-booking-price')).toHaveTextContent('Incluso nel tuo piano');
+    expect(screen.getByTestId('marketplace-addon-direct-booking-price')).toHaveTextContent('incluso nel tuo piano');
     expect(screen.getByTestId('marketplace-addon-direct-booking-action')).toHaveTextContent('Attiva');
     expect(screen.getByTestId('marketplace-addon-crm-status')).toHaveTextContent('Attivo');
     expect(screen.queryByTestId('marketplace-addon-crm-action')).toBeNull();
@@ -117,7 +129,7 @@ describe('SubscriptionAddonsGroup', () => {
     expect(await screen.findByText(i18n.t('commercial.addonProcessing'))).toBeInTheDocument();
     expect(toast.success).not.toHaveBeenCalled();
     api.getSubscription.mockResolvedValue({ planTier: 'Pro', status: 'active', billablePropertyCount: 3, enabledAddons: ['crm', 'channels'] });
-    await waitFor(() => expect(toast.success).toHaveBeenCalled(), { timeout: 5000 });
+    expect(await screen.findByTestId('marketplace-addon-done', {}, { timeout: 5000 })).toHaveTextContent('è attivo');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByTestId('marketplace-addon-channels-status')).toHaveTextContent('Attivo');
   });
@@ -242,7 +254,7 @@ describe('SubscriptionAddonsGroup', () => {
     expect(await screen.findByText(i18n.t('commercial.addonProcessing'))).toBeInTheDocument();
     expect(toast.success).not.toHaveBeenCalled();
     api.getSubscription.mockResolvedValue({ planTier: 'Starter', commercialCatalog: 4, status: 'active', enabledAddons: ['sdi'], vatCount: 2 });
-    await waitFor(() => expect(toast.success).toHaveBeenCalled(), { timeout: 5000 });
+    expect(await screen.findByTestId('marketplace-addon-done', {}, { timeout: 5000 })).toHaveTextContent('è attivo');
     owner.unmount();
 
     api.getSubscription.mockClear();

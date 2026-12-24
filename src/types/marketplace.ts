@@ -47,6 +47,8 @@ export interface MarketplaceCatalogEntry {
    */
   connectByPropertyId?: boolean;
   requiresCredentials?: boolean;
+  /** The portals the channel manager itself marks as preferred. */
+  recommended?: boolean;
 }
 
 export interface MarketplaceCatalogGroup {
@@ -99,6 +101,7 @@ export interface MarketplaceEntryDetail {
     canActivate: boolean;
     reason: string | null;
   };
+  websiteUrl?: string | null;
 }
 
 export interface MarketplaceIntegrationProperty {

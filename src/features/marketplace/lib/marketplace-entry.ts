@@ -1,4 +1,5 @@
 import { currentReturnTo } from '@/lib/auth-return-to';
+import { initialsOf } from '@/lib/monogram';
 import type { MarketplaceCardStatus, MarketplaceCatalogGroup, MarketplaceCatalogResponse, MarketplaceGroupId } from '@/types';
 import {
   MARKETPLACE_ENTRY_PARAM,
@@ -29,7 +30,6 @@ export interface MarketplaceCardAction {
 export function marketplaceActionLabel(action: MarketplaceCardAction, entryKind: string, activationType?: string) {
   if (action.kind !== 'activate') return action.kind;
   if (activationType === 'licenseRequest' || (!activationType && entryKind === 'LicensedFunction')) return 'prepareRequest';
-  if (activationType === 'partnerSite' || (!activationType && entryKind === 'Partner')) return 'openSite';
   return 'activate';
 }
 
@@ -109,4 +109,10 @@ export function httpsUrlOrNull(value: string | null | undefined): string | null 
   }
 }
 
-export { initialsOf } from '@/lib/monogram';
+/** The two letters of a tile: the initials of two words, or how a single word starts. */
+export function tileInitials(name: string): string {
+  const initials = initialsOf(name);
+  if (Array.from(initials).length > 1) return initials.charAt(0) + initials.slice(1).toLocaleLowerCase();
+  const letters = Array.from(name.trim()).slice(0, 2).join('');
+  return letters.charAt(0).toLocaleUpperCase() + letters.slice(1) || '?';
+}

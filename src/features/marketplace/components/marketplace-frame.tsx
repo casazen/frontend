@@ -1,44 +1,70 @@
-import { useContext } from 'react';
+import { useContext, useEffect, type ReactNode } from 'react';
+import { ChevronRight, Plus, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageCrumbs } from '@/components/layout/page-crumbs';
+import { PageHeaderPrimary } from '@/components/layout/page-header-actions';
+import { Button } from '@/components/ui/button';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { INTERVENTIONS_PATH, REQUEST_INTERVENTION_PATH } from '@/features/service-requests/interventions/paths';
-import { Store } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
+import { usePageTitle } from '@/hooks/use-page-title';
 import type { PageCrumb } from '@/lib/page-crumbs';
+import { useUiStore } from '@/store/ui-store';
 import { MarketplaceTabs, type MarketplaceSection } from './marketplace-tabs';
 
 interface MarketplaceFrameProps {
   section: MarketplaceSection;
-  compact?: boolean;
   title: string;
+  phoneTitle?: string;
   description?: string;
   crumbs?: PageCrumb[];
-  toolbar?: ReactNode;
+  /** «Interventi» and «Richiedi un intervento», where the page is about the suppliers. */
+  requests?: boolean;
   children: ReactNode;
 }
 
-export function MarketplaceFrame({ section, compact, title, description, crumbs, toolbar, children }: MarketplaceFrameProps) {
+export function MarketplaceFrame({ section, title, phoneTitle, description, crumbs, requests = false, children }: MarketplaceFrameProps) {
   const { t } = useTranslation();
-  const workspace = useContext(WorkspaceContext);
-  const permissions = workspace?.hasPermission;
+  const can = useContext(WorkspaceContext)?.hasPermission;
+  const setPhoneTitle = useUiStore((state) => state.setPhoneTitle);
+  const onPhone = phoneTitle ?? t('marketplace.title');
+  usePageTitle(title);
+  useEffect(() => {
+    setPhoneTitle(onPhone);
+    return () => setPhoneTitle(null);
+  }, [onPhone, setPhoneTitle]);
+
+  const canRead = requests && can?.('short-rent', 'property.read');
+  const canRequest = requests && can?.('short-rent', 'servicerequest.write');
   return (
-    <div className={compact ? 'min-w-0 space-y-3' : 'min-w-0 space-y-4'} data-testid="marketplace-page">
-      <ServicePageHeader icon={Store} title={title} description={description} crumbs={crumbs}
-        action={permissions?.('short-rent', 'property.read') && (
-          <div className="flex flex-wrap items-center gap-x-4 text-sm font-medium text-primary-text">
-            <Link className="inline-flex min-h-11 items-center hover:underline" to={INTERVENTIONS_PATH}>{t('interventions.title')}</Link>
-            {permissions('short-rent', 'servicerequest.write') && <Link className="inline-flex min-h-11 items-center hover:underline" to={REQUEST_INTERVENTION_PATH}>{t('interventions.request')}</Link>}
+    <div className="min-w-0 space-y-2.5 md:space-y-5" data-testid="marketplace-page">
+      <div className="flex flex-wrap items-end gap-3" data-testid="page-header">
+        <div className="min-w-0 flex-1 max-md:sr-only">
+          {crumbs ? <div className="mb-1"><PageCrumbs items={crumbs} /></div> : null}
+          <h1 className="workspace-title">{title}</h1>
+          {description ? <p className="mt-1.5 max-w-[90ch] text-[15px] text-foreground/75">{description}</p> : null}
+        </div>
+        {canRead || canRequest ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {canRead ? (
+              <Button asChild variant="outline" className="max-md:hidden">
+                <Link to={INTERVENTIONS_PATH}>
+                  <Wrench aria-hidden="true" className="size-4" />
+                  {t('interventions.title')}
+                </Link>
+              </Button>
+            ) : null}
+            {canRequest ? <PageHeaderPrimary action={{ label: t('interventions.request'), icon: Plus, to: REQUEST_INTERVENTION_PATH }} mode="bar" /> : null}
           </div>
-        )}
-      />
-      <div className={compact
-        ? 'grid min-w-0 gap-2 sm:grid-cols-[minmax(12rem,1fr)_minmax(16rem,1fr)] sm:items-center'
-        : 'grid min-w-0 gap-3 border-y py-2 lg:grid-cols-[minmax(12rem,1fr)_minmax(16rem,1fr)] lg:items-center'}>
-        <MarketplaceTabs section={section} />
-        {toolbar ? <div className="min-w-0">{toolbar}</div> : null}
+        ) : null}
       </div>
+      <MarketplaceTabs section={section} select={requests} />
+      {canRead ? (
+        <Link to={INTERVENTIONS_PATH} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-primary-text md:hidden">
+          {t('interventions.title')}
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </Link>
+      ) : null}
       {children}
     </div>
   );

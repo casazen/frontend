@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Clock } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { delegationKey } from '@/queries/use-fiscal-delegation';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { CHECKOUT_CONFIRM_POLL_MS, CHECKOUT_CONFIRM_TIMEOUT_MS, isPaidStatus } from '@/features/billing/billing-utils';
 import { ENTITLEMENT_QUERY_KEY } from '@/queries/use-users';
@@ -16,7 +16,9 @@ import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes'
 import { ORG_ADDONS_QUERY_KEY, useBillingPlans, useBillingSubscription, useOrgAddons } from '@/queries/use-billing';
 import type { BillingSubscription } from '@/types';
 import { MarketplaceCards, MarketplaceGroup, MarketplaceGroupError } from '../components/marketplace-group';
+import { MarketplaceNotice } from '../components/marketplace-notice';
 import { AddonCard } from './addon-card';
+import { AddonLabel } from './addon-label';
 import { AddonPurchaseDialog } from './addon-purchase-dialog';
 import { AddonTopUps } from './addon-top-ups';
 
@@ -39,6 +41,7 @@ export function SubscriptionAddonsGroup() {
   const [pending, setPending] = useState<{ code: string; vatCount?: number }>();
   const pendingCode = pending?.code;
   const [timedOut, setTimedOut] = useState(false);
+  const [doneCode, setDoneCode] = useState<string>();
   const plans = useBillingPlans();
   const mayManage = isOrgBillingAdmin(contexts);
   const subscription = useBillingSubscription({
@@ -70,25 +73,27 @@ export function SubscriptionAddonsGroup() {
     if (pendingCode === 'fiscal' || pendingCode === 'sdi') {
       void client.invalidateQueries({ queryKey: delegationKey(false) });
     }
-    toast.success(t('marketplace.addons.dialog.done', { name: t(`commercial.addons.${pendingCode}.title`) }));
     void Promise.all([
       client.invalidateQueries({ queryKey: ME_QUERY_KEY }),
       client.invalidateQueries({ queryKey: ORG_ADDONS_QUERY_KEY }),
       client.invalidateQueries({ queryKey: ENTITLEMENT_QUERY_KEY }),
-    ]).then(() => setPending(current => current?.code === pendingCode ? undefined : current));
-  }, [activated, pendingCode, t, client]);
+    ]).then(() => {
+      setDoneCode(pendingCode);
+      setPending(current => current?.code === pendingCode ? undefined : current);
+    });
+  }, [activated, pendingCode, client]);
 
   if (addons.data?.length === 0) return null;
 
   return (
     <MarketplaceGroup id="subscriptionAddons">
       {addons.isPending ? (
-        <SkeletonLine lines={2} label={t('marketplace.addons.loading')} className="pt-2" />
+        <SkeletonLine lines={2} label={t('marketplace.addons.loading')} />
       ) : !offers ? (
         <MarketplaceGroupError onRetry={() => void addons.refetch()} />
       ) : (
-        <>
-        {mayManage ? <h3 className="pt-2 font-semibold">{t('marketplace.addons.modulesTitle')}</h3> : null}
+        <div role="group" aria-labelledby="marketplace-modules" className="space-y-2.5">
+          <AddonLabel id="marketplace-modules">{t('marketplace.addons.modulesTitle')}</AddonLabel>
         <MarketplaceCards>
           {offers.map((addon) => (
             <AddonCard key={addon.code} addon={addon} mayBuy={mayManage} planPath={billingPath}
@@ -99,16 +104,33 @@ export function SubscriptionAddonsGroup() {
               onChoose={offer => setChosenCode(offer.code)} />
           ))}
         </MarketplaceCards>
-        </>
+        </div>
       )}
       {mayManage && offers ? (
         <AddonTopUps ai={module(AI_CODES)} sdi={module(['sdi'])} quotaBased={base31} returnPath={toBillingReturnPath(billingPath ?? '')} />
       ) : null}
-      {pendingCode && !activated && <p role="status">{t(timedOut ? 'commercial.addonDelayed' : 'commercial.addonProcessing')}</p>}
-      {pendingCode && timedOut && !activated && <Button variant="outline" onClick={() => {
-        setTimedOut(false);
-        void subscription.refetch();
-      }}>{t('commercial.checkPayment')}</Button>}
+      {pendingCode && !activated ? (
+        <MarketplaceNotice
+          tone={timedOut ? 'warning' : 'info'}
+          icon={timedOut ? undefined : Clock}
+          role="status"
+          testId="marketplace-addon-payment"
+          action={timedOut ? (
+            <Button type="button" variant="outline" size="sm" onClick={() => {
+              setTimedOut(false);
+              void subscription.refetch();
+            }}>{t('commercial.checkPayment')}</Button>
+          ) : null}
+        >
+          {t(timedOut ? 'marketplace.addons.paymentPending' : 'commercial.addonProcessing')}
+        </MarketplaceNotice>
+      ) : null}
+      {doneCode && !pendingCode ? (
+        <MarketplaceNotice tone="success" role="status" testId="marketplace-addon-done">
+          {t('marketplace.addons.dialog.done', { name: t(`commercial.addons.${doneCode}.title`) })}
+        </MarketplaceNotice>
+      ) : null}
+      {offers ? <p className="text-xs text-muted-foreground max-md:sr-only" data-testid="marketplace-addons-billing-note">{t('marketplace.addons.billingNote')}</p> : null}
       {chosen && subscription.data && !goToPlan ? (
         <AddonPurchaseDialog
           key={chosen.code}
@@ -118,7 +140,7 @@ export function SubscriptionAddonsGroup() {
           pricesIncludeVat={pricesIncludeVat}
           refreshing={addons.isFetching || subscription.isFetching}
           vatBased={base31 && chosen.code === 'sdi'}
-          onProcessing={(code, vatCount) => { setTimedOut(false); setPending({ code, vatCount }); }}
+          onProcessing={(code, vatCount) => { setTimedOut(false); setDoneCode(undefined); setPending({ code, vatCount }); }}
           onClose={() => setChosenCode(undefined)}
         />
       ) : null}
