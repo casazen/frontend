@@ -4,7 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Clock, ExternalLink, Lock, MessageSquare, Phone } from 'lucide-react';
 import { answerServiceRequestQuote } from '@/api/service-requests.api';
-import { DeskLines, DeskNotice, DeskQuote, DeskSection, type DeskLine } from '@/components/shared/desk/desk';
+import { DeskLines, DeskNotice, DeskSection, type DeskLine } from '@/components/shared/desk/desk';
 import { MoneySplit } from '@/components/shared/money-split';
 import { Button } from '@/components/ui/button';
 import { heldMoneyParts } from '@/lib/service-money-split';
@@ -22,9 +22,10 @@ import { useHostGuarantee } from '../guarantee/use-host-guarantee';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { AddRequestPhotos } from '../lib/add-request-photos';
-import { DeskPhotos, RequestPhotosSection } from '../lib/request-photos';
+import { RequestPhotosSection } from '../lib/request-photos';
 import { noPropertyLabel } from '../lib/place';
-import { checklistLabel, workProofStatus } from '../lib/work-proof';
+import { hasWorkProof } from '../lib/work-proof';
+import { WorkProofReview } from '../lib/work-proof-review';
 import { cancellationReasonText, historyEvents, isTrustedPrice, supplierRef } from '../long-rent/long-rent-request-model';
 import { awaitingStripe, needsAuthorization } from '../prepayment';
 import { closedWithRefund } from '../refund-closure';
@@ -179,7 +180,7 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
           : { tone: 'info', title: t('longRentRequests.next.pay.received'), body: t('longRentRequests.next.pay.follow') };
       case 'toPay':
         return kind === 'markPaid'
-          ? { tone: 'warning', title: t('longRentRequests.next.pay.title'), body: price ? t('longRentRequests.next.pay.bodyManual', { amount: price }) : t('longRentRequests.next.pay.bodyManualNoAmount') }
+          ? { tone: 'warning', title: t('longRentRequests.next.pay.titleManual'), body: price ? t('longRentRequests.next.pay.bodyManual', { amount: price }) : t('longRentRequests.next.pay.bodyManualNoAmount') }
           : { tone: 'warning', title: t(`${key}.toPay.title`), body: price ? t('longRentRequests.next.pay.bodyOnline', { amount: price }) : t('longRentRequests.next.pay.bodyOnlineNoAmount'), then: t(`${key}.toPay.then`) };
       case 'completed':
         return { tone: 'info', title: t('longRentRequests.next.pay.received'), body: t('longRentRequests.next.pay.follow') };
@@ -275,9 +276,8 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
 
   const parts = payment?.heldByCasaZen ? heldMoneyParts({ ...payment, refundedCents: guarantee.netRefundCents }, 'host', t) : null;
   const history = payment?.stripeHistory;
-  const proof = workProofStatus(request);
-  const workPhotos = request.workPhotos ?? [];
-  const showProof = Boolean(proof?.done || workPhotos.length);
+  const beforePaying = state === 'toPay' || state === 'amount';
+  const toReview = beforePaying || state === 'toCheck';
   const hasMoneyStory = parts !== null;
   const net = request.quote?.totalCents ?? request.price?.amountCents;
   // A payment made before today's rate has another total: its parts cannot be worked out from the price.
@@ -316,26 +316,9 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
   const place = [whenLine(request, language) ?? t('interventions.list.noTime'), where, urgency].filter(Boolean).join(' · ');
 
   const complaint = problem ? <HostComplaint request={request} guarantee={guarantee} money={money} canAct={canRequest && !over} /> : null;
-  const proofSection = showProof ? (
-        <DeskSection title={t(`${key}.proof`)} testId="intervention-work-proof">
-          {proof ? <p className="text-sm">{t(proof.openItems.length === 0 ? 'requestDesk.listDone' : 'requestDesk.listPartly', { done: proof.done, total: proof.items.length })}</p> : null}
-          {proof && !hasMoneyStory ? (
-            <ul className="list-disc space-y-0.5 ps-5 text-sm">
-              {proof.items.map((item) => (
-                <li key={item.id}>
-                  {checklistLabel(item, t)}
-                  {item.done && item.doneAt ? <span className="text-muted-foreground"> · {t(`${key}.doneAt`, { time: deskTime(item.doneAt, language) })}</span> : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <DeskPhotos
-            photos={workPhotos.map((photo) => ({ id: photo.id, url: photo.url, caption: t(photo.phase === 'Before' ? 'requestDesk.before' : 'requestDesk.after') }))}
-            title={t('interventions.photos.title')}
-            description={title}
-            testId="intervention-photos"
-          />
-          {request.completionNotes?.trim() ? <DeskQuote>{request.completionNotes.trim()}</DeskQuote> : null}
+  const proofSection = toReview || hasWorkProof(request) ? (
+        <DeskSection title={t(beforePaying ? 'workProof.checkBeforePaying' : `${key}.proof`)} testId="intervention-work-proof">
+          <WorkProofReview request={request} showItems={!hasMoneyStory} testId="intervention-photos" />
         </DeskSection>
       ) : null;
 
@@ -346,6 +329,8 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
       </DeskNotice>
       {stripeWorking ? <p role="status" className="text-sm text-info-foreground">{t('interventions.pay.processing')}</p> : null}
       {answer.isError ? <p role="alert" className="text-sm text-danger-foreground">{getProblemMessage(answer.error, t) ?? t('serviceRequest.actionFailed')}</p> : null}
+
+      {beforePaying ? proofSection : null}
 
       {stay && !hasMoneyStory ? (
         <p className="text-sm" data-testid="intervention-stay-line">
@@ -389,7 +374,7 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
       {history && payment && !problemOpen ? <StripeHistory history={history} payment={payment} requestId={request.id} context="short-rent" money={money} /> : null}
 
       {problemOpen ? null : complaint}
-      {state === 'toCheck' || problemOpen ? null : proofSection}
+      {toReview || problemOpen ? null : proofSection}
 
       <InterventionRatingSection request={request} canRate={canRequest} />
 

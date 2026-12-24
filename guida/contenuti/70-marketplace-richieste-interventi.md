@@ -124,7 +124,7 @@ In cima alla pagina di un intervento c'è un solo riquadro evidenziato, «Prossi
 - **Il fornitore propone un altro orario**: «Accetta l'orario» oppure «Rifiuta». Se rifiuti, la richiesta resta in attesa di un'altra risposta.
 - **Intervento confermato** o **Il fornitore è al lavoro**: non devi fare nulla; se c'è un numero di telefono puoi usare «Chiama il fornitore».
 - **Conferma l'importo finale**: il fornitore ha chiesto molto più del preventivo (vedi sotto).
-- **Lavoro fatto: resta il pagamento**: «Paga» (con la carta, dentro CasaZen) oppure «Segna come pagato».
+- **Paga il servizio** (con la carta, dentro CasaZen) oppure **Controlla il lavoro, poi paga il fornitore** (fuori da CasaZen, con «Segna come pagato»). Subito sotto, «Controlla il lavoro prima di pagare» mostra lista, foto e resoconto del fornitore, anche se è un tuo fornitore fidato.
 - **Il fornitore non è disponibile** (rifiuto): «Invia a un altro fornitore», con i dati già compilati.
 - **Intervento annullato** (da te, dal fornitore o da CasaZen «in automatico»): «Richiedi di nuovo».
 - **Intervento concluso e pagato**: «Richiedi di nuovo» con un tocco.
@@ -421,9 +421,9 @@ Serve poter modificare gli immobili. Un pagamento andato a buon fine non si riti
 
 ### Segnare un intervento come pagato
 **Ti serve:** un lavoro in stato «Completato», il permesso di richiedere interventi e di aver già pagato il fornitore fuori da CasaZen. L'operazione non si annulla.
-1. Paga il fornitore come vi siete accordati (contanti, bonifico…).
-2. Apri l'intervento e premi «Segna come pagato».
-3. Nella finestra leggi: «CasaZen non effettua il pagamento: questo segna solo che l'hai già fatto» e «L'operazione non si può annullare e il fornitore riceverà una notifica».
+1. Apri l'intervento e guarda «Controlla il lavoro prima di pagare»: le voci fatte e non fatte con l'orario, le foto Prima e Dopo, il resoconto. Se leggi «Nessuna prova del lavoro», il fornitore non ha lasciato né lista né foto: chiedigli conto del lavoro.
+2. Paga il fornitore come vi siete accordati (contanti, bonifico…) e premi «Segna come pagato».
+3. Spunta «Ho controllato il lavoro del fornitore» (oppure «Pago anche senza prove del lavoro»): senza la casella il pulsante resta spento. Nella finestra leggi anche: «CasaZen non effettua il pagamento: questo segna solo che l'hai già fatto» e «L'operazione non si può annullare e il fornitore riceverà una notifica».
 4. Premi «Sì, ho pagato». Compare «Segnato come pagato».
 
 Può farlo anche un collaboratore che può richiedere interventi.
