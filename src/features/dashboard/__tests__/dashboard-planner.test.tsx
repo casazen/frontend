@@ -386,18 +386,17 @@ describe('Cruscotto with dashboardPlanner', () => {
       expect(screen.getByTestId('today-progress')).toHaveTextContent(/3 di \d+ fatte oggi · Più 2 fatte da CasaZen/);
     });
 
-    it('opens the automation of the card already filled in, and the details of the work', async () => {
+    it('opens the automation of the card already filled in, and the work itself in one tap', async () => {
       renderHome(CARDS);
       const cleaning = await waitFor(() => {
         const card = screen.getAllByTestId('home-work-item').find((candidate) => candidate.textContent?.includes('Nessuno pulisce'));
         expect(card).toBeDefined();
         return card!;
       });
-      expect(within(cleaning).getByTestId('home-work-cleaning-assign')).toBeInTheDocument();
       fireEvent.click(within(cleaning).getByTestId('card-automate'));
       expect(useAutomationStore.getState().request).toMatchObject({ kind: 'cleaning', propertyId: 'p1' });
-      fireEvent.click(within(cleaning).getByTestId('home-work-details'));
-      expect(await screen.findByTestId('home-work-context')).toBeInTheDocument();
+      fireEvent.click(within(cleaning).getByTestId('home-work-open'));
+      expect(await screen.findByTestId('today-panel')).toHaveAttribute('data-panel', 'cleaning-assign');
     });
 
     it('says the day is done and offers what comes next', async () => {
