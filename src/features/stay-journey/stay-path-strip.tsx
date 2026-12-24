@@ -13,21 +13,21 @@ interface StayPathStripProps {
   selected?: StayStepKey | null;
   onOpenStep: (step: StayStepKey) => void;
   arrivesToday?: boolean;
-  /** The steps one under the other, for a panel as wide as a phone. */
-  asList?: boolean;
+  /** Every step in sight as an icon with its short name, for a panel that writes the details underneath. */
+  dense?: boolean;
 }
 
 /**
  * The stay as one line under the booking header: the steps as points, one sentence on who must act and one button.
  * «n da decidere» opens the same panel as Da fare; nothing is stacked as a banner.
  */
-export function StayPathStrip({ bookingId, selected, onOpenStep, arrivesToday, asList }: StayPathStripProps) {
+export function StayPathStrip({ bookingId, selected, onOpenStep, arrivesToday, dense }: StayPathStripProps) {
   const journey = useStayJourney(bookingId);
   if (!journey.data || journey.data.steps.length === 0) return null;
-  return <StayPathStripView journey={journey.data} selected={selected} onOpenStep={onOpenStep} arrivesToday={arrivesToday} asList={asList} />;
+  return <StayPathStripView journey={journey.data} selected={selected} onOpenStep={onOpenStep} arrivesToday={arrivesToday} dense={dense} />;
 }
 
-export function StayPathStripView({ journey, selected, onOpenStep, arrivesToday = false, asList = false }: { journey: StayJourney } & Omit<StayPathStripProps, 'bookingId'>) {
+export function StayPathStripView({ journey, selected, onOpenStep, arrivesToday = false, dense = false }: { journey: StayJourney } & Omit<StayPathStripProps, 'bookingId'>) {
   const { t, i18n } = useTranslation();
   const next = journey.nextAction;
   const nextStep = next ? journey.steps.find((step) => step.key === next.step) : undefined;
@@ -56,14 +56,14 @@ export function StayPathStripView({ journey, selected, onOpenStep, arrivesToday 
       <div className="flex min-w-0 flex-col gap-2 @4xl:flex-row @4xl:items-center @4xl:gap-3.5 @4xl:rounded-xl @4xl:border @4xl:bg-card @4xl:px-3 @4xl:py-1.5">
         <p aria-hidden="true" className="flex items-baseline justify-between gap-3 text-sm font-semibold @4xl:hidden">
           {t('stayJourney.strip.title')}
-          {asList ? null : <span className="text-xs font-normal text-muted-foreground">{t('stayJourney.strip.scroll', { count: journey.steps.length })}</span>}
+          {dense ? null : <span className="text-xs font-normal text-muted-foreground">{t('stayJourney.strip.scroll', { count: journey.steps.length })}</span>}
         </p>
         {journey.arrivalBlocked && (
           <p aria-hidden="true" className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-danger-foreground @4xl:hidden">
             <Lock className="size-3.5 shrink-0" />{t(`stayJourney.strip.blockedBy.${journey.blockedReason === 'identity' || journey.blockedReason === 'checkin' ? journey.blockedReason : 'other'}`)}{arrivesToday ? t('stayJourney.strip.arrivesToday') : ''}
           </p>
         )}
-        {asList ? <StepList steps={journey.steps} onOpenStep={onOpenStep} /> : (
+        {dense ? <StepRow steps={journey.steps} onOpenStep={onOpenStep} /> : (
         <ol className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:thin] @4xl:mx-0 @4xl:shrink-0 @4xl:gap-0 @4xl:overflow-visible @4xl:px-0" aria-label={t('stayJourney.strip.steps')}>
           {journey.steps.map((step, index) => {
             const point = POINT_LOOK[step.state];
@@ -97,7 +97,7 @@ export function StayPathStripView({ journey, selected, onOpenStep, arrivesToday 
                       {shortLabel(step, t)}
                     </span>
                     {step.text && (
-                      <span aria-hidden="true" className={cn('max-w-[11rem] truncate text-xs text-foreground/70 @4xl:hidden', step.state === 'YourTurn' && ['font-semibold', journey.arrivalBlocked ? 'text-danger-foreground' : 'text-primary-text'])}>{step.state === 'YourTurn' ? t(actorKey('Host')) : step.text}</span>
+                      <span aria-hidden="true" className={cn('max-w-[11rem] truncate text-xs text-foreground/70 @4xl:hidden', step.state === 'YourTurn' && ['font-semibold', journey.arrivalBlocked ? 'text-danger-foreground' : 'text-primary-text'])}>{step.state === 'YourTurn' ? t(actorKey('Host')) : (step.shortText ?? step.text)}</span>
                     )}
                   </span>
                 </button>
@@ -136,7 +136,7 @@ export function StayPathStripView({ journey, selected, onOpenStep, arrivesToday 
             ) : (
               <span className="text-muted-foreground">{t('stayJourney.strip.nothingToDo')}</span>
             )}
-            {later && (
+            {later && !dense && (
               <span className="mt-0.5 block text-xs text-muted-foreground" data-testid="stay-path-then">
                 {later}
               </span>
@@ -163,25 +163,30 @@ export function StayPathStripView({ journey, selected, onOpenStep, arrivesToday 
   );
 }
 
-function StepList({ steps, onOpenStep }: { steps: readonly StayJourneyStep[]; onOpenStep: (step: StayStepKey) => void }) {
+function StepRow({ steps, onOpenStep }: { steps: readonly StayJourneyStep[]; onOpenStep: (step: StayStepKey) => void }) {
   const { t } = useTranslation();
   return (
-    <ol className="flex flex-col" aria-label={t('stayJourney.strip.steps')}>
-      {steps.map((step) => (
-        <li key={step.key}>
-          <button
-            type="button"
-            onClick={() => onOpenStep(step.key)}
-            aria-label={t('stayJourney.strip.stepLabel', { step: step.label, state: t(`stayJourney.state.${step.state}`), text: step.text })}
-            className={cn('flex min-h-11 w-full items-center gap-3 text-start text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', step.state === 'YourTurn' && 'font-semibold text-destructive')}
-            data-testid={`stay-step-${step.key}`}
-            data-state={step.state}
-          >
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-(--stone-400)" />
-            <span className="min-w-0 break-words">{step.state === 'YourTurn' ? `${step.label}: ${step.text}` : `${step.label} ${step.text}`}</span>
-          </button>
-        </li>
-      ))}
+    <ol className="flex min-w-0 flex-wrap @md:flex-nowrap" aria-label={t('stayJourney.strip.steps')}>
+      {steps.map((step) => {
+        const point = POINT_LOOK[step.state];
+        const Icon = point.icon;
+        return (
+          <li key={step.key} className="min-w-0 basis-1/4 @md:flex-1 @md:basis-0">
+            <button
+              type="button"
+              onClick={() => onOpenStep(step.key)}
+              aria-label={t('stayJourney.strip.stepLabel', { step: step.label, state: t(`stayJourney.state.${step.state}`), text: step.text })}
+              title={[step.label, step.text].filter(Boolean).join(' · ')}
+              className="flex min-h-11 w-full flex-col items-center gap-1 rounded-md py-1 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid={`stay-step-${step.key}`}
+              data-state={step.state}
+            >
+              <span aria-hidden="true" className={cn('grid size-[26px] shrink-0 place-items-center rounded-full border-[1.5px]', point.className)}><Icon className="size-3.5" /></span>
+              <span className={cn('whitespace-nowrap text-[0.6875rem] font-semibold leading-tight tracking-tight @md:text-[0.65rem]', step.state === 'Blocked' && 'text-danger-foreground')}>{shortLabel(step, t)}</span>
+            </button>
+          </li>
+        );
+      })}
     </ol>
   );
 }

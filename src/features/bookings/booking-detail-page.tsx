@@ -65,7 +65,7 @@ import { workspaceTabOf, type WorkspaceTab } from './lib/booking-workspace-tabs'
 import { balanceOf, canRecordPayment } from '@/features/payments/lib/record-payment';
 import { useBookingGuestSlots, useBookingMoney } from '@/queries/use-booking-workspace';
 import { channelGuidanceOf } from './lib/booking-change';
-import { BookingWorkspaceHeader } from './workspace/booking-workspace-header';
+import { BookingWorkspaceHeader, type PhoneBarAction } from './workspace/booking-workspace-header';
 import { BookingPaymentsWorkspace } from './workspace/booking-payments-workspace';
 import { useGuestDues } from './workspace/payments/use-guest-dues';
 import { RecordCollectionDialog } from './workspace/payments/record-collection-dialog';
@@ -299,6 +299,17 @@ export function BookingDetailPage() {
       : []),
   ];
 
+  const recordPayment = canRecord ? () => setRecordOpen(true) : undefined;
+  const throughChannel = Boolean(booking.externalCode);
+  const phoneAction: PhoneBarAction | undefined = canConfirm
+    ? { label: t('booking.confirm.action'), onClick: () => setConfirmOpen(true), testId: 'booking-bar-confirm' }
+    : throughChannel ? undefined
+      : activeTab === 'guest' && canOpenCheckInWizard && !noShow && needsGuestData
+        ? { label: t('booking.detailPage.openCheckInWizard'), to: checkInWizardPath(booking.id, true), testId: 'booking-bar-checkin' }
+        : activeTab === 'payment' && recordPayment
+          ? { label: t('bookingWorkspace.recordPayment'), icon: Wallet, onClick: recordPayment, testId: 'booking-bar-record' }
+          : undefined;
+
   const workspaceTabs: TabItem<WorkspaceTab>[] = [
     { value: 'details', icon: Bed, label: t('bookingWorkspace.tabs.details'), testId: 'booking-tab-details',
       count: pendingExtras.length, countLabel: t('guestRequests.banner.tabCount', { count: pendingExtras.length }) },
@@ -392,7 +403,8 @@ export function BookingDetailPage() {
             guestName={guestName}
             money={money.data}
             messagesTo={hasMessages ? `${BOOKINGS_PATH}/${booking.id}?tab=messages` : undefined}
-            onRecordPayment={canRecord ? () => setRecordOpen(true) : undefined}
+            onRecordPayment={recordPayment}
+            phoneAction={phoneAction}
             menu={workspaceMenu}
             writing={showMessages}
             backTo={typeof state?.arrivalsSearch === 'string'

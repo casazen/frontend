@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Check, Clock, Gift, Plus, type LucideIcon } from 'lucide-react';
+import { Check, ChevronRight, Clock, Gift, Plus, type LucideIcon } from 'lucide-react';
 import { ApiClient } from '@/api/client';
 import { InfoCard } from '@/components/shared/calm';
 import { NoticeBar } from '@/components/shared/notice-bar';
@@ -36,7 +36,7 @@ const LOOK: Record<HostExtraStatus, { tone: StatusTone; icon?: LucideIcon }> = {
 type StayOfOrders = Pick<Booking, 'id' | 'status' | 'checkInDate' | 'checkOutDate'>;
 
 /** The extras of the stay. In Dettagli (`configureTo`) they are what the guest bought: the catalogue is kept in the settings. */
-export function StayOrdersCard({ booking, onNewExtra, configureTo }: { booking: StayOfOrders; onNewExtra?: () => void; configureTo?: string | null }) {
+export function StayOrdersCard({ booking, onNewExtra, manageHref, configureTo }: { booking: StayOfOrders; onNewExtra?: () => void; manageHref?: string | null; configureTo?: string | null }) {
   const { t } = useTranslation();
   const orderPath = `/bookings/${booking.id}/guest-host-extras`;
   const orders = useQuery({ queryKey: [BOOKING_EXTRAS_KEY, booking.id], queryFn: () => ApiClient.get<HostExtraOrder[]>(orderPath) });
@@ -65,6 +65,11 @@ export function StayOrdersCard({ booking, onNewExtra, configureTo }: { booking: 
             {orders.data.map((order) => <OrderRow key={order.id} order={order} booking={booking} orderPath={orderPath} onStale={() => void orders.refetch()} />)}
           </tbody>
         </table>
+      )}
+      {manageHref && (
+        <Link to={manageHref} className="flex min-h-11 w-fit items-center gap-1.5 px-4 pb-1 text-sm font-semibold text-primary-text md:hidden">
+          {t('bookingWorkspace.portal.extrasManage')}<ChevronRight aria-hidden="true" className="size-4" />
+        </Link>
       )}
     </InfoCard>
   );
@@ -104,6 +109,7 @@ function OrderRow({ order, booking, orderPath, onStale }: { order: HostExtraOrde
     <tr className={`${BODY_ROW} grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 px-4 py-3 last:border-b-0 @2xl:table-row @2xl:p-0`}>
       <td className={`${TD} p-0 @2xl:px-3 @2xl:py-2.5`}>
         <span className="font-semibold">{order.quantity > 1 ? `${order.name} × ${order.quantity}` : order.name}</span>
+        <span className={`${DETAIL} tabular-nums @2xl:hidden`}>{when} · {formatCurrency(order.amount, order.currency)}</span>
         {order.status === 'ReadyToPay' && order.paymentDueAt && <span className={DETAIL}>{t('portalSetupDialog.paymentDueBy', { date: formatDeadline(language, order.paymentDueAt) })}</span>}
         {scheduled && !needsTime && order.agreedTime && (
           <span className={DETAIL}>{t('portalSetupDialog.agreedTime')} <time dateTime={order.agreedTime}>{order.agreedTime}</time></span>
@@ -121,14 +127,14 @@ function OrderRow({ order, booking, orderPath, onStale }: { order: HostExtraOrde
           </span>
         )}
       </td>
-      <td className={`${TD} order-3 p-0 text-muted-foreground @2xl:px-3 @2xl:py-2.5 @2xl:text-foreground`}>{when}</td>
-      <td className={`${TD} p-0 text-right tabular-nums whitespace-nowrap @2xl:px-3 @2xl:py-2.5`}>{formatCurrency(order.amount, order.currency)}</td>
-      <td className={`${TD} order-4 p-0 @2xl:px-3 @2xl:py-2.5`}>
+      <td className={`${TD} hidden @2xl:table-cell @2xl:px-3 @2xl:py-2.5`}>{when}</td>
+      <td className={`${TD} hidden text-right tabular-nums whitespace-nowrap @2xl:table-cell @2xl:px-3 @2xl:py-2.5`}>{formatCurrency(order.amount, order.currency)}</td>
+      <td className={`${TD} p-0 @2xl:px-3 @2xl:py-2.5`}>
         <StatusPill tone={look.tone} icon={look.icon} className="whitespace-nowrap">{requested ? t('bookingWorkspace.portal.toDecide') : hostExtraStatus(language, order.status)}</StatusPill>
       </td>
-      <td className={`${TD} order-5 col-span-2 p-0 @2xl:px-3 @2xl:py-2.5`}>
+      <td className={`${TD} col-span-2 p-0 @2xl:px-3 @2xl:py-2.5`}>
         {(requested || paid) && (
-          <div className="flex flex-wrap justify-end gap-1.5">
+          <div className="flex flex-wrap justify-end gap-2 @2xl:gap-1.5 @max-2xl:[&>*]:flex-1">
             {requested && <Button size="sm" variant="outline" type="button" className="pointer-coarse:min-h-11" disabled={update.isPending} onClick={() => update.mutate({ status: 'Declined' })}>{t('portalSetupDialog.decline')}</Button>}
             {canApprove && (
               <Button size="sm" variant="ink" type="button" className="pointer-coarse:min-h-11" disabled={update.isPending || (needsTime && !time)}

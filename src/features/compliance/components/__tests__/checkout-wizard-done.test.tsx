@@ -199,7 +199,7 @@ describe('CheckoutDone: the next step', () => {
 
     const next = screen.getByTestId('checkout-done-next');
     expect(next).toHaveTextContent('Invia la comunicazione Alloggiati dalla scheda della prenotazione.');
-    expect(within(next).getByRole('link')).toHaveAttribute('href', '/app/short-rent/bookings/b-1?tab=alloggiati');
+    expect(within(next).getByTestId('checkout-done-alloggiati-link')).toHaveAttribute('href', '/app/short-rent/bookings/b-1?tab=alloggiati');
   });
 
   it('CheckoutDone_OnlyThePropertyIsNotReady_SuggestsDeclaringItReady', () => {

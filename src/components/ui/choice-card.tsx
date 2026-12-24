@@ -31,7 +31,7 @@ export const ChoiceCard = React.forwardRef<HTMLInputElement, ChoiceCardProps>(fu
   ref,
 ) {
   const look = React.useContext(ChoiceLookContext);
-  if (look === 'row') {
+  if (look !== 'tile') {
     return (
       <label
         className={cn(
@@ -44,7 +44,7 @@ export const ChoiceCard = React.forwardRef<HTMLInputElement, ChoiceCardProps>(fu
       >
         <input ref={ref} type={type} className="mt-0.5 size-4.5 shrink-0 accent-(--ink-800) outline-none" {...input} />
         <span className="flex min-w-0 flex-col gap-0.5">
-          {Icon ? <Icon aria-hidden="true" className="size-4.5 text-foreground/70" strokeWidth={1.75} /> : null}
+          {Icon && look === 'row' ? <Icon aria-hidden="true" className="size-4.5 text-foreground/70" strokeWidth={1.75} /> : null}
           <span className="wrap-break-word text-sm font-bold leading-normal text-foreground/85">{title}</span>
           {description ? <span className="wrap-break-word text-[13px] leading-normal text-muted-foreground">{description}</span> : null}
         </span>
@@ -102,14 +102,15 @@ export interface ChoiceGroupProps {
 }
 
 export function ChoiceGroup({ legend, legendVisible = false, minCardWidth = 11, phoneColumns, children, className }: ChoiceGroupProps) {
-  const row = React.useContext(ChoiceLookContext) === 'row';
+  const look = React.useContext(ChoiceLookContext);
+  const row = look === 'row';
   return (
     <fieldset className={cn('m-0 min-w-0 border-0 p-0', className)}>
       <legend className={row ? 'mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground' : legendVisible ? 'mb-2 text-sm font-medium' : 'sr-only'}>{legend}</legend>
       <div
         className={cn(
-          row ? 'gap-2' : 'gap-3',
-          'grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--choice-min)),1fr))]',
+          look === 'tile' ? 'gap-3' : 'gap-2',
+          look === 'list' ? 'grid' : 'grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--choice-min)),1fr))]',
           row && phoneColumns && 'max-md:grid-cols-2! max-md:[&_input]:absolute max-md:[&_input]:opacity-0',
         )}
         style={{ '--choice-min': `${minCardWidth}rem` } as React.CSSProperties}

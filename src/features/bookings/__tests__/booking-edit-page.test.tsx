@@ -128,8 +128,8 @@ function renderPage(client = new QueryClient({ defaultOptions: { queries: { retr
 }
 
 const changeCheckOut = async (value: string) =>
-  fireEvent.change(await screen.findByLabelText(i18n.t('booking.form.checkOutDate'), undefined, WAIT), { target: { value } });
-const submit = () => fireEvent.click(screen.getByRole('button', { name: i18n.t('booking.form.update') }));
+  fireEvent.change(await screen.findByLabelText(i18n.t('booking.edit.form.checkOut'), undefined, WAIT), { target: { value } });
+const submit = () => fireEvent.click(screen.getByRole('button', { name: i18n.t('booking.edit.form.save') }));
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -157,8 +157,8 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     renderPage(undefined, '?checkIn=2027-10-03&checkOut=2027-10-07');
 
-    expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-03');
-    expect(screen.getByLabelText(i18n.t('booking.form.checkOutDate'))).toHaveValue('2027-10-07');
+    expect(await screen.findByLabelText(i18n.t('booking.edit.form.checkIn'), undefined, WAIT)).toHaveValue('2027-10-03');
+    expect(screen.getByLabelText(i18n.t('booking.edit.form.checkOut'))).toHaveValue('2027-10-07');
     expect(bookingsApi.update).not.toHaveBeenCalled();
   });
 
@@ -166,7 +166,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     renderPage(undefined, '?checkIn=2027-10-07&checkOut=2027-10-03');
 
-    expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-01');
+    expect(await screen.findByLabelText(i18n.t('booking.edit.form.checkIn'), undefined, WAIT)).toHaveValue('2027-10-01');
   });
 
   it('BookingEditPage_WithTheBookingWorkspace_IsAStepOfTheBookingWithItsHead', async () => {
@@ -186,7 +186,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
     renderPage();
 
     await changeCheckOut('2027-10-06');
-    fireEvent.change(screen.getByLabelText(i18n.t('booking.form.specialRequests')), { target: { value: 'Culla' } });
+    fireEvent.change(screen.getByLabelText(i18n.t('booking.edit.form.notes')), { target: { value: 'Culla' } });
     expect(await screen.findByTestId('booking-price-total', undefined, WAIT)).toHaveTextContent('550,00');
     submit();
 
@@ -227,9 +227,9 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
     expect(await screen.findByTestId('booking-stay-locked', undefined, WAIT)).toHaveTextContent(
       i18n.t('booking.form.stayLockedSource'),
     );
-    expect(screen.getByLabelText(i18n.t('booking.form.checkInDate'))).toBeDisabled();
-    expect(screen.getByLabelText(i18n.t('booking.form.numberOfGuests'))).toBeDisabled();
-    expect(screen.getByLabelText(i18n.t('booking.form.specialRequests'))).toBeEnabled();
+    expect(screen.getByLabelText(i18n.t('booking.edit.form.checkIn'))).toBeDisabled();
+    expect(screen.getByLabelText(i18n.t('booking.edit.form.adults'))).toBeDisabled();
+    expect(screen.getByLabelText(i18n.t('booking.edit.form.notes'))).toBeEnabled();
     expect(bookingsApi.quote).not.toHaveBeenCalled();
   });
 
@@ -246,7 +246,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     renderPage();
 
-    fireEvent.click(await screen.findByRole('button', { name: i18n.t('booking.form.cancel') }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: i18n.t('booking.edit.backToBooking') }, WAIT));
 
     expect(await screen.findByText('booking-detail', undefined, WAIT)).toBeInTheDocument();
     expect(bookingsApi.update).not.toHaveBeenCalled();
@@ -259,7 +259,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
     renderPage();
 
     expect(await screen.findByTestId('booking-not-editable', undefined, WAIT)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: i18n.t('booking.form.update') })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: i18n.t('booking.edit.form.save') })).not.toBeInTheDocument();
   });
 
   describe('a booking of the booking site: the money is read before the save (NF-75)', () => {
@@ -311,12 +311,12 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
       renderPage();
 
       await changeCheckOut('2027-10-06');
-      fireEvent.change(screen.getByLabelText(i18n.t('booking.form.specialRequests')), { target: { value: 'Culla' } });
+      fireEvent.change(screen.getByLabelText(i18n.t('booking.edit.form.notes')), { target: { value: 'Culla' } });
       submit();
       fireEvent.click(await screen.findByTestId('booking-edit-review-back', undefined, WAIT));
 
-      expect(await screen.findByLabelText(i18n.t('booking.form.checkOutDate'), undefined, WAIT)).toHaveValue('2027-10-06');
-      expect(screen.getByLabelText(i18n.t('booking.form.specialRequests'))).toHaveValue('Culla');
+      expect(await screen.findByLabelText(i18n.t('booking.edit.form.checkOut'), undefined, WAIT)).toHaveValue('2027-10-06');
+      expect(screen.getByLabelText(i18n.t('booking.edit.form.notes'))).toHaveValue('Culla');
       expect(bookingsApi.update).not.toHaveBeenCalled();
     });
 
@@ -325,7 +325,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
       vi.mocked(bookingsApi.update).mockResolvedValue(saved({ checkOutDate: '2027-10-05T00:00:00Z' }));
       renderPage();
 
-      fireEvent.change(await screen.findByLabelText(i18n.t('booking.form.specialRequests'), undefined, WAIT), { target: { value: 'Culla' } });
+      fireEvent.change(await screen.findByLabelText(i18n.t('booking.edit.form.notes'), undefined, WAIT), { target: { value: 'Culla' } });
       submit();
 
       await waitFor(() => expect(bookingsApi.update).toHaveBeenCalled(), WAIT);
@@ -473,8 +473,8 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
 
       const guidance = await screen.findByTestId('booking-edit-channel-guidance', undefined, WAIT);
       expect(within(guidance).getByTestId('ota-change-guidance')).toHaveTextContent("Su Booking.com l'ospite cambia le date dall'app o dall'extranet");
-      expect(screen.queryByRole('button', { name: i18n.t('booking.form.update') })).not.toBeInTheDocument();
-      expect(screen.queryByLabelText(i18n.t('booking.form.checkInDate'))).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: i18n.t('booking.edit.form.save') })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(i18n.t('booking.edit.form.checkIn'))).not.toBeInTheDocument();
     });
 
     it('BookingEditPage_ChannelOpenForTheChange_StillLocksTheStayButKeepsTheNotes', async () => {
@@ -488,7 +488,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
       renderPage();
 
       expect(await screen.findByTestId('booking-stay-locked', undefined, WAIT)).toBeInTheDocument();
-      expect(screen.getByLabelText(i18n.t('booking.form.specialRequests'))).toBeEnabled();
+      expect(screen.getByLabelText(i18n.t('booking.edit.form.notes'))).toBeEnabled();
       expect(screen.queryByTestId('booking-edit-channel-guidance')).not.toBeInTheDocument();
     });
   });
@@ -546,9 +546,9 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Riprova ora' }, WAIT));
 
       await waitFor(() => expect(screen.getByRole('button', { name: 'Riprova ora' })).toBeDisabled(), WAIT);
-      expect(screen.getByRole('button', { name: i18n.t('booking.form.update') })).toBeDisabled();
+      expect(screen.getByRole('button', { name: i18n.t('booking.edit.form.save') })).toBeDisabled();
       release({ bookingId: BOOKING_ID, state: 'Pending' });
-      await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('booking.form.update') })).toBeEnabled(), WAIT);
+      await waitFor(() => expect(screen.getByRole('button', { name: i18n.t('booking.edit.form.save') })).toBeEnabled(), WAIT);
     });
 
     it('BookingEditPage_RetryRefused_SaysWhyNextToTheButton', async () => {
@@ -657,8 +657,8 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
 
         const alert = await screen.findByTestId('booking-sync-conflict', undefined, WAIT);
         expect(alert).toHaveAttribute('role', 'alert');
-        expect(within(screen.getByTestId('booking-conflict-casazen')).getByText(/1 ott 2027 → 5 ott 2027/)).toBeInTheDocument();
-        expect(within(screen.getByTestId('booking-conflict-channel')).getByText(/3 ott 2027 → 8 ott 2027/)).toBeInTheDocument();
+        expect(screen.getByTestId('booking-conflict-casazen-dates')).toHaveTextContent('1 ott 2027 → 5 ott 2027');
+        expect(screen.getByTestId('booking-conflict-channel-dates')).toHaveTextContent('3 ott 2027 → 8 ott 2027');
         expect(within(alert).getByRole('button', { name: 'Tieni la versione di CasaZen' })).toBeInTheDocument();
         expect(within(alert).getByRole('button', { name: 'Usa la versione del tuo channel manager' })).toBeInTheDocument();
       });
@@ -716,9 +716,9 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
 
         fireEvent.click(await screen.findByRole('button', { name: 'Usa la versione del tuo channel manager' }, WAIT));
 
-        expect(await screen.findByLabelText(i18n.t('booking.form.checkInDate'), undefined, WAIT)).toHaveValue('2027-10-03');
-        expect(screen.getByLabelText(i18n.t('booking.form.checkOutDate'))).toHaveValue('2027-10-08');
-        expect(screen.getByLabelText(i18n.t('booking.form.numberOfGuests'))).toHaveValue(3);
+        expect(await screen.findByLabelText(i18n.t('booking.edit.form.checkIn'), undefined, WAIT)).toHaveValue('2027-10-03');
+        expect(screen.getByLabelText(i18n.t('booking.edit.form.checkOut'))).toHaveValue('2027-10-08');
+        expect(screen.getByLabelText(i18n.t('booking.edit.form.adults'))).toHaveValue(3);
         expect(bookingsApi.update).not.toHaveBeenCalled();
         expect(bookingsApi.retryOctorateSync).not.toHaveBeenCalled();
       });
@@ -735,7 +735,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
       vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ numberOfGuests: 2 }));
       renderPage(client);
 
-      expect(await screen.findByLabelText(i18n.t('booking.form.numberOfGuests'), undefined, WAIT)).toHaveValue(2);
+      expect(await screen.findByLabelText(i18n.t('booking.edit.form.adults'), undefined, WAIT)).toHaveValue(2);
       expect(bookingsApi.getById).toHaveBeenCalledTimes(1);
     });
 
@@ -746,7 +746,7 @@ describe('BookingEditPage', { timeout: 20000 }, () => {
       renderPage(client);
 
       expect(await screen.findByText(i18n.t('booking.edit.notFound'), undefined, WAIT)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: i18n.t('booking.form.update') })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: i18n.t('booking.edit.form.save') })).not.toBeInTheDocument();
     });
 
     it('BookingEditPage_ServerErrorOnTheFirstRead_IsNeverShownAsNotFound', async () => {

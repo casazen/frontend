@@ -24,7 +24,6 @@ registerDetail('booking', {
     flag: 'plannerCompact',
     Name: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerUnit }))),
     Steps: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerSteps }))),
-    Note: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerNote }))),
     PhoneActions: lazy(() => import('@/features/bookings/planner/planner-drawer').then((module) => ({ default: module.PlannerDrawerPhoneActions }))),
   },
 });

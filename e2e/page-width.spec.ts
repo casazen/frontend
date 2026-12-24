@@ -107,13 +107,18 @@ test.describe('Page width', () => {
     await expectStepsAboveTheStep(page, '[data-testid="property-wizard-page"]');
   });
 
-  test('the wizard of a new booking uses the whole width, with its steps in a column beside the step', async ({ page }) => {
+  test('the wizard of a new booking uses the whole width, with its steps above and the summary beside the step', async ({ page }) => {
     await page.goto(demoUrl('/app/short-rent/bookings/create', 'short-stay'), { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1, name: 'Nuova prenotazione' })).toBeVisible();
 
     const column = await widths(page, '[data-testid="booking-create-page"] > div:last-child');
     expect(column.left).toBe(0);
     expect(column.width).toBe(column.room);
-    await expectStepsBesideTheStep(page, '[data-testid="booking-create-page"]');
+    const steps = (await page.getByRole('list', { name: 'Passaggi' }).boundingBox())!;
+    const step = (await page.locator('[data-testid="booking-create-page"] form').first().boundingBox())!;
+    const summary = (await page.getByRole('heading', { name: 'Riepilogo' }).boundingBox())!;
+    expect(steps.y + steps.height, 'the steps are above the step').toBeLessThanOrEqual(step.y);
+    expect(summary.x, 'the summary is a column on the right of the step').toBeGreaterThanOrEqual(step.x + step.width);
+    expect(step.width, 'the step keeps a comfortable width').toBeGreaterThan(700);
   });
 });

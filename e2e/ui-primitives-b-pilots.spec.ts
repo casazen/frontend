@@ -197,6 +197,7 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     expect(desktopCode.y).toBeCloseTo(desktopName.y, 0);
 
     await page.setViewportSize({ width: 390, height: 800 });
+    await page.getByRole('dialog').evaluate((dialog) => Promise.all(dialog.getAnimations().map((animation) => animation.finished)));
     const mobileName = (await name.boundingBox())!;
     const mobileCode = (await fiscalCode.boundingBox())!;
     expect(mobileCode.x).toBeCloseTo(mobileName.x, 0);

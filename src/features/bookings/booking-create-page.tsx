@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
-import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { fetchHostBookingQuote, fetchStayAvailability, useCreateManualBooking, usePaymentLinkAccountReady } from '@/queries/use-bookings';
+import { NewBookingAside } from './components/new-booking-aside';
 import { NewBookingDone } from './components/new-booking-done';
 import { PaymentStep } from './components/new-booking-payment-step';
 import { GuestStep, PriceStep, StayStep, SummaryStep } from './components/new-booking-steps';
@@ -180,6 +180,8 @@ function NewBookingWizard({ propertyId, lead }: { propertyId?: string; lead?: Ch
   return (
     <WizardShell<NewBookingValues, NewBookingResult>
       id={NEW_BOOKING_DRAFT_ID}
+      look="guided"
+      aside={() => <NewBookingAside draftKept={!lead} />}
       steps={stepsFor(defaults)}
       stepsFor={stepsFor}
       defaultValues={defaults}
@@ -246,9 +248,9 @@ export function BookingCreatePage() {
 
   return (
     <AppShell>
-      <div className="min-w-0 space-y-6" data-testid="booking-create-page">
+      <div className="min-w-0 space-y-5" data-testid="booking-create-page">
         <PageHeader title={t('booking.create.title')} description={t('booking.create.description')} crumbs="auto" />
-        <div className={FOCUS_COLUMN}>
+        <div>
           {chatId ? <BookingFromChat key={chatId} propertyId={propertyId} threadKey={`wa:${chatId}`} /> : <NewBookingWizard propertyId={propertyId} />}
         </div>
       </div>

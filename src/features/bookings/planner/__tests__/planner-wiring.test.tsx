@@ -178,8 +178,9 @@ describe('Booking drawer with PlannerCompact', () => {
     expect(screen.getByTestId('planner-drawer-payout')).toHaveTextContent('Accredito atteso dal canale 450,00 €.');
     expect(screen.getByText('HMTEST123')).toBeInTheDocument();
     expect(screen.getByTestId('planner-drawer-copy-code')).toHaveAccessibleName(/codice/i);
-    expect(screen.getByTestId('planner-drawer-open')).toHaveAttribute('href', '/app/short-rent/bookings/b-1');
-    expect(screen.getByTestId('planner-drawer-open')).toHaveTextContent('Apri scheda');
+    // The way to the page is in the head of the panel, and the amounts are only in the balance.
+    expect(screen.queryByRole('link', { name: /apri.*scheda/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Da incassare/)).toHaveLength(1);
     expect(screen.queryByTestId('move-dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('planner-drawer-move'));
     expect(screen.getByTestId('move-dialog')).toBeInTheDocument();

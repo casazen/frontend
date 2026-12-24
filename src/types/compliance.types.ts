@@ -317,6 +317,9 @@ export type CheckoutCleaningChoice = 'Request' | 'Skip';
 export const TOURIST_TAX_COLLECTIONS = ['CollectedOnline', 'CollectedAtProperty', 'NotCollected', 'NotDue'] as const;
 export type TouristTaxCollection = (typeof TOURIST_TAX_COLLECTIONS)[number];
 
+export const TOURIST_TAX_NOT_DUE_REASONS = ['MunicipalExemption', 'BeyondMaxNights'] as const;
+export type TouristTaxNotDueReason = (typeof TOURIST_TAX_NOT_DUE_REASONS)[number];
+
 export type SwissStayNotificationState = 'Unknown' | 'ToNotify' | 'Notified' | 'NotRequired' | 'NotOwed';
 
 /** `swissState` is null for an Italian stay, and `Unknown` where CasaZen cannot tell (a canton it does not assist, the regimes off, a duty not answered). */
@@ -368,6 +371,8 @@ export interface CheckoutWizardState {
     currency: string;
     collectedWithOnlinePayment: boolean;
     collection: TouristTaxCollection | null;
+    /** Why the tax is not due, when the host said it. */
+    notDueReason?: TouristTaxNotDueReason | null;
   };
   propertyReady: {
     ready: boolean | null;
@@ -407,6 +412,7 @@ export interface CheckoutWizardProgressCommand {
   serviceCategory: string | null;
   serviceNotes: string | null;
   touristTaxCollection: TouristTaxCollection | null;
+  touristTaxNotDueReason: TouristTaxNotDueReason | null;
   propertyReady: boolean | null;
   propertyNotes: string | null;
 }
@@ -419,6 +425,7 @@ export interface CheckoutWizardCompleteCommand {
   registerArrival?: boolean;
   cleaningChoice?: CheckoutCleaningChoice | null;
   touristTaxCollection?: TouristTaxCollection | null;
+  touristTaxNotDueReason?: TouristTaxNotDueReason | null;
   /** True only when the host confirms the property is ready; otherwise it stays a turnover in the cockpit. */
   propertyReady?: boolean | null;
   propertyNotes?: string | null;

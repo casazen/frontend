@@ -159,7 +159,7 @@ export function BookingStayTab({ booking, nextStep, flow, guestExtras, withoutSc
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-2">
                   <PropertyCode code={booking.propertyShortCode} />
-                  <span className="min-w-0 break-words text-base font-semibold leading-tight">
+                  <span className="min-w-0 break-words text-base font-semibold leading-tight max-md:text-[0.8125rem]">
                     {canReadProperty ? <Link to={`/app/short-rent/properties/${booking.propertyId}`} className={FACT_LINK}>{propertyName}</Link> : propertyName}
                   </span>
                 </div>

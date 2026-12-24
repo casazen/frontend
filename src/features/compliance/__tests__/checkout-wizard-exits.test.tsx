@@ -207,19 +207,18 @@ describe('Checkout wizard without exits (E08/F04/US01)', { timeout: 30000 }, () 
     expect(screen.getByTestId('checkout-save-exit')).toBeInTheDocument();
   });
 
-  it('CheckoutWizardPage_SaveAndExit_IsUnderTheBarOfTheButtonsAndNeverBetweenTheMessageAndTheBar', async () => {
+  it('CheckoutWizardPage_SaveAndExit_IsInTheBarOfTheButtonsAndNeverBetweenTheMessageAndTheBar', async () => {
     renderPage();
     await goToAlloggiati();
 
     const exit = screen.getByTestId('checkout-save-exit');
-    const bar = screen.getByTestId('checkout-step-next').closest('div.sticky')!;
+    const bar = screen.getByTestId('checkout-step-next').closest('[data-wizard-footer]')!;
     const form = screen.getByTestId('checkout-wizard-form').querySelector('form')!;
-    // Where the link back to the booking was: after the bar of the buttons, outside the form. Between the message of a refused closing and the bar there is nothing (the note of
-    // a progress that was not saved apart): on a phone the page scrolls that message in and the toast comes up over the room of the bar (AC-W9 of the pilot), and a button
-    // in between would push the buttons down into the toast; what follows the bar also keeps it clear of the toast at the end of the page.
+    // Between the message of a refused closing and the bar there is nothing: on a phone the page scrolls that message in and the toast comes up over the room of the bar
+    // (AC-W9 of the pilot), and a button in between would push the buttons down into the toast.
     expect(form.contains(exit)).toBe(false);
-    expect(form.nextElementSibling).toBe(bar);
-    expect(bar.compareDocumentPosition(exit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bar.contains(exit)).toBe(true);
+    expect(form.contains(bar)).toBe(false);
   });
 
   it('CheckoutWizardPage_CompleteTheGuestsData_OpensAPanelOverTheWizardWithTheSharedEditor', async () => {
@@ -321,7 +320,7 @@ describe('Checkout wizard without exits (E08/F04/US01)', { timeout: 30000 }, () 
 
     // The way between the steps is shut while the progress is saved on the step the host leaves from: a change of step would save the progress again, in a race.
     expect(screen.getByTestId('checkout-step-back')).toBeDisabled();
-    expect(within(screen.getByRole('list', { name: i18n.t('ui.stepper.label') })).queryAllByRole('button')).toHaveLength(0);
+    expect(within(screen.getByRole('list', { name: i18n.t('wizard.stepsTitle') })).queryAllByRole('button')).toHaveLength(0);
     fireEvent.click(screen.getByTestId('checkout-step-back'));
     await settle();
     expect(screen.getByTestId('checkout-wizard-form')).toHaveAttribute('data-step', 'alloggiati');
