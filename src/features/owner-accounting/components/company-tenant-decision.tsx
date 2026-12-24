@@ -13,16 +13,13 @@ import { SkeletonCard } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { useCompanyTenantCases, useDecideCompanyTenant, usePendingCompanyTenantCases } from '@/queries/use-owner-tax-checks';
+import { useCompanyTenantCases, useCompanyTenantCase, useDecideCompanyTenant } from '@/queries/use-owner-tax-checks';
 import type { CompanyTenantCase, ShortLetTaxRegime } from '@/types';
 import { failureText, messageOf } from '../owner-accounting-model';
+import { SHORT_LET_REGIMES, TENANT_DECISION_REASON_MAX } from '../tenant-decision-model';
 import { useOwnerFormat } from '../use-owner-format';
 
-const REASON_MAX = 500;
-
 const DECISION_PARAM = 'decision';
-
-const REGIMES: readonly ShortLetTaxRegime[] = ['ShortLet', 'NotShortLet'];
 
 interface DecisionFormProps {
   kase: CompanyTenantCase;
@@ -83,7 +80,7 @@ function DecisionForm({ kase, onClose }: DecisionFormProps) {
       </div>
 
       <ChoiceGroup legend={t('ownerAccounting.tenantDecision.legend')} minCardWidth={14}>
-        {REGIMES.map((value) => (
+        {SHORT_LET_REGIMES.map((value) => (
           <ChoiceCard
             key={value}
             name="tenant-decision-regime"
@@ -98,8 +95,8 @@ function DecisionForm({ kase, onClose }: DecisionFormProps) {
         ))}
       </ChoiceGroup>
 
-      <Field label={t('ownerAccounting.tenantDecision.reason')} hint={t('ownerAccounting.tenantDecision.reasonHint')} counter={`${reason.length}/${REASON_MAX}`}>
-        <Textarea value={reason} maxLength={REASON_MAX} rows={3} readOnly={decide.isPending} onChange={(event) => setReason(event.target.value)} data-testid="tenant-decision-reason" />
+      <Field label={t('ownerAccounting.tenantDecision.reason')} hint={t('ownerAccounting.tenantDecision.reasonHint')} counter={`${reason.length}/${TENANT_DECISION_REASON_MAX}`}>
+        <Textarea value={reason} maxLength={TENANT_DECISION_REASON_MAX} rows={3} readOnly={decide.isPending} onChange={(event) => setReason(event.target.value)} data-testid="tenant-decision-reason" />
       </Field>
 
       {failure ? (
@@ -127,12 +124,7 @@ interface TenantDecisionDialogProps {
 
 export function CompanyTenantDecisionDialog({ bookingId, onClose }: TenantDecisionDialogProps) {
   const { t } = useTranslation();
-  const cases = useCompanyTenantCases(true);
-  const list = cases.isError ? undefined : cases.data;
-  const inList = list?.find((candidate) => candidate.bookingId === bookingId) ?? null;
-  const older = usePendingCompanyTenantCases(Array.isArray(list) && inList === null);
-  const kase = inList ?? (older.isError ? undefined : older.data)?.find((candidate) => candidate.bookingId === bookingId) ?? null;
-  const retry = older.isError && inList === null ? older : cases;
+  const { cases, older, list, kase, retry } = useCompanyTenantCase(bookingId);
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>

@@ -20,3 +20,7 @@ export const QUESTURA_CREDENTIALS_MAX_LENGTH = {
   password: 200,
   wsKey: 200,
 } as const;
+
+export interface QuesturaCredentialsCheck {
+  outcome: 'Verified' | 'Refused' | 'Unreachable' | 'NotVerifiable';
+}

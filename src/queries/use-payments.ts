@@ -55,6 +55,7 @@ export function useCreatePayment() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PAYMENTS_KEY] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['booking-money'] });
       queryClient.invalidateQueries({ queryKey: FISCAL_DOCUMENTS_ROOT });
       toast.success(i18n.t('toast.paymentCreated'));
     },

@@ -9,13 +9,14 @@ const NOTES_KEY = 'booking-notes';
 const OWNER_NET_KEY = 'booking-owner-net';
 export const GUEST_SLOTS_KEY = 'booking-guest-slots';
 
-export function useBookingMoney(bookingId: string, enabled = true) {
+export function useBookingMoney(bookingId: string, enabled = true, options: { refetchOnMount?: 'always' } = {}) {
   return useQuery({
     queryKey: [MONEY_KEY, bookingId],
     queryFn: () => bookingWorkspaceApi.money(bookingId),
     enabled: enabled && bookingId !== '',
     staleTime: 30_000,
     retry: false,
+    ...options,
   });
 }
 
