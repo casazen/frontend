@@ -384,16 +384,17 @@ describe('a property in Switzerland (NF-132, E30/F01/US02)', () => {
     expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['guests.1.documentType', 'guests.1.documentNumber']);
   });
 
-  it('guestsStepSchema_PlateThatIsNotOne_IsRefusedOnTheStepOfTheGuests', () => {
+  it('documentsStepSchema_PlateThatIsNotOne_IsRefusedOnTheStepOfTheDocuments', () => {
     freezeClock(NOON_UTC);
     const rules = swissRulesOfState(swissState());
     const values = wizardValuesFromState(swissState());
 
-    expect(guestsStepSchema([], rules).safeParse(values).success).toBe(true);
     values.vehiclePlate = 'no/plate';
-    const refused = guestsStepSchema([], rules).safeParse(values);
+    expect(guestsStepSchema([], rules).safeParse(values).success).toBe(true);
+    expect(documentsReadyToSave(values, rules)).toBe(false);
+    const refused = documentsStepSchema(() => false, rules).safeParse(values);
     expect(refused.success).toBe(false);
-    expect(refused.error?.issues[0]).toMatchObject({ path: ['vehiclePlate'], message: 'checkin.validation.vehiclePlate.invalid' });
+    expect(refused.error?.issues).toContainEqual(expect.objectContaining({ path: ['vehiclePlate'], message: 'checkin.validation.vehiclePlate.invalid' }));
   });
 });
 
@@ -417,8 +418,8 @@ describe('the checks', () => {
   it.each([
     [{ position: 0, field: 'firstName' }, { step: 'guests', fieldId: 'guest-0-firstName' }],
     [{ position: 2, field: 'birthComune' }, { step: 'guests', fieldId: 'guest-2-birthComuneName' }],
-    [{ position: 1, field: 'residence' }, { step: 'guests', fieldId: 'guest-1-residenceInItaly' }],
-    [{ position: 1, field: 'residenceComune' }, { step: 'guests', fieldId: 'guest-1-residenceComuneName' }],
+    [{ position: 1, field: 'residence' }, { step: 'documents', fieldId: 'guest-1-residenceInItaly' }],
+    [{ position: 1, field: 'residenceComune' }, { step: 'documents', fieldId: 'guest-1-residenceComuneName' }],
     [{ position: 0, field: 'citizenship' }, { step: 'guests', fieldId: 'guest-0-citizenshipName' }],
     [{ position: 0, field: 'tourismType' }, { step: 'guests', fieldId: 'guest-0-tourismType' }],
     [{ position: 0, field: 'documentNumber' }, { step: 'documents', fieldId: 'guest-0-documentNumber' }],
@@ -435,7 +436,7 @@ describe('the checks', () => {
     expect(stepOfGuestField('documentNumber')).toBe('documents');
     expect(stepOfGuestField('documentIssuedOn')).toBe('documents');
     expect(stepOfGuestField('firstName')).toBe('guests');
-    expect(stepOfGuestField('residenceComuneName')).toBe('guests');
+    expect(stepOfGuestField('residenceComuneName')).toBe('documents');
   });
 });
 

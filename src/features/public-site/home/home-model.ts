@@ -52,6 +52,7 @@ export function destinationOptions(destinations: readonly PublicDestination[] | 
 }
 
 export interface HomeZone {
+  mapAddress?: string | null;
   id: string;
   name: string;
   count: number;
@@ -86,6 +87,7 @@ export function zonesOf(cards: readonly PublicStayCard[], destinations: readonly
       id: idOf.get(comune.toLowerCase()) ?? comune,
       name: comune,
       count: homes.length,
+      ...(homes.length === 1 && homes[0].mapAddress ? { mapAddress: homes[0].mapAddress } : {}),
       fromPerNightCents: Math.min(...homes.map((home) => home.price.perNightCents)),
       currency: homes[0].price.currency,
       photo: homes.flatMap((home) => home.photos)[0],

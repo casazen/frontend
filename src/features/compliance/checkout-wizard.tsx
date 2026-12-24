@@ -3,31 +3,30 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { ArrowLeft, CalendarDays, CheckCircle2, Loader2, Search, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Loader2, LogIn, Search, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Breadcrumb } from '@/components/shared/breadcrumb';
 import { GUIDED_BUTTON } from '@/components/shared/wizard/guided-button';
 import { useOptionalWizard } from '@/components/shared/wizard/wizard-context';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { WizardSummary } from '@/components/shared/wizard/wizard-summary';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
-import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
+import { formatStayDate } from '@/lib/stay-dates';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBooking } from '@/queries/use-bookings';
 import {
   useCheckoutWizard,
   useCompleteCheckoutWizard,
-  useConfirmPropertyReady,
   useRegisterArrivalAndStartCheckout,
   useSaveCheckoutProgress,
   useStartCheckoutWizard,
@@ -43,6 +42,7 @@ import {
 } from '@/types/compliance.types';
 import {
   answersFromState,
+  checkoutPageSchema,
   checkoutStepSchemas,
   completeCommand,
   progressCommand,
@@ -57,6 +57,8 @@ import {
   SwissNotificationStep,
   TouristTaxStep,
 } from './components/checkout-wizard-steps';
+import { CheckoutOnePageAside, CheckoutOnePageFields } from './components/checkout-one-page';
+import { PropertyReadyDeclaration } from './components/property-ready-declaration';
 import { CheckoutDone } from './components/checkout-wizard-done';
 import { CheckoutGuestDataSubflow } from './components/checkout-guest-data-subflow';
 import { channelManagerLinked } from './lib/checkout-result';
@@ -71,6 +73,8 @@ import { channelManagerLinked } from './lib/checkout-result';
  * booking the page offers "Registra arrivo e procedi" instead of a 409 dead end. When the stay is closed the wizard says
  * "What happens now"; after that the page shows what was declared and lets the host declare the property ready.
  *
+ * With `checkoutOnePage` on, the same questions are on one page (`CheckoutOnePageFields`) and the property is declared ready after the stay is closed.
+ *
  * There is no way out of the open wizard but "Save and exit" (E08/F04/US01, NF-45, NF-02): the guests' data that Alloggiati Web needs are completed in a
  * panel over the wizard, in the Alloggiati step and in the card of the arrival that was never registered, and the panel gives back the same step with its
  * answers. The pages that are not the wizard (the booking that cannot be loaded, the stay already closed, the check-out not available) keep their way back.
@@ -84,6 +88,7 @@ export function CheckoutWizardPage() {
   const canEditGuestData = compliance && identification;
 
   const { data: booking, isLoading: bookingLoading, isError: bookingError } = useBooking(bookingId);
+  const onePage = useFeatureFlags().flags.checkoutOnePage;
   const arrivalRegistered = booking?.status === 'CheckedIn';
   const start = useStartCheckoutWizard(bookingId, arrivalRegistered);
   const registerArrival = useRegisterArrivalAndStartCheckout(bookingId);
@@ -137,6 +142,7 @@ export function CheckoutWizardPage() {
     );
   }
 
+  const title = t(onePage ? 'compliance.checkout.onePage.title' : 'compliance.checkout.title');
   const arrivalMissing = booking.status === 'Confirmed' && hasStayStarted(booking);
   const wizardState = arrivalRegistered || closedHere !== null ? start.data : undefined;
   if (!closedHere && !arrivalRegistered && !arrivalMissing) {
@@ -153,7 +159,7 @@ export function CheckoutWizardPage() {
     <AppShell>
       <div className="min-w-0 space-y-5" data-testid="checkout-wizard-page">
         <PageHeader
-          title={t('compliance.checkout.title')}
+          title={title}
           description={[
             booking.propertyName,
             `${formatStayDate(booking.checkInDate, i18n.language, { weekday: 'short', day: 'numeric' })} → ${formatStayDate(booking.checkOutDate, i18n.language, { weekday: 'short', day: 'numeric', month: 'short' })}`,
@@ -161,11 +167,37 @@ export function CheckoutWizardPage() {
           crumbs={[
             { label: t('nav.bookings'), to: BOOKINGS_PATH },
             { label: guestName, to: `${BOOKINGS_PATH}/${bookingId}` },
-            { label: t('compliance.checkout.title') },
+            { label: title },
           ]}
         />
 
-        {arrivalMissing && (
+        {arrivalMissing && onePage && (
+          <section className="space-y-4 md:rounded-lg md:border md:bg-card md:px-[22px] md:py-5" data-testid="checkout-arrival-missing">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('compliance.checkout.onePage.flow', { name: guestName })}</p>
+              <h2 className="text-xl font-semibold leading-snug">{t('compliance.checkout.onePage.heading')}</h2>
+            </div>
+            <Alert
+              variant="warning"
+              icon={LogIn}
+              title={t('compliance.checkout.arrivalMissingTitle')}
+              action={
+                <Button size="sm" variant="ink" className="max-md:min-h-11 max-md:w-full" data-testid="checkout-register-arrival" loading={registerArrival.isPending} onClick={() => registerArrival.mutate()}>
+                  {t(registerArrival.isPending ? 'compliance.checkout.registeringArrival' : 'compliance.checkout.registerArrivalAndProceed')}
+                </Button>
+              }
+            >
+              {t('compliance.checkout.arrivalMissingHint', { guest: guestName })}
+            </Alert>
+            {registerArrival.isError && (
+              <p role="alert" className="text-sm text-destructive">
+                {getProblemMessage(registerArrival.error, t) ?? t('compliance.checkout.startFailed')}
+              </p>
+            )}
+            <GuestDataNotice bookingId={bookingId} inline onComplete={() => setGuestDataOpen(true)} busy={registerArrival.isPending} />
+          </section>
+        )}
+        {arrivalMissing && !onePage && (
           <Card data-testid="checkout-arrival-missing">
             <CardHeader>
               <CardTitle>{t('compliance.checkout.arrivalMissingTitle')}</CardTitle>
@@ -224,6 +256,7 @@ export function CheckoutWizardPage() {
             bookingId={bookingId}
             guestName={guestName}
             state={wizardState}
+            onePage={onePage}
             onClosed={setClosedHere}
             channelManager={channelManagerLinked(booking.octorateSync)}
           />
@@ -382,12 +415,14 @@ function CheckoutWizardForm({
   bookingId,
   guestName,
   state,
+  onePage,
   onClosed,
   channelManager,
 }: {
   bookingId: string;
   guestName: string;
   state: CheckoutWizardState;
+  onePage: boolean;
   onClosed: (result: CheckoutWizardCompleteResult) => void;
   channelManager: boolean;
 }) {
@@ -396,9 +431,13 @@ function CheckoutWizardForm({
   const operations = useCommercialModule('operations');
   const compliance = useCommercialModule('compliance');
   const identification = useCommercialModule('identification');
-  const answersForPlan = useCallback((values: CheckoutAnswers): CheckoutAnswers => operations
-    ? values
-    : { ...values, cleaningChoice: 'Skip', supplierOrgId: null }, [operations]);
+  const phone = useMediaQuery(PHONE_QUERY);
+  // The page does not ask whether the property is ready: an answer left by the five steps must not declare it at the closing.
+  const answersForPlan = useCallback((values: CheckoutAnswers): CheckoutAnswers => ({
+    ...values,
+    ...(operations ? null : { cleaningChoice: 'Skip' as const, supplierOrgId: null }),
+    ...(onePage ? { propertyReady: null } : null),
+  }), [operations, onePage]);
   const saveProgress = useSaveCheckoutProgress(bookingId);
   const completeCheckout = useCompleteCheckoutWizard(bookingId);
   const { mutate: saveProgressNow, mutateAsync: saveProgressAsync } = saveProgress;
@@ -430,7 +469,24 @@ function CheckoutWizardForm({
   const swiss = isSwissNotification(state.guestNotification?.kind);
   // The step keeps its id `alloggiati` for a Swiss stay, so that a wizard saved on it resumes there; only its words change.
   const textsOf = (stepId: CheckoutWizardStepId) => (swiss && stepId === 'alloggiati' ? 'guestNotification' : stepId);
-  const steps: WizardStep<CheckoutAnswers>[] = CHECKOUT_WIZARD_STEPS.filter(
+  const completeGuestData = identification ? () => setGuestDataOpen(true) : undefined;
+  const page: WizardStep<CheckoutAnswers> = {
+    // The first of the five steps, where the check-out reopens if the page is turned off.
+    id: CHECKOUT_WIZARD_STEPS[0],
+    label: t('compliance.checkout.onePage.heading'),
+    title: t('compliance.checkout.onePage.heading'),
+    schema: checkoutPageSchema,
+    nextDisabled: exiting || saveProgress.isPending,
+    render: () => (
+      <CheckoutOnePageFields
+        state={state}
+        onDeparture={(values) => {
+          if (!exitingRef.current) saveProgressNow(progressCommand(answersForPlan(values), CHECKOUT_WIZARD_STEPS[0]));
+        }}
+      />
+    ),
+  };
+  const steps: WizardStep<CheckoutAnswers>[] = onePage ? [page] : CHECKOUT_WIZARD_STEPS.filter(
     stepId => (operations || stepId !== 'cleaning') && (compliance || stepId !== 'alloggiati'),
   ).map((stepId) => ({
     id: stepId,
@@ -439,7 +495,7 @@ function CheckoutWizardForm({
     purpose: t(`compliance.checkout.steps.${textsOf(stepId)}.hint`),
     schema: checkoutStepSchemas[stepId],
     nextDisabled: exiting,
-    render: () => <CheckoutStepPanel step={stepId} state={state} onCompleteGuestData={identification ? () => setGuestDataOpen(true) : undefined} onOpenAlloggiati={(values) => void openAlloggiati(values)} />,
+    render: () => <CheckoutStepPanel step={stepId} state={state} onCompleteGuestData={completeGuestData} onOpenAlloggiati={(values) => void openAlloggiati(values)} />,
   }));
 
   /**
@@ -457,10 +513,10 @@ function CheckoutWizardForm({
   return (
     <>
       <WizardShell<CheckoutAnswers, CheckoutWizardCompleteResult>
-        id={`checkout-${bookingId}`}
+        id={onePage ? `checkout-page-${bookingId}` : `checkout-${bookingId}`}
         steps={steps}
         defaultValues={answersForPlan(answersFromState(state))}
-        initialStepId={stepFromState(state)}
+        initialStepId={onePage ? page.id : stepFromState(state)}
         finishLabel={t('compliance.checkout.complete')}
         finishFailedMessage={t('compliance.checkout.completeFailed')}
         onFinish={async (values) => {
@@ -470,13 +526,13 @@ function CheckoutWizardForm({
         }}
         onStepChange={onStepChange}
         navigationDisabled={exiting}
-        draft={{
+        draft={onePage ? undefined : {
           accept: (saved) =>
             CHECKOUT_WIZARD_STEPS.indexOf(saved.step as CheckoutWizardStepId) >= CHECKOUT_WIZARD_STEPS.indexOf(stepFromState(state)),
         }}
         renderDone={({ result }) =>
           result ? (
-            <CheckoutDone bookingId={bookingId} guestName={guestName} result={result} channelManager={channelManager} />
+            <CheckoutDone bookingId={bookingId} guestName={guestName} result={result} channelManager={channelManager} declareReady={onePage} />
           ) : (
             <Navigate to={{ search: '' }} replace />
           )
@@ -488,7 +544,11 @@ function CheckoutWizardForm({
             </p>
           ) : undefined
         }
-        look="checklist"
+        look={onePage ? 'guided' : 'checklist'}
+        flowName={phone ? [guestName, state.stay.propertyName].filter(Boolean).join(' · ') : t('compliance.checkout.onePage.flow', { name: guestName })}
+        aside={onePage
+          ? () => <CheckoutOnePageAside state={state} onCompleteGuestData={completeGuestData} onOpenAlloggiati={(values) => void openAlloggiati(values)} />
+          : undefined}
         exitAction={
           <SaveAndExit
             bookingId={bookingId}
@@ -516,10 +576,8 @@ function CheckoutWizardForm({
 }
 
 function CheckoutClosed({ bookingId }: { bookingId: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const wizard = useCheckoutWizard(bookingId);
-  const confirmReady = useConfirmPropertyReady(bookingId);
-  const [notes, setNotes] = useState('');
   const state = wizard.data;
 
   return (
@@ -564,42 +622,7 @@ function CheckoutClosed({ bookingId }: { bookingId: string }) {
                   : t('compliance.checkout.closed.touristTaxNotDeclared')}
               </li>
             </ul>
-            {state.propertyReady.readyAt ? (
-              <p className="flex items-center gap-2 text-sm text-green-700" data-testid="checkout-closed-property-ready">
-                <CheckCircle2 className="h-4 w-4" aria-hidden />
-                {t('compliance.checkout.closed.propertyReady', {
-                  date: formatRomeDateTime(state.propertyReady.readyAt, i18n.language),
-                })}
-              </p>
-            ) : (
-              <div className="space-y-3 rounded-md border p-4" data-testid="checkout-closed-property-not-ready">
-                <p className="text-sm font-medium">{t('compliance.checkout.closed.propertyNotReady')}</p>
-                <div className="space-y-2">
-                  <Label htmlFor="checkout-ready-notes">{t('compliance.checkout.propertyReady.notes')}</Label>
-                  <Textarea
-                    id="checkout-ready-notes"
-                    value={notes}
-                    maxLength={1000}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={2}
-                  />
-                </div>
-                <Button
-                  type="button"
-                  data-testid="checkout-confirm-property-ready"
-                  disabled={confirmReady.isPending}
-                  onClick={() => confirmReady.mutate(notes.trim() || null)}
-                >
-                  {confirmReady.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {t('compliance.checkout.closed.confirmReady')}
-                </Button>
-                {confirmReady.isError && (
-                  <p role="alert" className="text-sm text-destructive">
-                    {getProblemMessage(confirmReady.error, t) ?? t('compliance.checkout.propertyReadyFailed')}
-                  </p>
-                )}
-              </div>
-            )}
+            <PropertyReadyDeclaration bookingId={bookingId} propertyReady={state.propertyReady} />
           </>
         )}
       </CardContent>

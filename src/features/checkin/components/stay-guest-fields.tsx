@@ -117,8 +117,187 @@ const LAYOUT = {
   plain: { frame: 'min-w-0 space-y-4 [&_input]:h-11 [&_select]:h-11', grid: 'grid grid-cols-1 gap-x-4 gap-y-3.5 @lg:grid-cols-2 @4xl:grid-cols-4' },
 } as const;
 
+interface ResidenceProps {
+  index: number;
+  source: CodeTableSource;
+  swiss?: SwissStayRules;
+}
+
+function ResidenceInputs({ index, source, swiss = NO_SWISS_RULES }: ResidenceProps) {
+  const { t } = useTranslation();
+  const { register, setValue, id, errorOf, a11y, setCoded } = useGuestField(index);
+  const guest = useWatch<StayGuestsFormShape, `guests.${number}`>({ name: `guests.${index}` });
+  if (!guest) return null;
+
+  const swissResidence = asksSwissResidence(swiss);
+  const asksStreet = swiss.asked.has('residenceStreet');
+  const asksPostalCode = swiss.asked.has('residencePostalCode');
+  const asksCity = swiss.asked.has('residenceCityName');
+  const asksCountry = swiss.asked.has('residenceCountryName');
+  // The state of residence says whether the guest lives abroad: the Swiss form never asks «in Italy or abroad». A state typed means abroad;
+  // when the field is emptied the answer goes back to «not said», unless it was something else (a residence on file in Italy stays as it is).
+  const setResidenceCountry = (value: CodeTableValue) => {
+    setCoded('residenceCountryName', 'residenceCountryCode', value);
+    if (value.name.trim()) setValue(`guests.${index}.residenceInItaly`, 'no', { shouldDirty: true });
+    else if (guest.residenceInItaly === 'no') setValue(`guests.${index}.residenceInItaly`, '', { shouldDirty: true });
+  };
+
+  return (
+    <>
+      {swissResidence && (
+        <>
+          <p className="text-xs text-muted-foreground sm:col-span-2" data-testid={`stay-guest-${index}-home-hint`}>
+            {t('checkin.residence.homeHint')}
+          </p>
+          {asksStreet && (
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor={id('residenceStreet')}>{t('checkin.residence.street')}</Label>
+              <Input
+                autoComplete="street-address"
+                maxLength={MAX_RESIDENCE_STREET_LENGTH}
+                className={TOUCH_INPUT}
+                {...register(`guests.${index}.residenceStreet`)}
+                {...a11y(FIELD.residenceStreet)}
+              />
+              <FormFieldError id={`${id('residenceStreet')}-error`} error={errorOf('residenceStreet')} />
+            </div>
+          )}
+          {asksPostalCode && (
+            <div className="space-y-2">
+              <Label htmlFor={id('residencePostalCode')}>{t('checkin.residence.postalCode')}</Label>
+              <Input
+                autoComplete="postal-code"
+                maxLength={MAX_RESIDENCE_POSTAL_CODE_LENGTH}
+                className={TOUCH_INPUT}
+                {...register(`guests.${index}.residencePostalCode`)}
+                {...a11y(FIELD.residencePostalCode)}
+              />
+              <FormFieldError id={`${id('residencePostalCode')}-error`} error={errorOf('residencePostalCode')} />
+            </div>
+          )}
+          {asksCity && (
+            <div className="space-y-2">
+              <Label htmlFor={id('residenceCityName')}>{t('checkin.residence.city')}</Label>
+              <Input
+                autoComplete="address-level2"
+                maxLength={MAX_RESIDENCE_CITY_LENGTH}
+                className={TOUCH_INPUT}
+                {...register(`guests.${index}.residenceCityName`)}
+                {...a11y(FIELD.residenceCityName)}
+              />
+              <FormFieldError id={`${id('residenceCityName')}-error`} error={errorOf('residenceCityName')} />
+            </div>
+          )}
+          {asksCountry && (
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor={id('residenceCountryName')}>{t('checkin.residence.country')}</Label>
+              <CodeTableInput
+                id={id('residenceCountryName')}
+                list="stati"
+                source={source}
+                name={guest.residenceCountryName}
+                code={guest.residenceCountryCode}
+                autoComplete="country"
+                className={TOUCH_INPUT}
+                aria-invalid={!!errorOf('residenceCountryName')}
+                aria-describedby={`${id('residenceCountryName')}-error`}
+                onValueChange={setResidenceCountry}
+              />
+              <FormFieldError id={`${id('residenceCountryName')}-error`} error={errorOf('residenceCountryName')} />
+            </div>
+          )}
+        </>
+      )}
+
+      {!swissResidence && (
+        <div className="space-y-2">
+          <Label htmlFor={id('residenceInItaly')}>{t('checkin.residence.label')}</Label>
+          <select
+            {...register(`guests.${index}.residenceInItaly`)}
+            {...a11y(FIELD.residenceInItaly)}
+            className={touchSelectClassName}
+            aria-describedby={`${id('residenceInItaly')}-hint ${id('residenceInItaly')}-error`}
+          >
+            <option value="">{t('checkin.choose')}</option>
+            <option value="yes">{t('checkin.residence.inItaly')}</option>
+            <option value="no">{t('checkin.residence.abroad')}</option>
+          </select>
+          <p id={`${id('residenceInItaly')}-hint`} className="text-xs text-muted-foreground">
+            {t('checkin.residence.hint')}
+          </p>
+          <FormFieldError id={`${id('residenceInItaly')}-error`} error={errorOf('residenceInItaly')} />
+        </div>
+      )}
+
+      {!swissResidence && guest.residenceInItaly === 'yes' && (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor={id('residenceComuneName')}>{t('checkin.residence.comune')}</Label>
+            <CodeTableInput
+              id={id('residenceComuneName')}
+              list="comuni"
+              source={source}
+              name={guest.residenceComuneName}
+              code={guest.residenceComuneCode}
+              className={TOUCH_INPUT}
+              aria-invalid={!!errorOf('residenceComuneName')}
+              aria-describedby={`${id('residenceComuneName')}-error`}
+              onValueChange={(value) => {
+                setCoded('residenceComuneName', 'residenceComuneCode', value);
+                if (value.province) setValue(`guests.${index}.residenceProvince`, value.province, { shouldDirty: true });
+              }}
+            />
+            <FormFieldError id={`${id('residenceComuneName')}-error`} error={errorOf('residenceComuneName')} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={id('residenceProvince')}>{t('checkin.residence.province')}</Label>
+            <Input
+              maxLength={2}
+              className={`${TOUCH_INPUT} uppercase`}
+              {...register(`guests.${index}.residenceProvince`)}
+              {...a11y(FIELD.residenceProvince)}
+            />
+            <FormFieldError id={`${id('residenceProvince')}-error`} error={errorOf('residenceProvince')} />
+          </div>
+        </>
+      )}
+      {!swissResidence && guest.residenceInItaly === 'no' && (
+        <div className="space-y-2">
+          <Label htmlFor={id('residenceCountryName')}>{t('checkin.residence.country')}</Label>
+          <CodeTableInput
+            id={id('residenceCountryName')}
+            list="stati"
+            source={source}
+            name={guest.residenceCountryName}
+            code={guest.residenceCountryCode}
+            className={TOUCH_INPUT}
+            aria-invalid={!!errorOf('residenceCountryName')}
+            aria-describedby={`${id('residenceCountryName')}-error`}
+            onValueChange={(value) => setCoded('residenceCountryName', 'residenceCountryCode', value)}
+          />
+          <FormFieldError id={`${id('residenceCountryName')}-error`} error={errorOf('residenceCountryName')} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The residence of one guest on its own, for a page that asks the personal data elsewhere (`withResidence={false}`). */
+export function StayGuestResidenceFields({ title, ...props }: ResidenceProps & { title: string }) {
+  return (
+    <fieldset className="min-w-0 [&_input]:h-11 [&_select]:h-11" data-testid={`stay-guest-${props.index}-residence`}>
+      <legend className="pb-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</legend>
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 @lg:grid-cols-3">
+        <ResidenceInputs {...props} />
+      </div>
+    </fieldset>
+  );
+}
+
 interface StayGuestPersonalFieldsProps {
   layout?: GuestFieldsLayout;
+  /** Off where another part of the page asks the residence. */
+  withResidence?: boolean;
   index: number;
   arrivalDate?: string;
   source: CodeTableSource;
@@ -149,6 +328,7 @@ export function StayGuestPersonalFields({
   bookedName,
   onRemove,
   layout = 'card',
+  withResidence = true,
 }: StayGuestPersonalFieldsProps) {
   const { t } = useTranslation();
   const { register, setValue, id, errorOf, a11y, setCoded } = useGuestField(index);
@@ -158,18 +338,6 @@ export function StayGuestPersonalFields({
   const minor = isMinorOn(guest.dateOfBirth, arrivalDate);
   const alloggiatiRecord = !isSwissStay(swiss);
   const typeRegistration = register(`guests.${index}.type`);
-  const swissResidence = asksSwissResidence(swiss);
-  const asksStreet = swiss.asked.has('residenceStreet');
-  const asksPostalCode = swiss.asked.has('residencePostalCode');
-  const asksCity = swiss.asked.has('residenceCityName');
-  const asksCountry = swiss.asked.has('residenceCountryName');
-  // The state of residence says whether the guest lives abroad: the Swiss form never asks «in Italy or abroad». A state typed means abroad;
-  // when the field is emptied the answer goes back to «not said», unless it was something else (a residence on file in Italy stays as it is).
-  const setResidenceCountry = (value: CodeTableValue) => {
-    setCoded('residenceCountryName', 'residenceCountryCode', value);
-    if (value.name.trim()) setValue(`guests.${index}.residenceInItaly`, 'no', { shouldDirty: true });
-    else if (guest.residenceInItaly === 'no') setValue(`guests.${index}.residenceInItaly`, '', { shouldDirty: true });
-  };
 
   return (
     <fieldset className={LAYOUT[layout].frame} data-testid={`stay-guest-${index}`}>
@@ -308,140 +476,7 @@ export function StayGuestPersonalFields({
           <FormFieldError id={`guest-${index}-citizenship-error`} error={errorOf('citizenshipName')} />
         </div>
 
-        {swissResidence && (
-          <>
-            <p className="text-xs text-muted-foreground sm:col-span-2" data-testid={`stay-guest-${index}-home-hint`}>
-              {t('checkin.residence.homeHint')}
-            </p>
-            {asksStreet && (
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor={id('residenceStreet')}>{t('checkin.residence.street')}</Label>
-                <Input
-                  autoComplete="street-address"
-                  maxLength={MAX_RESIDENCE_STREET_LENGTH}
-                  className={TOUCH_INPUT}
-                  {...register(`guests.${index}.residenceStreet`)}
-                  {...a11y(FIELD.residenceStreet)}
-                />
-                <FormFieldError id={`${id('residenceStreet')}-error`} error={errorOf('residenceStreet')} />
-              </div>
-            )}
-            {asksPostalCode && (
-              <div className="space-y-2">
-                <Label htmlFor={id('residencePostalCode')}>{t('checkin.residence.postalCode')}</Label>
-                <Input
-                  autoComplete="postal-code"
-                  maxLength={MAX_RESIDENCE_POSTAL_CODE_LENGTH}
-                  className={TOUCH_INPUT}
-                  {...register(`guests.${index}.residencePostalCode`)}
-                  {...a11y(FIELD.residencePostalCode)}
-                />
-                <FormFieldError id={`${id('residencePostalCode')}-error`} error={errorOf('residencePostalCode')} />
-              </div>
-            )}
-            {asksCity && (
-              <div className="space-y-2">
-                <Label htmlFor={id('residenceCityName')}>{t('checkin.residence.city')}</Label>
-                <Input
-                  autoComplete="address-level2"
-                  maxLength={MAX_RESIDENCE_CITY_LENGTH}
-                  className={TOUCH_INPUT}
-                  {...register(`guests.${index}.residenceCityName`)}
-                  {...a11y(FIELD.residenceCityName)}
-                />
-                <FormFieldError id={`${id('residenceCityName')}-error`} error={errorOf('residenceCityName')} />
-              </div>
-            )}
-            {asksCountry && (
-              <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor={id('residenceCountryName')}>{t('checkin.residence.country')}</Label>
-                <CodeTableInput
-                  id={id('residenceCountryName')}
-                  list="stati"
-                  source={source}
-                  name={guest.residenceCountryName}
-                  code={guest.residenceCountryCode}
-                  autoComplete="country"
-                  className={TOUCH_INPUT}
-                  aria-invalid={!!errorOf('residenceCountryName')}
-                  aria-describedby={`${id('residenceCountryName')}-error`}
-                  onValueChange={setResidenceCountry}
-                />
-                <FormFieldError id={`${id('residenceCountryName')}-error`} error={errorOf('residenceCountryName')} />
-              </div>
-            )}
-          </>
-        )}
-
-        {!swissResidence && (
-          <div className="space-y-2">
-            <Label htmlFor={id('residenceInItaly')}>{t('checkin.residence.label')}</Label>
-            <select
-              {...register(`guests.${index}.residenceInItaly`)}
-              {...a11y(FIELD.residenceInItaly)}
-              className={touchSelectClassName}
-              aria-describedby={`${id('residenceInItaly')}-hint ${id('residenceInItaly')}-error`}
-            >
-              <option value="">{t('checkin.choose')}</option>
-              <option value="yes">{t('checkin.residence.inItaly')}</option>
-              <option value="no">{t('checkin.residence.abroad')}</option>
-            </select>
-            <p id={`${id('residenceInItaly')}-hint`} className="text-xs text-muted-foreground">
-              {t('checkin.residence.hint')}
-            </p>
-            <FormFieldError id={`${id('residenceInItaly')}-error`} error={errorOf('residenceInItaly')} />
-          </div>
-        )}
-
-        {!swissResidence && guest.residenceInItaly === 'yes' && (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor={id('residenceComuneName')}>{t('checkin.residence.comune')}</Label>
-              <CodeTableInput
-                id={id('residenceComuneName')}
-                list="comuni"
-                source={source}
-                name={guest.residenceComuneName}
-                code={guest.residenceComuneCode}
-                className={TOUCH_INPUT}
-                aria-invalid={!!errorOf('residenceComuneName')}
-                aria-describedby={`${id('residenceComuneName')}-error`}
-                onValueChange={(value) => {
-                  setCoded('residenceComuneName', 'residenceComuneCode', value);
-                  if (value.province) setValue(`guests.${index}.residenceProvince`, value.province, { shouldDirty: true });
-                }}
-              />
-              <FormFieldError id={`${id('residenceComuneName')}-error`} error={errorOf('residenceComuneName')} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={id('residenceProvince')}>{t('checkin.residence.province')}</Label>
-              <Input
-                maxLength={2}
-                className={`${TOUCH_INPUT} uppercase`}
-                {...register(`guests.${index}.residenceProvince`)}
-                {...a11y(FIELD.residenceProvince)}
-              />
-              <FormFieldError id={`${id('residenceProvince')}-error`} error={errorOf('residenceProvince')} />
-            </div>
-          </>
-        )}
-        {!swissResidence && guest.residenceInItaly === 'no' && (
-          <div className="space-y-2">
-            <Label htmlFor={id('residenceCountryName')}>{t('checkin.residence.country')}</Label>
-            <CodeTableInput
-              id={id('residenceCountryName')}
-              list="stati"
-              source={source}
-              name={guest.residenceCountryName}
-              code={guest.residenceCountryCode}
-              className={TOUCH_INPUT}
-              aria-invalid={!!errorOf('residenceCountryName')}
-              aria-describedby={`${id('residenceCountryName')}-error`}
-              onValueChange={(value) => setCoded('residenceCountryName', 'residenceCountryCode', value)}
-            />
-            <FormFieldError id={`${id('residenceCountryName')}-error`} error={errorOf('residenceCountryName')} />
-          </div>
-        )}
+        {withResidence && <ResidenceInputs index={index} source={source} swiss={swiss} />}
 
         {requiredFields.map((field) => (
           <div key={field} className="space-y-2">

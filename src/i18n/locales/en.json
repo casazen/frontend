@@ -4469,7 +4469,8 @@
           "serviceRequestPhotos": "Whoever asks for a job and the supplier who quotes it can each add up to 5 optional photos.",
           "hostTaskAutomation": "Automatic tasks: what CasaZen can do by itself is no longer asked. Every morning it looks on Alloggiati Web for the receipts of the arrival days with the saved credentials, whoever sent the guests (production only). Communications entrusted to the channel manager, and the ISTAT it sends, do not ask for the receipt. The cleaning goes to the supplier chosen on the property 7 days before departure, if the organization has no cleaning routine. An iCal calendar that does not update shows after 2 hours. Still to do: refusals, failed sends, refused credentials, an inactive connection. Off: every item is asked as before.",
           "routineCases": "Routines in words: they also start from what suppliers and guests do around a stay. A job agreed or turned down, a quote, a late cleaning, an extra to approve, a late check-out that is paid. The routine alerts people or adds tasks: accepting quotes, choosing another supplier and approving extras stay with the host. Requires the routines.",
-          "routineStayChanges": "Routines in words: they handle by themselves the change of stay a guest asks for in the portal (more or fewer nights, other dates, other guests). The change is applied only within the limits written by the host and if the nights are still free, then the email goes out with a payment link if needed. The rest stays with the host. Turning them on needs someone who can manage payments. Requires the guest portal and routines."
+          "routineStayChanges": "Routines in words: they handle by themselves the change of stay a guest asks for in the portal (more or fewer nights, other dates, other guests). The change is applied only within the limits written by the host and if the nights are still free, then the email goes out with a payment link if needed. The rest stays with the host. Turning them on needs someone who can manage payments. Requires the guest portal and routines.",
+          "checkoutOnePage": "The check-out of a stay fits on a single page and proposes the usual cleaning supplier with the time and price already agreed."
         }
       },
       "operations": {
@@ -8615,7 +8616,9 @@
         "title": "The booking was changed in your channel manager",
         "useChannelManager": "Use your channel manager's version",
         "useChannelManagerHint": "The form opens with its dates and guests: you save when you decide to.",
-        "lodging": "Lodging price"
+        "lodging": "Lodging price",
+        "total": "Total",
+        "totalHint": "Your channel manager holds only the price of the lodging: to its total we add the cleaning and the tourist tax of the booking in CasaZen."
       },
       "review": {
         "back": "Back",
@@ -10779,7 +10782,9 @@
         "photoType": "Use a JPEG or PNG photo.",
         "readFailed": "We could not read the photo. Type the data by hand below.",
         "reading": "Reading the document…",
-        "usePhoto": "Use the data from the photo"
+        "usePhoto": "Use the data from the photo",
+        "residence": "Residence",
+        "residenceOf": "Residence of {{name}}"
       },
       "done": {
         "correctionAfterSend": "Data already sent to the police may need a correction on the Alloggiati portal.",
@@ -10964,7 +10969,7 @@
           "title": "What is missing or does not add up"
         },
         "documents": {
-          "help": "You can photograph the document: CasaZen reads the data and proposes them, and the photo is not saved. If you prefer, type the data by hand.",
+          "help": "You can photograph the document: CasaZen reads the data and proposes them, and the photo is not saved. If you prefer, type the data by hand. Here you also enter where each guest lives and, when needed, the car's number plate.",
           "label": "Documents",
           "purpose": "Family members and group members do not need one.",
           "title": "Document of the single guest or the head of the family"
@@ -12203,7 +12208,9 @@
         "guests": "Guests",
         "guestsValue_one": "{{count}} guest, minors: {{children}}",
         "guestsValue_other": "{{count}} guests, minors: {{children}}",
-        "source": "Source"
+        "source": "Source",
+        "departure": "Departure recorded",
+        "departureNotRegistered": "not recorded yet"
       },
       "alloggiati": {
         "status": "Status:",
@@ -12258,7 +12265,8 @@
         "touristTaxNotDeclared": "Tourist tax: collection not stated.",
         "propertyReady": "Property declared ready on {{date}}.",
         "propertyNotReady": "The property has not been declared ready for the next guest yet.",
-        "confirmReady": "Declare the property ready"
+        "confirmReady": "Declare the property ready",
+        "notes": "Notes on the property (optional)"
       },
       "errors": {
         "confirmDeparture": "Confirm that the guest has left the property.",
@@ -12324,6 +12332,37 @@
       "guestNotification": {
         "notBlocking": "The check-out is not blocked.",
         "dataIncomplete": "Some guest data the notification needs are missing."
+      },
+      "onePage": {
+        "title": "Guest check-out",
+        "flow": "Check-out · {{name}}",
+        "heading": "Complete the check-out",
+        "doneTitle": "Check-out completed",
+        "dayAtTime": "{{day}} at {{time}}",
+        "departurePlanned": "Departure expected {{day}}. When you confirm it, we record the date and time.",
+        "cleaning": {
+          "usual": "Request the cleaning from {{supplier}}",
+          "other": "Request it from another supplier",
+          "choose": "Request the cleaning from a supplier",
+          "chooseHint": "Choose the service and the supplier.",
+          "skip": "Skip the cleaning",
+          "skipHint": "No cleaning for this stay.",
+          "today": "Today at {{time}}",
+          "timeToAgree": "Time to be agreed",
+          "priceToAgree": "price to be agreed",
+          "chargedToOwner": "charged to the owner",
+          "toRequest": "Request to a supplier"
+        },
+        "tax": {
+          "CollectedAtProperty": "Collected at the property",
+          "NotCollected": "Not collected",
+          "CollectedOnline": "Collected online",
+          "NotDue": "Not due",
+          "collectedOn": "{{amount}} on {{date}}",
+          "notCollectedHint": "It stays to be collected in the reports.",
+          "onlineHint": "With the payment of the booking.",
+          "notDueHint": "For an exemption or for the number of nights."
+        }
       }
     },
     "safety": {
@@ -28405,7 +28444,7 @@
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet. In seasonal suggestions, compare the “Applied” price with the current rate. If the rate changed, “Since then” shows the difference.",
           "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
-          "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address. In the areas, search results and property page, choose “Google Maps” to display the map inline. Google receives your IP address and the public coordinates only when you choose this view.",
+          "Google Maps appears directly in the areas, search results and property page. It uses the published street address and house number if available, otherwise the municipality. Areas with several homes show the municipality. Select “Overview” in the map menu to compare prices. When the map loads, Google receives the published location and the visitor’s IP address.",
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required.",
           "In Settings › Domain copy the name and value of the required DNS record and check again. Use the CasaZen link during verification. In Embed on your site choose WordPress for the plugin or HTML code to configure and copy the widget. Under “Where to use it” choose what your domain serves: with “Booking site” off, anyone opening the domain goes to the site on the CasaZen address.",
           "In “Find a home”, travellers can compare totals for their chosen dates and open “Map” to see the areas. “Amenities” or “Details” shows the features of each home in the list. “View home” opens the photos and quote on the host’s website. If the stay requires more than one night, the minimum appears next to the dates in the first booking step. “Edit” changes dates and guests together. Before continuing, check the total and whether it includes tourist tax.",
@@ -28516,7 +28555,8 @@
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
           "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open.",
           "In Compliance › Verifications you decide the guest identities that wait for a person. Where the verification desk is active, you see the document and the selfie side by side (including those the guest had already sent in the check-in before asking for a person, Ticino included); the comparison table shows the data entered by the guest beside those read on the document, until you decide, add the photos received on WhatsApp or by email, write to the guest in the CasaZen chat and on WhatsApp with “Write to the guest”, approve by hand stating how you verified and the document data, and send or show the access code. A verification for which you asked a new photo stays in “Waiting for the guest” until you close it. A rejected verification can be reopened with “Reopen the verification” while the stay is active: write the reason, it goes back to “To verify” and you can decide again. Every step stays in the Register, which you can export as CSV with its integrity check.",
-          "In Settings › Compliance › Tourist tax you see the rates in use for each municipality with their source and who collects on each channel. Rates cannot be edited there: if one is missing you can report it to support. Where it is not certain who collects, CasaZen asks on each booking."
+          "In Settings › Compliance › Tourist tax you see the rates in use for each municipality with their source and who collects on each channel. Rates cannot be edited there: if one is missing you can report it to support. Where it is not certain who collects, CasaZen asks on each booking.",
+          "If the one-page check-out is on, «Record departure» opens a single page: confirm that the guest has left, choose whether to ask the usual supplier for the cleaning at the agreed time and price, ask another supplier or skip it, say how the tourist tax was collected and close the stay. The property is declared ready afterwards, from the final page or from Compliance."
         ]
       },
       "payments": {
@@ -31387,8 +31427,8 @@
       "view3d": "3D view",
       "exactNote": "The pin shows where the home is, at the position entered by the host.",
       "zoneNote": "The map shows the home's area, not its exact address.",
-      "originalMap": "Back to map",
-      "mapArea": "Choose an area",
+      "originalMap": "Overview",
+      "mapArea": "Choose an area or home",
       "openGoogleMaps": "Open the area in Google Maps",
       "openGoogleMapsExact": "Open the location in Google Maps",
       "newTab": "(opens in a new tab)",

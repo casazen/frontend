@@ -192,14 +192,27 @@ describe('BookingEditSync (where the push of an edit stands, NF-75 and NF-74)', 
       expect(screen.getByTestId('booking-conflict-casazen-guests')).toHaveTextContent('2 ospiti');
       expect(screen.getByTestId('booking-conflict-channel-dates')).toHaveTextContent('3 ott 2027 → 8 ott 2027');
       expect(screen.getByTestId('booking-conflict-channel-guests')).toHaveTextContent('3 ospiti');
-      expect(screen.queryByTestId('booking-conflict-channel-lodging')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('booking-conflict-channel-price')).not.toBeInTheDocument();
     });
 
     it('render_ConflictWithThePriceOfTheChannelManager_ComparesTheLodging', () => {
       renderSync({ ...booking({ ...conflict, octorateVersion: { ...conflict.octorateVersion!, lodging: 510 } }), basePrice: 450 }, { onUseChannelVersion: vi.fn() });
 
-      expect(screen.getByTestId('booking-conflict-casazen-lodging')).toHaveTextContent('450,00');
-      expect(screen.getByTestId('booking-conflict-channel-lodging')).toHaveTextContent('510,00');
+      expect(screen.getByTestId('booking-conflict-casazen-price')).toHaveTextContent('450,00');
+      expect(screen.getByTestId('booking-conflict-channel-price')).toHaveTextContent('510,00');
+      expect(screen.getByRole('rowheader', { name: "Prezzo dell'alloggio" })).toBeInTheDocument();
+    });
+
+    it('render_ConflictWithTheTotal_ComparesTheTotalsAndSaysHowItIsMade', () => {
+      renderSync(
+        { ...booking({ ...conflict, octorateVersion: { ...conflict.octorateVersion!, lodging: 510, total: 582 } }), basePrice: 450, totalPrice: 522 },
+        { onUseChannelVersion: vi.fn() },
+      );
+
+      expect(screen.getByRole('rowheader', { name: 'Totale' })).toBeInTheDocument();
+      expect(screen.getByTestId('booking-conflict-casazen-price')).toHaveTextContent('522,00');
+      expect(screen.getByTestId('booking-conflict-channel-price')).toHaveTextContent('582,00');
+      expect(screen.getByTestId('booking-sync-conflict')).toHaveTextContent("ha solo il prezzo dell'alloggio");
     });
 
     it('render_Conflict_OffersKeepCasazenThatWritesOverTheOtherVersion', () => {

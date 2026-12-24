@@ -87,6 +87,7 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
               source={source}
               requiredFields={statisticalFields}
               swiss={swiss}
+              withResidence={withDocuments}
               onLeaderTypeChange={index === 0 ? changeLeaderType : undefined}
               onRemove={index > 0 ? () => remove(index) : undefined}
             />
@@ -105,7 +106,7 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
           {t('checkin.addGuest')}
         </Button>
       )}
-      {state.askVehiclePlate === true && <VehiclePlateField />}
+      {withDocuments && state.askVehiclePlate === true && <VehiclePlateField />}
     </div>
   );
 }
