@@ -5,10 +5,10 @@ import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { Field } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
-import { getProblemMessage } from '@/lib/api-errors';
 import { useCloseSelfBilling, useSelfBillingBusy } from '@/queries/use-self-billing';
 import type { SelfBillingDetail, SelfBillingListItem } from '@/types';
 import { CLOSE_NOTE_MAX, CLOSE_REASONS, closeProblemOf, closeRequestOf, type CloseProblem } from '../self-billing-model';
+import { closeProblemWords } from '../self-billing-words';
 
 const keepFromSubmitting = (event: KeyboardEvent<HTMLInputElement>) => {
   if (event.key === 'Enter') event.preventDefault();
@@ -33,27 +33,6 @@ export function CloseNotDueDialog({ item, onClose }: { item: SelfBillingListItem
   const putRight = problem?.kind === 'reasonRequired' || problem?.kind === 'noteTooLong';
   const refused = problem !== null && problem.kind !== 'failed' && !putRight;
 
-  const wordsOf = (kind: CloseProblem, error: unknown): string => {
-    switch (kind) {
-      case 'reasonRequired':
-        return t('selfBilling.close.problem.reasonRequired');
-      case 'noteTooLong':
-        return t('selfBilling.close.problem.noteTooLong', { max: CLOSE_NOTE_MAX });
-      case 'alreadyClosed':
-        return t('selfBilling.close.problem.alreadyClosed');
-      case 'notClosable':
-        return t('selfBilling.close.problem.notClosable');
-      case 'notFound':
-        return t('selfBilling.close.problem.notFound');
-      case 'unavailable':
-        return t('selfBilling.close.problem.unavailable');
-      case 'forbidden':
-        return t('selfBilling.close.problem.forbidden');
-      default:
-        return getProblemMessage(error, t) ?? t('selfBilling.close.problem.failed');
-    }
-  };
-
   return (
     <ConfirmationDialog
       open
@@ -75,7 +54,7 @@ export function CloseNotDueDialog({ item, onClose }: { item: SelfBillingListItem
           closed = await close.mutateAsync({ documentId: item.id, request: closeRequestOf(reason, note) });
         } catch (error) {
           const kind = closeProblemOf(error);
-          setProblem({ kind, words: wordsOf(kind, error) });
+          setProblem({ kind, words: closeProblemWords(kind, error, t) });
           // The failure is told from the state of this dialog, so the mutation is dropped at once: its variables hold the note (free text that can name a person) and must not stay in the cache of the mutations while the
           // dialog waits for a retry. A retry is a new call with the same reason and note, still in the form.
           close.reset();

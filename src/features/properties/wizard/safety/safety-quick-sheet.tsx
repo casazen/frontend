@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -39,6 +39,8 @@ export interface SafetyQuickSheetProps {
   areaSqm: number | null;
   onSaved?: (checklist: SafetyChecklist) => void;
   onOpenFull?: () => void;
+  /** The screen around has its own button and saves the sheet with it: the sheet shows none. False when the answers are not complete. */
+  saver?: RefObject<(() => Promise<boolean>) | null>;
 }
 
 /**
@@ -48,7 +50,7 @@ export interface SafetyQuickSheetProps {
  * the sheet does not have yet, each marked «Precompilato» with its reason; the host checks and confirms. It saves the body of the
  * full form, so the server decides what is missing exactly as before.
  */
-export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOpenFull }: SafetyQuickSheetProps) {
+export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOpenFull, saver }: SafetyQuickSheetProps) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const checklist = useSafetyChecklist(propertyId);
@@ -69,7 +71,7 @@ export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOp
     return (
       <div className="space-y-2" role="alert" data-testid="safety-quick-error">
         <p className="text-sm text-destructive">{t('compliance.safety.loadFailed')}</p>
-        <Button variant="outline" size="sm" onClick={() => void checklist.refetch()}>
+        <Button type="button" variant="outline" size="sm" onClick={() => void checklist.refetch()}>
           {t('compliance.safety.retry')}
         </Button>
       </div>
@@ -91,6 +93,7 @@ export function SafetyQuickSheet({ propertyId, amenities, areaSqm, onSaved, onOp
       hints={hints}
       onSaved={onSaved}
       onOpenFull={onOpenFull}
+      saver={saver}
     />
   );
 }
@@ -134,9 +137,11 @@ interface QuickEditorProps {
   hints: SafetyHints;
   onSaved?: (checklist: SafetyChecklist) => void;
   onOpenFull?: () => void;
+  /** The screen around has its own button and saves the sheet with it: the sheet shows none. False when the answers are not complete. */
+  saver?: RefObject<(() => Promise<boolean>) | null>;
 }
 
-function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull }: QuickEditorProps) {
+function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull, saver }: QuickEditorProps) {
   const { t } = useTranslation();
   const save = useSaveSafetyChecklist(propertyId);
   const [initial] = useState(() => initialQuickState(checklist, hints));
@@ -182,15 +187,25 @@ function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull }: Quic
   const handleSave = async () => {
     if (heatIsIncomplete(state)) {
       setHeatError(true);
-      return;
+      return false;
     }
     try {
       const saved = await save.mutateAsync(quickCommand(state, checklist, hints));
       onSaved?.(saved);
+      return true;
     } catch {
       // Toast shown by the mutation; the answers stay on screen.
+      return false;
     }
   };
+
+  useEffect(() => {
+    if (!saver) return;
+    saver.current = () => (dirty ? handleSave() : Promise.resolve(true));
+    return () => {
+      saver.current = null;
+    };
+  });
 
   const items = visibleItems(state).filter((code) => code !== 'BdsrDeclaration');
   const minimum = quickMinimum(state, checklist, hints);
@@ -386,7 +401,7 @@ function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull }: Quic
         <span>{t('compliance.safety.confirm')}</span>
       </label>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {saver ? null : <div className="flex flex-wrap items-center justify-between gap-3">
         <Button onClick={() => void handleSave()} disabled={save.isPending} data-testid="safety-quick-save">
           {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           {t(`${T}.save`)}
@@ -399,7 +414,7 @@ function QuickEditor({ propertyId, checklist, hints, onSaved, onOpenFull }: Quic
             <p className="text-xs text-foreground/70">{t('propertyWizard.amenities.safety.fullHint')}</p>
           </div>
         ) : null}
-      </div>
+      </div>}
     </div>
   );
 }

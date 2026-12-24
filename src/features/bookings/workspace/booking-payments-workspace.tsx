@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { isAxiosError } from 'axios';
 import { CircleCheck, Clock, Copy, Lock, Minus, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorState } from '@/components/shared/error-state';
@@ -14,7 +13,6 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useSeePlanPath } from '@/features/settings-center/use-see-plan-path';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { getProblemCode } from '@/lib/api-errors';
 import { cn, formatCurrency, formatDate } from '@/lib/utils';
 import { useBookingOwnerNet, useBookingPaymentLink } from '@/queries/use-booking-workspace';
 import type { Booking } from '@/types';
@@ -22,6 +20,7 @@ import type { BookingMoney, BookingMoneyLine, BookingOwnerNet, OwnerNetAdjustmen
 import { BookingFiscalDocuments } from '../components/booking-fiscal-documents';
 import { useFiscalDocumentsOn } from '../lib/fiscal-documents-on';
 import { BookingLedgerSection } from '../components/booking-ledger-section';
+import { linkFailureOf } from './payment-link-failure';
 
 interface Props {
   booking: Booking;
@@ -282,8 +281,7 @@ export function PaymentLinkPanel({ booking, money }: { booking: Booking; money: 
       setUrl(result.paymentLinkUrl);
       toast.success(result.emailSent ? t('bookingWorkspace.paymentLink.sent') : t('bookingWorkspace.paymentLink.created'));
     } catch (failure) {
-      const code = isAxiosError(failure) ? getProblemCode(failure.response?.data) : undefined;
-      setError(t(code === 'payment_link_amount_invalid' ? 'bookingWorkspace.paymentLink.errors.amount' : code === 'payment_link_unavailable' ? 'bookingWorkspace.paymentLink.errors.unavailable' : 'bookingWorkspace.paymentLink.errors.generic'));
+      setError(linkFailureOf(failure, t));
     }
   };
 
