@@ -7,6 +7,7 @@ import { AutopilotDialog } from '@/features/compliance/autopilot/autopilot-dialo
 import { autopilotRelevant } from '@/features/compliance/autopilot/autopilot-model';
 import { StatStrip, StatTile } from '@/components/shared/calm';
 import { ComplianceConfigureLink } from '@/features/compliance/components/compliance-configure-link';
+import { CredentialsRefusedNotice, PropertyObligationsTable } from '@/features/compliance/obligations/property-obligations';
 import { sectionCountsOf } from '@/features/compliance/lib/section-counts';
 import { ComplianceSummaryWidget } from '@/features/compliance/compliance-summary-widget';
 import { useComplianceSummary } from '@/features/compliance/use-compliance';
@@ -19,6 +20,7 @@ export function ComplianceSummaryPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const summary = useComplianceSummary();
+  const workbench = useFeatureFlags().flags.complianceWorkbench;
   const [autopilotOpen, setAutopilotOpen] = useState(false);
 
   const canWrite = hasPermission('short-rent', 'booking.write');
@@ -39,7 +41,9 @@ export function ComplianceSummaryPage() {
           }
         />
         <SectionTiles />
+        {workbench ? <CredentialsRefusedNotice /> : null}
         <ComplianceSummaryWidget />
+        {workbench ? <PropertyObligationsTable /> : null}
         {canWrite ? (
           <AutopilotDialog
             open={autopilotOpen}

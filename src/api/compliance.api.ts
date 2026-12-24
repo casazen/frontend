@@ -1,3 +1,4 @@
+import type { PropertyObligations } from '@/types/obligations.types';
 import { isAxiosError } from 'axios';
 import axios from '@/lib/axios';
 import { ApiClient } from '@/api/client';
@@ -124,3 +125,5 @@ export async function confirmPropertyReady(bookingId: string, notes: string | nu
   });
   return data;
 }
+
+export const fetchPropertyObligations = () => ApiClient.get<PropertyObligations[]>('/compliance/properties');

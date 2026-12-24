@@ -39,6 +39,8 @@
     "manual_correction": "Previously submitted records have been removed. Reconcile them in the portal.",
     "preview_changed": "The data has changed. Prepare a new preview.",
     "already_processing": "Another submission is in progress for this day.",
-    "request_failed": "The request did not complete. Open the preview again to check the status."
+    "request_failed": "The request did not complete. Open the preview again to check the status.",
+    "file_empty": "No day of the month is over yet.",
+    "file_days_incomplete": "Some days are incomplete: fix them before downloading the file."
   }
 }

@@ -16,6 +16,7 @@ import { ComplianceConfigureLink } from '@/features/compliance/components/compli
 import { IstatCoverageNotice } from '@/features/compliance/components/istat-coverage-notice';
 import { ProofUploadDialog, type ProofUploadPrefill } from '@/features/compliance/components/proof-upload-dialog';
 import { Ross1000Panel } from '@/features/compliance/components/ross1000-panel';
+import { Ross1000MonthSection } from '@/features/compliance/ross1000/ross1000-month';
 import { formatPeriod, listedMonths } from '@/features/compliance/lib/archive-model';
 import { useComplianceSummary } from '@/features/compliance/use-compliance';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -152,7 +153,7 @@ export function IstatPage() {
               />
             )}
 
-            <DailySend properties={(chosen ? [chosen] : properties).filter(hasDailySend)} canWrite={canWriteProperty} />
+            <DailySend properties={(chosen ? [chosen] : properties).filter(hasDailySend)} canWrite={canWriteProperty} month={features.flags.complianceWorkbench ? month : null} />
           </div>
 
           <aside className="grid min-w-0 gap-4" aria-label={t('istatPage.sender.title')}>
@@ -237,7 +238,7 @@ function MonthTable({ rows, label, loading, canUpload, downloading, onDownload, 
   );
 }
 
-function DailySend({ properties, canWrite }: { properties: Property[]; canWrite: boolean }) {
+function DailySend({ properties, canWrite, month }: { properties: Property[]; canWrite: boolean; month: string | null }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const [picked, setPicked] = useState('');
@@ -252,7 +253,7 @@ function DailySend({ properties, canWrite }: { properties: Property[]; canWrite:
           </Select>
         </Field>
       ) : null}
-      <DailyPanel propertyId={property.id} />
+      {month ? <Ross1000MonthSection key={`${property.id}-${month}`} property={property} month={month} /> : <DailyPanel propertyId={property.id} />}
     </section>
   );
 }

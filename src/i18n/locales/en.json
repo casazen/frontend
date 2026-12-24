@@ -4462,6 +4462,7 @@
           "propertyStartingValues": "Settings: default values for new properties, shared prices and rules, and «Configure in bulk», which shows a preview before changing several properties together. Confirmed bookings do not change. Off: the three pages do not appear and each property is filled in on its own.",
           "bookingLabels": "Booking labels: the organisation creates them with a name and colour in Settings, assigns them from the booking and uses them to filter the list. Off: no labels, existing ones stay saved.",
           "ownerPortalVisibility": "Owner portal: in Settings the organisation chooses whether owners see bookings, statements and documents, whether they can write and in which language it opens. Off: owners see everything as before.",
+          "complianceWorkbench": "Compliance workbench: police, ISTAT, tourist tax and CIN status for every property, the register of the police reports as CSV, one action to send the ready reports, and the ROSS1000 month day by day with rooms, the file to upload and the sending of the ready days. Off: the pages stay as before.",
           "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
           "dashboardCleaningAssign": "Dashboard: in «To do today», «Assign» on a cleaning to assign opens a box on the item with the property's cleaning suppliers, the default first and already chosen and your own suppliers marked; «Assign to …» creates the intervention with one click and says who got it, and the errors (cleaning already assigned, stay not due for cleaning yet, supplier not available) stay in the box. Without suppliers the box leads to the Interventions page. Off: «Assign» opens the cleaning request already filled in with the stay.",
           "ownerMonthlyStatement": "Month-end close: «Owner statement» (one statement per owner and month with all its properties, stays without guest data, expenses and extras, owner net per property and one total per currency, then withholding, transfers and balance), «Transfer calendar» (one table per currency with planned date and status) and «Balance per property» (one table per currency, «Owed to the agency» when the owner owes the agency). In the owner portal, «Monthly statement» in Statements and reports. Off: everything as before.",
@@ -28467,11 +28468,11 @@
         "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs verifications selfie document register access code",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use your channel manager, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
-          "When several statuses appear in Compliance, select a count to show just those rows. The tabs at the top lead to Alloggiati, ISTAT, Tourist tax, CIN, Cantonal notification and Verifications. Open Tourist tax to see municipalities with a balance due first and download available receipts.",
-          "Check required guest details and deadlines in the Alloggiati tab for each stay: reports to send are grouped by arrival day, with statuses and filters on one line. On the side you download the latest receipts and open the Proof archive. A complete check-in is not evidence of submission.",
-          "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
+          "When several statuses appear in Compliance, select a count to show just those rows. The tabs at the top lead to Alloggiati, ISTAT, Tourist tax, CIN, Cantonal notification and Verifications. Open Tourist tax to see municipalities with a balance due first and download available receipts. Where it is active, the Overview shows Status by property at the bottom: police, ISTAT, tourist tax and CIN.",
+          "Check required guest details and deadlines in the Alloggiati tab for each stay: reports to send are grouped by arrival day, with statuses and filters on one line. On the side you download the latest receipts and open the Proof archive. A complete check-in is not evidence of submission. Where it is active, Export the register downloads the list of communications as CSV, without documents or dates of birth.",
+          "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt. When several reports are ready, Send the reports sends them one booking at a time after you confirm, and tells you which ones to check.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there. If automatic tasks are on, save the Alloggiati Web credentials once in the police and ISTAT sending settings of the property: every morning CasaZen looks for the receipts of the arrival days and archives them, whoever sent the guests. Communications sent by your channel manager or by CasaZen are under «CasaZen takes care of it» and ask for nothing. We tell you if the credentials are refused, if a send fails or if the receipt cannot be found after 5 days. The receipt of the day does not list the guests and by itself does not prove a single stay.",
-          "In Compliance › ISTAT choose the month and check, property by property, whether the proof of submission is archived, missing or to verify. Upload proof archives the receipt of the regional portal. For properties in the province of Como you prepare the daily ROSS1000 report here; CasaZen sends it only where direct submission is active.",
+          "In Compliance › ISTAT choose the month and check, property by property, whether the proof of submission is archived, missing or to verify. Upload proof archives the receipt of the regional portal. For properties in the province of Como you prepare the daily ROSS1000 report here; CasaZen sends it only where direct submission is active. Where the day-by-day month is active, you check the rooms and beds of each day, download the month file to upload on the portal or, with direct submission, use Send the ready days. Downloading the file sends nothing.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
@@ -47481,6 +47482,57 @@
       "rejected": "Rejected police reports",
       "istat": "ISTAT months to prove",
       "touristTax": "Tax declarations"
+    },
+    "obligations": {
+      "title": "Status by property",
+      "loadError": "Unable to load the status of the properties.",
+      "search": "Search a property",
+      "open": "Open",
+      "openOf": "Open {{property}}",
+      "empty": "No property",
+      "emptyHint": "Short-let properties appear here.",
+      "filtered": "No property matches these filters",
+      "filteredHint": "Change the search or the view.",
+      "views": {
+        "all": "All",
+        "problems": "With problems",
+        "italy": "Italy",
+        "ticino": "Ticino",
+        "switzerland": "Other cantons"
+      },
+      "columns": {
+        "property": "Property",
+        "police": "Police · Alloggiati",
+        "istat": "ISTAT",
+        "touristTax": "Tourist tax",
+        "cin": "CIN"
+      },
+      "state": {
+        "NotRequired": "Not required",
+        "NothingDue": "Nothing due",
+        "Compliant": "Compliant",
+        "InProgress": "In progress",
+        "NotActive": "Not active in trial"
+      },
+      "todo": {
+        "police": "To send: {{count}}",
+        "istat": "To prove: {{count}}",
+        "touristTax": "To declare: {{count}}"
+      },
+      "problem": {
+        "credentials_refused": "Credentials rejected",
+        "deadline_overdue": "Overdue",
+        "other": "To fix"
+      },
+      "cin": {
+        "Valid": "Valid",
+        "Missing": "Missing",
+        "Invalid": "Not valid"
+      },
+      "refused": {
+        "title": "ISTAT credentials rejected",
+        "description": "ROSS1000 does not accept the credentials of: {{properties}}. Submissions are on hold until you update them."
+      }
     }
   },
   "alloggiatiPage": {
@@ -47495,7 +47547,8 @@
     "columns": {
       "guests": "Guests",
       "property": "Property",
-      "status": "Status"
+      "status": "Status",
+      "cards": "Guest cards"
     },
     "filters": {
       "from": "Arrival from",
@@ -47524,6 +47577,31 @@
     "portal": {
       "title": "Portal connection",
       "description": "The portal user, password and key can only be changed in Settings and are never shown again."
+    },
+    "booking": "Booking {{code}}",
+    "cards_one": "{{count}} guest card",
+    "cards_other": "{{count}} guest cards",
+    "send": {
+      "button": "Send the reports ({{count}})",
+      "title_one": "Send the reports of {{count}} booking?",
+      "title_other": "Send the reports of {{count}} bookings?",
+      "description": "CasaZen sends them to Alloggiati Web one booking at a time. An accepted submission cannot be undone.",
+      "confirm": "Send the reports",
+      "progress": "Sending {{current}} of {{total}}. Keep this window open.",
+      "done_one": "{{count}} booking sent.",
+      "done_other": "{{count}} bookings sent.",
+      "none": "No report sent.",
+      "failures": "To check",
+      "failed": "Not sent. Open the booking to check."
+    },
+    "register": {
+      "button": "Export the register",
+      "title": "Export the register",
+      "description": "A CSV file with arrival, booking, property, number of guest cards, status and sending date. It holds no documents or dates of birth.",
+      "from": "Arrival from",
+      "to": "Arrival to",
+      "confirm": "Download the CSV",
+      "failed": "Register not downloaded. Try again."
     }
   },
   "istatPage": {
@@ -47557,6 +47635,77 @@
     "sender": {
       "title": "Who submits",
       "description": "Where direct submission is active, CasaZen sends the data to the portal. For the other properties you submit on the regional portal and upload the proof here."
+    },
+    "ross": {
+      "title": "ROSS1000 · Lombardy · {{property}}",
+      "tableLabel": "ROSS1000, {{property}}, {{month}}",
+      "loadError": "Unable to load the ROSS1000 days.",
+      "file": "Download the month file",
+      "fileFailed": "File not downloaded. Try again.",
+      "sendReady": "Send the ready days ({{count}})",
+      "proposed": "To confirm",
+      "columns": {
+        "day": "Day",
+        "arrivals": "Arrivals",
+        "present": "Guests staying",
+        "rooms": "Occupied / available rooms",
+        "beds": "Occupied beds",
+        "status": "Status"
+      },
+      "state": {
+        "open": "Day in progress",
+        "problem": "To complete",
+        "preview_only": "To upload on the portal",
+        "ready": "To send",
+        "correction": "To amend",
+        "sending": "Sending",
+        "unknown": "To verify",
+        "partial": "Partly accepted",
+        "accepted": "Sent",
+        "rejected": "Rejected by the portal",
+        "credentials_rejected": "Credentials rejected"
+      },
+      "closed": "Closed",
+      "card_one": "{{count}} arrival",
+      "card_other": "{{count}} arrivals",
+      "cardPresent_one": "{{count}} guest staying",
+      "cardPresent_other": "{{count}} guests staying",
+      "cardRooms": "{{occupied}}/{{available}} rooms",
+      "rejectedOn": "The portal rejected {{date}}.",
+      "fix": "Fix and send again",
+      "edit": "Check",
+      "editOf": "Check {{date}}",
+      "notConfigured": {
+        "title": "Portal not configured",
+        "description": "Enter the ROSS1000 property code and credentials to prepare the days."
+      },
+      "empty": "Nothing to send",
+      "sent": "The closed days of the month have been sent.",
+      "proposedNote": "Rooms and beds marked “To confirm” are proposed from the property sheet. Check them before sending.",
+      "credentialsSet": "Credentials set on {{date}}",
+      "modeDirect": "CasaZen sends, when you ask",
+      "modeFile": "You download the file and upload it on the portal",
+      "dialog": {
+        "title": "ROSS1000, {{date}}",
+        "description": "Check the opening, rooms and beds of the day. Arrivals and departures come from the recorded check-ins and check-outs.",
+        "save": "Save",
+        "saveAndSend": "Save and send",
+        "saved": "Day saved",
+        "sent": "Movement accepted"
+      },
+      "send": {
+        "title_one": "Send {{count}} day to ROSS1000?",
+        "title_other": "Send {{count}} days to ROSS1000?",
+        "description": "CasaZen sends them to the Region from the oldest, one at a time. It stops if the portal rejects the credentials.",
+        "unconfirmed_one": "{{count}} day has rooms and beds proposed from the property sheet: sending confirms them.",
+        "unconfirmed_other": "{{count}} days have rooms and beds proposed from the property sheet: sending confirms them.",
+        "confirm": "Send the days",
+        "done_one": "{{count}} day sent.",
+        "done_other": "{{count}} days sent.",
+        "none": "No day sent.",
+        "stopped": "Sending stopped: check the portal before going on."
+      },
+      "emptyHint": "The month has no days to report yet."
     }
   },
   "cantonalPage": {

@@ -131,7 +131,8 @@ export type FeatureFlagKey =
   | 'ownerMonthlyStatement'
   | 'propertyStartingValues'
   | 'bookingLabels'
-  | 'ownerPortalVisibility';
+  | 'ownerPortalVisibility'
+  | 'complianceWorkbench';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -604,6 +605,9 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   bookingLabels: false,
   // What the owners see in their portal, chosen by the agency (backend `OwnerPortalVisibility`). Off, they see everything as before.
   ownerPortalVisibility: false,
+  // The state per property, the police register, the ready reports sent together and the ROSS1000 month day by day (backend `ComplianceWorkbench`).
+  // Off, the pages of the section stay as before.
+  complianceWorkbench: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

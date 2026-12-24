@@ -6,6 +6,7 @@ import {
   fetchCheckoutWizard,
   fetchComplianceActivation,
   fetchComplianceSummary,
+  fetchPropertyObligations,
   fetchSafetyChecklist,
   getActivationBlockedProblem,
   saveCheckoutProgress,
@@ -100,6 +101,14 @@ export function useComplianceSummary() {
   return useQuery({
     queryKey: [COMPLIANCE_KEY, 'summary'],
     queryFn: fetchComplianceSummary,
+    refetchOnMount: 'always',
+  });
+}
+
+export function usePropertyObligations() {
+  return useQuery({
+    queryKey: [COMPLIANCE_KEY, 'properties'],
+    queryFn: fetchPropertyObligations,
     refetchOnMount: 'always',
   });
 }
