@@ -25,9 +25,9 @@ CasaZen **calcola** l'imposta di soggiorno di ogni soggiorno con la tariffa del 
 | Tariffa nell'attivazione | Mostra tariffa, notti tassate al massimo, esenzione per età, data di inizio, fonte | Passo «Imposta di soggiorno» dell'attivazione | chi può modificare gli immobili | Disponibile | Capire come CasaZen calcola l'imposta |
 | Tariffa inserita da te | Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola | Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune» | chi può modificare gli immobili | Disponibile (solo immobili in Italia) | Inserire la tariffa del tuo comune |
 | Tassa di soggiorno in Svizzera | Calcola la tassa in franchi con le regole del cantone, ospite per ospite, e la mette nel prezzo delle prenotazioni | Check-in guidato › passo «Imposta di soggiorno»; passo «Imposta di soggiorno» dell'attivazione; prezzo sul sito di prenotazione e in «Nuova prenotazione» | gestore, amministratore | Disponibile per i cantoni che CasaZen conosce (per ora il Ticino) | Controllare la tassa di un soggiorno in Svizzera |
-| Imposta dovuta e versata | Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute | Report › Imposta di soggiorno | gestore, amministratore, commercialista | Disponibile | Registrare un versamento al comune |
-| «Registra versamento» | Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla) | Imposta di soggiorno: dovuta e versata | chi può modificare i pagamenti | Disponibile | Registrare un versamento al comune |
-| «Scarica CSV» | File del riepilogo per il periodo | Imposta di soggiorno: dovuta e versata | chi può leggere i pagamenti | Disponibile | Scaricare il riepilogo dell'imposta |
+| Imposta dovuta e versata | Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute | Adempimenti › Imposta di soggiorno | gestore, amministratore, commercialista | Disponibile | Registrare un versamento al comune |
+| «Registra versamento» | Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla) | Adempimenti › Imposta di soggiorno | chi può modificare i pagamenti | Disponibile | Registrare un versamento al comune |
+| «Scarica CSV» | File del riepilogo per il periodo | Adempimenti › Imposta di soggiorno | chi può leggere i pagamenti | Disponibile | Scaricare il riepilogo dell'imposta |
 | Imposta di soggiorno: fine anno | Dichiarazione ai comuni, conto dell'agente, conteggio notti del Ticino, in CSV o Excel | Report › Imposta di soggiorno › fine anno | chi può leggere i pagamenti, con accesso a tutti gli immobili | Su attivazione | Preparare i file di fine anno |
 | Pagamento online dell'imposta | L'ospite paga l'imposta durante il check-in | Check-in online dell'ospite | ospite | Su attivazione | Capire come viene incassata l'imposta |
 | Documenti | Elenco unico dei documenti che puoi leggere, con ricerca e filtri | Affitti brevi › Incassi › Documenti | chi può leggere gli immobili | Disponibile | Cercare e scaricare un documento |
@@ -82,12 +82,12 @@ Per le prenotazioni dei portali (come Airbnb o Booking.com) CasaZen non ha un im
 **Pagamento online dell'imposta durante il check-in** (su attivazione, [[per-iniziare#cosa-significa-su-attivazione]]). Se è acceso per la tua organizzazione e hai un account di pagamento collegato, l'ospite può pagare l'imposta online nel check-in: l'importo va direttamente sul tuo account, senza commissione di CasaZen. L'imposta pagata online non crea un pagamento nei tuoi incassi né cambia i ricavi. Se il soggiorno è annullato prima dell'arrivo, CasaZen rimborsa l'imposta; dopo l'arrivo decidi tu (ti arriva una cosa da fare). Puoi anche scegliere di trattenere il codice della serratura finché l'imposta non è pagata.
 
 ### Come viene rendicontata
-La pagina **Imposta di soggiorno: dovuta e versata** mette insieme, per ogni comune e periodo:
+La pagina **Adempimenti › Imposta di soggiorno** mette insieme, per ogni comune e periodo:
 - **Dovuta**: l'imposta registrata sui soggiorni con check-in nel periodo;
 - **Versata**: i versamenti che hai registrato con periodo compreso nel periodo;
 - **Saldo**: la differenza dei due totali. Lo stato di ogni comune è «Da versare», «Versata», «Versata in più» o «Nessun importo registrato».
 
-Il periodo si sceglie tra i periodi proposti o con date a scelta, al massimo un anno. Contano solo gli immobili in Italia. I soggiorni senza imposta registrata non sono contati come zero: sono segnalati («N soggiorni non hanno l'imposta registrata: l'importo dovuto può essere incompleto»). Un versamento è una **tua dichiarazione**, non un movimento bancario: più versamenti per lo stesso comune e periodo sono rate. Se il tuo accesso copre solo alcuni immobili, vedi l'imposta dovuta su quelli ma non i versamenti, che appartengono a tutta l'organizzazione.
+Il periodo si sceglie in «Filtri», tra i periodi proposti o con date a scelta, al massimo un anno. Contano solo gli immobili in Italia. I soggiorni senza imposta registrata non sono contati come zero: sono segnalati («N soggiorni non hanno l'imposta registrata: l'importo dovuto può essere incompleto»). Un versamento è una **tua dichiarazione**, non un movimento bancario: più versamenti per lo stesso comune e periodo sono rate. Se il tuo accesso copre solo alcuni immobili, vedi l'imposta dovuta su quelli ma non i versamenti, che appartengono a tutta l'organizzazione.
 
 Nella scheda dell'immobile, scheda **Documenti e adempimenti**, riquadro **Imposta di soggiorno**, trovi il collegamento al rendiconto per comune («Apri il rendiconto per Comune»). Per **Como** la dichiarazione mensile si fa su StayTour (il portale del comune) con SPID o CIE, cioè con l'identità digitale o la carta d'identità elettronica («Accedi a StayTour Como»), usando il rendiconto per controllare gli importi: CasaZen non la invia. Per gli altri comuni il riquadro rimanda alla procedura prevista dal comune.
 
@@ -171,8 +171,8 @@ Il **consenso marketing** non lo può dare l'host: lo dà l'ospite dal check-in.
 
 ### Registrare un versamento al comune
 **Ti serve:** il permesso di modificare i pagamenti e l'accesso a tutti gli immobili; la ricevuta del versamento (PDF, JPEG o PNG, fino a 10 MB) se vuoi allegarla. **Questo pulsante non paga nulla:** annota in CasaZen che hai già versato tu al comune, fuori da CasaZen.
-1. Apri il report **Imposta di soggiorno: dovuta e versata** (dal rendiconto della scheda dell'immobile oppure dalla sezione Report).
-2. Scegli il periodo.
+1. Apri **Affitti brevi › Adempimenti › Imposta di soggiorno** (la trovi anche in Report e nella scheda dell'immobile).
+2. Scegli il periodo in «Filtri».
 3. Sulla riga del comune premi «Registra versamento».
 4. Compila «Importo versato (€)» (con virgola o punto, per esempio 125,50), «Data del versamento» (non nel futuro), «Periodo pagato, dal» e «al» (massimo un anno), e se vuoi «Riferimento», «Note» e «Ricevuta» (PDF, JPEG o PNG, fino a 10 MB).
 5. Premi «Registra versamento». Compare «Versamento registrato.» e il saldo si aggiorna.
@@ -180,13 +180,13 @@ Il **consenso marketing** non lo può dare l'host: lo dà l'ospite dal check-in.
 Per correggere un errore premi «Elimina» sul versamento: elimini anche la ricevuta e il saldo si ricalcola. Non c'è una modifica del versamento: elimina e registra di nuovo. CasaZen non verifica che il pagamento sia avvenuto.
 
 ### Scaricare il riepilogo dell'imposta
-1. Apri **Imposta di soggiorno: dovuta e versata**.
-2. Scegli il periodo.
+1. Apri **Adempimenti › Imposta di soggiorno**.
+2. Scegli il periodo in «Filtri».
 3. Premi «Scarica CSV». Nel file i comuni con soggiorni senza importo hanno la nota «Importo incompleto».
 
 ### Preparare i file di fine anno
 Su attivazione.
-1. Apri **Imposta di soggiorno: fine anno**.
+1. Apri **Affitti brevi › Adempimenti › Imposta di soggiorno** e premi «Prepara i file di fine anno».
 2. In «Anno» scegli l'anno.
 3. Leggi le cifre di ogni sezione.
 4. In «File da consegnare» premi «Scarica CSV» o «Scarica Excel» per la dichiarazione ai comuni, il conto dell'agente o il conteggio delle notti del Ticino.
@@ -226,7 +226,7 @@ Se non hai risposto a un passo obbligatorio compare un avviso (per esempio «Con
 1. Prenotazione (diretta, inserita da te o da un portale): CasaZen calcola l'imposta o segnala che manca la tariffa (in quel caso la inserisci tu, vedi «Inserire la tariffa del tuo comune»).
 2. Check-in ([[ospiti-checkin]]): l'ospite indica età dei minori e, dove attivo, paga l'imposta online.
 3. Check-out: indichi come è stata riscossa.
-4. Ogni mese o periodo apri **Imposta di soggiorno: dovuta e versata** e controlli «Dovuta».
+4. Ogni mese o periodo apri **Adempimenti › Imposta di soggiorno** e controlli «Dovuta».
 5. Fai il versamento o la dichiarazione al comune (per Como su StayTour), poi premi «Registra versamento» con la ricevuta.
 6. A fine anno, se attivo, scarichi i file della pagina di fine anno e li consegni.
 

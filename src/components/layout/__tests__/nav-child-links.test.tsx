@@ -41,8 +41,10 @@ describe('NavChildLinks (UI-04a)', () => {
     const links = within(group).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Alloggiati', '/app/short-rent/alloggiati'],
-      ['Report Alloggiati', '/app/short-rent/alloggiati/reports'],
+      ['ISTAT', '/app/short-rent/compliance/istat'],
+      ['Imposta di soggiorno', '/app/short-rent/reports/tourist-tax'],
       ['CIN', '/app/short-rent/compliance/cin'],
+      ['Notifica cantonale', '/app/short-rent/compliance/cantonal'],
       ['Verifiche', '/app/short-rent/verifications'],
     ]);
   });
@@ -65,7 +67,7 @@ describe('NavChildLinks (UI-04a)', () => {
   it('NavChildLinks_UserWhoMayOpenOnlySomeChildren_ListsOnlyThose', () => {
     renderLinks('/app/short-rent/compliance', (_ctx, permission) => permission !== 'booking.read');
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN', 'Verifiche']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Imposta di soggiorno', 'CIN', 'Verifiche']);
   });
 
   it('NavChildLinks_UserWhoMayOpenNone_ShowsNothing', () => {
@@ -89,8 +91,10 @@ describe('NavChildLinks (UI-04a)', () => {
 
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Alloggiati',
-      'Report Alloggiati',
+      'ISTAT',
+      'Imposta di soggiorno',
       'CIN',
+      'Notifica cantonale',
       'Verifiche',
     ]);
   });

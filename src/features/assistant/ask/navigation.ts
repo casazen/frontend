@@ -173,7 +173,7 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
     }
     case 'alloggiati': {
       const path = '/app/short-rent/alloggiati/reports';
-      return page(path) ? direct(path, t('nav.alloggiatiReports')) : unavailable();
+      return page(path) ? direct(path, t('nav.complianceProofs')) : unavailable();
     }
     case 'invoices': {
       const path = '/app/short-rent/fiscal/documents';

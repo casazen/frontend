@@ -162,11 +162,13 @@ describe('TouristTaxSummaryPage (NF-100)', () => {
     renderPage();
     await screen.findByTestId('tourist-tax-results');
 
-    fireEvent.change(screen.getByTestId('tourist-tax-period'), { target: { value: 'lastYear' } });
+    fireEvent.click(screen.getByTestId('tourist-tax-filters-button'));
+    fireEvent.change(await screen.findByTestId('tourist-tax-period'), { target: { value: 'lastYear' } });
     expect(screen.getByTestId('tourist-tax-results')).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByTestId('tourist-tax-range')).toHaveTextContent('2025');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Registra versamento: Milano' }));
+    fireEvent.click(screen.getByTestId('tourist-tax-filters-button'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Registra versamento: Milano' }));
 
     expect(screen.getByTestId('record-payment-from')).toHaveValue(THIS_YEAR.from);
     expect(screen.getByTestId('record-payment-to')).toHaveValue(THIS_YEAR.to);

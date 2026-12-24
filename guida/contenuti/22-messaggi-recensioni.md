@@ -150,6 +150,7 @@ Le risposte valide per tutti gli immobili si scrivono nelle «Regole» e le camb
 3. Per inviarla così com'è premi «Approva e invia».
 4. Per cambiarla premi «Modifica»: la bozza risulta «Modificata da te». Poi invia.
 5. Per scartarla premi «Rifiuta»: «Bozza rifiutata. Non è stato inviato nulla».
+6. Se la risposta non è corretta, premi «Configura l'assistente» sotto i pulsanti: si apre **Impostazioni › Assistente › Immobili** sull'immobile della conversazione, dove correggi regole e risposte. Il link compare solo agli amministratori che possono modificare gli immobili. La bozza già scritta non cambia: modificala o rifiutala.
 
 Dopo l'invio il messaggio è come qualsiasi altro tuo messaggio e non si può ritirare. Per le recensioni vale lo stesso, con «Salva e pubblica»: la risposta è pubblica e non si può modificare.
 

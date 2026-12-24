@@ -165,10 +165,10 @@ export const ACTION_ROUTE_MAP = {
   },
   UploadIstatProof: {
     route: {
-      path: '/app/short-rent/alloggiati/reports',
+      path: '/app/short-rent/compliance/istat',
       propertyParam: 'property',
       monthParam: 'period',
-      search: { kind: 'IstatProof', upload: '1' },
+      search: { upload: '1' },
       permissions: ['alloggiati.submit'],
     },
     fallback: { path: '/app/short-rent/compliance', view: true },

@@ -6145,7 +6145,8 @@
       "title": "Bozza dell'assistente",
       "sourcesConflict": "Le fonti dell’assistente non concordano su questa domanda: la bozza non sceglie e chiede la tua conferma. Controlla la risposta prima di inviarla.",
       "sourcesConflictLink": "Scegli l’informazione giusta",
-      "suggest": "Suggerisci risposta"
+      "suggest": "Suggerisci risposta",
+      "wrongAnswer": "La risposta non è corretta?"
     },
     "error": {
       "concurrentChange": "Qualcuno ha cambiato le istruzioni dell’assistente mentre le modificavi: non è stato salvato nulla. Qui trovi i valori aggiornati: controllali e rifai la tua modifica.",
@@ -21730,7 +21731,6 @@
     "marketplace": "Marketplace",
     "calendar": "Calendario",
     "alloggiati": "Alloggiati",
-    "alloggiatiReports": "Report Alloggiati",
     "cin": "CIN",
     "identification": "Identificazione",
     "fiscal": "Regime fiscale",
@@ -21883,7 +21883,13 @@
       "longRentRequests_one": "{{count}} intervento che aspetta te",
       "longRentRequests_other": "{{count}} interventi che aspettano te",
       "supplierDisputes_one": "{{count}} contestazione a cui rispondere",
-      "supplierDisputes_other": "{{count}} contestazioni a cui rispondere"
+      "supplierDisputes_other": "{{count}} contestazioni a cui rispondere",
+      "alloggiati_one": "{{count}} schedina da gestire",
+      "alloggiati_other": "{{count}} schedine da gestire",
+      "istat_one": "{{count}} invio ISTAT da provare",
+      "istat_other": "{{count}} invii ISTAT da provare",
+      "cin_one": "{{count}} CIN da correggere",
+      "cin_other": "{{count}} CIN da correggere"
     },
     "activities": "Attività",
     "inviteQr": "QR di invito",
@@ -21935,7 +21941,12 @@
     "propertyBalances": "Saldo per immobile",
     "supplierDisputes": "Contestazioni",
     "adminServicePayments": "Pagamenti",
-    "searchStaff": "Cerca nella console staff"
+    "searchStaff": "Cerca nella console staff",
+    "complianceOverview": "Panoramica",
+    "istat": "ISTAT",
+    "touristTax": "Imposta di soggiorno",
+    "complianceProofs": "Archivio delle prove",
+    "cantonalNotification": "Notifica cantonale"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -28461,10 +28472,11 @@
         "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi verifiche selfie documento registro codice accesso",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii al tuo channel manager o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
-          "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili.",
-          "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
+          "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Le schede in alto portano ad Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale e Verifiche. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili.",
+          "Controlla per ogni soggiorno i dati richiesti e le scadenze nella scheda Alloggiati: le schedine da inviare sono divise per giorno di arrivo, con stati e filtri nella stessa riga. A lato scarichi le ultime ricevute e apri l’Archivio delle prove. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla. Se le attività automatiche sono attive, salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca e archivia le ricevute dei giorni di arrivo, chiunque abbia inviato gli ospiti. Le comunicazioni inviate dal tuo channel manager o da CasaZen stanno in «Ci pensa CasaZen» e non chiedono nulla. Ti avvisiamo se le credenziali sono rifiutate, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti e da sola non prova il singolo soggiorno.",
+          "In Adempimenti › ISTAT scegli il mese e controlli, immobile per immobile, se la prova dell’invio è archiviata, manca o è da verificare. Con Carica la prova archivi la ricevuta del portale regionale. Per gli immobili in provincia di Como prepari da qui il movimento del giorno per ROSS1000; CasaZen lo invia solo dove l’invio diretto è attivo.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
@@ -28508,7 +28520,7 @@
           "Se amministri la fatturazione e l’emissione è attiva, apri Amministrazione › Fatture emesse (con la nuova navigazione Affitti brevi › Contabilità › Fatture emesse). Se è abilitato l’invio allo SDI, verifica la delega dell’emittente.",
           "Nel portale ospite, se è attiva la funzione degli extra pagati dopo l’approvazione, l’ospite chiede un extra da approvare senza pagare né bloccare la carta, sia dal portale sia durante la prenotazione diretta. Le richieste scelte nella prenotazione diretta arrivano in Richieste ospiti quando la prenotazione è confermata. Approva o rifiuta l’ordine dalla prenotazione: dopo l’approvazione l’ospite riceve un’e-mail e paga entro la scadenza che vedi accanto all’ordine. Il servizio è confermato solo con il pagamento; senza pagamento entro la scadenza l’ordine si annulla senza costi. Se la funzione non è attiva, l’ospite inserisce la carta: l’importo resta bloccato e viene addebitato quando approvi, senza altri pagamenti. Gli extra pagati compaiono subito nella pagina Soggiorno del portale, in «I tuoi servizi».",
           "Nel portale ospite, se è attivo il carrello degli extra, l’ospite aggiunge gli extra della casa a conferma immediata senza pagarli e trova nel carrello anche quelli che hai approvato, con la loro scadenza. Li paga tutti insieme con un solo pagamento da «Vedi e paga» sul telefono, dalla colonna a destra sul computer o da «Paga tutto» nella pagina del soggiorno. Può cambiare la quantità degli extra a conferma immediata e togliere un extra prima di pagare. I servizi dei fornitori si prenotano e si pagano a parte.",
-          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi.",
+          "Se l’assistente dei messaggi è attivo, in Impostazioni › Configurazione AI › Assistente trovi le regole. L’assistente risponde usando l’annuncio, la guida della casa e le tue risposte. Se annuncio e guida dicono cose diverse, nella scheda Immobili vedi «Fonti discordanti»: scegli l’informazione giusta e CasaZen corregge l’altra fonte. Se è disponibile l’invio automatico, puoi attivarlo per l’organizzazione o per un singolo immobile e scegliere la soglia di affidabilità: il messaggio parte da solo solo se la risposta la raggiunge. Le situazioni delicate, i messaggi urgenti, quelli fuori orario e le domande con fonti discordanti restano bozze da approvare in Messaggi. Se una bozza non è corretta e sei amministratore, premi «Configura l’assistente» sotto i pulsanti della bozza: si apre la scheda Immobili sull’immobile della conversazione, dove correggi regole e risposte.",
           "Nel registro «Per prenotazione e periodo», dove CasaZen calcola i totali, gli incassi sono divisi per valuta con i totali di tutto il periodo. In Report › Costi dei canali puoi scegliere «Tutte le valute» per avere una tabella per valuta, senza somme tra valute.",
           "Se la lista da incassare è attiva, in Incassi il filtro «Da incassare» mostra sotto l'elenco la «Lista da incassare»: una tabella per valuta con il suo totale e «di cui scaduto», con prenotazione, immobile, chi paga (Ospite o Canale), scadenza (il giorno di arrivo), importo, stato («In scadenza», «Scaduto», «Link inviato», «Dal canale») e un'azione: «Invia link», «Sollecita» o «Registra». I filtri «Link di pagamento», «Scaduti», «Entro 7 giorni», «Dall'ospite» e «Dal canale» restringono la lista; le valute non si sommano mai. Accanto a ogni filtro compare il numero delle sue righe (per esempio «Scaduti 3»), quando il server lo invia. Anche «In attesa di incasso» dice «di cui scaduto».",
           "Con il nuovo Report (se è attivo) Contabilità › Report ha più viste in una riga di schede: Panoramica, Ricavi e prezzi, Occupazione, Canali e le altre che puoi aprire. In «Filtri» scegli periodo, confronto, immobili e valuta: restano mentre cambi vista. Panoramica mostra i numeri del periodo, «Da guardare» (la casa in calo, le notti isolate del mese prossimo, gli importi scaduti da oltre 30 giorni) e le case a confronto. I soggiorni senza prezzo contano nell'occupazione, non nei ricavi né nella tariffa media. Le stime portano la scritta «Stima». Chi non può leggere gli incassi vede Occupazione, senza importi.",
@@ -47463,5 +47475,103 @@
     "assignError": "Impossibile aggiornare le etichette.",
     "manage": "Gestisci le etichette",
     "all": "Tutte le etichette"
+  },
+  "complianceSection": {
+    "description": "Polizia, ISTAT, imposta di soggiorno e CIN per ogni immobile.",
+    "configure": "Configura",
+    "configureSubject": "Configura: {{subject}}",
+    "tiles": {
+      "label": "Scadenze degli adempimenti",
+      "toSend": "Schedine da inviare",
+      "rejected": "Schedine rifiutate",
+      "istat": "Mesi ISTAT da provare",
+      "touristTax": "Dichiarazioni imposta"
+    }
+  },
+  "alloggiatiPage": {
+    "description": "Le schedine per la Polizia di Stato, entro 24 ore dall'arrivo.",
+    "side": "Ricevute e portale",
+    "views": {
+      "toSend": "Da inviare",
+      "rejected": "Da correggere",
+      "sent": "Inviate",
+      "all": "Tutte"
+    },
+    "columns": {
+      "guests": "Ospiti",
+      "property": "Immobile",
+      "status": "Stato"
+    },
+    "filters": {
+      "from": "Arrivo dal",
+      "to": "Arrivo al"
+    },
+    "arrivals": {
+      "today": "Arrivi di oggi, {{date}}",
+      "tomorrow": "Arrivi di domani, {{date}}",
+      "day": "Arrivi di {{date}}"
+    },
+    "others": "Da correggere e già inviate",
+    "open": "Apri",
+    "fix": "Correggi",
+    "empty": {
+      "title": "Nessuna schedina da inviare",
+      "description": "Le schedine compaiono qui con i prossimi arrivi.",
+      "filtered": "Nessuna schedina con questi filtri",
+      "filteredHint": "Cambia stato, immobile o periodo."
+    },
+    "receipts": {
+      "title": "Ricevute giornaliere",
+      "empty": "Non c’è ancora nessuna ricevuta archiviata.",
+      "of": "Ricevuta del {{date}}",
+      "download": "Scarica la ricevuta del {{date}}, {{property}}"
+    },
+    "portal": {
+      "title": "Collegamento al portale",
+      "description": "Utente, password e chiave del portale si cambiano solo in Impostazioni e non si rileggono."
+    }
+  },
+  "istatPage": {
+    "description": "Le statistiche sugli arrivi e le presenze, mese per mese, con la prova di ogni invio.",
+    "month": "Mese",
+    "pendingMonths": "Mesi da provare",
+    "toProve": "Da provare: {{month}}",
+    "loadError": "Impossibile caricare gli invii ISTAT.",
+    "tableLabel": "ISTAT, {{month}}",
+    "download": "Scarica la prova",
+    "downloadOf": "Scarica la prova: {{property}}",
+    "uploadOf": "Carica la prova: {{property}}",
+    "daily": "Invio del giorno a ROSS1000",
+    "dailyProperty": "Immobile da inviare a ROSS1000",
+    "state": {
+      "proven": "Prova archiviata",
+      "toVerify": "Da verificare",
+      "missing": "Prova mancante",
+      "open": "Mese in corso",
+      "notApplicable": "Non dovuto",
+      "noProof": "Nessuna prova caricata"
+    },
+    "done": {
+      "title": "Tutto inviato",
+      "description": "Le statistiche del mese sono al giorno."
+    },
+    "empty": {
+      "title": "Nessun immobile con invii ISTAT",
+      "description": "Qui compaiono gli immobili in Italia dati in affitto breve."
+    },
+    "sender": {
+      "title": "Chi invia",
+      "description": "Dove l’invio diretto è attivo, CasaZen manda i dati al portale. Per gli altri immobili invii tu sul portale della regione e carichi qui la prova."
+    }
+  },
+  "cantonalPage": {
+    "description": "Gli ospiti degli immobili in Svizzera, da notificare all’autorità del cantone.",
+    "open": "Notifica gli ospiti",
+    "days": "Arrivi da notificare: {{days}}",
+    "loadError": "Impossibile caricare gli immobili.",
+    "empty": {
+      "title": "Nessun immobile in Svizzera",
+      "description": "La notifica cantonale riguarda solo gli immobili in Svizzera."
+    }
   }
 }

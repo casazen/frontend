@@ -42,7 +42,8 @@ function reachableFromTheMenu(area: AppContextKey, scenario: Scenario): Set<stri
   const profileSettings = getNavChildren(`/app/${area}/profile`, scenario.hasPermission, scenario.flags)
     .filter((entry) => entry.path === `/app/${area}/settings` && (!isSettingsHubPath(entry.path) || getNavChildren(entry.path, scenario.hasPermission, scenario.flags).length > 0));
   const children = [...inTheMenus, ...profileSettings].flatMap((entry) => getNavChildren(entry.path, scenario.hasPermission, scenario.flags));
-  return new Set([...inTheMenus, ...profileSettings, ...children].map((entry) => entry.path));
+  const ofATab = children.filter((entry) => entry.path === '/app/short-rent/alloggiati').flatMap((entry) => getNavChildren(entry.path, scenario.hasPermission, scenario.flags));
+  return new Set([...inTheMenus, ...profileSettings, ...children, ...ofATab].map((entry) => entry.path));
 }
 
 const pagesOf = (context: ReturnType<typeof makeContext>) => navigationSource.getItems(context);

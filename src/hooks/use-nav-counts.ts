@@ -4,7 +4,8 @@ import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useStayTasks } from '@/queries/use-stay-journey';
 import type { NavCountKey, RouteManifestEntry } from '@/config/route-manifest';
-import { useComplianceFineCount } from '@/features/compliance/use-compliance';
+import { useComplianceFineCount, useComplianceSectionCounts } from '@/features/compliance/use-compliance';
+import { useCinCompliance } from '@/queries/use-cin';
 import { useActivityCount } from '@/queries/internalActivities';
 import { totalUnread, useMessageHubUnread } from '@/queries/use-message-hub';
 import { useBookingCounts } from '@/queries/use-bookings';
@@ -58,6 +59,9 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   const paymentsToCollect = usePaymentsToCollectCount(wantsPayments);
   const supplierCounts = useSupplierInboxCounts({ enabled: wantsSupplierRequests, refetchOnMount: true });
   const complianceFines = useComplianceFineCount(wantsCompliance);
+  const wantsCin = entries.some((entry) => entry.navCount === 'cin');
+  const sectionCounts = useComplianceSectionCounts(entries.some((entry) => entry.navCount === 'alloggiati' || entry.navCount === 'istat'));
+  const cinSummary = useCinCompliance(undefined, wantsCin).data?.summary;
   const { stayJourney, staffConsole } = useFeatureFlags().flags;
   const wantsStaff = staffConsole && entries.some((entry) => STAFF_COUNTS.some(([key]) => entry.navCount === key));
   const staffCounts = useStaffNavCounts(wantsStaff);
@@ -91,6 +95,11 @@ export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts 
   if (wantsCompliance && typeof complianceFines === 'number') {
     counts.compliance = complianceFines;
   }
+  if (sectionCounts) {
+    counts.alloggiati = sectionCounts.alloggiatiToSend + sectionCounts.alloggiatiRejected;
+    counts.istat = sectionCounts.istatToProve;
+  }
+  if (wantsCin && cinSummary) counts.cin = cinSummary.missing + cinSummary.invalid;
   // With the stay journey «Da fare» lists the stay tasks, so its counter counts the ones that are up to the person, not the old activities.
   const urgentActivities = stayJourney ? stayTasks.data?.counts.me : activityCount.data?.count;
   if (wantsActivities && typeof urgentActivities === 'number') {

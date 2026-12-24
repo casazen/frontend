@@ -152,7 +152,7 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 |---|---|---|
 | Ogni giorno | Cruscotto | Da fare, Da approvare, Verifiche |
 | Ogni giorno | Calendario | – |
-| Ogni giorno | Adempimenti | Alloggiati, Report Alloggiati, CIN |
+| Ogni giorno | Adempimenti | Panoramica, Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale, Verifiche |
 | Ogni giorno | Prenotazioni | Ospiti, Recensioni |
 | Ogni giorno | Messaggi | – |
 | La tua offerta | Immobili | Interventi, Attivazione |
