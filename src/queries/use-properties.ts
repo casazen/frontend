@@ -100,7 +100,7 @@ export function useCreateProperty(rentalMode: RentalMode) {
   });
 }
 
-export function useUpdateProperty() {
+export function useUpdateProperty({ quiet = false }: { quiet?: boolean } = {}) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -110,10 +110,10 @@ export function useUpdateProperty() {
       queryClient.invalidateQueries({ queryKey: [PROPERTIES_KEY] });
       queryClient.invalidateQueries({ queryKey: [PROPERTIES_KEY, variables.id] });
       queryClient.invalidateQueries({ queryKey: [PROPERTIES_KEY, variables.id, 'detail'] });
-      toast.success(i18n.t('toast.propertyUpdated'));
+      if (!quiet) toast.success(i18n.t('toast.propertyUpdated'));
     },
     onError: (error) => {
-      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('toast.propertyUpdateFailed'));
+      if (!quiet) toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('toast.propertyUpdateFailed'));
     },
   });
 }

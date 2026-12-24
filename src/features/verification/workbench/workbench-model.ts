@@ -51,6 +51,15 @@ export function defaultComparison(items: readonly IdentityEvidenceItem[]): { fac
   return { face: face?.id, document: document?.id };
 }
 
+export function initialDocument(prefill: VerificationDocument): VerificationDocument {
+  const document: VerificationDocument = {};
+  for (const field of DOCUMENT_FIELDS) {
+    const value = prefill[field];
+    if (value) document[field] = DATE_FIELDS.includes(field) ? parseStayDate(value) : value;
+  }
+  return document;
+}
+
 export function missingDocumentFields(document: VerificationDocument): DocumentField[] {
   return REQUIRED_DOCUMENT_FIELDS.filter((field) => !document[field]?.toString().trim());
 }

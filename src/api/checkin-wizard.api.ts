@@ -8,6 +8,7 @@ import type {
   NoShowResult,
   SaveMunicipalityRateRequest,
   StayTouristTax,
+  RecordTouristTaxRefundRequest,
   TouristTaxCollection,
   TouristTaxCollector,
 } from '@/types/checkin-wizard.types';
@@ -38,6 +39,9 @@ export const checkInWizardApi = {
 
   recordTouristTaxPaidAtProperty: (bookingId: string) =>
     ApiClient.post<TouristTaxCollection>(`/bookings/${bookingId}/tourist-tax/paid-at-property`),
+
+  recordTouristTaxRefund: (bookingId: string, request: RecordTouristTaxRefundRequest) =>
+    ApiClient.post<TouristTaxCollection>(`/bookings/${bookingId}/tourist-tax/refund`, request),
 
   setExemptions: (bookingId: string, exemptions: GuestExemption[]) =>
     ApiClient.put<StayTouristTax>(`/bookings/${bookingId}/tourist-tax/exemptions`, { exemptions }),

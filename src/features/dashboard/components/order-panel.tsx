@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, RotateCcw } from 'lucide-react';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -10,11 +11,12 @@ interface OrderPanelProps {
   open: boolean;
   order: readonly WorkLevel[];
   phone: boolean;
+  failed?: boolean;
   onChange: (order: WorkLevel[] | undefined) => void;
   onClose: () => void;
 }
 
-export function OrderPanel({ open, order, phone, onChange, onClose }: OrderPanelProps) {
+export function OrderPanel({ open, order, phone, failed = false, onChange, onClose }: OrderPanelProps) {
   const { t } = useTranslation();
   const [moved, setMoved] = useState('');
   const move = (index: number, by: -1 | 1) => {
@@ -58,7 +60,8 @@ export function OrderPanel({ open, order, phone, onChange, onClose }: OrderPanel
         </ol>
         <p role="status" className="sr-only">{moved}</p>
         <div className="space-y-3 px-5 py-4">
-          <p className="text-sm text-muted-foreground">{t('todayCards.order.device')}</p>
+          {failed ? <Alert variant="danger">{t('automationMore.order.failed')}</Alert> : null}
+          <p className="text-sm text-muted-foreground">{t('automationMore.order.everywhere')}</p>
           <Button type="button" variant="outline" className="min-h-11" disabled={order.join() === levelOrder(undefined).join()} onClick={() => { onChange(undefined); setMoved(''); }}>
             <RotateCcw aria-hidden="true" className="size-4" />{t('todayCards.order.reset')}
           </Button>

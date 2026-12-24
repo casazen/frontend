@@ -171,6 +171,18 @@ export interface TouristTaxCollection {
   currency: string;
   collectedAt?: string | null;
   onlinePaymentAvailable: boolean;
+  /** What the host still has of the guest's money. */
+  held?: number;
+  /** How much of it can go back on the card it was paid with. */
+  cardRefundable?: number;
+}
+
+export type TouristTaxRefundMethod = 'Cash' | 'BankTransfer' | 'Card';
+
+export interface RecordTouristTaxRefundRequest {
+  /** 0 records that there is nothing to give back. */
+  amount: number;
+  method: TouristTaxRefundMethod;
 }
 
 export interface StayTouristTax {

@@ -27,7 +27,7 @@ export function useCompanyTenantCases(enabled: boolean) {
   });
 }
 
-export function usePendingCompanyTenantCases(enabled: boolean) {
+function usePendingCompanyTenantCases(enabled: boolean) {
   return useQuery({
     queryKey: ownerTaxChecksKeys.pendingCases,
     queryFn: () => ownerTaxChecksApi.listCompanyTenantCases('Pending'),
@@ -35,6 +35,16 @@ export function usePendingCompanyTenantCases(enabled: boolean) {
     refetchOnMount: 'always' as const,
     staleTime: 30_000,
   });
+}
+
+/** The stay to decide about: among the recent ones, or among all the ones still waiting. */
+export function useCompanyTenantCase(bookingId: string) {
+  const cases = useCompanyTenantCases(true);
+  const list = cases.isError ? undefined : cases.data;
+  const inList = list?.find((candidate) => candidate.bookingId === bookingId) ?? null;
+  const older = usePendingCompanyTenantCases(Array.isArray(list) && inList === null);
+  const kase = inList ?? (older.isError ? undefined : older.data)?.find((candidate) => candidate.bookingId === bookingId) ?? null;
+  return { cases, older, list, kase, retry: older.isError && inList === null ? older : cases };
 }
 
 /**

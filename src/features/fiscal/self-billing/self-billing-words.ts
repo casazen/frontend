@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { formatDocumentAmount } from '@/features/fiscal/documents/document-model';
-import { translateErrorCode } from '@/lib/api-errors';
-import { keptKeyOf } from './self-billing-model';
+import { getProblemMessage, translateErrorCode } from '@/lib/api-errors';
+import { CLOSE_NOTE_MAX, keptKeyOf, type CloseProblem } from './self-billing-model';
 
 export const money = (amount: number, currency: string, language: string) => formatDocumentAmount(amount, currency, language);
 
@@ -17,4 +17,10 @@ export function replacesWords(t: TFunction, number: string | null): string {
 export function keptWords(t: TFunction, code: string, mayClose: boolean): string {
   const why = t(keptKeyOf(code), { code });
   return mayClose ? `${why} ${t('selfBilling.kept.exit')}` : why;
+}
+
+export function closeProblemWords(kind: CloseProblem, error: unknown, t: TFunction): string {
+  return kind === 'failed'
+    ? getProblemMessage(error, t) ?? t('selfBilling.close.problem.failed')
+    : t(`selfBilling.close.problem.${kind}`, { max: CLOSE_NOTE_MAX });
 }
