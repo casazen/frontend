@@ -2,7 +2,7 @@ import type { MapPlace } from './map-place';
 
 const coordinates = ({ point }: MapPlace) => `${point.lat},${point.lon}`;
 
-// Maps URLs (developers.google.com/maps/documentation/urls) are a plain link, free and with no key: nothing loads from Google on the
+// Maps URLs (developers.google.com/maps/documentation/urls) are the external link, separate from the optional Google Maps frame on the
 // page. A search for the coordinates puts Google's pin on them, so it is used only for the position the host entered; the rounded
 // zone is framed without a pin.
 export function googleMapsUrl(place: MapPlace): string {
