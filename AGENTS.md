@@ -97,7 +97,7 @@ Il mockup CasaZen è la **Bibbia del design**, obbligatoria per tutti gli agenti
 2. **Il codice si allinea al mockup, mai il contrario.** Una differenza tra app e mockup è un difetto dell'app. Fanno eccezione gli elementi segnati «Proposta» o «Serve backend», che sono approvati ma ancora da sviluppare.
 3. **Nessuna funzione persa.** Un cambiamento al mockup non nasconde né toglie funzioni che l'app ha oggi. Se l'app mostra qualcosa che il mockup non ha, prima aggiungilo al mockup.
 4. **Senza accesso al mockup non inventare il design.** Dichiaralo nella PR e chiedi all'utente.
-5. **Una sola riga di filtri sopra ogni elenco** (`FilterRow` in `src/components/shared/filter-row.tsx`): ricerca, stati con il numero e, in fondo, un solo pulsante «Filtri» che contiene tutto il resto. Niente riquadri, seconde righe o menu sparsi sopra le tabelle.
+5. **Una sola riga di filtri sopra ogni elenco** (`FilterRow` in `src/components/shared/filter-row.tsx`): ricerca, stati con il numero e, in fondo, un solo pulsante «Filtri» che contiene tutto il resto. Solo dove la tavola li disegna a parte (111, Immobili) «Viste» e «…» seguono «Filtri» nella stessa riga (`menusInRow`). Niente riquadri, seconde righe o menu sparsi sopra le tabelle.
 6. **Solo dati di prova nel mockup**: nomi `@example.com`, CIN con `TEST`, «DOCUMENTO DI TEST». Niente dati reali, credenziali o schermate di altri prodotti.
 
 ## Flusso di consegna

@@ -62,6 +62,8 @@ export interface ListViewProps<Row> {
   notice?: ReactNode;
 }
 
+const LOW_ROWS = '[&_:is(th,td)]:px-3 [&_tbody_:is(th,td)]:py-2.5 [&_thead_th]:h-[38px] [&_thead_th]:py-0 [&_thead_th]:tracking-normal';
+const LOW_OPENER = 'md:pointer-fine:my-0 md:pointer-fine:min-h-0';
 const OPENER =
   'inline-block max-w-full rounded-sm text-left font-semibold text-foreground [overflow-wrap:anywhere] hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -168,14 +170,14 @@ export function ListView<Row>({
   const opener = (row: Row, children: ReactNode): ReactNode => {
     if (list.detail || list.onRowOpen) {
       return (
-        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')} onClick={(event) => openRow(row, event.currentTarget)}>
+        <button type="button" data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2', list.key === 'properties' && LOW_OPENER)} onClick={(event) => openRow(row, event.currentTarget)}>
           {children}
         </button>
       );
     }
     const href = list.rowHref?.(row);
     return href ? (
-      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2')}>
+      <Link to={href} data-list-opener="" className={cn(OPENER, flat && 'inline-flex min-h-11 min-w-11 items-center -my-2', list.key === 'properties' && LOW_OPENER)}>
         {children}
       </Link>
     ) : (
@@ -351,7 +353,7 @@ export function ListView<Row>({
         cardSelectable={selectMode || list.cardsSelectable === true}
         rowActions={
           hasRowActions
-            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} inline={list.inlineMenu} />
+            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} compact={list.key === 'properties'} inline={list.inlineMenu} />
             : undefined
         }
         rowClassName={(row) => {
@@ -411,7 +413,7 @@ export function ListView<Row>({
     <p
       role="status"
       aria-live="polite"
-      className={cn('tabular-nums', inCard ? 'border-b px-4 py-3 text-sm font-semibold md:px-5 md:py-4 md:text-base' : 'text-xs text-(--stone-600)')}
+      className={cn('tabular-nums', inCard ? 'text-xs text-(--stone-600) max-md:pb-2.5 md:border-b md:px-5 md:py-4 md:text-base md:font-semibold md:text-foreground' : 'text-xs text-(--stone-600)')}
       data-testid="list-count"
     >
       {countText}
@@ -423,7 +425,7 @@ export function ListView<Row>({
       aria-label={list.title}
       aria-busy={isRefreshing || isLoading || undefined}
       data-testid={testId}
-      className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-h-11 [&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', singleRow && 'space-y-4', className)}
+      className={cn('min-w-0 text-card-foreground', flat && '[&_button]:min-w-11 [&_[data-no-swipe]_a]:min-h-11', flat && (inCard ? 'max-md:[&_button]:min-h-11 pointer-coarse:[&_button]:min-h-11 md:pointer-fine:[&_button]:min-w-0 md:pointer-fine:[&_[data-no-swipe]_a]:min-h-0' : '[&_button]:min-h-11'), singleRow && 'space-y-4', className)}
     >
       {nothingAtAll && !filterStart && !filterPills ? null : (
         <ListToolbar
@@ -445,13 +447,13 @@ export function ListView<Row>({
         />
       )}
 
-      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : null}
+      {singleRow && showCount ? <p role="status" aria-live="polite" className="sr-only" data-testid="list-count">{countText}</p> : inCard && isPhone ? count : null}
 
       {notice}
 
-      <div className={cn('min-w-0 overflow-clip rounded-lg border bg-card', singleRow && '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2')}>
+      <div className={cn('min-w-0 overflow-clip rounded-lg border bg-card', inCard && cn('max-md:rounded-[10px]', LOW_ROWS), singleRow && '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th[scope=row]]:py-2')}>
         {hasBulk ? selection.bar : null}
-        {inCard ? count : null}
+        {inCard && !isPhone ? count : null}
         <div className={cn('min-w-0 transition-opacity', isRefreshing && 'opacity-60')}>{content}</div>
         {singleRow && showCount && shown.length > 0 ? (
           <div className="flex border-t px-4 py-2.5 text-[13px] text-muted-foreground">

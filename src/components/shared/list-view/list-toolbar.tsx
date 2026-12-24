@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { ArrowUpDown, Bookmark, Check, Columns3, Download, LayoutList, ListChecks, Trash2 } from 'lucide-react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowUpDown, Bookmark, Check, Columns3, Download, LayoutList, ListChecks, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FilterPill, FilterRow, FiltersItem, FiltersMenu, FiltersSection } from '@/components/shared/filter-row';
@@ -18,7 +18,8 @@ import type { UseSavedViews } from './use-saved-views';
 
 const VIEW_GROUP = 'pt-1 text-xs text-foreground/70';
 
-type PanelName = 'filters' | 'columns' | 'sort' | 'save-view' | 'delete-views';
+type MenuName = 'filters' | 'views' | 'actions';
+type PanelName = 'columns' | 'sort' | 'save-view' | 'delete-views';
 
 export interface ListToolbarProps<Row> {
   list: ListDefinition<Row>;
@@ -62,12 +63,15 @@ function SharedFilterRow<Row>({
 }: ListToolbarProps<Row>) {
   const { t } = useTranslation();
   const { state } = listState;
-  const [panel, setPanel] = useState<PanelName | null>(null);
+  const [panel, setPanel] = useState<MenuName | PanelName | null>(null);
   const { remember, onCloseAutoFocus } = useReturnFocus();
   const filtersButton = useRef<HTMLButtonElement>(null);
+  const viewsButton = useRef<HTMLButtonElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const openingAnother = useRef(false);
 
   const chips = list.chips ?? [];
+  const apart = list.menusInRow === true;
   const hasFilters = Boolean(list.filters?.length);
   const presets = list.views ?? [];
   const sortable = list.columns.some((column) => column.sort);
@@ -80,9 +84,9 @@ function SharedFilterRow<Row>({
   const hasViews = presets.length > 0 || savedViews.enabled;
   const hasListActions = canChooseColumns || sortable || Boolean(exportLabel) || hasBulk;
 
-  const openFromFilters = (name: Exclude<PanelName, 'filters'>) => {
+  const openFrom = (button: RefObject<HTMLButtonElement | null>, name: PanelName) => {
     openingAnother.current = true;
-    remember(filtersButton.current);
+    remember(button.current);
     setPanel(name);
   };
   const closeFilters = () => setPanel(null);
@@ -91,11 +95,56 @@ function SharedFilterRow<Row>({
     closeFilters();
   };
 
+  const toggleMenu = (name: MenuName, button: RefObject<HTMLButtonElement | null>, next: boolean) => {
+    if (next) remember(button.current);
+    setPanel(next ? name : null);
+  };
+  const onMenuClosed = (event: Event) => {
+    if (openingAnother.current) {
+      openingAnother.current = false;
+      event.preventDefault();
+      return;
+    }
+    onCloseAutoFocus(event);
+  };
+
+  const viewItems = (
+    <>
+      {presets.length > 0 ? <p className={VIEW_GROUP}>{t('listView.views.presets')}</p> : null}
+      {presets.map((view) => (
+        <FiltersItem key={view.id} icon={presetNow?.id === view.id ? Check : undefined} aria-pressed={presetNow?.id === view.id} onClick={() => applyView(() => listState.applyPreset(view.state))}>
+          {view.label}
+        </FiltersItem>
+      ))}
+      {savedViews.views.length > 0 ? <p className={VIEW_GROUP}>{t('listView.views.mine')}</p> : null}
+      {savedViews.views.map((view) => (
+        <FiltersItem key={view.id} icon={viewNow === `saved:${view.id}` ? Check : undefined} aria-pressed={viewNow === `saved:${view.id}`} onClick={() => applyView(() => listState.applyQuery(view.query))}>
+          {view.name}
+        </FiltersItem>
+      ))}
+      {savedViews.enabled ? <FiltersItem icon={Bookmark} onClick={() => openFrom(apart ? viewsButton : filtersButton, 'save-view')}>{t('listView.views.saveItem')}</FiltersItem> : null}
+      {savedViews.enabled && savedViews.views.length > 0 ? <FiltersItem icon={Trash2} onClick={() => openFrom(apart ? viewsButton : filtersButton, 'delete-views')}>{t('listView.views.deleteItem')}</FiltersItem> : null}
+    </>
+  );
+  const actionItems = (
+    <>
+      {canChooseColumns ? <FiltersItem icon={Columns3} onClick={() => openFrom(apart ? moreButton : filtersButton, 'columns')}>{t('listView.more.columns')}</FiltersItem> : null}
+      {sortable ? <FiltersItem icon={ArrowUpDown} onClick={() => openFrom(apart ? moreButton : filtersButton, 'sort')}>{t('listView.more.sort')}</FiltersItem> : null}
+      {exportLabel ? <FiltersItem icon={Download} onClick={() => applyView(onExport)} data-testid="list-export">{exportLabel}</FiltersItem> : null}
+      {hasBulk ? (
+        <FiltersItem icon={ListChecks} className="md:hidden" onClick={() => applyView(onToggleSelectMode)} data-testid="list-select-mode">
+          {selectMode ? t('listView.select.done') : t('listView.select.start')}
+        </FiltersItem>
+      ) : null}
+    </>
+  );
+
   return (
     <div className="flex flex-col gap-3 pb-4" data-testid="list-toolbar">
       <FilterRow
         label={t('listView.filters.title')}
         start={filterStart}
+        searchClassName={apart ? 'max-md:basis-28' : undefined}
         search={list.search ? <ListSearchBox label={list.search.label} placeholder={list.search.placeholder} value={state.q} onCommit={(q) => listState.setQ(q, { typing: true })} /> : null}
         pillsLabel={t('listView.chips.label')}
         pillsTestId="list-chips"
@@ -135,25 +184,13 @@ function SharedFilterRow<Row>({
                 ]}
               />
             ) : null}
-            {hasFilters || hasViews || hasListActions ? (
+            {hasFilters || (!apart && (hasViews || hasListActions)) ? (
               <FiltersMenu
                 ref={filtersButton}
-                open={panel === 'filters'}
-                onOpenChange={(next) => {
-                  if (next) remember(filtersButton.current);
-                  setPanel(next ? 'filters' : null);
-                }}
+                open={panel === 'filters'} onOpenChange={(next) => toggleMenu('filters', filtersButton, next)} onCloseAutoFocus={onMenuClosed}
                 count={activeFilterCount(state)}
                 triggerTestId="list-filters-button"
                 panelTestId="list-filters-panel"
-                onCloseAutoFocus={(event) => {
-                  if (openingAnother.current) {
-                    openingAnother.current = false;
-                    event.preventDefault();
-                    return;
-                  }
-                  onCloseAutoFocus(event);
-                }}
               >
                 {hasFilters ? <ListFilterForm list={list} rows={rows} state={state} mode={mode} onApply={listState.setFilters} onClose={closeFilters} /> : null}
                 {isRefined(list, hasFilters ? { ...state, filters: {} } : state) ? (
@@ -161,36 +198,18 @@ function SharedFilterRow<Row>({
                     {t('listView.clear')}
                   </Button>
                 ) : null}
-                {hasViews ? (
-                  <FiltersSection title={t('listView.views.button')}>
-                    {presets.length > 0 ? <p className={VIEW_GROUP}>{t('listView.views.presets')}</p> : null}
-                    {presets.map((view) => (
-                      <FiltersItem key={view.id} icon={presetNow?.id === view.id ? Check : undefined} aria-pressed={presetNow?.id === view.id} onClick={() => applyView(() => listState.applyPreset(view.state))}>
-                        {view.label}
-                      </FiltersItem>
-                    ))}
-                    {savedViews.views.length > 0 ? <p className={VIEW_GROUP}>{t('listView.views.mine')}</p> : null}
-                    {savedViews.views.map((view) => (
-                      <FiltersItem key={view.id} icon={viewNow === `saved:${view.id}` ? Check : undefined} aria-pressed={viewNow === `saved:${view.id}`} onClick={() => applyView(() => listState.applyQuery(view.query))}>
-                        {view.name}
-                      </FiltersItem>
-                    ))}
-                    {savedViews.enabled ? <FiltersItem icon={Bookmark} onClick={() => openFromFilters('save-view')}>{t('listView.views.saveItem')}</FiltersItem> : null}
-                    {savedViews.enabled && savedViews.views.length > 0 ? <FiltersItem icon={Trash2} onClick={() => openFromFilters('delete-views')}>{t('listView.views.deleteItem')}</FiltersItem> : null}
-                  </FiltersSection>
-                ) : null}
-                {hasListActions ? (
-                  <FiltersSection title={t('listView.more.button')}>
-                    {canChooseColumns ? <FiltersItem icon={Columns3} onClick={() => openFromFilters('columns')}>{t('listView.more.columns')}</FiltersItem> : null}
-                    {sortable ? <FiltersItem icon={ArrowUpDown} onClick={() => openFromFilters('sort')}>{t('listView.more.sort')}</FiltersItem> : null}
-                    {exportLabel ? <FiltersItem icon={Download} onClick={() => applyView(onExport)} data-testid="list-export">{exportLabel}</FiltersItem> : null}
-                    {hasBulk ? (
-                      <FiltersItem icon={ListChecks} className="md:hidden" onClick={() => applyView(onToggleSelectMode)} data-testid="list-select-mode">
-                        {selectMode ? t('listView.select.done') : t('listView.select.start')}
-                      </FiltersItem>
-                    ) : null}
-                  </FiltersSection>
-                ) : null}
+                {hasViews && !apart ? <FiltersSection title={t('listView.views.button')}>{viewItems}</FiltersSection> : null}
+                {hasListActions && !apart ? <FiltersSection title={t('listView.more.button')}>{actionItems}</FiltersSection> : null}
+              </FiltersMenu>
+            ) : null}
+            {apart && hasViews ? (
+              <FiltersMenu ref={viewsButton} open={panel === 'views'} onOpenChange={(next) => toggleMenu('views', viewsButton, next)} onCloseAutoFocus={onMenuClosed} menu={{ title: t('listView.views.button'), icon: Bookmark, label: presetNow?.label ?? savedNow?.name ?? t('listView.views.button') }} triggerTestId="list-views-button">
+                <div className="flex flex-col">{viewItems}</div>
+              </FiltersMenu>
+            ) : null}
+            {apart && hasListActions ? (
+              <FiltersMenu ref={moreButton} open={panel === 'actions'} onOpenChange={(next) => toggleMenu('actions', moreButton, next)} onCloseAutoFocus={onMenuClosed} menu={{ title: t('listView.more.button'), icon: MoreHorizontal }} triggerTestId="list-more-button">
+                <div className="flex flex-col">{actionItems}</div>
               </FiltersMenu>
             ) : null}
           </>
