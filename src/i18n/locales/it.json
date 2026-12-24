@@ -5050,7 +5050,8 @@
       "enteredBy": {
         "GuestPortal": "Inseriti dall'ospite il {{date}}",
         "Host": "Inseriti dall'host il {{date}}"
-      }
+      },
+      "byHand": "Dati da inserire a mano sul portale Alloggiati Web"
     },
     "recordFile": {
       "title": "File per il portale Alloggiati Web",
@@ -7719,7 +7720,8 @@
       "changeError": "Impossibile aggiornare il link. Riprova.",
       "linkTitle": "Link del portale",
       "rotateWarning": "<b>Rigenera link</b>: il link già condiviso smetterà di funzionare.",
-      "revokeWarning": "<b>Revoca link</b>: il link già condiviso smetterà di funzionare."
+      "revokeWarning": "<b>Revoca link</b>: il link già condiviso smetterà di funzionare.",
+      "write": "Scrivi all'ospite"
     }
   },
   "booking": {
@@ -28268,7 +28270,7 @@
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
           "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola. Gli extra che gli ospiti possono chiedere si configurano in Impostazioni › Ospiti e soggiorno › Extra per gli ospiti.",
-          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Portale ospite, Note e documenti e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; accanto trovi gli Importi del canale. «Aggiungi addebito» aggiunge una voce (per esempio un late check-out) a ciò che l’ospite deve pagare, senza mandargli messaggi; un addebito aggiunto a mano si può togliere. «Registra incasso» distingue il saldo del soggiorno dalla tassa di soggiorno pagata in struttura. Il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. Dettagli mostra anche le Ultime attività: «Apri lo Storico» porta all'elenco completo, dal più recente. In Ospiti i riquadri in alto riassumono check-in online, Alloggiati Web e ospiti previsti. In Note e documenti scarichi il riepilogo in PDF, le ricevute Alloggiati e i documenti fiscali, e rileggi le note del canale. Sul telefono Messaggio, Registra incasso e Altro restano fissi in basso. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
+          "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Note e documenti (con Alloggiati Web e ISTAT) e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; accanto trovi gli Importi del canale. «Aggiungi addebito» aggiunge una voce (per esempio un late check-out) a ciò che l’ospite deve pagare, senza mandargli messaggi; un addebito aggiunto a mano si può togliere. «Registra incasso» distingue il saldo del soggiorno dalla tassa di soggiorno pagata in struttura. Il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. Dettagli mostra anche le Ultime attività: «Apri lo Storico» porta all'elenco completo, dal più recente. In Ospiti i riquadri in alto riassumono check-in online e ospiti previsti, e il link di check-in ha quattro pulsanti: Copia link, Apri il portale, Scrivi all'ospite e Genera link. In Note e documenti scarichi il riepilogo in PDF, le ricevute Alloggiati e i documenti fiscali, e segui Alloggiati Web e ISTAT. Sul telefono Messaggio, Registra incasso e Altro restano fissi in basso. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda.",
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
           "Nel pannello di un check-in online puoi sollecitare l'ospite, copiare un nuovo link con «Copia link» o completare a mano; sul telefono l'ultima azione è nel menu «…». Se la coda Check-in e identità è attiva, la card di un'identità da verificare offre «Chiedi nuova foto» e quella con una nuova foto chiesta offre «Invia di nuovo il link». La notifica «Identità da verificare» apre la prenotazione sulla tappa Identità e in fondo alle notifiche c'è «Vedi check-in e identità».",
@@ -28276,7 +28278,7 @@
           "Se il Planner è attivo, la vista Per unità mostra le barre da metà del giorno d'arrivo a metà di quello di partenza, i gruppi di unità richiudibili, il codice breve di ogni unità e la casa sui soggiorni del proprietario; accanto alle viste Per unità, Mese, Settimana e Giorno c'è «Vista elenco», che apre Prenotazioni. Sopra il calendario c'è una sola riga: periodo, ricerca per nome o codice, Arrivi oggi, Partenze oggi, Avvisi e, in fondo, «Filtri» con Giorni mostrati, Gruppo, Immobile, Densità e Schermo intero (tasto F). Mese, Settimana e Giorno mostrano tutti gli immobili, con il codice dell'unità accanto al nome; per vedere i prezzi e scegliere i giorni indica un «Immobile» in «Filtri». «Avvisi» apre l'elenco di ciò che c'è da gestire nel periodo visibile: ogni voce apre la sua attività in Da fare e «Apri Da fare e avvisi sul periodo visibile» apre l'elenco completo. Se una modifica di prezzi o regole non è arrivata al tuo channel manager, «Avvisi» lo dice e porta alle ultime modifiche. «Cambia più giorni» si apre in un pannello largo sopra il Planner, con gli stessi quattro passi: chiudendolo torni allo stesso punto. Con «Vendita chiusa» le notti scelte non si prenotano più dal sito e dai canali, ma puoi inserirvi una prenotazione a mano. Per spostare una prenotazione aprila e scegli «Sposta»: indica le nuove date (la partenza segue l'arrivo con le stesse notti) e «Continua» apre la modifica con quelle date, dove vedi cosa cambia nel prezzo prima di salvare. Il pannello della prenotazione mostra il saldo (Totale dovuto, Incassato, Da incassare dall'ospite e dal canale, con l'accredito atteso), il soggiorno (arrivo con l'orario da cui si entra e quello previsto, partenza con l'orario entro cui lasciare l'alloggio e, se il percorso del soggiorno è attivo, check-in online con «Invia promemoria», Alloggiati e pulizie), i contatti, il paese e la lingua dell'ospite e, per una richiesta da approvare, «Rispondi alla richiesta»; «Messaggio» indica i messaggi non letti. La legenda spiega anche i pagamenti (Pagata, Incassata in parte, Da incassare), le pulizie e la freccia «Continua fuori dalla finestra». Sul telefono il Planner si apre sulle unità: la vista si sceglie da un elenco, «Blocca date» resta visibile, arrivi, partenze, avvisi e «Filtri» stanno in una riga, la ricerca si apre dalla lente, la Legenda e «Vista elenco» nel menu ⋯, e nel pannello di una prenotazione le frecce Precedente e Successiva passano alle prenotazioni vicine senza chiuderlo.",
           "Se gli ospiti per posto sono attivi, nel tab Ospiti della prenotazione trovi una riga per ogni ospite previsto, anche senza dati, con tipo, nascita, cittadinanza, documento mascherato e stato (Completo, Da completare, Documento da verificare). «Completa» e «Aggiungi ospite» aprono i dati degli ospiti senza cambiare pagina.",
           "Se lo spostamento tra unità è attivo, «Sposta» (nel menu «Altro» della prenotazione, nel riepilogo del Planner o, sul telefono, nel suo menu «…») sposta il soggiorno su un'altra unità libera nelle stesse date, dopo la conferma «Sposta in» e il codice dell'unità. Sul telefono «Sposta» si apre dal basso: scegli l'unità in «A» e conferma. Sullo schermo largo puoi trascinare la barra sulla riga dell'unità. Le prenotazioni dei canali e quelle già inviate ad Alloggiati si cambiano sul canale: la modifica arriva tramite il tuo channel manager. Gli interventi aperti restano sull'unità di prima.",
-          "In Dettagli trovi, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e nel netto al proprietario i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
+          "In Dettagli le richieste speciali sono in cima e gli extra acquistati dall'ospite sotto il soggiorno. Trovi anche, quando ci sono, le condizioni di cancellazione di oggi e la lingua dell'ospite. In Addebiti e pagamenti ogni addebito può dire se il documento fiscale è Emesso, Da emettere o Non previsto, e la tassa di soggiorno è separata dal soggiorno nel saldo. Nel netto al proprietario ogni costo ha il suo nome, la ritenuta è quella della sua configurazione fiscale e i costi addebitati a mano sono segnati con chi li ha inseriti e quando.",
           "Nel pannello di un pagamento di Da fare, «Sollecita» rimanda all'ospite il link di pagamento; il pulsante resta spento finché non puoi sollecitare di nuovo.",
           "Se «Da fare oggi» è attivo sul Cruscotto, la pagina è un solo elenco: ciò che devi fare oggi, dal più urgente. Comprende le scadenze superate, ciò che blocca un arrivo, ciò che scade oggi e gli ospiti che aspettano una risposta, da tutte le pagine: soggiorni, Alloggiati, ISTAT, imposta di soggiorno, saldi da incassare, annunci, canali, proprietari e fatture. Ogni voce dice cosa fare e per chi, poi immobile, ospiti, codice e canale della prenotazione, date del soggiorno, motivo e scadenza. Il pulsante porta il nome dell'azione e apre il punto esatto dove si fa, per esempio il caricamento della prova ISTAT con immobile e mese già scelti. Nella pagina una striscia dice cosa fare e il campo o il pulsante da toccare adesso ha un contorno e un'etichetta, per esempio «Compila qui» o «Carica qui il file», che passa da sola a quello dopo. Dove devi decidere tu leggi «Decidi qui». «Torna al Cruscotto» ti riporta all'elenco. Se dice «Apri» puoi solo consultare. Se una parte non si carica premi «Riprova». Oltre le otto voci premi «Vedi tutte». «Altre attività più avanti» apre ciò che scade dopo oggi o non ha scadenza. «In attesa nelle altre pagine» collega le voci di menu con qualcosa in attesa, con il numero. Tocca una voce per vedere il dettaglio (sul telefono in un foglio dal basso): soggiorno, canale, ospiti, chi arriva dopo e lo stato di saldo, check-in e pulizia, con «Apri la prenotazione» e «Apri nel planner». Le altre azioni e il planner sono nel menu «⋯». Le icone di check-in e identità, incasso, Alloggiati e approvazione compaiono sul giorno della prenotazione nel Planner. Per la pulizia «Assegna» apre la richiesta già compilata con il soggiorno. Se la scelta del fornitore sul posto è attiva, «Assegna» apre invece un riquadro sulla voce con i fornitori di pulizia dell'immobile: il predefinito per primo e già scelto, i tuoi segnati come «Tuo fornitore». «Assegna a …» crea l'intervento e dice a chi è andato; gli errori restano nel riquadro e, senza fornitori, il riquadro porta alla pagina Interventi. Se le attività automatiche sono attive, ciò che CasaZen può fare da sola non compare: ricevute degli invii automatici, ISTAT affidato al tuo channel manager, pulizia con il fornitore impostato e calendari iCal fermi da meno di 2 ore. Se qualcosa non riesce, la voce torna qui.",
           "Se sono attive, in Impostazioni › Prenotazioni e prezzi crei le etichette (nome e colore) in «Stati ed etichette»: le assegni dalla scheda della prenotazione e le usi per filtrare l’elenco. «Prezzi e regole» raccoglie le regole comuni, come weekend, sconti da 7 e 28 notti e soggiorno minimo: valgono per gli immobili nuovi, e ogni immobile può averne di proprie.",
@@ -45349,33 +45351,16 @@
       "toComplete_one": "{{count}} da completare",
       "toComplete_other": "{{count}} da completare",
       "checkInDone": "{{complete}} di {{count}} completati",
-      "openCheckInLink": "Link e promemoria",
-      "openAlloggiati": "Apri le schedine",
       "years_one": "{{count}} anno",
       "years_other": "{{count}} anni",
-      "remind": "Invia promemoria",
-      "alloggiatiToSend": "Da inviare entro {{date}}",
-      "recordsReady_one": "{{count}} schedina pronta",
-      "recordsReady_other": "{{count}} schedine pronte",
-      "recordsWaiting_one": "{{count}} in attesa dei dati",
-      "recordsWaiting_other": "{{count}} in attesa dei dati",
-      "recordsAllWaiting_one": "{{count}} schedina in attesa dei dati",
-      "recordsAllWaiting_other": "{{count}} schedine in attesa dei dati",
-      "alloggiatiAutomatic": "Invio automatico attivo: parte appena sono complete.",
-      "slotsFollow": "Se cambia il numero di ospiti, i posti si aggiornano.",
-      "toSend": "Da inviare",
-      "sendBy": "Entro {{date}}."
+      "slotsFollow": "Se cambia il numero di ospiti, i posti si aggiornano."
     },
     "channelNotes": {
       "title": "Note del canale",
       "readOnly": "Sola lettura",
       "from": "Ricevute da {{channel}} il {{date}}.",
       "fromGuest": "Dall'ospite",
-      "teamNotes": "Le note per lo staff, il proprietario e le pulizie sono in <notes>Note e documenti</notes>.",
-      "receivedTitle": "Note dal canale",
-      "receivedHint": "Sola lettura: arrivano dal canale e non si modificano qui. Restano anche in Dettagli.",
-      "guestHint": "Sola lettura: le ha scritte l'ospite con la prenotazione. Restano anche in Dettagli.",
-      "by": "Da {{channel}}"
+      "teamNotes": "Le note per lo staff, il proprietario e le pulizie sono in <notes>Note e documenti</notes>."
     },
     "payments": {
       "owedTitle": "Cosa è dovuto",
@@ -45451,7 +45436,11 @@
       "creditedOn": "accreditato il {{date}}",
       "exemptMinors_one": "minore esente",
       "exemptMinors_other": "{{count}} minori esenti",
-      "channelAmounts": "Cosa ha comunicato il canale"
+      "channelAmounts": "Cosa ha comunicato il canale",
+      "stayAndExtras": "Soggiorno ed extra",
+      "touristTax": "Tassa di soggiorno",
+      "taxToMunicipality": "da versare al Comune",
+      "ofWhichTax": "di cui tassa di soggiorno"
     },
     "ownerNet": {
       "loadError": "Non è stato possibile calcolare il netto al proprietario.",
@@ -45477,9 +45466,9 @@
       "ownerName": "Proprietario: {{name}}",
       "share": "quota {{share}}%",
       "step": "Passaggio",
-      "inStatement": "nella distinta",
-      "withholding": "Ritenuta {{percent}}% (cedolare secca): si applica nella distinta mensile, non sulla singola prenotazione",
-      "withheldByPortal": "già trattenuta dal portale",
+      "inStatement": "La trovi nella distinta del mese.",
+      "withholding": "Ritenuta {{rate}}",
+      "withheldByPortal": "Ritenuta {{rate}} già trattenuta dal portale: l'agenzia non la applica di nuovo.",
       "rule": {
         "net": "regola «{{percent}}% sul netto canale»",
         "gross": "regola «{{percent}}% sul lordo»"
@@ -45489,9 +45478,22 @@
         "ChannelCommission": "Commissioni del canale sulla quota soggiorno",
         "Base": "Base di calcolo",
         "AgencyCommission": "Commissione agenzia",
-        "Costs": "Costi addebitati",
+        "Costs": "Altri costi",
         "Net": "Netto proprietario"
-      }
+      },
+      "agencyCommission": "Commissione {{agency}}",
+      "cost": {
+        "Cleaning": "Pulizie",
+        "Linen": "Biancheria",
+        "PaymentFee": "Costo del pagamento",
+        "Other": "Altri costi"
+      },
+      "beforeWithholding": "Netto prima della ritenuta",
+      "withholdingOn": "Ritenuta {{rate}} su {{base}}",
+      "withholdingSource": "Aliquota della configurazione fiscale di {{name}}. È un acconto: l'eventuale differenza la versa il proprietario con la dichiarazione.",
+      "toWithhold": "Al lordo: c'è una ritenuta {{rate}} da applicare. Il netto dopo la ritenuta è nella distinta mensile.",
+      "seeStatement": "Apri la distinta mensile",
+      "grossOfWithholding": "Netto proprietario, al lordo della ritenuta"
     },
     "paymentLink": {
       "title": "Link di pagamento",
@@ -45723,7 +45725,17 @@
       "seePlan": "Vedi il tuo piano in Impostazioni"
     },
     "copy": "Copia",
-    "moreOf": "{{name}} · altre azioni"
+    "moreOf": "{{name}} · altre azioni",
+    "extras": {
+      "title": "Extra acquistati dall'ospite",
+      "configure": "Configura gli extra",
+      "empty": "L'ospite non ha ancora chiesto o acquistato extra."
+    },
+    "istat": {
+      "title": "ISTAT",
+      "monthly": "Nel mese",
+      "movement": "Questo soggiorno entra nel movimento di {{month}}: si comunica con quello di tutto il mese."
+    }
   },
   "checkinQueue": {
     "title": "Check-in e identità",

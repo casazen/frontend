@@ -1,13 +1,16 @@
-import { Check, Copy, ExternalLink, Link2, Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, Copy, ExternalLink, Link2, Mail, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NoticeBar } from '@/components/shared/notice-bar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useGuestPortalLink } from '../lib/use-guest-portal-link';
 
-/** The personal link opened on the check-in of the stay. */
-export function GuestPortalLinkPanel({ bookingId, checkIn }: {
+/** The personal link opened on the check-in of the stay. With `essential` only four actions: copy, open, write to the guest, new link. */
+export function GuestPortalLinkPanel({ bookingId, checkIn, essential = false, messagesTo }: {
   bookingId: string;
+  essential?: boolean;
+  messagesTo?: string;
   checkIn: { ready: boolean; reminder?: boolean; prepare?: () => Promise<unknown> };
 }) {
   const { t } = useTranslation();
@@ -17,6 +20,12 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
   const checkInUrl = url ? new URL(url, window.location.origin) : null;
   checkInUrl?.searchParams.set('page', 'checkin');
   const shareUrl = checkInUrl?.href;
+  const generate = t(essential ? 'guestPortal.host.generate' : 'checkin.link.generateToCopy');
+  const write = essential && messagesTo ? (
+    <Button asChild size="sm" variant="outline">
+      <Link to={messagesTo} data-testid="checkin-write-guest"><MessageSquare aria-hidden="true" className="size-4" />{t('guestPortal.host.write')}</Link>
+    </Button>
+  ) : null;
   return (
     <section id="booking-guest-checkin-link" tabIndex={-1} aria-label={t('guestPortal.host.guestLink')} className="min-w-0 space-y-3 rounded-sm outline-none">
       {link.isPending && <p role="status" className="text-sm text-muted-foreground">{t('guestPortal.host.loading')}</p>}
@@ -25,25 +34,27 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
         <div className="flex flex-wrap gap-2">
           {(!url || needsPreparation) && (!needsPreparation || checkIn.prepare) && (
             <Button size="sm" loading={change.isPending} onClick={() => change.mutate('issue')}>
-              {t(needsPreparation ? 'guestPortal.host.prepareCheckIn' : 'guestPortal.host.generate')}
+              {t(needsPreparation && !essential ? 'guestPortal.host.prepareCheckIn' : 'guestPortal.host.generate')}
             </Button>
           )}
+          {(!shareUrl || needsPreparation) && write}
           {shareUrl && !needsPreparation && (
             <>
               <Button size="sm" variant="outline" onClick={() => void copy(shareUrl)} data-guide-step>
                 {copyStatus === 'copied' ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}{t('guestPortal.host.copy')}
               </Button>
-              <Button size="sm" variant="outline" disabled={change.isPending} onClick={() => change.mutate('resend')}>
+              {!essential && <Button size="sm" variant="outline" disabled={change.isPending} onClick={() => change.mutate('resend')}>
                 <Mail className="size-4" aria-hidden="true" />
                 {t(checkIn.reminder ? 'checkInFollowUp.sendReminder' : 'guestPortal.host.resend')}
-              </Button>
+              </Button>}
               <Button asChild size="sm" variant="outline">
                 <a href={shareUrl} rel="noreferrer" target="_blank">
                   <ExternalLink aria-hidden="true" className="size-4" />{t('guestPortal.host.preview')}
                 </a>
               </Button>
-              <Button size="sm" variant="ghost" className="ml-auto" disabled={change.isPending} onClick={() => setConfirmation('rotate')} data-testid="checkin-generate-button">
-                <Link2 aria-hidden="true" className="size-4" />{t('checkin.link.generateToCopy')}
+              {write}
+              <Button size="sm" variant={essential ? 'outline' : 'ghost'} className={essential ? undefined : 'ml-auto'} disabled={change.isPending} onClick={() => setConfirmation('rotate')} data-testid="checkin-generate-button">
+                <Link2 aria-hidden="true" className="size-4" />{generate}
               </Button>
             </>
           )}
@@ -53,7 +64,7 @@ export function GuestPortalLinkPanel({ bookingId, checkIn }: {
         <NoticeBar tone="warning" actions={(
           <>
             <Button size="sm" variant="outline" disabled={change.isPending} onClick={() => setConfirmation(null)}>{t('guestPortal.host.cancel')}</Button>
-            <Button size="sm" variant="ink" loading={change.isPending} onClick={confirm}>{t('checkin.link.generateToCopy')}</Button>
+            <Button size="sm" variant="ink" loading={change.isPending} onClick={confirm}>{generate}</Button>
           </>
         )}>{t('checkin.link.replaceWarning')}</NoticeBar>
       )}

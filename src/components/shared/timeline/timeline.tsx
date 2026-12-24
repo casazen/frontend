@@ -13,6 +13,9 @@ import { useNowDate } from '@/hooks/use-now';
 /** How an event weighs: the colors, the icon and the word of the status badges (`StatusBadge`), so that it is never only a color. */
 export type TimelineTone = StatusTone;
 
+/** What an event is about: in `rows` and `tiles` it colours the icon of a quiet (`neutral`) event, so the list reads at a glance. */
+export type TimelineTopic = 'money' | 'guest' | 'work' | 'compliance' | 'automation' | 'booking' | 'cancellation';
+
 export interface TimelineEvent {
   id: string;
   at?: string | null;
@@ -20,6 +23,7 @@ export interface TimelineEvent {
   description?: string;
   actor?: string;
   tone?: TimelineTone;
+  topic?: TimelineTopic;
   icon?: LucideIcon;
   href?: string;
   /** With `href`: the title stays plain and this link closes the line of detail. */
@@ -50,6 +54,23 @@ const TONE_ICONS: Record<TimelineTone, LucideIcon> = {
   warning: AlertTriangle,
   danger: AlertCircle,
 };
+
+const TOPIC_CLASSES: Record<TimelineTopic, { tile: string; dot: string }> = {
+  money: { tile: 'bg-success-soft text-success-foreground', dot: 'max-md:bg-success' },
+  guest: { tile: 'bg-info-soft text-info-foreground', dot: 'max-md:bg-info' },
+  work: { tile: 'bg-primary-soft text-primary-text', dot: 'max-md:bg-primary' },
+  compliance: { tile: 'bg-warning-soft text-warning-foreground', dot: 'max-md:bg-warning' },
+  automation: { tile: 'bg-violet-100 text-violet-800', dot: 'max-md:bg-violet-600' },
+  booking: { tile: 'bg-teal-100 text-teal-900', dot: 'max-md:bg-teal-700' },
+  cancellation: { tile: 'bg-danger-soft text-danger-foreground', dot: 'max-md:bg-danger' },
+};
+
+function lookOf(layout: TimelineLayout, tone: TimelineTone, topic: TimelineTopic | undefined): string {
+  if (layout !== 'line' && topic && tone !== 'danger') {
+    return cn(TOPIC_CLASSES[topic].tile, layout === 'rows' && TOPIC_CLASSES[topic].dot);
+  }
+  return layout === 'rows' && tone !== 'danger' ? 'bg-muted text-foreground max-md:bg-(--stone-400)' : STATUS_TONE_CLASSES[tone];
+}
 
 interface SortedEvent {
   event: TimelineEvent;
@@ -116,10 +137,11 @@ export function Timeline({ layout = 'line', events, order = 'desc', limit = DEFA
               ref={event.id === focusId ? focusOnMount : undefined}
               tabIndex={event.id === focusId ? -1 : undefined}
               data-tone={tone}
+              data-topic={event.topic}
               className={cn('relative flex gap-3 outline-none', layout === 'line' ? 'pb-5 last:pb-0' : layout === 'rows' ? 'border-b border-[var(--stone-100)] py-3 first:pt-0 last:border-b-0 last:pb-0 max-md:border-b-0 max-md:py-1.5' : 'pb-3.5 last:pb-0')}
             >
               {layout === 'line' && index < visible.length - 1 ? <span aria-hidden="true" className="absolute bottom-0 left-3 top-7 w-px -translate-x-1/2 bg-border" /> : null}
-              <span aria-hidden="true" className={cn('relative flex shrink-0 items-center justify-center', layout === 'line' ? 'size-6 rounded-full ring-1 ring-inset' : layout === 'rows' ? 'size-7 rounded-full max-md:mt-2 max-md:size-2' : 'size-7 rounded-md', layout === 'rows' && tone !== 'danger' ? 'bg-muted text-foreground max-md:bg-(--stone-400)' : STATUS_TONE_CLASSES[tone])}>
+              <span aria-hidden="true" className={cn('relative flex shrink-0 items-center justify-center', layout === 'line' ? 'size-6 rounded-full ring-1 ring-inset' : layout === 'rows' ? 'size-7 rounded-full max-md:mt-2 max-md:size-2' : 'size-7 rounded-md', lookOf(layout, tone, event.topic))}>
                 <Icon className={cn('size-3.5', layout === 'rows' && 'max-md:hidden')} />
               </span>
               <div className={cn('min-w-0 flex-1', layout === 'rows' && 'sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4')}>

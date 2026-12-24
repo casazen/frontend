@@ -5050,7 +5050,8 @@
       "enteredBy": {
         "GuestPortal": "Entered by the guest on {{date}}",
         "Host": "Entered by the host on {{date}}"
-      }
+      },
+      "byHand": "Data to enter by hand on the Alloggiati Web portal"
     },
     "recordFile": {
       "title": "File for the Alloggiati Web portal",
@@ -7719,7 +7720,8 @@
       "changeError": "Could not update the link. Try again.",
       "linkTitle": "Portal link",
       "rotateWarning": "<b>Replace link</b>: the link you shared will stop working.",
-      "revokeWarning": "<b>Revoke link</b>: the link you shared will stop working."
+      "revokeWarning": "<b>Revoke link</b>: the link you shared will stop working.",
+      "write": "Write to the guest"
     }
   },
   "booking": {
@@ -28268,7 +28270,7 @@
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
           "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own. The extras guests can request are set up in Settings › Guests and stay › Extras for guests.",
-          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Guest portal, Notes and documents and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; with the channel amounts beside them. «Add charge» adds an item (for example a late check-out) to what the guest has to pay, without sending a message; a charge added by hand can be removed. «Record payment» keeps the balance of the stay apart from the tourist tax paid at the property. The Payment box in Details shows Total, Collected and To collect. Details also shows the Latest activity: «Open history» leads to the full list, newest first. In Guests the boxes at the top sum up the online check-in, the police report and the expected guests. In Notes and documents you download the PDF summary, the police receipts and the fiscal documents, and read the channel notes. On a phone Message, Record payment and More stay fixed at the bottom. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
+          "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Notes and documents (with Alloggiati Web and ISTAT) and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; with the channel amounts beside them. «Add charge» adds an item (for example a late check-out) to what the guest has to pay, without sending a message; a charge added by hand can be removed. «Record payment» keeps the balance of the stay apart from the tourist tax paid at the property. The Payment box in Details shows Total, Collected and To collect. Details also shows the Latest activity: «Open history» leads to the full list, newest first. In Guests the boxes at the top sum up the online check-in and the expected guests, and the check-in link has four buttons: Copy link, Open guest portal, Write to the guest and Generate link. In Notes and documents you download the PDF summary, the police receipts and the fiscal documents, and follow the police report and ISTAT. On a phone Message, Record payment and More stay fixed at the bottom. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking.",
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
           "In the panel of an online check-in you can remind the guest, copy a new link with «Copy link» or complete it by hand; on a phone the last action is in the «…» menu. With the Check-in and identity queue on, the card of an identity to verify offers «Ask for a new photo» and the one waiting for a new photo offers «Send the link again». The «Identity to verify» notification opens the booking on the Identity step, and the bottom of the notifications has «See check-ins and identity».",
@@ -28276,7 +28278,7 @@
           "With the Planner on, the By unit view draws bars from the middle of the arrival day to the middle of the departure day, collapsible groups of units, the short code of each unit and the house on the owner's stays; beside the By unit, Month, Week and Day views, «List View» opens Bookings. Above the calendar there is a single row: period, search by name or code, Arrivals today, Departures today, Alerts and, at the end, «Filters» with Days shown, Group, Property, Density and Full screen (F key). Month, Week and Day show every property, with the unit code beside the name; to see the prices and pick days choose a «Property» in «Filters». «Alerts» opens the list of what is pending in the visible period: each item opens its task in To do, and «Open To do and alerts for the visible period» opens the whole list. When a change of prices or rules has not reached your channel manager, «Alerts» says so and takes you to the latest changes. «Change many days» opens in a wide panel above the Planner, with the same four steps: closing it takes you back to the same spot. With «Closed to sale» the chosen nights can no longer be booked from the site or the channels, but you can still enter a booking by hand. To move a booking open it and choose «Move»: set the new dates (the departure follows the arrival with the same nights) and «Continue» opens the edit with those dates, where you see what changes in the price before saving. The booking panel shows the balance (Total due, Collected, To collect from the guest and from the channel, with the expected payout), the stay (arrival with the check-in time and the expected time, departure with the check-out time and, with the stay path on, online check-in with «Send reminder», Alloggiati and cleaning), the guest's contacts, country and language and, for a request to approve, «Answer the request»; «Message» shows the unread messages. The legend also explains the payments (Paid, Partly collected, To collect), cleaning and the «Continues outside the window» arrow. On a phone the Planner opens on the units: the view is picked from a list, «Block dates» stays in sight, arrivals, departures, alerts and «Filters» are in one row, the search opens from the magnifier, the Legend and «List View» are in the ⋯ menu, and in a booking panel the Previous and Next arrows go to the nearby bookings without closing it.",
           "If guest places are on, the Guests tab of the booking shows one row per expected guest, even without details, with type, birth, citizenship, masked document and status (Complete, To complete, Document to verify). «Complete» and «Add guest» open the guest details without leaving the page.",
           "If moving between units is on, «Move» (in the booking's «More» menu, in the Planner summary or, on a phone, in its «…» menu) moves the stay to another unit free on the same dates, after the «Move to» confirmation with the unit code. On a phone «Move» opens from the bottom: choose the unit in «To» and confirm. On a wide screen you can drag the bar onto the unit's row. Channel bookings and bookings already sent to Alloggiati are changed on the channel: the change arrives through your channel manager. Open interventions stay on the previous unit.",
-          "In Details you find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and in the owner's net the costs charged by hand show who entered them and when.",
+          "In Details the special requests come first and the extras bought by the guest are under the stay. You also find, when available, today's cancellation terms and the guest's language. In Charges and payments each charge can say whether its tax document is Issued, To issue or Not required, and the tourist tax is kept apart from the stay in the balance. In the owner's net each cost has its name, the withholding is the one of the owner's tax settings, and the costs charged by hand show who entered them and when.",
           "In the payment panel of To do, «Send reminder» sends the payment link to the guest again; the button stays off until you can remind again.",
           "When «To do today» is on for the Dashboard, the page is a single list: what you have to do today, most urgent first. It includes what is overdue, what blocks an arrival, what is due today and guests waiting for an answer, from every page: stays, Alloggiati, ISTAT, tourist tax, balances to collect, listings, channels, owners and invoices. Each item says what to do and for whom, then the property, guests, booking code and channel, stay dates, reason and deadline. Its button names the action and opens the exact place where it is done, for example the upload of the ISTAT proof with the property and month already chosen. On the page a strip says what to do, and the field or button to use now has an outline and a label, for example «Fill in here» or «Upload the file here», which moves on to the next one by itself. Where the decision is yours it says «Decide here». «Back to the dashboard» takes you to the list again. When it says «Open» you can only look. If a part does not load choose «Try again». Beyond eight items choose «View all». «More tasks later on» opens what is due after today or has no deadline. «Waiting on the other pages» links the menu entries where something waits, with the number. Choose an item to see its detail (on a phone in a sheet from the bottom): stay, channel, guests, who arrives next and the status of balance, check-in and cleaning, with «Open the booking» and «Open in the planner». The other actions and the planner are in the «⋯» menu. The icons for check-in and identity, payment, Alloggiati and approval appear on the booking's day in the Planner. For the cleaning «Assign» opens the request already filled in with the stay. When choosing the supplier on the spot is on, «Assign» instead opens a box on the item with the property's cleaning suppliers: the default first and already chosen, your own marked «Your supplier». «Assign to …» creates the intervention and says who got it; errors stay in the box and, without suppliers, the box leads to the Interventions page. If automatic tasks are on, what CasaZen can do by itself does not appear: receipts of automatic sends, ISTAT entrusted to your channel manager, the cleaning with the supplier already set and iCal calendars stuck for less than 2 hours. If something fails, the item comes back here.",
           "When active, in Settings › Bookings and prices you create the labels (name and colour) in «Statuses and labels»: you assign them from the booking and use them to filter the list. «Prices and rules» gathers the shared rules, such as weekend, 7 and 28 night discounts and minimum stay: they apply to new properties, and each property can have its own.",
@@ -45349,33 +45351,16 @@
       "toComplete_one": "{{count}} to complete",
       "toComplete_other": "{{count}} to complete",
       "checkInDone": "{{complete}} of {{count}} completed",
-      "openCheckInLink": "Link and reminders",
-      "openAlloggiati": "Open the records",
       "years_one": "{{count}} year old",
       "years_other": "{{count}} years old",
-      "remind": "Send reminder",
-      "alloggiatiToSend": "To send by {{date}}",
-      "recordsReady_one": "{{count}} record ready",
-      "recordsReady_other": "{{count}} records ready",
-      "recordsWaiting_one": "{{count}} waiting for data",
-      "recordsWaiting_other": "{{count}} waiting for data",
-      "recordsAllWaiting_one": "{{count}} record waiting for data",
-      "recordsAllWaiting_other": "{{count}} records waiting for data",
-      "alloggiatiAutomatic": "Automatic sending is on: it leaves as soon as they are complete.",
-      "slotsFollow": "If the number of guests changes, the places are updated.",
-      "toSend": "To send",
-      "sendBy": "By {{date}}."
+      "slotsFollow": "If the number of guests changes, the places are updated."
     },
     "channelNotes": {
       "title": "Channel notes",
       "readOnly": "Read only",
       "from": "Received from {{channel}} on {{date}}.",
       "fromGuest": "From the guest",
-      "teamNotes": "Notes for staff, the owner and housekeeping are in <notes>Notes and documents</notes>.",
-      "receivedTitle": "Notes from the channel",
-      "receivedHint": "Read only: they come from the channel and cannot be changed here. They are in Details too.",
-      "guestHint": "Read only: the guest wrote them with the booking. They are in Details too.",
-      "by": "From {{channel}}"
+      "teamNotes": "Notes for staff, the owner and housekeeping are in <notes>Notes and documents</notes>."
     },
     "payments": {
       "owedTitle": "What is owed",
@@ -45451,7 +45436,11 @@
       "creditedOn": "credited on {{date}}",
       "exemptMinors_one": "minor exempt",
       "exemptMinors_other": "{{count}} minors exempt",
-      "channelAmounts": "What the channel reported"
+      "channelAmounts": "What the channel reported",
+      "stayAndExtras": "Stay and extras",
+      "touristTax": "Tourist tax",
+      "taxToMunicipality": "to be paid to the municipality",
+      "ofWhichTax": "of which tourist tax"
     },
     "ownerNet": {
       "loadError": "The owner net could not be calculated.",
@@ -45477,9 +45466,9 @@
       "ownerName": "Owner: {{name}}",
       "share": "{{share}}% share",
       "step": "Step",
-      "inStatement": "in the statement",
-      "withholding": "{{percent}}% withholding (flat tax): applied in the monthly statement, not on the single booking",
-      "withheldByPortal": "already withheld by the portal",
+      "inStatement": "You find it in the statement of the month.",
+      "withholding": "{{rate}} withholding",
+      "withheldByPortal": "{{rate}} withholding already taken by the portal: the agency does not apply it again.",
       "rule": {
         "net": "rule “{{percent}}% on the net of the channel”",
         "gross": "rule “{{percent}}% on the gross”"
@@ -45489,9 +45478,22 @@
         "ChannelCommission": "Channel commission on the stay",
         "Base": "Calculation base",
         "AgencyCommission": "Agency commission",
-        "Costs": "Costs charged",
+        "Costs": "Other costs",
         "Net": "Owner net"
-      }
+      },
+      "agencyCommission": "{{agency}} commission",
+      "cost": {
+        "Cleaning": "Cleaning",
+        "Linen": "Linen",
+        "PaymentFee": "Payment cost",
+        "Other": "Other costs"
+      },
+      "beforeWithholding": "Net before withholding",
+      "withholdingOn": "{{rate}} withholding on {{base}}",
+      "withholdingSource": "Rate from the tax settings of {{name}}. It is a payment on account: any difference is paid by the owner with the tax return.",
+      "toWithhold": "Before tax: a {{rate}} withholding still applies. The net after withholding is in the monthly statement.",
+      "seeStatement": "Open the monthly statement",
+      "grossOfWithholding": "Owner net, before withholding"
     },
     "paymentLink": {
       "title": "Payment link",
@@ -45723,7 +45725,17 @@
       "seePlan": "See your plan in Settings"
     },
     "copy": "Copy",
-    "moreOf": "{{name}} · more actions"
+    "moreOf": "{{name}} · more actions",
+    "extras": {
+      "title": "Extras bought by the guest",
+      "configure": "Set up the extras",
+      "empty": "The guest has not asked for or bought any extras yet."
+    },
+    "istat": {
+      "title": "ISTAT",
+      "monthly": "Monthly",
+      "movement": "This stay is part of the figures for {{month}}: they are sent together with the whole month."
+    }
   },
   "checkinQueue": {
     "title": "Check-in and identity",

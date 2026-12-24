@@ -10,6 +10,7 @@ import { cn, formatCurrency } from '@/lib/utils';
 import { useBookingMoney } from '@/queries/use-booking-workspace';
 import type { Booking } from '@/types';
 import type { BookingMoney } from '@/types/booking-workspace.types';
+import { touristTaxOf } from '../workspace/payments/payment-lines';
 
 type PaymentState = NonNullable<Booking['paymentState']>;
 
@@ -73,10 +74,12 @@ function MoneyRows({ money }: { money: BookingMoney }) {
   const { t } = useTranslation();
   const amount = (value: number) => formatCurrency(value, money.currency);
   const due = money.toCollect > 0;
+  const tax = touristTaxOf(money);
   return (
     <div className="min-w-0 space-y-2 text-sm" data-testid="booking-payment-glance-money">
       <dl className="space-y-2">
         <MoneyRow label={t('booking.detailPage.total')}>{amount(money.total)}</MoneyRow>
+        {tax > 0 ? <MoneyRow part label={t('bookingWorkspace.payments.ofWhichTax')}>{amount(tax)}</MoneyRow> : null}
         <MoneyRow label={t('bookingWorkspace.payments.collected')}>{amount(money.collected)}</MoneyRow>
       </dl>
       <dl className={cn('space-y-2 max-md:space-y-1.5', due && 'max-md:rounded-md max-md:border max-md:border-warning-border max-md:bg-warning-soft max-md:px-2.5 max-md:py-2')}>

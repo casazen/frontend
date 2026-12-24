@@ -142,7 +142,7 @@ Ogni richiesta mostra ospite, casa, date del soggiorno, codice della prenotazion
 - **Confermate**: l'ospite ha pagato. L'importo è nei pagamenti della prenotazione.
 - **Rifiutate o annullate**: le hai rifiutate, l'ospite le ha annullate, non ha pagato in tempo o non hai deciso entro l'ora del servizio.
 
-Le stesse richieste da decidere compaiono anche **in alto nella prenotazione**, con «Approva» e «Rifiuta», e la scheda «Portale ospite» mostra quante sono.
+Le stesse richieste da decidere compaiono anche **in alto nella prenotazione**, con «Approva» e «Rifiuta», e la scheda «Portale ospite» mostra quante sono. Con lo spazio di lavoro della prenotazione sono in «Dettagli», sotto «Extra acquistati dall'ospite», e il numero è accanto a «Dettagli».
 
 ### Il QR della porta e «I miei soggiorni»
 - Se l'immobile ha un QR sulla porta, l'ospite che arriva lo inquadra, scrive codice prenotazione (o cognome) e data di arrivo e prosegue fino alla verifica dell'identità (su attivazione): [[ospiti-checkin]], [[immobili#stampare-il-codice-qr]].
@@ -165,7 +165,7 @@ Se la struttura ha attivato l’invio diretto, al termine del check-in CasaZen p
 ### Preparare e mandare il link del portale
 **Ti serve:** il portale ospite attivo; il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata», con «Check-in effettuato» o «Check-out effettuato» (non una richiesta, né annullata, né «non arrivato», né finita da più di 30 giorni); l'e-mail dell'ospite, oppure lo mandi tu con «Copia link».
 1. Apri **Affitti brevi › Prenotazioni** e la prenotazione.
-2. Cerca il riquadro **«Accesso ospite»** (nella scheda «Check-in online» si chiama «Link personale dell'ospite»).
+2. Cerca il riquadro **«Accesso ospite»** (con lo spazio di lavoro della prenotazione è «Link di check-in» nella scheda «Ospiti», con «Copia link», «Apri il portale», «Scrivi all'ospite» e «Genera link»; nella scheda «Check-in online» si chiama «Link personale dell'ospite»).
 3. Premi **«Genera link»** (se non c'è ancora). Nella scheda del check-in il pulsante può chiamarsi «Abilita il check-in nel portale».
 4. Per mandarlo: **«Invia email»** (compare «Email messa in coda») oppure **«Copia link»** e lo mandi tu.
 5. Per vedere cosa vede l'ospite premi **«Apri il portale»**.
