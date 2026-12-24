@@ -110,7 +110,7 @@ Le attività che puoi incontrare, per gruppi:
 - **Messaggi automatici e AI**: messaggio da approvare, messaggio programmato da sistemare, promemoria manuale di una routine.
 - **Altre**: procedura da riprendere, privacy dell'ospite (copia o cancellazione dei dati).
 
-Nel percorso del soggiorno «Da fare oggi» mostra solo ciò che richiede il tuo intervento. Non compaiono la pulizia di fine soggiorno che una routine attiva creerà per l'immobile, la pulizia già affidata a un fornitore (tocca a lui), il link di check-in che CasaZen invia da solo prima dell'arrivo, il codice di accesso che parte in automatico e i messaggi a cui l'assistente ha già risposto da solo. Il check-in e la verifica dell'identità compaiono quando devi sbloccarli o sollecitare l'ospite. Se l'automazione non riesce più a farlo in tempo, l'attività torna a te.
+Nel percorso del soggiorno «Da fare oggi» mostra solo ciò che richiede il tuo intervento. Non compaiono la pulizia di fine soggiorno che una routine attiva creerà per l'immobile, la pulizia già affidata a un fornitore (tocca a lui), il link di check-in che CasaZen invia da solo prima dell'arrivo, il codice di accesso che parte in automatico e i messaggi a cui l'assistente ha già risposto da solo. Il check-in e la verifica dell'identità compaiono quando devi sbloccarli o sollecitare l'ospite. Se l'automazione non riesce più a farlo in tempo, l'attività torna a te. Con una routine di pulizia attiva la voce «Assegna» compare solo quando serve davvero: il fornitore ha rifiutato, la routine non è riuscita o il soggiorno è iniziato e la pulizia è ancora scoperta.
 
 Cosa puoi fare su una voce:
 - **«Fallo ora»** apre la pagina giusta per risolverla.
