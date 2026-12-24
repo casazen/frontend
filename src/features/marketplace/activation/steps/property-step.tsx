@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import type { MarketplaceActivationStatus, Property } from '@/types';
+import { MarketplaceNotice } from '../../components/marketplace-notice';
+import { CHANNELS_PAGE_PATH } from '../../lib/marketplace-paths';
 import { usePropertyConnectionJourney } from '../../lib/use-property-connection-journey';
 import { WIZARD_LINK_CLASS } from '../../components/wizard-frame';
 import { problemCodeOf, propertyAvailability, propertyNameOf, type ActivationContext, type ActivationWizardValues } from '../activation-wizard-model';
@@ -148,6 +150,7 @@ export function PropertyStep({ context }: PropertyStepProps) {
   if (context.planError) return <PlanProblem context={context} />;
 
   const cannotStart = [...plans.values()].some((plan) => !plan.creatable);
+  const activeCount = linked.filter((property) => plans.get(property.id)?.activationStatus === 'Active').length;
   const validChoice = chosen.filter((id) => linkedIds.has(id));
 
   const toggle = (propertyId: string, on: boolean) => {
@@ -162,6 +165,20 @@ export function PropertyStep({ context }: PropertyStepProps) {
           <Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
           {t('marketplace.activation.property.loading')}
         </div>
+      ) : null}
+
+      {activeCount > 0 ? (
+        <MarketplaceNotice
+          tone="success"
+          testId="activation-already-active"
+          action={
+            <Button asChild size="sm" variant="outline" className="max-md:min-h-11">
+              <Link to={CHANNELS_PAGE_PATH}>{t('marketplace.activation.property.channelsPage')}</Link>
+            </Button>
+          }
+        >
+          {t('marketplace.activation.property.alreadyActive', { count: activeCount })}
+        </MarketplaceNotice>
       ) : null}
 
       {cannotStart ? (

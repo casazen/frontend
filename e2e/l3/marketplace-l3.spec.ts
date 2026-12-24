@@ -95,7 +95,7 @@ test.describe('L3 marketplace: supplier request for a stay', () => {
     const startTime = `${String(12 + (Date.now() % 8)).padStart(2, '0')}:00`;
 
     await page.goto('/app/short-rent/marketplace/categories/cleaning');
-    await page.getByTestId(`marketplace-supplier-${supplierOrgId}`).click({ timeout: 30_000 });
+    await page.getByTestId(`marketplace-supplier-${supplierOrgId}`).getByTestId('marketplace-view-sheet').click({ timeout: 30_000 });
     await expect(page.getByTestId('marketplace-supplier-detail')).toBeVisible();
     await expect(page.getByTestId('marketplace-request-service-btn')).toHaveCount(0);
     await page.goto(`/app/short-rent/interventions/request?propertyId=${propertyId}&type=cleaning&supplierOrgId=${supplierOrgId}`);

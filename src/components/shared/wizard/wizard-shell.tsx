@@ -141,7 +141,13 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
   /** `cards` draws the steps as chips over the card of the step, the buttons under it and `aside` in a column beside, from `lg`. */
   layout?: "page" | "cards";
   /** `desk`: one card with the title on top, the steps on a line under it and choices that start with their radio. */
-  look?: "desk";
+  /**
+   * `steps`: the numbered steps on a line over one card that says the flow, the step and its number, with the ways out in the bar at its end;
+   * on a phone the page is the step, and the bar has only `footerStart` and the main button (the step before is behind its number).
+   */
+  look?: "desk" | "steps";
+  /** The name of the flow, over the title of each step (`steps`). */
+  flowName?: string;
   testIds?: Partial<WizardTestIds>;
   className?: string;
 }
@@ -188,6 +194,9 @@ const FOOTER =
   "sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom,0px))] z-10 border-t bg-card px-3 py-3 md:static md:z-auto sm:px-6";
 // A name that does not fit goes to a second line instead of out of the screen (wide fonts, 360 px).
 const BUTTON = "rounded-md h-auto min-h-11 min-w-0 whitespace-normal py-2 text-center leading-tight";
+// On a phone the bar of the buttons stays at the bottom of the screen even when the step is short.
+const PHONE_SCREEN = "max-md:flex max-md:min-h-[calc(100dvh-var(--header-height)-var(--bottom-nav-height)-var(--workspace-gutter)-env(safe-area-inset-bottom,0px))] max-md:flex-col";
+const PHONE_COLUMN = "max-md:flex max-md:min-w-0 max-md:flex-1 max-md:flex-col";
 const WIDE_COLUMNS = "grid grid-cols-[minmax(0,1fr)_20rem] items-start gap-5";
 const STEPS_COLUMN =
   "sticky top-[calc(var(--header-height)+1.5rem)] max-h-[calc(100dvh-var(--header-height)-3rem)] min-w-0 overflow-y-auto rounded-2xl border bg-card p-5 shadow-sm";
@@ -254,6 +263,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   aside,
   layout = "page",
   look,
+  flowName,
   testIds,
   className,
   draftState: draft,
@@ -349,7 +359,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const viewKey = useAppShell()?.viewKey;
   const focusForms = useUiStore(state => Boolean(viewKey && state.workspaceViews[viewKey]?.focusForms));
   const wideScreen = useMediaQuery(FROM_WIDE_QUERY);
-  const wide = wideScreen && !focusForms && !panel && look !== "desk";
+  const wide = wideScreen && !focusForms && !panel && look === undefined;
 
   const saveDraft = draft.save;
   React.useEffect(() => {
@@ -491,13 +501,15 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const selectStep = navigationDisabled ? undefined : (index: number) => goTo(steps[index].id);
 
   const desk = look === "desk";
-  const button = desk ? cn(BUTTON, "text-[13px] max-md:min-h-12 max-md:flex-1 max-md:basis-0 max-md:text-sm md:min-h-9! md:h-9! md:px-3 md:py-1 pointer-coarse:min-h-11!") : BUTTON;
+  const line = look === "steps";
+  const button = desk ? cn(BUTTON, "text-[13px] max-md:min-h-12 max-md:flex-1 max-md:basis-0 max-md:text-sm md:min-h-9! md:h-9! md:px-3 md:py-1 pointer-coarse:min-h-11!") : line ? cn(BUTTON, "max-md:min-h-12 max-md:flex-1 max-md:basis-0 max-md:text-sm") : BUTTON;
 
   const flow = (
-    <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", cards ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : wide && WIDE_COLUMNS, className)}>
-      <div className={cn(cards && "min-w-0 space-y-3")}>
+    <div data-testid={ids.root} data-step={step.id} className={cn("min-w-0", cards ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : wide && WIDE_COLUMNS, line && PHONE_SCREEN, className)}>
+      <div className={cn(cards && "min-w-0 space-y-3", line && PHONE_COLUMN)}>
+      {line && <Stepper orientation="line" numbersOnPhone className="mb-2.5 md:mb-5" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
       {cards && <StepChips steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
-      <div data-guide="wizard" className={cn("min-w-0 text-card-foreground", desk ? "md:rounded-lg md:border md:bg-card" : !cards && "rounded-lg border bg-card")}>
+      <div data-guide="wizard" className={cn("min-w-0 text-card-foreground", desk ? "md:rounded-lg md:border md:bg-card" : line ? cn(PHONE_COLUMN, "md:overflow-hidden md:rounded-lg md:border md:bg-card") : !cards && "rounded-lg border bg-card")}>
         {showResume && draft.restored && (
           <Alert
             variant="info"
@@ -531,7 +543,18 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </Alert>
         )}
 
-        {cards ? null : desk ? (
+        {line ? (
+          <div className="md:border-b md:border-muted md:px-5 md:py-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+              <span className="max-md:hidden">{`${flowName ? `${flowName} · ` : ""}${t("ui.stepper.stepOf", { current: stepIndex + 1, total: steps.length })} · `}</span>
+              {step.label}
+            </p>
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="mt-1 wrap-break-word text-xl font-semibold text-(--ink-800) outline-none max-md:sr-only">
+              {step.title}
+            </h2>
+            {step.purpose ? <p className="mt-1 text-sm text-foreground/75 max-md:sr-only">{step.purpose}</p> : null}
+          </div>
+        ) : cards ? null : desk ? (
           <div className="flex flex-col-reverse gap-3 md:flex-col md:pt-4 md:gap-4 md:px-5">
             <div className="flex items-center gap-3 md:-mx-5 md:border-b md:border-muted md:px-5 md:pb-4">
               <h2 id={titleId} ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 wrap-break-word text-[22px] font-bold leading-snug tracking-tight outline-none md:text-base md:font-semibold md:tracking-normal">
@@ -552,7 +575,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </details>
         ) : wide ? null : <Stepper className="rounded-t-2xl border-b bg-muted/45 px-3 py-3 sm:px-6 sm:py-4" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
 
-        {desk ? (
+        {line ? null : desk ? (
           step.purpose ? <p className="pb-3 pt-1 text-[13px] text-muted-foreground md:px-5 md:pb-4 md:pt-4">{step.purpose}</p> : <div className="h-4" />
         ) : <div className={cn("min-w-0", cards ? "space-y-1 rounded-t-lg border bg-card px-4 py-3.5 sm:px-5" : "space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8")}>
           <div className="flex items-start justify-between gap-3">
@@ -570,7 +593,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
               id={formId}
               noValidate
               aria-labelledby={titleId}
-              className={cn("min-w-0 max-md:[&_[aria-invalid=true]]:scroll-mb-40", desk ? "space-y-4 pb-4 md:mx-5" : cards ? "space-y-6 rounded-b-lg border border-t-0 bg-card p-4 sm:p-5" : "mx-3 space-y-6 pb-6 sm:mx-6")}
+              className={cn("min-w-0 max-md:[&_[aria-invalid=true]]:scroll-mb-40", line ? "space-y-4 py-3 max-md:flex-1 md:px-5 md:py-4" : desk ? "space-y-4 pb-4 md:mx-5" : cards ? "space-y-6 rounded-b-lg border border-t-0 bg-card p-4 sm:p-5" : "mx-3 space-y-6 pb-6 sm:mx-6")}
               onBlur={serverOn ? draft.onBlur : undefined}
               onSubmit={(event) => {
                 event.preventDefault();
@@ -612,7 +635,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
           </WizardContext.Provider>
         </FormProvider>
 
-        <div data-wizard-footer="" className={cn(FOOTER, desk && "max-md:-mx-4 max-md:px-4 md:border-t-0 md:px-5 md:pb-4 md:pt-0", cards && "md:border-0 md:bg-transparent md:px-0 md:pb-0")}>
+        <div data-wizard-footer="" className={cn(FOOTER, desk && "max-md:-mx-4 max-md:px-4 md:border-t-0 md:px-5 md:pb-4 md:pt-0", line && "max-md:-mx-4 max-md:px-4 max-md:py-2 md:bg-background md:px-5", cards && "md:border-0 md:bg-transparent md:px-0 md:pb-0")}>
           <div className={cn("flex flex-wrap items-center gap-2", panel && "[&>:last-child]:md:ml-0 [&>:last-child]:md:flex-initial")}>
             {footerStart}
             {panel ? <span className="max-md:hidden md:flex-1" /> : null}
@@ -621,19 +644,19 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
                 type="button"
                 variant="outline"
                 data-testid={ids.back}
-                className={button}
+                className={cn(button, line && "ms-auto max-md:hidden")}
                 disabled={navigationDisabled}
                 onClick={() => goTo(steps[stepIndex - 1].id)}
               >
-                {desk ? null : <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />}
+                {desk || line ? null : <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />}
                 {t("wizard.back")}
               </Button>
             ) : onExit ? (
               <Button
                 type="button"
-                variant={cards ? "outline" : "ghost"}
+                variant={cards || line ? "outline" : "ghost"}
                 data-testid={ids.exit}
-                className={cn(button, desk && "max-md:border max-md:border-(--stone-400) max-md:bg-card")}
+                className={cn(button, line && "ms-auto max-md:hidden", desk && "max-md:border max-md:border-(--stone-400) max-md:bg-card")}
                 onClick={() => {
                   draft.clear();
                   onExit();
@@ -642,7 +665,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
                 {t("wizard.cancel")}
               </Button>
             ) : null}
-            <div className={cn("ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2", desk && "max-md:contents")}>
+            <div className={cn("ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2", desk && "max-md:contents", line && "max-md:contents md:ml-0 md:flex-none")}>
               {step.optional && nextStep && (
                 <Button type="button" variant="ghost" data-testid={ids.skip} className={button} disabled={navigationDisabled} onClick={() => goTo(nextStep.id)}>
                   {t("wizard.skip")}
@@ -654,11 +677,11 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
                 loading={busy}
                 disabled={step.nextDisabled}
                 data-testid={isLast ? ids.finish : ids.next}
-                className={cn(button, "grow px-5 sm:grow-0", desk && "max-md:basis-0 md:px-3")}
-                iconRight={desk ? undefined : isLast ? <Check /> : <ArrowRight />}
+                className={cn(button, "grow px-5 sm:grow-0", desk && "max-md:basis-0 md:px-3", line && "max-md:basis-0 sm:grow-0 max-md:grow")}
+                iconRight={desk || line ? undefined : isLast ? <Check /> : <ArrowRight />}
               >
                 {isLast ? finishIcon : null}
-                {isLast ? finishLabel : (step.nextLabel ?? (desk ? t("wizard.next") : t("wizard.continueTo", { step: nextStep?.label })))}
+                {isLast ? finishLabel : (step.nextLabel ?? (desk || line ? t("wizard.next") : t("wizard.continueTo", { step: nextStep?.label })))}
               </Button>}
             </div>
           </div>
@@ -672,7 +695,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
             />
           ) : (
             draft.savedAt && (
-              <p role="status" data-testid={ids.draftSaved} className="mt-2 text-xs text-muted-foreground md:text-right">
+              <p role="status" data-testid={ids.draftSaved} className={line ? "sr-only" : "mt-2 text-xs text-muted-foreground md:text-right"}>
                 {t("wizard.draft.savedAt", { time: savedTime(draft.savedAt) })}
               </p>
             )

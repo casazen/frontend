@@ -152,7 +152,7 @@ describe('the first step: what to prepare', () => {
   it('PartnerWizardPage_CodeThatCouldCarryAPath_IsToldNotOpenedAndNothingIsRead', async () => {
     renderWizard('/app/short-rent/marketplace/partners/bad%20code/activate');
 
-    expect(await screen.findByText(i18n.t('marketplace.partnerFlow.notFound.title'), {}, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t('marketplace.wizardNotFound.text'), {}, WAIT)).toBeInTheDocument();
     expect(getPartnerBrief).not.toHaveBeenCalled();
   });
 });
@@ -263,7 +263,6 @@ describe('the step the person comes back to', () => {
     await onStep('fatto');
     expect(declarePartner).toHaveBeenCalledTimes(1);
     expect(declarePartner).toHaveBeenCalledWith(CODE, 'prop-1', '2026-11-10');
-    expect(screen.getByTestId('partner-result-badge')).toHaveTextContent(i18n.t('marketplace.status.Active'));
     expect(screen.getByTestId('partner-result')).toHaveTextContent(i18n.t('marketplace.partnerFlow.result.declared', { date: '10 novembre 2026' }));
     expect(screen.getByTestId('partner-result')).not.toHaveTextContent(/verificat/i);
   });
@@ -315,7 +314,7 @@ describe('the way out', () => {
     fireEvent.click(primaryButton());
     await onStep('fatto');
 
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
     expect(await screen.findByTestId('somewhere-else-marker', {}, WAIT)).toBeInTheDocument();
 
     cleanup();
@@ -323,7 +322,7 @@ describe('the way out', () => {
     await screen.findByTestId('partner-declared-on', {}, WAIT);
     fireEvent.click(primaryButton());
     await onStep('fatto');
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
     expect(await screen.findByTestId('marketplace-marker', {}, WAIT)).toBeInTheDocument();
   });
 
@@ -335,7 +334,7 @@ describe('the way out', () => {
     fireEvent.click(primaryButton());
     await onStep('fatto');
 
-    fireEvent.click(screen.getByTestId('wizard-done-primary'));
+    fireEvent.click(screen.getByTestId('wizard-done-secondary'));
 
     expect(await screen.findByTestId('marketplace-marker', {}, WAIT)).toBeInTheDocument();
   });

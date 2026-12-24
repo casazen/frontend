@@ -1,21 +1,17 @@
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { DeskPill } from '@/components/shared/desk/desk';
 
 /**
- * «Consigliato» (SP-REL): the best-ranked supplier of the list, strictly ahead of the next one. The server decides it from the load of
- * the supplier and its reliability (replies in time, jobs without disputes) and sends only this word: the score is never shown.
- * A `span` shaped like the `Badge` and not the `Badge` itself (a `div`), because it also goes inside the title of a choice card, which
- * is a label: only inline content can be in it.
+ * «Consigliato»: the server decides it (the best-ranked supplier of a list, the portals the channel manager prefers) and sends only this
+ * word: the score is never shown. A `span`, because it also goes inside the title of a choice card, which is a label.
  */
-export function RecommendedBadge() {
+export function RecommendedBadge({ tone = 'info', testId = 'supplier-recommended-badge' }: { tone?: 'info' | 'neutral'; testId?: string }) {
   const { t } = useTranslation();
   return (
-    <span
-      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 px-2.5 py-0.5 text-xs font-semibold text-primary-text"
-      data-testid="supplier-recommended-badge"
-    >
-      <Star aria-hidden="true" className="size-3.5" />
+    <DeskPill tone={tone} className="shrink-0 gap-1" data-testid={testId}>
+      {tone === 'info' ? <Star aria-hidden="true" className="size-3" /> : null}
       {t('marketplace.recommended')}
-    </span>
+    </DeskPill>
   );
 }

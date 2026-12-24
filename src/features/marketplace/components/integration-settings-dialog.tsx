@@ -1,10 +1,9 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { SkeletonLine } from '@/components/ui/skeleton';
@@ -14,6 +13,7 @@ import type { MarketplaceConnectionKind, MarketplaceIntegrationProperty, UpdateM
 import { CREDENTIAL_MAX_LENGTH, HOTEL_ID_MAX_LENGTH, requirementsOf } from '../activation/activation-wizard-model';
 import { badgeStatusOf } from '../lib/active-model';
 import { changeErrorText, leftUnchanged } from '../lib/change-errors';
+import { MarketplaceDialog } from './marketplace-dialog';
 
 export interface SettingsTarget {
   activationId: string;
@@ -62,9 +62,7 @@ export function IntegrationSettingsDialog({ target, update, onClose }: Integrati
     onClose();
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
+  const submit = async () => {
     if (!asksForAnything || !filled || inFlight.current) return;
     inFlight.current = true;
     try {
@@ -89,19 +87,23 @@ export function IntegrationSettingsDialog({ target, update, onClose }: Integrati
     : t('marketplace.change.settings.descriptionOrganization', { name: target.name });
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) close();
-      }}
+    <MarketplaceDialog
+      title={t('marketplace.change.settings.title', { name: target.name })}
+      description={description}
+      onClose={close}
+      onSubmit={() => void submit()}
+      testId="settings-form"
+      footer={
+        <>
+          <Button type="button" variant="outline" onClick={close} disabled={busy}>
+            {t('shared.cancel')}
+          </Button>
+          <Button type="submit" disabled={busy || !asksForAnything || !filled} data-testid="settings-save">
+            {t('marketplace.change.settings.save')}
+          </Button>
+        </>
+      }
     >
-      <DialogContent>
-        <form onSubmit={(event) => void submit(event)} className="grid gap-4" noValidate data-testid="settings-form">
-          <DialogHeader>
-            <DialogTitle>{t('marketplace.change.settings.title', { name: target.name })}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-
           {plan?.isError ? (
             getHttpStatus(plan.error) === 404 ? (
               <Alert variant="warning" data-testid="settings-plan-not-found">
@@ -141,6 +143,7 @@ export function IntegrationSettingsDialog({ target, update, onClose }: Integrati
                   <Field label={t('marketplace.change.settings.password')} hint={t('marketplace.change.settings.credentialsHint')} optional>
                     <Input
                       type="password"
+                      placeholder={t('marketplace.change.settings.passwordPlaceholder')}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       maxLength={CREDENTIAL_MAX_LENGTH}
@@ -167,17 +170,6 @@ export function IntegrationSettingsDialog({ target, update, onClose }: Integrati
               <p>{leftUnchanged(update.error) ? t('marketplace.change.outcome.unchanged') : t('marketplace.change.outcome.unknown')}</p>
             </Alert>
           ) : null}
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={close} disabled={busy}>
-              {t('shared.cancel')}
-            </Button>
-            <Button type="submit" disabled={busy || !asksForAnything || !filled} data-testid="settings-save">
-              {t('marketplace.change.settings.save')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    </MarketplaceDialog>
   );
 }

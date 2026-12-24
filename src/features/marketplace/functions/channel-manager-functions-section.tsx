@@ -23,7 +23,7 @@ function LicensedFunctions() {
   return (
     <PlainSection title={t('marketplace.groups.channelManagerFunctions.title')} data-testid="channel-manager-functions">
       <p className="text-sm text-foreground/70">{t('marketplace.groups.channelManagerFunctions.description')}</p>
-      <MarketplaceCards rows>
+      <MarketplaceCards>
         {entries.map((entry) => (
           <MarketplaceEntryCard key={`${entry.kind}:${entry.code}`} entry={entry} />
         ))}

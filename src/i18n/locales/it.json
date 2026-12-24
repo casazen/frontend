@@ -4452,6 +4452,7 @@
           "publicSiteTokens": "Sito di prenotazione, «Cerca casa», widget e vetrina del fornitore con lo stile di CasaZen: fondo Pietra, primario terracotta, raggi dell'app, filtri selezionati in ink e checkout in quattro passi (Soggiorno, Ospiti, Pagamento, Conferma). Il widget prende dall'host solo il colore del pulsante. La vetrina del fornitore prende la testata e le card del sito di prenotazione ma tiene i colori dello stile scelto dal fornitore. Spento: i temi di oggi.",
           "propertyGeneralDetails": "Scheda immobile: codice regionale facoltativo (mai usato per il CIN), occupazione standard e minima, «Arrivo tardi fino alle» con il supplemento dell'agenzia collegato; nel menu «…» Duplica, Archivia e Ripristina; filtro «Archiviati» nell'elenco degli immobili. Spento: la scheda e l'elenco di oggi.",
           "marketplaceQuoteRequest": "Marketplace: «Richiedi un preventivo» sulla card del fornitore apre «Richiedi un intervento» già compilato con quel fornitore, senza servizio scelto; la richiesta compare negli interventi come preventivo. Spento: solo «Richiedi» con un servizio.",
+          "supplierRatings": "Voto ai fornitori: a intervento concluso o pagato l'host sceglie da 1 a 5 stelle e le card del Marketplace mostrano la media dei voti. Spento: nessun voto, né nell'intervento né sulle card.",
           "interventionPayer": "Interventi: «Chi paga» (proprietario o agenzia, come previsto dal mandato; mai l'ospite) nel pannello dell'intervento e alla richiesta, e «Cambia» fornitore finché la richiesta non è presa in carico e non ha fornitori di riserva. Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese come riga «Intervento». Spento: tutto come prima.",
           "paymentReceivables": "Incassi: con il filtro «Da incassare» compare la lista da incassare, una tabella per valuta con il suo totale, chi paga, scadenza, stato (In scadenza, Scaduto, Link inviato, Dal canale) e le azioni Invia link, Registra e Sollecita; filtri Link di pagamento, Scaduti, Entro 7 giorni, Dall'ospite, Dal canale. «In attesa di incasso» dice anche quanto è scaduto. Spento: tutto come prima.",
           "dashboardPlanner": "Cruscotto: un solo elenco, «Da fare oggi», con ciò che la persona deve fare oggi: scaduto, bloccante, in scadenza oggi o un ospite che aspetta una risposta. Raccoglie il lavoro di tutte le pagine (soggiorni, Alloggiati, ISTAT, imposta di soggiorno, incassi, annunci, canali, proprietari, fatture) e ogni voce dice cosa fare, per chi, per quale soggiorno e perché; il pulsante porta il nome dell'azione e apre il punto esatto dove si fa. Sotto, le attività più avanti e «In attesa nelle altre pagine», con ogni voce di menu che ha qualcosa in attesa. Toccando una voce si apre il dettaglio con il soggiorno, cosa viene dopo e lo stato. Tessere, filtro immobile, numeri e planner non sono più nella pagina: le altre azioni sono nel menu «⋯». Planner: le icone delle attività da fare (check-in e identità, incasso, Alloggiati, approvazione) sul giorno della prenotazione. Spento: tutto come prima.",
@@ -16021,6 +16022,11 @@
       "completed": "Completato",
       "rejected": "Rifiutato",
       "cancelled": "Annullato"
+    },
+    "rating": {
+      "title": "Com'è andata?",
+      "legend": "Dai un voto a {{supplier}} per questo lavoro.",
+      "note": "Nel Marketplace si vede solo la media dei voti. Puoi cambiarlo quando vuoi."
     }
   },
   "invitation": {
@@ -20401,24 +20407,48 @@
   },
   "marketplace": {
     "title": "Marketplace",
-    "description": "Fornitori vicino ai tuoi immobili, servizi esterni e integrazioni.",
+    "description": "Canali, strumenti, servizi e add-on che puoi collegare o acquistare per CasaZen.",
     "requestIntervention": "Richiedi un intervento",
     "sections": {
       "label": "Sezioni del Marketplace",
       "discover": "Scopri",
-      "mine": "Attivi"
+      "mine": "Attivi",
+      "field": "Sezione"
     },
     "search": {
       "label": "Cerca nel Marketplace",
       "placeholder": "Fornitore, servizio o categoria",
       "title": "Cerca",
-      "description": "Per nome del fornitore, servizio o categoria."
+      "description": "Fornitori, servizi e strumenti per i tuoi immobili."
     },
     "casazenSuppliers": "Fornitori CasaZen",
     "categories": {
       "count_one": "{{count}} fornitore",
       "count_other": "{{count}} fornitori",
-      "none": "Ancora nessun fornitore"
+      "none": "Ancora nessun fornitore",
+      "title": "Categorie",
+      "see": "Vedi i fornitori",
+      "seeAria": "Vedi i fornitori: {{name}}",
+      "countIn_one": "{{count}} fornitore a {{place}}",
+      "countIn_other": "{{count}} fornitori a {{place}}",
+      "countNear_one": "{{count}} fornitore in zona",
+      "countNear_other": "{{count}} fornitori in zona",
+      "countShort_one": "{{count}} in zona",
+      "countShort_other": "{{count}} in zona",
+      "text": {
+        "cleaning": "Fornitori CasaZen della tua zona per le pulizie.",
+        "maintenance": "Idraulici, elettricisti, giardinieri.",
+        "linen": "Noleggio e lavaggio della biancheria.",
+        "laundry": "Lavaggio della biancheria della casa.",
+        "plumbing": "Perdite, scarichi, caldaie.",
+        "electrical": "Guasti e impianti elettrici.",
+        "check-in": "Accoglienza degli ospiti e consegna delle chiavi.",
+        "gardening": "Cura del giardino e degli spazi esterni.",
+        "events": "Organizzazione di feste e occasioni speciali.",
+        "rental": "Bici, barche e attrezzature per gli ospiti.",
+        "excursions": "Visite ed esperienze per gli ospiti.",
+        "breakfast": "Colazioni portate in casa."
+      }
     },
     "partnerFlow": {
       "backToMarketplace": "Torna al Marketplace",
@@ -20437,24 +20467,21 @@
       "handoff": {
         "go": "Vai al sito di {{name}}",
         "nothingSent": "CasaZen non invia nulla a {{name}}: i dati li copi e li scrivi tu sul suo sito.",
-        "sameTab": "Il sito si apre in questa scheda. Per tornare qui usa il pulsante «Indietro» del browser, oppure riapri CasaZen: riprendi da dove eri.",
+        "sameTab": "Il sito si apre in questa scheda; riaprendo CasaZen riprendi da dove eri.",
         "steps": {
           "activate": "Fai lì l'attivazione, seguendo la lista del passo precedente.",
           "comeBack": "Poi torni qui e ci dici che l'hai fatta: ti chiediamo il giorno.",
           "go": "Vai sul sito di {{name}}, in questa scheda."
-        }
-      },
-      "notFound": {
-        "text": "Questo indirizzo non porta a un servizio esterno del Marketplace.",
-        "title": "Servizio esterno non trovato"
+        },
+        "goShort": "Vai al sito del servizio"
       },
       "prepare": {
-        "checklistTitle": "Cosa scegliere e autorizzare sul sito di {{name}}",
+        "checklistTitle": "Cosa scegliere e autorizzare sul sito del servizio",
         "copied": "Copiato: {{field}}",
         "copy": "Copia",
         "copyField": "Copia {{field}}",
         "copyFailed": "Non riesco a copiare: selezionalo e copialo a mano.",
-        "dataHint": "{{name}} potrebbe chiederti questi dati del tuo immobile: copiali dove servono.",
+        "dataHint": "{{name}} potrebbe chiederti questi dati: copiali dove servono.",
         "dataTitle": "I dati del tuo immobile",
         "fields": {
           "address": "Indirizzo",
@@ -20484,19 +20511,19 @@
         "close": "Chiudi",
         "declared": "Dichiarato da te il {{date}}",
         "over": "L'attivazione è registrata",
-        "overHint": "Non c'è altro da fare qui.",
         "overText": "L'attivazione di {{name}} è stata registrata. La trovi tra gli attivi.",
         "seeActive": "Vedi tra gli attivi",
         "title": "{{name}} risulta attivo",
-        "verified": "Verificato: il collegamento lo mostra attivo (attivazione del {{date}})",
+        "verified": "Verificato: il collegamento lo mostra attivo",
         "whatNext": {
-          "theirSite": "Quello che hai impostato resta sul sito di {{name}}: CasaZen non lo cambia.",
+          "theirSite": "Quello che hai impostato resta sul sito del servizio.",
           "turnOff": "Se un giorno lo spegni sul sito di {{name}}, dillo qui e smettiamo di mostrarlo come attivo."
-        }
+        },
+        "recorded": "L'attivazione è registrata."
       },
       "steps": {
         "handoff": {
-          "label": "Sito del servizio esterno",
+          "label": "Sito del servizio",
           "purpose": "Vai sul sito del servizio esterno, fai lì l'attivazione e torna.",
           "title": "L'attivazione si fa sul sito di {{name}}"
         },
@@ -20517,11 +20544,12 @@
       "welcomeBack": {
         "dayHint": "Oggi, o un giorno passato.",
         "dayLabel": "Quando l'hai fatta?",
-        "notYet": "Non ancora: salva ed esci",
+        "notYet": "Non ancora",
         "notYetNote": "Se non hai ancora finito, scegli «Non ancora»: teniamo il punto dove sei e riprendi quando vuoi.",
         "question": "Hai completato l'attivazione su {{name}}?",
         "yes": "Sì, l'ho completata"
-      }
+      },
+      "phoneTitle": "Servizio esterno"
     },
     "partners": {
       "learnMore": "Scopri",
@@ -20541,15 +20569,48 @@
       "externalActions": "Con i permessi necessari puoi scollegare il servizio e, se previsto, aggiornare i dati di accesso. Per le funzioni specifiche usa {{name}}.",
       "items": {
         "calendars": {
-          "title": "Calendari Airbnb e Booking.com",
-          "summary": "Collega i calendari dei portali (iCal) per evitare le doppie prenotazioni.",
+          "title": "Calendari iCal",
+          "summary": "Allinea le date con i portali che non si collegano al tuo channel manager.",
           "detail_one": "{{count}} calendario collegato",
-          "detail_other": "{{count}} calendari collegati"
+          "detail_other": "{{count}} calendari collegati",
+          "initials": "Ic",
+          "short": "Incluso",
+          "costLine": "Incluso (fatturato da CasaZen)",
+          "what": "Legge le date occupate dai calendari dei portali e le blocca in CasaZen, e dà ai portali un indirizzo con le tue. Non trasferisce prezzi né dati degli ospiti.",
+          "audience": "Case e appartamenti pubblicati su portali che danno un indirizzo iCal.",
+          "requirements": "L'indirizzo iCal del calendario, che trovi nel pannello del portale.",
+          "costDetail": "Incluso in CasaZen.",
+          "data": "Le date occupate dell'immobile.",
+          "deactivation": "Togli il calendario dalla pagina dei canali: le date già importate da quel calendario non si aggiornano più."
         },
         "payments": {
           "title": "Pagamenti con carta",
-          "summary": "Collega Stripe per incassare con carta. Da CasaZen puoi controllare lo stato della verifica e aprire la dashboard Stripe.",
-          "detail": "Incassi con carta attivi."
+          "summary": "Incassa online con Stripe sul sito di prenotazione.",
+          "detail": "Conto Stripe attivo",
+          "initials": "St",
+          "short": "Stripe",
+          "costLine": "Commissioni del fornitore dei pagamenti",
+          "what": "Collega Stripe per incassare con carta. Da CasaZen puoi controllare lo stato della verifica e aprire la dashboard Stripe.",
+          "audience": "Chi prende prenotazioni dirette o chiede pagamenti agli ospiti.",
+          "requirements": "I dati dell'attività e un conto corrente da indicare a Stripe.",
+          "costDetail": "Le commissioni sui pagamenti sono quelle di Stripe.",
+          "data": "I dati dei pagamenti e i contatti di chi paga.",
+          "deactivation": "Si scollega dalla pagina dei pagamenti nelle impostazioni."
+        },
+        "whatsapp": {
+          "title": "WhatsApp Business",
+          "initials": "Wa",
+          "short": "Messaggi agli ospiti",
+          "summary": "Scrivi agli ospiti su WhatsApp dalla posta di CasaZen.",
+          "costLine": "Costo non specificato",
+          "what": "Collega il tuo numero WhatsApp Business: scrivi e rispondi agli ospiti dalla posta di CasaZen.",
+          "audience": "Chi scrive agli ospiti su WhatsApp con un numero dell'attività.",
+          "requirements": "Un numero WhatsApp Business da collegare.",
+          "costDetail": "Non specificato: dipende dalle tariffe di WhatsApp Business.",
+          "data": "Il numero di telefono degli ospiti e i messaggi.",
+          "deactivation": "Si scollega dalla pagina di WhatsApp nelle impostazioni.",
+          "detail_one": "{{count}} numero collegato",
+          "detail_other": "{{count}} numeri collegati"
         }
       }
     },
@@ -20561,11 +20622,19 @@
     },
     "results": {
       "count_one": "{{count}} fornitore",
-      "count_other": "{{count}} fornitori"
+      "count_other": "{{count}} fornitori",
+      "of": "{{name}} · {{shown}} di {{total}}",
+      "suppliers": "Fornitori"
     },
     "filters": {
-      "title": "Filtri e ordine",
-      "description": "Scegli come ordinare i fornitori."
+      "title": "Filtri",
+      "description": "Scegli come ordinare i fornitori.",
+      "clear": "Azzera",
+      "show": "Mostra i risultati",
+      "zone": "Zona",
+      "everyZone": "Tutte le zone",
+      "property": "Immobile",
+      "everyProperty": "Tutti gli immobili"
     },
     "card": {
       "activate": "Attiva",
@@ -20584,20 +20653,24 @@
       "invoicedBy": {
         "CasaZen": "fatturato da CasaZen",
         "ChannelManager": "fatturato dal tuo channel manager",
-        "Partner": "fatturato dal servizio esterno",
+        "Partner": "fatturato dal servizio",
         "Unknown": "chi fattura non è specificato"
       },
       "logoAlt": "Logo di {{name}}",
       "manage": "Gestisci",
       "manageAria": "Gestisci {{name}}",
       "viewSheet": "Vedi la scheda",
-      "requestQuote": "Richiedi un preventivo"
+      "requestQuote": "Richiedi un preventivo",
+      "discoverSite": "Scopri",
+      "discoverSiteAria": "Scopri {{name}} sul suo sito",
+      "costFromLicense": "Costo: dipende dalla tua licenza (fatturato dal tuo channel manager)",
+      "invoicerUnknown": "Chi fattura non è specificato"
     },
     "detail": {
       "audience": "Per chi è",
       "cost": "Costo e chi fattura",
-      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il tuo channel manager",
-      "costUnknown": "Costo non specificato",
+      "costLicensed": "Non specificato: dipende dalla tua licenza",
+      "costUnknown": "Non specificato",
       "dataShared": "Quali dati si condividono",
       "deactivation": "Come si disattiva",
       "deactivationGuided": "La disattivazione si fa sul sito del fornitore.",
@@ -20633,7 +20706,7 @@
         "title": "Servizi per la casa"
       },
       "loadError": "Non riesco a caricare questa parte del Marketplace.",
-      "octorateOff": "Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.",
+      "octorateOff": "Per vedere i canali di vendita devi prima collegare il tuo channel manager a CasaZen.",
       "partners": {
         "description": "Servizi di aziende esterne, non fornitori CasaZen: il lavoro si organizza con loro. Controlla che servano la tua zona.",
         "empty": "Per ora non ci sono servizi esterni da mostrare.",
@@ -20647,7 +20720,7 @@
       "showMore": "Visualizza altri canali ({{count}})",
       "subscriptionAddons": {
         "title": "Add-on e ricariche",
-        "description": "Moduli e ricariche di CasaZen per tutta l'organizzazione, non per un singolo immobile. I moduli si sommano al tuo abbonamento, le ricariche si pagano una volta."
+        "description": "Moduli e ricariche di CasaZen per tutta l'organizzazione, non per un singolo immobile. Prezzi del listino vigente, IVA esclusa: i moduli si sommano all'abbonamento, le ricariche si pagano una volta."
       }
     },
     "activation": {
@@ -20772,11 +20845,6 @@
         "skip": "Non collegare questa camera",
         "undecided": "Scegli una camera oppure «Non collegare questa camera»."
       },
-      "notFound": {
-        "back": "Torna al Marketplace",
-        "text": "Questo indirizzo non porta a un canale o a uno strumento del Marketplace.",
-        "title": "Integrazione non trovata"
-      },
       "property": {
         "legend": "Immobili da collegare",
         "loadError": "Non riesco a caricare i tuoi immobili.",
@@ -20799,7 +20867,10 @@
         "showPortfolio": "Mostra gli altri immobili",
         "selected_one": "{{count}} immobile scelto",
         "selected_other": "{{count}} immobili scelti",
-        "unread": "Non siamo riusciti a leggere lo stato di: {{names}}. Riprova per vederli nell'elenco."
+        "unread": "Non siamo riusciti a leggere lo stato di: {{names}}. Riprova per vederli nell'elenco.",
+        "alreadyActive_one": "Questo canale è già attivo per {{count}} immobile.",
+        "alreadyActive_other": "Questo canale è già attivo per {{count}} immobili.",
+        "channelsPage": "Canali e calendari"
       },
       "result": {
         "close": "Chiudi",
@@ -20858,13 +20929,12 @@
     "licensed": {
       "ask": {
         "after": "Quando hai fatto la richiesta, premi «Ho fatto la richiesta»: segniamo la funzione come «Richiesta» su tutti gli immobili collegati che non ce l'hanno ancora, finché non compare nella tua licenza.",
-        "copied": "Testo copiato",
-        "copy": "Copia il testo",
-        "copyFailed": "Non riesco a copiare il testo: selezionalo e copialo a mano.",
-        "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu, una volta sola per tutti i tuoi immobili collegati. Ti prepariamo il testo.",
+        "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu. Ti prepariamo il testo.",
         "finish": "Ho fatto la richiesta",
         "textLabel": "Testo della richiesta al tuo channel manager",
-        "text": "Buongiorno, vorrei attivare la funzione «{{name}}» sulla licenza di tutte le mie strutture collegate. Potete aggiungerla? Grazie."
+        "text": "Buongiorno, vorrei attivare la funzione «{{name}}» sulla licenza di tutte le mie strutture collegate. Potete aggiungerla? Grazie.",
+        "costShort": "Costo: {{cost}}.",
+        "costOnLicense": "dipende dalla tua licenza"
       },
       "backToMarketplace": "Torna al Marketplace",
       "description": "Ti spieghiamo la funzione e prepariamo la richiesta per il tuo channel manager.",
@@ -20883,11 +20953,7 @@
         "loading": "Carico la scheda…",
         "whatItDoes": "Cosa fa",
         "scopeTitle": "Per quali immobili",
-        "scope": "La chiedi una volta sola e vale per tutti gli immobili collegati al tuo channel manager: non devi sceglierne uno."
-      },
-      "notFound": {
-        "text": "Questo indirizzo non porta a una funzione del tuo channel manager.",
-        "title": "Funzione non trovata"
+        "scope": "Tutti quelli collegati al tuo channel manager: la chiedi una volta sola."
       },
       "requested": {
         "done": "Fatto",
@@ -20901,7 +20967,6 @@
           "nothingToAsk": "Nessuna richiesta registrata"
         },
         "whatNext": {
-          "seeActive": "Trovi lo stato della funzione tra gli attivi.",
           "daily": "Controlliamo la tua licenza ogni giorno e portiamo la scheda su «Attivo» quando il modulo compare."
         },
         "groups": {
@@ -20912,7 +20977,8 @@
         },
         "notDone": "Il tuo channel manager ha smesso di rispondere: ripeti la richiesta tra poco per questi immobili.",
         "notLinked": "Questi immobili non sono collegati al tuo channel manager, quindi la funzione non può essere richiesta per loro. Collega gli immobili e riprova.",
-        "nothingToAsk": "Non ci sono immobili collegati al tuo channel manager per cui chiedere questa funzione."
+        "nothingToAsk": "Non ci sono immobili collegati al tuo channel manager per cui chiedere questa funzione.",
+        "linkFirst": "collega gli immobili e riprova"
       },
       "steps": {
         "ask": {
@@ -20940,10 +21006,9 @@
     "suppliersLoadError": "Impossibile caricare i fornitori. Riprova più tardi.",
     "noNetwork": "In questo territorio non c'è ancora una rete CasaZen per questa categoria.",
     "noNetworkPartners": "Puoi consultare la sezione Servizi esterni.",
-    "noMatch": "Nessun fornitore corrisponde alla ricerca.",
+    "noMatch": "Nessun fornitore per «{{words}}» in questa zona. Allarga la zona o invita un tuo fornitore.",
     "noVerified": "Nessuno di questi fornitori è verificato.",
     "clearFilters": "Azzera i filtri",
-    "clearSearch": "Azzera la ricerca",
     "loading": "Carico…",
     "propertiesLoadError": "Impossibile caricare gli immobili.",
     "propertyLabel": "Immobile",
@@ -20963,7 +21028,6 @@
     "verifiedOnly": "Solo verificati",
     "verified": "Verificato",
     "respondsWithin": "Risponde in genere entro {{time}}",
-    "respondsIn": "Risposta in ~{{time}}",
     "drawer": {
       "photoAlt": "{{name}}, foto {{index}}",
       "showcase": "Vedi la vetrina",
@@ -21015,6 +21079,7 @@
         "nothingGiven": "Compila almeno un campo da cambiare.",
         "nothingToChange": "Per questo canale non ci sono impostazioni da modificare da qui.",
         "password": "Password",
+        "passwordPlaceholder": "Scrivi la password",
         "planError": "Non riesco a leggere cosa chiede questo canale.",
         "planLoading": "Leggo cosa chiede questo canale…",
         "planNotFound": "Non troviamo più questo canale: chiudi e controlla l'elenco.",
@@ -21076,6 +21141,7 @@
       "quota": {
         "label": "Quota usata del tuo channel manager",
         "readAt": "Letta il {{when}}.",
+        "short": "Quota del tuo channel manager: {{percent}}%",
         "units": "Quota del tuo channel manager: {{used}} unità usate su {{limit}}.",
         "unknown": "La quota del tuo channel manager non è ancora stata letta.",
         "usage": "Quota del tuo channel manager usata: {{percent}}% ({{used}} su {{limit}} unità).",
@@ -21084,13 +21150,16 @@
       "refresh": "Aggiorna",
       "title": "Stato dei collegamenti",
       "toFixNoDetail": "Questa connessione va corretta.",
+      "toFixShort": "{{name}}: va corretta.",
       "waiting_one": "{{count}} integrazione in attesa di essere completata.",
       "waiting_other": "{{count}} integrazioni in attesa di essere completate."
     },
     "mine": {
       "card": {
         "actionsAria": "Azioni per {{name}}",
+        "changeAlreadyAsked": "Hai già chiesto una modifica",
         "changeRequested": "Modifica richiesta il {{date}}",
+        "deactivateHint": "Cosa succede e conferma",
         "declared": "Attivazione dichiarata da te il {{date}}",
         "declaredNoDate": "Attivazione dichiarata da te",
         "details": "Dettagli",
@@ -21098,6 +21167,7 @@
         "errorGeneric": "C'è un problema con questo collegamento.",
         "fix": "Correggi",
         "fixAria": "Correggi {{name}}",
+        "included": "Inclusa",
         "lastSync": "Ultimo controllo: {{when}}",
         "neverSynced": "Ultimo controllo: non ancora eseguito",
         "property": "Immobile: {{name}}",
@@ -21105,6 +21175,13 @@
         "verified": "Attivazione verificata il {{date}}",
         "verifiedNoDate": "Attivazione verificata",
         "wholeOrganization": "Tutta l'organizzazione"
+      },
+      "columns": {
+        "actions": "Azioni",
+        "activation": "Attivazione",
+        "name": "Integrazione",
+        "status": "Stato",
+        "where": "Dove"
       },
       "description": "Le integrazioni e i fornitori CasaZen che stai usando, con lo stato di ogni collegamento.",
       "discover": "Scopri le integrazioni",
@@ -21147,15 +21224,16 @@
         "month": "{{amount}} al mese",
         "perProperty": "+ {{amount}} al mese per ogni immobile",
         "tax": "IVA esclusa",
-        "included": "Incluso nel tuo piano, senza costi in più"
+        "included": "incluso nel tuo piano, senza costi in più",
+        "taxIncluded": "IVA inclusa",
+        "includedShort": "Incluso nel piano"
       },
       "action": {
-        "add": "Aggiungi all'abbonamento",
-        "addAria": "Aggiungi {{name}} all'abbonamento",
         "turnOn": "Attiva",
         "turnOnAria": "Attiva {{name}}",
         "goToPlan": "Vai al piano",
-        "goToPlanAria": "Vai al piano per {{name}}"
+        "goToPlanAria": "Vai al piano per {{name}}",
+        "addShort": "Aggiungi"
       },
       "adminOnly": "Solo chi gestisce la fatturazione dell'organizzazione può aggiungerlo.",
       "reason": {
@@ -21200,7 +21278,37 @@
           "text": "Aggiunge fatture alla partita IVA che scegli, fino a fine mese (ora italiana).",
           "noQuota": "Il tuo contratto non ha una quota mensile di fatture SDI: puoi continuare a inviare senza ricariche."
         }
-      }
+      },
+      "billingNote": "Solo chi gestisce la fatturazione dell'organizzazione può acquistare: gli altri vedono moduli e prezzi, senza pulsanti né ricariche. Dopo il pagamento di una ricarica si torna alla pagina di fatturazione con il credito aggiornato.",
+      "paymentPending": "Il pagamento non è ancora confermato."
+    },
+    "trusted": "Fidato",
+    "trustedHint": "I miei fornitori: quelli fidati",
+    "configure": "Configura",
+    "configureTitle": "Impostazioni › Operatività e fornitori › Fornitori fidati",
+    "inviteSupplier": "Invita un fornitore",
+    "noneOfThese": "Nessun fornitore corrisponde ai filtri.",
+    "supplierCard": {
+      "jobs_one": "{{count}} lavoro",
+      "jobs_other": "{{count}} lavori",
+      "per": {
+        "hour": "l'ora",
+        "cleaning": "a pulizia",
+        "delivery": "a consegna",
+        "visit": "a visita"
+      },
+      "rating_one": "{{rating}} su 5, da {{count}} voto",
+      "rating_other": "{{rating}} su 5, da {{count}} voti"
+    },
+    "show": {
+      "all": "Tutti",
+      "mine": "I miei fornitori",
+      "week": "Disponibili questa settimana",
+      "priced": "Con prezzo online"
+    },
+    "wizardNotFound": {
+      "text": "Questo indirizzo non porta a un servizio del Marketplace.",
+      "back": "Torna al Marketplace"
     }
   },
   "messageThread": {
@@ -28255,7 +28363,7 @@
           "Prima di pubblicare verifica prezzi, disponibilità e dati del sito. La presenza di un annuncio nella tua area di lavoro non significa che sia già visibile agli ospiti. Nei suggerimenti stagionali, se il prezzo è cambiato, confronta «Applicato» con il prezzo attuale. «Da allora» mostra di quanto è cambiato.",
           "Nel passo Prezzi, se vedi la sezione «Bambini e animali», puoi far pagare i bambini fino a 17 anni con al massimo tre fasce d'età (importo per bambino a notte, o gratis) e chiedere un supplemento per gli animali, una volta a soggiorno o a notte. Il supplemento si aggiunge al prezzo delle prenotazioni dirette dal sito; la tassa di soggiorno resta calcolata a parte.",
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
-          "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
+          "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo. Nelle zone, nella ricerca e sulla scheda della casa, con «Google Maps» apri la mappa nella pagina. Google riceve l’indirizzo IP e le coordinate pubbliche solo quando scegli questa vista.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto.",
           "In Impostazioni › Dominio copia nome e valore del record DNS richiesto e premi Verifica ora. Usa il link CasaZen durante la verifica. Da Incorpora nel tuo sito scegli Plugin WordPress per il plugin oppure Codice HTML per configurare e copiare il widget. In «Dove usarlo» scegli cosa passa dal tuo dominio: se spegni «Sito di prenotazione», chi apre il dominio passa al sito sull’indirizzo CasaZen.",
           "In «Cerca casa» chi viaggia può confrontare i totali per le date scelte e aprire «Mappa» per vedere le zone. «Servizi» o «Dettagli» mostra le caratteristiche della singola casa direttamente nell’elenco. «Vedi casa» apre la foto e il preventivo sul sito dell’host. Se serve un soggiorno di più notti, il minimo è accanto alle date nel primo passaggio della prenotazione. «Modifica» cambia date e ospiti insieme. Prima di proseguire controlla il totale e se comprende l’imposta di soggiorno.",
@@ -28471,7 +28579,7 @@
         "title": "Fornitori e richieste di servizio",
         "keywords": "pulizie manutenzione disponibilità marketplace add-on ricariche preventivo whatsapp fornitori di fiducia per conto delega portale prova del lavoro lista foto contestazione rimborso autorizzazione carta 48 ore valutazione AI revisione persona cosa chiedi torno a sistemare colazione etichetta problema segnalato vetrina la mia richiesta torni pure revisione entro richiedi il servizio prenota e paga riprova il pagamento servizio prenotato senza immobile nessun immobile dove punto d’incontro chi paga proprietario distinta agenzia ospite addebito cambia fornitore",
         "steps": [
-          "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno.",
+          "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato. Negli affitti brevi, se un intervento è associato a una prenotazione, sotto l’immobile trovi il nome dell’ospite e le date del soggiorno. Per trovare un fornitore apri Marketplace › Scopri e, in «Servizi per la casa», premi «Vedi i fornitori»; nella pagina puoi cambiare categoria o scrivere in «Cerca nel Marketplace». Sopra l’elenco i pulsanti «Tutti», «I miei fornitori», «Disponibili questa settimana» e «Con prezzo online» mostrano quanti fornitori ci sono; zona, immobile, ordine e «Solo verificati» sono in «Filtri». La card mostra i lavori conclusi con CasaZen, il tempo di risposta quando è misurato e il prezzo di partenza. In «Attivi» trovi le integrazioni con il loro stato e i fornitori che hai già usato: «Correggi» compare solo dove c’è un problema.",
           "Quando prenoti un servizio, scegli l’orario: «Dalle 13:00 alle 17:00» dice quando inizia e quando finisce. In Servizi › Richieste ai fornitori apri la richiesta: una barra mostra quanto è tornato a te, quanto riceve il fornitore e la garanzia, che resta a CasaZen anche con un rimborso completo. Sotto, in Movimenti, ogni addebito, rimborso e trasferimento ha data, importo, stato e riferimenti Stripe. Apri il PDF della fattura o della nota di credito quando disponibile. Il fornitore vede gli stessi soldi dal suo lato: quanto riceve, quanto è tornato al cliente e la garanzia.",
           "Nel Marketplace, «Richiedi» sulla scheda di un servizio apre «Richiedi il servizio», una sola pagina: in cima vedi il servizio scelto con foto, fornitore, prezzo e durata, e la garanzia CasaZen quando il servizio si paga in app. Compili solo quello che serve al fornitore: per quale immobile, il giorno e un orario libero, le note e la lista delle cose da fare; con un immobile puoi anche collegare un soggiorno (facoltativo). Poi premi «Invia la richiesta». Per scegliere categoria e fornitore passo per passo usa «Richiedi un intervento» in Interventi. Con la nuova navigazione, sotto il titolo di Interventi trovi due sezioni, «Interventi» e «Trova un fornitore» (la ricerca del Marketplace); l'amministratore vede anche quanti sono i fornitori fidati e «Configura», che apre Impostazioni › Operatività › Fornitori fidati.",
           "Se il servizio ha un prezzo fisso e lo paghi in app a un fornitore del marketplace, il pulsante è «Prenota e paga»: la richiesta viene registrata e si apre subito il pagamento con carta. L’importo viene solo autorizzato: si addebita quando il fornitore accetta e, se il fornitore rifiuta, si sblocca sulla carta. Dopo l’autorizzazione vedi «Servizio prenotato» con il termine entro cui il fornitore conferma; «Vedi il servizio» apre la richiesta. Se chiudi il pagamento o la carta non viene autorizzata, la richiesta resta registrata: scegli «Riprova il pagamento», che paga la stessa richiesta senza crearne un’altra. Il fornitore può confermare solo dopo l’autorizzazione. I servizi su preventivo, senza prezzo fisso o con un tuo fornitore seguono l’invio normale della richiesta.",
@@ -28493,13 +28601,14 @@
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere». Se le attività automatiche sono attive e non hai una routine di pulizia, CasaZen invia la richiesta al fornitore impostato 7 giorni prima di ogni partenza; se hai una routine, anche in pausa, decide la routine.",
           "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma.",
-          "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore». Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale».",
+          "Se la funzione è attiva, da Impostazioni dell’agenzia → Fornitori di fiducia puoi gestire il portale di un fornitore per suo conto. Spunta l’opzione nell’invito oppure attivala con Modifica, quindi usa «Apri portale fornitore», che trovi anche nella sezione «Fornitore» di un suo intervento. Puoi creare i servizi, gestire l’agenda e accettare solo le richieste della tua agenzia. Gli altri lavori del fornitore compaiono come impegni senza nome del cliente, e profilo e fatturazione restano esclusi. Esci dal portale con «Esci dal portale».",
           "In Interventi, negli affitti brevi e lunghi, l’etichetta «Problema segnalato» accanto allo stato indica una segnalazione aperta, «Contestazione chiusa» una decisa o ritirata. Finché la segnalazione è aperta, la pagina della richiesta si aggiorna da sola ogni minuto, per te, per il fornitore e per chi ha prenotato dal sito del fornitore.",
           "Chi prenota dal sito vetrina di un fornitore, senza account, segue tutto dalla pagina «La mia richiesta» con il codice e l’e-mail della prenotazione: vede la prova del lavoro (lista con gli orari, foto di prima e dopo), segnala un problema e, se la funzione è attiva, indica cosa chiede e aggiunge fino a 3 foto; poi legge la risposta del fornitore, accetta o rifiuta che torni a sistemare, vede la valutazione AI con i motivi e può chiedere che la riveda una persona. Valgono gli stessi termini e lo stesso limite di rimborso. Con la grafica CasaZen del sito il collegamento «La mia richiesta» è anche in alto nella vetrina (sul telefono nel menu).",
           "Se è attiva la nuova versione del portale fornitori, il menu mostra Oggi, Disponibilità, Vetrina, Incassi e fatture e Impostazioni. In Impostazioni scegli la sezione dal menu a gruppi o cercala; la Guida iCal è in Impostazioni › Calendari. In Disponibilità la settimana è una griglia per ora: «Modifica gli orari» apre un pannello con «Annulla» e «Salva orari», e un lavoro si apre nel pannello della richiesta. In Incassi e fatture una riga degli incassi apre la richiesta e «Nuova fattura» si compila in un pannello laterale. Fatturazione è nel menu del tuo profilo.",
           "Quando la funzione è attiva per la tua organizzazione, la card di un fornitore del Marketplace ha «Vedi la scheda» e «Richiedi un preventivo». «Richiedi un preventivo» (anche nella scheda del fornitore) apre un pannello con il fornitore già scelto e senza servizio: scegli l'immobile, descrivi il lavoro, indica se vuoi le date preferite e invia. La richiesta va solo a quel fornitore, che risponde con il preventivo: in Interventi la riga mostra «Valuta preventivo».",
           "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte.",
-          "Se la funzione è attiva, chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto a testa. Sono facoltative: le trovi nel passo Dettagli della richiesta, in «Richiedi un preventivo» e nella finestra «Invia un preventivo». Evita persone e documenti."
+          "Se la funzione è attiva, chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto a testa. Sono facoltative: le trovi nel passo Dettagli della richiesta, in «Richiedi un preventivo» e nella finestra «Invia un preventivo». Evita persone e documenti.",
+          "Se la funzione è attiva, a lavoro concluso o pagato il pannello dell'intervento mostra «Com'è andata?»: scegli da 1 a 5 stelle per il fornitore. Puoi cambiare il voto quando vuoi. Nelle card del Marketplace si vedono la media dei voti e il numero di lavori; senza voti la stella non compare."
         ]
       },
       "troubleshooting": {
@@ -31234,6 +31343,8 @@
       "view3d": "Vista 3D",
       "exactNote": "Il segnaposto indica dove si trova la casa, nella posizione inserita dall'host.",
       "zoneNote": "La mappa indica la zona della casa, non l'indirizzo esatto.",
+      "originalMap": "Torna alla mappa",
+      "mapArea": "Scegli una zona",
       "openGoogleMaps": "Apri la zona in Google Maps",
       "openGoogleMapsExact": "Apri la posizione in Google Maps",
       "newTab": "(si apre in una nuova scheda)",
@@ -46150,13 +46261,16 @@
       "property": "Scegli l'immobile.",
       "category": "Scegli il tipo di intervento.",
       "notes": "Scrivi che lavoro serve.",
-      "send": "Impossibile inviare la richiesta. I dati restano nel modulo."
+      "send": "Impossibile inviare la richiesta.",
+      "kept": "I dati restano nel modulo."
     },
     "sent": {
       "title": "Richiesta inviata a {{supplier}}.",
       "description": "Quando risponde trovi il preventivo in Interventi.",
       "open": "Apri Interventi",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "short": "Richiesta inviata",
+      "whenAnswered": "Quando {{supplier}} risponde, trovi il preventivo in Interventi."
     },
     "section": "La richiesta",
     "from": "Dal",
