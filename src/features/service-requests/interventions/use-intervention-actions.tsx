@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { ClientPaymentStatus } from '@/features/public-booking/checkout-outcome';
-import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import {
   useAcceptInterventionProposal,
   useConfirmInterventionAmount,
@@ -85,8 +84,7 @@ export function useInterventionActions(): InterventionActions {
 
       {dialog?.kind === 'markPaid' ? (
         <MarkPaidDialog
-          supplierName={dialog.request.supplierName}
-          category={getServiceCategoryLabel(dialog.request.category, t)}
+          request={dialog.request}
           isPending={paidMutation.isPending}
           onCancel={() => setDialog(null)}
           onConfirm={() => paidMutation.mutate(dialog.request.id, { onSuccess: () => setDialog(null) })}

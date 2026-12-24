@@ -121,7 +121,7 @@ La pagina elenca gli interventi con le pillole «Aperti», «Chiusi» e «Tutti�
 - **Il fornitore non è disponibile**: «Invia a un altro fornitore»; i dati restano compilati.
 - **Intervento confermato** e poi **Il fornitore è al lavoro**.
 - **Conferma l'importo finale**: se il fornitore chiede più del preventivo devi confermarlo prima di poter pagare.
-- **Lavoro fatto: resta il pagamento**: «Paga [importo]» con la carta, senza uscire da CasaZen (il pagamento è elaborato da Stripe e l'intervento risulta pagato quando Stripe lo conferma), oppure «Segna come pagato» se il pagamento è fuori da CasaZen (CasaZen registra solo che l'hai fatto, non paga lui).
+- **Paga il servizio** o **Controlla il lavoro, poi paga il fornitore**: «Paga [importo]» con la carta, senza uscire da CasaZen (il pagamento è elaborato da Stripe e l'intervento risulta pagato quando Stripe lo conferma), oppure «Segna come pagato» se il pagamento è fuori da CasaZen (CasaZen registra solo che l'hai fatto, non paga lui). Prima di confermare vedi lista, foto e resoconto del fornitore e spunti di averli controllati.
 - **Intervento concluso e pagato**: puoi chiederlo di nuovo con «Richiedi di nuovo».
 
 Con «Annulla intervento» scrivi il motivo (il fornitore lo legge e riceve subito un avviso). Un intervento annullato **non si riapre**: per riavere il lavoro lo richiedi di nuovo. Se il lavoro era già iniziato, accordatevi direttamente con il fornitore.

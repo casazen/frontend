@@ -8,7 +8,6 @@ import { StatusBadge } from '@/components/shared/status/status-badge';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { requestTitle, requestWhen } from '@/features/supplier/requests/request-model';
-import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { formatRomeDateTime, romeDateOf, todayInRome } from '@/lib/stay-dates';
@@ -75,7 +74,6 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
 
   const automated = context === 'short-rent' && request.createdByCleaningRoutine === true;
   const closed = isClosedRequest(request.status);
-  const category = getServiceCategoryLabel(request.category, t);
   const replaced = request.status === 'Rifiutato' && hasReplacement(request, requests);
   const supplier = request.supplierName?.trim();
   const waitingKey = request.status === 'Completato' && (request.requiresPrepayment || request.paymentMode === 'Online')
@@ -220,8 +218,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
 
       {confirmingPaid && request.status === 'Completato' && !request.requiresPrepayment && request.paymentMode === 'Manual' ? (
         <MarkPaidDialog
-          supplierName={request.supplierName}
-          category={category}
+          request={request}
           isPending={markPaid.isPending}
           onCancel={() => setConfirmingPaid(false)}
           onConfirm={() => markPaid.mutate(request.id, { onSuccess: () => setConfirmingPaid(false) })}
