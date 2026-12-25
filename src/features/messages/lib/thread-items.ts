@@ -12,6 +12,8 @@ export interface SenderLabels {
   you: string;
   assistant: string;
   automation: string;
+  /** Left out with the agents off: the message is then an automatic one, as before. */
+  agent?: (name: string) => string;
 }
 
 /**
@@ -21,6 +23,7 @@ export interface SenderLabels {
  */
 export function senderOf(message: MessageHubMessage, guestName: string | null | undefined, labels: SenderLabels): string {
   if (message.direction === 'Inbound') return guestName?.trim() || labels.guest;
+  if (message.agent && labels.agent) return labels.agent(message.agent.name);
   if (message.origin === 'Assistant') return labels.assistant;
   if (message.origin === 'Automation') return labels.automation;
   return message.authorName?.trim() || message.senderName?.trim() || labels.you;

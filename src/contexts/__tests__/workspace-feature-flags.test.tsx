@@ -7,7 +7,7 @@ import { FeatureFlagsContext } from '../feature-flags-context';
 import { WorkspaceFeatureFlags } from '../workspace-feature-flags';
 
 const flags = {
-  ...DEFAULT_FEATURE_FLAGS, askActions: true, messageAssistant: true, routines: true, aiTokenCredit: true,
+  ...DEFAULT_FEATURE_FLAGS, askActions: true, messageAssistant: true, routines: true, aiTokenCredit: true, agentEngine: true, agentMemory: true,
   sdiSubmission: true, sdiChannelChoice: true, sdiQuota31: true, fiscalDocumentIssuance: true,
 };
 
@@ -33,7 +33,7 @@ describe('Listino 3.6', () => {
     expect(result.current).toMatchObject({
       aiAccess: ai, sdiAccess: sdi,
       flags: {
-        askActions: ai, messageAssistant: ai, routines: ai, aiTokenCredit: ai,
+        askActions: ai, messageAssistant: ai, routines: ai, aiTokenCredit: ai, agentEngine: ai, agentMemory: ai,
         sdiSubmission: sdi, sdiChannelChoice: sdi, sdiQuota31: sdi, fiscalDocumentIssuance: active,
       },
     });

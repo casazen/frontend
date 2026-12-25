@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { MenuSearch } from './menu-search';
 import { AreaSwitcher } from './area-switcher';
 import { GroupedNavLinks } from './grouped-nav-links';
-import { isBookingFlow, isPropertiesSection } from './properties-section';
+import { hasPhoneTitle, isPropertiesSection } from './properties-section';
 import { SheetAccount } from './sheet-account';
 import { SheetTools } from './sheet-tools';
 import { StaffMoreMenu } from './staff-more-menu';
@@ -117,7 +117,7 @@ export function MoreSheet({ contextKey, organizationName = null }: MoreSheetProp
                   />
                 </MenuSearch>
               </nav>
-              {isPropertiesSection(pathname) || isBookingFlow(pathname) ? <div className="mt-4"><SheetTools contextKey={contextKey} onNavigate={() => setOpen(false)} /></div> : null}
+              {isPropertiesSection(pathname) || hasPhoneTitle(pathname) ? <div className="mt-4"><SheetTools contextKey={contextKey} onNavigate={() => setOpen(false)} /></div> : null}
               <SheetAccount onNavigate={() => setOpen(false)} />
             </>
           )}

@@ -9,6 +9,7 @@ import { ComplianceDrawerButton } from '@/features/compliance/compliance-drawer/
 import { Ross1000Panel } from '@/features/compliance/components/ross1000-panel';
 import { IstatCredentialsCard } from '@/features/compliance/components/istat-credentials-card';
 import { senderWizardPath } from '@/features/compliance/lib/connection-health-model';
+import { istatAreaText } from '@/features/compliance/lib/istat-area';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import type { PropertyDetailDto } from '@/types';
@@ -34,6 +35,7 @@ export function PropertyInstitutionalPortals({ property, canWrite, section }: { 
 
   const istatConfigured = flags.octorateOnboarding || direct?.istatSupported || direct?.effectiveFrom.istat;
   const hasRossPanel = property.comuneIstatCode?.startsWith('013');
+  const areaText = istatAreaText(direct?.istatArea?.status);
   return (
     <>
       {routes.isError && section !== 'istat' && section !== 'tax' && (
@@ -56,7 +58,7 @@ export function PropertyInstitutionalPortals({ property, canWrite, section }: { 
         {direct && <DirectPortalActivation propertyId={property.id} service="alloggiati" routes={direct} canWrite={canWrite} />}
         {!migrated && <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: property.id }} subject="Alloggiati Web" />}
       </InfoCard>}
-      {section === 'istat' && !istatConfigured && !hasRossPanel && !routes.isError && <p role="status">{t(routes.isPending ? 'guestPortal.host.loading' : 'accountSettings.portals.istatUnavailable')}</p>}
+      {section === 'istat' && !istatConfigured && !hasRossPanel && !routes.isError && <p role="status">{t(routes.isPending ? 'guestPortal.host.loading' : areaText ?? 'accountSettings.portals.istatUnavailable')}</p>}
       {(!section || section === 'istat') && istatConfigured && (
         <InfoCard
           icon={ChartColumn}
@@ -74,6 +76,7 @@ export function PropertyInstitutionalPortals({ property, canWrite, section }: { 
               <dt className="font-medium">{label}</dt><dd className="rounded-md border bg-muted/40 px-3 py-2">{value || '—'}</dd>
             </div>)}
           </dl>}
+          {areaText && !direct?.effectiveFrom.istat && <p className="text-sm" data-testid="istat-area-note">{t(areaText)}</p>}
           {!section && property.regionCode === 'LOM' && (
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium" data-testid="institutional-portal-ross1000">
               <BrandLogo brand="Ross1000" variant="chip" />

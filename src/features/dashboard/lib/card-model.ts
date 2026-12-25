@@ -19,7 +19,7 @@ const FAMILY_OF_TASK: Readonly<Record<string, WorkFamily>> = {
 const FAMILY_OF_ACTIVITY: Readonly<Record<string, WorkFamily>> = {
   CheckInPending: 'guests', CheckInArrivalFollowUp: 'guests', CheckInLinkToSend: 'guests', CheckOutPending: 'guests', IdentityVerification: 'guests',
   BookingOverlap: 'guests', BookingSyncConflict: 'guests', GuestDataCopyRequested: 'guests', GuestDataErasureRequested: 'guests', BookingSpecialRequest: 'messages',
-  AlloggiatiDeadline: 'law', IstatDeadline: 'law', ReceiptToRetrieve: 'law', TouristTaxDeadline: 'law', PoliceNotificationDue: 'law', MunicipalityTaxRateMissing: 'law', TouristTaxRefundDue: 'money',
+  AlloggiatiDeadline: 'law', IstatDeadline: 'law', ReceiptToRetrieve: 'law', ReceiptToCheck: 'law', IstatToCheck: 'law', TouristTaxDeadline: 'law', PoliceNotificationDue: 'law', MunicipalityTaxRateMissing: 'law', TouristTaxRefundDue: 'money',
   MessageToApprove: 'messages', MessageToReply: 'messages', ScheduledMessageIssue: 'messages',
   CleaningDue: 'homes', CleaningDateChanged: 'homes',
   FiscalDocument: 'money', SelfBillingRejected: 'money', SelfBillingDraftsToReview: 'money', CleaningVatToState: 'money',

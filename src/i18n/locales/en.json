@@ -2297,6 +2297,14 @@
         "unknown": {
           "title": "Task to complete",
           "why": "It needs your attention."
+        },
+        "ReceiptToCheck": {
+          "title": "Alloggiati receipt to check",
+          "why": "Something does not match between the Alloggiati receipt and the guests of this stay. Open the booking and check."
+        },
+        "IstatToCheck": {
+          "title": "ISTAT report to check",
+          "why": "The region did not accept all the data of the month, or its answer is missing. Open the month and check."
         }
       },
       "urgency": {
@@ -2346,7 +2354,9 @@
         "RoutineTask": "Open the booking",
         "ReviewOwnerStay": "Decide",
         "EnterMunicipalityTaxRate": "Enter the tax",
-        "NotifyTicinoPolice": "Notify the arrivals"
+        "NotifyTicinoPolice": "Notify the arrivals",
+        "ReceiptToCheck": "Check the receipt",
+        "CheckIstat": "Check the month"
       }
     },
     "staff": {
@@ -4471,7 +4481,18 @@
           "hostTaskAutomation": "Automatic tasks: what CasaZen can do by itself is no longer asked. Every morning it looks on Alloggiati Web for the receipts of the arrival days with the saved credentials, whoever sent the guests (production only). Communications entrusted to the channel manager, and the ISTAT it sends, do not ask for the receipt. The cleaning goes to the supplier chosen on the property 7 days before departure, if the organization has no cleaning routine. An iCal calendar that does not update shows after 2 hours. Still to do: refusals, failed sends, refused credentials, an inactive connection. Off: every item is asked as before.",
           "routineCases": "Routines in words: they also start from what suppliers and guests do around a stay. A job agreed or turned down, a quote, a late cleaning, an extra to approve, a late check-out that is paid. The routine alerts people or adds tasks: accepting quotes, choosing another supplier and approving extras stay with the host. Requires the routines.",
           "routineStayChanges": "Routines in words: they handle by themselves the change of stay a guest asks for in the portal (more or fewer nights, other dates, other guests). The change is applied only within the limits written by the host and if the nights are still free, then the email goes out with a payment link if needed. The rest stays with the host. Turning them on needs someone who can manage payments. Requires the guest portal and routines.",
-          "checkoutOnePage": "The check-out of a stay fits on a single page and proposes the usual cleaning supplier with the time and price already agreed."
+          "checkoutOnePage": "The check-out of a stay fits on a single page and proposes the usual cleaning supplier with the time and price already agreed.",
+          "agentEngine": "“AI agents” in place of “AI routines” in Settings › Operations and suppliers: flows made of routines, scripts, webhooks and agents, with jobs, versions, questions to answer and rules. Routines become flows of one step and work as before. Off: everything as before, and the other switches of the agents do not count.",
+          "agentBuilder": "“Hand over a job”: people ask for a flow in words, try it and change it. Requires the agent engine.",
+          "agentScripts": "Flow steps written as scripts, without AI credit and in an isolated environment. Requires the agent engine.",
+          "agentWebhooks": "Flows send data to another program, only to the addresses an administrator confirmed, and another program can start them. Requires the agent engine.",
+          "agentFlowUpdates": "Flows adapt when CasaZen changes, with a notice of what is different. Requires the agent engine.",
+          "agentMemory": "“Memory” tab: agents remember preferences and useful facts, which people confirm, correct or delete. Requires the agent engine.",
+          "agentImprovement": "CasaZen suggests a new version of a flow from the cases that went wrong. It uses it only after approval. Requires the agent engine.",
+          "automationSuggestions": "CasaZen notices repeated work and offers to take it over, once a day at most. Requires the agent engine.",
+          "agentMcp": "The tools of the agents can also be used by authorized external programs. Requires the agent engine.",
+          "agentBrowser": "Agents work on an external site that has no automatic connection. Requires the agent engine.",
+          "agentSpidAccess": "Access to external sites with the personal credentials handed to CasaZen, only with the consent of the person. Requires the agent engine and external sites."
         }
       },
       "operations": {
@@ -5903,7 +5924,12 @@
       "paymentMethodMissing": "Add a card before paying.",
       "cardSetupInvalid": "Stripe did not confirm the card. Try saving it again.",
       "designPartnerCodeInvalid": "The Design Partner code is not valid or can no longer be used.",
-      "designPartnerChangeUnavailable": "The modules of a Design Partner subscription are changed by CasaZen support."
+      "designPartnerChangeUnavailable": "The modules of a Design Partner subscription are changed by CasaZen support.",
+      "flowVersionConflict": "The flow changed while you were editing it. You now see the new version: check it and try again.",
+      "agent_answer_not_allowed": "Only the person who manages the flow or an administrator can answer.",
+      "agent_answer_needs_value": "This answer needs a choice or an amount: open the job and answer there.",
+      "agent_wait_not_found": "The flow is no longer waiting for this answer.",
+      "agent_answer_invalid": "This answer does not fit the question. Open the job and try again."
     }
   },
   "appShell": {
@@ -5946,7 +5972,8 @@
         "messageVerify": "We do not know whether the channel received the message: check the conversation before you write it again.",
         "none": "Approved. There was no action linked to run.",
         "review": "Reply published.",
-        "reviewVerify": "We do not know whether the portal received the reply: check the review before writing it again."
+        "reviewVerify": "We do not know whether the portal received the reply: check the review before writing it again.",
+        "agent": "Answer sent to the flow."
       },
       "originFailed": "The approval could not be completed: the item stays in the queue.",
       "originFailedHint": "You can try again, or edit the text and approve it again.",
@@ -6063,7 +6090,8 @@
       "messageDraft": "Message draft",
       "other": "Other",
       "reviewReply": "Reply to a review",
-      "routine": "Routine"
+      "routine": "Routine",
+      "agentAction": "Step of a flow"
     }
   },
   "areas": {
@@ -11260,7 +11288,8 @@
       "property": "Properties",
       "recent": "Recent",
       "serviceRequest": "Jobs and requests",
-      "supplier": "Suppliers"
+      "supplier": "Suppliers",
+      "flow": "AI agent flows"
     },
     "hints": {
       "close": "to close",
@@ -11330,7 +11359,8 @@
       "page": "Page",
       "property": "Property",
       "serviceRequest": "Job",
-      "supplier": "Supplier"
+      "supplier": "Supplier",
+      "flow": "Flow"
     },
     "noResults": {
       "description": "Try the name of a guest or a property, a booking code, an invoice number or the name of a page.",
@@ -22018,7 +22048,8 @@
     "istat": "ISTAT",
     "touristTax": "Tourist tax",
     "complianceProofs": "Proof archive",
-    "cantonalNotification": "Cantonal notification"
+    "cantonalNotification": "Cantonal notification",
+    "agents": "AI agents"
   },
   "notFound": {
     "title": "Page not found",
@@ -22190,7 +22221,14 @@
       "guestExtraLapsed": "Extra not paid: cancelled",
       "guestExtraExpired": "Extra request closed without a decision",
       "checkinIdentityToVerify": "Identity to verify",
-      "checkinIncomplete48h": "Check-in not completed 48 hours before arrival"
+      "checkinIncomplete48h": "Check-in not completed 48 hours before arrival",
+      "agentQuestion": "A flow is waiting for your answer",
+      "agentHandedOver": "A job was handed to you",
+      "agentFlowOwnerChanged": "A flow is now yours",
+      "agentPortalAccess": "CasaZen signed in to a site with your SPID",
+      "agentPortalAccessNeeded": "A connected site is waiting for you to sign in",
+      "agentPortalStopped": "A connected site has stopped",
+      "agentChangeRequested": "You are asked to change a flow"
     },
     "allGuestRequests": "See all guest requests",
     "allCheckIns": "See check-ins and identity"
@@ -28490,7 +28528,8 @@
           "If today's cards are on, a card about cleanings, money, properties, channels or owners opens the work inside the Dashboard, with the data already filled in and the missing field highlighted. You can assign or move a cleaning, collect a balance, issue an invoice after checking its data, correct a refused listing, replace an iCal calendar that stopped, renew an owner's document or ask the owner for it. The owners' work belongs to who runs the organization. “Open the full page” always takes you to the page of before.",
           "To take work off your list, press «Let AI do it» on a card, «Automate» at the top, or write to «Ask CasaZen», for example «automate the cleaning». The wizard is already filled in: read what it will do, try it on your latest bookings without sending anything, then press «Turn on». Cleaning, replies, booking requests and routines you write need the AI module; missing balances, guest and owner documents and reports to the police do not. CasaZen writes only once and only to those who have not answered yet; to turn it off, open the same wizard again.",
           "When requests in your own words are on, write what you want in «Create your own routine» or «Ask CasaZen», for example «Send the guest portal link after the booking is confirmed». CasaZen proposes the whole routine with the message text, asks a question if something is missing and tells you if it cannot be done. You can also write «I have too many tasks»: you see the ones that came back most often in the last 30 days and which can be handed over. A routine does not pay suppliers. You can also describe a whole case, for example «If a guest asks for one more night, check that it is free, send them the price and when they accept extend the stay»: the routine applies the change asked in the portal only within the limits you read in the proposal. What is outside them waits for you in the booking.",
-          "If these cases are on, a routine can also start when a job for a stay is agreed, the supplier turns it down or sends a quote, a cleaning is more than an hour late, a guest asks for an extra to approve or pays for a late check-out. For example «If a supplier turns down a job, alert the team and add a task to find another one». The routine alerts people and adds tasks: accepting a quote, choosing another supplier and approving an extra stay with you."
+          "If these cases are on, a routine can also start when a job for a stay is agreed, the supplier turns it down or sends a quote, a cleaning is more than an hour late, a guest asks for an extra to approve or pays for a late check-out. For example «If a supplier turns down a job, alert the team and add a task to find another one». The routine alerts people and adds tasks: accepting a quote, choosing another supplier and approving an extra stay with you.",
+          "When «AI agents» is on, it takes the place of «AI routines» in Settings → Operations and suppliers: your routines are already there, with the same name and the same status. You find everything in the topic «AI agents» of this guide."
         ]
       },
       "ical": {
@@ -28542,14 +28581,15 @@
       },
       "compliance": {
         "title": "Alloggiati and reporting",
-        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs verifications selfie document register access code",
+        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs verifications selfie document register access code receipt to check guest records different numbers",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use your channel manager, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
           "When several statuses appear in Compliance, select a count to show just those rows. The tabs at the top lead to Alloggiati, ISTAT, Tourist tax, CIN, Cantonal notification and Verifications. Open Tourist tax to see municipalities with a balance due first and download available receipts. Where it is active, the Overview shows Status by property at the bottom: police, ISTAT, tourist tax and CIN.",
           "Check required guest details and deadlines in the Alloggiati tab for each stay: reports to send are grouped by arrival day, with statuses and filters on one line. On the side you download the latest receipts and open the Proof archive. A complete check-in is not evidence of submission. Where it is active, Export the register downloads the list of communications as CSV, without documents or dates of birth.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt. When several reports are ready, Send the reports sends them one booking at a time after you confirm, and tells you which ones to check.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there. If automatic tasks are on, save the Alloggiati Web credentials once in the police and ISTAT sending settings of the property: every morning CasaZen looks for the receipts of the arrival days and archives them, whoever sent the guests. Communications sent by your channel manager or by CasaZen are under «CasaZen takes care of it» and ask for nothing. We tell you if the credentials are refused, if a send fails or if the receipt cannot be found after 5 days. The receipt of the day does not list the guests and by itself does not prove a single stay.",
-          "In Compliance › ISTAT choose the month and check, property by property, whether the proof of submission is archived, missing or to verify. Upload proof archives the receipt of the regional portal. For properties in the province of Como you prepare the daily ROSS1000 report here; CasaZen sends it only where direct submission is active. Where the day-by-day month is active, you check the rooms and beds of each day, download the month file to upload on the portal or, with direct submission, use Send the ready days. Downloading the file sends nothing.",
+          "When the flow “Receipts and submission check” is on in AI agents, every evening CasaZen downloads the Alloggiati Web receipts that are missing, puts them in the bookings and checks the submissions to Alloggiati Web and ISTAT. If something does not add up it opens a task in To do and says what: the number of guest records is different, the receipt cannot be read, the region’s answer is missing or partial. Check the receipt opens the booking; Check the month opens the ISTAT month of the property. The check sends nothing: you correct and confirm.",
+          "In Compliance › ISTAT choose the month and check, property by property, whether the proof of submission is archived, missing or to verify. Upload proof archives the receipt of the regional portal. For properties in the province of Como you prepare the daily ROSS1000 report here; CasaZen sends it only where direct submission is active. In the other areas CasaZen tells you and sends nothing: a person sends the data from the region’s portal, or your channel manager does where it covers the region. Where the day-by-day month is active, you check the rooms and beds of each day, download the month file to upload on the portal or, with direct submission, use Send the ready days. Downloading the file sends nothing.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
           "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
@@ -28694,6 +28734,49 @@
           "If the feature is on, the job panel shows «Who pays»: Owner or Agency, as set out in the mandate; costs are not charged to the guest. If the guest breaks something, you settle it with them at the end of the stay. You can change it until the job is completed; Owner can be chosen only when the property has an active owner today. The same choice appears in the summary of «Request a job» and in «Request the service». A job charged to the owner, completed and with the supplier's amount, goes on the statement of the month of the work as an «Intervention» line. While nobody has taken the request and it has not gone to backup suppliers, «Change» next to the supplier opens the list of available suppliers: pick the new one and confirm with «Send to…». The previous supplier no longer sees the request, the new one answers with its own price and the response time starts again.",
           "If the feature is on, whoever asks for a job and the supplier who quotes it can each add up to 5 photos. They are optional: you find them in the Details step of the request, in «Request a quote» and in the «Send a quote» window. Avoid people and documents.",
           "If the feature is on, once a job is completed or paid its panel shows «How did it go?»: choose from 1 to 5 stars for the supplier. You can change your vote at any time. The Marketplace cards show the average of the votes and the number of jobs; without votes there is no star."
+        ]
+      },
+      "agents": {
+        "title": "AI agents",
+        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home",
+        "steps": [
+          "A flow is a job that repeats and that CasaZen does for you. It has a goal and some steps: routines, agents that decide with AI, checks, scripts, webhooks and your approvals. You find it in Settings → Operations and suppliers → AI agents, in place of «AI routines». Your routines are already there, with the same name and the same status: you do not have to do anything.",
+          "If «Hand over a job» is on, describe a job in your own words or choose an example. CasaZen asks a few questions, proposes the steps and tries them on past cases without sending anything. You choose how much it can do on its own and press «Turn on». If a flow already does it, choose whether to change it or create a separate one. You find the same path in «Ask CasaZen». If you close halfway, you start again from where you were.",
+          "In the Flows tab the questions waiting for you are at the top, then the list with search, status and «Filters». Open a flow to see its goal, steps, autonomy and versions. Every flow has «Pause» and, under the three dots, the other actions. «Restore» brings back an earlier version: the jobs in progress finish with their own. Only the person who created a flow or an administrator can edit it. Everyone else can make a copy or ask for the change in their own words: the owner of the flow finds the request in Notifications and decides whether to have the change prepared.",
+          "The Jobs tab shows every piece of work: what happened, what is missing and whether your answer is needed. You can accept, decline or answer with another amount. If CasaZen asks you for information, write it in the job. With «Take over» CasaZen stops and you handle it; with «Cancel the job» the work ends, but the requests already sent are not withdrawn by themselves.",
+          "An agent can prepare the prices. Open the job: for each home you see how many nights change, today’s price, the new one and, when there is one, the reason. In CasaZen a night has one price, the same for every channel: the job says where it arrives by itself and where you update it. Prices change only if you confirm.",
+          "The job also holds the result. If you ask for a list of bookings you see it already filtered: “Open the list” opens it, “Export” downloads it. If CasaZen prepares a new home, add its photos and documents there: you activate the home. If a site gives a receipt, you download it from its step.",
+          "If you administer the organization and the reports to the owners are on, you can ask for the accounts of the owners. The job shows the totals of the month, the transfers already paid and those to pay, and the report with the parts you asked for: “Download the report” saves it as PDF, Excel or CSV. CasaZen sends it to nobody and moves no money.",
+          "The Rules tab says how much new flows can do on their own and how much they can spend without asking. The owner and the administrators change it. It also shows how much AI credit you have used: only the steps with AI use it. If the credit runs out the agents stop and go on from where they were; the routines without AI keep working.",
+          "If the Memory tab is on, confirm with «Remember» what CasaZen noticed or write a sentence yourself with «Add». Every memory says where it comes from, and you can edit or delete it. What already has its place in the settings is changed there. Do not write passwords, documents or guest data.",
+          "If suggestions are on, CasaZen proposes the jobs you repeat often, one a day at most and never during a procedure. «View» shows when it would start and what it would do; saying yes opens the trial and turns nothing on. With «Do not suggest this again» you put it aside: to get it back press «Suggest it again».",
+          "If improvements are on, CasaZen tries a better version of a flow on past cases and shows you how many go well now and how many with the new one. «See the cases of the trial» shows the difference. You decide: «Use version» or «Not now». If the new version does worse, CasaZen puts the earlier one back and lets you know. You can go back yourself too.",
+          "When a flow is updated, a notice says what more you can do. If the new version can do more or ask you for fewer approvals, you turn it on yourself.",
+          "If webhooks are on, a flow can work with other programs. To start it from outside, open the flow and, under the three dots, «Start from another program»: copy the address and create the key, which is shown only once. The flow reads only the data listed there; with «Remove the key» no program can start it any more. To send data out, an administrator confirms the address in Rules. Guest data needs a yes of its own: without it, CasaZen takes it out of what it sends.",
+          "You also find the flows where you work: the decisions waiting on the Dashboard, the flows and their history on the booking, the cleaning flow on the property page, who made the request in the interventions, the steps to approve in To approve.",
+          "What they do not do: agents do not pay or refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID unless you authorize it. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
+        ]
+      },
+      "connected-sites": {
+        "title": "Connected sites",
+        "keywords": "ai agents region istat ross1000 portal password code spid sign in stop",
+        "steps": [
+          "In Settings → Operations and suppliers → AI agents open Rules. In “Connected sites” press “Connect a site”: CasaZen finds the sites needed for your homes, for example the one of the Region.",
+          "Write the user name and the password and press “Connect”. CasaZen tries to sign in at once and tells you how many homes it recognized. If the site allows it, “I don't have it” prepares the request to the office: read the text and press “Send the request”. The reply comes to your email.",
+          "If the site sends a code, write it when CasaZen asks for it. You see how much time is left. If the code has expired press “Send me another code”.",
+          "If the site wants SPID, you sign in. From the question in the Dashboard or in the job press “Sign in”: the real page of the site opens. What you write is not saved. After you sign in CasaZen goes on alone. If you cannot do it now, press “Remind me tomorrow”.",
+          "If the site no longer accepts the password, CasaZen stops so as not to lock the access. Write the new one and press “Go on”.",
+          "In “Connected sites” open a site to see every sign-in and choose what CasaZen may do. “Stop” closes the connection and deletes the password and the access at once."
+        ]
+      },
+      "automatic-spid": {
+        "title": "Let CasaZen sign in with your SPID",
+        "keywords": "spid digital identity authorization automatic sign in connected sites",
+        "steps": [
+          "SPID is personal: at first you always sign in yourself. You can let CasaZen sign in only if you want, only for the site you choose and only if the SPID is yours.",
+          "When a site is waiting for you to sign in, press “You do it for SPID too”. Choose the provider, write the user name and the password, read the text, confirm that the SPID is yours and press “Authorize”.",
+          "CasaZen tells you every time it signs in. If the provider asks for a code or a confirmation, the question comes to you.",
+          "To go back open the site in AI agents → Rules → “Connected sites” and press “I prefer to sign in myself”. CasaZen deletes the SPID details at once."
         ]
       },
       "troubleshooting": {
@@ -44795,6 +44878,12 @@
         "title": "Cleaning",
         "description": "Who cleans and how",
         "synonyms": "turnover, cleaning company, cleaning charge"
+      },
+      "operations_agents": {
+        "title": "AI agents",
+        "description": "Recurring work handed over to CasaZen: routines, agents and rules",
+        "synonyms": "routine, AI routines, automations, automation, automatic messages, message templates, flows, jobs, agents, artificial intelligence, AI credit, AI spend, script, webhook",
+        "intro": "Recurring work handed over to CasaZen: routines, agents and rules."
       }
     },
     "eInvoicing": {
@@ -45026,6 +45115,9 @@
       "editAria": "Edit the cleaning of {{name}}",
       "dialogHint": "Who cleans when guests leave, at what time and at what price.",
       "loadError": "The properties could not be loaded."
+    },
+    "flagSynonyms": {
+      "connectedSites": "connected sites, SPID, portals, portal of the Region, site passwords, ISTAT, ROSS1000, site of the Region, access codes"
     }
   },
   "propertySheet": {
@@ -47001,6 +47093,14 @@
       "privacyErasure": {
         "title": "Answer the request to erase the data",
         "body": "Check what can be erased and go on from here."
+      },
+      "receiptCheck": {
+        "title": "Check the Alloggiati Web receipt",
+        "body": "Something does not match between the receipt and the guests of this stay. Compare them with the portal. If the receipt is wrong, upload the right one."
+      },
+      "istatCheck": {
+        "title": "Check the ISTAT report",
+        "body": "Look at the days of the month. Fix the ones the region did not accept. If the report is already in order, upload the proof."
       }
     }
   },
@@ -47836,6 +47936,1160 @@
     "empty": {
       "title": "No property in Switzerland",
       "description": "The cantonal notification only concerns properties in Switzerland."
+    }
+  },
+  "agents": {
+    "models": "Templates",
+    "handOver": "Hand over a job",
+    "pause": "Pause",
+    "pauseShort": "Pause",
+    "activate": "Turn on",
+    "try": "Try it",
+    "edit": "Edit",
+    "editInWords": "Edit in words",
+    "copy": "Make a copy",
+    "askChange": "Ask {{name}} for a change",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "understood": "Got it",
+    "loading": "Loading…",
+    "panel": {
+      "withAi": "With AI",
+      "withoutAi": "Without AI",
+      "close": "Close"
+    },
+    "tabs": {
+      "label": "AI agents",
+      "flows": "Flows",
+      "runs": "Jobs",
+      "memory": "Memory",
+      "suggestions": "Suggestions",
+      "rules": "Rules",
+      "waiting_one": "{{count}} to see",
+      "waiting_other": "{{count}} to see"
+    },
+    "kind": {
+      "routine": "AI routine",
+      "agent": "Agent",
+      "check": "Check",
+      "script": "Script",
+      "webhook": "Webhook",
+      "confirm": "Your approval",
+      "builtin": "CasaZen, without AI",
+      "browser": "External site",
+      "agents_one": "{{count}} agent",
+      "agents_other": "{{count}} agents"
+    },
+    "flowStatus": {
+      "active": "On",
+      "testing": "In test",
+      "paused": "Paused",
+      "draft": "Draft",
+      "needsAttention": "Needs a check"
+    },
+    "runStatus": {
+      "running": "In progress",
+      "waiting": "Waiting",
+      "waitingPerson": "Waiting for you",
+      "done": "Achieved",
+      "routineDone": "Done",
+      "failed": "Not achievable",
+      "handedOver": "Handed to you",
+      "cancelled": "Cancelled"
+    },
+    "stepStatus": {
+      "running": "Working now",
+      "waiting": "Waiting"
+    },
+    "list": {
+      "search": "Search for a flow",
+      "byStatus": "Flow status",
+      "filter": {
+        "all": "All",
+        "active": "On",
+        "testing": "In test",
+        "paused": "Paused",
+        "needsAttention": "Need a check",
+        "draft": "Drafts"
+      },
+      "columns": {
+        "flow": "Flow",
+        "contains": "What it contains",
+        "starts": "When it starts",
+        "status": "Status"
+      },
+      "byYou": "Created by you",
+      "byPerson": "Created by {{name}}",
+      "byCasaZen": "By CasaZen",
+      "succeeded": "{{done}} of {{total}} succeeded",
+      "nothingReal": "Nothing is really sent",
+      "nothingYet": "Has not started yet",
+      "stoppedSince": "Stopped since {{date}}",
+      "everything": "Everything",
+      "part": {
+        "routine": "AI routine",
+        "agents": "Agents",
+        "script": "Script",
+        "webhook": "Webhook",
+        "withoutAi": "Without AI"
+      },
+      "createdBy": "Created by",
+      "anyone": "Anyone",
+      "author": {
+        "me": "Me",
+        "others": "Other people",
+        "casazen": "CasaZen"
+      },
+      "nothing": "No flow matches these filters.",
+      "loadError": "The flows could not be loaded.",
+      "empty": {
+        "title": "You have no flows yet",
+        "text": "A flow does a job for you, for example it sends the instructions before arrival. Start from a template."
+      }
+    },
+    "question": {
+      "title": "Your answer is needed",
+      "see": "View",
+      "open": "Open",
+      "answerBy": "answer {{deadline}}",
+      "answerBySentence": "Answer {{deadline}}.",
+      "otherAmount": "Answer with another amount",
+      "amount": "Amount in euros",
+      "sendAmount": "Accept",
+      "sendThisAmount": "Accept {{amount}}",
+      "amountProblem": "Enter an amount, for example 65 or 65.50.",
+      "loadError": "The questions for you could not be loaded.",
+      "wordsProblem": "Write an answer."
+    },
+    "deadline": {
+      "today": "by {{time}}",
+      "tomorrow": "by tomorrow at {{time}}",
+      "date": "by {{date}} at {{time}}"
+    },
+    "moment": {
+      "today": "Today, {{time}}",
+      "yesterday": "Yesterday, {{time}}",
+      "date": "{{date}}, {{time}}"
+    },
+    "runs": {
+      "search": "Search for a job",
+      "byStatus": "Job status",
+      "filter": {
+        "all": "All",
+        "you": "Waiting for you",
+        "open": "In progress",
+        "closed": "Finished"
+      },
+      "columns": {
+        "job": "Job",
+        "flow": "Flow",
+        "started": "Started",
+        "status": "Status"
+      },
+      "flow": "Flow",
+      "everyFlow": "All flows",
+      "nothing": "No job matches these filters.",
+      "loadError": "The jobs could not be loaded.",
+      "empty": {
+        "title": "No jobs yet",
+        "text": "Every time a flow starts you find here what it did."
+      },
+      "toAnswer": "Answer {{deadline}}",
+      "toFinish": "To finish {{deadline}}",
+      "ended": "Finished: {{moment}}"
+    },
+    "flow": {
+      "goal": "Goal",
+      "howItWorks": "How it works",
+      "addStep": "Add a step",
+      "whenItStarts": "When it starts",
+      "whenYouAsk": "When you ask for it",
+      "whenItAsks": "When it asks you",
+      "gone": "This flow is no longer here.",
+      "loadError": "The flow could not be loaded.",
+      "backToList": "Back to AI agents",
+      "attentionTitle": "This flow needs a check.",
+      "attentionText": "Something it needs is missing. Check the steps, then try it.",
+      "attentionOthers": "Something it needs is missing. Tell the person who manages it."
+    },
+    "stats": {
+      "title": "Last 30 days",
+      "of": "{{done}} of {{total}}",
+      "succeeded_one": "job succeeded",
+      "succeeded_other": "jobs succeeded",
+      "askedYou_one": "time it asked you",
+      "askedYou_other": "times it asked you",
+      "errors_one": "error",
+      "errors_other": "errors"
+    },
+    "autonomy": {
+      "title": "Autonomy",
+      "change": "Change autonomy",
+      "question": "How much can it do on its own?",
+      "action": {
+        "contact": "Contact",
+        "remind": "Send reminders",
+        "guests": "Write to guests",
+        "prices": "Change prices",
+        "bookings": "Change a stay",
+        "any": "Do the job",
+        "above": "Price above {{amount}}",
+        "pay": "Pay"
+      },
+      "freedom": {
+        "alone": "On its own",
+        "asks": "Asks you",
+        "test": "Test only",
+        "always": "Always you"
+      },
+      "option": {
+        "ask": "Always asks you",
+        "withinLimits": "On its own within the limits",
+        "testOnly": "Test only"
+      },
+      "optionHint": {
+        "ask": "It prepares, you approve",
+        "withinLimits": "It does the job and asks only when in doubt",
+        "withinLimitsAmount": "It does the job and asks above {{amount}}",
+        "testOnly": "It shows you what it would do"
+      },
+      "payments": "You always approve payments and sensitive operations."
+    },
+    "asks": {
+      "amount": "The price is above the limit",
+      "amountOver": "Price above {{amount}}",
+      "deadline": "The deadline is at risk",
+      "nobody": "Nobody is available",
+      "proof": "The proof is not enough",
+      "confirmation": "Your approval is needed",
+      "unsure": "It is not sure what to do",
+      "other": "In the cases it cannot solve",
+      "never": "It always takes the same steps, without asking."
+    },
+    "script": {
+      "writtenBy": "Written by",
+      "reads": "Reads",
+      "changes": "Changes",
+      "nothing": "Nothing",
+      "credit": "AI credit",
+      "creditUsed": "Uses it",
+      "creditNotUsed": "Does not use it"
+    },
+    "webhook": {
+      "sendsTo": "Sends to",
+      "guests": "Guests",
+      "guestsNone": "No data",
+      "guestsIncluded": "Data included",
+      "address": "Address",
+      "confirmed": "Confirmed",
+      "toConfirm": "To confirm",
+      "targets": "Webhook addresses",
+      "none": "No address. Flows do not send data outside CasaZen.",
+      "confirmedOn": "Confirmed on {{date}}",
+      "waitsConfirmation": "To confirm: until then it receives nothing",
+      "confirm": "Confirm",
+      "confirmHost": "Confirm {{host}}",
+      "remove": "Remove",
+      "removeHost": "Remove {{host}}",
+      "removeTitle": "Remove {{host}}?",
+      "removeText": "The flows that use this address stop sending to it.",
+      "addTarget": "Add an address",
+      "newHost": "Site address",
+      "newHostHint": "Paste the address given to you by whoever receives the data, for example laundry.example.com. It always uses a secure connection.",
+      "add": "Add",
+      "hostProblem": "Enter a valid address, for example laundry.example.com.",
+      "hostKnown": "This address is already there.",
+      "guestsWaiting": "No data: an administrator has not said yes yet",
+      "guestsSince": "Data included since {{date}}",
+      "guestsRule": "Guest data does not leave CasaZen until an administrator says yes to it as well.",
+      "withGuests": "With guest data",
+      "sendGuests": "Send guest data as well",
+      "sendGuestsHint": "Names, contacts, documents and codes. Without this yes we take them out of what we send.",
+      "guestsForGood": "To stop sending guest data, remove the address and add it again.",
+      "seeHost": "See {{host}}",
+      "secret": "Signing secret",
+      "secretHint": "With the secret, whoever receives the data checks that it really comes from CasaZen.",
+      "secretKeepIt": "Copy it now: it is shown only once.",
+      "newSecret": "New secret",
+      "copySecret": "Copy secret",
+      "replaceSecretTitle": "Create a new secret?",
+      "replaceSecretText": "If whoever receives the data already uses one, that one stops working at once. Give them the new one.",
+      "fullAddress": "Full address",
+      "fullAddressHint": "If whoever receives the data gave you a longer address, paste it here.",
+      "otherHost": "The address must belong to {{host}}."
+    },
+    "versions": {
+      "title": "Versions",
+      "number": "Version {{number}}",
+      "by": "By {{name}}",
+      "active": "In use",
+      "restore": "Restore",
+      "restoreNumber": "Restore version {{number}}",
+      "confirmTitle": "Restore version {{number}}?",
+      "confirmText": "The next jobs use this version. The ones in progress finish with their own."
+    },
+    "routine": {
+      "when": "When",
+      "onlyIf": "Only if",
+      "onlyIfAny": "Only if at least one is true",
+      "does": "What it does",
+      "everyBooking": "It applies to every booking",
+      "ownCondition": "It has a condition that cannot be shown here",
+      "sendsMessage": "Sends the guest the message “{{name}}”",
+      "objective": "Goal: {{objective}}",
+      "latest": "Latest runs",
+      "seeAll": "See all",
+      "addAgent": "Add an agent",
+      "addAgentHint": "The routine stays as it is"
+    },
+    "routineOnly": {
+      "title": "Go back to the routine only?",
+      "text": "The agents leave the flow. The routine keeps working as before."
+    },
+    "actions": {
+      "goTest": "Switch to test",
+      "goLive": "Switch to real actions",
+      "try": "Try it on recent cases",
+      "runs": "All runs",
+      "routineOnly": "Go back to the routine only",
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete “{{name}}”?",
+      "text": "The flow stops and leaves the list. What it already did stays in the jobs.",
+      "running_one": "{{count}} job in progress stops.",
+      "running_other": "{{count}} jobs in progress stop."
+    },
+    "builtin": {
+      "turnOff": "Turn off",
+      "turnOn": "Turn on"
+    },
+    "booking": {
+      "label": "Booking",
+      "choose": "Choose a booking",
+      "none": "No bookings",
+      "search": "Search by code, guest or property"
+    },
+    "test": {
+      "title": "Try “{{name}}”",
+      "run": "Try it",
+      "again": "Try again",
+      "sendsNothing": "The test sends nothing.",
+      "wouldSend": "It would send the message",
+      "latestCases": "Latest cases",
+      "onLatestCases": "The flow is tried on the latest cases.",
+      "noCases": "There are no cases to try it on yet.",
+      "error": "The test did not work. Try again shortly.",
+      "summary": "{{ok}} succeeded, {{ask}} to ask you, {{fail}} failed",
+      "outcome": {
+        "ok": "Succeeded",
+        "ask": "To check",
+        "fail": "Failed"
+      }
+    },
+    "runNow": {
+      "start": "Start now",
+      "title": "Start “{{name}}”",
+      "hint": {
+        "ask": "It prepares the job and asks you before acting.",
+        "withinLimits": "It really works, within the limits of the flow.",
+        "testOnly": "The flow is in test: it sends nothing."
+      }
+    },
+    "check": {
+      "yes": "done",
+      "no": "failed",
+      "waiting": "still to do"
+    },
+    "person": {
+      "title": "{{subject}}: a person is needed",
+      "attempts": "Attempts",
+      "seeJob": "See the job",
+      "reminders_one": "{{count}} reminder",
+      "reminders_other": "{{count}} reminders"
+    },
+    "credit": {
+      "title": "AI credit",
+      "agents": "Agents",
+      "updates": "Flow updates",
+      "usedIn": "Used in {{month}}",
+      "usedOf": "{{used}} of {{included}}",
+      "tokens": "{{value}} tokens",
+      "subscription": "See the subscription",
+      "pausedTitle": "The agents are paused",
+      "finished": "The AI credit for {{month}} is used up.",
+      "noneWaiting": "The routines without AI keep working.",
+      "seeUsage": "See the usage",
+      "add": "Add credit",
+      "askAdministrator": "The owner or an administrator can add credit.",
+      "what": "What happens",
+      "waiting_one": "{{count}} job goes on from where it was.",
+      "waiting_other": "{{count}} jobs go on from where they were."
+    },
+    "welcome": {
+      "text": "They work as before. You do not have to do anything.",
+      "status": {
+        "active": "On",
+        "testing": "In test",
+        "paused": "Paused",
+        "draft": "Draft",
+        "needsAttention": "Needs a check"
+      },
+      "title_one": "Your routine is now in AI agents",
+      "title_other": "Your {{count}} routines are now in AI agents"
+    },
+    "rules": {
+      "readOnly": "The owner and the administrators change these rules.",
+      "newFlows": "New flows",
+      "autonomy": "How much they can do on their own",
+      "autonomyHint": "It applies to agents. The rest follows the steps of the flow.",
+      "autonomyOption": {
+        "ask": "They always ask",
+        "withinLimits": "On their own within the limits",
+        "testOnly": "Test only"
+      },
+      "amount": "Highest spend without asking",
+      "amountHint": "For each job.",
+      "learning": "Memory and suggestions",
+      "memoryEnabled": "Remember preferences",
+      "memoryEnabledHint": "By property, supplier and type of request.",
+      "improvementsEnabled": "Suggest improvements",
+      "improvementsEnabledHint": "It always asks you before using them.",
+      "suggestionsEnabled": "Suggest jobs to hand over",
+      "suggestionsEnabledHint": "One notification a day at most.",
+      "loadError": "The rules could not be loaded."
+    },
+    "run": {
+      "title": "Job",
+      "gone": "This job is no longer here.",
+      "loadError": "The job could not be loaded.",
+      "backToList": "Back to the jobs",
+      "cancel": "Cancel the job",
+      "cancelTitle": "Cancel the job?",
+      "cancelText": "CasaZen stops here. What it already did stays: the requests it sent are not withdrawn by themselves.",
+      "keep": "Let it go on",
+      "takeOver": "Take over",
+      "resume": "Let CasaZen go on",
+      "yours": "You are handling this",
+      "yoursText": "CasaZen has stopped on this job. It can go on from here whenever you want.",
+      "notReached": "The goal was not achieved.",
+      "notReachedText": "CasaZen has stopped. Read what happened and finish the job by hand.",
+      "story": "What happened",
+      "noSteps": "The job has just started.",
+      "now": "Now",
+      "details": "Details",
+      "started": "Started",
+      "deadline": "To finish",
+      "ended": "Finished",
+      "flow": "Flow",
+      "steps": "Steps",
+      "stepsOf": "{{done}} of {{max}}",
+      "by": "{{name}}",
+      "byAgent": "{{name}} agent",
+      "byRoutine": "Routine “{{name}}”",
+      "outcome": {
+        "retried": "New attempt",
+        "rejected": "Not accepted",
+        "needsConfirmation": "It asked for approval",
+        "failed": "Failed",
+        "skipped": "Skipped"
+      },
+      "proof": "Attachment {{number}}",
+      "proofPhoto": "Photo {{number}}"
+    },
+    "done": {
+      "activated": "The flow is on.",
+      "paused": "The flow is paused.",
+      "duplicated": "Copy created. It is a draft: turn it on when you want.",
+      "deleted": "Flow deleted.",
+      "answered": "Answer sent.",
+      "takenOver": "You are handling it now.",
+      "cancelled": "Job cancelled.",
+      "resumed": "CasaZen is working on it again.",
+      "settingsSaved": "Rules saved."
+    },
+    "errors": {
+      "save": "The flow could not be saved. Try again.",
+      "activate": "The flow could not be turned on. Try again.",
+      "pause": "The flow could not be paused. Try again.",
+      "restore": "The version could not be restored. Try again.",
+      "duplicate": "The copy could not be made. Try again.",
+      "delete": "The flow could not be deleted. Try again.",
+      "run": "The flow could not be started. Try again.",
+      "answer": "The answer could not be sent. Try again.",
+      "takeOver": "The job could not be handed to you. Try again.",
+      "cancel": "The job could not be cancelled. Try again.",
+      "resume": "CasaZen could not go on with the job. Try again.",
+      "settings": "The rules could not be saved. Try again.",
+      "webhookAdd": "The address could not be added. Try again.",
+      "webhookConfirm": "The address could not be confirmed. Try again.",
+      "webhookRemove": "The address could not be removed. Try again.",
+      "memory": "The memory could not be saved. Try again.",
+      "suggestion": "The suggestion could not be updated. Try again.",
+      "portal": "The connection to the site could not be updated. Try again.",
+      "webhookKey": "The key could not be created. Try again.",
+      "improvement": "Your choice could not be saved. Try again.",
+      "requestGone": "The request is no longer there. Ask who sent it to write it again.",
+      "webhookKeyRemove": "The key could not be removed. Try again.",
+      "webhookSecret": "The secret could not be created. Try again."
+    },
+    "builder": {
+      "steps": {
+        "label": "Steps",
+        "request": "Request",
+        "steps": "Steps",
+        "test": "Trial",
+        "activate": "Turn on"
+      },
+      "youSaid": "You wrote",
+      "before": "Now",
+      "after": "After",
+      "continue": "Continue",
+      "confirm": "Confirm",
+      "back": "Back",
+      "send": "Send",
+      "open": "Open",
+      "retry": "Try again",
+      "orWrite": "Or write",
+      "yourAnswer": "Your answer",
+      "personName": "Name of the person",
+      "date": "Date",
+      "home": "Home",
+      "chooseHome": "Choose a home",
+      "homesError": "Your homes could not be loaded.",
+      "file": {
+        "title": "Drag the file here",
+        "choose": "Choose a file",
+        "hint": "PDF, images, CSV, Excel or Word"
+      },
+      "ask": {
+        "new": "What job do you want to hand over?",
+        "edit": "What do you want to change?",
+        "addStep": "What else should happen?",
+        "addAgent": "What else should it do?",
+        "askAuthor": "What would you like to change?"
+      },
+      "askAuthorText": "The flow belongs to someone else. Your request goes to them: they decide whether to change it.",
+      "examples": {
+        "cleaning": "Organize the cleaning",
+        "extraNight": "Handle guests who want one more night",
+        "weekendPrices": "Prepare the weekend prices"
+      },
+      "ownWords": "Write it in your own words",
+      "agentJobs": {
+        "replies": {
+          "title": "Replies if the guest writes",
+          "detail": "Uses the guide of the home"
+        },
+        "reads": {
+          "title": "Checks that they read it",
+          "detail": "Reminds them the day before"
+        },
+        "other": {
+          "title": "Something else",
+          "detail": "Write it in your own words"
+        }
+      },
+      "change": "Do you want to change anything?",
+      "alreadyThere": "“{{name}}” already does it",
+      "covered": "You do not need another flow.",
+      "restUnchanged": "The rest stays the same.",
+      "separate": "Create a separate one",
+      "modify": "Change the flow",
+      "notAllOfIt": "I cannot do all of it yet",
+      "askOther": "Ask for something else",
+      "wouldHaveDone": "What it would have done",
+      "testing": "Trying the flow on past cases…",
+      "hideCases": "Hide the cases",
+      "startTest": "Start the trial",
+      "finished": "Done",
+      "whereToFind": "You find it in AI agents. Pause it whenever you want.",
+      "seeFlow": "See the flow",
+      "resumed": "Pick up where you left off.",
+      "restart": "Start over",
+      "opening": "Opening your request again…",
+      "working": "CasaZen is working on it…",
+      "error": "CasaZen cannot answer. Try again shortly.",
+      "result": {
+        "ok_one": "{{count}} case went well",
+        "ok_other": "{{count}} cases went well",
+        "ask_one": "{{count}} time it would have asked you",
+        "ask_other": "{{count}} times it would have asked you",
+        "fail_one": "{{count}} case did not go well",
+        "fail_other": "{{count}} cases did not go well"
+      },
+      "outOf_one": "Out of {{count}} case",
+      "outOf_other": "Out of {{count}} cases",
+      "seeCases_one": "See the case",
+      "seeCases_other": "See the {{count}} cases",
+      "askedChange": "You are asked to change a flow"
+    },
+    "nudge": {
+      "label": "Something new from CasaZen"
+    },
+    "notice": {
+      "updated": "“{{name}}” was updated",
+      "toUpdate": "“{{name}}” needs an update",
+      "noCredit": "The AI credit has run out.",
+      "withCredit": "With more credit it updates by itself and starts again.",
+      "whatChanges": "What changes",
+      "backTo": "Go back to version {{number}}",
+      "byHand": "Handle it by hand",
+      "workAsBefore": "They keep working as before.",
+      "seeFlows": "See the flows",
+      "yoursFrom_one": "A flow of {{from}} is now yours",
+      "yoursFrom_other": "{{count}} flows of {{from}} are now yours",
+      "yours_one": "A flow is now yours",
+      "yours_other": "{{count}} flows are now yours",
+      "wentBack": "“{{name}}” went back to version {{number}}",
+      "available": "“{{name}}” has a new version",
+      "kept": "“{{name}}” stays as before",
+      "stopped": "“{{name}}” has stopped",
+      "isStopped": "The flow is stopped"
+    },
+    "suggestion": {
+      "shallI": "Do you want CasaZen to do it?",
+      "notNow": "Not now",
+      "seeHow": "See how",
+      "never": "Do not suggest this again",
+      "fromNowOn": "Yes, from now on",
+      "onlyThisTime": "Only this time",
+      "when": "When",
+      "what": "What I would do",
+      "toHandOver": "Jobs you can hand over",
+      "aside": "Set aside",
+      "refused": "You asked not to be shown this again.",
+      "putOff": "Put off: it will come back later.",
+      "again": "Suggest it again",
+      "againOne": "Suggest “{{title}}” again",
+      "off": "Suggestions are off: CasaZen prepares no new ones.",
+      "loadError": "The suggestions could not be loaded.",
+      "empty": {
+        "title": "No suggestions",
+        "text": "When you repeat the same job often, CasaZen offers to do it for you."
+      }
+    },
+    "memory": {
+      "add": "Add",
+      "toConfirm": "To confirm",
+      "list": "Memories",
+      "no": "No",
+      "remember": "Remember",
+      "changeInSettings": "Change in Settings",
+      "against": "It disagrees with “{{text}}”",
+      "keepBefore": "Keep the earlier one",
+      "thisOne": "This one holds",
+      "inSettings": "In Settings: {{value}}",
+      "search": "Search",
+      "byTopic": "Memories by topic",
+      "about": "About",
+      "origin": "Origin",
+      "topic": {
+        "all": "All",
+        "property": "Homes",
+        "supplier": "Suppliers",
+        "guestRequests": "Guests",
+        "solutions": "Solved errors",
+        "person": "People",
+        "flow": "Flows",
+        "organization": "The whole business"
+      },
+      "originName": {
+        "operator": "Said by a person",
+        "observed": "Noticed by CasaZen",
+        "system": "Added by CasaZen"
+      },
+      "from": {
+        "you": "said by you on {{date}}",
+        "person": "said by {{name}} on {{date}}",
+        "operator": "said on {{date}}",
+        "confirmed": "confirmed on {{date}}",
+        "noticed": "noticed on {{date}}",
+        "system": "added by CasaZen on {{date}}"
+      },
+      "until": "valid until {{date}}",
+      "useInFlow": "Use in a flow",
+      "editOne": "Edit “{{text}}”",
+      "remove": "Delete",
+      "removeOne": "Delete “{{text}}”",
+      "removeTitle": "Delete this memory?",
+      "removeText": "Flows will no longer use “{{text}}”.",
+      "new": "Add a memory",
+      "edit": "Edit the memory",
+      "aboutOption": {
+        "organization": "The whole business",
+        "property": "A home",
+        "supplier": "A supplier"
+      },
+      "which": {
+        "property": "Which home",
+        "supplier": "Which supplier"
+      },
+      "choose": "Choose",
+      "subjectsError": "The list could not be loaded. Try again shortly.",
+      "text": "What to remember",
+      "textHint": "One sentence only. Do not write passwords, documents or guest data.",
+      "untilField": "Valid until (optional)",
+      "off": "Memory is off: flows do not use these memories.",
+      "toRules": "Go to the rules",
+      "nothing": "No memory matches these filters.",
+      "loadError": "The memory could not be loaded.",
+      "empty": {
+        "title": "No memories",
+        "text": "Here you find what CasaZen learns: preferences of homes, suppliers and guests."
+      }
+    },
+    "webhookIn": {
+      "title": "Start the flow from another program",
+      "action": "Start from another program",
+      "address": "Address",
+      "key": "Key",
+      "once": "Shown only once",
+      "noKey": "None",
+      "keyNeeded": "Create a key: without one the flow accepts no requests.",
+      "keepIt": "Copy it now: it is shown only once.",
+      "lastArrival": "Last arrival",
+      "never": "None",
+      "newKey": "New key",
+      "copyAddress": "Copy address",
+      "copyKey": "Copy key",
+      "copied": "Copied.",
+      "notCopied": "It could not be copied. Select the text and copy it by hand.",
+      "replaceTitle": "Create a new key?",
+      "replaceText": "The previous key stops working at once. Update the program that uses it.",
+      "loadError": "The address could not be loaded.",
+      "signed": "Whoever sets up the other program must sign every request with this key, in the Standard Webhooks format.",
+      "fields": "Data it reads",
+      "noFields": "None",
+      "fieldsRest": "Anything else that arrives is ignored.",
+      "removeKey": "Remove the key",
+      "removeTitle": "Remove the key?",
+      "removeText": "Other programs can no longer start this flow until you create a new key."
+    },
+    "webhookOut": {
+      "title": "Send data to {{host}}?",
+      "what": "What",
+      "when": "When",
+      "administrator": "An administrator confirms it.",
+      "no": "Do not send",
+      "confirm": "Confirm address",
+      "waiting": "Until it is confirmed the flow sends nothing.",
+      "guestsTitle": "It contains guest data",
+      "guestsText": "Confirm only if whoever receives them is allowed to handle them."
+    },
+    "places": {
+      "openAgents": "Go to AI agents",
+      "editInAgents": "Edit in AI agents",
+      "openFlow": "Open the flow",
+      "openRun": "Open the job",
+      "cleaningOn": "“{{name}}” creates and follows the cleaning at every departure.",
+      "cleaningOff": "“{{name}}” is stopped: no cleaning starts by itself.",
+      "cleaningNote": "Cleaning flow active",
+      "answer": "Answer",
+      "runNow": {
+        "running": "In progress",
+        "waiting": "Waiting",
+        "waitingPerson": "Waiting for your answer"
+      },
+      "onThisBooking": "Flows on this booking",
+      "noneHere": "No flow on this booking.",
+      "startsAt": "Starts on {{date}} at {{time}}",
+      "addFlow": "Add a flow",
+      "flowNamed": "Flow: {{name}}",
+      "agentNamed": "Agent {{name}}",
+      "agentOf": "Agent {{name}} · {{flow}}",
+      "requestedBy": "Requested by",
+      "replyYourself": "Answer yourself from here",
+      "messagesHint": "Flows decide which messages leave and when.",
+      "remindersLinks": "Messages to guests are written in <templates>AI agents</templates>. Who gets the alerts is chosen in <notifications>Personal › Notifications</notifications>.",
+      "todoOf": "Reminder from “{{name}}”",
+      "activeFlows_one": "{{count}} active flow",
+      "activeFlows_other": "{{count}} active flows",
+      "doneToday_one": "{{count}} job done today",
+      "doneToday_other": "{{count}} jobs done today",
+      "moreDecisions_one": "One more decision waits for you",
+      "moreDecisions_other": "{{count}} more decisions wait for you"
+    },
+    "portals": {
+      "region": {
+        "01": "in Piedmont",
+        "02": "in Aosta Valley",
+        "03": "in Lombardy",
+        "04": "in Trentino-South Tyrol",
+        "05": "in Veneto",
+        "06": "in Friuli-Venezia Giulia",
+        "07": "in Liguria",
+        "08": "in Emilia-Romagna",
+        "09": "in Tuscany",
+        "10": "in Umbria",
+        "11": "in Marche",
+        "12": "in Lazio",
+        "13": "in Abruzzo",
+        "14": "in Molise",
+        "15": "in Campania",
+        "16": "in Apulia",
+        "17": "in Basilicata",
+        "18": "in Calabria",
+        "19": "in Sicily",
+        "20": "in Sardinia"
+      },
+      "homes_one": "{{count}} home",
+      "homes_other": "{{count}} homes",
+      "later": "Later",
+      "youDoIt": "You do it",
+      "ofRegion": "the site of the Region",
+      "ofSite": "the site “{{site}}”",
+      "quarter": "quarter {{number}} of {{year}}",
+      "loadError": "The site could not be loaded.",
+      "gone": "This site is no longer connected.",
+      "field": {
+        "username": "User name",
+        "password": "Password",
+        "code": "Code",
+        "key": "Key of the code app",
+        "keyHint": "It is the key the site shows when you turn on the code app."
+      },
+      "connect": {
+        "title": "Connect a site",
+        "which": "Which site do you want to connect?",
+        "notReady": "Connecting sites is not ready yet. Try again later.",
+        "noHomes": "Add a home first: from there I find the sites you need.",
+        "none": "There are no other sites to connect for your homes.",
+        "missing": "I don't have it",
+        "enterMyself": "I prefer to sign in myself",
+        "action": "Connect",
+        "arrived": "If the office has replied, write here the details it gave you.",
+        "askRegion_one": "Your home is {{where}}. I only need the password that the Region gives to property software.",
+        "askRegion_other": "Your {{count}} homes are {{where}}. I only need the password that the Region gives to property software.",
+        "askSite_one": "This site is for your home. I only need the user name and the password.",
+        "askSite_other": "This site is for your {{count}} homes. I only need the user name and the password.",
+        "enterRegion_one": "Your home is {{where}}. Only you can sign in to this site: I take care of the rest.",
+        "enterRegion_other": "Your {{count}} homes are {{where}}. Only you can sign in to this site: I take care of the rest.",
+        "enterSite_one": "This site is for your home. Only you can sign in: I take care of the rest.",
+        "enterSite_other": "This site is for your {{count}} homes. Only you can sign in: I take care of the rest."
+      },
+      "letter": {
+        "title": "The request is ready",
+        "to": "To",
+        "from": "From",
+        "homes": "Homes",
+        "read": "Read the text",
+        "hide": "Hide the text",
+        "send": "Send the request",
+        "loadError": "The request could not be prepared.",
+        "sent": "Request sent",
+        "sentTo": "Sent to {{office}}",
+        "whereItGoesOn": "The reply comes to your email. Then write the details in “Connected sites”.",
+        "askRegion_one": "I ask the Region for the password for your home. The reply comes to your email.",
+        "askRegion_other": "I ask the Region for the password for your {{count}} homes. The reply comes to your email.",
+        "askOffice_one": "I ask the office for the password for your home. The reply comes to your email.",
+        "askOffice_other": "I ask the office for the password for your {{count}} homes. The reply comes to your email."
+      },
+      "checking": {
+        "title": "Trying to sign in",
+        "text": "I am trying {{site}}. It takes less than a minute: you can also close this."
+      },
+      "code": {
+        "title": "Write the code you received",
+        "byPhone": "The site sent it to your phone.",
+        "byEmail": "The site sent it to your email.",
+        "byApp": "You find it in the code app on your phone.",
+        "bySpid": "You find it in your SPID app or in a message on your phone.",
+        "bySite": "The site asks for a code to sign in.",
+        "awaited": "I was waiting for the code from the site, but it did not reach me. If you have it, write it here.",
+        "another": "Send me another code",
+        "asking": "Asking the site for another code…",
+        "expired": "The code has expired. Ask for another one.",
+        "nextTimes": "Next times",
+        "askMe": "Ask me",
+        "askMeHint": "I send you a notification",
+        "guideHint": "I guide you now, just once"
+      },
+      "time": {
+        "left": "{{time}} left",
+        "last": "Less than half a minute left",
+        "minutes_one": "You have {{count}} minute left",
+        "minutes_other": "You have {{count}} minutes left"
+      },
+      "guide": {
+        "title": "Have the codes sent to CasaZen",
+        "email": "Put this address on the site: I read the codes from there.",
+        "phone": "Put this number on the site: I read the codes from there.",
+        "open": "Open your profile on {{site}}.",
+        "changeEmail": "Change the email for the codes to the one below.",
+        "changePhone": "Change the number for the codes to the one below.",
+        "save": "Save. If the site asks you to confirm, do it."
+      },
+      "access": {
+        "title": "Only your sign-in is missing",
+        "text": "Only you can sign in to {{site}}. Sign in: I take care of the rest.",
+        "due": "Due",
+        "accesses": "Sign-ins",
+        "oneForAll": "One for all the homes",
+        "enter": "Sign in",
+        "enterSpid": "Sign in with SPID",
+        "entrust": "You do it for SPID too"
+      },
+      "spid": {
+        "title": "I sign in with your SPID",
+        "text": "I need the user name, the password and the phone that receives the code. I use them only for {{owner}}.",
+        "username": "SPID user name",
+        "password": "SPID password",
+        "provider": "SPID provider",
+        "chooseProvider": "Choose your provider",
+        "personal": "SPID is personal.",
+        "personalText": "Your provider asks that only you use it. If you accept, CasaZen signs in for you and tells you every time.",
+        "agree": "The SPID is mine and I authorize CasaZen",
+        "agreeHint": "You can stop whenever you want: I delete everything at once",
+        "myself": "I prefer to sign in myself",
+        "authorize": "Authorize"
+      },
+      "password": {
+        "title": "The site no longer accepts the password",
+        "codeTitle": "The site did not accept the code",
+        "lockedTitle": "The site has locked the access",
+        "stopped": "I stopped so as not to lock the access.",
+        "write": "Write the new one and I go on from here.",
+        "writeAgain": "Write the password again and I go on from here.",
+        "unlock": "Unlock it on the site, then write the password here.",
+        "new": "New password",
+        "resume": "Go on"
+      },
+      "problem": {
+        "notTried": "I have not tried to sign in yet.",
+        "text": "Try again now, or come back later."
+      },
+      "result": {
+        "title": "Site connected",
+        "entered": "Signed in",
+        "saved": "Password saved and protected",
+        "byYou": "You signed in yourself",
+        "same": "The same ones you have in CasaZen",
+        "missing": "Not found on the site: {{names}}",
+        "readOf": "{{name}}: {{period}}",
+        "readOk": "Read from the site",
+        "canSend": "Do you want me to send too?",
+        "asksFirst": "I ask you to confirm before each sending",
+        "handOver": "If you want, I check it every evening and write to you only if something is wrong.",
+        "usable": "From now on I can use this site in the jobs you hand over.",
+        "everyEvening": "Check “{{name}}” on {{site}} every evening and tell me if something is wrong",
+        "homes_one": "{{count}} home recognized",
+        "homes_other": "{{count}} homes recognized",
+        "unknown_one": "The site also has {{count}} home you do not have in CasaZen",
+        "unknown_other": "The site also has {{count}} homes you do not have in CasaZen"
+      },
+      "after": {
+        "yourYes": "One more answer from you",
+        "stopped": "The job has stopped",
+        "goesOn": "I go on from here. You can close this.",
+        "done": "Everything is in order",
+        "monthDone": "{{month}} is in order",
+        "receipts": "Receipts saved",
+        "receiptsWhere": "You find them in the job",
+        "seeReceipts": "See the receipts",
+        "next": "The next sign-in is needed in {{month}}.",
+        "next_vowel": "The next sign-in is needed in {{month}}.",
+        "homesSent_one": "{{count}} home sent",
+        "homesSent_other": "{{count}} homes sent",
+        "allAccepted_one": "Accepted",
+        "allAccepted_other": "All accepted"
+      },
+      "card": {
+        "title": "Connected sites",
+        "hint": "The sites where CasaZen works for you, for example the one of the Region. Stop whenever you want.",
+        "none": "No connected sites.",
+        "loadError": "The connected sites could not be loaded.",
+        "see": "See {{site}}",
+        "connect": "Connect a site",
+        "waitsOffice": "Waiting for the password from the office",
+        "nextDue": "next sign-in by {{date}}"
+      },
+      "status": {
+        "draft": "To complete",
+        "testing": "Being tried",
+        "connected": "Connected",
+        "blocked": "Stopped",
+        "revoked": "Closed"
+      },
+      "accessKind": {
+        "password": "User name and password",
+        "otpApp": "Password and code from an app",
+        "otpEmail": "Password and code by email",
+        "otpSms": "Password and code by text message",
+        "assisted": "You sign in",
+        "spidAutomatic": "CasaZen signs in with SPID"
+      },
+      "resume": {
+        "code": "Write the code",
+        "password": "Write the password",
+        "spid": "Write the SPID details",
+        "credentials": "Write the access",
+        "access": "Sign in",
+        "problem": "See what to do",
+        "checking": "Follow the trial"
+      },
+      "details": {
+        "status": "State",
+        "access": "How to sign in",
+        "holder": "Access of",
+        "lastCheck": "Last check",
+        "nextDue": "Next sign-in by",
+        "closed": "This connection is closed",
+        "closedText": "The password and the access have been deleted.",
+        "onlyHolder": "The SPID belongs to {{name}}: the others can only stop using it.",
+        "addHomes": "Add",
+        "works": "What CasaZen may do",
+        "onlyReads": "Only reads",
+        "delegate": "Who answers for you",
+        "delegateHint": "If you do not answer, this person is told too.",
+        "nobody": "Nobody",
+        "spidOn": "CasaZen signs in with SPID",
+        "spidOnText": "It tells you every time.",
+        "forget": "Remove from the list",
+        "again": "Connect again",
+        "test": "Try now",
+        "newHomes_one": "There is {{count}} new home for this site",
+        "newHomes_other": "There are {{count}} new homes for this site"
+      },
+      "stop": {
+        "action": "Stop",
+        "title": "Stop using {{site}}?",
+        "text": "CasaZen no longer signs in to this site and deletes the password and the access at once. The jobs that use it stop."
+      },
+      "history": {
+        "title": "Sign-ins so far",
+        "none": "CasaZen has not signed in to this site yet.",
+        "loadError": "The sign-ins could not be loaded.",
+        "all": "See all ({{total}})"
+      },
+      "page": {
+        "how": "This is the real site, opened by CasaZen. Tap a field of the site, write below and press “Write on the site”. What you write is not saved.",
+        "picture": "Page of {{site}}. Tap it to use it.",
+        "lost": "I cannot see the page. I keep trying.",
+        "write": "What you want to write",
+        "put": "Write on the site",
+        "show": "Show what I write",
+        "keys": "Keys for the page",
+        "key": {
+          "next": "Next field",
+          "confirm": "Enter",
+          "delete": "Delete",
+          "up": "Up",
+          "down": "Down"
+        },
+        "over": "The page has closed",
+        "overText": "Too much time went by. Open it again and start over.",
+        "reopen": "Open the page again"
+      }
+    },
+    "results": {
+      "bookings": {
+        "title": "Bookings found",
+        "open": "Open the list",
+        "openOne": "Open the booking",
+        "export": "Export",
+        "none": "No bookings with these filters.",
+        "loadError": "The bookings could not be loaded.",
+        "exportError": "The file could not be prepared. Try again.",
+        "count_one": "{{count}} booking",
+        "count_other": "{{count}} bookings",
+        "more_one": "One more is in the list and in the file.",
+        "more_other": "{{count}} more are in the list and in the file."
+      },
+      "statement": {
+        "title": "Owner report",
+        "of": "{{name}}, {{month}}",
+        "open": "Open the report",
+        "none": "There is no activity in this month.",
+        "loadError": "The report could not be loaded.",
+        "stays": "Stays",
+        "commissions": "Commissions",
+        "costs": "Costs and expenses",
+        "net": "To the owner"
+      },
+      "compliance": {
+        "title": "Today's duties",
+        "open": "Open the duties",
+        "none": "There is nothing to do right now."
+      },
+      "home": {
+        "title": "Home",
+        "open": "Open the home",
+        "documents": "Add the documents",
+        "noPhotos": "There are no photos yet.",
+        "loadError": "The home could not be loaded.",
+        "photos_one": "{{count}} photo",
+        "photos_other": "{{count}} photos"
+      },
+      "prices": {
+        "none": "The prices are already these: nothing changes.",
+        "nothingYet": "The prices change only if you confirm.",
+        "loadError": "The new prices could not be worked out.",
+        "nights_one": "{{count}} night changes",
+        "nights_other": "{{count}} nights change",
+        "taken_one": "{{count}} night is already booked",
+        "taken_other": "{{count}} nights are already booked",
+        "alone": "Updates by itself",
+        "byHand": "To update by hand",
+        "all": "See all {{count}} periods",
+        "fewer": "See fewer periods",
+        "why": {
+          "highSeason": "High season",
+          "lowSeason": "Low season",
+          "holiday": "Holiday",
+          "asked": "As you asked",
+          "backToHousePrice": "Back to the price of the home",
+          "writtenByHand": "Price written by hand"
+        }
+      },
+      "receipt": {
+        "download": "Download the receipt",
+        "downloadNumber": "Download receipt {{number}}",
+        "error": "The receipt could not be downloaded. Try again."
+      },
+      "report": {
+        "title": "File ready",
+        "ownerPayments": "Owners’ report",
+        "period": "Period",
+        "months": "from {{from}} to {{to}}",
+        "format": "Format",
+        "formats": {
+          "xlsx": "Excel",
+          "csv": "CSV",
+          "pdf": "PDF"
+        },
+        "download": "Download the report",
+        "error": "The report could not be downloaded. Try again."
+      },
+      "payouts": {
+        "of": "Transfers to the owners, {{month}}",
+        "open": "Open the transfers",
+        "none": "There are no transfers in this month.",
+        "loadError": "I cannot load the transfers.",
+        "toPay": "To pay",
+        "paid": "Already paid",
+        "next": "Next transfer: {{date}}, {{names}}"
+      },
+      "pages": {
+        "calendar": "Open the calendar",
+        "prices": "Open the prices of the home",
+        "guide": "Open the house guide",
+        "homeData": "Complete the details of the home",
+        "homeActivation": "Activate the home",
+        "homeDocuments": "Open the documents of the home",
+        "homeChannels": "Connect the portals of the home"
+      }
+    },
+    "improvement": {
+      "notNow": "Not now",
+      "use": "Use version {{number}}",
+      "right_one": "{{count}} case right out of {{total}}",
+      "right_other": "{{count}} cases right out of {{total}}",
+      "seeCases": "See the cases of the trial",
+      "readOnly": "The person who manages the flow decides.",
+      "inUse": "“{{name}}” uses version {{number}}",
+      "watching": "I check how it goes. If it does worse than before, I put version {{number}} back by myself and let you know."
     }
   }
 }

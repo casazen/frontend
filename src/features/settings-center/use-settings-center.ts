@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { isFeatureRuleEnabled, type FeatureFlags } from '@/config/feature-flags';
-import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled, type AppContextKey } from '@/config/route-manifest';
+import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled, isEntryReplaced, type AppContextKey } from '@/config/route-manifest';
 import type { ContextBootstrapDto } from '@/api/contexts';
 import { commercialModuleForPath, commercialRouteAllowed, hasCommercialModule } from '@/features/onboarding/commercial-access';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
@@ -77,7 +77,7 @@ export function settingsPageState(def: SettingsPageDef, reach: Reach): SettingsP
     if (!entry || !hasContext(reach, entry.context)) return null;
     // Long rent is for internal use only: its pages never reach a customer's settings, even when an old context still carries them.
     if (entry.context === 'long-rent') return null;
-    if (!hasEntryPermission(entry, reach.hasPermission) || !isEntryFeatureEnabled(entry, reach.flags)) return null;
+    if (!hasEntryPermission(entry, reach.hasPermission) || !isEntryFeatureEnabled(entry, reach.flags) || isEntryReplaced(entry, reach.flags)) return null;
     if (!commercialRouteAllowed(reach.profile, entry.path)) module = commercialModuleForPath(entry.path) ?? 'subscription';
     else module = null;
   } else if (module && hasCommercialModule(reach.profile, module)) {
@@ -97,6 +97,12 @@ export function pageModule(def: SettingsPageDef, reach: Reach): string | null {
 
 function splitSynonyms(t: TFunction, key: string): string[] {
   return t(key).split(',').map((term) => term.trim()).filter(Boolean);
+}
+
+function pageSynonyms(t: TFunction, def: SettingsPageDef, flags: Reach['flags']): string[] {
+  const own = splitSynonyms(t, settingsPageKeys(def).synonymsKey);
+  const { flagSynonyms: more } = def;
+  return more && isFeatureRuleEnabled(flags, more.flag) ? [...own, ...splitSynonyms(t, `settingsCenter.flagSynonyms.${more.id}`)] : own;
 }
 
 function canOpenAdministrationPage(def: AdministrationLinkDef, reach: Reach): boolean {
@@ -130,7 +136,7 @@ export function buildSettingsCenter(t: TFunction, reach: Reach) {
         path: settingsPagePath(def),
         title: t(keys.titleKey),
         description: t(keys.descriptionKey),
-        synonyms: splitSynonyms(t, keys.synonymsKey),
+        synonyms: pageSynonyms(t, def, reach.flags),
         state,
         module: state === 'notIncluded' ? pageModule(def, reach) : null,
       };

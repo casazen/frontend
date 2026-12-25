@@ -14,6 +14,11 @@ export const CHANGE_WATCH_MS = 180_000;
 
 const isChangeWaiting = (change: Pick<CalendarChange, 'state'> | undefined): boolean => change?.state === 'Queued' || change?.state === 'Sending';
 
+/** What a change proposed by somebody else would do now: nothing is written, and it is asked again each time it is looked at. */
+export function useCalendarChangePreview(request: CalendarChangeRequest) {
+  return useQuery({ queryKey: [...CHANGES_KEY, 'preview', request], queryFn: () => calendarChangesApi.preview(request), staleTime: 0, retry: false });
+}
+
 /**
  * One change of the calendar with the state of each property (E08/F05/US02/T02). While it is `Queued` or `Sending` it is read again every five seconds, up to
  * `CHANGE_WATCH_MS` from when the screen opened, from the moment the change starts to wait again (a "Retry now") or from the last `checkAgain`: `watchOver` says the window is

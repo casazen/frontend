@@ -14,6 +14,8 @@ export const settingsRoutes: RouteObject = {
     { path: 'properties/defaults', lazy: async () => ({ Component: (await import('@/features/settings-center/settings-section-page')).PropertyDefaultsSettingsPage }) },
     { path: 'properties/bulk', lazy: async () => ({ Component: (await import('@/features/settings-center/settings-section-page')).PropertyBulkSettingsPage }) },
     { path: 'properties/:propertyId/:section?', lazy: async () => ({ Component: (await import('@/features/settings-center/property-sheet/property-sheet-page')).PropertySheetPage }) },
+    { path: 'operations/agents/flows/:flowId', lazy: async () => ({ Component: (await import('@/features/agents/agent-settings-routes')).AgentFlowSettingsPage }) },
+    { path: 'operations/agents/runs/:runId', lazy: async () => ({ Component: (await import('@/features/agents/agent-settings-routes')).AgentRunSettingsPage }) },
     { path: ':section/:page?', lazy: async () => ({ Component: (await import('@/features/settings-center/settings-section-page')).SettingsSectionPage }) },
   ],
 };

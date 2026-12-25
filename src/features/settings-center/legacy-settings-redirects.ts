@@ -1,6 +1,7 @@
 import type { AppContextKey } from '@/config/route-manifest';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
+import { agentsSettingsPathOf } from '@/features/agents/agents-paths';
 import { SETTINGS_PAGES, settingsPagePath } from './settings-catalog';
 import { propertySheetPath } from './property-sheet/property-sheet-model';
 
@@ -102,6 +103,9 @@ export function canonicalSettingsPath(pathname: string, search: string, availabl
 
   const edit = path.match(/^\/app\/short-rent\/properties\/([^/]+)\/edit$/);
   if (edit) return propertySheetPath(decodeURIComponent(edit[1]));
+
+  const agents = agentsSettingsPathOf(path, search);
+  if (agents) return agents;
 
   const canonical = SOURCE_PATHS.get(path);
   if (canonical) return `${canonical}${keptQuery(params)}`;

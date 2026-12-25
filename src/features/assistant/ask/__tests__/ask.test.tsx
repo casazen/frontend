@@ -14,6 +14,9 @@ import { usePropertyTextUpdates } from '@/features/properties/lib/property-text-
 import { propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import { useAutomationStore } from '@/features/automation/automation-store';
+import { useAgentsStore } from '@/features/agents/agents-store';
+import { useBuilderStore } from '@/features/agents/builder/builder-store';
+import { ASKS_WHO, PROPOSES_CLEANING } from '@/test/agents-create-fixtures';
 import { AskProvider } from '../ask-provider';
 import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
 import { asksForIncompleteArrivals, disambiguatingBookingReference, summarizeArrivals } from '../arrivals-capability';
@@ -541,5 +544,56 @@ describe('work handed over from Ask', () => {
     view('/app/short-rent', 'A', HOST, CARDS);
     await write('Automatizza le pulizie');
     expect(useAutomationStore.getState().request).toBeNull();
+  });
+
+  describe('with «Affida un lavoro»', () => {
+    const BUILDER: FeatureFlags = { ...CARDS, routineProposals: true, agentEngine: true, agentBuilder: true };
+    const OPERATOR = [...DRAFTER, 'agents.read', 'agents.write'];
+    beforeEach(() => {
+      useBuilderStore.setState({ conversations: {} });
+      vi.mocked(ApiClient.post).mockResolvedValue(ASKS_WHO);
+    });
+
+    it('builds the flow in the same panel, from the words already written', async () => {
+      view('/app/short-rent/bookings/b1', 'A', OPERATOR, BUILDER);
+      await write('Crea una routine per avvisare il team');
+      const conversation = await screen.findByTestId('ask-builder');
+      expect(ApiClient.post).toHaveBeenCalledWith('/agents/requests', { text: 'Crea una routine per avvisare il team', context: { bookingId: 'b1' } }, expect.anything());
+      expect(within(conversation).getByRole('radiogroup', { name: 'Chi contatto per prima?' })).toBeInTheDocument();
+      expect(useAutomationStore.getState().request).toBeNull();
+      fireEvent.click(within(conversation).getByRole('button', { name: 'Chiedi altro' }));
+      expect(screen.getByLabelText('La tua domanda')).toBeInTheDocument();
+    });
+
+    it('says the steps in words, and shows them one by one in the panel', async () => {
+      vi.mocked(ApiClient.post).mockResolvedValue(PROPOSES_CLEANING);
+      view('/app/short-rent', 'A', OPERATOR, BUILDER);
+      await write('Crea una routine per avvisare il team');
+      const conversation = await screen.findByTestId('ask-builder');
+      expect(conversation).toHaveTextContent('A ogni partenza trovo chi pulisce e controllo che la casa sia pronta.');
+      expect(conversation).not.toHaveTextContent('Avviso di ritardo');
+      fireEvent.click(within(conversation).getByRole('button', { name: 'Vedi il flusso' }));
+      expect(useAgentsStore.getState().panel).toMatchObject({ kind: 'build', request: { intent: 'new', continues: true } });
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('keeps the ready-made jobs in their own panel, and offers the words as last choice', async () => {
+      view('/app/short-rent', 'A', OPERATOR, BUILDER);
+      await write('Automatizza le pulizie');
+      await waitFor(() => expect(useAutomationStore.getState().request).toMatchObject({ kind: 'cleaning' }));
+      expect(ApiClient.post).not.toHaveBeenCalled();
+      cleanup();
+      view('/app/short-rent', 'A', OPERATOR, BUILDER);
+      await write('Automatizza pulizie e risposte');
+      fireEvent.click(await screen.findByTestId('ask-hand-over-words'));
+      expect(await screen.findByTestId('ask-builder')).toBeInTheDocument();
+    });
+
+    it('is not offered to who may only read the flows', async () => {
+      view('/app/short-rent', 'A', [...DRAFTER, 'agents.read'], BUILDER);
+      fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
+      await screen.findByLabelText('La tua domanda');
+      expect(screen.queryByTestId('ask-hand-over-words')).not.toBeInTheDocument();
+    });
   });
 });

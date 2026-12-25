@@ -1,7 +1,12 @@
 import { AxiosHeaders } from 'axios';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as demoConfig from '@/config/demo.config';
+import type { Routine } from '@/types';
+import type { AgentFlowDetail, AgentFlowSummary, AgentOverview, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentWebhookTarget } from '@/types/agents.types';
 import { invitationDestination } from '../host-invite-path';
 import { guidedDemoAdapter, readGuidedFixture } from './adapter';
+import { ASSISTED_ID } from './agents-data';
+import { forgetDemoAgents } from './agents-server';
 import { sampleBooking, sampleFlat, sampleLease, sampleVilla } from './scenario';
 
 const day = '2028-02-29';
@@ -46,6 +51,99 @@ describe('guided tour reads', () => {
     ]);
     await expect(guidedDemoAdapter({ url: `${path}/TEST-B/resume`, method: 'post', headers }))
       .rejects.toMatchObject({ response: { status: 405 } });
+  });
+});
+
+describe('the agents in the guided tour', () => {
+  const headers = new AxiosHeaders();
+  const ask = async <TData>(method: string, url: string, body?: object): Promise<TData> => (await guidedDemoAdapter({ method, url: `/agents/${url}`, headers, data: body && JSON.stringify(body) })).data as TData;
+
+  beforeEach(() => {
+    vi.spyOn(demoConfig, 'getDemoProfileKey').mockReturnValue('short-stay');
+    forgetDemoAgents();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('are on for who rents for short stays, with an answer for each of their screens', async () => {
+    expect(readGuidedFixture('/public/features', 'short-stay', day)).toMatchObject({ agentEngine: true, agentImprovement: true, agentBrowser: true });
+    expect(readGuidedFixture('/public/features', 'long-term', day)).toEqual({});
+    for (const part of ['flows', 'runs', 'memory', 'suggestions', 'notices', 'improvements', 'webhook-targets', 'portals']) expect((await ask<unknown[]>('get', part)).length, part).toBeGreaterThan(0);
+    const overview = await ask<AgentOverview>('get', 'overview');
+    expect(overview.questions.map(({ question }) => question?.input?.kind)).toEqual(['amount', 'priceProposal', 'portalAccess']);
+    for (const { id } of await ask<AgentFlowSummary[]>('get', 'flows')) expect((await ask<AgentFlowDetail>('get', `flows/${id}`)).steps.length).toBeGreaterThan(0);
+    for (const { id } of await ask<AgentRunSummary[]>('get', 'runs')) expect((await ask<AgentRunDetail>('get', `runs/${id}`)).steps.length).toBeGreaterThan(0);
+  });
+
+  it('carry only invented people and addresses', async () => {
+    const everything = JSON.stringify(await Promise.all(['flows', 'runs', 'memory', 'suggestions', 'notices', 'improvements', 'portals', 'portals/sites'].map((part) => ask('get', part))));
+    expect(everything).toContain('(TEST)');
+    expect(everything.match(/[\w.-]+@[\w.-]+/g) ?? []).toEqual((everything.match(/[\w.-]+@example\.com/g) ?? []));
+  });
+
+  it('take a job from the words to the flow at work', async () => {
+    const before = (await ask<AgentFlowSummary[]>('get', 'flows')).length;
+    const asked = await ask<AgentRequestState>('post', 'requests', { text: 'Fai trovare la casa pronta' });
+    expect(asked.status).toBe('asking');
+    expect((await ask<AgentRequestState>('post', `requests/${asked.id}/answers`, { answer: 'anna' })).status).toBe('proposal');
+    expect((await ask<AgentRequestState>('post', `requests/${asked.id}/confirm`, { choice: 'create' })).test?.cases).toHaveLength(3);
+    const done = await ask<AgentRequestState>('post', `requests/${asked.id}/confirm`, { choice: 'create', autonomy: 'ask' });
+    expect(done).toMatchObject({ status: 'done', result: { kind: 'flow' } });
+    expect(await ask('get', `flows/${done.result?.flowId}`)).toMatchObject({ status: 'active', autonomy: 'ask' });
+    expect(await ask('get', 'flows')).toHaveLength(before + 1);
+  });
+
+  it('close a job with the answer, and move to a better version and back', async () => {
+    expect(await ask('post', 'runs/demo-run-price/answer', { waitId: 'demo-wait-price', option: 'approve', value: 65 })).toMatchObject({ status: 'done', question: null });
+    expect((await ask<AgentOverview>('get', 'overview')).questions).toHaveLength(2);
+    expect(await ask('post', 'improvements/demo-improvement/accept')).toEqual({ version: 3 });
+    expect(await ask('get', 'improvements')).toEqual([]);
+    expect(await ask('post', 'flows/demo-flow-cleaning/restore', { version: 2 })).toMatchObject({ version: 2, versions: [{ number: 3, active: false, canRestore: true }, { number: 2, active: true }, { number: 1 }] });
+    expect((await ask<AgentFlowDetail>('post', 'flows/demo-flow-cleaning/restore', { version: 1 })).steps.map(({ kind }) => kind)).toEqual(['routine']);
+  });
+
+  it('open a flow to another program with a key that can be taken back, and an address to the data of the guests only with its own yes', async () => {
+    const hook = 'flows/demo-flow-delivery/webhook';
+    expect(await ask('get', hook)).toMatchObject({ hasKey: true });
+    await ask('delete', `${hook}-key`);
+    expect(await ask('get', hook)).toMatchObject({ hasKey: false, lastArrivalAt: null });
+    expect(await ask('post', `${hook}-key`)).toMatchObject({ key: expect.stringContaining('TEST') });
+    expect(await ask('get', hook)).toMatchObject({ hasKey: true });
+    const target = await ask<AgentWebhookTarget>('post', 'webhook-targets', { host: 'https://magazzino.example.com/ordini' });
+    expect(target).toMatchObject({ host: 'magazzino.example.com', confirmedAt: null, includesGuests: false });
+    expect(await ask('post', `webhook-targets/${target.id}/confirm`, { includesGuests: false })).toMatchObject({ confirmedAt: expect.any(String), guestsConfirmedAt: null });
+    expect(await ask('post', `webhook-targets/${target.id}/confirm`, { includesGuests: true })).toMatchObject({ includesGuests: true, guestsConfirmedAt: expect.any(String) });
+    expect(await ask('post', `webhook-targets/${target.id}/secret`)).toMatchObject({ secret: expect.stringContaining('TEST') });
+  });
+
+  it('keep a routine written from a model as a flow of one step, until it is deleted', async () => {
+    const send = async <TData>(method: string, url: string, body?: object): Promise<TData> => (await guidedDemoAdapter({ method, url, headers, data: body && JSON.stringify(body) })).data as TData;
+    const { id } = await send<Routine>('post', '/routines', { name: 'Avviso di prova (TEST)', eventType: 'CheckinOccurred', actions: [{ type: 'CreateCleaningRequest' }], testMode: true, active: true });
+    const flow = (await ask<AgentFlowSummary[]>('get', 'flows')).find(({ routineId }) => routineId === id);
+    expect(flow).toMatchObject({ name: 'Avviso di prova (TEST)', status: 'testing', usesAi: false, stepKinds: [{ kind: 'routine' }] });
+    await send('put', `/routines/${id}/active`, { active: false });
+    expect(await ask('get', `flows/${flow?.id}`)).toMatchObject({ status: 'paused' });
+    await send('delete', `/routines/${id}`);
+    expect((await ask<AgentFlowSummary[]>('get', 'flows')).some(({ routineId }) => routineId === id)).toBe(false);
+    expect(await send<Routine[]>('get', '/routines')).toHaveLength(1);
+    expect(await send<unknown[]>('get', '/routines/demo-cleaning/executions')).toHaveLength(1);
+  });
+
+  it('open the page of a site without keeping what is typed', async () => {
+    const site = `portals/${ASSISTED_ID}/assisted-session`;
+    expect(await ask('post', site, { width: 700, height: 900 })).toMatchObject({ state: 'open' });
+    await ask('post', `${site}/input`, { kind: 'type', value: 'parola-di-prova' });
+    expect(await ask('get', site)).toMatchObject({ state: 'open' });
+    await ask('post', `${site}/input`, { kind: 'key', value: 'Enter' });
+    expect(await ask('get', site)).toMatchObject({ state: 'signedIn' });
+    expect(await ask('get', 'runs/demo-run-istat')).toMatchObject({ status: 'done' });
+    await ask('post', 'portals', { portalKey: 'demo-bills', username: 'prova', password: 'parola-di-prova' });
+    expect(JSON.stringify(await ask('get', 'portals'))).not.toContain('parola-di-prova');
+  });
+
+  it('answer no other profile', async () => {
+    vi.mocked(demoConfig.getDemoProfileKey).mockReturnValue('long-term');
+    await expect(ask('get', 'flows')).rejects.toMatchObject({ response: { status: 404 } });
+    await expect(ask('post', 'requests', { text: 'x' })).rejects.toMatchObject({ response: { status: 405 } });
   });
 });
 

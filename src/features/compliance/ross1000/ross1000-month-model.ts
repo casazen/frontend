@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
+import { istatAreaText } from '@/features/compliance/lib/istat-area';
 import type { StatusTone } from '@/lib/status-dictionary';
 import type { Ross1000Capacity, Ross1000DayState, Ross1000Month, Ross1000MonthDay } from '@/types/ross1000.types';
 
@@ -61,8 +62,10 @@ const CODE = /^[a-z_]+$/;
 
 export function rossErrorText(error: unknown, t: TFunction): string {
   if (error instanceof Ross1000NotAccepted) return t(`istatPage.ross.state.${error.state}`, { defaultValue: t('ross1000.errors.request_failed') });
-  const code: unknown = isAxiosError(error) ? (error.response?.data as { code?: unknown } | undefined)?.code : undefined;
-  return rossProblemText(typeof code === 'string' ? code : 'request_failed', t);
+  const refused = isAxiosError(error) ? (error.response?.data as { code?: unknown; area?: unknown } | undefined) : undefined;
+  const area = istatAreaText(refused?.area);
+  if (area) return t(area);
+  return rossProblemText(typeof refused?.code === 'string' ? refused.code : 'request_failed', t);
 }
 
 export const rossProblemText = (code: string, t: TFunction): string =>

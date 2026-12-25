@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { actionLabelKey, simulationCodeKey } from '@/lib/routine-model';
+import { actionLabelKey, simulationCodeKey, simulationVerdictKey } from '@/lib/routine-model';
 import { describeRoutineError } from '@/lib/routine-errors';
 import { formatMoney } from '@/lib/money-format';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
@@ -50,17 +50,41 @@ function CleaningTarget({ cleaning }: { cleaning: RoutineSimulatedCleaning }) {
   );
 }
 
-function verdictKey(result: RoutineSimulationResult): string {
-  if (result.code) return simulationCodeKey(result.code) ?? 'routines.flow.invalid';
-  if (!result.conditionsMatched) return 'routines.flow.unmatched';
-  if (!result.wouldExecute) return 'routines.flow.skipped';
-  return result.actions.some(action => action.wouldBlock) ? 'routines.flow.matchedWithIssues' : 'routines.flow.matched';
-}
-
 function actionStatusKey(result: RoutineSimulationResult, wouldBlock: boolean): string {
   if (wouldBlock) return 'routines.flow.blocked';
   if (!result.wouldExecute) return 'routines.flow.skippedAction';
   return result.testMode ? 'routines.flow.simulatedOnly' : 'routines.flow.possible';
+}
+
+export function RoutineSimulationOutcome({ result }: { result: RoutineSimulationResult }) {
+  const { t } = useTranslation();
+  return (
+    <section aria-live="polite" className="space-y-3 rounded-lg border bg-muted/50 p-4">
+      <h3 className="font-semibold">{t('routines.flow.result')}</h3>
+      {result.active === false && <p className="text-sm font-medium" data-testid="simulation-inactive">{t('routines.flow.inactiveNotice')}</p>}
+      {result.testMode && <p className="text-sm font-medium" data-testid="simulation-test-mode">{t('routines.flow.testModeNotice')}</p>}
+      <p>{t(simulationVerdictKey(result))}</p>
+      <RoutineSimulatedActions result={result} />
+    </section>
+  );
+}
+
+export function RoutineSimulatedActions({ result }: { result: RoutineSimulationResult }) {
+  const { t } = useTranslation();
+  if (!result.conditionsMatched || result.actions.length === 0) return null;
+  return (
+    <ul className="space-y-3 text-sm">{result.actions.map(action => {
+      const why = simulationCodeKey(action.code);
+      return (
+        <li key={action.index} data-testid={`simulation-action-${action.index}`}>
+          <strong>{t(actionLabelKey(action.type) ?? 'routines.log.unknownAction')}</strong>
+          <span className="ml-2">{t(actionStatusKey(result, action.wouldBlock))}</span>
+          {why && <p>{t(why)}</p>}
+          {action.cleaning && !action.wouldBlock && <CleaningTarget cleaning={action.cleaning} />}
+        </li>
+      );
+    })}</ul>
+  );
 }
 
 export function RoutineSimulation({ routineId }: { routineId: string }) {
@@ -108,23 +132,7 @@ export function RoutineSimulation({ routineId }: { routineId: string }) {
       )}
       <Button disabled={!selected || bookings.isFetching || bookings.isError || simulation.isPending} onClick={() => selected && simulation.mutate({ id: routineId, payload: { bookingId: selected.id } })}>{t('routines.flow.try')}</Button>
       {simulation.isError && <p role="alert" className="text-sm text-destructive">{describeRoutineError(simulation.error, t) ?? t('routines.simulateError')}</p>}
-      {result && <section aria-live="polite" className="space-y-3 rounded-lg border bg-muted/50 p-4">
-        <h3 className="font-semibold">{t('routines.flow.result')}</h3>
-        {result.active === false && <p className="text-sm font-medium" data-testid="simulation-inactive">{t('routines.flow.inactiveNotice')}</p>}
-        {result.testMode && <p className="text-sm font-medium" data-testid="simulation-test-mode">{t('routines.flow.testModeNotice')}</p>}
-        <p>{t(verdictKey(result))}</p>
-        {result.conditionsMatched && result.actions.length > 0 && <ul className="space-y-3 text-sm">{result.actions.map(action => {
-          const why = simulationCodeKey(action.code);
-          return (
-            <li key={action.index} data-testid={`simulation-action-${action.index}`}>
-              <strong>{t(actionLabelKey(action.type) ?? 'routines.log.unknownAction')}</strong>
-              <span className="ml-2">{t(actionStatusKey(result, action.wouldBlock))}</span>
-              {why && <p>{t(why)}</p>}
-              {action.cleaning && !action.wouldBlock && <CleaningTarget cleaning={action.cleaning} />}
-            </li>
-          );
-        })}</ul>}
-      </section>}
+      {result && <RoutineSimulationOutcome result={result} />}
     </div>
   );
 }

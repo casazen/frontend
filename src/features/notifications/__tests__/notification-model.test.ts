@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ONBOARDING_ROUTES } from '@/config/onboarding-routes';
 import type { AppContextKey } from '@/config/route-manifest';
 import en from '@/i18n/locales/en.json';
+import { AGENTS_PATH, AGENTS_SETTINGS_PATH } from '@/features/agents/agents-paths';
 import it_ from '@/i18n/locales/it.json';
 import { KNOWN_NOTIFICATION_TYPES, badgeText, notificationKind, notificationRoute } from '../notification-model';
 
@@ -117,6 +118,18 @@ describe('notification model', () => {
     ['alloggiati-failed', '/app/short-rent/bookings/b-1?tab=alloggiati'],
   ])('notificationRoute_%s_OpensTheBooking', (type, expected) => {
     expect(notificationRoute({ type, entityId: 'b-1' }, 'short-rent')).toBe(expected);
+  });
+
+  it.each([
+    ['agent-question', '/runs/id-1'],
+    ['agent-handed-over', '/runs/id-1'],
+    ['agent-flow-owner-changed', '/flows/id-1'],
+    ['agent-change-requested', '?request=id-1'],
+    ['agent-portal-stopped', '?tab=rules&site=id-1'],
+  ])('notificationRoute_%s_OpensWhatItIsAboutInTheAreaOfTheReader', (type, place) => {
+    expect(KNOWN_NOTIFICATION_TYPES).toContain(type);
+    expect(notificationRoute({ type, entityId: 'id-1' }, 'short-rent')).toBe(`${AGENTS_PATH}${place}`);
+    expect(notificationRoute({ type, entityId: 'id-1' }, 'account')).toBe(`${AGENTS_SETTINGS_PATH}${place}`);
   });
 
   it('notificationRoute_OtaReview_OpensTheBookingWhoseSectionRecensioniHoldsTheReviewsOfTheStay', () => {

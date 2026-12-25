@@ -6,6 +6,7 @@ import { DeskPill, PropertyCode } from '@/components/shared/desk/desk';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { DeskCard } from '@/components/shared/list-view/desk-list-view';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
+import { CleaningOrigin } from '@/features/agents/places/cleaning-flow';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { deskDay, deskIsoDay, deskMoment, deskTime, isDeskToday } from '@/lib/desk-when';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
@@ -143,7 +144,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
                 <PropertyCode code={request.propertyCode} />
                 {requestPlaceName(request, t)}
               </span>
-              {request.createdByCleaningRoutine ? <span className="block text-xs text-muted-foreground">{t('workQueue.fromRoutine')}</span> : null}
+              {request.createdByCleaningRoutine ? <span className="block text-xs text-muted-foreground"><CleaningOrigin>{t('workQueue.fromRoutine')}</CleaningOrigin></span> : null}
             </>
           ),
         },
@@ -270,13 +271,13 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
 export function interventionCard(request: ServiceRequest, t: TFunction, language: string): DeskCard {
   const { day, note } = whenParts(request, t, language);
-  const origin = request.createdByCleaningRoutine ? t('workQueue.fromRoutine') : request.urgency === 'Normal' ? null : t(`interventions.list.urgency.${request.urgency}`);
+  const origin = request.createdByCleaningRoutine ? <CleaningOrigin>{t('workQueue.fromRoutine')}</CleaningOrigin> : request.urgency === 'Normal' ? null : t(`interventions.list.urgency.${request.urgency}`);
   return {
     title: requestTitle(request, t),
     end: exactPriceText(request, language) ?? (request.status === 'Rifiutato' || request.status === 'Annullato' ? '—' : t('interventions.list.priceTbd')),
     lines: [
       <>
-        {origin ? `${origin} · ` : null}
+        {origin ? <>{origin} · </> : null}
         {request.propertyCode ? <PropertyCode code={request.propertyCode} /> : requestPlaceName(request, t)}
         {request.supplierName ? ` · ${request.supplierName}` : null}
       </>,

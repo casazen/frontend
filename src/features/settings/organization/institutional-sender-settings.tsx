@@ -9,6 +9,7 @@ import { BrandLogo } from '@/components/shared/brand-logo';
 import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
+import { istatAreaText } from '@/features/compliance/lib/istat-area';
 import { delegationTextKey } from '@/features/compliance/sender-wizard/sender-wizard-model';
 import { DirectPortalActivation } from '@/features/properties/components/direct-portal-activation';
 import { propertyTabPath } from '@/features/properties/properties-paths';
@@ -136,7 +137,7 @@ function SenderForm({ read, routes, propertyName, changing, onRefresh }: {
                   (service === 'alloggiati' ? policeOption : istatOption).current?.focus();
                 }}
                 review={<SenderReview propertyName={propertyName} before={expected} after={directAfter} />} />
-            : <p className="text-sm">{t(service === 'alloggiati' ? 'senderSettings.policeUnavailable' : 'senderSettings.istatUnavailable')}</p>)}
+            : <p className="text-sm">{t(service === 'alloggiati' ? 'senderSettings.policeUnavailable' : istatAreaText(routes.istatArea?.status) ?? 'senderSettings.istatUnavailable')}</p>)}
         </fieldset>
       )}
       {(choice === 'Manual' || choice === 'ChannelManager') && (

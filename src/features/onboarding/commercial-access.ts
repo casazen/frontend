@@ -28,7 +28,7 @@ export function commercialModuleForPath(path: string): string | null {
   if (/\/(?:compliance\/identification|verifications|properties\/[^/]+\/qr|bookings\/[^/]+\/check-in)(?:\/|$)/.test(path)) return 'identification';
   if (/\/(?:compliance|alloggiati|reports\/tourist-tax|onboarding\/(?:bulk|panel\/(?:police|istat)))(?:\/|$)/.test(path)) return 'compliance';
   if (/\/automations(?:\/|$)/.test(path)) return 'ai';
-  if (/\/settings\/(?:assistant|ai)(?:\/|$)/.test(path)) return 'ai';
+  if (/\/settings\/(?:assistant|ai|agents)(?:\/|$)/.test(path)) return 'ai';
   if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
   if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';

@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { AGENTS_SETTINGS_PATH } from '@/features/agents/agents-paths';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemCode } from '@/lib/api-errors';
@@ -368,6 +370,7 @@ function WhoSeesWhat() {
 function Placeholders({ propertyId }: { propertyId: string }) {
   const { t } = useTranslation();
   const placeholders = useAccessPlaceholders(propertyId);
+  const agents = useAgentsOn().on;
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -396,8 +399,8 @@ function Placeholders({ propertyId }: { propertyId: string }) {
       ) : (
         <p className="mt-2 text-muted-foreground">{t('propertySheet.access.placeholders.empty')}</p>
       )}
-      <Link className="mt-3 inline-block font-medium text-primary-text underline-offset-4 hover:underline" to={`${SETTINGS_ROOT}/operations/routines`}>
-        {t('propertySheet.access.placeholders.configure')}
+      <Link className="mt-3 inline-block font-medium text-primary-text underline-offset-4 hover:underline" to={agents ? AGENTS_SETTINGS_PATH : `${SETTINGS_ROOT}/operations/routines`}>
+        {t(agents ? 'agents.places.editInAgents' : 'propertySheet.access.placeholders.configure')}
       </Link>
     </section>
   );

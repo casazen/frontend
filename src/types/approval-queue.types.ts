@@ -1,8 +1,8 @@
-export const APPROVAL_ITEM_TYPES = ['MessageDraft', 'Campaign', 'Routine', 'AiText', 'ReviewReply'] as const;
+export const APPROVAL_ITEM_TYPES = ['MessageDraft', 'Campaign', 'Routine', 'AiText', 'ReviewReply', 'AgentAction'] as const;
 
 export type KnownApprovalItemType = (typeof APPROVAL_ITEM_TYPES)[number];
 
-type ApprovalOriginAction = 'SendGuestMessage' | 'ApproveCampaign' | 'SendReviewReply' | 'None';
+type ApprovalOriginAction = 'SendGuestMessage' | 'ApproveCampaign' | 'SendReviewReply' | 'ResumeAgentRun' | 'None';
 
 type ApprovalOriginActionStatus = 'NotRequired' | 'Pending' | 'Executed' | 'Failed';
 

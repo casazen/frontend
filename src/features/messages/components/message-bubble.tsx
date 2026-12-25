@@ -6,6 +6,7 @@ import { messageHubApi } from '@/api/message-hub.api';
 import { Button } from '@/components/ui/button';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
 import { WorkspaceContext } from '@/contexts/workspace-context';
+import { AgentReply } from '@/features/agents/places/agent-reply';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
@@ -317,6 +318,7 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
           open={threadKey.startsWith('wa:') ? (id) => messageHubApi.whatsAppMedia(threadKey, id) : undefined}
         />
       ) : null}
+      {message?.agent ? <AgentReply agent={message.agent} canReply={canWrite} /> : null}
       {message ? <DeliveryProblem message={message} canWrite={canWrite} resent={resent.has(message.id)} actions={actions} /> : null}
       {pending?.status === 'failed' ? <PendingProblem pending={pending} actions={actions} /> : null}
       {message && !threadKey.startsWith('wa:') && message.direction === 'Inbound' && hasText ? (

@@ -30,6 +30,7 @@ import { TOURIST_TAX_SUMMARY_KEY } from '@/queries/use-tourist-tax-summary';
 import { VERIFICATION_KEY } from '@/queries/verification';
 import { BOOKING_EXTRAS_KEY, GUEST_EXTRA_REQUESTS_KEY } from '@/queries/use-guest-extra-requests';
 import type { PendingAlert } from '@/types/alert';
+import type { AgentRealtimeEvent } from '../agent-events';
 import type { NotificationsChange, RealtimeClient, RealtimeState } from '../realtime-client';
 import { applyNotificationsChange, useNotificationsRealtime } from '../use-notifications-realtime';
 
@@ -41,8 +42,10 @@ function fakeClient(initial: RealtimeState = 'disconnected') {
   const stateListeners = new Set<(s: RealtimeState) => void>();
   const changeListeners = new Set<(c: NotificationsChange) => void>();
   const alertListeners = new Set<(a: PendingAlert) => void>();
+  const agentListeners = new Set<(e: AgentRealtimeEvent) => void>();
   const client: RealtimeClient & {
     emit: (c: NotificationsChange) => void;
+    emitAgent: (e: AgentRealtimeEvent) => void;
     emitAlert: (a: PendingAlert) => void;
     setState: (s: RealtimeState) => void;
   } = {
@@ -65,6 +68,11 @@ function fakeClient(initial: RealtimeState = 'disconnected') {
       alertListeners.add(l);
       return () => alertListeners.delete(l);
     },
+    onAgentEvent: (l) => {
+      agentListeners.add(l);
+      return () => agentListeners.delete(l);
+    },
+    emitAgent: (e) => agentListeners.forEach((l) => l(e)),
     emit: (c) => changeListeners.forEach((l) => l(c)),
     emitAlert: (a) => alertListeners.forEach((l) => l(a)),
     setState: (s) => {
@@ -115,6 +123,29 @@ describe('useNotificationsRealtime', () => {
     expect(client.disconnect).toHaveBeenCalledTimes(1);
     rerender({ userId: 'u2' });
     expect(client.connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks again only for what an agent changed', () => {
+    const { queryClient, wrapper } = setup();
+    const client = fakeClient();
+    const keys = { run: ['agents', 'runs', 'detail', 'run-1'], overview: ['agents', 'overview'], notices: ['agents', 'notices'], suggestions: ['agents', 'suggestions'] };
+    const reset = () => Object.values(keys).forEach((key) => queryClient.setQueryData(key, {}));
+    const stale = () => Object.entries(keys).filter(([, key]) => queryClient.getQueryState(key)?.isInvalidated).map(([name]) => name);
+    const { unmount } = renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+
+    reset();
+    client.emitAgent({ kind: 'question', runId: 'run-1' });
+    expect(stale()).toEqual(['run', 'overview']);
+    reset();
+    client.emitAgent({ kind: 'notice', id: 'notice-1' });
+    expect(stale()).toEqual(['notices']);
+    reset();
+    client.emitAgent({ kind: 'suggestion', id: 'suggestion-1' });
+    expect(stale()).toEqual(['overview', 'suggestions']);
+    reset();
+    unmount();
+    client.emitAgent({ kind: 'run', runId: 'run-1', flowId: null });
+    expect(stale()).toEqual([]);
   });
 
   it('refreshes two independent sessions and recovers the missed work after reconnect, without dismissing it on read', () => {

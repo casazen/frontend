@@ -37,6 +37,8 @@ export const groups = [
       'AlloggiatiDeadline',
       'IstatDeadline',
       'ReceiptToRetrieve',
+      'ReceiptToCheck',
+      'IstatToCheck',
       'MunicipalityTaxRateMissing',
       'TouristTaxDeadline',
       'PoliceNotificationDue',

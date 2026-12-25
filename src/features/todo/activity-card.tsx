@@ -173,6 +173,10 @@ export const ACTION_ROUTE_MAP = {
     },
     fallback: { path: '/app/short-rent/compliance', view: true },
   },
+  CheckIstat: {
+    route: { path: '/app/short-rent/compliance/istat', propertyParam: 'property', monthParam: 'period' },
+    fallback: { path: '/app/short-rent/compliance', view: true },
+  },
   FixListingError: {
     route: { path: '/app/short-rent/properties/create', propertyParam: 'propertyId', search: { step: 'channels' } },
     fallback: [{ path: '/app/short-rent/properties/:id', target: 'property', view: true }, { path: '/app/short-rent/channels', view: true }],
@@ -322,6 +326,9 @@ const ROUTE_MAP_BY_TYPE = {
   ReceiptToRetrieve: {
     route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati', search: { upload: '1' }, permissions: ['alloggiati.submit'] },
   },
+  ReceiptToCheck: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati' },
+  },
   IntegrationError: {
     route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'alloggiati' },
   },
@@ -368,6 +375,7 @@ const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
   VerifyIdentity: IdCard,
   UploadAlloggiatiProof: ShieldCheck,
   UploadIstatProof: ChartColumn,
+  CheckIstat: ChartColumn,
   FixListingError: Wrench,
   ReplyToMessage: MessageSquare,
   ApproveAiDraft: Sparkles,

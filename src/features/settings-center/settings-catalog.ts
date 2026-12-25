@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { FeatureFlagRule } from '@/config/feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { AGENTS_PATH } from '@/features/agents/agents-paths';
 
 export const SETTINGS_SECTION_IDS = [
   'agency',
@@ -54,6 +55,9 @@ export interface SettingsPageDef {
   workPage?: boolean;
   /** The page has a title of its own, longer than its name in the menu (i18n key `heading`). */
   ownHeading?: boolean;
+  hideIntro?: boolean;
+  /** Words the search knows only while the flag is on: what is off leaves no trace. */
+  flagSynonyms?: { flag: FeatureFlagRule; id: string };
 }
 
 const page = (section: SettingsSectionId, slug: string, rest: Omit<SettingsPageDef, 'id' | 'section' | 'slug'>): SettingsPageDef => ({
@@ -187,6 +191,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     permission: shortRent('property.read'),
     render: async () => ({ default: (await import('./pages/cleaning-settings-page')).CleaningSettingsPage }),
   }),
+  page('operations', 'agents', { source: AGENTS_PATH, hideIntro: true, flagSynonyms: { flag: 'agentBrowser', id: 'connectedSites' } }),
 
   page('communication', 'whatsapp', { source: '/app/short-rent/settings/whatsapp' }),
   page('communication', 'ai', { source: '/app/short-rent/settings/ai', ownHeading: true }),

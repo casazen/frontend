@@ -1,3 +1,4 @@
+import { AGENTS_PATH } from '@/features/agents/agents-paths';
 import { ApiClient } from '@/api/client';
 import { bookingsApi } from '@/api/bookings.api';
 import { internalActivitiesApi } from '@/api/internal-activities.api';
@@ -148,7 +149,8 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
       };
     }
     case 'routine': {
-      const path = '/app/short-rent/automations';
+      const agents = context.flags?.agentEngine === true;
+      const path = agents ? AGENTS_PATH : '/app/short-rent/automations';
       if (!page(path)) return unavailable();
       const topic = normalizeText((intent.term ?? '') + ' ' + text);
       const preset = /\b(recension\w*|reviews?)\b/.test(topic) ? 'review'
@@ -156,7 +158,7 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
           : /\b(document\w*)\b/.test(topic) ? 'documents'
             : /\b(check ?in|arriv\w*|arrival)\b/.test(topic) ? 'arrival' : null;
       const query = preset || /\b(store|libreria|library)\b/.test(topic) ? '?view=library' + (preset ? '&preset=' + preset : '') : '?view=create';
-      return direct(path + query, t('routines.title'), { agentObjective: text });
+      return direct(path + query, t(agents ? 'nav.agents' : 'routines.title'), { agentObjective: text });
     }
     case 'invite': {
       const path = '/app/account/people/invite';

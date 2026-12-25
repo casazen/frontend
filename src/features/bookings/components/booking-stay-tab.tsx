@@ -10,6 +10,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useScrollIntoView } from '@/hooks/use-scroll-into-view';
 import { useTranslation } from 'react-i18next';
 import { useProperty } from '@/queries/use-properties';
+import { BookingFlows } from '@/features/agents/places/booking-flows';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
 import { InfoCard } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
@@ -360,6 +362,10 @@ function ContactLine({ icon: Icon, children }: { icon: LucideIcon; children: Rea
 }
 
 export function BookingRoutines({ booking }: { booking: Booking }) {
+  return useAgentsOn().on ? <BookingFlows booking={booking} /> : <ActiveRoutines booking={booking} />;
+}
+
+function ActiveRoutines({ booking }: { booking: Booking }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();

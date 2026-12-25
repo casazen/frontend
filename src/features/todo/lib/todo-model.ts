@@ -26,6 +26,8 @@ const TYPE_KEYS: Record<string, TypeKeys> = {
   AlloggiatiDeadline: { titleKey: 'activity.todo.type.AlloggiatiDeadline.title', whyKey: 'activity.todo.type.AlloggiatiDeadline.why' },
   IstatDeadline: { titleKey: 'activity.todo.type.IstatDeadline.title', whyKey: 'activity.todo.type.IstatDeadline.why' },
   ReceiptToRetrieve: { titleKey: 'activity.todo.type.ReceiptToRetrieve.title', whyKey: 'activity.todo.type.ReceiptToRetrieve.why' },
+  ReceiptToCheck: { titleKey: 'activity.todo.type.ReceiptToCheck.title', whyKey: 'activity.todo.type.ReceiptToCheck.why' },
+  IstatToCheck: { titleKey: 'activity.todo.type.IstatToCheck.title', whyKey: 'activity.todo.type.IstatToCheck.why' },
   MessageToApprove: { titleKey: 'activity.todo.type.MessageToApprove.title', whyKey: 'activity.todo.type.MessageToApprove.why' },
   PublicationError: { titleKey: 'activity.todo.type.PublicationError.title', whyKey: 'activity.todo.type.PublicationError.why' },
   ListingChangedOutside: {
@@ -237,7 +239,7 @@ function describeWhy(activity: TodoActivity, ctx: TodoTextContext): string | nul
 export function describeTodo(activity: TodoActivity, ctx: TodoTextContext): TodoText {
   const urgency = urgencyOf(activity.urgency);
   return {
-    title: ctx.t(identityAwaitsGuest(activity) ? 'activity.todo.identityAwaitingGuest' : typeKeysOf(activity.activityType, ctx.exists).titleKey),
+    title: activity.flowName && activity.activityType === ROUTINE_TASK_TYPE ? ctx.t('agents.places.todoOf', { name: activity.flowName }) : ctx.t(identityAwaitsGuest(activity) ? 'activity.todo.identityAwaitingGuest' : typeKeysOf(activity.activityType, ctx.exists).titleKey),
     object: describeObject(activity, ctx),
     why: describeWhy(activity, ctx),
     deadline: describeDeadline(activity.dueAt, ctx),

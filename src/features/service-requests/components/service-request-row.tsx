@@ -7,6 +7,7 @@ import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
+import { CleaningOrigin } from '@/features/agents/places/cleaning-flow';
 import { requestTitle, requestWhen } from '@/features/supplier/requests/request-model';
 import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
@@ -114,12 +115,13 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
                     {stayWhen.day ? ` · ${[stayWhen.day, stayWhen.time && request.scheduledStart ? formatRomeDateTime(request.scheduledStart, i18n.language, { hour: '2-digit', minute: '2-digit' }) : null].filter(Boolean).join(', ')}` : null}
                   </span>
                   <span className="block break-words text-[0.8125rem] text-foreground/70">
-                    {[supplier, stayWhen.minutes ? formatWorkDuration(stayWhen.minutes, t) : null, closed ? closing : stayWhen.day ? null : t('serviceRequest.list.noTime'), automated ? t('workQueue.fromRoutine') : null].filter(Boolean).join(' · ')}
+                    {[supplier, stayWhen.minutes ? formatWorkDuration(stayWhen.minutes, t) : null, closed ? closing : stayWhen.day ? null : t('serviceRequest.list.noTime')].filter(Boolean).join(' · ')}
+                    {automated ? <> · <CleaningOrigin>{t('workQueue.fromRoutine')}</CleaningOrigin></> : null}
                   </span>
                 </>
               ) : null}
               {automated && !inStay && <span className="mb-1 text-xs font-medium text-muted-foreground" data-testid="automatic-cleaning">
-                {t('booking.automaticCleaning')}
+                <CleaningOrigin>{t('booking.automaticCleaning')}</CleaningOrigin>
               </span>}
               {inStay ? null : <span className="block break-words">
                 <span className="font-semibold group-hover/open:underline">{requestTitle(request, t)}</span>

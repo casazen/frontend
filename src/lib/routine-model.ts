@@ -12,6 +12,7 @@ import type {
   RoutineEventType,
   RoutineExecutionActionResult,
   RoutineExecutionResult,
+  RoutineSimulationResult,
   StayChangeKind,
 } from '@/types';
 
@@ -523,6 +524,13 @@ export function simulationCodeKey(code: string | null | undefined): string | und
  * (the rules of a request to a supplier: a supplier that is suspended, one that does not cover the comune…) says what always happens then: nothing was created, and the stay is left with the item «Pulizia
  * da richiedere» in the list of what is to do. Never a raw code.
  */
+export function simulationVerdictKey(result: RoutineSimulationResult): string {
+  if (result.code) return simulationCodeKey(result.code) ?? 'routines.flow.invalid';
+  if (!result.conditionsMatched) return 'routines.flow.unmatched';
+  if (!result.wouldExecute) return 'routines.flow.skipped';
+  return result.actions.some(action => action.wouldBlock) ? 'routines.flow.matchedWithIssues' : 'routines.flow.matched';
+}
+
 export function actionReasonKey(action: Pick<RoutineExecutionActionResult, 'type' | 'outcome' | 'code'>): string | undefined {
   const known = executionCodeKey(action.code);
   if (known) return known;

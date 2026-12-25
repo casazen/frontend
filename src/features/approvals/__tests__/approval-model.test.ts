@@ -80,6 +80,7 @@ describe('approval model (NF-68)', () => {
     expect(approvalTypeLabel('Routine', t())).toBe('Routine');
     expect(approvalTypeLabel('AiText', t())).toBe('Testo AI');
     expect(approvalTypeLabel('ReviewReply', t())).toBe('Risposta a una recensione');
+    expect(approvalTypeLabel('AgentAction', t())).toBe('Passo di un flusso');
     expect(approvalTypeLabel('SomethingNew', t())).toBe('Altro');
   });
 

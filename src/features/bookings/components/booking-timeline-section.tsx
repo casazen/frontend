@@ -1,3 +1,4 @@
+import { useBookingAgentEvents } from '@/features/agents/places/use-booking-agent-events';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import type { Booking } from '@/types';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -29,6 +30,7 @@ export function BookingTimelineSection({ booking, timeline, currency, canOpenInt
   const readTax = useCommercialModule('compliance') && hasPermission('short-rent', 'payment.read');
   const tax = useStayTouristTax(booking.id, readTax);
   const now = useNowDate();
+  const byAgents = useBookingAgentEvents(booking.id);
   const { data, isError, error, refetch } = timeline;
 
   if (isError) {
@@ -47,6 +49,11 @@ export function BookingTimelineSection({ booking, timeline, currency, canOpenInt
     const time = entry.at ? Date.parse(entry.at) : Infinity;
     const index = events.findIndex((event) => event.at && Date.parse(event.at) > time);
     events.splice(index < 0 ? events.length : index, 0, entry);
+  }
+  for (const event of byAgents) {
+    const time = Date.parse(event.at ?? '');
+    const index = events.findIndex((other) => other.at && Date.parse(other.at) > time);
+    events.splice(index < 0 ? events.length : index, 0, event);
   }
   const newestFirst = [...events].reverse();
   const latest = newestFirst.filter((event) => event.at && Date.parse(event.at) <= now.getTime());

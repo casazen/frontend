@@ -24,7 +24,7 @@ const LAZY_ROUTE_COMPONENTS: Record<string, LazyExoticComponent<ComponentType>> 
 );
 
 export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
   const params = new URLSearchParams(search);
   const agencyDetail = params.get('from') === 'agency-settings' || (entry.path === '/app/account/settings' && ['category', 'section', 'option'].some(key => params.has(key)));
   const user = useCommercialProfile();
@@ -35,7 +35,7 @@ export function ManifestRoute({ entry }: { entry: RouteManifestEntry }) {
   const canonical = flags.unifiedNavigation && canManageSettings(hasPermission)
     ? canonicalSettingsPath(pathname, search, contexts.map((context) => context.contextKey))
     : null;
-  if (canonical) return <Navigate to={canonical} replace />;
+  if (canonical) return <Navigate to={canonical} state={state as unknown} replace />;
   if (!commercialRouteAllowed(user, pathname)) {
     const billingPath = !hasAccountBillingPage(contexts) && isBillingContext(entry.context)
       ? billingPagePath(entry.context)

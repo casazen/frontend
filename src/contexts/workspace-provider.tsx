@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { contextsApi, type ContextBootstrapDto } from '@/api/contexts';
 import { AREA_ORDER } from '@/config/areas';
 import { getDefaultRoute, type AppContextKey } from '@/config/route-manifest';
+import { AGENTS_WRITE_PERMISSION } from '@/features/agents/agents-paths';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { getDemoUser, isDemoMode } from '@/config/demo.config';
 import { useAuth } from '@/hooks/use-auth';
@@ -141,8 +142,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
       if (isDemoMode) {
         const derived = deriveContextsFromRoles(authUser);
+        // The tour only reads, except for the agents: a job can be tried from the words to the result, and what changes stays in the page.
         const fallback = isGuidedDemo() ? derived.map((context) => ({
-          ...context, permissions: context.permissions.filter((permission) => permission.endsWith('.read')),
+          ...context, permissions: context.permissions.filter((permission) => permission.endsWith('.read') || permission === AGENTS_WRITE_PERMISSION),
         })) : derived;
         if (!mounted) return;
         setContexts(fallback);

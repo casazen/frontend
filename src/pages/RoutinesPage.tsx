@@ -1,10 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, Clock, FlaskConical, Pencil, Plus, Repeat, Trash2 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListRowActions } from '@/components/shared/list-view/list-row-actions';
-import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
@@ -12,195 +10,33 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { RoutineEditor } from '@/components/routines/RoutineEditor';
-import { RoutineSimulation } from '@/components/routines/RoutineSimulation';
+import { useRoutineDesk } from '@/components/routines/use-routine-desk';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { HostAutomationList } from '@/features/automation/host-automation-list';
-import { RoutineLibrary } from '@/components/routines/RoutineLibrary';
-import { BulkCleaningDialog } from '@/features/properties/components/bulk-cleaning-dialog';
 import { getHttpStatus } from '@/lib/api-errors';
 import { routineTrigger } from '@/lib/routine-trigger';
-import { describeRoutineError } from '@/lib/routine-errors';
-import { formatRomeDateTime } from '@/lib/stay-dates';
-import {
-  ACTION_OUTCOME_KEYS,
-  actionLabelKey,
-  actionReasonKey,
-  executionCodeKey,
-  executionHeadline,
-  parseActions,
-  parseExecutionResult,
-  parseEventConfig,
-  toAvailability,
-  unavailableActionTypes,
-  utcInstant,
-  type ActionAvailability,
-} from '@/lib/routine-model';
-import {
-  useCreateRoutine,
-  useDeleteRoutine,
-  useRoutineActions,
-  useRoutineExecutions,
-  useRoutineIdsBeingWritten,
-  useRoutines,
-  useSetRoutineActive,
-  useSetRoutineTestMode,
-  useUpdateRoutine,
-} from '@/queries/routines';
-import type { CreateRoutineDto, Routine, RoutineAction, RoutineExecution, RoutineLibraryTemplate, UpdateRoutineDto } from '@/types';
-
-interface LiveConfirmation {
-  name: string;
-  trigger: string;
-  objective?: string | null;
-  actions: RoutineAction[];
-  commit: () => Promise<unknown>;
-}
+import { actionLabelKey, parseActions, parseEventConfig, unavailableActionTypes, type ActionAvailability } from '@/lib/routine-model';
+import { useRoutineIdsBeingWritten, useRoutines } from '@/queries/routines';
+import type { Routine } from '@/types';
 
 type RoutineFilter = 'all' | 'active' | 'test' | 'inactive';
-
-const EXECUTIONS_PAGE_SIZE = 50;
 
 export function RoutinesPage() {
   const { t } = useTranslation();
   const { data: routines, isLoading, isError, error, refetch } = useRoutines();
-  const catalog = useRoutineActions();
-  const availability = useMemo(() => toAvailability(catalog.data), [catalog.data]);
-  const createRoutine = useCreateRoutine();
   const { flags } = useFeatureFlags();
-  const updateRoutine = useUpdateRoutine();
-  const deleteRoutine = useDeleteRoutine();
-  const setActive = useSetRoutineActive();
-  const setTestMode = useSetRoutineTestMode();
-
-  const location = useLocation();
-  const [params, setParams] = useSearchParams();
-  const view = params.get('view');
-  const libraryOpen = view === 'library';
-  const [editorOpen, setEditorOpen] = useState(view === 'create');
-  const [entry, setEntry] = useState({ key: location.key, view });
-  const [template, setTemplate] = useState<RoutineLibraryTemplate>();
-  const [simulation, setSimulation] = useState<Routine>();
-  const setLibraryOpen = (open: boolean) => setParams(current => {
-    const next = new URLSearchParams(current);
-    if (open) next.set('view', 'library');
-    else next.delete('view');
-    return next;
-  }, { replace: true });
-  const [cleanersOpen, setCleanersOpen] = useState(false);
-  const [logRoutineId, setLogRoutineId] = useState<string | undefined>();
-  const [selectedRoutine, setSelectedRoutine] = useState<Routine | undefined>();
-  const [routineToDelete, setRoutineToDelete] = useState<Routine | undefined>();
-  const [liveChange, setLiveChange] = useState<LiveConfirmation>();
-  const [liveError, setLiveError] = useState<string>();
-  const [livePending, setLivePending] = useState(false);
-  const liveRequest = useRef<Promise<void> | null>(null);
   const [filter, setFilter] = useState<RoutineFilter>('all');
-  const objective = (location.state as { agentObjective?: unknown } | null)?.agentObjective;
-  if (entry.key !== location.key) {
-    setEntry({ key: location.key, view });
-    if (view === 'create' || view === 'library' || entry.view === 'create') {
-      setEditorOpen(view === 'create');
-      setSelectedRoutine(undefined);
-      setTemplate(undefined);
-    }
-  }
-
-  // A card waits while ANY write on its routine is on its way, whichever write and however many are in flight on other cards at the same time (the hooks above follow only
-  // their last call, so the ids come from the mutation cache): a second click on another button of the same card would answer for a routine that is about to change.
-  const busyIds = useRoutineIdsBeingWritten();
-
-  const handleCreate = () => {
-    createRoutine.reset();
-    setTemplate(undefined);
-    setSelectedRoutine(undefined);
-    setEditorOpen(true);
-  };
-
-  const handleEdit = (routine: Routine) => {
-    updateRoutine.reset();
-    setTemplate(undefined);
-    setSelectedRoutine(routine);
-    setEditorOpen(true);
-  };
-
-  function reviewLive(change: LiveConfirmation) {
-    setLiveError(undefined);
-    setLiveChange(change);
-  }
-
-  function confirmLive() {
-    if (!liveChange) return Promise.resolve();
-    if (liveRequest.current) return liveRequest.current;
-    setLivePending(true);
-    setLiveError(undefined);
-    const request = liveChange.commit().then(() => undefined).catch(error => {
-      setLiveError(describeRoutineError(error, t) ?? t('routines.updateError'));
-      throw error;
-    }).finally(() => {
-      liveRequest.current = null;
-      setLivePending(false);
-    });
-    liveRequest.current = request;
-    return request;
-  }
-
-  async function saveRoutine(dto: CreateRoutineDto | UpdateRoutineDto) {
-    if (selectedRoutine) {
-      await updateRoutine.mutateAsync({ id: selectedRoutine.id, dto });
-    } else {
-      const saved = await createRoutine.mutateAsync(dto as CreateRoutineDto);
-      setFilter(saved.active ? (saved.testMode ? 'test' : 'active') : 'inactive');
-    }
-    setEditorOpen(false);
-  }
-
-  function handleSave(dto: CreateRoutineDto | UpdateRoutineDto) {
-    if (dto.active && !dto.testMode && !(selectedRoutine?.active && !selectedRoutine.testMode) && dto.eventType) {
-      reviewLive({
-        name: dto.name ?? selectedRoutine?.name ?? '',
-        trigger: routineTrigger(t, dto.eventType, dto.eventConfig),
-        objective: dto.agentObjective,
-        actions: dto.actions ?? [],
-        commit: () => saveRoutine(dto),
-      });
-    } else void saveRoutine(dto).catch(() => undefined);
-  }
-
-  const handleConfirmDelete = async () => {
-    if (routineToDelete) await deleteRoutine.mutateAsync(routineToDelete.id);
-  };
-
-  function changeMode(routine: Routine, field: 'active' | 'testMode') {
-    const active = field === 'active' ? !routine.active : routine.active;
-    const testMode = field === 'testMode' ? !routine.testMode : routine.testMode;
-    const commit = () => field === 'active'
-      ? setActive.mutateAsync({ id: routine.id, active })
-      : setTestMode.mutateAsync({ id: routine.id, testMode });
-    if (active && !testMode) {
-      reviewLive({
-        name: routine.name,
-        objective: routine.agentObjective,
-        trigger: routineTrigger(t, routine.eventType, parseEventConfig(routine.eventConfig)),
-        actions: parseActions(routine.actionsJson),
-        commit,
-      });
-    } else void commit().catch(() => undefined);
-  }
-
-  function configureTemplate(value: RoutineLibraryTemplate) {
-    createRoutine.reset();
-    setSelectedRoutine(undefined);
-    setTemplate(value);
-    setLibraryOpen(false);
-    setEditorOpen(true);
-  }
-
   const notAvailable = isError && getHttpStatus(error) === 404;
   const list = isLoading || isError ? undefined : routines;
+  const desk = useRoutineDesk({
+    libraryReady: Boolean(list),
+    onCreated: (saved) => setFilter(saved.active ? (saved.testMode ? 'test' : 'active') : 'inactive'),
+  });
+  // A card waits while ANY write on its routine is on its way, whichever write and however many are in flight on other cards at the same time (the mutation hooks follow only
+  // their last call, so the ids come from the mutation cache): a second click on another button of the same card would answer for a routine that is about to change.
+  const busyIds = useRoutineIdsBeingWritten();
 
   const activeRoutines = list?.filter((r) => r.active && !r.testMode) ?? [];
   const testRoutines = list?.filter((r) => r.active && r.testMode) ?? [];
@@ -215,8 +51,8 @@ export function RoutinesPage() {
         mobilePrimary="none"
         description={t('routines.description')}
         crumbs="auto"
-        primary={list ? { label: t('routines.flow.models'), icon: BookOpen, onClick: () => setLibraryOpen(true), testId: 'open-library-button' } : undefined}
-        action={list && <Button variant="outline" onClick={handleCreate} data-testid="create-routine-button"><Plus aria-hidden="true" />{t('routines.create')}</Button>}
+        primary={list ? { label: t('routines.flow.models'), icon: BookOpen, onClick: desk.openLibrary, testId: 'open-library-button' } : undefined}
+        action={list && <Button variant="outline" onClick={desk.create} data-testid="create-routine-button"><Plus aria-hidden="true" />{t('routines.create')}</Button>}
       />
 
       {isLoading && (
@@ -278,14 +114,14 @@ export function RoutinesPage() {
                 <RoutineCard
                   key={routine.id}
                   routine={routine}
-                  availability={availability}
+                  availability={desk.availability}
                   busy={busyIds.has(routine.id)}
-                  onEdit={handleEdit}
-                  onSimulate={setSimulation}
-                  onDelete={setRoutineToDelete}
-                  onToggleActive={routine => changeMode(routine, 'active')}
-                  onToggleTestMode={routine => changeMode(routine, 'testMode')}
-                  onShowLog={(target) => setLogRoutineId(target.id)}
+                  onEdit={desk.edit}
+                  onSimulate={desk.simulate}
+                  onDelete={desk.remove}
+                  onToggleActive={routine => desk.changeMode(routine, { active: !routine.active })}
+                  onToggleTestMode={routine => desk.changeMode(routine, { testMode: !routine.testMode })}
+                  onShowLog={desk.showLog}
                 />
               ))}
             </div>
@@ -293,100 +129,9 @@ export function RoutinesPage() {
         </div>
       )}
 
-      <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{selectedRoutine ? t('routines.editTitle') : template ? t('routines.flow.configure') : t('routines.createTitle')}</DialogTitle>
-            <DialogDescription>{t(template ? 'routines.flow.savedPaused' : 'routines.editorDescription')}</DialogDescription>
-          </DialogHeader>
-          {(selectedRoutine ? updateRoutine.isError : createRoutine.isError) && <p role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">
-            {describeRoutineError(selectedRoutine ? updateRoutine.error : createRoutine.error, t) ?? t('routines.createError')}
-          </p>}
-          <RoutineEditor
-            routine={selectedRoutine}
-            template={template}
-            initialObjective={view === 'create' && typeof objective === 'string' ? objective.slice(0, 500) : undefined}
-            availability={availability}
-            onSave={handleSave}
-            onCancel={() => setEditorOpen(false)}
-            isSaving={createRoutine.isPending || updateRoutine.isPending}
-          />
-        </DialogContent>
-      </Dialog>
+      {desk.dialogs}
 
       {flags.dashboardTodayCards ? <HostAutomationList /> : null}
-
-      <Dialog open={Boolean(list) && libraryOpen} onOpenChange={setLibraryOpen}>
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{t('routines.library.title')}</DialogTitle>
-            <DialogDescription>{t('routines.library.description')}</DialogDescription>
-          </DialogHeader>
-          <RoutineLibrary
-            suggested={params.get('preset')}
-            availability={availability}
-            onConfigure={configureTemplate}
-            onSetupCleaners={() => setCleanersOpen(true)}
-          />
-        </DialogContent>
-      </Dialog>
-
-      <BulkCleaningDialog open={cleanersOpen} onOpenChange={setCleanersOpen} routineLink={false} />
-
-      <Dialog open={Boolean(simulation)} onOpenChange={open => { if (!open) setSimulation(undefined); }}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{t('routines.flow.simulateName', { name: simulation?.name })}</DialogTitle>
-            <DialogDescription>{t('routines.flow.simulateHint')}</DialogDescription>
-          </DialogHeader>
-          {simulation && <RoutineSimulation key={simulation.id} routineId={simulation.id} />}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={logRoutineId !== undefined} onOpenChange={(open) => !open && setLogRoutineId(undefined)}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{t('routines.executionLog')}</DialogTitle>
-            <DialogDescription className="sr-only">{t('routines.log.description')}</DialogDescription>
-          </DialogHeader>
-          <ExecutionLog routineId={logRoutineId} />
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmationDialog
-        open={Boolean(liveChange)}
-        onOpenChange={open => { if (!open && !liveRequest.current) setLiveChange(undefined); }}
-        title={t('routines.flow.confirmTitle')}
-        description={t('routines.flow.confirmDescription', { name: liveChange?.name })}
-        confirmLabel={t('routines.flow.confirmLive')}
-        isLoading={livePending}
-        onConfirm={confirmLive}
-      >
-        {liveChange && <div className="space-y-3 rounded-lg bg-muted/60 p-3 text-sm">
-          <div><p className="text-muted-foreground">{t('routines.flow.when')}</p><p>{liveChange.trigger}</p></div>
-          {liveChange.objective && <div><p className="text-muted-foreground">{t('aiSettings.objective')}</p><p className="break-words">{liveChange.objective}</p></div>}
-          <div><p className="text-muted-foreground">{t('routines.flow.what')}</p>
-            <ol className="list-inside list-decimal space-y-1">
-              {liveChange.actions.map((action, index) => <li key={index}>{t(actionLabelKey(action.type) ?? 'routines.log.unknownAction')}
-                {[action.config?.text, action.config?.tag, action.config?.aiCondition].filter(value => typeof value === 'string' && value).map((value, position) => <span key={position} className="ml-1 break-words text-muted-foreground">· {String(value)}</span>)}
-              </li>)}
-            </ol>
-          </div>
-          {liveError && <p role="alert" className="text-destructive">{liveError}</p>}
-        </div>}
-      </ConfirmationDialog>
-
-      <ConfirmationDialog
-        open={routineToDelete !== undefined}
-        onOpenChange={(open) => !open && setRoutineToDelete(undefined)}
-        title={t('routines.deleteTitle')}
-        description={t('routines.deleteConfirm', { name: routineToDelete?.name ?? '' })}
-        confirmLabel={t('routines.delete')}
-        variant="destructive"
-        consequences={[t('routines.deleteLogGoes')]}
-        isLoading={deleteRoutine.isPending}
-        onConfirm={handleConfirmDelete}
-      />
     </div>
   );
 }
@@ -462,91 +207,5 @@ function RoutineCard({ routine, availability, busy, onEdit, onSimulate, onDelete
           />
       </div>
     </article>
-  );
-}
-
-function ExecutionLog({ routineId }: { routineId: string | undefined }) {
-  const { t, i18n } = useTranslation();
-  const { data: executions, isLoading, isError } = useRoutineExecutions(routineId);
-
-  if (isLoading) {
-    return (
-      <div className="space-y-2" role="status">
-        <Skeleton className="h-16" />
-        <Skeleton className="h-16" />
-        <span className="sr-only">{t('routines.loading')}</span>
-      </div>
-    );
-  }
-  if (isError) {
-    return <p className="py-4 text-center text-sm text-destructive">{t('routines.log.loadError')}</p>;
-  }
-  if (!executions || executions.length === 0) {
-    return <p className="py-4 text-center text-sm text-muted-foreground">{t('routines.noExecutions')}</p>;
-  }
-
-  const when = (instant: string) =>
-    formatRomeDateTime(utcInstant(instant), i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-  return (
-    <div className="space-y-2">
-      {executions.length >= EXECUTIONS_PAGE_SIZE && <p className="text-xs text-muted-foreground">{t('routines.log.latest', { max: EXECUTIONS_PAGE_SIZE })}</p>}
-      {executions.map((execution) => (
-        <ExecutionRow key={execution.id} execution={execution} when={when} />
-      ))}
-    </div>
-  );
-}
-
-function ExecutionRow({ execution, when }: { execution: RoutineExecution; when: (instant: string) => string }) {
-  const { t } = useTranslation();
-  const result = parseExecutionResult(execution.resultJson);
-  const headline = executionHeadline(execution.outcome, result.actions);
-  const codeKey = executionCodeKey(result.code);
-
-  return (
-    <Card data-testid={`execution-${execution.id}`}>
-      <CardContent className="space-y-2 pt-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-sm font-medium">{when(execution.startedAt)}</p>
-            {execution.completedAt && (
-              <p className="text-xs text-muted-foreground">
-                {t('routines.completed')}: {when(execution.completedAt)}
-              </p>
-            )}
-            {execution.outcome === 'Waiting' && execution.resumeAt && (
-              <p className="text-xs text-muted-foreground">{t('routines.log.resumesAt', { when: when(execution.resumeAt) })}</p>
-            )}
-          </div>
-          <Badge
-            variant={headline.tone === 'success' ? 'success' : headline.tone === 'danger' ? 'destructive' : 'secondary'}
-            data-testid={`execution-outcome-${execution.id}`}
-            data-tone={headline.tone}
-          >
-            {t(headline.labelKey)}
-          </Badge>
-        </div>
-
-        {result.actions.length > 0 && (
-          <ul className="space-y-1 text-sm" data-testid={`execution-actions-${execution.id}`}>
-            {result.actions.map((action) => {
-              const reasonKey = actionReasonKey(action);
-              const nameKey = actionLabelKey(action.type);
-              return (
-                <li key={action.index} className="text-muted-foreground">
-                  <span className="text-foreground">{nameKey ? t(nameKey) : t('routines.log.unknownAction')}</span>
-                  {': '}
-                  {t(ACTION_OUTCOME_KEYS[action.outcome])}
-                  {reasonKey ? ` - ${t(reasonKey)}` : ''}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {codeKey && <p className="text-sm text-muted-foreground">{t(codeKey)}</p>}
-      </CardContent>
-    </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CalendarCheck, MessageCircleQuestion, PenLine, RefreshCw, Sparkles } from 'lucide-react';
@@ -15,6 +15,10 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { automationIntent, canBeHandedOver, isWithoutAi, TURN_LENGTH, type AutomationKind } from '@/features/automation/automation-model';
 import { useAutomationStore } from '@/features/automation/automation-store';
 import { isOffered, ROUTINES_PATH, useAutomationOffers } from '@/features/automation/use-automation-offers';
+import { AGENTS_PATH } from '@/features/agents/agents-paths';
+import { useStartRequest } from '@/features/agents/builder/use-builder';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
+import { getProblemMessage } from '@/lib/api-errors';
 import { asksForIncompleteArrivals } from './arrivals-capability';
 import type { AskRequest } from './ask-context';
 import type { DraftGates } from './draft-kinds';
@@ -41,6 +45,7 @@ type View =
   | { kind: 'thinking' }
   | { kind: 'arrivals' }
   | { kind: 'automations'; kinds: AutomationKind[]; text: string }
+  | { kind: 'builder' }
   | { kind: 'topic'; topic: AskTopic; propertyId: string | null; autoDraft: boolean }
   | { kind: 'answer'; answer: AskAnswer };
 
@@ -53,6 +58,10 @@ const EXAMPLES = [
 // What the server accepts for a search.
 const QUESTION_LENGTH = 200;
 
+const CREATES_ROUTINE = [ROUTINES_PATH, AGENTS_PATH];
+
+const AskBuilder = lazy(() => import('@/features/agents/builder/ask-builder'));
+
 const PROPOSED: readonly AutomationKind[] = ['cleaning', 'replies', 'balances'];
 
 function AutomationButton({ kind, hint, onClick }: { kind: AutomationKind; hint?: string; onClick: () => void }) {
@@ -64,6 +73,19 @@ function AutomationButton({ kind, hint, onClick }: { kind: AutomationKind; hint?
       <span className="min-w-0">
         <span className="block font-semibold">{t(`automation.kind.${kind}.title`)}</span>
         <span className="block text-sm font-normal text-muted-foreground">{hint ?? t(`automation.kind.${kind}.hint`)}</span>
+      </span>
+    </Button>
+  );
+}
+
+function HandOverButton({ hint, onClick }: { hint: string; onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Button type="button" variant="outline" className="h-auto min-h-14 w-full justify-start whitespace-normal py-2 text-left" onClick={onClick} data-testid="ask-hand-over-words">
+      <PenLine aria-hidden="true" className="size-5 shrink-0 text-(--ametista-700)" />
+      <span className="min-w-0">
+        <span className="block font-semibold">{t('agents.handOver')}</span>
+        <span className="block text-sm font-normal text-muted-foreground">{hint}</span>
       </span>
     </Button>
   );
@@ -106,6 +128,9 @@ export default function AskPanel({
   // The sentence is handed over as it is to the conversation of «Crea la tua routine», which asks and answers there.
   const talks = automates && flags.routineProposals && Boolean(offers.custom);
   const openAutomation = useAutomationStore((state) => state.open);
+  const { builder } = useAgentsOn();
+  const startRequest = useStartRequest();
+  const place = { ...(propertyId ? { propertyId } : {}), ...(bookingId ? { bookingId } : {}) };
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const sourceChosen = () => {
@@ -116,16 +141,32 @@ export default function AskPanel({
     sourceChosen();
     openAutomation({ kind, text, propertyId: propertyId ?? undefined });
   };
+  const handOverInWords = async (text: string) => {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    setView({ kind: 'thinking' });
+    try {
+      await startRequest(text, place);
+      if (!controller.signal.aborted) setView({ kind: 'builder' });
+    } catch (error) {
+      if (!controller.signal.aborted) setView({ kind: 'answer', answer: { links: [], message: getProblemMessage(error, t) ?? t('agents.builder.error') } });
+    }
+  };
   const chooseAutomation = (named: AutomationKind[], text: string) => {
     const open = named.filter((kind) => offers[kind]);
-    if (named.length === 0) handOver(undefined);
+    // The ready-made jobs keep their panel; whatever has none is a flow to build from the words.
+    if (builder && !open.some((kind) => kind !== 'custom')) {
+      if (named.length === 0) setView({ kind: 'builder' });
+      else void handOverInWords(text);
+    } else if (named.length === 0) handOver(undefined);
     else if (open.length === 0) setView({ kind: 'answer', answer: { links: [], message: t('ask.accessUnavailable') } });
     else if (named.length === 1) handOver(offers[open[0]] === 'active' ? undefined : open[0], text);
     else setView({ kind: 'automations', kinds: open.filter((kind) => kind !== 'custom'), text });
   };
   const ask = async (value: string) => {
     pending.current?.abort();
-    const wanted = automates ? automationIntent(value, talks) : null;
+    const wanted = automates || builder ? automationIntent(value, talks || builder) : null;
     if (wanted) {
       chooseAutomation(wanted, value.trim());
       return;
@@ -146,7 +187,7 @@ export default function AskPanel({
       } else if (next.direct && next.links.length === 1) {
         const { to, state } = next.links[0];
         // A routine to create is prepared here, in the same panel as everywhere else; the library stays a page.
-        if (automates && canBeHandedOver(value) && to.startsWith(`${ROUTINES_PATH}?`) && (to.includes('view=create') || to.includes('preset='))) {
+        if ((automates || builder) && canBeHandedOver(value) && CREATES_ROUTINE.some((path) => to.startsWith(`${path}?`)) && (to.includes('view=create') || to.includes('preset='))) {
           const named = automationIntent(`automatizza ${value}`) ?? [];
           chooseAutomation(named.length > 0 ? named : ['custom'], value.trim());
           return;
@@ -210,7 +251,13 @@ export default function AskPanel({
             {isDemoMode && <> · {t('ask.demo')}</>}
           </DialogDescription>
         </DialogHeader>
+        {view.kind === 'builder' && (
+          <Suspense fallback={<p role="status" className="text-sm font-medium">{t('ask.resolving')}</p>}>
+            <AskBuilder context={place} onBack={() => setView({ kind: 'idle' })} onClose={sourceChosen} />
+          </Suspense>
+        )}
         <form
+          hidden={view.kind === 'builder'}
           className="space-y-2"
           onSubmit={(event) => {
             event.preventDefault();
@@ -224,7 +271,7 @@ export default function AskPanel({
             <Input
               id={id}
               autoComplete="off"
-              maxLength={talks ? TURN_LENGTH : QUESTION_LENGTH}
+              maxLength={talks || builder ? TURN_LENGTH : QUESTION_LENGTH}
               value={term}
               onChange={(event) => setTerm(event.target.value)}
               placeholder={t(talks ? 'automation.ask.talk' : automates ? 'automation.ask.placeholder' : 'ask.placeholder')}
@@ -242,7 +289,9 @@ export default function AskPanel({
           <div className="space-y-2" aria-live="polite" data-testid="ask-automations">
             <p className="font-medium">{t('automation.ask.which')}</p>
             {view.kinds.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(offers[kind] === 'active' ? undefined : kind)} />)}
-            {offers.custom && <AutomationButton kind="custom" hint={t('automation.ask.yours')} onClick={() => handOver('custom', view.text)} />}
+            {builder
+              ? <HandOverButton hint={t('automation.ask.yours')} onClick={() => void handOverInWords(view.text)} />
+              : offers.custom && <AutomationButton kind="custom" hint={t('automation.ask.yours')} onClick={() => handOver('custom', view.text)} />}
           </div>
         )}
 
@@ -316,12 +365,14 @@ export default function AskPanel({
                 {t('ask.question')}
               </Button>
             )}
-            {view.kind === 'idle' && automates && proposals.length > 0 && (
+            {view.kind === 'idle' && ((automates && proposals.length > 0) || builder) && (
               <section className="space-y-2 pt-2" data-testid="ask-hand-over">
                 <h3 className="text-sm font-semibold">{t('automation.ask.section')}</h3>
-                {proposals.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(kind)} />)}
+                {automates && proposals.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(kind)} />)}
+                {builder && <HandOverButton hint={t('agents.builder.ownWords')} onClick={() => setView({ kind: 'builder' })} />}
               </section>
             )}
+            {view.kind === 'answer' && builder && term.trim() && <HandOverButton hint={t('automation.ask.yours')} onClick={() => void handOverInWords(term.trim())} />}
             {examples.map((example) => (
               <Button
                 key={example.topic}

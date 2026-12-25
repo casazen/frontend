@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AGENTS_SETTINGS_PATH } from '@/features/agents/agents-paths';
+import { CleaningFlowNote } from '@/features/agents/places/cleaning-flow';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import type { Property } from '@/types';
 import { SECTION_EDITORS, missingKey, type SectionState, type SheetSectionSlug } from './property-sheet-model';
 
@@ -11,7 +14,8 @@ import { SECTION_EDITORS, missingKey, type SectionState, type SheetSectionSlug }
  */
 export function SheetEditorSection({ property, section, state }: { property: Property; section: SheetSectionSlug; state: SectionState }) {
   const { t } = useTranslation();
-  const editor = SECTION_EDITORS[section]?.(property.id);
+  const inAgents = useAgentsOn().on && section === 'messages';
+  const editor = inAgents ? AGENTS_SETTINGS_PATH : SECTION_EDITORS[section]?.(property.id);
   const key = section.replace(/-/g, '_');
 
   return (
@@ -32,10 +36,11 @@ export function SheetEditorSection({ property, section, state }: { property: Pro
       )}
       {state.status === 'NotIncluded' && <p className="text-sm text-muted-foreground">{t('propertySheet.notIncludedHelp')}</p>}
       {state.count !== null && <p className="text-sm">{t('propertySheet.count', { count: state.count })}</p>}
+      {section === 'cleaning' ? <CleaningFlowNote>{null}</CleaningFlowNote> : null}
       {editor && state.status !== 'NotIncluded' && (
         <Button asChild variant="outline">
           <Link to={editor}>
-            {t('propertySheet.openEditor')}
+            {t(inAgents ? 'agents.places.editInAgents' : 'propertySheet.openEditor')}
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </Button>

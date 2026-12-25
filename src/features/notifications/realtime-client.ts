@@ -1,6 +1,7 @@
 import { currentDemoWorkspace } from '@/lib/demo-workspace';
 import { apiConfig } from '@/config/api.config';
 import { ALERT_URGENCIES, type AlertUrgency, type PendingAlert } from '@/types/alert';
+import { AGENT_HUB_METHODS, parseAgentEvent, type AgentRealtimeEvent } from './agent-events';
 
 export interface NotificationsChange {
   unreadCount: number;
@@ -31,6 +32,7 @@ export interface RealtimeClient {
   onState(listener: (state: RealtimeState) => void): () => void;
   onChange(listener: (change: NotificationsChange) => void): () => void;
   onAlert(listener: (alert: PendingAlert) => void): () => void;
+  onAgentEvent(listener: (event: AgentRealtimeEvent) => void): () => void;
 }
 
 export const HUB_PATH = '/hubs/notifications';
@@ -131,6 +133,7 @@ export function createRealtimeClient(factory: HubConnectionFactory, timers: Time
   const stateListeners = new Set<(state: RealtimeState) => void>();
   const changeListeners = new Set<(change: NotificationsChange) => void>();
   const alertListeners = new Set<(alert: PendingAlert) => void>();
+  const agentListeners = new Set<(event: AgentRealtimeEvent) => void>();
 
   const setState = (next: RealtimeState) => {
     if (state === next) return;
@@ -166,6 +169,12 @@ export function createRealtimeClient(factory: HubConnectionFactory, timers: Time
       const alert = parseAlert(payload);
       if (alert && run === generation) alertListeners.forEach((listener) => listener(alert));
     });
+    for (const method of AGENT_HUB_METHODS) {
+      hub.on(method, (payload) => {
+        const event = parseAgentEvent(method, payload);
+        if (event && run === generation) agentListeners.forEach((listener) => listener(event));
+      });
+    }
     hub.onreconnecting(() => {
       if (run === generation) setState('connecting');
     });
@@ -221,6 +230,10 @@ export function createRealtimeClient(factory: HubConnectionFactory, timers: Time
     onAlert(listener) {
       alertListeners.add(listener);
       return () => alertListeners.delete(listener);
+    },
+    onAgentEvent(listener) {
+      agentListeners.add(listener);
+      return () => agentListeners.delete(listener);
     },
   };
 }

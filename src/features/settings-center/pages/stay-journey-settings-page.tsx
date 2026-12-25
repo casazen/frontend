@@ -8,6 +8,8 @@ import { SettingsCard } from '@/components/shared/settings-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { AGENTS_SETTINGS_PATH } from '@/features/agents/agents-paths';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { getProblemCode } from '@/lib/api-errors';
 import { useSaveStayJourneySettings, useStayJourneySettings } from '@/queries/use-stay-journey';
 import type { StayGuestReminders, StayJourneySettings, StayStepKey } from '@/types/stay-journey.types';
@@ -28,6 +30,7 @@ export function StayJourneySettingsPage() {
 const disabledOf = (settings: StayJourneySettings) => settings.steps.filter((step) => !step.enabled).map((step) => step.key);
 
 function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
+  const agents = useAgentsOn().on;
   const { t } = useTranslation();
   const save = useSaveStayJourneySettings();
   const [threshold, setThreshold] = useState(settings.blockedThresholdHours);
@@ -130,9 +133,9 @@ function StayJourneyForm({ settings }: { settings: StayJourneySettings }) {
         <p className="text-sm text-muted-foreground" data-testid="journey-reminders-help">{t('stayJourney.settings.remindersHelp')}</p>
         <p className="text-sm text-muted-foreground" data-testid="journey-reminders-links">
           <Trans
-            i18nKey="stayJourney.settings.remindersLinks"
+            i18nKey={agents ? 'agents.places.remindersLinks' : 'stayJourney.settings.remindersLinks'}
             components={{
-              templates: <Link to={`${SETTINGS_ROOT}/operations/routines`} className="font-medium text-primary-text underline-offset-4 hover:underline" />,
+              templates: <Link to={agents ? AGENTS_SETTINGS_PATH : `${SETTINGS_ROOT}/operations/routines`} className="font-medium text-primary-text underline-offset-4 hover:underline" />,
               notifications: <Link to={`${SETTINGS_ROOT}/me/notifications`} className="font-medium text-primary-text underline-offset-4 hover:underline" />,
             }}
           />

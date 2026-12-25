@@ -5,11 +5,11 @@ sezione: Affitti brevi
 ordine: 23
 riassunto: Le routine fanno da sole cose ripetitive (messaggi, pulizie, promemoria, richieste di recensione) e le puoi provare in simulazione prima di attivarle. «Ospiti e marketing» raccoglie le schede degli ospiti, i gruppi di ospiti e le campagne e-mail, con procedure guidate e l'aiuto dell'AI; su attivazione, lo studio dei contenuti mostra e-mail e post social come li vedrà l'ospite e li fa correggere a mano o con l'AI, e i post si possono pubblicare o programmare su Instagram, Facebook e LinkedIn. I moduli sono spenti di partenza e si attivano su richiesta.
 chi: [gestore, amministratore]
-dove: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM, tab Ospiti, Contatti, Gruppi, e Servizi › Marketing, tab Campagne, Modelli e Social) · Affitti brevi › Impostazioni › Marketing
-parole_chiave: [routine, automazioni, AI Agents, simulazione, modalità test, registro, CRM, ospiti e marketing, schede ospiti, profili ospiti, tag, schede doppie, duplicati, gruppi di ospiti, gruppo, pubblici, segmento, campagne, campagna e-mail, procedura guidata, idee dell'AI, anteprima, studio dei contenuti, anteprima e-mail, editor visivo, riscrivere con l'AI, versioni, ripristinare una versione, post social, Instagram, Facebook, LinkedIn, hashtag, pubblicare sui social, programmare un post, collegare gli account social, newsletter, marketing, impostazioni marketing, stile dei testi, voce, importare ospiti, file CSV, file Excel, consenso marketing, disiscrizione, e-mail non consegnate, segnalazione spam, risultati della campagna, modelli di e-mail, modelli, visite dal link, codice di accesso, pulizia al check-out, promemoria documenti]
-copre: [/app/short-rent/automations, /app/short-rent/settings/marketing, /app/short-rent/crm/guests, /app/short-rent/crm/guests/:id, /app/short-rent/crm/segments, /app/short-rent/crm/campaigns, /app/short-rent/crm/merge, /app/short-rent/crm/segments/:segmentId, /app/short-rent/crm/campaigns/:campaignId, /app/short-rent/crm/social, /app/short-rent/crm/social/meta-callback, /app/short-rent/crm/templates]
+dove: Affitti brevi › Impostazioni › Routine AI (quando è attivo, Impostazioni › Operatività e fornitori › Agenti AI) · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM, tab Ospiti, Contatti, Gruppi, e Servizi › Marketing, tab Campagne, Modelli e Social) · Affitti brevi › Impostazioni › Marketing
+parole_chiave: [routine, automazioni, AI Agents, agenti AI, flussi, incarichi, autonomia, credito AI, miglioramenti, prezzi, report, automatismi, siti collegati, sito della Regione, SPID, password dei siti, codice di accesso ai siti, simulazione, modalità test, registro, CRM, ospiti e marketing, schede ospiti, profili ospiti, tag, schede doppie, duplicati, gruppi di ospiti, gruppo, pubblici, segmento, campagne, campagna e-mail, procedura guidata, idee dell'AI, anteprima, studio dei contenuti, anteprima e-mail, editor visivo, riscrivere con l'AI, versioni, ripristinare una versione, post social, Instagram, Facebook, LinkedIn, hashtag, pubblicare sui social, programmare un post, collegare gli account social, newsletter, marketing, impostazioni marketing, stile dei testi, voce, importare ospiti, file CSV, file Excel, consenso marketing, disiscrizione, e-mail non consegnate, segnalazione spam, risultati della campagna, modelli di e-mail, modelli, visite dal link, codice di accesso, pulizia al check-out, promemoria documenti]
+copre: [/app/short-rent/automations, /app/short-rent/settings/agents, /app/short-rent/settings/agents/flows/:flowId, /app/short-rent/settings/agents/runs/:runId, /app/short-rent/settings/marketing, /app/short-rent/crm/guests, /app/short-rent/crm/guests/:id, /app/short-rent/crm/segments, /app/short-rent/crm/campaigns, /app/short-rent/crm/merge, /app/short-rent/crm/segments/:segmentId, /app/short-rent/crm/campaigns/:campaignId, /app/short-rent/crm/social, /app/short-rent/crm/social/meta-callback, /app/short-rent/crm/templates]
 stato: su-attivazione
-fonte_codice: [frontend/src/pages/RoutinesPage.tsx, frontend/src/components/routines/RoutineEditor.tsx, frontend/src/components/routines/RoutineLibrary.tsx, frontend/src/components/routines/RoutineSimulation.tsx, frontend/src/pages/crm/GuestList.tsx, frontend/src/pages/crm/GuestDetail.tsx, frontend/src/pages/SegmentsPage.tsx, frontend/src/pages/CampaignsPage.tsx, frontend/src/features/marketing/segment-wizard.tsx, frontend/src/features/marketing/campaign-wizard.tsx, frontend/src/features/marketing/import-wizard.tsx, frontend/src/features/marketing/settings-wizard.tsx, frontend/src/features/marketing/campaign-card.tsx, frontend/src/features/marketing/ideas-strip.tsx, frontend/src/features/marketing/studio/content-studio.tsx, frontend/src/features/marketing/studio/social-publish-panel.tsx, frontend/src/components/campaigns/CampaignAssets.tsx, frontend/src/features/crm/merge/merge-page.tsx, frontend/src/features/crm/profiles/profile-contacts.tsx, backend/Casazen.Web/Controllers/RoutinesController.cs, backend/Casazen.Web/Controllers/CrmController.cs, backend/Casazen.Web/Controllers/CampaignsController.cs, backend/Casazen.Infrastructure/Services/CampaignService.cs, backend/Casazen.Web/BackgroundJobs/MarketingDeliveryEventJob.cs, backend/Casazen.Web/Controllers/MarketingStudioController.cs, backend/Casazen.Infrastructure/Services/MarketingGuestImport.cs, backend/Casazen.Infrastructure/Services/MarketingStudio.cs, backend/Casazen.Infrastructure/Services/MarketingStudio.Content.cs, backend/Casazen.Infrastructure/Services/MarketingSocialService.cs, backend/Casazen.Infrastructure/Services/RoutineBookingActions.cs, backend/Casazen.Infrastructure/Services/RoutineService.cs, backend/Casazen.Infrastructure/Services/CleaningAutomationService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Services/RoutineActionCatalog.cs, backend/Casazen.Core/Services/CommercialSignup.cs, frontend/src/features/marketing/groups/group-detail-page.tsx, frontend/src/features/marketing/viewer/campaign-viewer-page.tsx, frontend/src/features/marketing/social/social-page.tsx, frontend/src/features/marketing/meta/meta-callback-page.tsx, frontend/src/features/marketing/templates/templates-page.tsx, frontend/src/features/marketing/templates/template-gallery.tsx]
+fonte_codice: [frontend/src/pages/RoutinesPage.tsx, frontend/src/features/agents/agents-page.tsx, frontend/src/features/agents/agent-flow-page.tsx, frontend/src/features/agents/agent-run-page.tsx, frontend/src/features/agents/improvements/improvement-panel.tsx, frontend/src/features/agents/results/price-proposal.tsx, frontend/src/features/agents/portals/portal-panel.tsx, frontend/src/features/agents/portals/sites-card.tsx, frontend/src/components/routines/RoutineEditor.tsx, frontend/src/components/routines/RoutineLibrary.tsx, frontend/src/components/routines/RoutineSimulation.tsx, frontend/src/pages/crm/GuestList.tsx, frontend/src/pages/crm/GuestDetail.tsx, frontend/src/pages/SegmentsPage.tsx, frontend/src/pages/CampaignsPage.tsx, frontend/src/features/marketing/segment-wizard.tsx, frontend/src/features/marketing/campaign-wizard.tsx, frontend/src/features/marketing/import-wizard.tsx, frontend/src/features/marketing/settings-wizard.tsx, frontend/src/features/marketing/campaign-card.tsx, frontend/src/features/marketing/ideas-strip.tsx, frontend/src/features/marketing/studio/content-studio.tsx, frontend/src/features/marketing/studio/social-publish-panel.tsx, frontend/src/components/campaigns/CampaignAssets.tsx, frontend/src/features/crm/merge/merge-page.tsx, frontend/src/features/crm/profiles/profile-contacts.tsx, backend/Casazen.Web/Controllers/RoutinesController.cs, backend/Casazen.Web/Controllers/CrmController.cs, backend/Casazen.Web/Controllers/CampaignsController.cs, backend/Casazen.Infrastructure/Services/CampaignService.cs, backend/Casazen.Web/BackgroundJobs/MarketingDeliveryEventJob.cs, backend/Casazen.Web/Controllers/MarketingStudioController.cs, backend/Casazen.Infrastructure/Services/MarketingGuestImport.cs, backend/Casazen.Infrastructure/Services/MarketingStudio.cs, backend/Casazen.Infrastructure/Services/MarketingStudio.Content.cs, backend/Casazen.Infrastructure/Services/MarketingSocialService.cs, backend/Casazen.Infrastructure/Services/RoutineBookingActions.cs, backend/Casazen.Infrastructure/Services/RoutineService.cs, backend/Casazen.Infrastructure/Services/CleaningAutomationService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Services/RoutineActionCatalog.cs, backend/Casazen.Core/Services/CommercialSignup.cs, frontend/src/features/marketing/groups/group-detail-page.tsx, frontend/src/features/marketing/viewer/campaign-viewer-page.tsx, frontend/src/features/marketing/social/social-page.tsx, frontend/src/features/marketing/meta/meta-callback-page.tsx, frontend/src/features/marketing/templates/templates-page.tsx, frontend/src/features/marketing/templates/template-gallery.tsx]
 ---
 
 ## In breve
@@ -29,6 +29,19 @@ In **Ospiti** seleziona un conteggio per vedere tutto il gruppo corrispondente. 
 | Prova su una prenotazione | Simula la routine su un soggiorno reale senza fare nulla | Routine › «Prova su una prenotazione» | gestore, amministratore | Su attivazione | Provare una routine prima di attivarla |
 | Attiva, pausa, modalità test | Decidi se la routine esegue azioni reali, simulate o nessuna | Scheda della routine | gestore, amministratore | Su attivazione | Attivare o mettere in pausa una routine |
 | Registro delle esecuzioni | Cosa ha fatto la routine, soggiorno per soggiorno | Routine › «Registro» | gestore, amministratore | Su attivazione | Leggere il registro delle esecuzioni |
+| Agenti AI | Flussi fatti di routine, script, webhook e agenti, con obiettivo, passi, autonomia e versioni | Impostazioni › Operatività e fornitori › «Agenti AI» | gestore, amministratore, collaboratore | Su attivazione | Usare Agenti AI al posto di Routine AI |
+| Incarichi degli agenti | Ogni lavoro con ciò che è successo e le domande a cui rispondere | Agenti AI › «Incarichi» | gestore, amministratore, collaboratore | Su attivazione | Rispondere a un agente |
+| Regole degli agenti | Quanto possono fare da soli, quanto possono spendere e il credito AI usato | Agenti AI › «Regole» | amministratore | Su attivazione | Decidere quanto possono fare gli agenti |
+| Affida un lavoro | Descrivi un lavoro con parole tue: CasaZen fa poche domande, propone i passi, li prova sui casi passati e aspetta il tuo sì | Agenti AI › «Affida un lavoro» · «Chiedi a CasaZen» | gestore, amministratore, collaboratore | Su attivazione | Affidare un lavoro a CasaZen |
+| Memoria di Agenti AI | Quello che CasaZen ricorda di case, fornitori e richieste degli ospiti, con l'origine di ogni ricordo | Agenti AI › «Memoria» | gestore, amministratore, collaboratore | Su attivazione | Decidere che cosa ricorda CasaZen |
+| Suggerimenti | I lavori che ripeti spesso e che puoi affidare | Agenti AI › «Suggerimenti» | gestore, amministratore, collaboratore | Su attivazione | Rispondere a un suggerimento |
+| Miglioramenti dei flussi | Una versione migliore di un flusso, già provata sui casi passati: vedi prima e dopo e decidi tu | Pagina del flusso · notifiche | gestore, amministratore, collaboratore | Su attivazione | Decidere se usare una versione migliore |
+| Prezzi preparati da un agente | Il prezzo di adesso e quello nuovo, notte per notte, prima di cambiarlo | Incarico | gestore, amministratore | Su attivazione | Controllare i prezzi prima di dire sì |
+| Risultati degli incarichi | L'elenco delle prenotazioni, la casa nuova da completare, i conti dei proprietari e i file da scaricare | Incarico | gestore, amministratore, collaboratore | Su attivazione | Usare il risultato di un incarico |
+| Siti collegati | I siti dove CasaZen lavora per te, per esempio quello della Regione: che cosa può fare, tutti gli accessi fatti e «Smetti» | Agenti AI › «Regole» › «Siti collegati» | gestore, amministratore, collaboratore | Su attivazione | Collegare un sito |
+| Accesso con il tuo SPID | Entri tu quando un sito lo chiede; se vuoi e lo autorizzi, entra CasaZen al posto tuo | Cruscotto · incarico · «Siti collegati» | chi è titolare dello SPID | Su attivazione | Entrare in un sito con SPID |
+| Flusso avviato da un altro programma | Un indirizzo e una chiave con cui un altro programma fa partire il flusso | Flusso › tre puntini › «Fai partire da un altro programma» | gestore, amministratore, collaboratore | Su attivazione | Far partire un flusso da un altro programma |
+| Dati mandati a un altro programma | Un indirizzo confermato, un segreto per la firma e un sì a parte per i dati degli ospiti | Agenti AI › Regole › «Indirizzi per i webhook» | gestore, amministratore | Su attivazione | Mandare dati a un altro programma |
 | Elenco ospiti | Ospiti con soggiorni, spesa, canali e raggiungibilità, con un riepilogo in alto | Ospiti e marketing › «Ospiti» | gestore, amministratore | Su attivazione | Trovare un ospite |
 | Scheda ospite | Totali, come viaggia, storico, tag e contatti | Ospiti e marketing › nome | gestore, amministratore | Su attivazione | Trovare un ospite |
 | Tag | Parole tue per ritrovare gli ospiti | Scheda ospite | gestore, amministratore | Su attivazione | Aggiungere tag a un ospite |
@@ -72,6 +85,27 @@ Una routine è fatta da: un **evento** (quando parte), un eventuale **momento** 
 **Modulo aggiuntivo.** «AI: agenti e assistente messaggi» (prima «AI Agents») è un componente della tua offerta («Agenti preimpostati e personalizzati per gestire soggiorni, organizzare pulizie e comunicare con gli ospiti in autonomia»). Se non è attivo, la pagina dice «Le automazioni non sono disponibili in questo momento».
 
 **Messaggi programmati.** I messaggi che una routine manderà a un soggiorno compaiono, con orario e stato, nella scheda «Soggiorno» della prenotazione ([[messaggi-recensioni#i-messaggi-programmati]]).
+
+### Agenti AI
+**Su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]). Quando è attivo, «Agenti AI» prende il posto di «Routine AI» nello stesso punto delle impostazioni. Le tue routine sono già lì, con lo stesso nome, lo stesso stato e lo stesso registro: lavorano come prima. La prima volta CasaZen te lo dice con un avviso.
+
+- **Flusso.** È un lavoro che si ripete. Ha un obiettivo e uno o più passi: una routine, uno script (passi sempre uguali, senza credito AI), un webhook (manda dati a un altro programma), un agente (decide con l'AI), un controllo o la tua conferma. Una routine da sola è un flusso con un passo solo.
+- **Incarico.** È una volta in cui il flusso ha lavorato, per esempio per un soggiorno. Finisce in uno di questi modi: «Raggiunto», «Consegnato a te», «Non raggiungibile» o «Annullato».
+- **Autonomia.** «Chiede sempre a te» prepara e aspetta la tua conferma. «Da solo entro i limiti» lavora e chiede quando supera un limite. «Solo prova» mostra che cosa farebbe. I pagamenti li conferma sempre una persona.
+- **Chi può fare cosa.** Tutti possono vedere i flussi e farne una copia. Modifica, mette in pausa ed elimina solo chi ha creato il flusso o un amministratore. Le regole generali e gli indirizzi dei webhook li cambiano il titolare e gli amministratori.
+- **Versioni.** Ogni modifica crea una versione. «Ripristina» ne rimette una precedente per i prossimi incarichi: quelli in corso finiscono con la loro.
+- **Credito AI.** Lo usano solo i passi con l'AI. Se finisce, gli agenti si fermano e riprendono da dove erano quando torna il credito. Le routine senza AI continuano.
+- **Memoria.** Quando attiva, CasaZen ricorda poche frasi utili, per esempio «Anna accetta la domenica solo dopo le 11». Ogni ricordo dice da dove viene. Quello che CasaZen nota da solo vale solo dopo il tuo «Ricorda». Se l'informazione ha già il suo posto nelle impostazioni, trovi «Cambia in Impostazioni». Non scrivere password, documenti o dati degli ospiti.
+- **Suggerimenti.** Quando attivi, CasaZen nota un lavoro che ripeti e ti propone di farlo al posto tuo. Compare al massimo un suggerimento al giorno, mai durante una procedura o mentre scrivi. Dire sì non attiva nulla: apre la prova.
+- **Aggiornamenti.** Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Da lì puoi tornare alla versione di prima. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu con «Usa la versione».
+- **Miglioramenti.** Quando attivi, CasaZen prova sui casi passati una versione migliore di un flusso. Ti mostra quanti casi vanno bene con la versione di adesso e quanti con quella nuova. Decide chi può modificare il flusso. Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa.
+- **Prezzi.** Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
+- **Risultati.** Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi, le ricevute dei siti. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
+- **Ricevute e invii.** Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla ([[alloggiati-istat]]).
+- **Che cosa non fanno.** Gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
+- **Siti collegati.** Quando attivi, CasaZen può leggere e, se lo permetti, compilare i siti che ti servono, per esempio quello della Regione. Prima di ogni invio chiede conferma. Password e codici sono protetti e non si rivedono più, nemmeno da te. Se un sito rifiuta la password, CasaZen si ferma subito per non bloccare l'accesso.
+- **SPID.** È personale. Di partenza entri sempre tu: CasaZen apre la pagina vera del sito, tu fai l'accesso e lei continua. Se è disponibile e lo autorizzi, può entrare CasaZen con il tuo SPID, solo per quel sito. Ti avvisa ogni volta e puoi smettere quando vuoi.
+- **Nelle altre pagine.** Con «Agenti AI» attivo trovi le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell'immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in «Da approvare» e i flussi nella ricerca.
 
 ### Ospiti e marketing
 **Con la nuova navigazione** la sezione diventa due voci del gruppo «Servizi»: **CRM** raccoglie a chi scrivere, con i tab «Ospiti» (l'elenco, la scheda dell'ospite, i dati e la privacy, «Schede doppie» e «Consensi»), «Contatti» e «Gruppi»; **Marketing** raccoglie cosa scrivere, con i tab «Campagne» (e-mail e WhatsApp), «Modelli» (i modelli di e-mail, quando disponibili) e «Social». La configurazione di WhatsApp resta in Impostazioni. Ogni voce compare se puoi aprire almeno uno dei suoi tab e apre il primo: se il tuo piano comprende solo i social, «Marketing» apre direttamente «Social». In Ospiti il collegamento «Gruppi in CRM» porta ai gruppi; nei contatti di CRM «Apri in Ospiti» riporta all'elenco degli ospiti. I percorsi qui sotto restano validi: «Ospiti e marketing › Schede doppie» diventa «CRM › Ospiti › Schede doppie», «Gruppi» è in «CRM», «Campagne» in «Marketing». Nei contatti di CRM la scheda di un ospite si apre in un pannello sopra l'elenco, con la posizione e le frecce per l'ospite precedente e successivo e un indice delle sezioni («In breve», «Contatti e tag», «Come prenota», «Storico dei soggiorni»); i vecchi indirizzi della scheda aprono lo stesso pannello e «Apri la scheda completa» apre la pagina.
@@ -193,6 +227,139 @@ Una routine con azioni non ancora disponibili si può provare in simulazione ma 
 Se il modulo AI non è attivo per la tua organizzazione, nessuna routine lavora: ogni evento che l'avrebbe fatta partire compare nel registro come «Non riuscita», con il motivo.
 
 Il registro mostra le ultime esecuzioni.
+
+### Usare Agenti AI al posto di Routine AI
+**Ti serve:** «Agenti AI» attivo per la tua organizzazione.
+1. Apri **Impostazioni**, poi «Operatività e fornitori» e «Agenti AI». I vecchi indirizzi di «Routine AI» portano qui.
+2. In «Flussi» cerca per nome o scegli uno stato. Con «Filtri» scegli che cosa contiene il flusso e chi l'ha creato.
+3. Apri un flusso. Se è solo una routine trovi «Metti in pausa», «Prova» e «Modifica», come prima.
+4. Premi i tre puntini per le altre azioni: passare alla prova, tutte le esecuzioni, crea una copia, elimina.
+5. Per creare una routine da un modello premi «Modelli».
+**Risultato:** gestisci routine e agenti dallo stesso posto.
+**Se qualcosa non va:** se non vedi i pulsanti per modificare, il flusso è di un'altra persona. Premi «Crea una copia» oppure, se «Affida un lavoro» è attivo, «Chiedi una modifica a» seguito dal nome: quella persona trova la richiesta nelle Notifiche, legge le tue parole e decide se far preparare la modifica.
+
+### Rispondere a un agente
+**Ti serve:** un incarico con lo stato «Aspetta te».
+1. In «Agenti AI» leggi le domande in alto, sotto «Serve una tua risposta».
+2. Scegli una delle risposte, per esempio «Rifiuta» o «Accetta».
+3. Per proporre un importo diverso apri l'incarico, premi «Rispondi con un altro importo», scrivi la cifra e conferma.
+4. Se CasaZen ti chiede un'informazione, apri l'incarico, scrivila in «La tua risposta» e conferma.
+5. Se preferisci finire tu, apri l'incarico e premi «Prendi in mano». Con «Fai riprendere CasaZen» il lavoro riparte da lì.
+**Risultato:** l'incarico continua con la tua risposta e la trovi in «Che cosa è successo».
+**Se qualcosa non va:** «Annulla incarico» chiude il lavoro, ma non ritira da solo le richieste già mandate: avvisa tu il fornitore.
+
+### Controllare i prezzi prima di dire sì
+**Ti serve:** un flusso che lavora sui prezzi e il permesso di modificare gli immobili.
+1. In «Agenti AI», sotto «Serve una tua risposta», premi «Apri».
+2. Per ogni casa leggi quante notti cambiano. In «Adesso» e «Dopo» confronta i prezzi. Quando c'è, leggi anche il motivo.
+3. Se trovi «Da aggiornare a mano», in quei canali il prezzo lo cambi tu.
+4. Premi «Accetta», oppure «Rifiuta» per lasciare tutto com'è.
+**Risultato:** i prezzi cambiano solo dopo la tua conferma.
+**Se qualcosa non va:** se nel frattempo qualcuno ha cambiato i prezzi, CasaZen non scrive nulla e prepara una proposta nuova.
+
+### Usare il risultato di un incarico
+**Ti serve:** un incarico che ha finito il suo lavoro e il permesso di aprire la pagina del risultato.
+1. In «Agenti AI» apri «Incarichi» e premi l'incarico.
+2. Per un elenco di prenotazioni premi «Apri l'elenco» per vederlo già filtrato, oppure «Esporta» per scaricare il file.
+3. Per una casa nuova aggiungi le foto nel riquadro e premi «Aggiungi i documenti». Quando i dati ci sono tutti, la casa la attivi tu.
+4. Per i conti di un proprietario leggi i totali del mese e premi «Apri il report» o «Apri i bonifici».
+5. Se CasaZen ha preparato un file per i proprietari premi «Scarica il report».
+**Risultato:** hai la pagina o il file che avevi chiesto. CasaZen non manda il report a nessuno e non muove denaro.
+**Se qualcosa non va:** se il file non si scarica premi di nuovo «Scarica il report». Se non vedi i conti dei proprietari, chiedi a chi amministra l'organizzazione.
+
+### Affidare un lavoro a CasaZen
+**Ti serve:** «Affida un lavoro» attivo per la tua organizzazione.
+1. In «Agenti AI» premi «Affida un lavoro», oppure apri «Chiedi a CasaZen» e scegli «Affida un lavoro».
+2. Scegli un esempio o premi «Scrivi con parole tue», descrivi il lavoro e premi «Continua».
+3. Rispondi alle domande.
+4. Controlla i passi. Per cambiarli premi «Modifica» e scrivi che cosa vuoi. Poi premi «Prova».
+5. Guarda che cosa avrebbe fatto sui casi passati. La prova non manda nulla.
+6. Scegli quanto può fare da solo e premi «Attiva».
+**Risultato:** il flusso è in «Agenti AI» e parte al prossimo caso.
+**Se qualcosa non va:** se un flusso fa già quel lavoro, scegli «Cambia il flusso» o «Crea separato». Se CasaZen non può farlo tutto, ti dice che cosa manca e ti propone un'altra strada. Se chiudi a metà, riapri «Affida un lavoro» e riprendi da dove eri.
+
+### Decidere che cosa ricorda CasaZen
+**Ti serve:** «Memoria» attiva per la tua organizzazione.
+1. In «Agenti AI» premi «Memoria».
+2. In «Da confermare» premi «Ricorda» o «No». Se due ricordi si contraddicono, scegli quale vale.
+3. Per scriverne uno tu premi «Aggiungi», scegli se riguarda tutta l'attività, una casa o un fornitore, scrivi una frase e premi «Ricorda».
+4. Con «Modifica» ed «Elimina» correggi quello che c'è già.
+**Risultato:** i flussi usano solo i ricordi che vedi in elenco.
+
+### Rispondere a un suggerimento
+**Ti serve:** «Suggerimenti» attivo per la tua organizzazione.
+1. Quando compare l'avviso premi «Vedi», oppure apri «Agenti AI» e «Suggerimenti».
+2. Leggi quando partirebbe e che cosa farebbe. Premi «Prova» per vedere i passi e la prova sui casi passati.
+3. Se non ti serve premi «Non ora» o «Non propormelo più».
+**Risultato:** il lavoro parte solo se arrivi in fondo e premi «Attiva».
+**Se qualcosa non va:** se hai scelto «Non propormelo più» per errore, in «Suggerimenti» cerca «Messi da parte» e premi «Proponi di nuovo».
+
+### Decidere se usare una versione migliore
+**Ti serve:** i miglioramenti attivi e poter modificare il flusso.
+1. Apri l'avviso nelle notifiche oppure la pagina del flusso, e premi «Vedi».
+2. Confronta quanti casi vanno bene con le due versioni.
+3. Premi «Vedi i casi della prova» per vedere che cosa cambia, caso per caso.
+4. Premi «Usa la versione» oppure «Non adesso».
+**Risultato:** i prossimi incarichi usano la versione che hai scelto.
+**Se qualcosa non va:** premi «Torna alla versione», oppure apri il flusso e in «Versioni» premi «Ripristina».
+
+### Collegare un sito
+**Ti serve:** «Siti collegati» attivo per la tua organizzazione e almeno una casa in CasaZen.
+1. Apri «Agenti AI», premi «Regole» e in «Siti collegati» premi «Collega un sito». CasaZen trova i siti che servono per le tue case. Se sono più di uno, scegli quale.
+2. Scrivi nome utente e password e premi «Collega».
+3. Se la password non ce l'hai e il sito permette di chiederla, premi «Non ce l'ho». Leggi il testo e premi «Invia la richiesta». La risposta dell'ufficio arriva alla tua email: poi riapri il sito in «Siti collegati» e scrivi i dati.
+4. Se il sito manda un codice, scrivilo prima che scada. Se è scaduto premi «Mandami un altro codice».
+**Risultato:** «Collegamento riuscito» dice quante case ha riconosciuto e che cosa ha letto. Con «Affida un lavoro» puoi fargli controllare il sito ogni sera.
+**Se qualcosa non va:** se leggi «Il sito non accetta più la password», scrivi quella nuova e premi «Riprendi». Se il sito non risponde premi «Riprova». Se il sito è bloccato, sbloccalo prima sul sito.
+
+### Entrare in un sito con SPID
+**Ti serve:** un sito collegato che chiede SPID e il telefono del tuo SPID.
+1. Quando CasaZen ha preparato tutto, trovi la domanda nel Cruscotto, nelle notifiche e nell'incarico. Aprila.
+2. Premi «Entra con SPID»: vedi la pagina vera del sito. In alto c'è l'indirizzo e quanto tempo hai.
+3. Tocca un campo della pagina, scrivi nella casella qui sotto e premi «Scrivi nel sito». Quello che scrivi non viene salvato.
+4. Conferma sul telefono come fai di solito.
+**Risultato:** CasaZen riconosce l'accesso e continua da sola. Un accesso vale per tutte le case dello stesso sito.
+**Se qualcosa non va:** se il tempo finisce premi «Riapri la pagina». Se non puoi adesso premi «Ricordamelo domani».
+
+### Far entrare CasaZen con il tuo SPID
+**Ti serve:** la funzione attiva, uno SPID tuo e un gestore che lo permette.
+1. Quando un sito aspetta il tuo accesso premi «Pensaci tu anche per SPID».
+2. Scegli il gestore e scrivi nome utente e password.
+3. Leggi il testo, conferma che lo SPID è tuo e premi «Autorizza».
+**Risultato:** CasaZen entra al posto tuo solo in quel sito e ti avvisa ogni volta. Se il gestore chiede un codice, la domanda arriva a te.
+**Se qualcosa non va:** se cambi idea apri il sito in «Siti collegati» e premi «Preferisco entrare io». I dati SPID vengono cancellati subito.
+
+### Smettere di usare un sito
+1. In «Agenti AI» › «Regole» › «Siti collegati» apri il sito.
+2. In «Accessi fatti» vedi ogni accesso, con data ed esito.
+3. Premi «Smetti» e conferma.
+**Risultato:** CasaZen non entra più e cancella subito password e accesso. I lavori che usano quel sito si fermano. Per ricominciare premi «Collega di nuovo».
+
+### Far partire un flusso da un altro programma
+**Ti serve:** i webhook attivi e un flusso che parte da un altro programma.
+1. Apri il flusso, premi i tre puntini e «Fai partire da un altro programma».
+2. Premi «Copia indirizzo» e incollalo nell'altro programma.
+3. Premi «Nuova chiave», poi «Copia chiave». La chiave si vede una volta sola: chi configura l'altro programma la usa per firmare ogni richiesta, nel formato Standard Webhooks.
+4. In «Dati che legge» controlla che cosa il flusso prende dalla richiesta. Tutto il resto viene ignorato.
+**Risultato:** l'altro programma fa partire il flusso. In «Ultimo arrivo» vedi quando è successo.
+**Se qualcosa non va:** se hai perso la chiave creane una nuova. Quella di prima smette subito di funzionare. Se nessun programma deve più farlo partire premi «Rimuovi la chiave».
+
+### Mandare dati a un altro programma
+**Ti serve:** i webhook attivi ed essere titolare o amministratore.
+1. In «Agenti AI» › «Regole» › «Indirizzi per i webhook» premi «Aggiungi un indirizzo» e incolla quello che ti ha dato chi riceve.
+2. Premi «Conferma» accanto all'indirizzo. Fino ad allora non riceve nulla.
+3. Se servono anche i dati degli ospiti spunta «Manda anche i dati degli ospiti». Fallo solo se chi li riceve è autorizzato a trattarli.
+4. Premi «Conferma indirizzo».
+5. Se chi riceve vuole controllare che i dati arrivino da CasaZen premi «Vedi», poi «Nuovo segreto», e daglielo. Si vede una volta sola.
+**Risultato:** i flussi mandano dati solo agli indirizzi confermati. Senza il sì per gli ospiti, nomi, contatti, documenti e codici vengono tolti.
+**Se qualcosa non va:** per non mandare più i dati degli ospiti rimuovi l'indirizzo e aggiungilo di nuovo.
+
+### Decidere quanto possono fare gli agenti
+**Ti serve:** essere titolare o amministratore.
+1. Apri «Agenti AI» e premi «Regole».
+2. In «Nuovi flussi» scegli quanto possono fare da soli e la spesa massima senza chiedere.
+3. Premi «Salva».
+**Risultato:** i flussi nuovi partono con queste regole. Per un flusso che c'è già apri il flusso, premi i tre puntini e scegli «Cambia autonomia».
 
 ### Trovare un ospite
 **Ti serve:** «Ospiti e marketing» attivo e il permesso di leggere gli ospiti. Le schede arrivano dalle prenotazioni, dagli elenchi importati e dalla pagina di benvenuto delle case. Un soggiorno conta dal check-out o, se il check-out non è stato registrato, dal giorno dopo la partenza; un no-show non conta. Chi non ha ancora soggiornato (per esempio chi ha lasciato solo l'indirizzo nella pagina di benvenuto) in «Che ospite è» risulta «Non ha ancora soggiornato», oppure «In arrivo» se ha una prenotazione confermata non ancora finita.
@@ -332,6 +499,8 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 ## Regole e limiti
 - Routine AI e «Ospiti e marketing» sono spenti di partenza: compaiono solo se attivati per la tua organizzazione.
 - Al massimo 50 routine per organizzazione.
+- Siti collegati: CasaZen usa solo i siti che ha già verificato. Se un sito mostra un controllo «non sono un robot», l'accesso lo fai tu.
+- Agenti AI: pagamenti e operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
 - Una routine nasce in pausa; l'attivazione con azioni reali chiede conferma.
 - Le routine vedono solo l'organizzazione intera: chi ha accesso a pochi immobili non le gestisce.
 - Un messaggio di una routine parte tra le 8:00 e le 21:00 (ora italiana); non viene mandato se l'orario previsto è passato da troppo tempo.
@@ -349,6 +518,12 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 ### La routine non ha mandato il messaggio. Perché?
 Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione). Un messaggio promozionale (una campagna) di una routine parte solo per e-mail, all'indirizzo dell'ospite, con chi lo manda e il link per annullare l'iscrizione, e solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione. Non parte per una prenotazione arrivata da un portale, che dà solo un suo indirizzo di inoltro, né per un ospite senza un indirizzo e-mail utilizzabile, né quando nelle «Impostazioni marketing» è scelto «Nessuna». Non dipende dalla conversazione: parte anche se la conversazione è chiusa, per esempio dopo la fine del soggiorno. In ognuno di questi casi il registro dice il motivo, e nella scheda «Soggiorno» della prenotazione il messaggio programmato mostra già prima perché non partirà.
+
+### Gli agenti possono spendere i miei soldi?
+Senza il tuo sì non pagano nessuno. Possono chiedere un intervento a un fornitore entro la spesa massima del flusso; sopra quell'importo, o se il fornitore è pagato subito con la tua carta, aspettano la tua risposta. Che cosa può fare da solo un flusso lo vedi nella sua pagina, in «Autonomia».
+
+### Che cosa succede se finisce il credito AI?
+I passi con l'AI si fermano e riprendono da dove erano quando torna il credito. Le routine senza AI continuano. In «Agenti AI» › «Regole» vedi quanto credito hai usato.
 
 ### Posso provare una routine senza mandare messaggi veri?
 Sì: attivala in simulazione («Test»), oppure usa «Prova su una prenotazione».
@@ -370,6 +545,8 @@ Il codice parte solo se la verifica dell'identità dell'ospite è riuscita (su a
 
 ## Glossario
 - **Azione**: cosa fa una routine (mandare un messaggio, creare una pulizia…).
+- **Flusso**: un lavoro che si ripete, con un obiettivo e dei passi.
+- **Incarico**: una volta in cui il flusso ha lavorato.
 - **Modalità test (simulazione)**: la routine scrive nel registro cosa farebbe, ma non fa nulla.
 - **Gruppo**: elenco di ospiti scelto con regole (nei vecchi testi si chiama anche «segmento» o «pubblico»).
 - **Consenso**: il permesso dell'ospite a ricevere novità e offerte.

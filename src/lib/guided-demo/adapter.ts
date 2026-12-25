@@ -1,18 +1,23 @@
-import { AxiosError, type AxiosAdapter } from 'axios';
+import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
 import type { ActivationServicesState, PreparationRow, PropertyConnectionState } from '@/api/property-activation.api';
+import type { TrustedSupplier } from '@/api/trusted-suppliers.api';
 import { getDemoProfileKey, type ExtendedDemoProfile } from '@/config/demo.config';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { addDays, endOfMonth, nightsBetween, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import type { AlloggiatiGuestSummaryDto } from '@/types/alloggiati.types';
 import type { CheckInSessionStatusDto } from '@/types/public-checkin.types';
 import type { LeaseDetail, LongRentPropertyAggregate } from '@/types';
+import type { BookingListItem } from '@/types/booking.types';
 import type { BookingFlowSettings } from '@/types/booking-flow.types';
 import type { DashboardOverview } from '@/types/dashboard.types';
+import type { PagedResult } from '@/types/users.types';
+import { DEMO_ROUTINE_ID, DEMO_ROUTINE_NAME, demoRoutines } from './agents-data';
+import { answerDemoAgents, DEMO_AGENT_FLAGS } from './agents-server';
 import { sampleBooking, sampleDay, sampleFlat, sampleLease, sampleVilla } from './scenario';
 
 const cleaningId = 'cf000000-0000-4000-8000-000000000009';
-const routineId = 'demo-cleaning';
-const routineName = 'Pulizie alla partenza';
+const routineId = DEMO_ROUTINE_ID;
+const routineName = DEMO_ROUTINE_NAME;
 
 function shortReads(path: string, day: string, params: Record<string, string>): unknown {
   const booking = sampleBooking(day);
@@ -51,6 +56,14 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       propertyReadyTrigger: 'CleaningDone', isDefault: false,
     } satisfies BookingFlowSettings;
     case '/bookings': return [booking];
+    case '/bookings/search': return {
+      items: [{ ...booking, bookingCode: booking.bookingCode ?? '', channel: 'Manual', paymentState: 'None' }], totalCount: 1, page: 1, pageSize: 25,
+    } satisfies PagedResult<BookingListItem>;
+    case '/message-templates': return [];
+    case '/trusted-suppliers': return ['Anna (TEST)', 'Marco (TEST)'].map((supplierName, index) => ({
+      id: `demo-supplier-${index}`, supplierOrgId: `demo-supplier-org-${index}`, supplierName, autoAcceptEnabled: false,
+      assignedPropertyIds: [sampleVilla.id], priority: index + 1, visibleInMarketplace: false, createdAt: booking.createdAt,
+    } satisfies TrustedSupplier));
     case `/bookings/${booking.id}`: return booking;
     case `/bookings/${booking.id}/checkin-session`: return {
       sessionId: 'cf000000-0000-4000-8000-000000000005', status: 'InCompilazione',
@@ -89,13 +102,7 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       const items = [{ id: 'demo-booking', type: 'new-booking', entityId: booking.id, createdAt: booking.createdAt, readAt: null }];
       return path.endsWith('/unread-count') ? { count: items.length } : { items, totalCount: items.length, page: 1, pageSize: 20 };
     }
-    case '/routines': return [{
-      id: routineId, orgId: 'demo', name: routineName, active: true, testMode: false,
-      eventType: 'CheckinOccurred', eventConfig: '{}', actionsJson: '[{"type":"CreateCleaningRequest"}]',
-      conditionJson: JSON.stringify({ version: '1', groups: [{ operator: 'AND',
-        rules: [{ fieldId: 'propertyId', operator: 'in', value: [booking.propertyId] }],
-      }] }),
-    }];
+    case '/routines': return demoRoutines();
     case '/routines/actions': return [{ type: 'CreateCleaningRequest', available: true, code: null }];
     case `/routines/${routineId}/executions`: return [{
       id: 'demo-cleaning-run', routineId, eventId: booking.id, orgId: 'demo',
@@ -183,7 +190,7 @@ function preparationExamples(day: string): PreparationRow[] {
 }
 
 export function readGuidedFixture(path: string, persona: ExtendedDemoProfile, day: string, params: Record<string, string> = {}): unknown {
-  if (path === '/public/features') return persona === 'short-stay' || persona === 'dual' ? { routines: true, bookingFlowAgreedTimes: true } : {};
+  if (path === '/public/features') return persona === 'short-stay' || persona === 'dual' ? { routines: true, bookingFlowAgreedTimes: true, ...DEMO_AGENT_FLAGS } : {};
   if (path === '/users/me') return buildDemoProfile(persona);
   if (path === '/onboarding/status') return { activated: true, roleChosen: true, orgProvisioned: true, consentsAccepted: true,
     propertyCreated: true, sitePublished: true, firstBookingTaken: true, steps: [] };
@@ -202,15 +209,34 @@ export function readGuidedFixture(path: string, persona: ExtendedDemoProfile, da
   if (persona === 'long-term' || persona === 'dual') return longReads(path, day);
 }
 
+function bodyOf(data: unknown): Record<string, unknown> {
+  if (typeof data !== 'string') return {};
+  try {
+    const body: unknown = JSON.parse(data);
+    return typeof body === 'object' && body !== null ? body as Record<string, unknown> : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The jobs of the agents can be tried from the words to the result: only there the demo takes a write, and keeps it in the page. */
+function answerAgents(config: InternalAxiosRequestConfig, method: string, path: string) {
+  const persona = getDemoProfileKey();
+  if (persona !== 'short-stay' && persona !== 'dual') return null;
+  return answerDemoAgents({ method, path, params: config.params ?? {}, body: bodyOf(config.data) }, todayInRome());
+}
+
 export const guidedDemoAdapter: AxiosAdapter = async (config) => {
-  const read = config.method?.toLowerCase() === 'get';
+  const method = config.method?.toLowerCase() ?? 'get';
+  const read = method === 'get';
   const path = (config.url ?? '').split('?')[0];
-  const data = read ? readGuidedFixture(path, getDemoProfileKey(), todayInRome(), config.params) : undefined;
-  if (data === undefined) {
-    const status = read ? 404 : 405;
+  const agents = answerAgents(config, method, path);
+  const data = agents ? agents.data : read ? readGuidedFixture(path, getDemoProfileKey(), todayInRome(), config.params) : undefined;
+  const status = agents?.status ?? (data !== undefined ? 200 : read ? 404 : 405);
+  if (status >= 400) {
     throw new AxiosError('Unavailable in the guided demo', 'ERR_BAD_REQUEST', config, undefined, {
-      status, statusText: 'Unavailable in the guided demo', headers: {}, data: {}, config,
+      status, statusText: 'Unavailable in the guided demo', headers: {}, data: data ?? {}, config,
     });
   }
-  return { data, status: 200, statusText: 'OK', headers: {}, config };
+  return { data, status, statusText: 'OK', headers: {}, config };
 };

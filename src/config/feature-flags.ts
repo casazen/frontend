@@ -1,3 +1,16 @@
+const DEPENDENT_AGENT_FLAGS = [
+  'agentBuilder',
+  'agentScripts',
+  'agentWebhooks',
+  'agentFlowUpdates',
+  'agentMemory',
+  'agentImprovement',
+  'automationSuggestions',
+  'agentMcp',
+  'agentBrowser',
+  'agentSpidAccess',
+] as const;
+
 export type FeatureFlagKey =
   | 'demoWorkspaces'
   | 'demoBookingSite'
@@ -136,7 +149,9 @@ export type FeatureFlagKey =
   | 'bookingLabels'
   | 'ownerPortalVisibility'
   | 'complianceWorkbench'
-  | 'checkoutOnePage';
+  | 'checkoutOnePage'
+  | 'agentEngine'
+  | (typeof DEPENDENT_AGENT_FLAGS)[number];
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -621,7 +636,35 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   complianceWorkbench: false,
   // The check-out on one page, with the cleaning of the usual supplier at its time and price (backend `CheckoutOnePage`). Off, the five steps.
   checkoutOnePage: false,
+  // «Agenti AI» in place of «Routine AI»: flows made of routines, scripts, webhooks and agents, with their runs and rules (backend `AgentEngine`).
+  // Off, the routines stay as before and none of the flags below counts.
+  agentEngine: false,
+  // «Affida un lavoro», the flow asked for in words (backend `AgentBuilder`).
+  agentBuilder: false,
+  // Steps written as a script, without AI credit (backend `AgentScripts`).
+  agentScripts: false,
+  // Steps that send data to another program, and flows another program starts (backend `AgentWebhooks`).
+  agentWebhooks: false,
+  // Flows adapted when CasaZen changes, with the notice of what is different (backend `AgentFlowUpdates`).
+  agentFlowUpdates: false,
+  // The tab «Memoria» (backend `AgentMemory`).
+  agentMemory: false,
+  // New versions proposed from the cases that went wrong (backend `AgentImprovement`).
+  agentImprovement: false,
+  // The tab «Suggerimenti»: work done by hand over and over (backend `AutomationSuggestions`).
+  automationSuggestions: false,
+  // External access to the tools of the agents (backend `AgentMcp`).
+  agentMcp: false,
+  // Steps that work on an external site with a browser (backend `AgentBrowser`).
+  agentBrowser: false,
+  // The person's own access handed to CasaZen for those sites (backend `AgentSpidAccess`).
+  agentSpidAccess: false,
 };
+
+/** Without the engine, or for a workspace that may not use it, none of the flags of the agents counts. */
+export function withoutAgents(flags: FeatureFlags): FeatureFlags {
+  return { ...flags, agentEngine: false, ...Object.fromEntries(DEPENDENT_AGENT_FLAGS.map((key) => [key, false])) };
+}
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {
   const source = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
@@ -629,7 +672,7 @@ export function parseFeatureFlags(data: unknown): FeatureFlags {
   for (const key of Object.keys(DEFAULT_FEATURE_FLAGS) as FeatureFlagKey[]) {
     flags[key] = source[key] === true;
   }
-  return flags;
+  return flags.agentEngine ? flags : withoutAgents(flags);
 }
 
 export function isFeatureEnabled(flags: Partial<FeatureFlags> | undefined, key: FeatureFlagKey): boolean {

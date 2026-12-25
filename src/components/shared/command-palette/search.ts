@@ -21,6 +21,7 @@ const KIND_ORDER: readonly CommandKind[] = [
   'serviceRequest',
   'supplier',
   'invoice',
+  'flow',
   'guide',
 ];
 

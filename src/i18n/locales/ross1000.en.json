@@ -42,5 +42,9 @@
     "request_failed": "The request did not complete. Open the preview again to check the status.",
     "file_empty": "No day of the month is over yet.",
     "file_days_incomplete": "Some days are incomplete: fix them before downloading the file."
+  },
+  "area": {
+    "to_verify": "In this area CasaZen has not tested direct submission to the region yet, so it sends nothing. Send the data from the region’s portal, or leave it to whoever already does it for you.",
+    "no_address": "In this area CasaZen has no direct link with the region. Send the data from the region’s portal, or leave it to whoever already does it for you."
   }
 }

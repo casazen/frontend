@@ -5,6 +5,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, CalendarRange, ChartNoAxesColumn, ListChecks, Plus, Workflow, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AGENTS_PATH } from '@/features/agents/agents-paths';
+import { TodayAgents } from '@/features/agents/places/today-agents';
+import { useActiveFlows } from '@/features/agents/places/use-active-flows';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FocusBlock } from '@/components/shared/calm';
@@ -83,6 +86,8 @@ export function DashboardPage() {
     ? routines.data.filter(routine => routine.active && !routine.testMode).length
     : 0;
 
+  const agents = useActiveFlows();
+
   const canReadProperties = hasPermission('short-rent', 'property.read');
   const properties = useProperties({ mode: 'short' }, { enabled: canReadProperties });
   const propertyPhotos = usePropertyPhotoMap(canReadProperties);
@@ -128,8 +133,8 @@ export function DashboardPage() {
     () => (today.data ? buildTodayRows(today.data, {
       propertyId, canWrite, routines: showRoutineStatus && routines.isSuccess ? routines.data : undefined,
       payment: { show: queuesLook, record: queuesLook && hasPermission('short-rent', 'payment.write') }, mergeStayCleaning: queuesLook,
-    }, { t, locale }) : []),
-    [today.data, propertyId, canWrite, showRoutineStatus, routines.isSuccess, routines.data, queuesLook, hasPermission, t, locale],
+    }, { t, locale, agents: agents.on }) : []),
+    [today.data, propertyId, canWrite, agents.on, showRoutineStatus, routines.isSuccess, routines.data, queuesLook, hasPermission, t, locale],
   );
   const todoRows = useMemo(
     () => (today.data ? buildTodoRows(today.data, feedList, {
@@ -205,7 +210,9 @@ export function DashboardPage() {
         ...(canRequestService
           ? [{ label: t('dashboard.actions.requestService'), icon: Wrench, to: requestInterventionPath(propertyId || undefined), testId: 'home-request-service' }]
           : []),
-        ...(showRoutineStatus && routines.isSuccess
+        ...(agents.on
+          ? [{ label: agents.active > 0 ? t('agents.places.activeFlows', { count: agents.active }) : t('nav.agents'), icon: Workflow, to: AGENTS_PATH, testId: 'home-routines' }]
+          : showRoutineStatus && routines.isSuccess
           ? [{
               label: activeRoutineCount > 0 ? t('routines.dashboardActive', { count: activeRoutineCount }) : t(routines.data.length ? 'nav.routines' : 'aiSettings.firstRoutine'),
               icon: Workflow,
@@ -225,6 +232,8 @@ export function DashboardPage() {
           {cardsHere ? null : pageHeader()}
           {flags.octorateOnboarding && <ResumeOnboardingLink userId={user?.id} orgId={user?.org?.id} />}
         </div>
+
+        {cardsHere || noActiveProperty || analytics ? null : <TodayAgents />}
 
         {canReadBookings && !noActiveProperty && (propertyId || (!workHere && propertyList.length > 1)) ? (
           <HomeFilterBar
@@ -250,7 +259,7 @@ export function DashboardPage() {
             loading={loading}
             incomplete={incomplete}
             cut={(threads.data?.totalCount ?? 0) > threadList.length}
-            cardsHeader={cardsHere ? pageHeader : undefined}
+            cardsHeader={cardsHere ? (content) => <>{pageHeader(content)}<TodayAgents /></> : undefined}
             onRetry={() => {
               if (threads.isError) void threads.refetch();
               if (reviews.isError) void reviews.refetch();

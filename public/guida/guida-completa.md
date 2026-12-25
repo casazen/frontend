@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 24 dicembre 2026)
+# Guida CasaZen (aggiornata il 25 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -553,7 +553,7 @@ In «Oggi» le scadenze di check-in vengono prima dei servizi con orario. Seguon
 Il conteggio della campanella indica le notifiche da leggere. Ignorare un avviso o leggerne la notifica lascia aperta la relativa attività. Dopo una decisione, le liste si aggiornano con gli esiti del servizio. Tornando a «Da fare» con Indietro ritrovi i filtri. La scheda Da fare elenca tutte le attività «dalla più urgente alla meno urgente». Serve poter leggere gli immobili. Ogni voce ha: il titolo, il perché (una riga che spiega la regola), la scadenza («Entro [data] alle [ora]», «Scaduta: …»), l'urgenza («Urgente», «Importante», «Quando puoi») e a cosa si riferisce (un immobile, una prenotazione, il tuo account), con la foto dell'immobile quando c'è. L'icona accanto al titolo dice il tipo di azione.
 Le attività che puoi incontrare, per gruppi:
 - Ospiti e soggiorni: check-in da completare, link di check-in da consegnare, check-out da completare, richiesta speciale dell'ospite, messaggio a cui rispondere, identità dell'ospite da verificare.
-- Adempimenti: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
+- Adempimenti: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, ricevuta o invio ISTAT da controllare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
 - Calendari e canali: date già occupate, prenotazione cambiata anche sul tuo channel manager, annuncio modificato sul canale, collegamento da sistemare, immobile importato da controllare.
 - Pulizie e interventi: pulizia da richiedere, pulizia da rivedere dopo un cambio di date.
 - Soldi e documenti: documento fiscale da sistemare, autofatture da controllare, rendiconto del proprietario.
@@ -2946,7 +2946,7 @@ Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (
 
 ## Routine AI, ospiti e marketing
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM, tab Ospiti, Contatti, Gruppi, e Servizi › Marketing, tab Campagne, Modelli e Social) · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI (quando è attivo, Impostazioni › Operatività e fornitori › Agenti AI) · Affitti brevi › Ospiti e marketing (con la nuova navigazione: Servizi › CRM, tab Ospiti, Contatti, Gruppi, e Servizi › Marketing, tab Campagne, Modelli e Social) · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
 
 ### In breve
 
@@ -2961,6 +2961,19 @@ Funzionalità: Nuova routine; Cosa fa: Scegli evento, momento, condizioni e azio
 Funzionalità: Prova su una prenotazione; Cosa fa: Simula la routine su un soggiorno reale senza fare nulla; Dove si trova: Routine › «Prova su una prenotazione»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Provare una routine prima di attivarla
 Funzionalità: Attiva, pausa, modalità test; Cosa fa: Decidi se la routine esegue azioni reali, simulate o nessuna; Dove si trova: Scheda della routine; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Attivare o mettere in pausa una routine
 Funzionalità: Registro delle esecuzioni; Cosa fa: Cosa ha fatto la routine, soggiorno per soggiorno; Dove si trova: Routine › «Registro»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il registro delle esecuzioni
+Funzionalità: Agenti AI; Cosa fa: Flussi fatti di routine, script, webhook e agenti, con obiettivo, passi, autonomia e versioni; Dove si trova: Impostazioni › Operatività e fornitori › «Agenti AI»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Usare Agenti AI al posto di Routine AI
+Funzionalità: Incarichi degli agenti; Cosa fa: Ogni lavoro con ciò che è successo e le domande a cui rispondere; Dove si trova: Agenti AI › «Incarichi»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Rispondere a un agente
+Funzionalità: Regole degli agenti; Cosa fa: Quanto possono fare da soli, quanto possono spendere e il credito AI usato; Dove si trova: Agenti AI › «Regole»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Decidere quanto possono fare gli agenti
+Funzionalità: Affida un lavoro; Cosa fa: Descrivi un lavoro con parole tue: CasaZen fa poche domande, propone i passi, li prova sui casi passati e aspetta il tuo sì; Dove si trova: Agenti AI › «Affida un lavoro» · «Chiedi a CasaZen»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Affidare un lavoro a CasaZen
+Funzionalità: Memoria di Agenti AI; Cosa fa: Quello che CasaZen ricorda di case, fornitori e richieste degli ospiti, con l'origine di ogni ricordo; Dove si trova: Agenti AI › «Memoria»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Decidere che cosa ricorda CasaZen
+Funzionalità: Suggerimenti; Cosa fa: I lavori che ripeti spesso e che puoi affidare; Dove si trova: Agenti AI › «Suggerimenti»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Rispondere a un suggerimento
+Funzionalità: Miglioramenti dei flussi; Cosa fa: Una versione migliore di un flusso, già provata sui casi passati: vedi prima e dopo e decidi tu; Dove si trova: Pagina del flusso · notifiche; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Decidere se usare una versione migliore
+Funzionalità: Prezzi preparati da un agente; Cosa fa: Il prezzo di adesso e quello nuovo, notte per notte, prima di cambiarlo; Dove si trova: Incarico; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Controllare i prezzi prima di dire sì
+Funzionalità: Risultati degli incarichi; Cosa fa: L'elenco delle prenotazioni, la casa nuova da completare, i conti dei proprietari e i file da scaricare; Dove si trova: Incarico; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Usare il risultato di un incarico
+Funzionalità: Siti collegati; Cosa fa: I siti dove CasaZen lavora per te, per esempio quello della Regione: che cosa può fare, tutti gli accessi fatti e «Smetti»; Dove si trova: Agenti AI › «Regole» › «Siti collegati»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Collegare un sito
+Funzionalità: Accesso con il tuo SPID; Cosa fa: Entri tu quando un sito lo chiede; se vuoi e lo autorizzi, entra CasaZen al posto tuo; Dove si trova: Cruscotto · incarico · «Siti collegati»; Chi può usarla: chi è titolare dello SPID; Disponibilità: Su attivazione; Come si usa: Entrare in un sito con SPID
+Funzionalità: Flusso avviato da un altro programma; Cosa fa: Un indirizzo e una chiave con cui un altro programma fa partire il flusso; Dove si trova: Flusso › tre puntini › «Fai partire da un altro programma»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Far partire un flusso da un altro programma
+Funzionalità: Dati mandati a un altro programma; Cosa fa: Un indirizzo confermato, un segreto per la firma e un sì a parte per i dati degli ospiti; Dove si trova: Agenti AI › Regole › «Indirizzi per i webhook»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Mandare dati a un altro programma
 Funzionalità: Elenco ospiti; Cosa fa: Ospiti con soggiorni, spesa, canali e raggiungibilità, con un riepilogo in alto; Dove si trova: Ospiti e marketing › «Ospiti»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Trovare un ospite
 Funzionalità: Scheda ospite; Cosa fa: Totali, come viaggia, storico, tag e contatti; Dove si trova: Ospiti e marketing › nome; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Trovare un ospite
 Funzionalità: Tag; Cosa fa: Parole tue per ritrovare gli ospiti; Dove si trova: Scheda ospite; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere tag a un ospite
@@ -2997,6 +3010,27 @@ Cosa succede dopo, e si può annullare? Un messaggio mandato, una pulizia creata
 Dove agiscono. Le routine valgono per tutta l'organizzazione. Per salvarle e provarle serve poter modificare gli immobili e avere accesso a tutti: chi vede solo alcuni immobili non le vede.
 Modulo aggiuntivo. «AI: agenti e assistente messaggi» (prima «AI Agents») è un componente della tua offerta («Agenti preimpostati e personalizzati per gestire soggiorni, organizzare pulizie e comunicare con gli ospiti in autonomia»). Se non è attivo, la pagina dice «Le automazioni non sono disponibili in questo momento».
 Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaiono, con orario e stato, nella scheda «Soggiorno» della prenotazione (I messaggi programmati).
+
+#### Agenti AI
+
+Su attivazione (Cosa significa «Su attivazione»?). Quando è attivo, «Agenti AI» prende il posto di «Routine AI» nello stesso punto delle impostazioni. Le tue routine sono già lì, con lo stesso nome, lo stesso stato e lo stesso registro: lavorano come prima. La prima volta CasaZen te lo dice con un avviso.
+- Flusso. È un lavoro che si ripete. Ha un obiettivo e uno o più passi: una routine, uno script (passi sempre uguali, senza credito AI), un webhook (manda dati a un altro programma), un agente (decide con l'AI), un controllo o la tua conferma. Una routine da sola è un flusso con un passo solo.
+- Incarico. È una volta in cui il flusso ha lavorato, per esempio per un soggiorno. Finisce in uno di questi modi: «Raggiunto», «Consegnato a te», «Non raggiungibile» o «Annullato».
+- Autonomia. «Chiede sempre a te» prepara e aspetta la tua conferma. «Da solo entro i limiti» lavora e chiede quando supera un limite. «Solo prova» mostra che cosa farebbe. I pagamenti li conferma sempre una persona.
+- Chi può fare cosa. Tutti possono vedere i flussi e farne una copia. Modifica, mette in pausa ed elimina solo chi ha creato il flusso o un amministratore. Le regole generali e gli indirizzi dei webhook li cambiano il titolare e gli amministratori.
+- Versioni. Ogni modifica crea una versione. «Ripristina» ne rimette una precedente per i prossimi incarichi: quelli in corso finiscono con la loro.
+- Credito AI. Lo usano solo i passi con l'AI. Se finisce, gli agenti si fermano e riprendono da dove erano quando torna il credito. Le routine senza AI continuano.
+- Memoria. Quando attiva, CasaZen ricorda poche frasi utili, per esempio «Anna accetta la domenica solo dopo le 11». Ogni ricordo dice da dove viene. Quello che CasaZen nota da solo vale solo dopo il tuo «Ricorda». Se l'informazione ha già il suo posto nelle impostazioni, trovi «Cambia in Impostazioni». Non scrivere password, documenti o dati degli ospiti.
+- Suggerimenti. Quando attivi, CasaZen nota un lavoro che ripeti e ti propone di farlo al posto tuo. Compare al massimo un suggerimento al giorno, mai durante una procedura o mentre scrivi. Dire sì non attiva nulla: apre la prova.
+- Aggiornamenti. Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Da lì puoi tornare alla versione di prima. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu con «Usa la versione».
+- Miglioramenti. Quando attivi, CasaZen prova sui casi passati una versione migliore di un flusso. Ti mostra quanti casi vanno bene con la versione di adesso e quanti con quella nuova. Decide chi può modificare il flusso. Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa.
+- Prezzi. Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
+- Risultati. Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi, le ricevute dei siti. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
+- Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili).
+- Che cosa non fanno. Gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
+- Siti collegati. Quando attivi, CasaZen può leggere e, se lo permetti, compilare i siti che ti servono, per esempio quello della Regione. Prima di ogni invio chiede conferma. Password e codici sono protetti e non si rivedono più, nemmeno da te. Se un sito rifiuta la password, CasaZen si ferma subito per non bloccare l'accesso.
+- SPID. È personale. Di partenza entri sempre tu: CasaZen apre la pagina vera del sito, tu fai l'accesso e lei continua. Se è disponibile e lo autorizzi, può entrare CasaZen con il tuo SPID, solo per quel sito. Ti avvisa ogni volta e puoi smettere quando vuoi.
+- Nelle altre pagine. Con «Agenti AI» attivo trovi le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell'immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in «Da approvare» e i flussi nella ricerca.
 
 #### Ospiti e marketing
 
@@ -3103,6 +3137,142 @@ Una routine con azioni non ancora disponibili si può provare in simulazione ma 
 3. Aprila per vedere le singole azioni («Eseguita», «Simulata: non è stato fatto nulla», «Saltata», «Bloccata», «Non riuscita») e il perché: per esempio «Il codice di accesso parte solo dopo la verifica dell'identità dell'ospite», «Questo immobile non ha chi pulisce» o «L'invito per questa prenotazione è già stato inviato».
 Se il modulo AI non è attivo per la tua organizzazione, nessuna routine lavora: ogni evento che l'avrebbe fatta partire compare nel registro come «Non riuscita», con il motivo.
 Il registro mostra le ultime esecuzioni.
+
+#### Usare Agenti AI al posto di Routine AI
+
+Ti serve: «Agenti AI» attivo per la tua organizzazione.
+1. Apri Impostazioni, poi «Operatività e fornitori» e «Agenti AI». I vecchi indirizzi di «Routine AI» portano qui.
+2. In «Flussi» cerca per nome o scegli uno stato. Con «Filtri» scegli che cosa contiene il flusso e chi l'ha creato.
+3. Apri un flusso. Se è solo una routine trovi «Metti in pausa», «Prova» e «Modifica», come prima.
+4. Premi i tre puntini per le altre azioni: passare alla prova, tutte le esecuzioni, crea una copia, elimina.
+5. Per creare una routine da un modello premi «Modelli».
+Risultato: gestisci routine e agenti dallo stesso posto. Se qualcosa non va: se non vedi i pulsanti per modificare, il flusso è di un'altra persona. Premi «Crea una copia» oppure, se «Affida un lavoro» è attivo, «Chiedi una modifica a» seguito dal nome: quella persona trova la richiesta nelle Notifiche, legge le tue parole e decide se far preparare la modifica.
+
+#### Rispondere a un agente
+
+Ti serve: un incarico con lo stato «Aspetta te».
+1. In «Agenti AI» leggi le domande in alto, sotto «Serve una tua risposta».
+2. Scegli una delle risposte, per esempio «Rifiuta» o «Accetta».
+3. Per proporre un importo diverso apri l'incarico, premi «Rispondi con un altro importo», scrivi la cifra e conferma.
+4. Se CasaZen ti chiede un'informazione, apri l'incarico, scrivila in «La tua risposta» e conferma.
+5. Se preferisci finire tu, apri l'incarico e premi «Prendi in mano». Con «Fai riprendere CasaZen» il lavoro riparte da lì.
+Risultato: l'incarico continua con la tua risposta e la trovi in «Che cosa è successo». Se qualcosa non va: «Annulla incarico» chiude il lavoro, ma non ritira da solo le richieste già mandate: avvisa tu il fornitore.
+
+#### Controllare i prezzi prima di dire sì
+
+Ti serve: un flusso che lavora sui prezzi e il permesso di modificare gli immobili.
+1. In «Agenti AI», sotto «Serve una tua risposta», premi «Apri».
+2. Per ogni casa leggi quante notti cambiano. In «Adesso» e «Dopo» confronta i prezzi. Quando c'è, leggi anche il motivo.
+3. Se trovi «Da aggiornare a mano», in quei canali il prezzo lo cambi tu.
+4. Premi «Accetta», oppure «Rifiuta» per lasciare tutto com'è.
+Risultato: i prezzi cambiano solo dopo la tua conferma. Se qualcosa non va: se nel frattempo qualcuno ha cambiato i prezzi, CasaZen non scrive nulla e prepara una proposta nuova.
+
+#### Usare il risultato di un incarico
+
+Ti serve: un incarico che ha finito il suo lavoro e il permesso di aprire la pagina del risultato.
+1. In «Agenti AI» apri «Incarichi» e premi l'incarico.
+2. Per un elenco di prenotazioni premi «Apri l'elenco» per vederlo già filtrato, oppure «Esporta» per scaricare il file.
+3. Per una casa nuova aggiungi le foto nel riquadro e premi «Aggiungi i documenti». Quando i dati ci sono tutti, la casa la attivi tu.
+4. Per i conti di un proprietario leggi i totali del mese e premi «Apri il report» o «Apri i bonifici».
+5. Se CasaZen ha preparato un file per i proprietari premi «Scarica il report».
+Risultato: hai la pagina o il file che avevi chiesto. CasaZen non manda il report a nessuno e non muove denaro. Se qualcosa non va: se il file non si scarica premi di nuovo «Scarica il report». Se non vedi i conti dei proprietari, chiedi a chi amministra l'organizzazione.
+
+#### Affidare un lavoro a CasaZen
+
+Ti serve: «Affida un lavoro» attivo per la tua organizzazione.
+1. In «Agenti AI» premi «Affida un lavoro», oppure apri «Chiedi a CasaZen» e scegli «Affida un lavoro».
+2. Scegli un esempio o premi «Scrivi con parole tue», descrivi il lavoro e premi «Continua».
+3. Rispondi alle domande.
+4. Controlla i passi. Per cambiarli premi «Modifica» e scrivi che cosa vuoi. Poi premi «Prova».
+5. Guarda che cosa avrebbe fatto sui casi passati. La prova non manda nulla.
+6. Scegli quanto può fare da solo e premi «Attiva».
+Risultato: il flusso è in «Agenti AI» e parte al prossimo caso. Se qualcosa non va: se un flusso fa già quel lavoro, scegli «Cambia il flusso» o «Crea separato». Se CasaZen non può farlo tutto, ti dice che cosa manca e ti propone un'altra strada. Se chiudi a metà, riapri «Affida un lavoro» e riprendi da dove eri.
+
+#### Decidere che cosa ricorda CasaZen
+
+Ti serve: «Memoria» attiva per la tua organizzazione.
+1. In «Agenti AI» premi «Memoria».
+2. In «Da confermare» premi «Ricorda» o «No». Se due ricordi si contraddicono, scegli quale vale.
+3. Per scriverne uno tu premi «Aggiungi», scegli se riguarda tutta l'attività, una casa o un fornitore, scrivi una frase e premi «Ricorda».
+4. Con «Modifica» ed «Elimina» correggi quello che c'è già.
+Risultato: i flussi usano solo i ricordi che vedi in elenco.
+
+#### Rispondere a un suggerimento
+
+Ti serve: «Suggerimenti» attivo per la tua organizzazione.
+1. Quando compare l'avviso premi «Vedi», oppure apri «Agenti AI» e «Suggerimenti».
+2. Leggi quando partirebbe e che cosa farebbe. Premi «Prova» per vedere i passi e la prova sui casi passati.
+3. Se non ti serve premi «Non ora» o «Non propormelo più».
+Risultato: il lavoro parte solo se arrivi in fondo e premi «Attiva». Se qualcosa non va: se hai scelto «Non propormelo più» per errore, in «Suggerimenti» cerca «Messi da parte» e premi «Proponi di nuovo».
+
+#### Decidere se usare una versione migliore
+
+Ti serve: i miglioramenti attivi e poter modificare il flusso.
+1. Apri l'avviso nelle notifiche oppure la pagina del flusso, e premi «Vedi».
+2. Confronta quanti casi vanno bene con le due versioni.
+3. Premi «Vedi i casi della prova» per vedere che cosa cambia, caso per caso.
+4. Premi «Usa la versione» oppure «Non adesso».
+Risultato: i prossimi incarichi usano la versione che hai scelto. Se qualcosa non va: premi «Torna alla versione», oppure apri il flusso e in «Versioni» premi «Ripristina».
+
+#### Collegare un sito
+
+Ti serve: «Siti collegati» attivo per la tua organizzazione e almeno una casa in CasaZen.
+1. Apri «Agenti AI», premi «Regole» e in «Siti collegati» premi «Collega un sito». CasaZen trova i siti che servono per le tue case. Se sono più di uno, scegli quale.
+2. Scrivi nome utente e password e premi «Collega».
+3. Se la password non ce l'hai e il sito permette di chiederla, premi «Non ce l'ho». Leggi il testo e premi «Invia la richiesta». La risposta dell'ufficio arriva alla tua email: poi riapri il sito in «Siti collegati» e scrivi i dati.
+4. Se il sito manda un codice, scrivilo prima che scada. Se è scaduto premi «Mandami un altro codice».
+Risultato: «Collegamento riuscito» dice quante case ha riconosciuto e che cosa ha letto. Con «Affida un lavoro» puoi fargli controllare il sito ogni sera. Se qualcosa non va: se leggi «Il sito non accetta più la password», scrivi quella nuova e premi «Riprendi». Se il sito non risponde premi «Riprova». Se il sito è bloccato, sbloccalo prima sul sito.
+
+#### Entrare in un sito con SPID
+
+Ti serve: un sito collegato che chiede SPID e il telefono del tuo SPID.
+1. Quando CasaZen ha preparato tutto, trovi la domanda nel Cruscotto, nelle notifiche e nell'incarico. Aprila.
+2. Premi «Entra con SPID»: vedi la pagina vera del sito. In alto c'è l'indirizzo e quanto tempo hai.
+3. Tocca un campo della pagina, scrivi nella casella qui sotto e premi «Scrivi nel sito». Quello che scrivi non viene salvato.
+4. Conferma sul telefono come fai di solito.
+Risultato: CasaZen riconosce l'accesso e continua da sola. Un accesso vale per tutte le case dello stesso sito. Se qualcosa non va: se il tempo finisce premi «Riapri la pagina». Se non puoi adesso premi «Ricordamelo domani».
+
+#### Far entrare CasaZen con il tuo SPID
+
+Ti serve: la funzione attiva, uno SPID tuo e un gestore che lo permette.
+1. Quando un sito aspetta il tuo accesso premi «Pensaci tu anche per SPID».
+2. Scegli il gestore e scrivi nome utente e password.
+3. Leggi il testo, conferma che lo SPID è tuo e premi «Autorizza».
+Risultato: CasaZen entra al posto tuo solo in quel sito e ti avvisa ogni volta. Se il gestore chiede un codice, la domanda arriva a te. Se qualcosa non va: se cambi idea apri il sito in «Siti collegati» e premi «Preferisco entrare io». I dati SPID vengono cancellati subito.
+
+#### Smettere di usare un sito
+
+1. In «Agenti AI» › «Regole» › «Siti collegati» apri il sito.
+2. In «Accessi fatti» vedi ogni accesso, con data ed esito.
+3. Premi «Smetti» e conferma.
+Risultato: CasaZen non entra più e cancella subito password e accesso. I lavori che usano quel sito si fermano. Per ricominciare premi «Collega di nuovo».
+
+#### Far partire un flusso da un altro programma
+
+Ti serve: i webhook attivi e un flusso che parte da un altro programma.
+1. Apri il flusso, premi i tre puntini e «Fai partire da un altro programma».
+2. Premi «Copia indirizzo» e incollalo nell'altro programma.
+3. Premi «Nuova chiave», poi «Copia chiave». La chiave si vede una volta sola: chi configura l'altro programma la usa per firmare ogni richiesta, nel formato Standard Webhooks.
+4. In «Dati che legge» controlla che cosa il flusso prende dalla richiesta. Tutto il resto viene ignorato.
+Risultato: l'altro programma fa partire il flusso. In «Ultimo arrivo» vedi quando è successo. Se qualcosa non va: se hai perso la chiave creane una nuova. Quella di prima smette subito di funzionare. Se nessun programma deve più farlo partire premi «Rimuovi la chiave».
+
+#### Mandare dati a un altro programma
+
+Ti serve: i webhook attivi ed essere titolare o amministratore.
+1. In «Agenti AI» › «Regole» › «Indirizzi per i webhook» premi «Aggiungi un indirizzo» e incolla quello che ti ha dato chi riceve.
+2. Premi «Conferma» accanto all'indirizzo. Fino ad allora non riceve nulla.
+3. Se servono anche i dati degli ospiti spunta «Manda anche i dati degli ospiti». Fallo solo se chi li riceve è autorizzato a trattarli.
+4. Premi «Conferma indirizzo».
+5. Se chi riceve vuole controllare che i dati arrivino da CasaZen premi «Vedi», poi «Nuovo segreto», e daglielo. Si vede una volta sola.
+Risultato: i flussi mandano dati solo agli indirizzi confermati. Senza il sì per gli ospiti, nomi, contatti, documenti e codici vengono tolti. Se qualcosa non va: per non mandare più i dati degli ospiti rimuovi l'indirizzo e aggiungilo di nuovo.
+
+#### Decidere quanto possono fare gli agenti
+
+Ti serve: essere titolare o amministratore.
+1. Apri «Agenti AI» e premi «Regole».
+2. In «Nuovi flussi» scegli quanto possono fare da soli e la spesa massima senza chiedere.
+3. Premi «Salva».
+Risultato: i flussi nuovi partono con queste regole. Per un flusso che c'è già apri il flusso, premi i tre puntini e scegli «Cambia autonomia».
 
 #### Trovare un ospite
 
@@ -3245,6 +3415,8 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 - Routine AI e «Ospiti e marketing» sono spenti di partenza: compaiono solo se attivati per la tua organizzazione.
 - Al massimo 50 routine per organizzazione.
+- Siti collegati: CasaZen usa solo i siti che ha già verificato. Se un sito mostra un controllo «non sono un robot», l'accesso lo fai tu.
+- Agenti AI: pagamenti e operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
 - Una routine nasce in pausa; l'attivazione con azioni reali chiede conferma.
 - Le routine vedono solo l'organizzazione intera: chi ha accesso a pochi immobili non le gestisce.
 - Un messaggio di una routine parte tra le 8:00 e le 21:00 (ora italiana); non viene mandato se l'orario previsto è passato da troppo tempo.
@@ -3264,6 +3436,14 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 #### La routine non ha mandato il messaggio. Perché?
 
 Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione). Un messaggio promozionale (una campagna) di una routine parte solo per e-mail, all'indirizzo dell'ospite, con chi lo manda e il link per annullare l'iscrizione, e solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione. Non parte per una prenotazione arrivata da un portale, che dà solo un suo indirizzo di inoltro, né per un ospite senza un indirizzo e-mail utilizzabile, né quando nelle «Impostazioni marketing» è scelto «Nessuna». Non dipende dalla conversazione: parte anche se la conversazione è chiusa, per esempio dopo la fine del soggiorno. In ognuno di questi casi il registro dice il motivo, e nella scheda «Soggiorno» della prenotazione il messaggio programmato mostra già prima perché non partirà.
+
+#### Gli agenti possono spendere i miei soldi?
+
+Senza il tuo sì non pagano nessuno. Possono chiedere un intervento a un fornitore entro la spesa massima del flusso; sopra quell'importo, o se il fornitore è pagato subito con la tua carta, aspettano la tua risposta. Che cosa può fare da solo un flusso lo vedi nella sua pagina, in «Autonomia».
+
+#### Che cosa succede se finisce il credito AI?
+
+I passi con l'AI si fermano e riprendono da dove erano quando torna il credito. Le routine senza AI continuano. In «Agenti AI» › «Regole» vedi quanto credito hai usato.
 
 #### Posso provare una routine senza mandare messaggi veri?
 
@@ -3292,6 +3472,8 @@ Il codice parte solo se la verifica dell'identità dell'ospite è riuscita (su a
 ### Glossario
 
 - Azione: cosa fa una routine (mandare un messaggio, creare una pulizia…).
+- Flusso: un lavoro che si ripete, con un obiettivo e dei passi.
+- Incarico: una volta in cui il flusso ha lavorato.
 - Modalità test (simulazione): la routine scrive nel registro cosa farebbe, ma non fa nulla.
 - Gruppo: elenco di ospiti scelto con regole (nei vecchi testi si chiama anche «segmento» o «pubblico»).
 - Consenso: il permesso dell'ospite a ricevere novità e offerte.
@@ -3383,6 +3565,11 @@ Pulsante: «Gestisci con AI»; Cosa fa: Chiede i dati agli ospiti e chiude le pa
 Pulsante: Check-in online dell'ospite; Cosa fa: L'ospite compila i suoi dati; Cosa non fa: Non comunica nulla alla Questura
 Per sapere se la Questura ha ricevuto i dati serve la ricevuta del portale, disponibile dal giorno dopo l'invio.
 Ricevute automatiche (su attivazione). Salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca le ricevute dei giorni di arrivo e le archivia, chiunque abbia inviato gli ospiti. Quando invia il tuo channel manager o CasaZen la ricevuta non ti viene più chiesta. In Adempimenti queste comunicazioni stanno in Ci pensa CasaZen e non devi fare nulla. Ti avvisiamo se il portale rifiuta le credenziali, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti: da sola non prova il singolo soggiorno, che resta «In corso». Se invii tu a mano e non hai salvato le credenziali, carica la ricevuta: dopo la prima premi Carica un'altra ricevuta per continuare con gli stessi immobili.
+Controllo della sera (su attivazione). Quando in Agenti AI è attivo il flusso «Ricevute e verifica degli invii», ogni sera CasaZen guarda gli arrivi degli ultimi 30 giorni e i mesi ISTAT aperti:
+- scarica le ricevute di Alloggiati Web che mancano e, se il numero di schedine torna, le mette nelle prenotazioni;
+- controlla che cosa hanno risposto la Questura e la Regione;
+- apre in Da fare un'attività per ogni cosa che non torna e la chiude da sola quando è a posto.
+Il controllo non invia nulla: correggi e confermi tu. Che cosa puoi trovare è in «Quando qualcosa non torna dopo un invio».
 
 #### Gli stati di una comunicazione
 
@@ -3402,7 +3589,7 @@ Dove è attivo l'invio diretto di CasaZen, in Adempimenti › Alloggiati compare
 
 #### ISTAT: cosa fa CasaZen e cosa resta a te
 
-L'ISTAT qui è la rilevazione statistica sul movimento dei clienti (arrivi e presenze) che le strutture comunicano alla propria Regione. Non è la comunicazione alla Questura. Ogni Regione ha il suo portale (in Lombardia si chiama ROSS1000), la sua frequenza e le sue regole. CasaZen non invia l'ISTAT, salvo il caso su attivazione di ROSS1000 in Lombardia.
+L'ISTAT qui è la rilevazione statistica sul movimento dei clienti (arrivi e presenze) che le strutture comunicano alla propria Regione. Non è la comunicazione alla Questura. Ogni Regione ha il suo portale (in Lombardia si chiama ROSS1000), la sua frequenza e le sue regole. CasaZen non invia l'ISTAT, salvo il caso su attivazione di ROSS1000 in provincia di Como.
 Quello che fa CasaZen:
 - Per ogni immobile ti dice se il tuo channel manager invia l'ISTAT della tua Regione: «copre», «non copre» oppure «da verificare». Dice «copre» o «non copre» solo quando lo staff di CasaZen ha controllato la Regione; altrimenti scrive «da verificare» e non promette niente.
 - Ti mostra il portale della Regione e la scadenza del flusso: un giorno del mese successivo, ogni giorno, oppure «da verificare». Le scadenze e i portali regionali li leggi nell'avviso ISTAT della scheda dell'immobile e nella procedura «Chi invia»: CasaZen non ne inventa.
@@ -3411,6 +3598,7 @@ Quello che fa CasaZen:
 Se non vedi la voce ISTAT non vuol dire che l'ISTAT non sia dovuto: vuol dire che CasaZen non conosce la scadenza della tua Regione. Apri la scheda dell'immobile, leggi l'avviso ISTAT e controlla sul portale della tua Regione se devi comunicare e quando. CasaZen non decide per te se sei obbligato.
 In «Chi invia» c'è anche il campo facoltativo Credenziali ISTAT (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del tuo channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
 ROSS1000 Lombardia (su attivazione, per gli immobili in provincia di Como): in Adempimenti › ISTAT e nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
+Fuori dalla provincia di Como CasaZen non invia l'ISTAT. In «Portali istituzionali» e in «Chi invia» dice perché: in alcune zone il collegamento diretto con la Regione non è ancora stato provato, in altre non c'è. I dati li manda una persona dal portale della Regione, oppure il tuo channel manager dove copre la Regione.
 Il mese di ROSS1000 giorno per giorno (su attivazione). In Adempimenti › ISTAT il pannello lascia il posto alla tabella del mese dell'immobile: per ogni giorno vedi arrivi, presenze, «Camere occupate / disponibili», letti occupati e stato.
 1. Se compare «Portale non configurato», inserisci codice struttura e credenziali da «Configura».
 2. Camere e letti segnati «Da confermare» sono proposti dalla scheda dell'immobile. Premi «Controlla» sul giorno, correggi i valori (o togli la spunta a «Struttura aperta») e premi «Salva».
@@ -3529,6 +3717,19 @@ La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta sca
 La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV da «Filtri». La scheda Prove elenca i file con il pulsante «Scarica». Il periodo si sceglie sopra l'elenco; in «Filtri» trovi immobile, tipo e «Scarica l'archivio (ZIP)».
 Nel Riepilogo le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
+#### Quando qualcosa non torna dopo un invio
+
+Ti serve: il controllo della sera attivo; il permesso di inviare i dati degli ospiti per caricare una ricevuta o una prova.
+1. Apri Da fare. L'attività si chiama «Ricevuta Alloggiati da controllare» oppure «Invio ISTAT da controllare» e dice che cosa non torna.
+2. Per Alloggiati Web premi «Controlla la ricevuta»: si apre la prenotazione, alla parte di Alloggiati Web. Per l'ISTAT premi «Controlla il mese»: si apre il mese dell'immobile.
+3. Segui il motivo:
+Che cosa leggi: I numeri non coincidono: la ricevuta dice meno o più schedine di quelle attese; Che cosa fai: Confronta gli ospiti con il portale. Se manca qualcuno invialo; se la ricevuta è sbagliata carica quella giusta
+Che cosa leggi: CasaZen non riesce a leggere il numero di schedine; Che cosa fai: Apri la ricevuta e controlla tu
+Che cosa leggi: Gli ospiti comunicati sono meno di quelli della prenotazione; Che cosa fai: Controlla se manca qualcuno
+Che cosa leggi: La regione ha rifiutato i dati, o ne ha accettato solo una parte; Che cosa fai: Correggi i giorni indicati e conferma di nuovo l'invio, oppure completa dal portale
+Che cosa leggi: Non sappiamo se la regione ha ricevuto i dati; Che cosa fai: Guarda sul portale prima di inviare di nuovo
+Risultato: quando i conti tornano l'attività si chiude da sola al controllo dopo. Se il portale sta per non dare più la ricevuta, l'attività diventa urgente e dice fino a quando puoi scaricarla.
+
 #### Comunicare l'ISTAT della tua Regione
 
 Ti serve: sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il tuo channel manager, se lo copre); la ricevuta del portale da caricare.
@@ -3606,6 +3807,10 @@ Le rilascia la Questura: CasaZen non le crea e non può chiederle per te. Chiedi
 
 Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in Archivio delle prove: la voce si chiude.
 
+#### Che cosa vuol dire «Ricevuta Alloggiati da controllare»?
+
+Che la ricevuta e gli ospiti del soggiorno non vanno d'accordo. Leggi il motivo nell'attività e segui «Quando qualcosa non torna dopo un invio».
+
 #### Quanto tempo ho per comunicare gli ospiti?
 
 24 ore dall'arrivo, 6 ore se il soggiorno non supera le 24 ore (CasaZen applica le 6 ore ai soggiorni di una notte o meno). Il portale accetta solo arrivi di oggi o di ieri: per stare tranquillo invia il giorno stesso dell'arrivo.
@@ -3661,6 +3866,7 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - Imposta di soggiorno, archivio documenti e check-out: imposta di soggiorno, archivio documenti e check-out.
 - Ospiti e check-in online: il check-in online dell'ospite.
 - Canali, calendari e channel manager: il collegamento con il tuo channel manager.
+- Collegare un sito: far controllare a CasaZen il sito della Regione (su attivazione).
 
 ## CIN, identificazione degli ospiti e notifiche in Svizzera
 
