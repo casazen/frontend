@@ -9,7 +9,7 @@ import { sampleVilla } from './scenario';
 
 /** The functions of the agents that have a screen. */
 export const DEMO_AGENT_FLAGS = {
-  agentEngine: true, agentBuilder: true, agentScripts: true, agentWebhooks: true, agentFlowUpdates: true, agentMemory: true, agentImprovement: true, automationSuggestions: true, agentMcp: true,
+  agentEngine: true, agentBuilder: true, agentScripts: true, agentWebhooks: true, agentFlowUpdates: true, agentMemory: true, agentImprovement: true, agentBuilderSkill: true, agentDistillation: true, automationSuggestions: true, agentMcp: true,
   // Outside services are reached with their official interfaces: the tour shows no site to connect and no access with SPID.
   agentBrowser: false, agentSpidAccess: false,
 };

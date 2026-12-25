@@ -156,6 +156,9 @@ export function matchesRunText(run: { flowName: string; subject: { label: string
   return needle === '' || plain(`${run.subject?.label ?? ''} ${run.flowName}`).includes(needle);
 }
 
+// Italian writes four digits without the point, but next to longer numbers they are read better with it.
+export const tokenCount = (tokens: number, locale: string) => tokens.toLocaleString(locale, { useGrouping: 'always' });
+
 export function flowProgress(flow: Pick<AgentFlowSummary, 'status' | 'stats' | 'updatedAt'>, locale: string): AgentText | null {
   if (flow.status === 'testing') return { key: 'agents.list.nothingReal' };
   if (flow.status === 'paused') {
