@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/queries/use-users';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
 import { CommandPaletteProvider } from '@/components/shared/command-palette/command-palette-provider';
+import { flowsSource } from '@/components/shared/command-palette/sources/flows';
 import { combineRemoteSources } from '@/components/shared/command-palette/sources/combined';
 import { manualSource } from '@/components/shared/command-palette/sources/manual';
 import { serverSearchSource } from '@/components/shared/command-palette/sources/server';
@@ -23,12 +24,13 @@ import { GuideBanner } from '@/features/guided-path/guide-banner';
 import { GuideButton } from '@/features/guide/guide-panel';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { AskProvider } from '@/features/assistant/ask/ask-provider';
+import { AgentsHost } from '@/features/agents/agents-host';
 import { AutomationHost } from '@/features/automation/automation-host';
 import { AskCasaZenButton } from '@/features/assistant/ask/ask-trigger';
 import { Header } from './header';
 import { LegalConsentsNotice } from './legal-consents-notice';
 import { MoreSheet } from './more-sheet';
-import { isBookingFlow, isPropertiesSection } from './properties-section';
+import { hasPhoneTitle, isPropertiesSection } from './properties-section';
 import { RouteFocus } from './route-focus';
 import { SkipLink } from './skip-link';
 
@@ -36,7 +38,7 @@ const MAIN_CONTENT_ID = 'main-content';
 
 const HEADER_HEIGHT = 'var(--header-height)';
 
-const PALETTE_REMOTE_SOURCE = combineRemoteSources(serverSearchSource, manualSource);
+const PALETTE_REMOTE_SOURCE = combineRemoteSources(serverSearchSource, flowsSource, manualSource);
 
 interface AppShellLayoutProps {
   contextKey: AppContextKey;
@@ -58,7 +60,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
   const { org, user } = useCurrentUser();
   const staff = contextKey === 'admin';
   const { pathname } = useLocation();
-  const titleInBar = isPropertiesSection(pathname) || isBookingFlow(pathname);
+  const titleInBar = isPropertiesSection(pathname) || hasPhoneTitle(pathname);
   const navigationContext = staff ? contextKey : requestedNavigation ?? contextKey;
   const organizationName = staff ? null : org?.name ?? null;
   const orgId = staff ? null : org?.id ?? null;
@@ -123,6 +125,7 @@ export function AppShellLayout({ contextKey, navigationContext: requestedNavigat
           {!staff && <AlertPopup />}
           {navigationContext === 'short-rent' ? <FirstRunWizard /> : null}
           {navigationContext === 'short-rent' ? <AutomationHost /> : null}
+          {navigationContext === 'short-rent' || navigationContext === 'account' ? <AgentsHost /> : null}
         </CommandPaletteProvider>
       </AskProvider>
     </AppShellContext.Provider>

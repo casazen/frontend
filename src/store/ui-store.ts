@@ -65,6 +65,9 @@ interface UiState {
   openWizards: number;
   wizardOpened: () => void;
   wizardClosed: () => void;
+  /** An alert is on screen in the corner: whatever else speaks from there waits for it. */
+  alertOpen: boolean;
+  setAlertOpen: (open: boolean) => void;
   guideOpen: boolean;
   setGuideOpen: (open: boolean) => void;
 }
@@ -97,6 +100,8 @@ export const useUiStore = create<UiState>()(
       openWizards: 0,
       wizardOpened: () => set((state) => ({ openWizards: state.openWizards + 1 })),
       wizardClosed: () => set((state) => ({ openWizards: Math.max(0, state.openWizards - 1) })),
+      alertOpen: false,
+      setAlertOpen: (open) => set({ alertOpen: open }),
       guideOpen: false,
       setGuideOpen: (open) => set({ guideOpen: open }),
     }),

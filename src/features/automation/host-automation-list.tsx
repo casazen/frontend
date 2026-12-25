@@ -2,15 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { useHostAutomations } from '@/queries/use-host-automations';
 import { useAutomationStore } from './automation-store';
-import { AUTOMATION_KINDS, HOST_KIND_OF, isHostKind } from './automation-model';
+import { AUTOMATION_KINDS, HOST_KIND_OF, isHostKind, type AutomationKind } from './automation-model';
 import { useAutomationOffers } from './use-automation-offers';
 
 /** The ready-made automations next to the routines: the same panel of the Cruscotto turns each one on, changes it and turns it off. */
-export function HostAutomationList() {
+export function HostAutomationList({ except = [] }: { except?: readonly AutomationKind[] }) {
   const { t } = useTranslation();
   const offers = useAutomationOffers();
   const open = useAutomationStore((state) => state.open);
-  const kinds = AUTOMATION_KINDS.filter(isHostKind).filter((kind) => offers[kind]);
+  const kinds = AUTOMATION_KINDS.filter(isHostKind).filter((kind) => offers[kind] && !except.includes(kind));
   const saved = useHostAutomations(kinds.length > 0).data;
   if (kinds.length === 0) return null;
   return (

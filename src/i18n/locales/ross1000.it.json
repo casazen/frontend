@@ -42,5 +42,9 @@
     "request_failed": "Richiesta non completata. Riapri l’anteprima per verificare lo stato.",
     "file_empty": "Nel mese non c’è ancora un giorno concluso.",
     "file_days_incomplete": "Alcuni giorni sono da completare: correggili prima di scaricare il file."
+  },
+  "area": {
+    "to_verify": "In questa zona CasaZen non ha ancora provato l’invio diretto alla regione, quindi non invia nulla. Manda i dati dal portale della regione, oppure lascia l’invio a chi lo fa già per te.",
+    "no_address": "In questa zona CasaZen non ha un collegamento diretto con la regione. Manda i dati dal portale della regione, oppure lascia l’invio a chi lo fa già per te."
   }
 }

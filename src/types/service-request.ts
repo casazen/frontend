@@ -22,6 +22,8 @@ export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
 export interface ServiceRequest {
   dispute?: ServiceDisputeSummary | null;
   createdByCleaningRoutine?: boolean | null;
+  /** The job of an agent that opened the request. Only for the host, and only with «Agenti AI». */
+  agentRunId?: string | null;
   requiresPrepayment?: boolean;
   id: string;
   orgId: string;

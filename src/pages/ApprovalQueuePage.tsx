@@ -8,11 +8,13 @@ import { LoadingScreen } from '@/components/shared/loading-screen';
 import { FilterPill, FilterRow } from '@/components/shared/filter-row';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { AgentApproval } from '@/features/agents/places/agent-approval';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { ApprovalDecidedList } from '@/features/approvals/components/approval-decided-list';
 import { ApprovalEditDialog } from '@/features/approvals/components/approval-edit-dialog';
 import { ApprovalItemCard } from '@/features/approvals/components/approval-item-card';
 import { ApprovalRejectDialog } from '@/features/approvals/components/approval-reject-dialog';
-import { FILTERABLE_TYPES, approvalTypeLabel, finalTextOf, isCampaign, isReviewReply, originActionErrorOf } from '@/features/approvals/lib/approval-model';
+import { AGENT_ACTION_TYPE, FILTERABLE_TYPES, approvalTypeLabel, failureCodeOf, finalTextOf, isCampaign, isReviewReply, originActionErrorOf } from '@/features/approvals/lib/approval-model';
 import { PublishReplyDialog } from '@/features/messages/components/publish-reply-dialog';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { invalidateQueue, useApproveItem, useEditItem, usePendingApprovals, useRejectItem, useSaveAndApproveItem } from '@/queries/approvalQueue';
@@ -36,6 +38,7 @@ export function ApprovalQueuePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { flags, aiAccess } = useFeatureFlags();
+  const agents = useAgentsOn().on;
   const { data: items, isLoading, error, isFetching, refetch } = usePendingApprovals();
   const approveItem = useApproveItem();
   const editItem = useEditItem();
@@ -143,7 +146,7 @@ export function ApprovalQueuePage() {
                 label={t('listView.filters.title')}
                 pillsLabel={t('approval.filter.type')}
                 pillsTestId="type-filter"
-                pills={['all', ...FILTERABLE_TYPES.filter((type) => aiAccess !== false || type === 'Campaign')].map((type) => (
+                pills={['all', ...FILTERABLE_TYPES.filter((type) => (aiAccess !== false || type === 'Campaign') && (agents || type !== AGENT_ACTION_TYPE))].map((type) => (
                   <FilterPill
                     key={type}
                     aria-pressed={typeFilter === type}
@@ -163,7 +166,17 @@ export function ApprovalQueuePage() {
               </Alert>
             ) : (
               <div className="space-y-4">
-                {filteredItems.map((item) => (
+                {filteredItems.map((item) => agents && item.itemType === AGENT_ACTION_TYPE ? (
+                  <AgentApproval
+                    key={item.id}
+                    item={item}
+                    failure={failures[item.id] ?? failureCodeOf(item)}
+                    busy={busy}
+                    approving={approvingId === item.id}
+                    onApprove={handleApprove}
+                    onReject={setRejecting}
+                  />
+                ) : (
                   <ApprovalItemCard
                     key={item.id}
                     item={item}

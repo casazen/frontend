@@ -2297,6 +2297,14 @@
         "unknown": {
           "title": "Attività da completare",
           "why": "Richiede la tua attenzione."
+        },
+        "ReceiptToCheck": {
+          "title": "Ricevuta Alloggiati da controllare",
+          "why": "Qualcosa non torna tra la ricevuta Alloggiati e gli ospiti di questo soggiorno. Apri la prenotazione e controlla."
+        },
+        "IstatToCheck": {
+          "title": "Invio ISTAT da controllare",
+          "why": "La regione non ha accettato tutti i dati del mese, oppure manca la risposta. Apri il mese e controlla."
         }
       },
       "urgency": {
@@ -2346,7 +2354,9 @@
         "RoutineTask": "Apri la prenotazione",
         "ReviewOwnerStay": "Decidi",
         "EnterMunicipalityTaxRate": "Inserisci l'imposta",
-        "NotifyTicinoPolice": "Notifica gli arrivi"
+        "NotifyTicinoPolice": "Notifica gli arrivi",
+        "ReceiptToCheck": "Controlla la ricevuta",
+        "CheckIstat": "Controlla il mese"
       }
     },
     "staff": {
@@ -4471,7 +4481,18 @@
           "hostTaskAutomation": "Attività automatiche: ciò che CasaZen può fare da sola non viene più chiesto. Ogni mattina cerca su Alloggiati Web le ricevute dei giorni di arrivo con le credenziali salvate, chiunque abbia inviato gli ospiti (solo in produzione). Le comunicazioni affidate al channel manager e l'ISTAT che invia non chiedono la ricevuta. La pulizia va al fornitore scelto nella scheda dell'immobile 7 giorni prima della partenza, se l'organizzazione non ha una routine di pulizia. Un calendario iCal che non si aggiorna compare dopo 2 ore. Restano da fare: rifiuti, invii non riusciti, credenziali rifiutate, collegamento non attivo. Spento: ogni voce si chiede come prima.",
           "routineCases": "Routine a parole: partono anche da ciò che fanno fornitori e ospiti intorno a un soggiorno. Un lavoro confermato o rifiutato, un preventivo, una pulizia in ritardo, un extra da approvare, un check-out posticipato pagato. La routine avvisa o aggiunge attività: accettare preventivi, scegliere un altro fornitore e approvare gli extra resta all’host. Richiede le routine.",
           "routineStayChanges": "Routine a parole: gestiscono da sole il cambio di soggiorno che l’ospite chiede dal portale (notti in più o in meno, altre date, altri ospiti). Il cambio si applica solo entro i limiti scritti dall’host e se le notti sono ancora libere, poi parte l’e-mail con l’eventuale link di pagamento. Il resto resta all’host. Serve chi può gestire i pagamenti per attivarle. Richiede il portale ospiti e le routine.",
-          "checkoutOnePage": "Il check-out del soggiorno sta in una pagina sola e propone il fornitore abituale delle pulizie con orario e prezzo già concordati."
+          "checkoutOnePage": "Il check-out del soggiorno sta in una pagina sola e propone il fornitore abituale delle pulizie con orario e prezzo già concordati.",
+          "agentEngine": "«Agenti AI» al posto di «Routine AI» in Impostazioni › Operatività e fornitori: flussi fatti di routine, script, webhook e agenti, con incarichi, versioni, domande a cui rispondere e regole. Le routine diventano flussi di un solo passo e lavorano come prima. Spento: tutto come prima, e gli altri interruttori degli agenti non contano.",
+          "agentBuilder": "«Affida un lavoro»: chi usa CasaZen chiede un flusso a parole, lo prova e lo cambia. Richiede il motore degli agenti.",
+          "agentScripts": "Passi dei flussi scritti come script, senza credito AI e in un ambiente isolato. Richiede il motore degli agenti.",
+          "agentWebhooks": "I flussi mandano dati a un altro programma, solo agli indirizzi confermati da un amministratore, e un altro programma può farli partire. Richiede il motore degli agenti.",
+          "agentFlowUpdates": "I flussi si adattano quando CasaZen cambia, con un avviso su che cosa è diverso. Richiede il motore degli agenti.",
+          "agentMemory": "Scheda «Memoria»: gli agenti ricordano preferenze e fatti utili, che le persone confermano, correggono o eliminano. Richiede il motore degli agenti.",
+          "agentImprovement": "CasaZen propone una versione nuova di un flusso dai casi andati male. La usa solo dopo la conferma. Richiede il motore degli agenti.",
+          "automationSuggestions": "CasaZen nota i lavori ripetuti e propone di affidarglieli, al massimo una volta al giorno. Richiede il motore degli agenti.",
+          "agentMcp": "Gli strumenti degli agenti si possono usare anche da programmi esterni autorizzati. Richiede il motore degli agenti.",
+          "agentBrowser": "Gli agenti lavorano su un sito esterno che non ha un collegamento automatico. Richiede il motore degli agenti.",
+          "agentSpidAccess": "Accesso ai siti esterni con le credenziali personali affidate a CasaZen, solo con il consenso della persona. Richiede il motore degli agenti e i siti esterni."
         }
       },
       "operations": {
@@ -5903,7 +5924,12 @@
       "paymentMethodMissing": "Aggiungi una carta prima di pagare.",
       "cardSetupInvalid": "Stripe non ha confermato la carta. Riprova a salvarla.",
       "designPartnerCodeInvalid": "Il codice Design Partner non è valido o non è più utilizzabile.",
-      "designPartnerChangeUnavailable": "I moduli di un abbonamento Design Partner si modificano con l'assistenza CasaZen."
+      "designPartnerChangeUnavailable": "I moduli di un abbonamento Design Partner si modificano con l'assistenza CasaZen.",
+      "flowVersionConflict": "Il flusso è cambiato mentre lo modificavi. Ora vedi la versione nuova: controlla e riprova.",
+      "agent_answer_not_allowed": "Può rispondere solo chi gestisce il flusso o un amministratore.",
+      "agent_answer_needs_value": "Questa risposta vuole una scelta o un importo: apri l'incarico e rispondi da lì.",
+      "agent_wait_not_found": "Il flusso non aspetta più questa risposta.",
+      "agent_answer_invalid": "Questa risposta non va bene per la domanda. Apri l'incarico e riprova."
     }
   },
   "appShell": {
@@ -5946,7 +5972,8 @@
         "messageVerify": "Non sappiamo se il canale ha ricevuto il messaggio: controllalo nella conversazione prima di scriverlo di nuovo.",
         "none": "Approvato. Non c'era nessuna azione collegata da eseguire.",
         "review": "Risposta pubblicata.",
-        "reviewVerify": "Non sappiamo se il portale ha ricevuto la risposta: controlla la recensione prima di scriverla di nuovo."
+        "reviewVerify": "Non sappiamo se il portale ha ricevuto la risposta: controlla la recensione prima di scriverla di nuovo.",
+        "agent": "Risposta mandata al flusso."
       },
       "originFailed": "Non è stato possibile completare l'approvazione: l'elemento resta in attesa.",
       "originFailedHint": "Puoi riprovare, oppure modificare il testo e approvarlo di nuovo.",
@@ -6063,7 +6090,8 @@
       "messageDraft": "Bozza di messaggio",
       "other": "Altro",
       "reviewReply": "Risposta a una recensione",
-      "routine": "Routine"
+      "routine": "Routine",
+      "agentAction": "Passo di un flusso"
     }
   },
   "areas": {
@@ -11260,7 +11288,8 @@
       "property": "Immobili",
       "recent": "Recenti",
       "serviceRequest": "Interventi e richieste",
-      "supplier": "Fornitori"
+      "supplier": "Fornitori",
+      "flow": "Flussi di Agenti AI"
     },
     "hints": {
       "close": "per chiudere",
@@ -11318,7 +11347,8 @@
       "adminBilling": "fatture|invio|sdi|iva|stripe|xml|fatturazione elettronica",
       "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti",
       "supplierToday": "inizio|panoramica|home|dashboard|giornata",
-      "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario"
+      "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario",
+      "connectedAssistant": "claude|chatgpt|mcp|connettore|connettori|assistente esterno|plugin"
     },
     "kinds": {
       "action": "Azione",
@@ -11330,7 +11360,8 @@
       "page": "Pagina",
       "property": "Immobile",
       "serviceRequest": "Intervento",
-      "supplier": "Fornitore"
+      "supplier": "Fornitore",
+      "flow": "Flusso"
     },
     "noResults": {
       "description": "Prova con il nome di un ospite o di un immobile, un codice di prenotazione, il numero di una fattura o il nome di una pagina.",
@@ -22018,7 +22049,9 @@
     "istat": "ISTAT",
     "touristTax": "Imposta di soggiorno",
     "complianceProofs": "Archivio delle prove",
-    "cantonalNotification": "Notifica cantonale"
+    "cantonalNotification": "Notifica cantonale",
+    "agents": "Agenti AI",
+    "connectedAssistant": "Collega un assistente"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -22190,7 +22223,14 @@
       "guestExtraLapsed": "Extra non pagato: annullato",
       "guestExtraExpired": "Richiesta extra chiusa senza decisione",
       "checkinIdentityToVerify": "Identità da verificare",
-      "checkinIncomplete48h": "Check-in non completato a 48 ore dall'arrivo"
+      "checkinIncomplete48h": "Check-in non completato a 48 ore dall'arrivo",
+      "agentQuestion": "Un flusso aspetta la tua risposta",
+      "agentHandedOver": "Un lavoro è passato a te",
+      "agentFlowOwnerChanged": "Un flusso ora è tuo",
+      "agentPortalAccess": "CasaZen è entrata in un sito con il tuo SPID",
+      "agentPortalAccessNeeded": "Un sito collegato aspetta il tuo accesso",
+      "agentPortalStopped": "Un sito collegato si è fermato",
+      "agentChangeRequested": "Ti chiedono di cambiare un flusso"
     },
     "allGuestRequests": "Vedi tutte le richieste degli ospiti",
     "allCheckIns": "Vedi check-in e identità"
@@ -28490,7 +28530,8 @@
           "Se le schede di oggi sono attive, una scheda di pulizie, soldi, immobili, canali o proprietari apre il lavoro nel Cruscotto, con i dati già inseriti e il campo mancante in evidenza. Puoi assegnare o spostare una pulizia, incassare un saldo, emettere una fattura dopo aver controllato i dati, correggere un annuncio rifiutato, sostituire un calendario iCal fermo, rinnovare un documento del proprietario o chiederglielo. I lavori dei proprietari sono di chi amministra l'organizzazione. «Apri la pagina completa» porta sempre alla pagina di prima.",
           "Per togliere lavoro dalla lista premi «Falla fare all’AI» su una scheda, «Automatizza» in alto oppure scrivi a «Chiedi a CasaZen», per esempio «automatizza le pulizie». La procedura è già compilata: leggi che cosa farà, provala sulle ultime prenotazioni senza inviare nulla e premi «Attiva». Pulizie, risposte, richieste di prenotazione e routine scritte da te richiedono l’AI operativa; saldi mancanti, documenti di ospiti e proprietari e invio alla Questura no. CasaZen scrive una volta sola e solo a chi non ha ancora risposto; per spegnerla riapri la stessa procedura.",
           "Quando la richiesta a parole è attiva, in «Crea la tua routine» o in «Chiedi a CasaZen» scrivi che cosa vuoi, per esempio «Manda il link del portale ospiti dopo la conferma della prenotazione». CasaZen propone la routine intera con il testo del messaggio, ti fa una domanda se manca qualcosa e ti dice se non si può fare. Puoi anche scrivere «Ho troppe attività da fare»: vedi quelle tornate più spesso negli ultimi 30 giorni e quali si possono affidare. Una routine non paga i fornitori. Puoi anche descrivere un caso intero, per esempio «Se un ospite chiede una notte in più, controlla se è libera, mandagli il prezzo e quando accetta allunga il soggiorno»: la routine applica il cambio chiesto dal portale solo entro i limiti che leggi nella proposta. Quello che resta fuori aspetta te nella prenotazione.",
-          "Se questi casi sono attivi, una routine può partire anche quando un lavoro per un soggiorno è confermato, il fornitore lo rifiuta o manda un preventivo, una pulizia è in ritardo di più di un’ora, un ospite chiede un extra da approvare o paga il check-out posticipato. Per esempio «Se un fornitore rifiuta un lavoro, avvisa il team e aggiungi l’attività di trovarne un altro». La routine avvisa e aggiunge attività: accettare un preventivo, scegliere un altro fornitore e approvare un extra resta a te."
+          "Se questi casi sono attivi, una routine può partire anche quando un lavoro per un soggiorno è confermato, il fornitore lo rifiuta o manda un preventivo, una pulizia è in ritardo di più di un’ora, un ospite chiede un extra da approvare o paga il check-out posticipato. Per esempio «Se un fornitore rifiuta un lavoro, avvisa il team e aggiungi l’attività di trovarne un altro». La routine avvisa e aggiunge attività: accettare un preventivo, scegliere un altro fornitore e approvare un extra resta a te.",
+          "Quando «Agenti AI» è attivo prende il posto di «Routine AI» in Impostazioni → Operatività e fornitori: le tue routine sono già lì, con lo stesso nome e lo stesso stato. Trovi tutto nell’argomento «Agenti AI» di questa guida."
         ]
       },
       "ical": {
@@ -28542,14 +28583,15 @@
       },
       "compliance": {
         "title": "Alloggiati e adempimenti",
-        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi verifiche selfie documento registro codice accesso",
+        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi verifiche selfie documento registro codice accesso ricevuta da controllare schedine numeri diversi",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii al tuo channel manager o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
           "Quando compaiono più stati in Adempimenti, seleziona un conteggio per isolare le righe. Le schede in alto portano ad Alloggiati, ISTAT, Imposta di soggiorno, CIN, Notifica cantonale e Verifiche. Apri Imposta di soggiorno per trovare prima i comuni con un saldo da versare e scaricare le ricevute disponibili. Dove è attivo, la Panoramica mostra in fondo lo Stato per immobile: polizia, ISTAT, imposta di soggiorno e CIN.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella scheda Alloggiati: le schedine da inviare sono divise per giorno di arrivo, con stati e filtri nella stessa riga. A lato scarichi le ultime ricevute e apri l’Archivio delle prove. La completezza del check-in non costituisce prova di trasmissione. Dove è attivo, Esporta il registro scarica l’elenco delle comunicazioni in CSV, senza documenti né date di nascita.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta. Quando più schedine sono pronte, Invia le schedine le manda una prenotazione alla volta dopo la tua conferma e ti dice quali controllare.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla. Se le attività automatiche sono attive, salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca e archivia le ricevute dei giorni di arrivo, chiunque abbia inviato gli ospiti. Le comunicazioni inviate dal tuo channel manager o da CasaZen stanno in «Ci pensa CasaZen» e non chiedono nulla. Ti avvisiamo se le credenziali sono rifiutate, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti e da sola non prova il singolo soggiorno.",
-          "In Adempimenti › ISTAT scegli il mese e controlli, immobile per immobile, se la prova dell’invio è archiviata, manca o è da verificare. Con Carica la prova archivi la ricevuta del portale regionale. Per gli immobili in provincia di Como prepari da qui il movimento del giorno per ROSS1000; CasaZen lo invia solo dove l’invio diretto è attivo. Dove è attivo il mese giorno per giorno, controlli camere e letti di ogni giorno, scarichi il file del mese da caricare sul portale oppure, con l’invio diretto, usi Invia i giorni pronti. Scaricare il file non invia nulla.",
+          "Quando in Agenti AI è attivo il flusso «Ricevute e verifica degli invii», ogni sera CasaZen scarica le ricevute di Alloggiati Web che mancano, le mette nelle prenotazioni e controlla gli invii ad Alloggiati Web e ISTAT. Se qualcosa non torna apre un’attività in Da fare e scrive che cosa: il numero di schedine è diverso, la ricevuta non si legge, l’esito della regione manca o è parziale. Controlla la ricevuta apre la prenotazione; Controlla il mese apre il mese ISTAT dell’immobile. Il controllo non invia nulla: correggi e confermi tu. Se non hai ancora questo flusso chiedilo in Agenti AI con «Affida un lavoro», per esempio «Ogni sera controlla che le comunicazioni degli ospiti siano partite»: CasaZen prepara i passi, li prova e aspetta il tuo sì.",
+          "In Adempimenti › ISTAT scegli il mese e controlli, immobile per immobile, se la prova dell’invio è archiviata, manca o è da verificare. Con Carica la prova archivi la ricevuta del portale regionale. Per gli immobili in provincia di Como prepari da qui il movimento del giorno per ROSS1000; CasaZen lo invia solo dove l’invio diretto è attivo. Nelle altre zone CasaZen te lo dice e non invia nulla: i dati li manda una persona dal portale della regione, o il tuo channel manager dove copre la regione. Dove è attivo il mese giorno per giorno, controlli camere e letti di ogni giorno, scarichi il file del mese da caricare sul portale oppure, con l’invio diretto, usi Invia i giorni pronti. Scaricare il file non invia nulla.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
@@ -28641,7 +28683,7 @@
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
-          "Per gli affitti brevi, Host Base e Agency Base includono il Channel Manager e le prenotazioni dirette. L’identificazione e la lettura NFC sono disponibili dove il servizio è attivo e con il consenso dell’ospite. Per le offerte precedenti controlla le condizioni sottoscritte.",
+          "Per gli affitti brevi, Host Base e Agency Base includono il Channel Manager, le prenotazioni dirette, i suggerimenti stagionali di prezzo e gli sconti per soggiorni lunghi. Il prezzo calcolato con l’AI richiede il modulo AI operativa e ne usa il credito. L’identificazione e la lettura NFC sono disponibili dove il servizio è attivo e con il consenso dell’ospite. Per le offerte precedenti controlla le condizioni sottoscritte.",
           "Se CasaZen lo registra, nella scheda di una persona (Persone › nome) leggi «Ultimo accesso», per esempio «oggi 09:12»; la Home di Amministrazione scrive in «Da controllare» la data del rinnovo, gli immobili da completare con ciò che manca e quelli senza credenziali di Alloggiati Web.",
           "In Amministrazione, Immobili mostra la completezza di ogni immobile in affitto breve con quello che manca; «Assegna» sceglie il responsabile e «Configura» apre la scheda in Impostazioni. In Persone lo stato dice anche quando scade un invito, «Ruoli e permessi» è accanto a «Invita» e, durante un invito, «Passi precedenti» riassume le risposte già date."
         ]
@@ -28694,6 +28736,62 @@
           "Se la funzione è attiva, nel pannello dell'intervento trovi «Chi paga»: Proprietario oppure Agenzia, come previsto dal mandato; i costi non si addebitano all'ospite. Se l'ospite rompe qualcosa, vi accordate con lui a fine soggiorno. Puoi cambiarlo finché l'intervento non è concluso; Proprietario si sceglie solo se l'immobile ha oggi un proprietario attivo. La stessa scelta compare nel riepilogo di «Richiedi un intervento» e in «Richiedi il servizio». Un intervento a carico del proprietario, concluso e con l'importo del fornitore, entra nella distinta del mese del lavoro come riga «Intervento». Finché nessuno ha preso in carico la richiesta e non è andata a fornitori di riserva, «Cambia» accanto al fornitore apre l'elenco dei fornitori disponibili: scegli quello nuovo e conferma con «Invia a…». Il fornitore precedente non vede più la richiesta, il nuovo risponde con il proprio prezzo e il tempo di risposta riparte.",
           "Se la funzione è attiva, chi chiede un intervento e il fornitore che fa il preventivo possono aggiungere fino a 5 foto a testa. Sono facoltative: le trovi nel passo Dettagli della richiesta, in «Richiedi un preventivo» e nella finestra «Invia un preventivo». Evita persone e documenti.",
           "Se la funzione è attiva, a lavoro concluso o pagato il pannello dell'intervento mostra «Com'è andata?»: scegli da 1 a 5 stelle per il fornitore. Puoi cambiare il voto quando vuoi. Nelle card del Marketplace si vedono la media dei voti e il numero di lavori; senza voti la stella non compare."
+        ]
+      },
+      "agents": {
+        "title": "Agenti AI",
+        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova",
+        "steps": [
+          "Un flusso è un lavoro che si ripete e che CasaZen fa per te. Ha un obiettivo e dei passi: routine, agenti che decidono con l’AI, controlli, script, webhook e le tue conferme. Lo trovi in Impostazioni → Operatività e fornitori → Agenti AI, al posto di «Routine AI». Le tue routine sono già lì, con lo stesso nome e lo stesso stato: non devi fare nulla.",
+          "Se «Affida un lavoro» è attivo, descrivi un lavoro con parole tue o scegli un esempio. CasaZen fa poche domande, propone i passi e li prova sui casi passati senza mandare nulla. Tu scegli quanto può fare da solo e premi «Attiva». Se un flusso lo fa già, scegli se cambiarlo o crearne uno separato. Trovi lo stesso percorso in «Chiedi a CasaZen». Se chiudi a metà, riprendi da dove eri.",
+          "Nella scheda Flussi trovi in alto le domande che aspettano te, poi l’elenco con ricerca, stato e «Filtri». Apri un flusso per vedere obiettivo, passi, autonomia e versioni. Ogni flusso ha «Metti in pausa» e, nei tre puntini, le altre azioni. «Ripristina» rimette una versione precedente: gli incarichi in corso finiscono con la loro. Può modificare un flusso solo chi l’ha creato o un amministratore. Gli altri possono farne una copia o chiedere il cambio con parole loro: il titolare del flusso trova la richiesta in Notifiche e decide se far preparare la modifica.",
+          "La scheda Incarichi mostra ogni lavoro: che cosa è successo, che cosa manca e se serve una tua risposta. Puoi accettare, rifiutare o rispondere con un altro importo. Se CasaZen ti chiede un’informazione, scrivila nell’incarico. Con «Prendi in mano» CasaZen si ferma e te ne occupi tu; con «Annulla incarico» il lavoro si chiude, ma le richieste già mandate non si ritirano da sole.",
+          "Un agente può preparare i prezzi. Apri l’incarico: per ogni casa vedi quante notti cambiano, il prezzo di adesso, quello nuovo e, quando c’è, il motivo. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l’incarico dice dove arriva da solo e dove lo aggiorni tu. I prezzi cambiano solo se confermi.",
+          "Nell’incarico trovi anche il risultato. Se chiedi un elenco di prenotazioni lo vedi già filtrato: «Apri l’elenco» lo apre, «Esporta» lo scarica. Se CasaZen prepara una casa nuova, aggiungi lì le foto e i documenti: la casa la attivi tu. Se un sito dà una ricevuta, la scarichi dal passo.",
+          "Se amministri l’organizzazione e la rendicontazione ai proprietari è attiva, puoi chiedere i conti dei proprietari. Nell’incarico trovi i totali del mese, i bonifici già pagati e quelli da pagare, e il report con le parti che hai chiesto: «Scarica il report» lo salva in PDF, Excel o CSV. CasaZen non lo manda a nessuno e non muove denaro.",
+          "La scheda Regole dice quanto possono fare da soli i nuovi flussi e quanto possono spendere senza chiedere. La modificano il titolare e gli amministratori. Mostra anche quanto credito AI hai usato: lo usano solo i passi con l’AI. Se il credito finisce gli agenti si fermano e riprendono da dove erano; le routine senza AI continuano.",
+          "Se la scheda Memoria è attiva, conferma con «Ricorda» quello che CasaZen ha notato o scrivi tu una frase con «Aggiungi». Ogni ricordo dice da dove viene e puoi modificarlo o eliminarlo. Quello che ha già il suo posto nelle impostazioni si cambia lì. Non scrivere password, documenti o dati degli ospiti.",
+          "Se i suggerimenti sono attivi, CasaZen ti propone i lavori che ripeti spesso, al massimo uno al giorno e mai durante una procedura. «Vedi» mostra quando partirebbe e che cosa farebbe; dire sì apre la prova e non attiva nulla. Con «Non propormelo più» lo metti da parte: per riaverlo premi «Proponi di nuovo».",
+          "Se i miglioramenti sono attivi, CasaZen prova sui casi passati una versione migliore di un flusso e ti mostra quanti casi vanno bene adesso e quanti con la nuova. «Vedi i casi della prova» mostra la differenza. Decidi tu: «Usa la versione» o «Non adesso». Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa. Puoi tornare indietro anche tu.",
+          "Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu.",
+          "Se i webhook sono attivi, un flusso può lavorare con altri programmi. Per farlo partire da fuori apri il flusso e, nei tre puntini, «Fai partire da un altro programma»: copia l’indirizzo e crea la chiave, che si vede una volta sola. Il flusso legge solo i dati elencati lì; con «Rimuovi la chiave» nessun programma lo fa più partire. Per mandare dati fuori, un amministratore conferma l’indirizzo in Regole. I dati degli ospiti hanno un sì a parte: senza, CasaZen li toglie da quello che manda.",
+          "Trovi i flussi anche dove lavori: le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell’immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in Da approvare.",
+          "Che cosa non fanno: gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID se non lo autorizzi. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
+        ]
+      },
+      "connected-sites": {
+        "title": "Siti collegati",
+        "keywords": "agenti ai regione istat ross1000 portale password codice spid accesso smetti",
+        "steps": [
+          "In Impostazioni → Operatività e fornitori → Agenti AI apri Regole. In «Siti collegati» premi «Collega un sito»: CasaZen trova da sola i siti che servono per le tue case, per esempio quello della Regione.",
+          "Scrivi nome utente e password e premi «Collega». CasaZen prova subito l'accesso e ti dice quante case ha riconosciuto. Se il sito lo permette, «Non ce l'ho» prepara la richiesta all'ufficio: leggi il testo e premi «Invia la richiesta». La risposta arriva alla tua email.",
+          "Se il sito manda un codice, scrivilo quando CasaZen te lo chiede. Vedi quanto tempo hai ancora. Se il codice è scaduto premi «Mandami un altro codice».",
+          "Se il sito vuole SPID, entri tu. Dalla domanda nel Cruscotto o nell'incarico premi «Entra»: si apre la pagina vera del sito. Quello che scrivi non viene salvato. Dopo l'accesso CasaZen continua da sola. Se non puoi adesso, premi «Ricordamelo domani».",
+          "Se il sito non accetta più la password, CasaZen si ferma per non bloccare l'accesso. Scrivi quella nuova e premi «Riprendi».",
+          "In «Siti collegati» apri un sito per vedere tutti gli accessi fatti e scegliere che cosa può fare CasaZen. «Smetti» chiude il collegamento e cancella subito password e accesso."
+        ]
+      },
+      "automatic-spid": {
+        "title": "Far entrare CasaZen con il tuo SPID",
+        "keywords": "spid identità digitale autorizzazione accesso automatico siti collegati",
+        "steps": [
+          "SPID è personale: di partenza entri sempre tu. Puoi far entrare CasaZen solo se vuoi, solo per il sito che scegli e solo se lo SPID è tuo.",
+          "Quando un sito aspetta il tuo accesso, premi «Pensaci tu anche per SPID». Scegli il gestore, scrivi nome utente e password, leggi il testo, conferma che lo SPID è tuo e premi «Autorizza».",
+          "CasaZen ti avvisa ogni volta che entra. Se il gestore chiede un codice o una conferma, la domanda arriva a te.",
+          "Per tornare indietro apri il sito in Agenti AI → Regole → «Siti collegati» e premi «Preferisco entrare io». CasaZen cancella subito i dati SPID."
+        ]
+      },
+      "connected-assistant": {
+        "title": "Collega un assistente",
+        "keywords": "claude chatgpt openai mcp connettore plugin assistente esterno integrazioni collega scollega nomi ospiti amministratore",
+        "steps": [
+          "Puoi chiedere a Claude o ChatGPT delle tue case e delle tue prenotazioni, senza aprire CasaZen. La pagina è in Impostazioni → Integrazioni → «Collega un assistente». Chi non è amministratore la trova nel menu.",
+          "All’inizio è spento. Un amministratore accende «Permetti di collegare Claude o ChatGPT» e conferma: quello che l’assistente legge, compresi i nomi degli ospiti, esce da CasaZen e arriva a Claude o ChatGPT. Contatti, documenti, IBAN e codici di accesso no.",
+          "Quando è acceso scegli il tuo assistente e premi «Continua». Copia l’indirizzo, incollalo dove dicono i passi e premi «Fatto, continua».",
+          "Nel tuo assistente premi «Connetti» ed entra con la stessa email che usi in CasaZen. Poi prova a chiedere «Chi arriva domani?». Ogni persona collega il proprio assistente con il proprio account.",
+          "L’assistente vede solo quello che puoi vedere tu. La scheda «Che cosa può fare» dice se legge soltanto o se può anche chiedere azioni. Un’azione aspetta sempre una conferma in Da approvare.",
+          "Con ChatGPT servono i piani Business, Enterprise o Edu, e lo aggiunge chi amministra ChatGPT in azienda. I nomi dei pulsanti di Claude e ChatGPT possono cambiare: nella pagina trovi il collegamento alla loro guida.",
+          "Per scollegare il tuo assistente segui «Come scollegare», in fondo alla pagina. Per fermare tutti, un amministratore spegne l’interruttore: gli assistenti già collegati smettono subito di leggere."
         ]
       },
       "troubleshooting": {
@@ -33644,7 +33742,7 @@
     },
     "demoBanner": {
       "message": "Demo · Dati di esempio",
-      "guided": "Demo · Dati di esempio in sola lettura"
+      "guided": "Demo · Dati di esempio: qui non si salva niente"
     },
     "confirm": "Conferma",
     "cancel": "Annulla",
@@ -34120,7 +34218,7 @@
         "name": "Revenue Management",
         "line": "Valuta le tariffe suggerite dall’AI e monitora i ricavi.",
         "detail": "Confronta le tariffe e imposta regole stagionali. L’AI propone il prezzo per notte, le spese di pulizia e il soggiorno minimo, spiegandone i motivi. Scegli tu quali suggerimenti applicare.",
-        "plan": "Disponibilità da verificare con CasaZen. Nessun prezzo separato pubblicato."
+        "plan": "Prezzi suggeriti, regole stagionali e sconti per soggiorni lunghi inclusi in Host Base e Agency Base. Il prezzo calcolato dall’AI richiede il modulo AI operativa. Per i report sui ricavi verifica la disponibilità con CasaZen."
       },
       "crm": {
         "name": "CRM e marketing",
@@ -35171,6 +35269,7 @@
       "units_other": "{{count}} immobili",
       "benefits": {
         "channels": "Calendario, iCal, Channel Manager e Booking Engine",
+        "prices": "Prezzi suggeriti, regole stagionali e sconti per soggiorni lunghi",
         "guest": "Check-in, identificazione locale e adempimenti supportati",
         "operations": "Gestione affitti brevi e lunghi",
         "tax": "Preparazione dei documenti fiscali",
@@ -44476,7 +44575,8 @@
       "module": "Fa parte del modulo «{{module}}».",
       "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen.",
       "modules": {
-        "sdi": "Con il modulo «SDI e conservazione» CasaZen trasmette allo SDI le fatture ai tuoi clienti e le conserva a norma, per ogni partita IVA."
+        "sdi": "Con il modulo «SDI e conservazione» CasaZen trasmette allo SDI le fatture ai tuoi clienti e le conserva a norma, per ogni partita IVA.",
+        "pricing": "I prezzi suggeriti e gli sconti per soggiorni lunghi sono compresi in Host Base e Agency Base. Nelle offerte precedenti fanno parte del modulo «Prezzi e ricavi»."
       },
       "today": {
         "title": "Cosa puoi fare già oggi",
@@ -44531,6 +44631,10 @@
       "website": {
         "title": "Booking engine",
         "description": "Il tuo canale diretto."
+      },
+      "integrations": {
+        "title": "Integrazioni",
+        "description": "Gli altri programmi che lavorano con CasaZen."
       }
     },
     "pages": {
@@ -44795,6 +44899,18 @@
         "title": "Pulizie",
         "description": "Chi pulisce e come",
         "synonyms": "turnover, imprese di pulizia, addebito pulizie"
+      },
+      "operations_agents": {
+        "title": "Agenti AI",
+        "description": "Lavori ricorrenti affidati a CasaZen: routine, agenti e regole",
+        "synonyms": "routine, routine AI, automazioni, automatismi, messaggi automatici, modelli messaggi, flussi, incarichi, agenti, agente, intelligenza artificiale, credito AI, spesa AI, script, webhook",
+        "intro": "Lavori ricorrenti affidati a CasaZen: routine, agenti e regole."
+      },
+      "integrations_assistant": {
+        "title": "Collega un assistente",
+        "description": "Usa CasaZen da Claude o ChatGPT",
+        "synonyms": "Claude, ChatGPT, OpenAI, Anthropic, MCP, server MCP, connettore, connettori, plugin, assistente, assistente esterno, chatbot",
+        "intro": "Chiedi a Claude o ChatGPT delle tue case e delle tue prenotazioni, senza aprire CasaZen."
       }
     },
     "eInvoicing": {
@@ -45026,6 +45142,9 @@
       "editAria": "Modifica le pulizie di {{name}}",
       "dialogHint": "Chi pulisce quando gli ospiti partono, a che ora e a quale prezzo.",
       "loadError": "Impossibile caricare gli immobili."
+    },
+    "flagSynonyms": {
+      "connectedSites": "siti collegati, SPID, portali, portale della Regione, password dei siti, ISTAT, ROSS1000, sito della Regione, codici di accesso"
     }
   },
   "propertySheet": {
@@ -47001,6 +47120,14 @@
       "privacyErasure": {
         "title": "Rispondi alla richiesta di cancellare i dati",
         "body": "Controlla che cosa si può cancellare e procedi da qui."
+      },
+      "receiptCheck": {
+        "title": "Controlla la ricevuta di Alloggiati Web",
+        "body": "Qualcosa non torna tra la ricevuta e gli ospiti di questo soggiorno. Confrontali con il portale. Se la ricevuta è sbagliata, carica quella giusta."
+      },
+      "istatCheck": {
+        "title": "Controlla l'invio ISTAT",
+        "body": "Guarda i giorni del mese. Correggi quelli che la regione non ha accettato. Se l'invio è già a posto, carica la prova."
       }
     }
   },
@@ -47836,6 +47963,1262 @@
     "empty": {
       "title": "Nessun immobile in Svizzera",
       "description": "La notifica cantonale riguarda solo gli immobili in Svizzera."
+    }
+  },
+  "agents": {
+    "models": "Modelli",
+    "handOver": "Affida un lavoro",
+    "pause": "Metti in pausa",
+    "pauseShort": "Pausa",
+    "activate": "Attiva",
+    "try": "Prova",
+    "edit": "Modifica",
+    "editInWords": "Modifica a parole",
+    "copy": "Crea una copia",
+    "askChange": "Chiedi una modifica a {{name}}",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "save": "Salva",
+    "understood": "Ho capito",
+    "loading": "Caricamento…",
+    "panel": {
+      "withAi": "Con l'AI",
+      "withoutAi": "Senza AI",
+      "close": "Chiudi"
+    },
+    "tabs": {
+      "label": "Agenti AI",
+      "flows": "Flussi",
+      "runs": "Incarichi",
+      "memory": "Memoria",
+      "suggestions": "Suggerimenti",
+      "rules": "Regole",
+      "waiting_one": "{{count}} da vedere",
+      "waiting_other": "{{count}} da vedere"
+    },
+    "kind": {
+      "routine": "Routine AI",
+      "agent": "Agente",
+      "check": "Controllo",
+      "script": "Script",
+      "webhook": "Webhook",
+      "confirm": "Conferma tua",
+      "builtin": "CasaZen, senza AI",
+      "browser": "Sito esterno",
+      "agents_one": "{{count}} agente",
+      "agents_other": "{{count}} agenti"
+    },
+    "flowStatus": {
+      "active": "Attivo",
+      "testing": "In prova",
+      "paused": "In pausa",
+      "draft": "Bozza",
+      "needsAttention": "Da controllare"
+    },
+    "runStatus": {
+      "running": "In corso",
+      "waiting": "In attesa",
+      "waitingPerson": "Aspetta te",
+      "done": "Raggiunto",
+      "routineDone": "Fatto",
+      "failed": "Non raggiungibile",
+      "handedOver": "Consegnato a te",
+      "cancelled": "Annullato"
+    },
+    "stepStatus": {
+      "running": "Sta lavorando",
+      "waiting": "In attesa"
+    },
+    "list": {
+      "search": "Cerca un flusso",
+      "byStatus": "Stato del flusso",
+      "filter": {
+        "all": "Tutti",
+        "active": "Attivi",
+        "testing": "In prova",
+        "paused": "In pausa",
+        "needsAttention": "Da controllare",
+        "draft": "Bozze"
+      },
+      "columns": {
+        "flow": "Flusso",
+        "contains": "Che cosa contiene",
+        "starts": "Quando parte",
+        "status": "Stato"
+      },
+      "byYou": "Creato da te",
+      "byPerson": "Creato da {{name}}",
+      "byCasaZen": "Di CasaZen",
+      "succeeded": "{{done}} su {{total}} riusciti",
+      "nothingReal": "Nessun invio reale",
+      "nothingYet": "Non è ancora partito",
+      "stoppedSince": "Fermo dal {{date}}",
+      "everything": "Tutto",
+      "part": {
+        "routine": "Routine AI",
+        "agents": "Agenti",
+        "script": "Script",
+        "webhook": "Webhook",
+        "withoutAi": "Senza AI"
+      },
+      "createdBy": "Creato da",
+      "anyone": "Chiunque",
+      "author": {
+        "me": "Me",
+        "others": "Altre persone",
+        "casazen": "CasaZen"
+      },
+      "nothing": "Nessun flusso con questi filtri.",
+      "loadError": "Non riesco a caricare i flussi.",
+      "empty": {
+        "title": "Non hai ancora flussi",
+        "text": "Un flusso fa un lavoro al posto tuo, per esempio manda le istruzioni prima dell'arrivo. Parti da un modello."
+      }
+    },
+    "question": {
+      "title": "Serve una tua risposta",
+      "see": "Vedi",
+      "open": "Apri",
+      "answerBy": "rispondi {{deadline}}",
+      "answerBySentence": "Rispondi {{deadline}}.",
+      "otherAmount": "Rispondi con un altro importo",
+      "amount": "Importo in euro",
+      "sendAmount": "Accetta",
+      "sendThisAmount": "Accetta {{amount}}",
+      "amountProblem": "Scrivi un importo, per esempio 65 o 65,50.",
+      "loadError": "Non riesco a caricare le domande per te.",
+      "wordsProblem": "Scrivi una risposta."
+    },
+    "deadline": {
+      "today": "entro le {{time}}",
+      "tomorrow": "entro domani alle {{time}}",
+      "date": "entro il {{date}} alle {{time}}"
+    },
+    "moment": {
+      "today": "Oggi, {{time}}",
+      "yesterday": "Ieri, {{time}}",
+      "date": "{{date}}, {{time}}"
+    },
+    "runs": {
+      "search": "Cerca un incarico",
+      "byStatus": "Stato dell'incarico",
+      "filter": {
+        "all": "Tutti",
+        "you": "Aspettano te",
+        "open": "In corso",
+        "closed": "Conclusi"
+      },
+      "columns": {
+        "job": "Incarico",
+        "flow": "Flusso",
+        "started": "Iniziato",
+        "status": "Stato"
+      },
+      "flow": "Flusso",
+      "everyFlow": "Tutti i flussi",
+      "nothing": "Nessun incarico con questi filtri.",
+      "loadError": "Non riesco a caricare gli incarichi.",
+      "empty": {
+        "title": "Nessun incarico",
+        "text": "Ogni volta che un flusso parte trovi qui che cosa ha fatto."
+      },
+      "toAnswer": "Rispondi {{deadline}}",
+      "toFinish": "Da finire {{deadline}}",
+      "ended": "Concluso: {{moment}}"
+    },
+    "flow": {
+      "goal": "Obiettivo",
+      "howItWorks": "Come lavora",
+      "addStep": "Aggiungi un passo",
+      "whenItStarts": "Quando parte",
+      "whenYouAsk": "Quando lo chiedi tu",
+      "whenItAsks": "Quando chiede a te",
+      "gone": "Questo flusso non c'è più.",
+      "loadError": "Non riesco a caricare il flusso.",
+      "backToList": "Torna ad Agenti AI",
+      "attentionTitle": "Questo flusso ha bisogno di un controllo.",
+      "attentionText": "Gli manca qualcosa per lavorare. Controlla i passi, poi provalo.",
+      "attentionOthers": "Gli manca qualcosa per lavorare. Avvisa chi lo gestisce."
+    },
+    "stats": {
+      "title": "Ultimi 30 giorni",
+      "of": "{{done}} su {{total}}",
+      "succeeded_one": "incarico riuscito",
+      "succeeded_other": "incarichi riusciti",
+      "askedYou_one": "volta ha chiesto a te",
+      "askedYou_other": "volte ha chiesto a te",
+      "errors_one": "errore",
+      "errors_other": "errori"
+    },
+    "autonomy": {
+      "title": "Autonomia",
+      "change": "Cambia autonomia",
+      "question": "Quanto può fare da solo?",
+      "action": {
+        "contact": "Contattare",
+        "remind": "Sollecitare",
+        "guests": "Scrivere agli ospiti",
+        "prices": "Cambiare i prezzi",
+        "bookings": "Cambiare un soggiorno",
+        "any": "Fare il lavoro",
+        "above": "Prezzo sopra {{amount}}",
+        "pay": "Pagare"
+      },
+      "freedom": {
+        "alone": "Da solo",
+        "asks": "Chiede a te",
+        "test": "Solo prova",
+        "always": "Sempre tu"
+      },
+      "option": {
+        "ask": "Chiede sempre a te",
+        "withinLimits": "Da solo entro i limiti",
+        "testOnly": "Solo prova"
+      },
+      "optionHint": {
+        "ask": "Prepara, tu confermi",
+        "withinLimits": "Fa il lavoro e chiede solo nei casi dubbi",
+        "withinLimitsAmount": "Fa il lavoro e chiede sopra {{amount}}",
+        "testOnly": "Ti mostra che cosa farebbe"
+      },
+      "payments": "Pagamenti e operazioni delicate li confermi sempre tu."
+    },
+    "asks": {
+      "amount": "Il prezzo supera il limite",
+      "amountOver": "Prezzo sopra {{amount}}",
+      "deadline": "La scadenza è a rischio",
+      "nobody": "Nessuno è disponibile",
+      "proof": "Le prove non bastano",
+      "confirmation": "Serve la tua conferma",
+      "unsure": "Non è sicuro di che cosa fare",
+      "other": "Nei casi che non sa risolvere",
+      "never": "Fa sempre gli stessi passi, senza chiedere."
+    },
+    "script": {
+      "writtenBy": "Scritto da",
+      "reads": "Legge",
+      "changes": "Modifica",
+      "nothing": "Niente",
+      "credit": "Credito AI",
+      "creditUsed": "Lo usa",
+      "creditNotUsed": "Non lo usa"
+    },
+    "webhook": {
+      "sendsTo": "Invia a",
+      "guests": "Ospiti",
+      "guestsNone": "Nessun dato",
+      "guestsIncluded": "Dati inclusi",
+      "address": "Indirizzo",
+      "confirmed": "Confermato",
+      "toConfirm": "Da confermare",
+      "targets": "Indirizzi per i webhook",
+      "none": "Nessun indirizzo. I flussi non mandano dati fuori da CasaZen.",
+      "confirmedOn": "Confermato il {{date}}",
+      "waitsConfirmation": "Da confermare: fino ad allora non riceve nulla",
+      "confirm": "Conferma",
+      "confirmHost": "Conferma {{host}}",
+      "remove": "Rimuovi",
+      "removeHost": "Rimuovi {{host}}",
+      "removeTitle": "Rimuovere {{host}}?",
+      "removeText": "I flussi che usano questo indirizzo non gli mandano più nulla.",
+      "addTarget": "Aggiungi un indirizzo",
+      "newHost": "Indirizzo del sito",
+      "newHostHint": "Incolla l'indirizzo che ti ha dato chi riceve, per esempio lavanderia.example.com. Usa sempre una connessione sicura.",
+      "add": "Aggiungi",
+      "hostProblem": "Scrivi un indirizzo valido, per esempio lavanderia.example.com.",
+      "hostKnown": "Questo indirizzo c'è già.",
+      "guestsWaiting": "Nessun dato: manca il sì di un amministratore",
+      "guestsSince": "Dati inclusi dal {{date}}",
+      "guestsRule": "I dati degli ospiti non escono da CasaZen finché un amministratore non dice sì anche per loro.",
+      "withGuests": "Con i dati degli ospiti",
+      "sendGuests": "Manda anche i dati degli ospiti",
+      "sendGuestsHint": "Nomi, contatti, documenti e codici. Senza questo sì li togliamo da quello che mandiamo.",
+      "guestsForGood": "Per non mandare più i dati degli ospiti, rimuovi l'indirizzo e aggiungilo di nuovo.",
+      "seeHost": "Vedi {{host}}",
+      "secret": "Segreto per la firma",
+      "secretHint": "Con il segreto chi riceve controlla che i dati arrivino davvero da CasaZen.",
+      "secretKeepIt": "Copialo adesso: si vede una volta sola.",
+      "newSecret": "Nuovo segreto",
+      "copySecret": "Copia segreto",
+      "replaceSecretTitle": "Creare un nuovo segreto?",
+      "replaceSecretText": "Se chi riceve ne usa già uno, quello smette subito di valere. Dagli il nuovo.",
+      "fullAddress": "Indirizzo completo",
+      "fullAddressHint": "Se chi riceve ti ha dato un indirizzo più lungo, incollalo qui.",
+      "otherHost": "L'indirizzo deve essere di {{host}}."
+    },
+    "versions": {
+      "title": "Versioni",
+      "number": "Versione {{number}}",
+      "by": "Di {{name}}",
+      "active": "Attiva",
+      "restore": "Ripristina",
+      "restoreNumber": "Ripristina la versione {{number}}",
+      "confirmTitle": "Ripristinare la versione {{number}}?",
+      "confirmText": "I prossimi incarichi usano questa versione. Quelli in corso finiscono con la loro."
+    },
+    "routine": {
+      "when": "Quando",
+      "onlyIf": "Solo se",
+      "onlyIfAny": "Solo se vale almeno una",
+      "does": "Che cosa fa",
+      "everyBooking": "Vale per ogni prenotazione",
+      "ownCondition": "Ha una condizione che qui non si può mostrare",
+      "sendsMessage": "Manda all'ospite il messaggio «{{name}}»",
+      "objective": "Obiettivo: {{objective}}",
+      "latest": "Ultime esecuzioni",
+      "seeAll": "Vedi tutte",
+      "addAgent": "Aggiungi un agente",
+      "addAgentHint": "La routine resta com'è"
+    },
+    "routineOnly": {
+      "title": "Tornare alla sola routine?",
+      "text": "Gli agenti escono dal flusso. La routine continua a lavorare come prima."
+    },
+    "actions": {
+      "goTest": "Passa alla prova",
+      "goLive": "Passa alle azioni reali",
+      "try": "Prova sui casi recenti",
+      "runs": "Tutte le esecuzioni",
+      "routineOnly": "Torna alla sola routine",
+      "delete": "Elimina"
+    },
+    "delete": {
+      "title": "Eliminare «{{name}}»?",
+      "text": "Il flusso si ferma e sparisce dall'elenco. Quello che ha già fatto resta negli incarichi.",
+      "running_one": "{{count}} incarico in corso si ferma.",
+      "running_other": "{{count}} incarichi in corso si fermano."
+    },
+    "builtin": {
+      "turnOff": "Spegni",
+      "turnOn": "Accendi"
+    },
+    "booking": {
+      "label": "Prenotazione",
+      "choose": "Scegli una prenotazione",
+      "none": "Nessuna prenotazione",
+      "search": "Cerca per codice, ospite o casa"
+    },
+    "test": {
+      "title": "Prova «{{name}}»",
+      "run": "Prova",
+      "again": "Prova di nuovo",
+      "sendsNothing": "La prova non invia nulla.",
+      "wouldSend": "Manderebbe il messaggio",
+      "latestCases": "Ultimi casi",
+      "onLatestCases": "Provo il flusso sugli ultimi casi.",
+      "noCases": "Non ci sono ancora casi su cui provare.",
+      "error": "La prova non è riuscita. Riprova tra poco.",
+      "summary": "{{ok}} riusciti, {{ask}} da chiedere a te, {{fail}} non riusciti",
+      "outcome": {
+        "ok": "Riuscito",
+        "ask": "Da controllare",
+        "fail": "Non riuscito"
+      }
+    },
+    "runNow": {
+      "start": "Avvia ora",
+      "title": "Avvia «{{name}}»",
+      "hint": {
+        "ask": "Prepara il lavoro e chiede a te prima di agire.",
+        "withinLimits": "Lavora davvero, entro i limiti del flusso.",
+        "testOnly": "Il flusso è in prova: non invia nulla."
+      }
+    },
+    "check": {
+      "yes": "fatto",
+      "no": "non riuscito",
+      "waiting": "ancora da fare"
+    },
+    "person": {
+      "title": "{{subject}}: serve una persona",
+      "attempts": "Tentativi",
+      "seeJob": "Vedi l'incarico",
+      "reminders_one": "{{count}} sollecito",
+      "reminders_other": "{{count}} solleciti"
+    },
+    "credit": {
+      "title": "Credito AI",
+      "agents": "Agenti",
+      "updates": "Aggiornamenti dei flussi",
+      "usedIn": "Usato a {{month}}",
+      "usedOf": "{{used}} di {{included}}",
+      "tokens": "{{value}} token",
+      "subscription": "Vedi l'abbonamento",
+      "pausedTitle": "Gli agenti sono in pausa",
+      "finished": "Il credito AI di {{month}} è finito.",
+      "noneWaiting": "Le routine senza AI continuano a lavorare.",
+      "seeUsage": "Vedi i consumi",
+      "add": "Aggiungi credito",
+      "askAdministrator": "Può aggiungere credito il titolare o un amministratore.",
+      "what": "Che cosa succede",
+      "waiting_one": "{{count}} incarico riprende da dove era.",
+      "waiting_other": "{{count}} incarichi riprendono da dove erano."
+    },
+    "welcome": {
+      "text": "Lavorano come prima. Non devi fare nulla.",
+      "status": {
+        "active": "Attiva",
+        "testing": "In prova",
+        "paused": "In pausa",
+        "draft": "Bozza",
+        "needsAttention": "Da controllare"
+      },
+      "title_one": "La tua routine ora è in Agenti AI",
+      "title_other": "Le tue {{count}} routine ora sono in Agenti AI"
+    },
+    "rules": {
+      "readOnly": "Queste regole le cambiano il titolare e gli amministratori.",
+      "newFlows": "Nuovi flussi",
+      "autonomy": "Quanto possono fare da soli",
+      "autonomyHint": "Vale per gli agenti. Il resto segue i passi del flusso.",
+      "autonomyOption": {
+        "ask": "Chiedono sempre",
+        "withinLimits": "Da soli entro i limiti",
+        "testOnly": "Solo prova"
+      },
+      "amount": "Spesa massima senza chiedere",
+      "amountHint": "Per ogni lavoro.",
+      "learning": "Memoria e suggerimenti",
+      "memoryEnabled": "Ricorda le preferenze",
+      "memoryEnabledHint": "Per casa, fornitore e tipo di richiesta.",
+      "improvementsEnabled": "Proponi miglioramenti",
+      "improvementsEnabledHint": "Prima di usarli chiede sempre a te.",
+      "suggestionsEnabled": "Suggerisci lavori da affidare",
+      "suggestionsEnabledHint": "Al massimo una notifica al giorno.",
+      "loadError": "Non riesco a caricare le regole."
+    },
+    "run": {
+      "title": "Incarico",
+      "gone": "Questo incarico non c'è più.",
+      "loadError": "Non riesco a caricare l'incarico.",
+      "backToList": "Torna agli incarichi",
+      "cancel": "Annulla incarico",
+      "cancelTitle": "Annullare l'incarico?",
+      "cancelText": "CasaZen si ferma qui. Quello che ha già fatto resta: le richieste mandate non si ritirano da sole.",
+      "keep": "Lascialo continuare",
+      "takeOver": "Prendi in mano",
+      "resume": "Fai riprendere CasaZen",
+      "yours": "Te ne occupi tu",
+      "yoursText": "CasaZen è ferma su questo lavoro. Quando vuoi può riprendere da qui.",
+      "notReached": "L'obiettivo non è stato raggiunto.",
+      "notReachedText": "CasaZen si è fermata. Leggi che cosa è successo e finisci il lavoro a mano.",
+      "story": "Che cosa è successo",
+      "noSteps": "L'incarico è appena partito.",
+      "now": "Adesso",
+      "details": "Dettagli",
+      "started": "Iniziato",
+      "deadline": "Da finire",
+      "ended": "Concluso",
+      "flow": "Flusso",
+      "steps": "Passi",
+      "stepsOf": "{{done}} su {{max}}",
+      "by": "{{name}}",
+      "byAgent": "Agente {{name}}",
+      "byRoutine": "Routine «{{name}}»",
+      "outcome": {
+        "retried": "Nuovo tentativo",
+        "rejected": "Non accettato",
+        "needsConfirmation": "Ha chiesto conferma",
+        "failed": "Non riuscito",
+        "skipped": "Saltato"
+      },
+      "proof": "Allegato {{number}}",
+      "proofPhoto": "Foto {{number}}"
+    },
+    "done": {
+      "activated": "Flusso attivo.",
+      "paused": "Flusso in pausa.",
+      "duplicated": "Copia creata. È in bozza: attivala quando vuoi.",
+      "deleted": "Flusso eliminato.",
+      "answered": "Risposta inviata.",
+      "takenOver": "Adesso te ne occupi tu.",
+      "cancelled": "Incarico annullato.",
+      "resumed": "CasaZen ha ripreso il lavoro.",
+      "settingsSaved": "Regole salvate.",
+      "assistantOn": "Acceso. Ora ognuno può collegare il proprio assistente.",
+      "assistantOff": "Spento. Gli assistenti collegati non leggono più niente."
+    },
+    "errors": {
+      "save": "Non riesco a salvare il flusso. Riprova.",
+      "activate": "Non riesco ad attivare il flusso. Riprova.",
+      "pause": "Non riesco a mettere in pausa il flusso. Riprova.",
+      "restore": "Non riesco a ripristinare la versione. Riprova.",
+      "duplicate": "Non riesco a creare la copia. Riprova.",
+      "delete": "Non riesco a eliminare il flusso. Riprova.",
+      "run": "Non riesco ad avviare il flusso. Riprova.",
+      "answer": "Non riesco a mandare la risposta. Riprova.",
+      "takeOver": "Non riesco a passarti il lavoro. Riprova.",
+      "cancel": "Non riesco ad annullare l'incarico. Riprova.",
+      "resume": "CasaZen non riesce a riprendere il lavoro. Riprova.",
+      "settings": "Non riesco a salvare le regole. Riprova.",
+      "webhookAdd": "Non riesco ad aggiungere l'indirizzo. Riprova.",
+      "webhookConfirm": "Non riesco a confermare l'indirizzo. Riprova.",
+      "webhookRemove": "Non riesco a rimuovere l'indirizzo. Riprova.",
+      "memory": "Non riesco a salvare il ricordo. Riprova.",
+      "suggestion": "Non riesco ad aggiornare il suggerimento. Riprova.",
+      "portal": "Non riesco ad aggiornare il collegamento al sito. Riprova.",
+      "webhookKey": "Non riesco a creare la chiave. Riprova.",
+      "improvement": "Non riesco a salvare la tua scelta. Riprova.",
+      "requestGone": "La richiesta non c'è più. Chiedi a chi l'ha mandata di scriverla di nuovo.",
+      "webhookKeyRemove": "Non riesco a rimuovere la chiave. Riprova.",
+      "webhookSecret": "Non riesco a creare il segreto. Riprova.",
+      "assistant": "Non riesco a salvare la tua scelta. Riprova."
+    },
+    "builder": {
+      "steps": {
+        "label": "Passaggi",
+        "request": "Richiesta",
+        "steps": "Passi",
+        "test": "Prova",
+        "activate": "Attiva"
+      },
+      "youSaid": "Hai scritto",
+      "before": "Adesso",
+      "after": "Dopo",
+      "continue": "Continua",
+      "confirm": "Conferma",
+      "back": "Indietro",
+      "send": "Invia",
+      "open": "Apri",
+      "retry": "Riprova",
+      "orWrite": "Oppure scrivi",
+      "yourAnswer": "La tua risposta",
+      "personName": "Nome della persona",
+      "date": "Data",
+      "home": "Casa",
+      "chooseHome": "Scegli una casa",
+      "homesError": "Non riesco a caricare le tue case.",
+      "file": {
+        "title": "Trascina qui il file",
+        "choose": "Scegli un file",
+        "hint": "PDF, immagini, CSV, Excel o Word"
+      },
+      "ask": {
+        "new": "Che lavoro vuoi affidare?",
+        "edit": "Che cosa vuoi cambiare?",
+        "addStep": "Che cosa deve succedere in più?",
+        "addAgent": "Che cosa deve fare in più?",
+        "askAuthor": "Che cosa vorresti cambiare?"
+      },
+      "askAuthorText": "Il flusso è di un'altra persona. Le mando la tua richiesta: decide lei se cambiarlo.",
+      "examples": {
+        "cleaning": "Organizza le pulizie",
+        "extraNight": "Gestisci chi vuole una notte in più",
+        "weekendPrices": "Prepara i prezzi del fine settimana"
+      },
+      "ownWords": "Scrivi con parole tue",
+      "agentJobs": {
+        "replies": {
+          "title": "Risponde se l'ospite scrive",
+          "detail": "Usa la guida della casa"
+        },
+        "reads": {
+          "title": "Controlla che abbia letto",
+          "detail": "Lo ricorda il giorno prima"
+        },
+        "other": {
+          "title": "Altro",
+          "detail": "Lo scrivi con parole tue"
+        }
+      },
+      "change": "Vuoi cambiare qualcosa?",
+      "alreadyThere": "Lo fa già «{{name}}»",
+      "covered": "Non serve un altro flusso.",
+      "restUnchanged": "Il resto non cambia.",
+      "separate": "Crea separato",
+      "modify": "Cambia il flusso",
+      "notAllOfIt": "Non posso ancora farlo tutto",
+      "askOther": "Chiedi altro",
+      "wouldHaveDone": "Che cosa avrebbe fatto",
+      "testing": "Provo il flusso sui casi passati…",
+      "hideCases": "Nascondi i casi",
+      "startTest": "Avvia la prova",
+      "finished": "Fatto",
+      "whereToFind": "Lo trovi in Agenti AI. Lo metti in pausa quando vuoi.",
+      "seeFlow": "Vedi il flusso",
+      "resumed": "Riprendi da dove eri.",
+      "restart": "Ricomincia da capo",
+      "opening": "Riapro la tua richiesta…",
+      "working": "CasaZen ci sta lavorando…",
+      "error": "CasaZen non riesce a rispondere. Riprova tra poco.",
+      "result": {
+        "ok_one": "{{count}} caso riuscito",
+        "ok_other": "{{count}} casi riusciti",
+        "ask_one": "{{count}} volta avrebbe chiesto a te",
+        "ask_other": "{{count}} volte avrebbe chiesto a te",
+        "fail_one": "{{count}} caso non riuscito",
+        "fail_other": "{{count}} casi non riusciti"
+      },
+      "outOf_one": "Su {{count}} caso",
+      "outOf_other": "Su {{count}} casi",
+      "seeCases_one": "Vedi il caso",
+      "seeCases_other": "Vedi i {{count}} casi",
+      "askedChange": "Ti chiedono di cambiare un flusso"
+    },
+    "nudge": {
+      "label": "Una novità da CasaZen"
+    },
+    "notice": {
+      "updated": "«{{name}}» è stato aggiornato",
+      "toUpdate": "«{{name}}» va aggiornato",
+      "noCredit": "Il credito AI è finito.",
+      "withCredit": "Con altro credito si aggiorna da solo e riprende.",
+      "whatChanges": "Che cosa cambia",
+      "backTo": "Torna alla versione {{number}}",
+      "byHand": "Gestisci a mano",
+      "workAsBefore": "Continuano a lavorare come prima.",
+      "seeFlows": "Vedi i flussi",
+      "yoursFrom_one": "Un flusso di {{from}} ora è tuo",
+      "yoursFrom_other": "{{count}} flussi di {{from}} ora sono tuoi",
+      "yours_one": "Un flusso ora è tuo",
+      "yours_other": "{{count}} flussi ora sono tuoi",
+      "wentBack": "«{{name}}» è tornato alla versione {{number}}",
+      "available": "«{{name}}» ha una versione nuova",
+      "kept": "«{{name}}» resta come prima",
+      "stopped": "«{{name}}» si è fermato",
+      "isStopped": "Il flusso è fermo"
+    },
+    "suggestion": {
+      "shallI": "Vuoi che lo faccia CasaZen?",
+      "notNow": "Non ora",
+      "seeHow": "Vedi come",
+      "never": "Non propormelo più",
+      "fromNowOn": "Sì, da ora",
+      "onlyThisTime": "Solo questa volta",
+      "when": "Quando",
+      "what": "Che cosa farei",
+      "toHandOver": "Lavori che puoi affidare",
+      "aside": "Messi da parte",
+      "refused": "Hai chiesto di non proporlo più.",
+      "putOff": "Rimandato: te lo riproponiamo più avanti.",
+      "again": "Proponi di nuovo",
+      "againOne": "Proponi di nuovo «{{title}}»",
+      "off": "I suggerimenti sono spenti: CasaZen non ne prepara di nuovi.",
+      "loadError": "Non riesco a caricare i suggerimenti.",
+      "empty": {
+        "title": "Nessun suggerimento",
+        "text": "Quando ripeti spesso lo stesso lavoro, CasaZen ti propone di farlo al posto tuo."
+      }
+    },
+    "memory": {
+      "add": "Aggiungi",
+      "toConfirm": "Da confermare",
+      "list": "Ricordi",
+      "no": "No",
+      "remember": "Ricorda",
+      "changeInSettings": "Cambia in Impostazioni",
+      "against": "In contrasto con «{{text}}»",
+      "keepBefore": "Tieni quello di prima",
+      "thisOne": "Vale questo",
+      "inSettings": "In Impostazioni: {{value}}",
+      "search": "Cerca",
+      "byTopic": "Ricordi per argomento",
+      "about": "Riguarda",
+      "origin": "Origine",
+      "topic": {
+        "all": "Tutto",
+        "property": "Case",
+        "supplier": "Fornitori",
+        "guestRequests": "Ospiti",
+        "solutions": "Errori risolti",
+        "person": "Persone",
+        "flow": "Flussi",
+        "organization": "Tutta l'attività"
+      },
+      "originName": {
+        "operator": "Detto da una persona",
+        "observed": "Notato da CasaZen",
+        "system": "Aggiunto da CasaZen"
+      },
+      "from": {
+        "you": "detto da te il {{date}}",
+        "person": "detto da {{name}} il {{date}}",
+        "operator": "detto il {{date}}",
+        "confirmed": "confermato il {{date}}",
+        "noticed": "notato il {{date}}",
+        "system": "aggiunto da CasaZen il {{date}}"
+      },
+      "until": "vale fino al {{date}}",
+      "useInFlow": "Usa in un flusso",
+      "editOne": "Modifica «{{text}}»",
+      "remove": "Elimina",
+      "removeOne": "Elimina «{{text}}»",
+      "removeTitle": "Eliminare questo ricordo?",
+      "removeText": "I flussi non useranno più «{{text}}».",
+      "new": "Aggiungi un ricordo",
+      "edit": "Modifica il ricordo",
+      "aboutOption": {
+        "organization": "Tutta l'attività",
+        "property": "Una casa",
+        "supplier": "Un fornitore"
+      },
+      "which": {
+        "property": "Quale casa",
+        "supplier": "Quale fornitore"
+      },
+      "choose": "Scegli",
+      "subjectsError": "Non riesco a caricare l'elenco. Riprova tra poco.",
+      "text": "Che cosa ricordare",
+      "textHint": "Una frase sola. Non scrivere password, documenti o dati degli ospiti.",
+      "untilField": "Vale fino al (facoltativo)",
+      "off": "La memoria è spenta: i flussi non usano questi ricordi.",
+      "toRules": "Vai alle regole",
+      "nothing": "Nessun ricordo con questi filtri.",
+      "loadError": "Non riesco a caricare la memoria.",
+      "empty": {
+        "title": "Nessun ricordo",
+        "text": "Qui trovi quello che CasaZen impara: preferenze delle case, dei fornitori e degli ospiti."
+      }
+    },
+    "webhookIn": {
+      "title": "Fai partire il flusso da un altro programma",
+      "action": "Fai partire da un altro programma",
+      "address": "Indirizzo",
+      "key": "Chiave",
+      "once": "Si vede una volta sola",
+      "noKey": "Nessuna",
+      "keyNeeded": "Crea una chiave: senza, il flusso non accetta richieste.",
+      "keepIt": "Copiala adesso: si vede una volta sola.",
+      "lastArrival": "Ultimo arrivo",
+      "never": "Nessuno",
+      "newKey": "Nuova chiave",
+      "copyAddress": "Copia indirizzo",
+      "copyKey": "Copia chiave",
+      "copied": "Copiato.",
+      "notCopied": "Non riesco a copiare. Seleziona il testo e copialo a mano.",
+      "replaceTitle": "Creare una nuova chiave?",
+      "replaceText": "La chiave di prima smette subito di funzionare. Aggiorna il programma che la usa.",
+      "loadError": "Non riesco a caricare l'indirizzo.",
+      "signed": "Chi configura l'altro programma deve firmare ogni richiesta con questa chiave, nel formato Standard Webhooks.",
+      "fields": "Dati che legge",
+      "noFields": "Nessuno",
+      "fieldsRest": "Tutto il resto che arriva viene ignorato.",
+      "removeKey": "Rimuovi la chiave",
+      "removeTitle": "Rimuovere la chiave?",
+      "removeText": "Gli altri programmi non fanno più partire questo flusso, finché non crei una chiave nuova.",
+      "createKey": "Crea la chiave"
+    },
+    "webhookOut": {
+      "title": "Inviare dati a {{host}}?",
+      "what": "Che cosa",
+      "when": "Quando",
+      "administrator": "Lo conferma un amministratore.",
+      "no": "Non inviare",
+      "confirm": "Conferma indirizzo",
+      "waiting": "Fino alla conferma il flusso non manda nulla.",
+      "guestsTitle": "Contiene dati degli ospiti",
+      "guestsText": "Conferma solo se chi li riceve è autorizzato a trattarli."
+    },
+    "places": {
+      "openAgents": "Vai ad Agenti AI",
+      "editInAgents": "Modifica in Agenti AI",
+      "openFlow": "Apri il flusso",
+      "openRun": "Apri incarico",
+      "cleaningOn": "«{{name}}» crea e segue la pulizia a ogni partenza.",
+      "cleaningOff": "«{{name}}» è fermo: nessuna pulizia parte da sola.",
+      "cleaningNote": "Flusso delle pulizie attivo",
+      "answer": "Rispondi",
+      "runNow": {
+        "running": "In corso",
+        "waiting": "In attesa",
+        "waitingPerson": "Sta aspettando la tua risposta"
+      },
+      "onThisBooking": "Flussi su questa prenotazione",
+      "noneHere": "Nessun flusso su questa prenotazione.",
+      "startsAt": "Parte il {{date}} alle {{time}}",
+      "addFlow": "Aggiungi un flusso",
+      "flowNamed": "Flusso: {{name}}",
+      "agentNamed": "Agente {{name}}",
+      "agentOf": "Agente {{name}} · {{flow}}",
+      "requestedBy": "Richiesta da",
+      "replyYourself": "Rispondi tu da qui",
+      "messagesHint": "I flussi decidono quali messaggi partono e quando.",
+      "remindersLinks": "I testi dei messaggi agli ospiti si preparano in <templates>Agenti AI</templates>. Chi riceve gli avvisi si sceglie in <notifications>Personali › Notifiche</notifications>.",
+      "todoOf": "Promemoria di «{{name}}»",
+      "activeFlows_one": "{{count}} flusso attivo",
+      "activeFlows_other": "{{count}} flussi attivi",
+      "doneToday_one": "{{count}} lavoro fatto oggi",
+      "doneToday_other": "{{count}} lavori fatti oggi",
+      "moreDecisions_one": "Un'altra decisione aspetta te",
+      "moreDecisions_other": "Altre {{count}} decisioni aspettano te"
+    },
+    "portals": {
+      "region": {
+        "01": "in Piemonte",
+        "02": "in Valle d'Aosta",
+        "03": "in Lombardia",
+        "04": "in Trentino-Alto Adige",
+        "05": "in Veneto",
+        "06": "in Friuli-Venezia Giulia",
+        "07": "in Liguria",
+        "08": "in Emilia-Romagna",
+        "09": "in Toscana",
+        "10": "in Umbria",
+        "11": "nelle Marche",
+        "12": "nel Lazio",
+        "13": "in Abruzzo",
+        "14": "in Molise",
+        "15": "in Campania",
+        "16": "in Puglia",
+        "17": "in Basilicata",
+        "18": "in Calabria",
+        "19": "in Sicilia",
+        "20": "in Sardegna"
+      },
+      "homes_one": "{{count}} casa",
+      "homes_other": "{{count}} case",
+      "later": "Più tardi",
+      "youDoIt": "Pensaci tu",
+      "ofRegion": "il sito della Regione",
+      "ofSite": "il sito «{{site}}»",
+      "quarter": "{{number}}º trimestre {{year}}",
+      "loadError": "Non riesco a caricare il sito.",
+      "gone": "Questo sito non è più collegato.",
+      "field": {
+        "username": "Nome utente",
+        "password": "Password",
+        "code": "Codice",
+        "key": "Chiave dell'app dei codici",
+        "keyHint": "È la chiave che il sito mostra quando attivi l'app dei codici."
+      },
+      "connect": {
+        "title": "Collega un sito",
+        "which": "Quale sito vuoi collegare?",
+        "notReady": "Il collegamento ai siti non è ancora pronto. Riprova più tardi.",
+        "noHomes": "Aggiungi prima una casa: da lì trovo io i siti che servono.",
+        "none": "Per le tue case non ci sono altri siti da collegare.",
+        "missing": "Non ce l'ho",
+        "enterMyself": "Preferisco entrare io",
+        "action": "Collega",
+        "arrived": "Se l'ufficio ti ha risposto, scrivi qui i dati che ti ha dato.",
+        "askRegion_one": "La tua casa è {{where}}. Mi serve solo la password che la Regione dà ai gestionali.",
+        "askRegion_other": "Le tue {{count}} case sono {{where}}. Mi serve solo la password che la Regione dà ai gestionali.",
+        "askSite_one": "Questo sito serve per la tua casa. Mi servono solo il nome utente e la password.",
+        "askSite_other": "Questo sito serve per le tue {{count}} case. Mi servono solo il nome utente e la password.",
+        "enterRegion_one": "La tua casa è {{where}}. Su questo sito puoi entrare solo tu: al resto penso io.",
+        "enterRegion_other": "Le tue {{count}} case sono {{where}}. Su questo sito puoi entrare solo tu: al resto penso io.",
+        "enterSite_one": "Questo sito serve per la tua casa. Puoi entrare solo tu: al resto penso io.",
+        "enterSite_other": "Questo sito serve per le tue {{count}} case. Puoi entrare solo tu: al resto penso io."
+      },
+      "letter": {
+        "title": "Ho preparato la richiesta",
+        "to": "A",
+        "from": "Da",
+        "homes": "Case",
+        "read": "Leggi il testo",
+        "hide": "Nascondi il testo",
+        "send": "Invia la richiesta",
+        "loadError": "Non riesco a preparare la richiesta.",
+        "sent": "Richiesta inviata",
+        "sentTo": "Inviata a {{office}}",
+        "whereItGoesOn": "La risposta arriva alla tua email. Poi scrivi i dati in «Siti collegati».",
+        "askRegion_one": "Chiedo alla Regione la password per la tua casa. La risposta arriva alla tua email.",
+        "askRegion_other": "Chiedo alla Regione la password per le tue {{count}} case. La risposta arriva alla tua email.",
+        "askOffice_one": "Chiedo all'ufficio la password per la tua casa. La risposta arriva alla tua email.",
+        "askOffice_other": "Chiedo all'ufficio la password per le tue {{count}} case. La risposta arriva alla tua email."
+      },
+      "checking": {
+        "title": "Provo ad accedere",
+        "text": "Sto provando {{site}}. Ci vuole meno di un minuto: puoi anche chiudere."
+      },
+      "code": {
+        "title": "Scrivi il codice che hai ricevuto",
+        "byPhone": "Il sito lo ha mandato al tuo telefono.",
+        "byEmail": "Il sito lo ha mandato alla tua email.",
+        "byApp": "Lo trovi nell'app dei codici sul tuo telefono.",
+        "bySpid": "Lo trovi nell'app del tuo SPID o in un messaggio sul telefono.",
+        "bySite": "Il sito chiede un codice per entrare.",
+        "awaited": "Aspettavo il codice dal sito, ma non è arrivato a me. Se lo hai tu, scrivilo qui.",
+        "another": "Mandami un altro codice",
+        "asking": "Chiedo al sito un altro codice…",
+        "expired": "Il codice è scaduto. Chiedine un altro.",
+        "nextTimes": "Le prossime volte",
+        "askMe": "Chiedilo a me",
+        "askMeHint": "Ti mando una notifica",
+        "guideHint": "Ti guido adesso, una volta sola"
+      },
+      "time": {
+        "left": "Ancora {{time}}",
+        "last": "Manca meno di mezzo minuto",
+        "minutes_one": "Hai ancora {{count}} minuto",
+        "minutes_other": "Hai ancora {{count}} minuti"
+      },
+      "guide": {
+        "title": "Fai arrivare i codici a CasaZen",
+        "email": "Metti questo indirizzo sul sito: da lì leggo io i codici.",
+        "phone": "Metti questo numero sul sito: da lì leggo io i codici.",
+        "open": "Apri il tuo profilo su {{site}}.",
+        "changeEmail": "Cambia l'email per i codici con quella qui sotto.",
+        "changePhone": "Cambia il numero per i codici con quello qui sotto.",
+        "save": "Salva. Se il sito chiede una conferma, dagliela."
+      },
+      "access": {
+        "title": "Manca solo il tuo accesso",
+        "text": "Su {{site}} puoi entrare solo tu. Entra: al resto penso io.",
+        "due": "Scadenza",
+        "accesses": "Accessi",
+        "oneForAll": "Uno per tutte le case",
+        "enter": "Entra",
+        "enterSpid": "Entra con SPID",
+        "entrust": "Pensaci tu anche per SPID"
+      },
+      "spid": {
+        "title": "Entro io con il tuo SPID",
+        "text": "Mi servono nome utente, password e il telefono su cui arriva il codice. Li uso solo per {{owner}}.",
+        "username": "Nome utente SPID",
+        "password": "Password SPID",
+        "provider": "Gestore SPID",
+        "chooseProvider": "Scegli il tuo gestore",
+        "personal": "SPID è personale.",
+        "personalText": "Il tuo gestore ne chiede un uso solo tuo. Se accetti, CasaZen entra al posto tuo e ti avvisa ogni volta.",
+        "agree": "Lo SPID è mio e autorizzo CasaZen",
+        "agreeHint": "Puoi smettere quando vuoi: cancello tutto subito",
+        "myself": "Preferisco entrare io",
+        "authorize": "Autorizza"
+      },
+      "password": {
+        "title": "Il sito non accetta più la password",
+        "codeTitle": "Il sito non ha accettato il codice",
+        "lockedTitle": "Il sito ha bloccato l'accesso",
+        "stopped": "Mi sono fermato per non bloccare l'accesso.",
+        "write": "Scrivi quella nuova e riprendo da qui.",
+        "writeAgain": "Scrivi di nuovo la password e riprendo da qui.",
+        "unlock": "Sbloccalo sul sito, poi scrivi qui la password.",
+        "new": "Nuova password",
+        "resume": "Riprendi"
+      },
+      "problem": {
+        "notTried": "Non ho ancora provato a entrare.",
+        "text": "Riprova adesso, oppure torna più tardi."
+      },
+      "result": {
+        "title": "Collegamento riuscito",
+        "entered": "Accesso riuscito",
+        "saved": "Password salvata e protetta",
+        "byYou": "L'accesso lo hai fatto tu",
+        "same": "Le stesse che hai in CasaZen",
+        "missing": "Sul sito non trovo: {{names}}",
+        "readOf": "{{name}}: {{period}}",
+        "readOk": "Letto dal sito",
+        "canSend": "Vuoi che invii anche io?",
+        "asksFirst": "Prima di ogni invio ti chiedo conferma",
+        "handOver": "Se vuoi, lo controllo ogni sera e ti scrivo solo se qualcosa non va.",
+        "usable": "Da adesso posso usare questo sito nei lavori che mi affidi.",
+        "everyEvening": "Controlla ogni sera «{{name}}» su {{site}} e avvisami se qualcosa non va",
+        "homes_one": "{{count}} casa riconosciuta",
+        "homes_other": "{{count}} case riconosciute",
+        "unknown_one": "Sul sito c'è anche {{count}} casa che non hai in CasaZen",
+        "unknown_other": "Sul sito ci sono anche {{count}} case che non hai in CasaZen"
+      },
+      "after": {
+        "yourYes": "Serve ancora una tua risposta",
+        "stopped": "Il lavoro si è fermato",
+        "goesOn": "Ora vado avanti io. Puoi chiudere.",
+        "done": "È tutto a posto",
+        "monthDone": "{{month}} è a posto",
+        "receipts": "Ricevute salvate",
+        "receiptsWhere": "Le trovi nell'incarico",
+        "seeReceipts": "Vedi le ricevute",
+        "next": "Il prossimo accesso serve a {{month}}.",
+        "next_vowel": "Il prossimo accesso serve ad {{month}}.",
+        "homesSent_one": "{{count}} casa inviata",
+        "homesSent_other": "{{count}} case inviate",
+        "allAccepted_one": "Accettata",
+        "allAccepted_other": "Tutte accettate"
+      },
+      "card": {
+        "title": "Siti collegati",
+        "hint": "I siti dove CasaZen lavora per te, per esempio quello della Regione. Smetti quando vuoi.",
+        "none": "Nessun sito collegato.",
+        "loadError": "Non riesco a caricare i siti collegati.",
+        "see": "Vedi {{site}}",
+        "connect": "Collega un sito",
+        "waitsOffice": "Aspetta la password dall'ufficio",
+        "nextDue": "prossimo accesso entro il {{date}}"
+      },
+      "status": {
+        "draft": "Da completare",
+        "testing": "In prova",
+        "connected": "Collegato",
+        "blocked": "Fermo",
+        "revoked": "Chiuso"
+      },
+      "accessKind": {
+        "password": "Nome utente e password",
+        "otpApp": "Password e codice da app",
+        "otpEmail": "Password e codice via email",
+        "otpSms": "Password e codice via SMS",
+        "assisted": "Entri tu",
+        "spidAutomatic": "CasaZen entra con SPID"
+      },
+      "resume": {
+        "code": "Scrivi il codice",
+        "password": "Scrivi la password",
+        "spid": "Scrivi i dati SPID",
+        "credentials": "Scrivi l'accesso",
+        "access": "Entra",
+        "problem": "Vedi che cosa fare",
+        "checking": "Segui la prova"
+      },
+      "details": {
+        "status": "Stato",
+        "access": "Come si entra",
+        "holder": "Accesso di",
+        "lastCheck": "Ultimo controllo",
+        "nextDue": "Prossimo accesso entro",
+        "closed": "Questo collegamento è chiuso",
+        "closedText": "Password e accesso sono stati cancellati.",
+        "onlyHolder": "Lo SPID è di {{name}}: gli altri possono solo smettere di usarlo.",
+        "addHomes": "Aggiungi",
+        "works": "Che cosa può fare CasaZen",
+        "onlyReads": "Legge e basta",
+        "delegate": "Chi risponde al posto tuo",
+        "delegateHint": "Se non rispondi, avviso anche questa persona.",
+        "nobody": "Nessuno",
+        "spidOn": "CasaZen entra con SPID",
+        "spidOnText": "Ti avvisa ogni volta.",
+        "forget": "Togli dall'elenco",
+        "again": "Collega di nuovo",
+        "test": "Prova adesso",
+        "newHomes_one": "C'è {{count}} casa nuova per questo sito",
+        "newHomes_other": "Ci sono {{count}} case nuove per questo sito"
+      },
+      "stop": {
+        "action": "Smetti",
+        "title": "Smettere di usare {{site}}?",
+        "text": "CasaZen non entra più in questo sito e cancella subito password e accesso. I lavori che lo usano si fermano."
+      },
+      "history": {
+        "title": "Accessi fatti",
+        "none": "CasaZen non è ancora entrata in questo sito.",
+        "loadError": "Non riesco a caricare gli accessi.",
+        "all": "Vedi tutti ({{total}})"
+      },
+      "page": {
+        "how": "Questo è il sito vero, aperto da CasaZen. Tocca un campo del sito, scrivi qui sotto e premi «Scrivi nel sito». Quello che scrivi non viene salvato.",
+        "picture": "Pagina di {{site}}. Toccala per usarla.",
+        "lost": "Non vedo la pagina. Riprovo da solo.",
+        "write": "Che cosa vuoi scrivere",
+        "put": "Scrivi nel sito",
+        "show": "Mostra quello che scrivo",
+        "keys": "Tasti per la pagina",
+        "key": {
+          "next": "Campo dopo",
+          "confirm": "Invio",
+          "delete": "Cancella",
+          "up": "Su",
+          "down": "Giù"
+        },
+        "over": "La pagina si è chiusa",
+        "overText": "È passato troppo tempo. Riaprila e ricomincia da capo.",
+        "reopen": "Riapri la pagina"
+      }
+    },
+    "results": {
+      "bookings": {
+        "title": "Prenotazioni trovate",
+        "open": "Apri l'elenco",
+        "openOne": "Apri la prenotazione",
+        "export": "Esporta",
+        "none": "Nessuna prenotazione con questi filtri.",
+        "loadError": "Non riesco a caricare le prenotazioni.",
+        "exportError": "Non riesco a preparare il file. Riprova.",
+        "count_one": "{{count}} prenotazione",
+        "count_other": "{{count}} prenotazioni",
+        "more_one": "Un'altra è nell'elenco e nel file.",
+        "more_other": "Altre {{count}} sono nell'elenco e nel file."
+      },
+      "statement": {
+        "title": "Report del proprietario",
+        "of": "{{name}}, {{month}}",
+        "open": "Apri il report",
+        "none": "In questo mese non ci sono movimenti.",
+        "loadError": "Non riesco a caricare il report.",
+        "stays": "Soggiorni",
+        "commissions": "Commissioni",
+        "costs": "Costi e spese",
+        "net": "Al proprietario"
+      },
+      "compliance": {
+        "title": "Adempimenti di oggi",
+        "open": "Apri gli adempimenti",
+        "none": "Non c'è niente da fare in questo momento."
+      },
+      "home": {
+        "title": "Casa",
+        "open": "Apri la casa",
+        "documents": "Aggiungi i documenti",
+        "noPhotos": "Non ci sono ancora foto.",
+        "loadError": "Non riesco a caricare la casa.",
+        "photos_one": "{{count}} foto",
+        "photos_other": "{{count}} foto"
+      },
+      "prices": {
+        "none": "I prezzi sono già questi: non cambia niente.",
+        "nothingYet": "I prezzi cambiano solo se confermi.",
+        "loadError": "Non riesco a calcolare i nuovi prezzi.",
+        "nights_one": "{{count}} notte cambia",
+        "nights_other": "{{count}} notti cambiano",
+        "taken_one": "{{count}} notte è già prenotata",
+        "taken_other": "{{count}} notti sono già prenotate",
+        "alone": "Si aggiorna da solo",
+        "byHand": "Da aggiornare a mano",
+        "all": "Vedi tutti i {{count}} periodi",
+        "fewer": "Vedi meno periodi",
+        "why": {
+          "highSeason": "Alta stagione",
+          "lowSeason": "Bassa stagione",
+          "holiday": "Giorno di festa",
+          "asked": "Come hai chiesto",
+          "backToHousePrice": "Torna al prezzo della casa",
+          "writtenByHand": "Prezzo scritto a mano"
+        }
+      },
+      "receipt": {
+        "download": "Scarica la ricevuta",
+        "downloadNumber": "Scarica la ricevuta {{number}}",
+        "error": "Non riesco a scaricare la ricevuta. Riprova."
+      },
+      "report": {
+        "title": "File pronto",
+        "ownerPayments": "Report dei proprietari",
+        "period": "Periodo",
+        "months": "da {{from}} a {{to}}",
+        "format": "Formato",
+        "formats": {
+          "xlsx": "Excel",
+          "csv": "CSV",
+          "pdf": "PDF"
+        },
+        "download": "Scarica il report",
+        "error": "Non riesco a scaricare il report. Riprova."
+      },
+      "payouts": {
+        "of": "Bonifici ai proprietari, {{month}}",
+        "open": "Apri i bonifici",
+        "none": "In questo mese non ci sono bonifici.",
+        "loadError": "Non riesco a caricare i bonifici.",
+        "toPay": "Da pagare",
+        "paid": "Già pagati",
+        "next": "Prossimo bonifico: {{date}}, {{names}}"
+      },
+      "pages": {
+        "calendar": "Apri il calendario",
+        "prices": "Apri i prezzi della casa",
+        "guide": "Apri la guida della casa",
+        "homeData": "Completa i dati della casa",
+        "homeActivation": "Attiva la casa",
+        "homeDocuments": "Apri i documenti della casa",
+        "homeChannels": "Collega i portali della casa"
+      }
+    },
+    "improvement": {
+      "notNow": "Non adesso",
+      "use": "Usa la versione {{number}}",
+      "right_one": "{{count}} caso giusto su {{total}}",
+      "right_other": "{{count}} casi giusti su {{total}}",
+      "seeCases": "Vedi i casi della prova",
+      "readOnly": "Decide chi gestisce il flusso.",
+      "inUse": "«{{name}}» usa la versione {{number}}",
+      "watching": "Controllo come va. Se fa peggio di prima, rimetto da solo la versione {{number}} e ti avviso."
+    },
+    "assistant": {
+      "loadError": "Non riesco a caricare il collegamento",
+      "newTab": "(si apre in una nuova scheda)",
+      "back": "Indietro",
+      "permission": {
+        "title": "Permetti di collegare Claude o ChatGPT",
+        "leaves": "Quello che l'assistente legge, compresi i nomi degli ospiti, esce da CasaZen e arriva a Claude o ChatGPT.",
+        "on": "Se lo spegni, gli assistenti già collegati smettono subito di leggere.",
+        "off": "È spento finché non lo accendi tu.",
+        "askTitle": "Permettere di collegare Claude o ChatGPT?",
+        "askText": "Ogni persona che lavora con te potrà collegare il proprio assistente. Case, prenotazioni e nomi degli ospiti che legge arrivano a Claude o ChatGPT. Contatti, documenti, IBAN e codici di accesso no.",
+        "confirm": "Permetti"
+      },
+      "orgOff": {
+        "title": "Lo attiva un amministratore",
+        "text": "Il collegamento con Claude e ChatGPT è spento. Chiedi a chi amministra CasaZen da voi di accenderlo."
+      },
+      "off": {
+        "title": "Non è ancora attivo",
+        "text": "Il collegamento con Claude e ChatGPT non è ancora disponibile. Quando lo sarà, qui trovi i passi da seguire."
+      },
+      "notConfigured": {
+        "title": "L'indirizzo non è ancora pronto",
+        "text": "Dobbiamo finire di prepararlo noi. Tu non devi fare niente: torna tra qualche giorno."
+      },
+      "steps": {
+        "label": "Passi per collegare un assistente",
+        "choose": "Scegli",
+        "copy": "Copia",
+        "signIn": "Accedi"
+      },
+      "choose": {
+        "title": "Quale assistente usi?",
+        "chatgptPlans": "Con i piani Business, Enterprise o Edu",
+        "next": "Continua"
+      },
+      "copy": {
+        "title": "Copia l'indirizzo e incollalo in {{name}}",
+        "address": "Indirizzo di CasaZen",
+        "next": "Fatto, continua",
+        "guide": "I nomi dei pulsanti possono cambiare. <page>Apri la guida di {{name}}</page>",
+        "claude": {
+          "open": "Apri i <page>Connettori di Claude</page>.",
+          "add": "Premi <strong>Aggiungi</strong>, poi <strong>Aggiungi connettore personalizzato</strong>.",
+          "paste": "Incolla l'indirizzo e premi <strong>Continua</strong>, poi <strong>Aggiungi</strong>.",
+          "who": "Con Claude Team o Enterprise lo aggiunge prima chi gestisce Claude in azienda."
+        },
+        "chatgpt": {
+          "open": "Dal computer <page>apri ChatGPT</page>, vai in <strong>Plugin</strong> e premi <strong>+</strong>.",
+          "choose": "Scegli la voce per aggiungere un server personalizzato.",
+          "paste": "Scrivi il nome <strong>CasaZen</strong> e incolla l'indirizzo in <strong>Connessione</strong>.",
+          "create": "Conferma e premi <strong>Crea come plugin</strong>.",
+          "who": "Lo fa chi amministra ChatGPT in azienda."
+        }
+      },
+      "signIn": {
+        "title": "Accedi con CasaZen",
+        "next": "Ho finito",
+        "claude": {
+          "connect": "In Claude premi <strong>Connetti</strong> accanto a CasaZen.",
+          "enter": "Entra con la stessa email che usi qui.",
+          "use": "In una chat premi <strong>+</strong>, apri <strong>Connettori</strong> e accendi CasaZen."
+        },
+        "chatgpt": {
+          "connect": "In ChatGPT installa il plugin CasaZen e premi <strong>Connetti</strong>.",
+          "enter": "Entra con la stessa email che usi qui.",
+          "use": "In una chat scrivi <strong>@</strong> e scegli CasaZen."
+        }
+      },
+      "finished": {
+        "title": "Ora chiedi al tuo assistente",
+        "text": "Se risponde con i dati di CasaZen, è collegato. Ogni persona collega il proprio assistente con il proprio account.",
+        "example": "Per esempio",
+        "question": "Chi arriva domani?",
+        "again": "Rivedi i passi"
+      },
+      "can": {
+        "title": "Che cosa può fare",
+        "reads": "Solo lettura",
+        "acts": "Può chiedere azioni",
+        "sees": "Vede solo quello che puoi vedere tu.",
+        "readsText": "Risponde alle tue domande. Non cambia niente in CasaZen.",
+        "actsText": "Può preparare un'azione, per esempio un messaggio. Non parte niente finché non la confermi in <page>Da approvare</page>.",
+        "actsForOthers": "Può preparare un'azione, per esempio un messaggio. Non parte niente finché chi approva non la conferma in <page>Da approvare</page>.",
+        "neverGets": "Non riceve contatti, documenti, IBAN e codici di accesso.",
+        "leaves": "Quello che legge, compresi i nomi degli ospiti, arriva a Claude o ChatGPT."
+      },
+      "disconnect": {
+        "title": "Come scollegare",
+        "claude": "Apri i tuoi connettori, scegli CasaZen, apri il menu con i tre puntini e premi «Rimuovi».",
+        "chatgpt": "Apri Impostazioni, poi Plugin. Scegli CasaZen e premi «Scollega»."
+      },
+      "before": {
+        "title": "Che cosa potrà fare",
+        "sees": "Ognuno vede solo quello che può già vedere in CasaZen.",
+        "acts": "Se può preparare un'azione, per esempio un messaggio, non parte niente senza una conferma in <page>Da approvare</page>."
+      }
     }
   }
 }

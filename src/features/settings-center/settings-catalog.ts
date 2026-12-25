@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { FeatureFlagRule } from '@/config/feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { AGENTS_PATH, CONNECTED_ASSISTANT_PATH } from '@/features/agents/agents-paths';
 
 export const SETTINGS_SECTION_IDS = [
   'agency',
@@ -15,6 +16,7 @@ export const SETTINGS_SECTION_IDS = [
   'operations',
   'communication',
   'website',
+  'integrations',
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number];
@@ -31,6 +33,7 @@ export const SETTINGS_SECTION_ICONS: Record<SettingsSectionId, string> = {
   operations: 'Wrench',
   communication: 'Sparkles',
   website: 'Globe',
+  integrations: 'Plug',
 };
 
 type Loader = () => Promise<{ default: ComponentType }>;
@@ -54,6 +57,9 @@ export interface SettingsPageDef {
   workPage?: boolean;
   /** The page has a title of its own, longer than its name in the menu (i18n key `heading`). */
   ownHeading?: boolean;
+  hideIntro?: boolean;
+  /** Words the search knows only while the flag is on: what is off leaves no trace. */
+  flagSynonyms?: { flag: FeatureFlagRule; id: string };
 }
 
 const page = (section: SettingsSectionId, slug: string, rest: Omit<SettingsPageDef, 'id' | 'section' | 'slug'>): SettingsPageDef => ({
@@ -187,6 +193,7 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     permission: shortRent('property.read'),
     render: async () => ({ default: (await import('./pages/cleaning-settings-page')).CleaningSettingsPage }),
   }),
+  page('operations', 'agents', { source: AGENTS_PATH, hideIntro: true, flagSynonyms: { flag: 'agentBrowser', id: 'connectedSites' } }),
 
   page('communication', 'whatsapp', { source: '/app/short-rent/settings/whatsapp' }),
   page('communication', 'ai', { source: '/app/short-rent/settings/ai', ownHeading: true }),
@@ -198,6 +205,8 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('website', 'domain', { source: '/app/short-rent/settings/domain' }),
   page('website', 'embed', { source: '/app/short-rent/settings/embed' }),
   page('website', 'documents', { source: '/app/short-rent/settings/site-documents' }),
+
+  page('integrations', 'assistant', { source: CONNECTED_ASSISTANT_PATH }),
 ];
 
 /**

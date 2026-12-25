@@ -102,6 +102,16 @@ Per sapere se la Questura ha ricevuto i dati serve la **ricevuta** del portale, 
 
 **Ricevute automatiche (su attivazione).** Salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca le ricevute dei giorni di arrivo e le archivia, chiunque abbia inviato gli ospiti. Quando invia il tuo channel manager o CasaZen la ricevuta non ti viene più chiesta. In **Adempimenti** queste comunicazioni stanno in **Ci pensa CasaZen** e non devi fare nulla. Ti avvisiamo se il portale rifiuta le credenziali, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti: da sola non prova il singolo soggiorno, che resta «In corso». Se invii tu a mano e non hai salvato le credenziali, carica la ricevuta: dopo la prima premi **Carica un'altra ricevuta** per continuare con gli stessi immobili.
 
+**Controllo della sera (su attivazione).** Quando in **Agenti AI** è attivo il flusso «Ricevute e verifica degli invii», ogni sera CasaZen guarda gli arrivi degli ultimi 30 giorni e i mesi ISTAT aperti:
+
+- scarica le ricevute di Alloggiati Web che mancano e, se il numero di schedine torna, le mette nelle prenotazioni;
+- controlla che cosa hanno risposto la Questura e la Regione;
+- apre in **Da fare** un'attività per ogni cosa che non torna e la chiude da sola quando è a posto.
+
+Se non hai ancora questo flusso, chiedilo in **Agenti AI** con «Affida un lavoro», per esempio «Ogni sera controlla che le comunicazioni degli ospiti siano partite». CasaZen prepara i passi, li prova e aspetta il tuo sì ([[routine-ai-crm#affidare-un-lavoro-a-casazen]]).
+
+Il controllo **non invia nulla**: correggi e confermi tu. Che cosa puoi trovare è in «Quando qualcosa non torna dopo un invio».
+
 ### Gli stati di una comunicazione
 - **Da inviare**: aspetta il giorno di arrivo.
 - **Da inviare manualmente**: è il giorno di arrivo (dalle 00:00 ora italiana) e la comunicazione è dovuta. Tocca a te (se per l'immobile non è attivo l'invio diretto di CasaZen, CasaZen non la trasmette), o al tuo channel manager se gli ospiti non sono ancora passati da lui.
@@ -117,7 +127,7 @@ Per sapere se la Questura ha ricevuto i dati serve la **ricevuta** del portale, 
 Dove è attivo l'invio diretto di CasaZen, in **Adempimenti › Alloggiati** compare «Invia le schedine» con il numero di prenotazioni pronte: credenziali, dati degli ospiti e giorno di arrivo sono a posto. Premi il pulsante, controlla l'elenco e conferma: CasaZen le manda una alla volta e alla fine ti dice quali sono partite e quali sono da controllare. Le schedine rifiutate si correggono e si inviano dalla prenotazione. Se il pulsante non compare, nessuna schedina può partire da CasaZen in quel momento.
 
 ### ISTAT: cosa fa CasaZen e cosa resta a te
-L'**ISTAT** qui è la rilevazione statistica sul movimento dei clienti (arrivi e presenze) che le strutture comunicano alla propria **Regione**. Non è la comunicazione alla Questura. Ogni Regione ha il suo portale (in Lombardia si chiama **ROSS1000**), la sua frequenza e le sue regole. CasaZen **non invia l'ISTAT**, salvo il caso su attivazione di ROSS1000 in Lombardia.
+L'**ISTAT** qui è la rilevazione statistica sul movimento dei clienti (arrivi e presenze) che le strutture comunicano alla propria **Regione**. Non è la comunicazione alla Questura. Ogni Regione ha il suo portale (in Lombardia si chiama **ROSS1000**), la sua frequenza e le sue regole. CasaZen **non invia l'ISTAT**, salvo il caso su attivazione di ROSS1000 in provincia di Como.
 
 Quello che fa CasaZen:
 
@@ -131,6 +141,8 @@ Quello che fa CasaZen:
 In «Chi invia» c'è anche il campo facoltativo **Credenziali ISTAT** (su attivazione): se vuoi, lasci le credenziali del portale regionale perché l'assistenza di CasaZen colleghi l'ISTAT per te nel pannello del tuo channel manager. Le apre solo su tua richiesta, e ogni apertura compare nel registro delle attività. Può cambiare queste credenziali solo il titolare o un amministratore dell'organizzazione.
 
 **ROSS1000 Lombardia** (su attivazione, per gli immobili in provincia di Como): in **Adempimenti › ISTAT** e nella scheda immobile, sezione «Portali istituzionali», compare il pannello «Movimento giornaliero ROSS1000». Scegli il «Giorno di attività», indica se la «Struttura aperta» e i dati di capienza («Camere disponibili», «Camere occupate», «Posti letto disponibili») e premi «Prepara anteprima»: CasaZen ricava arrivi e partenze dai check-in e check-out registrati. Se l'invio diretto è attivo, premi «Invia il movimento alla Lombardia»; l'esito è per identificativo («Accettato» o «Respinto»). Un movimento accettato vale per quel giorno; per esiti incerti, correzioni e soggiorni arrivati prima dell'attivazione si usa il portale regionale. Servono il permesso di modificare gli immobili e quello di leggere i dati degli ospiti.
+
+**Fuori dalla provincia di Como** CasaZen non invia l'ISTAT. In «Portali istituzionali» e in «Chi invia» dice perché: in alcune zone il collegamento diretto con la Regione non è ancora stato provato, in altre non c'è. I dati li manda una persona dal portale della Regione, oppure il tuo channel manager dove copre la Regione.
 
 **Il mese di ROSS1000 giorno per giorno (su attivazione).** In **Adempimenti › ISTAT** il pannello lascia il posto alla tabella del mese dell'immobile: per ogni giorno vedi arrivi, presenze, «Camere occupate / disponibili», letti occupati e stato.
 1. Se compare «Portale non configurato», inserisci codice struttura e credenziali da «Configura».
@@ -264,6 +276,22 @@ La scheda **Riepilogo** (su attivazione) dice cosa è richiesto nel periodo e co
 
 Nel **Riepilogo** le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
+### Quando qualcosa non torna dopo un invio
+**Ti serve:** il controllo della sera attivo; il permesso di inviare i dati degli ospiti per caricare una ricevuta o una prova.
+1. Apri **Da fare**. L'attività si chiama «Ricevuta Alloggiati da controllare» oppure «Invio ISTAT da controllare» e dice che cosa non torna.
+2. Per Alloggiati Web premi «Controlla la ricevuta»: si apre la prenotazione, alla parte di Alloggiati Web. Per l'ISTAT premi «Controlla il mese»: si apre il mese dell'immobile.
+3. Segui il motivo:
+
+| Che cosa leggi | Che cosa fai |
+|---|---|
+| I numeri non coincidono: la ricevuta dice meno o più schedine di quelle attese | Confronta gli ospiti con il portale. Se manca qualcuno invialo; se la ricevuta è sbagliata carica quella giusta |
+| CasaZen non riesce a leggere il numero di schedine | Apri la ricevuta e controlla tu |
+| Gli ospiti comunicati sono meno di quelli della prenotazione | Controlla se manca qualcuno |
+| La regione ha rifiutato i dati, o ne ha accettato solo una parte | Correggi i giorni indicati e conferma di nuovo l'invio, oppure completa dal portale |
+| Non sappiamo se la regione ha ricevuto i dati | Guarda sul portale **prima** di inviare di nuovo |
+
+**Risultato:** quando i conti tornano l'attività si chiude da sola al controllo dopo. Se il portale sta per non dare più la ricevuta, l'attività diventa urgente e dice fino a quando puoi scaricarla.
+
 ### Comunicare l'ISTAT della tua Regione
 **Ti serve:** sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il tuo channel manager, se lo copre); la ricevuta del portale da caricare.
 1. Apri **Adempimenti › ISTAT** e scegli il mese: per ogni immobile vedi se la prova è archiviata, manca o è da verificare. I mesi ancora da provare hanno un pulsante accanto al mese.
@@ -332,6 +360,9 @@ Le rilascia la Questura: CasaZen non le crea e non può chiederle per te. Chiedi
 ### Ho inviato dal portale ma la voce non diventa verde. Perché?
 Il verde richiede la prova. Registrando l'invio con «Segna come inviato manualmente» la voce passa a «Inviato manualmente», ma CasaZen non ha la ricevuta. Scaricala dal portale il giorno dopo e caricala in **Archivio delle prove**: la voce si chiude.
 
+### Che cosa vuol dire «Ricevuta Alloggiati da controllare»?
+Che la ricevuta e gli ospiti del soggiorno non vanno d'accordo. Leggi il motivo nell'attività e segui «Quando qualcosa non torna dopo un invio».
+
 ### Quanto tempo ho per comunicare gli ospiti?
 24 ore dall'arrivo, 6 ore se il soggiorno non supera le 24 ore (CasaZen applica le 6 ore ai soggiorni di una notte o meno). Il portale accetta solo arrivi di oggi o di ieri: per stare tranquillo invia il giorno stesso dell'arrivo.
 
@@ -380,3 +411,4 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - [[imposta-soggiorno-documenti]]: imposta di soggiorno, archivio documenti e check-out.
 - [[ospiti-checkin]]: il check-in online dell'ospite.
 - [[canali-channel-manager]]: il collegamento con il tuo channel manager.
+- [[routine-ai-crm#collegare-un-sito]]: far controllare a CasaZen il sito della Regione (su attivazione).

@@ -20,6 +20,8 @@ import {
   useNotificationList,
   useUnreadNotificationCount,
 } from '@/queries/use-notifications';
+import { AgentNewsList } from '@/features/agents/nudges/agent-news-list';
+import { useAgentNews } from '@/features/agents/nudges/use-agent-news';
 import { useGuestRequestNotificationDetail } from '@/features/guest-requests/components/guest-request-notification-detail';
 import { GUEST_REQUESTS_PATH } from '@/features/guest-requests/guest-request-model';
 import { badgeText, guestExtraTone, isCheckinQueueType, isGuestExtraType, notificationKind, notificationRoute, type GuestExtraTone } from './notification-model';
@@ -127,6 +129,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
   const count = useUnreadNotificationCount({ pollWhileDisconnected: !readOnly && channel !== 'connected' });
   const unread = count.data ?? 0;
   const list = useNotificationList(open);
+  const agentNews = useAgentNews(open && !readOnly);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
 
@@ -209,6 +212,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
             </p>
           ) : null}
           <div className="min-h-0 flex-1 overflow-y-auto">
+            <AgentNewsList news={agentNews} onOpen={() => setOpen(false)} />
             {list.isPending ? (
               <p role="status" className="flex items-center gap-2 px-4 py-6 text-sm text-foreground/70">
                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
@@ -221,7 +225,7 @@ function LiveNotificationBell({ userId, getAccessToken, readOnly = false }: { re
                   {t('notifications.retry')}
                 </Button>
               </div>
-            ) : items.length === 0 ? (
+            ) : items.length === 0 && agentNews.length === 0 ? (
               <p className="px-4 py-6 text-sm text-foreground/70" data-testid="notifications-empty">
                 {t('notifications.empty')}
               </p>

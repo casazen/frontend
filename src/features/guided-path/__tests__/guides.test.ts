@@ -43,4 +43,9 @@ describe('GUIDES', () => {
     expect(guideOfActivity({ ...base, activityType: 'AlloggiatiDeadline', reason: 'deadline_overdue' })).toBe('alloggiati');
     expect(guideOfActivity({ ...base, activityType: 'AlloggiatiDeadline', reason: 'credentials_refused' })).toBe('alloggiatiFix');
   });
+
+  it('tells a send to check from one to make', () => {
+    expect(guideOfActivity({ action: 'ReviewBooking', activityType: 'ReceiptToCheck', entityType: 'Booking' })).toBe('receiptCheck');
+    expect(guideOfActivity({ action: 'CheckIstat', activityType: 'IstatToCheck', entityType: 'PropertyPeriod:2026-11' })).toBe('istatCheck');
+  });
 });

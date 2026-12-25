@@ -4,6 +4,7 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { FeatureFlagsContext } from './feature-flags-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
+import { withoutAgents } from '@/config/feature-flags';
 import { hasCommercialModule } from '@/features/onboarding/commercial-access';
 
 export function WorkspaceFeatureFlags({ area, children }: { area: AppContextKey; children: ReactNode }) {
@@ -12,7 +13,7 @@ export function WorkspaceFeatureFlags({ area, children }: { area: AppContextKey;
   const effective = useMemo(() => {
     if (area === 'supplier' || area === 'admin') return deployment;
     const enabled = (module: string) => hasCommercialModule(profile, module);
-    const flags = deployment.flags;
+    const flags = enabled('ai') ? deployment.flags : withoutAgents(deployment.flags);
     return {
       ...deployment,
       aiAccess: enabled('ai'),

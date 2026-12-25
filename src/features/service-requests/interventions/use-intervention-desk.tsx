@@ -11,6 +11,7 @@ import { heldMoneyParts } from '@/lib/service-money-split';
 import { getProblemMessage } from '@/lib/api-errors';
 import { deskDay, deskDeadline, deskMoment, deskTime, isDeskToday } from '@/lib/desk-when';
 import { commissionCents, grossCents } from '@/lib/supplier-pricing';
+import { RequestOrigin } from '@/features/agents/places/request-origin';
 import { useDelegatedPortalPath } from '@/features/supplier/delegation/use-delegated-portal';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { refreshSupplierRequests } from '@/queries/refresh-supplier-requests';
@@ -394,6 +395,8 @@ export function useInterventionDesk(request: ServiceRequest, actions: Interventi
           <InterventionGroup group={request.group} flat />
         </DeskSection>
       ) : null}
+
+      <RequestOrigin request={request} />
 
       <DeskSection title={t('interventions.detail.supplierTitle')} action={<ChangeSupplierButton request={request} canEdit={canRequest && !over} />} testId="intervention-supplier">
         <p className="text-sm wrap-break-word">

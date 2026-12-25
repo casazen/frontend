@@ -4,6 +4,8 @@ import { Lock } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { SettingsCard } from '@/components/shared/settings-card';
 import { Button } from '@/components/ui/button';
+import { AGENTS_PATH } from '@/features/agents/agents-paths';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -18,6 +20,7 @@ export function AiSettingsPage() {
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
   const canConfigure = hasPermission('short-rent', 'property.write');
+  const agents = useAgentsOn().on;
   if (!commercialRouteAllowed(profile, ROUTINES_PATH)) return null;
   const showIdentity = commercialRouteAllowed(profile, '/app/short-rent/compliance/identification');
   const otherSettings = [
@@ -27,7 +30,12 @@ export function AiSettingsPage() {
   return (
     <div className="workspace-page space-y-4">
       <PageHeader title={t('aiSettings.pageTitle')} crumbs="auto" />
-      {flags.routines && canConfigure && (
+      {agents ? (
+        <SettingsCard title={t('nav.agents')} testId="ai-agents-entry">
+          <p className="text-sm">{t('settingsCenter.pages.operations_agents.intro')}</p>
+          <Button asChild variant="outline"><Link to={AGENTS_PATH}>{t('agents.places.openAgents')}</Link></Button>
+        </SettingsCard>
+      ) : flags.routines && canConfigure && (
         <SettingsCard title={t('nav.routines')} testId="ai-routines-entry">
           <p className="text-sm">{t('aiSettings.routineDescription')}</p>
           <div className="space-y-1 rounded-lg border bg-muted/60 px-4 py-3 text-sm">

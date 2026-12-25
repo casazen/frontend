@@ -17,6 +17,7 @@ interface Guide {
  */
 export const GUIDES = {
   receipt: { marker: 'receipt', dialog: true },
+  receiptCheck: { marker: 'alloggiati', decision: true },
   alloggiati: { marker: 'alloggiati', other: { key: 'haveReceipt', search: { upload: '1', guide: 'receipt' } } },
   alloggiatiFix: { marker: 'alloggiati' },
   channelStay: { marker: 'alloggiati' },
@@ -27,6 +28,7 @@ export const GUIDES = {
   cleaning: { marker: 'wizard' },
   identity: { marker: 'identity', decision: true },
   istat: { marker: 'proof-upload', dialog: true },
+  istatCheck: { marker: 'istat-days istat-month', decision: true },
   touristTax: { marker: 'proof-upload', dialog: true },
   taxRate: { marker: 'tax-rate', dialog: true },
   taxRefund: { marker: 'wizard' },
@@ -90,6 +92,7 @@ const FAILED_SEND: ReadonlySet<string> = new Set(['alloggiati_failed', 'credenti
 
 const BY_TYPE: Readonly<Record<string, GuideKey>> = {
   ReceiptToRetrieve: 'receipt',
+  ReceiptToCheck: 'receiptCheck',
   CleaningDue: 'cleaning',
   BookingOverlap: 'overlap',
   BookingSyncConflict: 'syncConflict',
@@ -108,6 +111,7 @@ const BY_ACTION: Readonly<Record<string, GuideKey>> = {
   CompleteCheckOut: 'checkout',
   VerifyIdentity: 'identity',
   UploadIstatProof: 'istat',
+  CheckIstat: 'istatCheck',
   DeclareTouristTax: 'touristTax',
   EnterMunicipalityTaxRate: 'taxRate',
   NotifyTicinoPolice: 'authorityNotice',

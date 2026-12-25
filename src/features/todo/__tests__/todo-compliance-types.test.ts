@@ -71,6 +71,27 @@ describe('describeTodo and the reasons of the traffic light', () => {
   });
 });
 
+describe('describeTodo and what does not add up after a send', () => {
+  const COUNTS = 'I numeri non coincidono: la ricevuta Alloggiati del 24 dicembre dice 2 schedine, CasaZen ne aspettava 3. Controlla sul portale e carica la ricevuta giusta.';
+  const PARTIAL = 'La regione ha accettato solo una parte dei dati ISTAT di novembre 2026. Giorni da controllare: 12, 13.';
+
+  it.each([
+    ['ReceiptToCheck', 'ReviewBooking', 'Booking', COUNTS],
+    ['IstatToCheck', 'CheckIstat', 'PropertyPeriod:2026-11', PARTIAL],
+  ])('describeTodo_%s_SaysTheSentenceOfTheServerAndItsOwnWithoutOne', (activityType, action, entityType, reason) => {
+    const own = i18n.getFixedT('it')(`activity.todo.type.${activityType}.why`);
+
+    expect(describeTodo(activity(activityType, { action, entityType, reason }), contextOf('it')).why).toBe(reason);
+    expect(describeTodo(activity(activityType, { action, entityType }), contextOf('it')).why).toBe(own);
+  });
+
+  it('describeTodo_IstatToCheck_NamesTheHouseAndTheMonth', () => {
+    const item = activity('IstatToCheck', { action: 'CheckIstat', entityType: 'PropertyPeriod:2026-11', entityId: 'p-1' });
+
+    expect(describeTodo(item, contextOf('it', new Map([['p-1', 'Casa Mare']]))).object).toBe('Immobile · Casa Mare · novembre 2026');
+  });
+});
+
 describe('describeTodo and the month of a property', () => {
   const names = new Map([['p-1', 'Casa Mare']]);
   const ofMonth = (entityType: string) => activity('TouristTaxDeadline', { action: 'DeclareTouristTax', entityType, entityId: 'p-1' });
@@ -140,6 +161,8 @@ const BACKEND_TYPES = [
   'SelfBillingDraftsToReview',
   // The cleaning recharged to an owner at its cost whose VAT the cost source does not say (E14/F01/US02/T01, `ActivityType` 140).
   'CleaningVatToState',
+  'ReceiptToCheck',
+  'IstatToCheck',
 ] as const;
 
 describe('describeTodo for every type of the backend', () => {

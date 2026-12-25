@@ -103,7 +103,7 @@ La scheda **Da fare** elenca tutte le attività «dalla più urgente alla meno u
 
 Le attività che puoi incontrare, per gruppi:
 - **Ospiti e soggiorni**: check-in da completare, link di check-in da consegnare, check-out da completare, richiesta speciale dell'ospite, messaggio a cui rispondere, identità dell'ospite da verificare.
-- **Adempimenti**: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
+- **Adempimenti**: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, ricevuta o invio ISTAT da controllare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
 - **Calendari e canali**: date già occupate, prenotazione cambiata anche sul tuo channel manager, annuncio modificato sul canale, collegamento da sistemare, immobile importato da controllare.
 - **Pulizie e interventi**: pulizia da richiedere, pulizia da rivedere dopo un cambio di date.
 - **Soldi e documenti**: documento fiscale da sistemare, autofatture da controllare, rendiconto del proprietario.

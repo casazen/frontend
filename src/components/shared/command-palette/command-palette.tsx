@@ -38,6 +38,7 @@ const GROUP_LABELS: Record<CommandGroup['id'], { labelKey: string }> = {
   serviceRequest: { labelKey: 'commandPalette.groups.serviceRequest' },
   supplier: { labelKey: 'commandPalette.groups.supplier' },
   invoice: { labelKey: 'commandPalette.groups.invoice' },
+  flow: { labelKey: 'commandPalette.groups.flow' },
   guide: { labelKey: 'commandPalette.groups.guide' },
 };
 
@@ -52,6 +53,7 @@ const KIND_LABELS: Record<CommandKind, { labelKey: string }> = {
   serviceRequest: { labelKey: 'commandPalette.kinds.serviceRequest' },
   supplier: { labelKey: 'commandPalette.kinds.supplier' },
   invoice: { labelKey: 'commandPalette.kinds.invoice' },
+  flow: { labelKey: 'commandPalette.kinds.flow' },
   guide: { labelKey: 'commandPalette.kinds.guide' },
 };
 

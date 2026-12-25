@@ -4,6 +4,7 @@ import type { ContextBootstrapDto } from '@/api/contexts';
 import { buildSettingsCenter, searchPropertySheets, searchSettings } from '../use-settings-center';
 import { sectionTodoItems } from '../use-settings-todo';
 import { administrationPathForSettings, canonicalSettingsPath } from '../legacy-settings-redirects';
+import { settingsPathOutsideHub } from '../settings-access';
 import { pickSettingsContext } from '../settings-context';
 
 const context = (contextKey: ContextBootstrapDto['contextKey'], roleKey: string): ContextBootstrapDto => ({
@@ -16,7 +17,7 @@ const context = (contextKey: ContextBootstrapDto['contextKey'], roleKey: string)
 
 const owner = [context('short-rent', 'property_owner'), context('account', 'org_owner'), context('long-rent', 'long_term_landlord')];
 const staff = [context('short-rent', 'property_staff')];
-const allAddons = ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'revenue', 'crm'];
+const allAddons = ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'pricing', 'revenue', 'crm'];
 
 function center(contexts: ContextBootstrapDto[], addons: string[] = allAddons, flags: Record<string, boolean> = { unifiedNavigation: true, stayJourney: true, agencyTier: true, ownerSettlementRules: true }) {
   return buildSettingsCenter(i18n.t.bind(i18n), {
@@ -83,6 +84,44 @@ describe('settings center', () => {
     for (const term of ['extra', 'colazione', 'transfer']) {
       expect(searchSettings(term, built, () => '').map((result) => result.path), term).toContain('/app/settings/guests/extras');
     }
+  });
+
+  it('puts «Agenti AI» in the place of «Routine AI» with the engine on, and finds it by the old words', () => {
+    const flags = { unifiedNavigation: true, routines: true };
+    const operations = (built: ReturnType<typeof center>) => built.sections.find((section) => section.id === 'operations')?.pages.map((page) => page.def.id);
+    const before = center(owner, allAddons, flags);
+    const after = center(owner, allAddons, { ...flags, agentEngine: true });
+    expect(operations(before)).toContain('operations.routines');
+    expect(operations(before)).not.toContain('operations.agents');
+    expect(operations(after)).toEqual([...(operations(before) ?? []).filter((id) => id !== 'operations.routines'), 'operations.agents']);
+    const found = (term: string, built: ReturnType<typeof center>) => searchSettings(term, built, () => '').map((result) => result.path);
+    for (const term of ['routine', 'automazioni', 'automatismi', 'agenti', 'script', 'webhook']) expect(found(term, after), term).toContain('/app/settings/operations/agents');
+    const withSites = center(owner, allAddons, { ...flags, agentEngine: true, agentBrowser: true });
+    for (const term of ['SPID', 'portali']) {
+      expect(found(term, after), term).not.toContain('/app/settings/operations/agents');
+      expect(found(term, withSites), term).toContain('/app/settings/operations/agents');
+    }
+  });
+
+  it('moves the pages of «Agenti AI» into Impostazioni with their flow, their job and their tab', () => {
+    const contexts = ['short-rent', 'account'] as const;
+    expect(canonicalSettingsPath('/app/short-rent/settings/agents', '?tab=runs', [...contexts])).toBe('/app/settings/operations/agents?tab=runs');
+    expect(canonicalSettingsPath('/app/short-rent/settings/agents/flows/flow-1', '', [...contexts])).toBe('/app/settings/operations/agents/flows/flow-1');
+    expect(settingsPathOutsideHub('/app/settings/operations/agents/runs/run-1', '', 'short-rent')).toBe('/app/short-rent/settings/agents/runs/run-1');
+  });
+
+  it('has «Integrazioni» only when an assistant can be connected, and finds it by the names people know', () => {
+    const flags = { unifiedNavigation: true, agentEngine: true };
+    const path = '/app/settings/integrations/assistant';
+    const built = center(owner, allAddons, { ...flags, agentMcp: true });
+    expect(center(owner, allAddons, flags).sections.map((section) => section.id)).not.toContain('integrations');
+    expect(built.sections.at(-1)?.id).toBe('integrations');
+    expect(built.sections.at(-1)?.pages.map((page) => page.path)).toEqual([path]);
+    for (const term of ['Claude', 'chatgpt', 'MCP', 'connettore', 'integrazioni']) {
+      expect(searchSettings(term, built, (id) => i18n.t(`settingsCenter.sections.${id}.title`)).map((result) => result.path), term).toContain(path);
+    }
+    expect(canonicalSettingsPath('/app/short-rent/settings/connected-assistant', '', ['short-rent', 'account'])).toBe(path);
+    expect(settingsPathOutsideHub(path, '', 'short-rent', ['short-rent'])).toBe('/app/short-rent/settings/connected-assistant');
   });
 
   it('lists groups and codes among the properties with the compact planner', () => {

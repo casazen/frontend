@@ -12,7 +12,7 @@ import { InstitutionalSenderSettings } from '../institutional-sender-settings';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-async function open(canWrite = true, available = true, octorateActive = false) {
+async function open(canWrite = true, available = true, octorateActive = false, area?: 'NoAddress' | 'ToVerify') {
   await i18n.changeLanguage('it');
   const properties = [
     { id: 'one', name: 'TEST Como', country: 'IT' }, { id: 'two', name: 'TEST Roma', country: 'IT' },
@@ -25,7 +25,8 @@ async function open(canWrite = true, available = true, octorateActive = false) {
   } as PropertySender;
   vi.spyOn(propertySenderApi, 'get').mockImplementation(async id => ({ ...read, propertyId: id }));
   vi.spyOn(ApiClient, 'get').mockResolvedValue({ effectiveFrom: { alloggiati: octorateActive ? null : '2026-11-06', istat: null },
-    alloggiatiAvailable: true, istatSupported: available, istatAvailable: available, delegationVersion: read.delegationTextVersion });
+    alloggiatiAvailable: true, istatSupported: available, istatAvailable: available, delegationVersion: read.delegationTextVersion,
+    istatArea: area && { status: area, host: null, source: '', checkedOn: '2026-12-24' } });
   const put = vi.spyOn(ApiClient, 'put').mockResolvedValue({ ...read, propertyId: 'two', sender: 'Manual' });
   render(<I18nextProvider i18n={i18n}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <MemoryRouter><InstitutionalSenderSettings canWrite={canWrite} /></MemoryRouter>
@@ -90,6 +91,14 @@ describe('organization reporting sender settings', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Il tuo channel manager' }));
     expect(screen.getByText(i18n.t('senderSettings.octorateUnavailable'))).toBeInTheDocument();
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it.each([['ToVerify', 'to_verify'], ['NoAddress', 'no_address']] as const)('says why nothing is sent from here where the area is %s', async (area, key) => {
+    await open(true, false, false, area);
+    fireEvent.click(screen.getByRole('radio', { name: 'CasaZen' }));
+    fireEvent.click(screen.getByRole('radio', { name: i18n.t('institutionalPortals.ross1000') }));
+    expect(screen.getByText(i18n.t(`ross1000.area.${key}`))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('senderSettings.istatUnavailable'))).toBeNull();
   });
 
   it('activates only ROSS1000 when selected from organization settings', async () => {

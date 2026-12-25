@@ -23,6 +23,7 @@ import { StatusPill } from "@/components/shared/status/status-pill";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CleaningFlowNote } from "@/features/agents/places/cleaning-flow";
 import { getHttpStatus, getProblemMessage } from "@/lib/api-errors";
 import { useRoutines } from "@/queries/routines";
 import {
@@ -374,20 +375,22 @@ export function PropertyCleaningCard({
     >
       {body}
       {setup && !editing && routine ? (
-        <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3"
-          data-testid="property-cleaning-routine"
-        >
-          <StatusPill tone={routine.tone} icon={routine.Icon}>
-            {t(`propertyCleaning.routine.${routine.key}`)}
-          </StatusPill>
-          <Link
-            to={AUTOMATIONS_PATH}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline underline-offset-4 md:min-h-0"
+        <CleaningFlowNote>
+          <div
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3"
+            data-testid="property-cleaning-routine"
           >
-            {t("propertyCleaning.routine.link")}
-          </Link>
-        </div>
+            <StatusPill tone={routine.tone} icon={routine.Icon}>
+              {t(`propertyCleaning.routine.${routine.key}`)}
+            </StatusPill>
+            <Link
+              to={AUTOMATIONS_PATH}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary-text underline underline-offset-4 md:min-h-0"
+            >
+              {t("propertyCleaning.routine.link")}
+            </Link>
+          </div>
+        </CleaningFlowNote>
       ) : null}
     </InfoCard>
   );

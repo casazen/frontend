@@ -97,6 +97,8 @@ export interface RowSource {
 interface Context {
   t: TFunction;
   locale: string;
+  /** The routines are flows of «Agenti AI»: they are named so. */
+  agents?: boolean;
 }
 
 const SERVICES_PATH = '/app/short-rent/marketplace/mine';
@@ -163,7 +165,7 @@ function stayCleaningNote(service: DashboardTodayService, t: TFunction): RowNote
 }
 
 function departureRow(
-  stay: DashboardTodayStay, { t }: Context, routines: readonly Routine[] = [], payment: PaymentAccess = { show: false, record: false },
+  stay: DashboardTodayStay, { t, agents }: Context, routines: readonly Routine[] = [], payment: PaymentAccess = { show: false, record: false },
   stayCleaning?: DashboardTodayService,
 ): HomeRow {
   const departed = stay.status === 'CheckedOut';
@@ -179,7 +181,7 @@ function departureRow(
       ? { text: t('dashboard.today.note.cleaning', { status: getServiceRequestStatusLabel(cleaning.status, t) }), tone: SERVICE_TONES[cleaning.status] ?? 'neutral' }
       : activeStayRoutines(routines, stay).some(routine => routine.eventType !== 'BookingCanceled' &&
         parseActions(routine.actionsJson).some(action => action?.type === 'CreateCleaningRequest'))
-        ? { text: t('dashboard.today.note.cleaningRoutine'), tone: 'info' }
+        ? { text: t(agents ? 'agents.places.cleaningNote' : 'dashboard.today.note.cleaningRoutine'), tone: 'info' }
         : undefined;
   return {
     id: `departure-${stay.bookingId}`,

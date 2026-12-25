@@ -156,12 +156,16 @@ interface Path {
   opens: string;
   next?: string;
   field?: string;
+  /** The person decides what to do there: nothing is pinned. */
+  decides?: true;
 }
 
 const PATHS: Path[] = [
   { name: 'a receipt to upload', activity: { activityType: 'ReceiptToRetrieve', action: 'UploadAlloggiatiProof', entityType: 'Booking', entityId: bookingId }, button: /Carica la ricevuta/, guide: 'receipt', opens: 'proof-upload-dialog', next: 'proof-upload-drop' },
   { name: 'guests to report', activity: { activityType: 'AlloggiatiDeadline', action: 'UploadAlloggiatiProof', entityType: 'Booking', entityId: bookingId, reason: 'deadline_overdue' }, button: /Comunica gli ospiti/, guide: 'alloggiati', opens: 'booking-alloggiati-card', next: 'alloggiati-edit-guests' },
   { name: 'the tourist tax of a municipality', activity: { activityType: 'MunicipalityTaxRateMissing', action: 'EnterMunicipalityTaxRate', entityType: 'Property', entityId: property.id }, button: /Inserisci l'imposta/, guide: 'taxRate', opens: 'property-tax-rate-dialog', field: 'tax-rate-rate' },
+  { name: 'a receipt that does not add up', activity: { activityType: 'ReceiptToCheck', action: 'ReviewBooking', entityType: 'Booking', entityId: bookingId, reason: 'I numeri non coincidono: la ricevuta Alloggiati dice 1 schedina, CasaZen ne aspettava 2.' }, button: /Controlla la ricevuta/, guide: 'receiptCheck', opens: 'booking-alloggiati-card', decides: true },
+  { name: 'an ISTAT month to check', activity: { activityType: 'IstatToCheck', action: 'CheckIstat', entityType: 'PropertyPeriod:2026-11', entityId: property.id, reason: 'La regione ha accettato solo una parte dei dati ISTAT di novembre 2026.' }, button: /Controlla il mese/, guide: 'istatCheck', opens: 'istat-month', decides: true },
 ];
 
 for (const width of [1440, 390]) {
@@ -190,7 +194,7 @@ for (const width of [1440, 390]) {
       if (path.next) await expect(page.getByTestId(path.next)).toHaveAttribute('data-guide-next', '');
       if (path.field) await expect(page.locator(`#${path.field}`)).toHaveAttribute('data-guide-next', '');
       const further = page.getByTestId('guide-further');
-      await expect(page.getByTestId('guide-hint').or(further).filter({ visible: true })).toBeVisible();
+      if (!path.decides) await expect(page.getByTestId('guide-hint').or(further).filter({ visible: true })).toBeVisible();
       if (await further.isVisible() && !path.opens.endsWith('dialog')) await further.click();
       if (path.next && !path.opens.endsWith('dialog')) await expect(page.getByTestId('guide-hint')).toBeVisible();
       await page.screenshot({ path: SHOTS ? `${SHOTS}/${path.guide}-${width}.png` : test.info().outputPath(`${path.guide}-${width}.png`) });

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { refreshWork } from '@/lib/work-queries';
+import { useAgentsStore } from '@/features/agents/agents-store';
 import { COMPLIANCE_KEY } from '@/features/compliance/use-compliance';
 import { ORG_DOMAIN_QUERY_KEY } from '@/features/settings/domain/use-org-domain';
 import { INTERNAL_ACTIVITIES_KEY } from '@/lib/query-client';
+import { applyAgentEvent, refreshAgents } from '@/queries/agents.queries';
 import { COMPLIANCE_ARCHIVE_KEY } from '@/queries/compliance-archive';
 import { COMPLIANCE_HEALTH_KEY } from '@/queries/compliance-health';
 import { GUEST_REGISTER_KEY } from '@/queries/guestRegister';
@@ -331,6 +333,7 @@ export function refreshAfterGap(queryClient: QueryClient): void {
   refreshSwissNotification(queryClient);
   refreshOrgDomain(queryClient);
   refreshGuestExtraRequests(queryClient);
+  refreshAgents(queryClient);
 }
 
 let sharedClient: RealtimeClient | null = null;
@@ -404,11 +407,16 @@ export function useNotificationsRealtime({
             hadGap = true;
           }
         });
+    const offAgent = alertsOnly ? undefined : channel.onAgentEvent((event) => {
+      applyAgentEvent(queryClient, event);
+      if (event.kind === 'suggestion') useAgentsStore.getState().announce(event.id);
+    });
     const offAlert = channel.onAlert((alert) => onAlertRef.current?.(alert));
     channel.connect();
     return () => {
       offChange?.();
       offState?.();
+      offAgent?.();
       offAlert();
       if (client) client.disconnect();
       else releaseShared();

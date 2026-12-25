@@ -57,6 +57,12 @@ describe('Ask CasaZen navigation', () => {
     expect((await ask('Apri il report degli alloggiati')).links[0].to).toBe('/app/short-rent/alloggiati/reports');
   });
 
+  it('leads the routines to «Agenti AI» when the engine is on', async () => {
+    const withAgents = { ...context, flags: { ...context.flags, agentEngine: true } } as CommandContext;
+    expect((await ask('Voglio creare una routine per gestire le mail del checkin', withAgents)).links[0].to).toBe('/app/short-rent/settings/agents?view=library&preset=arrival');
+    expect((await ask('Crea una routine per aggiornare i tag', withAgents)).links[0]).toMatchObject({ to: '/app/short-rent/settings/agents?view=create', state: { agentObjective: expect.any(String) } });
+  });
+
   it('prefills an invitation in the current organization and applies a calendar period', async () => {
     expect(await ask('Invita Marco come collaboratore in Quokka')).toMatchObject({ direct: true, links: [{
       to: '/app/account/people/invite?role=collaborator&area=short-rent', state: { invite: { name: 'Marco', email: '' } },

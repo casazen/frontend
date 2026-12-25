@@ -34,7 +34,7 @@ export function settingsFrameContext(available: readonly AppContextKey[], workAr
 export function settingsPathOutsideHub(pathname: string, search: string, workArea: AppContextKey | null, available: readonly AppContextKey[]): string | null {
   const path = pathname.replace(/\/+$/, '');
   if (!path.startsWith(`${SETTINGS_ROOT}/`)) return null;
-  const [first, second] = path.slice(SETTINGS_ROOT.length + 1).split('/').map(decodeURIComponent);
+  const [first, second, ...rest] = path.slice(SETTINGS_ROOT.length + 1).split('/').map(decodeURIComponent);
   if (first === 'me') {
     if (second === 'notifications' && available.includes('short-rent')) return NOTIFICATION_PREFERENCES_PATH;
     return profilePathForContext(workArea);
@@ -43,5 +43,5 @@ export function settingsPathOutsideHub(pathname: string, search: string, workAre
     return available.includes('short-rent') ? `/app/short-rent/properties/${encodeURIComponent(second)}/edit` : null;
   }
   const source = findSettingsPage(first, second)?.source;
-  return source ? `${source}${search}` : null;
+  return source ? `${[source, ...rest.map(encodeURIComponent)].join('/')}${search}` : null;
 }

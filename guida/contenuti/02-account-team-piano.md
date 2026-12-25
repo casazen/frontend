@@ -99,7 +99,7 @@ Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 
 | Piano | Canone | Cosa comprende |
 |---|---|---|
-| Host Base | 12 € per il primo immobile, 4 € per ogni altro | Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare |
+| Host Base | 12 € per il primo immobile, 4 € per ogni altro | Calendario, iCal, Channel Manager, Booking Engine, suggerimenti stagionali di prezzo e sconti per soggiorni lunghi, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare |
 | Agency Base | 14 € per appartamento attivo | Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile |
 
 | Modulo facoltativo | Canone e quota mensile | Ricarica |
@@ -107,7 +107,7 @@ Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 | AI operativa | 9 € per organizzazione con 2 milioni di token | 3 € per 1 milione di token |
 | Fatturazione elettronica tramite SDI | 16,90 € per partita IVA con 50 documenti | 12,90 € per altri 50 documenti |
 
-AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
+AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine, i suggerimenti automatici dell’AI o il prezzo calcolato con l’AI. I suggerimenti stagionali di prezzo restano compresi nel Base. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
 
 Con Host Base e Agency Base, per attivare l’AI apri **Amministrazione › Abbonamento CasaZen › Stato dei moduli** e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in **Impostazioni** ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
 

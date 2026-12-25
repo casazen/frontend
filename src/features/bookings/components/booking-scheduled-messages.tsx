@@ -11,6 +11,8 @@ import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled } from '@/config/route-manifest';
+import { FlowOfRoutine } from '@/features/agents/places/flow-name';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -89,6 +91,7 @@ interface BookingScheduledMessagesProps {
  */
 export function BookingScheduledMessages({ booking, canWrite }: BookingScheduledMessagesProps) {
   const { t } = useTranslation();
+  const agents = useAgentsOn().on;
   const query = useScheduledMessages(booking.id, true);
   const links = useFixLinks(booking);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -131,10 +134,10 @@ export function BookingScheduledMessages({ booking, canWrite }: BookingScheduled
       <div className="flex flex-col items-center gap-1.5 px-6 py-4 text-center" data-testid="scheduled-messages-empty">
         <span aria-hidden="true" className="mb-1.5 flex size-10 items-center justify-center rounded-md bg-muted text-foreground/70"><Clock className="size-4" /></span>
         <p className="text-[0.9375rem] font-semibold">{t('booking.scheduledMessages.emptyTitle')}</p>
-        <p className="max-w-60 text-[0.8125rem] text-muted-foreground">{t('booking.scheduledMessages.emptyHint')}</p>
+        <p className="max-w-60 text-[0.8125rem] text-muted-foreground">{t(agents ? 'agents.places.messagesHint' : 'booking.scheduledMessages.emptyHint')}</p>
         {links.routines ? (
           <Button asChild size="sm" variant="outline" className="mt-1 pointer-coarse:min-h-11">
-            <Link to={links.routines} data-testid="scheduled-messages-routines-link">{t('booking.scheduledMessages.emptyLink')}</Link>
+            <Link to={links.routines} data-testid="scheduled-messages-routines-link">{t(agents ? 'agents.places.openAgents' : 'booking.scheduledMessages.emptyLink')}</Link>
           </Button>
         ) : null}
       </div>
@@ -164,7 +167,7 @@ export function BookingScheduledMessages({ booking, canWrite }: BookingScheduled
       {body}
       {query.data?.length && links.routines ? (
         <Link to={links.routines} className="w-fit text-[0.8125rem] font-semibold text-primary-text underline underline-offset-2 hover:no-underline" data-testid="scheduled-messages-manage">
-          {t('booking.scheduledMessages.manage')}
+          {t(agents ? 'agents.places.editInAgents' : 'booking.scheduledMessages.manage')}
         </Link>
       ) : null}
     </InfoCard>
@@ -332,6 +335,8 @@ function ScheduledMessageItem({ message, canWrite, links, editing, draft, onEdit
               ].filter(Boolean).join(' · ')}
             </p>
           ) : null}
+
+          <FlowOfRoutine routineId={message.routineId} />
 
           {message.status === 'Sent' ? (
             <p data-testid="scheduled-message-sent">

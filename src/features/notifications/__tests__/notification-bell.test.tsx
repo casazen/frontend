@@ -9,8 +9,15 @@ import { AppShellContext } from '@/components/layout/app-shell-context';
 import type { AppContextKey } from '@/config/route-manifest';
 import { guestRequest } from '@/features/guest-requests/__tests__/guest-request-fixtures';
 import { UNREAD_COUNT_KEY } from '@/queries/use-notifications';
-import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { agentsApi } from '@/api/agents.api';
+import type { ContextBootstrapDto } from '@/api/contexts';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
+import { useAgentsStore } from '@/features/agents/agents-store';
+import { SUGGESTIONS, UPDATED } from '@/test/agents-create-fixtures';
+import { SHORT_RENT_ROLE_PERMISSIONS, workspacePredicateOf } from '@/test/host-roles';
+import { contextOf } from '@/test/org-contexts';
 import { NotificationBell } from '../notification-bell';
 import type { NotificationsChange } from '../realtime-client';
 
@@ -31,6 +38,7 @@ vi.mock('../use-notifications-realtime', () => ({
   },
 }));
 vi.mock('sonner', () => ({ toast: toastMock }));
+vi.mock('@/api/agents.api', () => ({ agentsApi: { notices: { list: vi.fn() }, suggestions: { list: vi.fn() }, improvements: { list: vi.fn() } } }));
 vi.mock('@/api/notifications.api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/notifications.api')>()),
   notificationsApi: { list: vi.fn(), unreadCount: vi.fn(), markRead: vi.fn(), markAllRead: vi.fn() },
@@ -44,17 +52,19 @@ function Where() {
   return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
-function renderBell(context: AppContextKey = 'short-rent', checkinQueue = false) {
+function renderBell(context: AppContextKey = 'short-rent', checkinQueue = false, flags: Partial<FeatureFlags> = {}, contexts: ContextBootstrapDto[] = []) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
     <QueryClientProvider client={client}>
-      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkinQueue }, isLoading: false }}>
-        <MemoryRouter initialEntries={['/app/short-rent']}>
-          <AppShellContext.Provider value={{ contextKey: context }}>
-            <NotificationBell />
-            <Where />
-          </AppShellContext.Provider>
-        </MemoryRouter>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkinQueue, ...flags }, isLoading: false }}>
+        <WorkspaceContext.Provider value={contexts.length > 0 ? { contexts, hasPermission: workspacePredicateOf(contexts) } as unknown as WorkspaceContextValue : undefined}>
+          <MemoryRouter initialEntries={['/app/short-rent']}>
+            <AppShellContext.Provider value={{ contextKey: context }}>
+              <NotificationBell />
+              <Where />
+            </AppShellContext.Provider>
+          </MemoryRouter>
+        </WorkspaceContext.Provider>
       </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
@@ -395,5 +405,33 @@ describe('NotificationBell (UI-12)', () => {
     fireEvent.click(await screen.findByTestId('notification-bell'));
     await screen.findAllByTestId('notification-row');
     expect(screen.queryByTestId('notifications-check-ins')).not.toBeInTheDocument();
+  });
+
+  describe('with Agenti AI', () => {
+    const contexts = [contextOf('short-rent', 'property_owner', [...SHORT_RENT_ROLE_PERMISSIONS.property_owner])];
+    const flags = { agentEngine: true, agentBuilder: true, automationSuggestions: true, agentFlowUpdates: true };
+
+    beforeEach(() => {
+      vi.mocked(agentsApi.notices.list).mockResolvedValue([UPDATED]);
+      vi.mocked(agentsApi.suggestions.list).mockResolvedValue(SUGGESTIONS);
+    });
+
+    it('lists what changed and what can be handed over, each with its panel', async () => {
+      renderBell('short-rent', false, flags, contexts);
+      fireEvent.click(await screen.findByTestId('notification-bell'));
+      const news = await screen.findByTestId('agent-news');
+      await waitFor(() => expect(within(news).getAllByRole('listitem')).toHaveLength(3));
+      expect(news).toHaveTextContent('«Pulizie tra i soggiorni» è stato aggiornato');
+      fireEvent.click(within(news).getByRole('button', { name: /Scrivi spesso a chi arriva tardi/ }));
+      expect(useAgentsStore.getState().panel).toEqual({ kind: 'suggestion', suggestion: SUGGESTIONS[0] });
+    });
+
+    it('asks nothing about the agents with the engine off', async () => {
+      renderBell('short-rent', false, {}, contexts);
+      fireEvent.click(await screen.findByTestId('notification-bell'));
+      await waitFor(() => expect(notificationsApi.list).toHaveBeenCalled());
+      expect(agentsApi.notices.list).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('agent-news')).not.toBeInTheDocument();
+    });
   });
 });

@@ -8,6 +8,14 @@ export interface DirectRoutes {
   istatAvailable: boolean;
   istatSupported: boolean;
   delegationVersion: string;
+  istatArea?: IstatArea | null;
+}
+
+export interface IstatArea {
+  status: 'NoAddress' | 'ToVerify' | 'Verified';
+  host: string | null;
+  source: string;
+  checkedOn: string;
 }
 
 export const directRoutesPath = (id: string) => `/properties/${encodeURIComponent(id)}/institutional-routes`;

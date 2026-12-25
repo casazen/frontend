@@ -142,15 +142,17 @@ export function IstatPage() {
             {failed ? (
               <ErrorState title={t('istatPage.loadError')} error={failed.error} onRetry={() => void failed.refetch()} testId="istat-error" />
             ) : (
-              <MonthTable
-                rows={rows}
-                label={t('istatPage.tableLabel', { month: formatPeriod(month, language) })}
-                loading={loading}
-                canUpload={canUpload}
-                downloading={download.isPending}
-                onDownload={(row) => row.proof && download.mutate(row.proof)}
-                onUpload={(row) => setUploading({ propertyId: row.propertyId, kind: 'IstatProof', period: month })}
-              />
+              <div data-guide="istat-month">
+                <MonthTable
+                  rows={rows}
+                  label={t('istatPage.tableLabel', { month: formatPeriod(month, language) })}
+                  loading={loading}
+                  canUpload={canUpload}
+                  downloading={download.isPending}
+                  onDownload={(row) => row.proof && download.mutate(row.proof)}
+                  onUpload={(row) => setUploading({ propertyId: row.propertyId, kind: 'IstatProof', period: month })}
+                />
+              </div>
             )}
 
             <DailySend properties={(chosen ? [chosen] : properties).filter(hasDailySend)} canWrite={canWriteProperty} month={features.flags.complianceWorkbench ? month : null} />
@@ -245,7 +247,7 @@ function DailySend({ properties, canWrite, month }: { properties: Property[]; ca
   const property = properties.find((candidate) => candidate.id === picked) ?? properties[0];
   if (!property || !canWrite || !hasPermission('short-rent', 'guest.read')) return null;
   return (
-    <section className="space-y-3" aria-label={t('istatPage.daily')} data-testid="istat-daily">
+    <section className="space-y-3" aria-label={t('istatPage.daily')} data-testid="istat-daily" data-guide="istat-days">
       {properties.length > 1 ? (
         <Field label={t('istatPage.dailyProperty')} className="max-w-sm">
           <Select value={property.id} onChange={(event) => setPicked(event.target.value)} data-testid="istat-daily-property">

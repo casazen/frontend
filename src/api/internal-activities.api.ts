@@ -36,6 +36,8 @@ export interface TodoActivity {
   urgency: ActivityUrgency;
   /** Why it was raised, one line: a code or a short text, never personal data. */
   reason: string | null;
+  /** The flow of «Agenti AI» that raised it, by name. */
+  flowName?: string | null;
   createdAt: string;
 }
 

@@ -1,5 +1,5 @@
 import { ArrowRight, Clock3, Gift } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertRemindDialog } from '@/components/shared/alert-remind-dialog';
@@ -84,6 +84,12 @@ function LiveAlertPopup({ userId, getAccessToken }: { userId: string; getAccessT
   const { currentAlert, busy, dismissCurrent, remindCurrent } = useAlertSignalr({ userId, getAccessToken });
   const wizardOpen = useUiStore((state) => state.openWizards > 0);
   const primaryActionIsThere = useUiStore((state) => state.mobilePrimaryVisible);
+  const setAlertOpen = useUiStore((state) => state.setAlertOpen);
+  const shown = Boolean(currentAlert) && !wizardOpen;
+  useEffect(() => {
+    setAlertOpen(shown);
+    return () => setAlertOpen(false);
+  }, [shown, setAlertOpen]);
 
   if (!currentAlert || wizardOpen) return null;
   return (

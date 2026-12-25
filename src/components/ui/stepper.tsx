@@ -18,8 +18,8 @@ export interface StepperProps {
    * `inline` is for a panel: the marks on one line joined by a dash, with only the current name written on a phone.
    */
   orientation?: "horizontal" | "vertical" | "line" | "inline";
-  /** With `line`: a phone keeps the numbers and drops the names, in place of the bars. */
-  numbersOnPhone?: boolean;
+  /** With `line`: a phone keeps the numbers and drops the names, in place of the bars. `named` keeps the names too, for a few short steps. */
+  numbersOnPhone?: boolean | "named";
   className?: string;
 }
 
@@ -143,7 +143,7 @@ export function Stepper({ steps, current, onStepSelect, label, orientation = "ho
               <span aria-hidden="true" className={cn("size-6 shrink-0 place-items-center rounded-full border text-xs font-bold md:grid", numbersOnPhone ? "grid" : "hidden", LINE_NUMBER[state])}>
                 {state === "done" ? <Check className="size-3" strokeWidth={3} /> : position + 1}
               </span>
-              <span className={cn("group-hover/step:underline md:whitespace-nowrap", numbersOnPhone ? "max-md:sr-only" : "max-md:text-[11px] max-md:font-semibold max-md:leading-tight", LINE_LABEL[state])}>
+              <span className={cn("group-hover/step:underline md:whitespace-nowrap", numbersOnPhone === "named" ? "whitespace-nowrap" : numbersOnPhone ? "max-md:sr-only" : "max-md:text-[11px] max-md:font-semibold max-md:leading-tight", LINE_LABEL[state])}>
                 {step.label}
                 <span className="sr-only">{` (${stateTextOf(state)})`}</span>
               </span>
@@ -157,7 +157,7 @@ export function Stepper({ steps, current, onStepSelect, label, orientation = "ho
               ) : (
                 <div aria-current={state === "current" ? "step" : undefined} className={item}>{content}</div>
               )}
-              {position < steps.length - 1 ? <span aria-hidden="true" className={cn("h-px w-6 bg-border-strong md:block", !numbersOnPhone && "hidden")} /> : null}
+              {position < steps.length - 1 && numbersOnPhone !== "named" ? <span aria-hidden="true" className={cn("h-px w-6 bg-border-strong md:block", !numbersOnPhone && "hidden")} /> : null}
             </li>
           );
         })}

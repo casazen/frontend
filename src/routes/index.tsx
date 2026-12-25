@@ -37,6 +37,7 @@ import { getOrgBillingPageAlternates, ROUTE_MANIFEST, type AppContextKey } from 
 import { LegacyRedirect } from './legacy-redirect';
 import { MovedPagesRedirect } from './moved-pages-redirect';
 import { ManifestRoute } from './manifest-route';
+import { ReplacedPageRedirect } from './replaced-page-redirect';
 import { settingsRoutes } from './settings-routes';
 import { ContextIndexRoute } from './context-index-route';
 import { CatchAllRedirect } from './catch-all-redirect';
@@ -97,22 +98,23 @@ function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
 
   const children: RouteObject[] = entries.map((entry) => {
     const relativePath = entry.path === prefix ? '' : entry.path.slice(`${prefix}/`.length);
+    const page = (
+      <ContextRouteGuard
+        contextKey={contextKey}
+        requiredPermissions={entry.requiredPermissions}
+        permissionContext={entry.permissionContext}
+        permissionMode={entry.permissionMode}
+        featureFlag={entry.featureFlag}
+        alternatePaths={getOrgBillingPageAlternates(entry)}
+        homeWhenDenied={entry.homeWhenDenied}
+        adminOnly={entry.adminOnly}
+      >
+        <ManifestRoute entry={entry} />
+      </ContextRouteGuard>
+    );
     return {
       path: relativePath,
-      element: (
-        <ContextRouteGuard
-          contextKey={contextKey}
-          requiredPermissions={entry.requiredPermissions}
-          permissionContext={entry.permissionContext}
-          permissionMode={entry.permissionMode}
-          featureFlag={entry.featureFlag}
-          alternatePaths={getOrgBillingPageAlternates(entry)}
-          homeWhenDenied={entry.homeWhenDenied}
-          adminOnly={entry.adminOnly}
-        >
-          <ManifestRoute entry={entry} />
-        </ContextRouteGuard>
-      ),
+      element: entry.replacedBy ? <ReplacedPageRedirect entry={entry}>{page}</ReplacedPageRedirect> : page,
     } satisfies RouteObject;
   });
 

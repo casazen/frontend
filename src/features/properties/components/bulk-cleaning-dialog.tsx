@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAgentsOn } from "@/features/agents/use-agents-on";
 import { useFeatureFlags } from "@/hooks/use-feature-flags";
 import { getProblemMessage, translateErrorCode } from "@/lib/api-errors";
 import {
@@ -100,6 +101,7 @@ function BulkCleaningBody({
 }) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
+  const agents = useAgentsOn().on;
 
   const list = useProperties({ mode: "short" }, { fresh: true });
   const [selected, setSelected] = useState<string[]>([]);
@@ -293,7 +295,7 @@ function BulkCleaningBody({
               className="font-medium text-primary underline underline-offset-4"
               data-testid="bulk-cleaning-routine-link"
             >
-              {t("propertyCleaning.routine.link")}
+              {t(agents ? "agents.places.openAgents" : "propertyCleaning.routine.link")}
             </Link>
           </p>
         ) : null}

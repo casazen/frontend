@@ -9,10 +9,10 @@ import { contextOf } from './org-contexts';
  * ones, so a test of a permission is a test of a role and never of a predicate that says yes.
  */
 export const SHORT_RENT_ROLE_PERMISSIONS = {
-  property_owner: ['property.read', 'property.write', 'booking.read', 'booking.write', 'payment.read', 'payment.write', 'guest.read', 'guest.write', 'servicerequest.write'],
-  property_manager: ['property.read', 'property.write', 'booking.read', 'booking.write', 'payment.read', 'payment.write', 'guest.read', 'guest.write', 'servicerequest.write', 'approval.decide'],
-  staff: ['property.read', 'booking.read', 'guest.read', 'guest.write', 'servicerequest.write'],
-  accountant: ['property.read', 'booking.read', 'payment.read'],
+  property_owner: ['property.read', 'property.write', 'booking.read', 'booking.write', 'payment.read', 'payment.write', 'guest.read', 'guest.write', 'servicerequest.write', 'agents.read', 'agents.write'],
+  property_manager: ['property.read', 'property.write', 'booking.read', 'booking.write', 'payment.read', 'payment.write', 'guest.read', 'guest.write', 'servicerequest.write', 'approval.decide', 'agents.read', 'agents.write'],
+  staff: ['property.read', 'booking.read', 'guest.read', 'guest.write', 'servicerequest.write', 'agents.read', 'agents.write'],
+  accountant: ['property.read', 'booking.read', 'payment.read', 'agents.read', 'agents.write'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type ShortRentRoleKey = keyof typeof SHORT_RENT_ROLE_PERMISSIONS;

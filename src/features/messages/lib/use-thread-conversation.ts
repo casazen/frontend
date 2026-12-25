@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { usePageVisible } from '@/hooks/use-page-visible';
 import { useMarkHubThreadRead, useMessageThread, useSendHubReply } from '@/queries/use-message-thread';
 import type { MessageHubMessage } from '@/types';
@@ -17,6 +18,7 @@ interface ThreadConversationOptions {
 /** One conversation as the host works on it: its messages, what is being sent, the draft and the ways on from a message that did not go. */
 export function useThreadConversation(threadKey: string, { canWrite, earlier = NONE, labels }: ThreadConversationOptions) {
   const { t } = useTranslation();
+  const agents = useAgentsOn().on;
   const visible = usePageVisible();
   const thread = useMessageThread(threadKey);
   const { mutate: markAsRead } = useMarkHubThreadRead(threadKey);
@@ -71,6 +73,7 @@ export function useThreadConversation(threadKey: string, { canWrite, earlier = N
         you: t('messages.thread.sender.you'),
         assistant: t('messages.thread.sender.assistant'),
         automation: t('messages.thread.sender.automation'),
+        agent: agents ? (name) => t('agents.places.agentNamed', { name }) : undefined,
         ...labels,
       })
     : [];

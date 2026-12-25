@@ -11,6 +11,8 @@ export const CAMPAIGN_TYPE: KnownApprovalItemType = 'Campaign';
 
 export const REVIEW_REPLY_TYPE: KnownApprovalItemType = 'ReviewReply';
 
+export const AGENT_ACTION_TYPE: KnownApprovalItemType = 'AgentAction';
+
 export const MESSAGE_TEXT_MAX_LENGTH = 2000;
 
 export const CAMPAIGN_SUBJECT_MAX_LENGTH = 200;
@@ -31,6 +33,7 @@ const TYPE_LABEL_KEYS: Record<KnownApprovalItemType, string> = {
   Routine: 'approval.type.routine',
   AiText: 'approval.type.aiText',
   ReviewReply: 'approval.type.reviewReply',
+  AgentAction: 'approval.type.agentAction',
 };
 
 export const FILTERABLE_TYPES: readonly KnownApprovalItemType[] = APPROVAL_ITEM_TYPES;
@@ -226,6 +229,7 @@ export interface ApprovalOutcome {
  * that the channel has not confirmed: it is not a message to the guest.
  */
 export function approvalOutcome(item: Pick<ApprovalQueueItem, 'originActionResult' | 'originActionStatus'> & Partial<Pick<ApprovalQueueItem, 'itemType'>>): ApprovalOutcome {
+  if (item.itemType === AGENT_ACTION_TYPE) return { key: 'approval.action.executed.agent', tone: 'success' };
   if (item.itemType === REVIEW_REPLY_TYPE) {
     if (item.originActionResult === 'Sent') return { key: 'approval.action.executed.review', tone: 'success' };
     if (item.originActionResult === 'ManualVerify') return { key: 'approval.action.executed.reviewVerify', tone: 'warning' };

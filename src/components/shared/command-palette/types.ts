@@ -17,6 +17,7 @@ export type CommandKind =
   | 'serviceRequest'
   | 'supplier'
   | 'invoice'
+  | 'flow'
   | 'guide';
 
 interface CommandItemBase {

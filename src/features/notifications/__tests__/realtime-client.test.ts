@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PendingAlert } from '@/types/alert';
+import type { AgentRealtimeEvent } from '../agent-events';
 import {
   createRealtimeClient,
   hubUrl,
@@ -74,6 +75,25 @@ describe('notifications real-time client', () => {
     expect(factory).toHaveBeenCalledTimes(1);
     expect(alerts).toEqual([payload]);
     expect(changes).toEqual([]);
+  });
+
+  it('delivers what the agents did as references only, and ignores nonsense', async () => {
+    const hub = new FakeHub();
+    const client = createRealtimeClient(async () => hub);
+    const events: AgentRealtimeEvent[] = [];
+    const off = client.onAgentEvent((event) => events.push(event));
+
+    client.connect();
+    await flush();
+    hub.handlers.get('agentRunChanged')?.({ runId: 'run-1', flowId: 'flow-1', status: 'done' });
+    hub.handlers.get('agentRunChanged')?.({ flowId: 'flow-1' });
+    hub.handlers.get('agentQuestion')?.({ runId: 'run-2', text: 'Accetti 70 €?' });
+    hub.handlers.get('agentNotice')?.({ id: 'notice-1' });
+    hub.handlers.get('agentSuggestion')?.('nonsense');
+    off();
+    hub.handlers.get('agentSuggestion')?.({ id: 'suggestion-1' });
+
+    expect(events).toEqual([{ kind: 'run', runId: 'run-1', flowId: 'flow-1' }, { kind: 'question', runId: 'run-2' }, { kind: 'notice', id: 'notice-1' }]);
   });
 
   it('onAlert_Unsubscribed_IsNotCalledAnyMore', async () => {

@@ -1,6 +1,7 @@
-import { isFeatureEnabled, isFeatureRuleEnabled, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
+import { isFeatureEnabled, isFeatureRuleEnabled, type FeatureFlagKey, type FeatureFlagRule, type FeatureFlags } from './feature-flags';
 import { movedToShortRent, unifiedNavEntry, SETTINGS_ROOT } from './unified-navigation';
 import { ONBOARDING_ROUTES } from './onboarding-routes';
+import { AGENTS_PATH, AGENTS_READ_PERMISSION } from '@/features/agents/agents-paths';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { profilePathForContext } from '@/lib/profile-path';
 
@@ -159,6 +160,8 @@ export interface RouteManifestEntry {
   settingsGroup?: SettingsGroup;
   /** A menu entry whose page lives outside the area (`/app/settings`): no route is built for it under the area. */
   navOnly?: boolean;
+  /** With the flag on, another page does this one's work: the menus drop it and its address leads there. */
+  replacedBy?: { flag: FeatureFlagKey; path: string };
 }
 
 const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
@@ -881,9 +884,49 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 145,
     settingsGroup: 'operations',
     featureFlag: 'routines',
+    replacedBy: { flag: 'agentEngine', path: AGENTS_PATH },
     navKey: 'nav.routines',
     icon: 'Workflow',
     component: async () => ({ default: (await import('@/pages/RoutinesPage')).RoutinesPage }),
+  },
+  {
+    path: '/app/short-rent/settings/agents',
+    context: 'short-rent',
+    requiredPermissions: [AGENTS_READ_PERMISSION],
+    navParent: '/app/short-rent/settings',
+    navOrder: 145,
+    settingsGroup: 'operations',
+    featureFlag: 'agentEngine',
+    navKey: 'nav.agents',
+    icon: 'Workflow',
+    component: async () => ({ default: (await import('@/features/agents/agents-page')).AgentsPage }),
+  },
+  {
+    // Each person connects an assistant with an account of their own: the page is for who reads the agents, not only for the administrators.
+    path: '/app/short-rent/settings/connected-assistant',
+    context: 'short-rent',
+    requiredPermissions: [AGENTS_READ_PERMISSION],
+    navParent: '/app/short-rent/settings',
+    navOrder: 146,
+    settingsGroup: 'operations',
+    featureFlag: 'agentMcp',
+    navKey: 'nav.connectedAssistant',
+    icon: 'Plug',
+    component: async () => ({ default: (await import('@/features/agents/assistant/connect-assistant-page')).ConnectAssistantPage }),
+  },
+  {
+    path: '/app/short-rent/settings/agents/flows/:flowId',
+    context: 'short-rent',
+    requiredPermissions: [AGENTS_READ_PERMISSION],
+    featureFlag: 'agentEngine',
+    component: async () => ({ default: (await import('@/features/agents/agent-flow-page')).AgentFlowPage }),
+  },
+  {
+    path: '/app/short-rent/settings/agents/runs/:runId',
+    context: 'short-rent',
+    requiredPermissions: [AGENTS_READ_PERMISSION],
+    featureFlag: 'agentEngine',
+    component: async () => ({ default: (await import('@/features/agents/agent-run-page')).AgentRunPage }),
   },
   {
     path: '/app/short-rent/bookings',
@@ -2686,6 +2729,10 @@ export function isEntryFeatureEnabled(entry: RouteManifestEntry, features?: Part
   return isFeatureRuleEnabled(features, entry.featureFlag);
 }
 
+export function isEntryReplaced(entry: RouteManifestEntry, features?: Partial<FeatureFlags>): boolean {
+  return entry.replacedBy !== undefined && isFeatureEnabled(features, entry.replacedBy.flag);
+}
+
 export function hasEntryPermission(
   entry: RouteManifestEntry,
   hasPermission?: PermissionPredicate,
@@ -2714,7 +2761,7 @@ export function isEntryAvailable(
   features?: Partial<FeatureFlags>,
   canOpenPath?: PathAccess,
 ): boolean {
-  return hasEntryPermission(entry, hasPermission) && isEntryFeatureEnabled(entry, features) && (canOpenPath?.(entry.path) ?? true);
+  return hasEntryPermission(entry, hasPermission) && isEntryFeatureEnabled(entry, features) && !isEntryReplaced(entry, features) && (canOpenPath?.(entry.path) ?? true);
 }
 
 const PLACEMENT_RANK: Record<NavPlacement, number> = { primary: 0, secondary: 1, footer: 2 };

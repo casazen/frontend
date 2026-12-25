@@ -563,6 +563,7 @@ const BACKEND_ACTIONS = [
   'StateCleaningVat',
   'ReviewImportedProperty',
   'NotifyTicinoPolice',
+  'CheckIstat',
 ] as const;
 
 const ACTIONS_WITHOUT_A_PAGE_YET: readonly string[] = ['RenewOwnerDocument'];
@@ -606,6 +607,7 @@ describe('todoActionLink: the exact place and the words of the button', () => {
 
   it.each([
     ['ReceiptToRetrieve', 'UploadAlloggiatiProof', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati&upload=1`, 'activity.todo.cta.ReceiptToRetrieve', 'receipt'],
+    ['ReceiptToCheck', 'ReviewBooking', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`, 'activity.todo.cta.ReceiptToCheck', 'receiptCheck'],
     ['AlloggiatiDeadline', 'UploadAlloggiatiProof', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`, 'activity.todo.cta.UploadAlloggiatiProof', 'alloggiati'],
     ['IntegrationError', 'ReviewBooking', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`, 'activity.todo.cta.IntegrationError', 'channelStay'],
     ['GuestDataCopyRequested', 'ReviewBooking', `/app/short-rent/bookings/${BOOKING_ID}?focus=privacy`, 'activity.todo.cta.GuestDataCopyRequested', 'privacyCopy'],
@@ -624,6 +626,15 @@ describe('todoActionLink: the exact place and the words of the button', () => {
 
     expect(todoActionLink(item)?.to).toBe(`/app/short-rent/compliance/istat?property=${PROPERTY_ID}&period=2026-11&upload=1`);
     expect(todoActionLink(item, permissions(['property.read', 'booking.read']))).toEqual({ to: '/app/short-rent/compliance', labelKey: 'dashboard.todo.open' });
+  });
+
+  it('todoActionLink_CheckIstat_OpensTheMonthOfTheHouseWithoutAskingForAFile', () => {
+    const item = { action: 'CheckIstat', activityType: 'IstatToCheck', entityType: 'PropertyPeriod:2026-11', entityId: PROPERTY_ID, propertyId: PROPERTY_ID as string | null };
+
+    expect(todoActionLink(item, permissions(['booking.read']))).toEqual({
+      to: `/app/short-rent/compliance/istat?property=${PROPERTY_ID}&period=2026-11`, labelKey: 'activity.todo.cta.CheckIstat', guide: 'istatCheck',
+    });
+    expect(todoActionLink({ ...item, entityId: NO_ID, propertyId: null }, permissions(['property.read', 'booking.read']))).toEqual({ to: '/app/short-rent/compliance', labelKey: 'dashboard.todo.open' });
   });
 
   it('todoActionLink_WhoMayOnlyRead_IsToldToOpenAndNeverToDoIt', () => {

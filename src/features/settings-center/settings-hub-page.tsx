@@ -23,7 +23,8 @@ export function SettingsHubPage() {
   const todo = useSettingsTodo();
   // The house guide is a setting of the guests' stay, but the agency looks for it among the properties too.
   const houseGuide = center.sections.find((section) => section.id === 'guests')?.pages.find((page) => page.def.id === 'guests.house-guide');
-  const routines = center.sections.find((section) => section.id === 'operations')?.pages.find((page) => page.def.id === 'operations.routines');
+  const operations = center.sections.find((section) => section.id === 'operations')?.pages;
+  const routines = operations?.find((page) => page.def.id === 'operations.agents') ?? operations?.find((page) => page.def.id === 'operations.routines');
   const [query, setQuery] = useState('');
   const searchId = useId();
   const { contexts } = useWorkspace();

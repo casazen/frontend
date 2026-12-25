@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { approvalQueueApi } from '@/api/approvalQueue.api';
-import { approvalOutcome, originActionErrorOf, originErrorMessage } from '@/features/approvals/lib/approval-model';
+import { AGENT_ACTION_TYPE, approvalOutcome, originActionErrorOf, originErrorMessage } from '@/features/approvals/lib/approval-model';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
+import { AGENTS_KEY } from '@/queries/agents.queries';
 import { BOOKING_THREAD_QUERY, HOST_THREADS_QUERY, UNREAD_MESSAGES_QUERY } from '@/queries/use-booking-messages';
 import { MESSAGE_HUB_QUERY, invalidateMessageHubLists } from '@/queries/use-message-hub';
 import { NOTIFICATIONS_QUERY } from '@/queries/use-notifications';
@@ -31,6 +32,10 @@ export const APPROVAL_QUEUE_POLL_MS = 60_000;
  */
 export function invalidateQueue(queryClient: QueryClient): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: [APPROVAL_QUEUE_KEY] });
+}
+
+function invalidateAgents(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: [AGENTS_KEY] });
 }
 
 function invalidateConversations(queryClient: QueryClient): void {
@@ -140,6 +145,7 @@ export function useApproveItem() {
     onSuccess: (item) => {
       toastApproved(item);
       if (item.itemType === 'MessageDraft') invalidateConversations(queryClient);
+      if (item.itemType === AGENT_ACTION_TYPE) invalidateAgents(queryClient);
     },
     onError: toastApproveFailed,
     onSettled: () => invalidateQueue(queryClient),
@@ -185,6 +191,7 @@ export function useSaveAndApproveItem() {
     onSuccess: (item) => {
       toastApproved(item);
       if (item.itemType === 'MessageDraft') invalidateConversations(queryClient);
+      if (item.itemType === AGENT_ACTION_TYPE) invalidateAgents(queryClient);
     },
     onError: toastApproveFailed,
     onSettled: () => invalidateQueue(queryClient),
@@ -203,7 +210,8 @@ export function useRejectItem() {
         throw withoutRequest(error);
       }
     },
-    onSuccess: () => {
+    onSuccess: (item) => {
+      if (item?.itemType === AGENT_ACTION_TYPE) invalidateAgents(queryClient);
       toast.success(i18n.t('approval.action.rejected'));
     },
     onError: (error) => {

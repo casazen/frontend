@@ -53,6 +53,11 @@ describe('the title of a staff page on a phone', () => {
     expect(screen.queryByText('Descrizione')).toBeNull();
   });
 
+  it.each(['/app/short-rent/settings/connected-assistant', '/app/settings/integrations/assistant'])('of the page that connects an assistant is in the top bar too: %s', (path) => {
+    stubViewportWidth(390);
+    expect(renderHeader('short-rent', path).getByRole('heading', { level: 1, name: 'Utenti' })).toBeVisible();
+  });
+
   it.each(['bookings', 'bookings/calendar', 'bookings/flow', 'bookings/manual'])('of the other pages of the short lets stays in the page: %s', (page) => {
     stubViewportWidth(390);
     expect(renderHeader('short-rent', `/app/short-rent/${page}`).queryByRole('heading')).toBeNull();

@@ -1,7 +1,7 @@
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { commercialRouteAllowed } from '@/features/onboarding/commercial-access';
 import { useMemo } from 'react';
-import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { routinesApi } from '@/api/routines.api';
 import type { CreateRoutineDto, UpdateRoutineDto } from '@/types';
 import { toast } from 'sonner';
@@ -14,6 +14,12 @@ const ROUTINE_ACTIONS_KEY = 'routine-actions';
 const ROUTINE_WRITE_KEY = [ROUTINES_KEY, 'write'] as const;
 
 const ROUTINES_STALE_TIME = 30 * 1000;
+
+/** A routine is also a flow of «Agenti AI»: what changes here is read again there. */
+function refreshRoutines(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY] });
+  void queryClient.invalidateQueries({ queryKey: ['agents'] });
+}
 
 export function useRoutines(enabled = true) {
   const profile = useCommercialProfile();
@@ -65,7 +71,7 @@ export function useCreateRoutine() {
   return useMutation({
     mutationFn: (dto: CreateRoutineDto) => routinesApi.create(dto),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY] });
+      refreshRoutines(queryClient);
       toast.success(i18n.t('routines.createSuccess'));
     },
     onError: (error) => {
@@ -81,7 +87,7 @@ export function useUpdateRoutine() {
     mutationKey: [...ROUTINE_WRITE_KEY, 'update'],
     mutationFn: ({ id, dto }: { id: string; dto: UpdateRoutineDto }) => routinesApi.update(id, dto),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY] });
+      refreshRoutines(queryClient);
       void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY, variables.id] });
       toast.success(i18n.t('routines.updateSuccess'));
     },
@@ -98,7 +104,7 @@ export function useDeleteRoutine() {
     mutationKey: [...ROUTINE_WRITE_KEY, 'delete'],
     mutationFn: (id: string) => routinesApi.delete(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY] });
+      refreshRoutines(queryClient);
       toast.success(i18n.t('routines.deleteSuccess'));
     },
     onError: (error) => {
@@ -114,7 +120,7 @@ export function useSetRoutineActive() {
     mutationKey: [...ROUTINE_WRITE_KEY, 'set-active'],
     mutationFn: ({ id, active }: { id: string; active: boolean }) => routinesApi.setActive(id, active),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY] });
+      refreshRoutines(queryClient);
       void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY, variables.id] });
       toast.success(i18n.t(variables.active ? 'routines.activatedSuccess' : 'routines.deactivatedSuccess'));
     },
@@ -131,7 +137,7 @@ export function useSetRoutineTestMode() {
     mutationKey: [...ROUTINE_WRITE_KEY, 'set-test-mode'],
     mutationFn: ({ id, testMode }: { id: string; testMode: boolean }) => routinesApi.setTestMode(id, testMode),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY] });
+      refreshRoutines(queryClient);
       void queryClient.invalidateQueries({ queryKey: [ROUTINES_KEY, variables.id] });
       toast.success(i18n.t(variables.testMode ? 'routines.testModeOnSuccess' : 'routines.testModeOffSuccess'));
     },

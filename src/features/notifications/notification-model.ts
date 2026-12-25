@@ -1,6 +1,7 @@
-import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, CircleCheck, CircleX, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Gift, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, CircleCheck, CircleX, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Gift, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Sparkles, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
 import type { InAppNotification } from '@/api/notifications.api';
 import type { AppContextKey, PermissionPredicate } from '@/config/route-manifest';
+import { AGENTS_PATH, AGENTS_SETTINGS_PATH, agentFlowPath, agentRequestPath, agentRunPath, agentSitePath } from '@/features/agents/agents-paths';
 import { swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
 import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { closePath, defaultPeriod } from '@/features/owner-accounting/owner-accounting-model';
@@ -107,7 +108,16 @@ export function guestExtraTone(type: string): GuestExtraTone | null {
   return GUEST_EXTRA_TONES[type] ?? null;
 }
 
+const agentsBaseOf = (context: AppContextKey | null) => (context === 'account' ? AGENTS_SETTINGS_PATH : AGENTS_PATH);
+
 const KINDS: Record<string, NotificationKind> = {
+  'agent-question': { icon: Sparkles, textKey: 'notifications.types.agentQuestion', route: (id, context) => agentRunPath(agentsBaseOf(context), id) },
+  'agent-handed-over': { icon: Sparkles, textKey: 'notifications.types.agentHandedOver', route: (id, context) => agentRunPath(agentsBaseOf(context), id) },
+  'agent-flow-owner-changed': { icon: Sparkles, textKey: 'notifications.types.agentFlowOwnerChanged', route: (id, context) => agentFlowPath(agentsBaseOf(context), id) },
+  'agent-change-requested': { icon: Sparkles, textKey: 'notifications.types.agentChangeRequested', route: (id, context) => agentRequestPath(agentsBaseOf(context), id) },
+  'agent-portal-access': { icon: Globe, textKey: 'notifications.types.agentPortalAccess', route: (id, context) => agentSitePath(agentsBaseOf(context), id) },
+  'agent-portal-access-needed': { icon: Globe, textKey: 'notifications.types.agentPortalAccessNeeded', route: (id, context) => agentSitePath(agentsBaseOf(context), id) },
+  'agent-portal-stopped': { icon: Globe, textKey: 'notifications.types.agentPortalStopped', route: (id, context) => agentSitePath(agentsBaseOf(context), id) },
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
   'guest-stay-change-requested': { icon: CalendarClock, textKey: 'notifications.types.guestStayChange', route: bookingTab('portal') },
   'guest-extra-requested': { icon: Gift, textKey: 'notifications.types.guestExtraRequested', route: guestExtraRoute },

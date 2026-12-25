@@ -1,5 +1,6 @@
 import i18n from '@/i18n/config';
 import { env } from '@/config/env.config';
+import { AGENTS_READ_PERMISSION, AGENTS_WRITE_PERMISSION } from '@/features/agents/agents-paths';
 
 export const ROLES_CLAIM = 'https://casazen.app/roles';
 
@@ -133,6 +134,8 @@ export function deriveContextsFromRoles(user: UserWithRoles): DerivedContext[] {
         'approval.decide',
         'marketing.manage',
         'verification.decision',
+        AGENTS_READ_PERMISSION,
+        AGENTS_WRITE_PERMISSION,
       ],
       defaultRoute: '/app/short-rent',
     });

@@ -110,6 +110,8 @@ export interface MessageHubMessage {
   authorKind?: 'Guest' | 'Person' | 'Automatic' | 'Assistant';
   authorName?: string | null;
   template?: { id: string; name: string } | null;
+  /** The agent of a flow that wrote the message, and its job. */
+  agent?: { name: string; runId: string } | null;
   text: string;
   sentAt: string;
   readAt?: string | null;

@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeft, ArrowUpLeft, BookOpen, Building2, CalendarSync, ChevronRight, ClipboardCheck,
-  DoorOpen, FileSignature, House, LifeBuoy, ListChecks, Search, Users, Wallet, Wrench,
+  ArrowLeft, ArrowUpLeft, BookOpen, Bot, Building2, CalendarSync, ChevronRight, ClipboardCheck,
+  DoorOpen, FileSignature, Fingerprint, Globe, House, LifeBuoy, ListChecks, Plug, Search, Users, Wallet, Wrench,
 } from 'lucide-react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { PageHeader } from '@/components/layout/page-header';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { FeatureFlags } from '@/config/feature-flags';
 import { getDefaultRoute } from '@/config/route-manifest';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { safeReturnTo } from '@/lib/auth-return-to';
 
 interface GuideSection {
@@ -22,7 +24,15 @@ interface GuideSection {
 const icons = {
   start: DoorOpen, properties: House, bookings: ListChecks, ical: CalendarSync, guests: Users,
   compliance: ClipboardCheck, payments: Wallet, team: Building2, leases: FileSignature,
-  suppliers: Wrench, troubleshooting: LifeBuoy,
+  suppliers: Wrench, agents: Bot, 'connected-sites': Globe, 'automatic-spid': Fingerprint, 'connected-assistant': Plug, troubleshooting: LifeBuoy,
+};
+
+/** The topics of a function that is not on do not appear at all. */
+const flagsOfTopic: Record<string, readonly (keyof FeatureFlags)[]> = {
+  agents: ['agentEngine'],
+  'connected-sites': ['agentEngine', 'agentBrowser'],
+  'automatic-spid': ['agentEngine', 'agentBrowser', 'agentSpidAccess'],
+  'connected-assistant': ['agentEngine', 'agentMcp'],
 };
 
 export function ProductGuidePage() {
@@ -33,10 +43,11 @@ export function ProductGuidePage() {
   const searchInput = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const previousTopic = useRef('');
-  const sections = t('productGuide.sections', { returnObjects: true }) as Record<string, GuideSection>;
+  const { flags } = useFeatureFlags();
+  const entries = Object.entries(t('productGuide.sections', { returnObjects: true }) as Record<string, GuideSection>)
+    .filter(([key]) => (flagsOfTopic[key] ?? []).every((flag) => flags[flag]));
   const id = location.hash.replace(/^#guide-/, '');
-  const topic = Object.hasOwn(sections, id) ? sections[id] : undefined;
-  const entries = Object.entries(sections);
+  const topic = entries.find(([key]) => key === id)?.[1];
   const currentIndex = entries.findIndex(([key]) => key === id);
   const adjacent = [entries[currentIndex - 1], entries[currentIndex + 1]].filter(Boolean);
   const activeTopic = topic ? id : '';

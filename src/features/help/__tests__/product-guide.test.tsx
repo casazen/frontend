@@ -1,5 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { MemoryRouter } from 'react-router-dom';
 import { ProductGuidePage } from '../product-guide-page';
@@ -46,5 +48,45 @@ describe('Product guide', () => {
     expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
     fireEvent.click(screen.getByRole('link', { name: 'Back to topics' }));
     expect(screen.getByRole('link', { name: /Alloggiati/ })).toHaveFocus();
+  });
+
+  it.each<[string, Partial<FeatureFlags>, number]>([
+    ['nothing with the sites off', { agentEngine: true, agentSpidAccess: true }, 0],
+    ['only the sites', { agentEngine: true, agentBrowser: true }, 1],
+    ['also SPID', { agentEngine: true, agentBrowser: true, agentSpidAccess: true }, 2],
+  ])('says of the connected sites %s', (_, flags, count) => {
+    render(
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent/help']}><ProductGuidePage /></MemoryRouter>
+      </FeatureFlagsContext.Provider>,
+    );
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(13 + count);
+    expect(screen.queryAllByRole('link', { name: /Siti collegati|SPID/ })).toHaveLength(count);
+  });
+
+  it.each<[string, Partial<FeatureFlags>]>([
+    ['shown', { agentEngine: true, agentMcp: true }],
+    ['hidden', { agentEngine: true }],
+  ])('keeps the topic of the assistants %s with their flag', (state, flags) => {
+    render(
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent/help']}><ProductGuidePage /></MemoryRouter>
+      </FeatureFlagsContext.Provider>,
+    );
+    expect(screen.queryAllByRole('link', { name: 'Collega un assistente' })).toHaveLength(state === 'shown' ? 1 : 0);
+  });
+
+  it('tells what the agents do and what they do not, only where they are on', () => {
+    const guide = (flags: Partial<FeatureFlags>) => (
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent/help#guide-agents']}><ProductGuidePage /></MemoryRouter>
+      </FeatureFlagsContext.Provider>
+    );
+    render(guide({ agentEngine: true }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Agenti AI' })).toHaveFocus();
+    expect(screen.getByText(/non pagano e non rimborsano nessuno senza il tuo sì/)).toBeInTheDocument();
+    cleanup();
+    render(guide({}));
+    expect(screen.queryByRole('heading', { name: 'Agenti AI' })).toBeNull();
   });
 });
