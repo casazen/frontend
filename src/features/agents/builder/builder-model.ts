@@ -29,6 +29,11 @@ export function stageOf(state: AgentRequestState | null, view: BuilderView | nul
   }
 }
 
+/** Where a request is: two readings with the same place wait for the same thing. */
+export function placeOf(state: AgentRequestState): string {
+  return [state.status, state.question?.id ?? '', state.messages.length, state.test ? 'tried' : ''].join(':');
+}
+
 export function stepOf(stage: BuilderStage): number {
   if (stage === 'steps' || stage === 'edit') return 1;
   if (stage === 'testing' || stage === 'test') return 2;

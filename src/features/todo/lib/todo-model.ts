@@ -14,6 +14,8 @@ export function isTruncatedList(length: number): boolean {
 interface TypeKeys {
   titleKey: string;
   whyKey: string;
+  /** What the item is about, where the kind of its entity has no name of its own. */
+  objectKey?: string;
 }
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation. The `ActivityType` of the backend is
@@ -78,6 +80,11 @@ const TYPE_KEYS: Record<string, TypeKeys> = {
   // questa fattura?» (FIX/FE-CLEANING-VAT-QUESTION, `ACTION_ROUTE_MAP` of `activity-card.tsx`). The items raised before (action `ReviewBooking`, about the stay or the request) keep the button of that action. The `why` of the
   // locale files is what an item says when its reason is not a sentence of the server: it asks to answer the question and says what each answer does.
   ImportedPropertyReview: { titleKey: 'activationJourney.import.todoTitle', whyKey: 'activationJourney.import.todoWhy' },
+  SupplierPaymentReady: {
+    titleKey: 'activity.todo.type.SupplierPaymentReady.title',
+    whyKey: 'activity.todo.type.SupplierPaymentReady.why',
+    objectKey: 'activity.todo.object.intervention',
+  },
   CleaningVatToState: { titleKey: 'activity.todo.type.CleaningVatToState.title', whyKey: 'activity.todo.type.CleaningVatToState.why' },
 };
 
@@ -216,7 +223,7 @@ export function todoMonth(entityType: string, locale: string): string | null {
 function describeObject(activity: TodoActivity, ctx: TodoTextContext): string {
   const { t } = ctx;
   const month = todoMonth(activity.entityType, ctx.locale);
-  const entityKey = entityLabelKeyOf(month ? 'Property' : activity.entityType, ctx.exists);
+  const entityKey = typeKeysOf(activity.activityType, ctx.exists).objectKey ?? entityLabelKeyOf(month ? 'Property' : activity.entityType, ctx.exists);
   const property = activity.propertyId ? ctx.propertyNames.get(activity.propertyId) : undefined;
   const parts = [entityKey ? t(entityKey) : null, property ?? null, month].filter((part): part is string => Boolean(part));
   if (parts.length > 0) return parts.join(' · ');

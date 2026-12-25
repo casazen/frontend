@@ -188,7 +188,7 @@ export interface AgentQuestionOption {
 export type AgentPortalQuestionKind = 'portalAccess' | 'portalCode' | 'portalPassword';
 
 export type AgentQuestionInput =
-  | { kind: 'amount'; value: number }
+  | { kind: 'amount'; value: number; currency?: string }
   /** The access itself never travels in the answer: it is given to the connection, and the job goes on alone. */
   | { kind: AgentPortalQuestionKind; value: { connectionId: string } }
   /** A proposal of prices, in the body the calendar already takes: it says what would change before anybody agrees. */
@@ -222,6 +222,11 @@ export interface AgentQuestion {
   input: AgentQuestionInput | null;
 }
 
+export interface AgentAssignee {
+  name: string | null;
+  isMe: boolean;
+}
+
 export interface AgentRunSummary {
   id: string;
   flowId: string;
@@ -233,6 +238,7 @@ export interface AgentRunSummary {
   deadline: string | null;
   tokens: number;
   question: AgentQuestion | null;
+  assignee: AgentAssignee | null;
 }
 
 export interface AgentRunStep {
@@ -251,6 +257,8 @@ export interface AgentRunDetail extends AgentRunSummary {
   checks: { code: string; label: string; ok: boolean | null }[];
   steps: AgentRunStep[];
   version: number;
+  canResume: boolean;
+  canCancel: boolean;
 }
 
 export interface AgentOverview {
@@ -340,6 +348,17 @@ export interface AgentRunAnswer {
   waitId: string;
   option: string;
   value?: number | string;
+  /** Only next to a no: CasaZen learns from it what to propose. */
+  reason?: string;
+}
+
+/** A flow CasaZen already knows how to do: the list has only the ones this person can switch on. */
+export interface AgentTemplate {
+  key: string;
+  name: string;
+  description: string;
+  kinds: AgentStepKind[];
+  usesAi: boolean;
 }
 
 export type AgentRequestStatus = 'asking' | 'proposal' | 'match' | 'conflict' | 'notPossible' | 'testing' | 'ready' | 'done';
@@ -350,6 +369,8 @@ export interface AgentRequestState {
   status: AgentRequestStatus;
   messages: { from: 'you' | 'casazen'; text: string }[];
   question: {
+    /** Another one for every question, even with the same words: an answer is taken only for the question it was given to. */
+    id: string;
     text: string;
     kind: AgentRequestQuestionKind;
     options: { key: string; label: string; detail?: string | null }[];

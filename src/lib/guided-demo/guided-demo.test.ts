@@ -1,8 +1,10 @@
 import { AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TodoActivity } from '@/api/internal-activities.api';
+import type { ServiceRequest } from '@/types/service-request';
 import * as demoConfig from '@/config/demo.config';
 import type { Booking, PagedResult, Routine } from '@/types';
-import type { AgentFlowDetail, AgentFlowSummary, AgentOverview, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentWebhookTarget } from '@/types/agents.types';
+import type { AgentFlowDetail, AgentFlowSummary, AgentOverview, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentTemplate, AgentWebhookTarget } from '@/types/agents.types';
 import type { HostStayChangeState } from '@/types/stay-change.types';
 import { invitationDestination } from '../host-invite-path';
 import { guidedDemoAdapter, readGuidedFixture } from './adapter';
@@ -145,12 +147,70 @@ describe('the agents in the guided tour', () => {
     const before = (await ask<AgentFlowSummary[]>('get', 'flows')).length;
     const asked = await ask<AgentRequestState>('post', 'requests', { text: 'Fai trovare la casa pronta' });
     expect(asked.status).toBe('asking');
-    expect((await ask<AgentRequestState>('post', `requests/${asked.id}/answers`, { answer: 'anna' })).status).toBe('proposal');
+    expect((await ask<AgentRequestState>('post', `requests/${asked.id}/answers`, { answer: 'anna', questionId: asked.question?.id })).status).toBe('proposal');
     expect((await ask<AgentRequestState>('post', `requests/${asked.id}/confirm`, { choice: 'create' })).test?.cases).toHaveLength(3);
     const done = await ask<AgentRequestState>('post', `requests/${asked.id}/confirm`, { choice: 'create', autonomy: 'ask' });
     expect(done).toMatchObject({ status: 'done', result: { kind: 'flow' } });
     expect(await ask('get', `flows/${done.result?.flowId}`)).toMatchObject({ status: 'active', autonomy: 'ask' });
     expect(await ask('get', 'flows')).toHaveLength(before + 1);
+    expect(await ask('post', `requests/${asked.id}/confirm`, { choice: 'create', autonomy: 'ask' })).toEqual(done);
+    expect(await ask('get', 'flows')).toHaveLength(before + 1);
+  });
+
+  it('take an answer only for the question of now, and close a request that is cancelled', async () => {
+    const asked = await ask<AgentRequestState>('post', 'requests', { text: 'Fai trovare la casa pronta' });
+    const answers = `requests/${asked.id}/answers`;
+    for (const questionId of [undefined, 'demo-question-other']) {
+      await expect(ask('post', answers, { answer: 'anna', questionId })).rejects.toMatchObject({ response: { status: 409, data: { code: 'agent_request_question_changed' } } });
+    }
+    expect(await ask('get', `requests/${asked.id}`)).toEqual(asked);
+    expect(await ask('post', `requests/${asked.id}/confirm`, { choice: 'cancel' })).toMatchObject({ id: asked.id, status: 'done', result: null });
+  });
+
+  it('say of each job until when it can be answered and what can still be done with it', async () => {
+    const jobs = await Promise.all((await ask<AgentRunSummary[]>('get', 'runs')).map(({ id }) => ask<AgentRunDetail>('get', `runs/${id}`)));
+    for (const job of jobs) expect(job, job.id).toMatchObject({ deadline: expect.any(String), canCancel: job.status !== 'done', canResume: false });
+    for (const { question } of jobs) if (question) expect(question.deadline).toEqual(expect.any(String));
+    expect(jobs.find(({ question }) => question?.input?.kind === 'amount')?.question?.input).toMatchObject({ currency: 'EUR' });
+    expect(await ask('post', 'runs/demo-run-price/take-over')).toMatchObject({ status: 'handedOver', canCancel: false, canResume: true, assignee: { isMe: true } });
+    expect(await ask('post', 'runs/demo-run-price/resume')).toMatchObject({ status: 'running', canCancel: true, canResume: false, assignee: null });
+    expect(await ask('post', 'runs/demo-run-price/cancel')).toMatchObject({ status: 'cancelled', canCancel: false, canResume: false });
+  });
+
+  it('start a job on the case the visitor chose', async () => {
+    expect(await ask('post', 'flows/demo-flow-cleaning/run', { subjectType: 'booking', subjectId: SAMPLE_BOOKING_ID })).toMatchObject({ subject: { type: 'booking', id: SAMPLE_BOOKING_ID } });
+    expect(await ask('post', 'flows/demo-flow-cleaning/run', { subjectType: 'property', subjectId: sampleVilla.id })).toMatchObject({ subject: { type: 'property', id: sampleVilla.id } });
+  });
+
+  it('take a ready flow to work without any question, and say when the same is already on', async () => {
+    const ready = await ask<AgentTemplate[]>('get', 'templates');
+    expect(ready.map(({ key }) => key)).toEqual(['cleanings-between-stays', 'one-more-night', 'house-guide', 'receipts-and-submissions', 'istat-month', 'pay-supplier-after-check']);
+    expect(ready.find(({ key }) => key === 'istat-month')).toMatchObject({ usesAi: false, kinds: ['script', 'builtin'] });
+    const started = await ask<AgentRequestState>('post', 'templates/istat-month');
+    expect(started).toMatchObject({ status: 'proposal', question: null, proposal: { name: 'ISTAT del mese' } });
+    expect((await ask<AgentRequestState>('post', `requests/${started.id}/confirm`, { choice: 'create' })).test?.cases).toEqual([]);
+    const done = await ask<AgentRequestState>('post', `requests/${started.id}/confirm`, { choice: 'create', autonomy: 'ask' });
+    expect(await ask('get', `flows/${done.result?.flowId}`)).toMatchObject({ name: 'ISTAT del mese', status: 'active', autonomy: 'ask', usesAi: false });
+    expect((await ask<AgentRequestState>('post', 'templates/cleanings-between-stays')).messages.at(-1)?.text).toContain('Hai già «Pulizie tra i soggiorni», acceso');
+    await expect(ask('post', 'templates/unknown')).rejects.toMatchObject({ response: { status: 404, data: { code: 'agent_template_not_found' } } });
+  });
+
+  it('keep the reason of a no in the story of the job', async () => {
+    const closed = await ask<AgentRunDetail>('post', 'runs/demo-run-price/answer', { waitId: 'demo-wait-price', option: 'reject', reason: 'Troppo caro' });
+    expect(closed.steps.at(-1)).toMatchObject({ title: 'Hai risposto: Rifiuta', detail: 'Che cosa non andava: Troppo caro' });
+  });
+
+  it('lead from a payment that is ready to the job where the visitor would pay', async () => {
+    const activities = readGuidedFixture('/me/activities', 'short-stay', day) as TodoActivity[];
+    const payment = activities.find(({ activityType }) => activityType === 'SupplierPaymentReady');
+    expect(payment).toMatchObject({ action: 'PaySupplier', entityType: 'ServiceRequest' });
+    const job = readGuidedFixture(`/service-requests/${payment?.entityId}`, 'short-stay', day) as ServiceRequest;
+    expect(job).toMatchObject({ status: 'Completato', paymentMode: 'Manual', hostAction: { kind: 'markPaid' }, price: { finalAmountCents: 7000 } });
+    // What the to-do says of the check is what the page shows: five photos and the whole list.
+    expect(payment?.reason).toContain(`${job.workPhotos?.length} foto su 5, lista completa`);
+    expect(job.checklist?.every(({ done }) => done)).toBe(true);
+    for (const { url } of job.workPhotos!) expect(readGuidedFixture(url.replace('/api', ''), 'short-stay', day)).toMatchObject({ type: 'image/svg+xml' });
+    expect((await ask<AgentRunDetail>('get', 'runs/demo-run-payment')).steps.at(-1)?.proof).toEqual([{ kind: 'payment', url: `/app/short-rent/interventions/${payment?.entityId}` }]);
   });
 
   it('close a job with the answer, and move to a better version and back', async () => {
@@ -232,7 +292,7 @@ describe('invitation from the public example', () => {
 it('links the open task, notification and history to the same arrival', () => {
   const booking = sampleBooking(day);
   const read = (path: string) => readGuidedFixture(path, 'short-stay', day);
-  expect(read('/me/activities')).toMatchObject([{ entityId: booking.id, activityType: 'CheckInPending' }]);
+  expect(read('/me/activities')).toMatchObject([{ entityId: booking.id, activityType: 'CheckInPending' }, { activityType: 'SupplierPaymentReady' }]);
   expect(read('/me/activities/count')).toEqual({ count: 1 });
   expect(read('/me/notifications')).toMatchObject({ items: [{ entityId: ACCEPTED_BOOKING_ID, readAt: null }, { entityId: booking.id, readAt: null }] });
   expect(read('/me/notifications/unread-count')).toEqual({ count: 2 });

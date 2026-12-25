@@ -34,6 +34,8 @@ async function shot(page: Page, name: string, width: number) {
   await page.screenshot({ path: SHOTS ? `${SHOTS}/${file}` : test.info().outputPath(file), fullPage: !(await page.getByRole('dialog').count()), animations: 'disabled' });
 }
 
+const ASSISTANT_WORDS = 'Chiedi a un fornitore\nPrenotazione: Casa Navigli (TEST), 28 dicembre 2026\nFornitore: Marco (TEST)\nLo ha chiesto un assistente collegato con l’account di Anna (TEST). Se dici di sì, CasaZen lo fa una volta sola.';
+
 async function open(page: Page, width: number, path: string, changes: Partial<CreateState> & { flags?: Record<string, boolean> } = {}) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
   await mockArrivalJourney(page);
@@ -48,7 +50,10 @@ async function open(page: Page, width: number, path: string, changes: Partial<Cr
   await page.route(/\/api\/approval-queue(\?|$)/, (route) => route.fulfill({
     json: [{
       id: 'approval-1', itemType: 'AgentAction', itemId: PRICE_RUN.question.id, contentText: 'Offerta di 95 € a Ospite di prova\n\nUna notte in più · Casa Navigli (TEST)', status: 'Pending',
-      originAction: 'ResumeAgentRun', originActionStatus: 'Pending', createdAt: '2026-12-26T08:00:00Z', expiresAt: '2026-12-27T10:00:00Z', propertyId: property.id,
+      originAction: 'ResumeAgentRun', originActionStatus: 'Pending', source: 'flow', situationCode: 'amount.over_limit', createdAt: '2026-12-26T08:00:00Z', expiresAt: '2026-12-27T10:00:00Z', propertyId: property.id,
+    }, {
+      id: 'approval-2', itemType: 'AgentAction', itemId: 'request-1', contentText: ASSISTANT_WORDS, status: 'Pending',
+      originAction: 'ResumeAgentRun', originActionStatus: 'Failed', originActionError: 'tool.out_of_scope', source: 'assistant', situationCode: null, createdAt: '2026-12-26T08:10:00Z', expiresAt: '2026-12-31T17:00:00Z', propertyId: property.id,
     }],
   }));
   await page.route(`**/api/properties/${property.id}/cleaning-setup`, (route) => route.fulfill({ json: CLEANING }));
@@ -86,10 +91,16 @@ for (const width of [1440, 390]) {
     await expect.poll(() => state.calls.at(-1)?.path).toBe(`runs/${PRICE_RUN.id}/take-over`);
   });
 
-  test(`the queue to approve names the step of the flow, at ${width}px`, async ({ page }) => {
-    await open(page, width, '/app/short-rent/approval-queue');
-    await expect(page.getByTestId('approval-item')).toContainText(CLEANING_FLOW.name);
+  test(`the queue to approve names the step of the flow and the request of an assistant, at ${width}px`, async ({ page }) => {
+    await open(page, width, '/app/short-rent/approval-queue', { flags: { agentMcp: true } });
+    const [step, request] = [page.locator('[data-item-id=approval-1]'), page.locator('[data-item-id=approval-2]')];
+    await expect(step).toContainText(CLEANING_FLOW.name);
+    await expect(request).toContainText('Richiesta di un assistente');
+    await expect(request).toContainText('Non puoi farlo su questa casa.');
     await shot(page, 'da-approvare', width);
+    await page.getByTestId('type-filter-AssistantRequest').click();
+    await expect(step).toHaveCount(0);
+    await expect(request).toBeVisible();
   });
 
   test(`the cleaning of a home names the flow that follows it, at ${width}px`, async ({ page }) => {

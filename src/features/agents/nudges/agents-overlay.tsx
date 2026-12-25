@@ -20,7 +20,7 @@ export default function AgentsOverlay() {
     <>
       <Nudges />
       {panel?.kind === 'build' && Builder ? <Suspense fallback={null}><Builder request={panel.request} onClose={close} /></Suspense> : null}
-      {panel?.kind === 'run' ? <RunNowPanel flow={panel.flow} onClose={close} /> : null}
+      {panel?.kind === 'run' ? <RunNowPanel flow={panel.flow} subject={panel.subject} onClose={close} /> : null}
       {panel?.kind === 'suggestion' ? <SuggestionPanel suggestion={panel.suggestion} onClose={close} /> : null}
       {panel?.kind === 'improvement' ? <ImprovementPanel key={panel.improvement.id} improvement={panel.improvement} onClose={close} /> : null}
       {panel?.kind === 'notice' ? <NoticePanel notice={panel.notice} onClose={close} /> : null}

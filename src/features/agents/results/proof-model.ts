@@ -87,7 +87,7 @@ const PAGES = [
 
 export interface ProofLink {
   url: string;
-  label: (typeof PAGES)[number]['label'] | 'photo' | 'proof';
+  label: (typeof PAGES)[number]['label'] | 'payment' | 'photo' | 'proof';
 }
 
 /** An address that can be opened, with the name of what is there; `null` for anything else, and for a result: it has its own card, with its own way in. */
@@ -99,6 +99,7 @@ export function linkOf(proof: Proof): ProofLink | null {
   // What is under `/api` answers only to a request that carries the session: as a link it would open an error.
   if (!page || page.pathname.startsWith('/api/')) return null;
   if (resultOf(proof)) return null;
+  if (kind === 'payment') return { url, label: 'payment' };
   const known = PAGES.find((one) => one.path.test(page.pathname) && (!('tab' in one) || one.tab === page.searchParams.get('tab')));
   return { url, label: known?.label ?? 'proof' };
 }

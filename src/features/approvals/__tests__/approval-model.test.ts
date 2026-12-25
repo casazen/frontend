@@ -6,8 +6,10 @@ import en from '@/i18n/locales/en.json';
 import { translateErrorCode } from '@/lib/api-errors';
 import type { ApprovalOriginActionResult, ApprovalQueueItem } from '@/types/approval-queue.types';
 import {
+  approvalKindOf,
   approvalOutcome,
   approvalTypeLabel,
+  asksAgain,
   campaignBodyKind,
   isLayoutEmail,
   campaignTextOf,
@@ -82,6 +84,17 @@ describe('approval model (NF-68)', () => {
     expect(approvalTypeLabel('ReviewReply', t())).toBe('Risposta a una recensione');
     expect(approvalTypeLabel('AgentAction', t())).toBe('Passo di un flusso');
     expect(approvalTypeLabel('SomethingNew', t())).toBe('Altro');
+  });
+
+  it('approvalKindOf_AgentAction_TellsTheStepOfAFlowFromTheRequestOfAnAssistant', () => {
+    const step = item({ itemType: 'AgentAction', situationCode: null, source: 'flow' });
+    const request = item({ itemType: 'AgentAction', situationCode: null, source: 'assistant' });
+    expect(approvalTypeLabel(approvalKindOf(step), t())).toBe('Passo di un flusso');
+    expect(approvalTypeLabel(approvalKindOf(request), t())).toBe('Richiesta di un assistente');
+    expect(approvalKindOf(item({ itemType: 'AgentAction' }))).toBe('AgentAction');
+    expect(approvalKindOf(item({ itemType: 'Campaign' }))).toBe('Campaign');
+    expect(approvalOutcome(step).key).toBe('approval.action.executed.agent');
+    expect(approvalOutcome(request).key).toBe('approval.action.executed.assistant');
   });
 
   it('isReviewReply_OnlyTheDraftOfTheReplyToAReview', () => {
@@ -322,6 +335,17 @@ describe('approval model (NF-68)', () => {
       expect(failureCodeOf({ originActionStatus: 'Pending', originActionError: null })).toBeNull();
     });
 
+    it('originErrorMessage_CodesOfTheAgents_SayWhatHappenedAndWhatIsMissing', () => {
+      expect(originErrorMessage('outside.changed', t())).toBe('Le condizioni sono cambiate: controlla e approva di nuovo.');
+      expect(originErrorMessage('agent_answer_not_allowed', t())).toBe('Non hai il permesso per questa funzione in questa casa. Chiedi a un amministratore.');
+    });
+
+    it('asksAgain_OnlyWhenTheTermsChanged', () => {
+      expect(asksAgain('outside.changed')).toBe(true);
+      expect(asksAgain('outside.expired')).toBe(false);
+      expect(asksAgain(null)).toBe(false);
+    });
+
     it('originErrorMessage_CodeOfTheActions_IsPlainWordsAndAnUnknownCodeIsAGeneralSentence', () => {
       expect(originErrorMessage('thread_closed', t())).toBe('Questa conversazione è chiusa: non si possono più scrivere messaggi.');
       expect(originErrorMessage('crm_marketing_disabled', t())).toBe("Le campagne non sono ancora attive per la tua organizzazione: l'approvazione resta in attesa.");
@@ -352,6 +376,26 @@ describe('approval model (NF-68)', () => {
       'approval_edit_invalid',
       'crm_marketing_disabled',
       'campaign_not_pending_approval',
+      'agent_answer_not_allowed',
+      'agent_answer_needs_value',
+      'agent_answer_invalid',
+      'agent_wait_not_found',
+      'outside.org_off',
+      'outside.said_no',
+      'outside.expired',
+      'outside.changed',
+      'outside.not_editable',
+      'outside.unsure',
+      'outside.not_found',
+      'tool.busy',
+      'tool.disabled',
+      'tool.error',
+      'tool.forbidden',
+      'tool.input_invalid',
+      'tool.key_reused',
+      'tool.module_missing',
+      'tool.out_of_scope',
+      'tool.unavailable',
     ])('originErrorMessage_%s_HasWordsInItalianAndEnglish', (code) => {
       expect(translateErrorCode(code, i18n.getFixedT('it'))).toBeTruthy();
       expect(translateErrorCode(code, i18n.getFixedT('en'))).toBeTruthy();

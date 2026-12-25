@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import type { AgentFlowSummary, AgentImprovement, AgentNotice, AgentSuggestion } from '@/types/agents.types';
+import type { RunnableCase } from './agents-model';
 import type { AgentBuilderRequest } from './agents-screens';
 
 export type RunnableFlow = Pick<AgentFlowSummary, 'id' | 'name' | 'usesAi' | 'autonomy'>;
 
 export type AgentsPanel =
   | { kind: 'build'; request: AgentBuilderRequest }
-  | { kind: 'run'; flow: RunnableFlow }
+  | { kind: 'run'; flow: RunnableFlow; subject: RunnableCase }
   | { kind: 'suggestion'; suggestion: AgentSuggestion }
   | { kind: 'improvement'; improvement: AgentImprovement }
   | { kind: 'notice'; notice: AgentNotice }

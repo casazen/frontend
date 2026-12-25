@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
@@ -30,11 +30,21 @@ interface LiveConfirmation {
   commit: () => Promise<unknown>;
 }
 
+/** What a page has to offer above the models of the routines, in the same window. */
+interface LibraryLead {
+  title: string;
+  description: string;
+  content: (close: () => void) => ReactNode;
+}
+
 interface RoutineDeskOptions {
   /** The library opens over a list that is there, also when the address asked for it. */
   libraryReady?: boolean;
   /** The library also leads to a routine written from scratch: for a page without a button of its own for it. */
   createFromLibrary?: boolean;
+  lead?: LibraryLead;
+  /** `false` where the routines are off: the window has only its `lead`. */
+  withRoutines?: boolean;
   onCreated?: (routine: Routine) => void;
   onDeleted?: () => void;
 }
@@ -43,7 +53,7 @@ interface RoutineDeskOptions {
  * Everything a host does with a routine (write it, choose a template, try it, read its log, turn it on, delete it), with its dialogs:
  * one desk for the page of the routines and for «Agenti AI», where a routine is a flow of one step.
  */
-export function useRoutineDesk({ libraryReady = true, createFromLibrary = false, onCreated, onDeleted }: RoutineDeskOptions = {}) {
+export function useRoutineDesk({ libraryReady = true, createFromLibrary = false, lead, withRoutines = true, onCreated, onDeleted }: RoutineDeskOptions = {}) {
   const { t } = useTranslation();
   const catalog = useRoutineActions();
   const availability = useMemo(() => toAvailability(catalog.data), [catalog.data]);
@@ -64,7 +74,10 @@ export function useRoutineDesk({ libraryReady = true, createFromLibrary = false,
   const setLibraryOpen = (open: boolean) => setParams(current => {
     const next = new URLSearchParams(current);
     if (open) next.set('view', 'library');
-    else next.delete('view');
+    else {
+      next.delete('view');
+      next.delete('preset');
+    }
     return next;
   }, { replace: true });
   const [cleanersOpen, setCleanersOpen] = useState(false);
@@ -176,6 +189,12 @@ export function useRoutineDesk({ libraryReady = true, createFromLibrary = false,
     create();
   }
 
+  const writeOne = createFromLibrary && (
+    <Button type="button" variant="outline" className="min-h-11 justify-self-start" onClick={createFromScratch} data-testid="library-create-routine">
+      {t('routines.create')}
+    </Button>
+  );
+
   const dialogs = (
     <>
       <Dialog open={editorOpen} onOpenChange={setEditorOpen}>
@@ -202,19 +221,29 @@ export function useRoutineDesk({ libraryReady = true, createFromLibrary = false,
       <Dialog open={libraryReady && libraryOpen} onOpenChange={setLibraryOpen}>
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{t('routines.library.title')}</DialogTitle>
-            <DialogDescription>{t('routines.library.description')}</DialogDescription>
+            <DialogTitle>{lead?.title ?? t('routines.library.title')}</DialogTitle>
+            <DialogDescription>{lead?.description ?? t('routines.library.description')}</DialogDescription>
           </DialogHeader>
-          <RoutineLibrary
-            suggested={params.get('preset')}
-            availability={availability}
-            onConfigure={configureTemplate}
-            onSetupCleaners={() => setCleanersOpen(true)}
-          />
-          {createFromLibrary && (
-            <Button type="button" variant="outline" className="min-h-11 justify-self-start" onClick={createFromScratch} data-testid="library-create-routine">
-              {t('routines.create')}
-            </Button>
+          {lead?.content(() => setLibraryOpen(false))}
+          {withRoutines && (
+            <div className="grid gap-4">
+              {lead && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div className="min-w-0 flex-[1_1_16rem]">
+                    <h3 className="font-sans text-[17px] font-semibold tracking-normal">{t('routines.library.title')}</h3>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{t('routines.library.description')}</p>
+                  </div>
+                  {writeOne}
+                </div>
+              )}
+              <RoutineLibrary
+                suggested={params.get('preset')}
+                availability={availability}
+                onConfigure={configureTemplate}
+                onSetupCleaners={() => setCleanersOpen(true)}
+              />
+              {!lead && writeOne}
+            </div>
           )}
         </DialogContent>
       </Dialog>

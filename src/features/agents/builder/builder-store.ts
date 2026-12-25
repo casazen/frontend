@@ -12,6 +12,15 @@ export interface BuilderConversation {
   view: BuilderView | null;
   /** Left and opened again: only then there is something to start over. */
   left: boolean;
+  /** The last answer got lost and the server could not say whether it arrived: nothing else is sent before reading the request again. */
+  unsure: boolean;
+  /** The question on the screen is not the one the person had answered. */
+  changed: boolean;
+}
+
+export interface SavedRequest {
+  id: string;
+  choice: BuilderChoice;
 }
 
 interface BuilderStore {
@@ -20,37 +29,40 @@ interface BuilderStore {
   drop: (key: string) => void;
 }
 
-const NEW: BuilderConversation = { state: null, draft: '', choice: 'create', view: null, left: false };
+const NEW: BuilderConversation = { state: null, draft: '', choice: 'create', view: null, left: false, unsure: false, changed: false };
 const PREFIX = 'casazen:agents:request';
+const SAVED = /^(?:(create|modify|separate):)?(.+)$/;
 
 /** `about` is the flow being changed, or the request of a colleague; without it the conversation is a new job. */
 export function conversationKey(orgId: string | undefined, userId: string | undefined, about: string | undefined): string {
   return [orgId ?? '-', userId ?? '-', about ?? 'new'].join(':');
 }
 
-function save(key: string, id: string | null) {
+function save(key: string, request: SavedRequest | null) {
   try {
-    if (id) window.sessionStorage.setItem(`${PREFIX}:${key}`, id);
+    if (request) window.sessionStorage.setItem(`${PREFIX}:${key}`, `${request.choice}:${request.id}`);
     else window.sessionStorage.removeItem(`${PREFIX}:${key}`);
   } catch {
     // Without storage the conversation still lasts until the page is reloaded.
   }
 }
 
-export function savedRequestId(key: string): string | null {
+export function savedRequest(key: string): SavedRequest | null {
   try {
-    return window.sessionStorage.getItem(`${PREFIX}:${key}`);
+    const [, choice = 'create', id] = SAVED.exec(window.sessionStorage.getItem(`${PREFIX}:${key}`) ?? '') ?? [];
+    return id ? { id, choice: choice as BuilderChoice } : null;
   } catch {
     return null;
   }
 }
 
-/** The conversations in progress, so a panel closed by mistake opens where it was. The browser keeps only the id of the request: the words stay in memory. */
-export const useBuilderStore = create<BuilderStore>((set) => ({
+/** The conversations in progress, so a panel closed by mistake opens where it was. The browser keeps only the id of the request and whether it changes a flow, which the server does not say again: the words stay in memory. */
+export const useBuilderStore = create<BuilderStore>((set, get) => ({
   conversations: {},
   patch: (key, changes) => {
-    if (changes.state !== undefined) save(key, changes.state && changes.state.status !== 'done' ? changes.state.id : null);
-    set(({ conversations }) => ({ conversations: { ...conversations, [key]: { ...NEW, ...conversations[key], ...changes } } }));
+    const next = { ...NEW, ...get().conversations[key], ...changes };
+    if (changes.state !== undefined) save(key, next.state && next.state.status !== 'done' ? { id: next.state.id, choice: next.choice } : null);
+    set(({ conversations }) => ({ conversations: { ...conversations, [key]: next } }));
   },
   drop: (key) => {
     save(key, null);
@@ -63,5 +75,5 @@ export function useConversation(key: string): BuilderConversation {
 }
 
 export function openRequest(key: string, state: AgentRequestState, choice: BuilderChoice = 'create'): void {
-  useBuilderStore.getState().patch(key, { state, draft: '', choice, view: null, left: false });
+  useBuilderStore.getState().patch(key, { state, draft: '', choice, view: null, left: false, unsure: false, changed: false });
 }

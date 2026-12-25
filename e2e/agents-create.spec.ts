@@ -70,7 +70,7 @@ for (const width of WIDTHS) {
     await shot(page, 'pannello-fine', width);
     expect(state.calls.map(({ path, body }) => [path, body])).toEqual([
       ['requests', { text: 'Fai trovare sempre pronta la casa agli ospiti' }],
-      ['requests/request-1/answers', { answer: 'anna' }],
+      ['requests/request-1/answers', { answer: 'anna', questionId: 'question-who' }],
       ['requests/request-1/confirm', { choice: 'create' }],
       ['requests/request-1/confirm', { choice: 'create', autonomy: 'withinLimits' }],
     ]);
@@ -164,7 +164,7 @@ for (const width of WIDTHS) {
     await panel.getByText('Sì, preparala').click();
     await next(page).click();
     await expect(panel).toContainText('Avviso di ritardo');
-    expect(state.calls.map(({ path, body }) => [path, body])).toEqual([[`requests/${ASKED_BY_COLLEAGUE.id}/answers`, { answer: 'yes' }]]);
+    expect(state.calls.map(({ path, body }) => [path, body])).toEqual([[`requests/${ASKED_BY_COLLEAGUE.id}/answers`, { answer: 'yes', questionId: 'question-colleague' }]]);
   });
 
   test(`a habit becomes a suggestion, one at a time, at ${width}px`, async ({ page }) => {
@@ -198,6 +198,7 @@ for (const width of WIDTHS) {
       await page.getByRole('button', { name: suggestion.kind === 'inline' ? 'Solo questa volta' : 'Non propormelo più' }).click();
       await expect(page.getByRole('button', { name: 'Sì, da ora' })).toHaveCount(0);
       await expect.poll(() => state.suggestions[0].status).toBe(suggestion.kind === 'inline' ? 'snoozed' : 'dismissed');
+      await expect(page.getByText('Va bene. Te lo riproponiamo tra 30 giorni.')).toHaveCount(suggestion.kind === 'inline' ? 1 : 0);
     });
   }
 

@@ -21,7 +21,7 @@ import { ListLoading, NothingFound } from '../components/list-states';
 import { useAgentAccess, useAgentsBase } from '../use-agents-base';
 import { useAgentsOn } from '../use-agents-on';
 import { MemoryForm } from './memory-form';
-import { filterMemory, MEMORY_TOPICS, NO_MEMORY_FILTERS, originOf, subjectsOf, topicOf, type MemoryFilter, type MemoryOrigin } from './memory-model';
+import { filterMemory, isEditable, MEMORY_TOPICS, NO_MEMORY_FILTERS, originOf, subjectsOf, topicOf, type MemoryFilter, type MemoryOrigin } from './memory-model';
 
 const ALWAYS_THERE: ReadonlySet<MemoryFilter> = new Set(['all', 'property', 'supplier', 'guestRequests', 'solutions']);
 const ORIGINS: readonly MemoryOrigin[] = ['operator', 'observed', 'system'];
@@ -132,9 +132,8 @@ export default function MemoryTab({ adding, onAddingChange }: AgentMemoryProps) 
                 <ActionRow key={item.id} testId={`agent-memory-${item.id}`} title={item.text} detail={describe(item)}>
                   {canWrite ? (
                     <>
-                      {topicOf(item) === 'guestRequests'
-                        ? builder ? <Button type="button" variant="outline" onClick={() => openPanel({ kind: 'build', request: { intent: 'new', text: item.text } })}>{t('agents.memory.useInFlow')}</Button> : null
-                        : <Button type="button" variant="outline" aria-label={t('agents.memory.editOne', { text: item.text })} onClick={() => setEditing(item)}>{t('agents.edit')}</Button>}
+                      {builder && topicOf(item) === 'guestRequests' ? <Button type="button" variant="outline" onClick={() => openPanel({ kind: 'build', request: { intent: 'new', text: item.text } })}>{t('agents.memory.useInFlow')}</Button> : null}
+                      {isEditable(item) ? <Button type="button" variant="outline" aria-label={t('agents.memory.editOne', { text: item.text })} onClick={() => setEditing(item)}>{t('agents.edit')}</Button> : null}
                       <Button type="button" variant="outline" aria-label={t('agents.memory.removeOne', { text: item.text })} onClick={() => setRemoving(item)}>{t('agents.memory.remove')}</Button>
                     </>
                   ) : null}

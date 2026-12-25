@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
-  AGENTS_NOW, ARRIVAL_ROUTINE, FLOWS, OVERVIEW, ROUTINES, RUNS, SETTINGS, flowDetail, runDetail,
+  AGENTS_NOW, ARRIVAL_ROUTINE, FLOWS, ME, OVERVIEW, ROUTINES, RUNS, SETTINGS, flowDetail, runDetail,
 } from '../../src/test/agents-fixtures';
 import type { AgentFlowSummary, AgentOverview, AgentRunSummary, AgentSettings } from '../../src/types/agents.types';
 import { demoSections, mockFeatureFlags } from './stay-journey-mock';
@@ -61,10 +61,11 @@ export async function mockAgents(page: Page, { flags = {}, ...changes }: Partial
       const run = state.runs.find((candidate) => candidate.id === id);
       if (!run) return missing();
       const status = action === 'cancel' ? 'cancelled' as const : action === 'take-over' ? 'handedOver' as const : action ? 'running' as const : run.status;
-      const changed = action ? { ...run, status, question: null } : run;
+      const changed = action ? { ...run, status, question: null, assignee: action === 'take-over' ? { name: ME.name, isMe: true } : null } : run;
       state.runs = state.runs.map((candidate) => (candidate.id === id ? changed : candidate));
       if (action) state.overview = { ...state.overview, questions: state.overview.questions.filter((question) => question.id !== id) };
-      return route.fulfill({ json: runDetail(changed) });
+      const managed = state.flows.some((flow) => flow.id === run.flowId && flow.canEdit);
+      return route.fulfill({ json: runDetail(changed, managed ? {} : { canResume: false }) });
     }
     return missing();
   });

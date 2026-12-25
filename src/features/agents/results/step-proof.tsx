@@ -12,7 +12,7 @@ import { linkOf, receiptOf, type AgentReceipt, type ProofLink } from './proof-mo
 const NAMES = {
   booking: 'agents.results.bookings.openOne', photo: 'agents.run.proofPhoto', proof: 'agents.run.proof', home: 'agents.results.home.open', calendar: 'agents.results.pages.calendar', guide: 'agents.results.pages.guide',
   prices: 'agents.results.pages.prices', homeData: 'agents.results.pages.homeData', homeActivation: 'agents.results.pages.homeActivation', homeDocuments: 'agents.results.pages.homeDocuments',
-  homeChannels: 'agents.results.pages.homeChannels',
+  homeChannels: 'agents.results.pages.homeChannels', payment: 'agents.results.pages.payment',
 } as const satisfies Record<ProofLink['label'], string>;
 
 /** What proves a step: the page it worked on, a photo, or the receipt a site gave. */

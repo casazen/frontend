@@ -33,6 +33,7 @@ const NOTICES_KEY = [AGENTS_KEY, 'notices'] as const;
 const IMPROVEMENTS_KEY = [AGENTS_KEY, 'improvements'] as const;
 const PORTALS_KEY = [AGENTS_KEY, 'portals'] as const;
 const PORTAL_LIST_KEY = [...PORTALS_KEY, 'list'] as const;
+const TEMPLATES_KEY = [AGENTS_KEY, 'templates'] as const;
 const REQUESTS_KEY = [AGENTS_KEY, 'requests'] as const;
 const WEBHOOK_KEY = [AGENTS_KEY, 'webhook'] as const;
 const FLOW_WRITE_KEY = [AGENTS_KEY, 'write-flow'] as const;
@@ -319,7 +320,7 @@ export function useAgentRequest(id: string | null, { trying = false }: { trying?
 }
 
 export function useSendAgentRequestFile() {
-  return useMutation({ mutationFn: ({ id, file }: { id: string; file: File }) => agentsApi.requests.sendFile(id, file) });
+  return useMutation({ mutationFn: ({ id, file, questionId }: { id: string; file: File; questionId?: string }) => agentsApi.requests.sendFile(id, file, questionId) });
 }
 
 export function useAgentWebhook(flowId: string, enabled = true) {
@@ -345,12 +346,30 @@ export function useRemoveAgentWebhookKey() {
   });
 }
 
+export function useAgentTemplates(language: string) {
+  return useQuery({ queryKey: [...TEMPLATES_KEY, language], queryFn: () => agentsApi.templates.list(language), ...fresh });
+}
+
+export function useStartAgentTemplate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, language }: { key: string; language: string }) => agentsApi.templates.start(key, language),
+    // A refusal says that the plan, the permissions or the functions changed under the page: the list is read again.
+    onError: () => invalidate(client, TEMPLATES_KEY),
+  });
+}
+
 export function useCreateAgentRequest() {
   return useMutation({ mutationFn: (request: AgentRequestInput) => agentsApi.requests.create(request) });
 }
 
 export function useAnswerAgentRequest() {
-  return useMutation({ mutationFn: ({ id, answer }: { id: string; answer: string }) => agentsApi.requests.answer(id, answer) });
+  return useMutation({ mutationFn: ({ id, answer, questionId }: { id: string; answer: string; questionId?: string }) => agentsApi.requests.answer(id, answer, questionId) });
+}
+
+/** After an answer that got lost on the way: only the server knows whether it arrived. */
+export function useReadAgentRequestAgain() {
+  return useMutation({ mutationFn: (id: string) => agentsApi.requests.get(id), gcTime: 0 });
 }
 
 export function useConfirmAgentRequest() {
@@ -394,9 +413,14 @@ export function useAgentSuggestions(enabled = true) {
   return useQuery({ queryKey: SUGGESTIONS_KEY, queryFn: agentsApi.suggestions.list, enabled, ...fresh });
 }
 
-function useSuggestionWrite<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
+function useSuggestionWrite<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>, successKey?: string) {
   const client = useQueryClient();
-  return useMutation({ mutationFn, onError: showProblem('agents.errors.suggestion'), onSettled: () => invalidate(client, SUGGESTIONS_KEY, OVERVIEW_KEY) });
+  return useMutation({
+    mutationFn,
+    onSuccess: () => { if (successKey) toast.success(i18n.t(successKey)); },
+    onError: showProblem('agents.errors.suggestion'),
+    onSettled: () => invalidate(client, SUGGESTIONS_KEY, OVERVIEW_KEY),
+  });
 }
 
 export function useAcceptAgentSuggestion() {
@@ -404,7 +428,7 @@ export function useAcceptAgentSuggestion() {
 }
 
 export function useSnoozeAgentSuggestion() {
-  return useSuggestionWrite((id: string) => agentsApi.suggestions.snooze(id));
+  return useSuggestionWrite((id: string) => agentsApi.suggestions.snooze(id), 'agents.done.putOff');
 }
 
 export function useDismissAgentSuggestion() {

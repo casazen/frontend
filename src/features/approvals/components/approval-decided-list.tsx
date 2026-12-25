@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { approvalOutcome, approvalTypeLabel, finalTextOf, firstLineOf, isMessageDraft } from '@/features/approvals/lib/approval-model';
+import { approvalKindOf, approvalOutcome, approvalTypeLabel, finalTextOf, firstLineOf, isMessageDraft } from '@/features/approvals/lib/approval-model';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import type { ApprovalQueueItem } from '@/types/approval-queue.types';
 
@@ -29,7 +29,7 @@ export function ApprovalDecidedList({ items }: ApprovalDecidedListProps) {
           return (
             <li key={item.id} className="rounded-md border bg-card p-3 text-sm" data-testid="approval-decided-item" data-status={item.status}>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline">{approvalTypeLabel(item.itemType, t)}</Badge>
+                <Badge variant="outline">{approvalTypeLabel(approvalKindOf(item), t)}</Badge>
                 <span className="flex items-center gap-1 font-medium">
                   <StatusIcon aria-hidden="true" className="h-4 w-4" />
                   {rejected ? t('approval.status.rejected') : t('approval.status.approved')}

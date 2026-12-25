@@ -215,6 +215,12 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       expect(screen.getByText('Nessun elemento corrisponde ai filtri selezionati')).toBeInTheDocument();
     });
 
+    it('ApprovalQueuePage_WithoutConnectedAssistants_HasNoFilterForTheirRequests', async () => {
+      renderPage();
+      await screen.findAllByTestId('approval-item');
+      expect(screen.queryByTestId('type-filter-AssistantRequest')).toBeNull();
+    });
+
     it('ApprovalQueuePage_EmptyQueue_SaysNothingWaits', async () => {
       vi.mocked(approvalQueueApi.getPending).mockResolvedValue([]);
       renderPage();

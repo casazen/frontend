@@ -10,7 +10,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useAgentFlow, useAgentRun, useCancelAgentRun, useResumeAgentRun, useTakeOverAgentRun } from '@/queries/agents.queries';
 import type { AgentRunDetail, AgentRunStep } from '@/types/agents.types';
-import { deadlineText, isAsking, isOpenRun, momentText, storyTime } from './agents-model';
+import { deadlineText, isAsking, isLeftToYou, isOpenRun, momentText, storyTime } from './agents-model';
 import { agentFlowPath, agentTabPath } from './agents-paths';
 import { AgentDetailHeader, PhoneActions } from './components/agent-detail-header';
 import { AgentCard, CheckList, FactList, RunStatusPill } from './components/agent-parts';
@@ -59,27 +59,30 @@ function Run({ run }: { run: AgentRunDetail }) {
   const busy = cancel.isPending || takeOver.isPending || resume.isPending;
   const open = isOpenRun(run.status);
   const handedOver = run.status === 'handedOver';
+  const managesFlow = run.canResume || flow.data?.canEdit === true;
   const title = run.subject?.label ?? run.flowName;
   const moment = (instant: string) => say(momentText(instant, i18n.language));
   const deadline = open ? deadlineText(run.deadline, i18n.language) : null;
   const maxSteps = flow.data?.limits.maxSteps;
 
-  const buttons = canWrite && (open || handedOver) ? (
+  // Taking a job over ends it for CasaZen as cancelling does: the server allows the two together.
+  const canTakeOver = open && run.canCancel;
+
+  const buttons = canWrite && (run.canCancel || run.canResume) ? (
     <>
-      <Button type="button" variant="outline" disabled={busy} onClick={() => setCancelling(true)} data-testid="agent-run-cancel">{t('agents.run.cancel')}</Button>
-      {handedOver
-        ? <Button type="button" loading={resume.isPending} disabled={busy} onClick={() => resume.mutate(run.id)} data-testid="agent-run-resume">{t('agents.run.resume')}</Button>
-        : <Button type="button" variant="outline" loading={takeOver.isPending} disabled={busy} onClick={() => takeOver.mutate(run.id)} data-testid="agent-run-take-over">{t('agents.run.takeOver')}</Button>}
+      {run.canCancel ? <Button type="button" variant="outline" disabled={busy} onClick={() => setCancelling(true)} data-testid="agent-run-cancel">{t('agents.run.cancel')}</Button> : null}
+      {run.canResume ? <Button type="button" loading={resume.isPending} disabled={busy} onClick={() => resume.mutate(run.id)} data-testid="agent-run-resume">{t('agents.run.resume')}</Button> : null}
+      {canTakeOver ? <Button type="button" variant="outline" loading={takeOver.isPending} disabled={busy} onClick={() => takeOver.mutate(run.id)} data-testid="agent-run-take-over">{t('agents.run.takeOver')}</Button> : null}
     </>
   ) : null;
 
   return (
     <div className="space-y-6 max-md:space-y-3.5" data-testid="agent-run-page">
-      <AgentDetailHeader title={title} parent={{ label: run.flowName, to: agentFlowPath(base, run.flowId) }} status={<span aria-live="polite"><RunStatusPill status={run.status} /></span>} actions={buttons} />
+      <AgentDetailHeader title={title} parent={{ label: run.flowName, to: agentFlowPath(base, run.flowId) }} status={<span aria-live="polite"><RunStatusPill run={run} managesFlow={managesFlow} /></span>} actions={buttons} />
 
       {isAsking(run) ? <QuestionCard key={run.question.id} run={run} place="run" canAnswer={canWrite} onAnswered={() => storyRef.current?.focus()} /> : handedOver ? (
         <p role="status" className="rounded-lg bg-warning-soft px-5 py-4 text-sm text-warning-foreground" data-testid="agent-run-handed-over">
-          <strong className="block text-base font-semibold">{t('agents.run.yours')}</strong>{t('agents.run.yoursText')}
+          <strong className="block text-base font-semibold">{isLeftToYou(run, managesFlow) ? t('agents.run.yours') : run.assignee?.name ? t('agents.run.othersNamed', { name: run.assignee.name }) : t('agents.run.others')}</strong>{t(run.canResume ? 'agents.run.yoursText' : flow.data?.canEdit === false ? 'agents.run.yoursOthers' : 'agents.run.yoursOnly')}
         </p>
       ) : run.status === 'failed' ? (
         <p role="status" className="rounded-lg border border-danger-border bg-danger-soft px-5 py-4 text-sm text-danger-foreground" data-testid="agent-run-failed">

@@ -31,6 +31,7 @@ import type {
   AgentSettings,
   AgentSpidConsentInput,
   AgentSuggestion,
+  AgentTemplate,
   AgentTestResult,
   AgentWebhookSecret,
   AgentWebhookTarget,
@@ -60,7 +61,7 @@ export const agentsApi = {
     pause: (id: string) => ApiClient.post<AgentFlowDetail>(at('flows', id, 'pause')),
     restore: (id: string, version: number) => ApiClient.post<AgentFlowDetail>(at('flows', id, 'restore'), { version }),
     duplicate: (id: string) => ApiClient.post<AgentFlowDetail>(at('flows', id, 'duplicate')),
-    test: (id: string, subjectId?: string) => ApiClient.post<AgentTestResult>(at('flows', id, 'test'), subjectId ? { subjectId } : {}),
+    test: (id: string, subjectId?: string) => ApiClient.post<AgentTestResult>(at('flows', id, 'test'), subjectId ? { subjectId } : {}, THINKING),
     webhook: (id: string) => ApiClient.get<AgentIncomingWebhook>(at('flows', id, 'webhook')),
     newWebhookKey: (id: string) => ApiClient.post<AgentIncomingWebhookKey>(at('flows', id, 'webhook-key')),
     removeWebhookKey: (id: string) => ApiClient.delete<void>(at('flows', id, 'webhook-key')),
@@ -90,15 +91,22 @@ export const agentsApi = {
     allow: (allowed: boolean) => ApiClient.put<AgentAssistantLink>(`${ROOT}/mcp`, { allowed }),
   },
 
+  /** The names and the first words of the conversation come back in the language of the page. */
+  templates: {
+    list: (language: string) => ApiClient.get<AgentTemplate[]>(`${ROOT}/templates`, undefined, { headers: { 'Accept-Language': language } }),
+    start: (key: string, language: string) => ApiClient.post<AgentRequestState>(at('templates', key), undefined, { headers: { 'Accept-Language': language } }),
+  },
+
   requests: {
-    get: (id: string) => ApiClient.get<AgentRequestState>(at('requests', id)),
+    get: (id: string) => ApiClient.get<AgentRequestState>(at('requests', id), undefined, THINKING),
     create: (request: AgentRequestInput) => ApiClient.post<AgentRequestState>(`${ROOT}/requests`, request, THINKING),
-    sendFile: (id: string, file: File) => {
+    sendFile: (id: string, file: File, questionId?: string) => {
       const body = new FormData();
       body.append('file', file);
+      if (questionId) body.append('questionId', questionId);
       return ApiClient.post<AgentRequestState>(at('requests', id, 'files'), body, { ...THINKING, headers: { 'Content-Type': 'multipart/form-data' } });
     },
-    answer: (id: string, answer: string) => ApiClient.post<AgentRequestState>(at('requests', id, 'answers'), { answer }, THINKING),
+    answer: (id: string, answer: string, questionId?: string) => ApiClient.post<AgentRequestState>(at('requests', id, 'answers'), { answer, questionId }, THINKING),
     confirm: (id: string, confirm: AgentRequestConfirm) => ApiClient.post<AgentRequestState>(at('requests', id, 'confirm'), confirm, THINKING),
   },
 

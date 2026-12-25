@@ -2120,7 +2120,8 @@
       },
       "object": {
         "organization": "Your account",
-        "property": "A property"
+        "property": "A property",
+        "intervention": "Job"
       },
       "summary": {
         "first": "The first {{max}} tasks to do",
@@ -2179,6 +2180,10 @@
         "CleaningVatToState": {
           "title": "Cleaning recharge with no VAT stated",
           "why": "Answer the question: did the cleaning company charge VAT on this invoice? «Yes» makes the recharge line carry the company's VAT, «No» keeps it without VAT, and «I don't know» leaves the amount as it is and asks again once, when the statement closes."
+        },
+        "SupplierPaymentReady": {
+          "title": "Ready to pay",
+          "why": "The job is done and the amount is ready. Open the payment: you pay, whenever you want."
         },
         "CompanyTenantDecision": {
           "title": "Company tenant to decide",
@@ -2340,6 +2345,7 @@
         "FixScheduledMessage": "Fix the message",
         "ReviewOwnerStatement": "Open the statement",
         "StateCleaningVat": "State the VAT",
+        "PaySupplier": "Open the payment",
         "BookingOverlap": "See in the planner",
         "BookingSyncConflict": "Choose the version",
         "CleaningDateChanged": "Review the cleaning",
@@ -5930,14 +5936,34 @@
       "designPartnerCodeInvalid": "The Design Partner code is not valid or can no longer be used.",
       "designPartnerChangeUnavailable": "The modules of a Design Partner subscription are changed by CasaZen support.",
       "flowVersionConflict": "The flow changed while you were editing it. You now see the new version: check it and try again.",
-      "agent_answer_not_allowed": "Only the person who manages the flow or an administrator can answer.",
-      "agent_answer_needs_value": "This answer needs a choice or an amount: open the job and answer there.",
-      "agent_wait_not_found": "The flow is no longer waiting for this answer.",
-      "agent_answer_invalid": "This answer does not fit the question. Open the job and try again.",
+      "agentAnswerNotAllowed": "You do not have permission for this feature on this home. Ask an administrator.",
+      "agentAnswerNeedsValue": "This answer needs a choice or an amount: open the job and answer there.",
+      "agentWaitNotFound": "The flow is no longer waiting for this answer.",
+      "agentAnswerInvalid": "This answer does not fit the question. Choose another one.",
+      "agentRejectReasonTooLong": "The reason is too long: write 500 characters at most.",
+      "agentTemplateNotFound": "This ready flow does not exist, or you cannot use it.",
       "evaluationRunning": "A round is already running. Wait for it to finish, or stop it.",
       "evaluationNotAllowed": "Tests with real AI are not available in this environment.",
       "evaluationNotFound": "This round is no longer there.",
-      "evaluationSetUnknown": "This round does not exist. Refresh the page and try again."
+      "evaluationSetUnknown": "This round does not exist. Refresh the page and try again.",
+      "agentFlowNotYours": "Only the person who created the flow or an administrator can do this.",
+      "agentRequestQuestionChanged": "The question has changed. Answer the new one.",
+      "outsideOrgOff": "Outside assistants are switched off. An administrator can turn them on.",
+      "outsideSaidNo": "Somebody already said no. Nothing was done.",
+      "outsideExpired": "The time to answer is over. Nothing was done.",
+      "outsideChanged": "The terms have changed: check them and approve again.",
+      "outsideNotEditable": "This text cannot be changed. Reject it and ask the assistant again.",
+      "outsideUnsure": "We do not know whether it was done. Check before you try again.",
+      "outsideNotFound": "This request is no longer there.",
+      "toolBusy": "The action is already in progress. Wait a few seconds.",
+      "toolDisabled": "This feature is turned off.",
+      "toolError": "The action did not work. Try again shortly.",
+      "toolForbidden": "You do not have permission for this feature on this home. Ask an administrator.",
+      "toolInputInvalid": "Some data for this action is missing.",
+      "toolKeyReused": "The action was already done with other data.",
+      "toolModuleMissing": "Your plan does not include this feature.",
+      "toolOutOfScope": "You cannot do this on this home.",
+      "toolUnavailable": "The service is not responding. Try again shortly."
     }
   },
   "appShell": {
@@ -5981,7 +6007,8 @@
         "none": "Approved. There was no action linked to run.",
         "review": "Reply published.",
         "reviewVerify": "We do not know whether the portal received the reply: check the review before writing it again.",
-        "agent": "Answer sent to the flow."
+        "agent": "Answer sent to the flow.",
+        "assistant": "CasaZen did what the assistant asked for."
       },
       "originFailed": "The approval could not be completed: the item stays in the queue.",
       "originFailedHint": "You can try again, or edit the text and approve it again.",
@@ -6099,7 +6126,8 @@
       "other": "Other",
       "reviewReply": "Reply to a review",
       "routine": "Routine",
-      "agentAction": "Step of a flow"
+      "agentAction": "Step of a flow",
+      "assistantRequest": "Request from an assistant"
     }
   },
   "areas": {
@@ -28761,24 +28789,26 @@
       },
       "agents": {
         "title": "AI agents",
-        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home two answers offer guest",
+        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home two answers offer guest templates ready flows decline reason supplier payment ready to pay cleaning photos",
         "steps": [
           "A flow is a job that repeats and that CasaZen does for you. It has a goal and some steps: routines, agents that decide with AI, checks, scripts, webhooks and your approvals. You find it in Settings → Operations and suppliers → AI agents, in place of «AI routines». Your routines are already there, with the same name and the same status: you do not have to do anything.",
-          "If «Hand over a job» is on, describe a job in your own words or choose an example. CasaZen asks a few questions, proposes the steps and tries them on past cases without sending anything. You choose how much it can do on its own and press «Turn on». If a flow already does it, choose whether to change it or create a separate one. You find the same path in «Ask CasaZen». If you close halfway, you start again from where you were.",
+          "If «Hand over a job» is on, describe a job in your own words or choose an example. CasaZen asks a few questions, proposes the steps and tries them on past cases without sending anything. If there are no past cases yet it tells you and starts from «Always asks you». You choose how much it can do on its own and press «Turn on». If a flow already does it, choose whether to change it or create a separate one. You find the same path in «Ask CasaZen». If you close halfway, you start again from where you were. If you see only some homes you can hand over jobs for those, but not create routines: they apply to the whole organization.",
+          "If «Hand over a job» is on, «Templates» also has the ready flows, for example the cleanings between stays or the ISTAT report of the month. Press «Use this flow», look at the steps, run a test and then decide whether to turn it on: nothing starts before that. You see only the ones you can use with your plan and your permissions.",
           "In the Flows tab the questions waiting for you are at the top, then the list with search, status and «Filters». Open a flow to see its goal, steps, autonomy and versions. Every flow has «Pause» and, under the three dots, the other actions. «Restore» brings back an earlier version: the jobs in progress finish with their own. Only the person who created a flow or an administrator can edit it. Everyone else can make a copy or ask for the change in their own words: the owner of the flow finds the request in Notifications and decides whether to have the change prepared.",
-          "The Jobs tab shows every piece of work: what happened, what is missing and whether your answer is needed. You can accept, decline or answer with another amount. If CasaZen asks you for information, write it in the job. With «Take over» CasaZen stops and you handle it; with «Cancel the job» the work ends, but the requests already sent are not withdrawn by themselves.",
+          "The Jobs tab shows every piece of work: what happened, what is missing and whether your answer is needed. You can accept, decline or answer with another amount. If you decline you can write what was wrong: it is optional and CasaZen uses it to propose things that suit you better. If CasaZen asks you for information, write it in the job. With «Take over» CasaZen stops and you handle it; with «Cancel the job» the work ends, but the requests already sent are not withdrawn by themselves.",
           "When an agent is already answering a guest, routines do not write to that guest: this way two answers never arrive. You read it in the log of the routine and in the test on a booking.",
           "An agent can prepare the prices. Open the job: for each home you see how many nights change, today’s price, the new one and, when there is one, the reason. In CasaZen a night has one price, the same for every channel: the job says where it arrives by itself and where you update it. Prices change only if you confirm.",
+          "After a cleaning CasaZen checks how many photos there are, whether the required ones are there, whether the list is complete and whether the work ended on time. It does not look at what the photos show. A flow can then prepare the payment: in the to-do list you find «Ready to pay» with the amount and the result of the check. «Open the payment» leads to the page of the job, where you pay yourself.",
           "The job also holds the result. If you ask for a list of bookings you see it already filtered: “Open the list” opens it, “Export” downloads it. If CasaZen prepares a new home, add its photos and documents there: you activate the home. If a site gives a receipt, you download it from its step.",
           "If you administer the organization and the reports to the owners are on, you can ask for the accounts of the owners. The job shows the totals of the month, the transfers already paid and those to pay, and the report with the parts you asked for: “Download the report” saves it as PDF, Excel or CSV. CasaZen sends it to nobody and moves no money.",
           "The Rules tab says how much new flows can do on their own and how much they can spend without asking. The owner and the administrators change it. It also shows how much AI credit you have used: only the steps with AI use it. If the credit runs out the agents stop and go on from where they were; the routines without AI keep working.",
-          "If the Memory tab is on, confirm with «Remember» what CasaZen noticed or write a sentence yourself with «Add». Every memory says where it comes from, and you can edit or delete it. What already has its place in the settings is changed there. Do not write passwords, documents or guest data.",
-          "If suggestions are on, CasaZen proposes the jobs you repeat often, one a day at most and never during a procedure. «View» shows when it would start and what it would do; saying yes opens the trial and turns nothing on. With «Do not suggest this again» you put it aside: to get it back press «Suggest it again».",
+          "If the Memory tab is on, confirm with «Remember» what CasaZen noticed or write a sentence yourself with «Add». Every memory says where it comes from, and you can edit or delete it. Guest requests and solved errors are written by CasaZen: you cannot edit them, but you can delete them. What already has its place in the settings is changed there. Do not write passwords, documents or guest data.",
+          "If suggestions are on, CasaZen proposes the jobs you repeat often, one a day at most and never during a procedure. «View» shows when it would start and what it would do; saying yes opens the trial and turns nothing on. With «Not now» or «Only this time» we suggest it again in 30 days. With «Do not suggest this again» you put it aside: to get it back press «Suggest it again».",
           "If improvements are on, CasaZen tries a better version of a flow on past cases and shows you how many go well now and how many with the new one. «See the cases of the trial» shows the difference. You decide: «Use version» or «Not now». If the new version does worse, CasaZen puts the earlier one back and lets you know. You can go back yourself too.",
           "When a flow is updated, a notice says what more you can do. If the new version can do more or ask you for fewer approvals, you turn it on yourself.",
           "If webhooks are on, a flow can work with other programs. To start it from outside, open the flow and, under the three dots, «Start from another program»: copy the address and create the key, which is shown only once. The flow reads only the data listed there; with «Remove the key» no program can start it any more. To send data out, an administrator confirms the address in Rules. Guest data needs a yes of its own: without it, CasaZen takes it out of what it sends.",
           "You also find the flows where you work: the decisions waiting on the Dashboard, the flows and their history on the booking, the cleaning flow on the property page, who made the request in the interventions, the steps to approve in To approve.",
-          "What they do not do: agents do not pay or refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID unless you authorize it. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
+          "What they do not do: agents do not pay, you pay from the payment page. They do not refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID unless you authorize it. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
         ]
       },
       "connected-sites": {
@@ -28811,7 +28841,7 @@
           "At the start it is off. An administrator turns on “Allow connecting Claude or ChatGPT” and confirms: what the assistant reads, guests’ names included, leaves CasaZen and reaches Claude or ChatGPT. Contacts, documents, IBANs and access codes do not.",
           "When it is on choose your assistant and press “Continue”. Copy the address, paste it where the steps say and press “Done, continue”.",
           "In your assistant press “Connect” and sign in with the same email you use in CasaZen. Then try asking “Who arrives tomorrow?”. Each person connects their own assistant with their own account.",
-          "The assistant sees only what you can see. The card “What it can do” says whether it only reads or can also ask for actions. An action always waits for a confirmation in To approve.",
+          "The assistant sees only what you can see. The card “What it can do” says whether it only reads or can also ask for actions. An action always waits for a confirmation in To approve, where it is called “Request from an assistant”.",
           "ChatGPT needs the Business, Enterprise or Edu plans, and whoever administers ChatGPT in your company adds it. The names of the buttons in Claude and ChatGPT may change: the page links to their guide.",
           "To disconnect your assistant follow “How to disconnect”, at the bottom of the page. To stop everyone, an administrator turns off the switch: the assistants already connected stop reading at once."
         ]
@@ -48035,6 +48065,21 @@
   },
   "agents": {
     "models": "Templates",
+    "templates": {
+      "title": "Ready flows",
+      "description": "Start from a job that is already prepared. Nothing starts until you activate it.",
+      "text": "See the steps, run a test, then decide whether to activate it.",
+      "use": "Use this flow",
+      "preparing": "Preparing the flow…",
+      "loading": "Loading the ready flows…",
+      "loadError": "The ready flows could not be loaded.",
+      "routinesWork": "The routine templates below work.",
+      "startError": "The flow could not be prepared. Try again.",
+      "empty": {
+        "title": "No ready flow for you",
+        "text": "It depends on your plan, your permissions and the features that are on. You can always write the job in your own words."
+      }
+    },
     "handOver": "Hand over a job",
     "pause": "Pause",
     "pauseShort": "Pause",
@@ -48091,6 +48136,7 @@
       "routineDone": "Done",
       "failed": "Not achievable",
       "handedOver": "Handed to you",
+      "handedOverOthers": "Handed to a person",
       "cancelled": "Cancelled"
     },
     "stepStatus": {
@@ -48155,7 +48201,11 @@
       "sendThisAmount": "Accept {{amount}}",
       "amountProblem": "Enter an amount, for example 65 or 65.50.",
       "loadError": "The questions for you could not be loaded.",
-      "wordsProblem": "Write an answer."
+      "wordsProblem": "Write an answer.",
+      "rejectReason": "What was wrong?",
+      "rejectReasonHint": "CasaZen uses it to propose things that suit you better. {{max}} characters at most.",
+      "goBack": "Go back",
+      "amountIn": "Amount in {{currency}}"
     },
     "deadline": {
       "today": "by {{time}}",
@@ -48491,7 +48541,11 @@
         "skipped": "Skipped"
       },
       "proof": "Attachment {{number}}",
-      "proofPhoto": "Photo {{number}}"
+      "proofPhoto": "Photo {{number}}",
+      "yoursOthers": "CasaZen has stopped on this job. Who created the flow or an administrator can let it go on.",
+      "yoursOnly": "CasaZen has stopped on this job.",
+      "others": "A person is handling this",
+      "othersNamed": "{{name}} is handling this"
     },
     "done": {
       "activated": "The flow is on.",
@@ -48504,7 +48558,8 @@
       "resumed": "CasaZen is working on it again.",
       "settingsSaved": "Rules saved.",
       "assistantOn": "On. Now everyone can connect their own assistant.",
-      "assistantOff": "Off. The connected assistants no longer read anything."
+      "assistantOff": "Off. The connected assistants no longer read anything.",
+      "putOff": "All right. We will suggest it again in 30 days."
     },
     "errors": {
       "save": "The flow could not be saved. Try again.",
@@ -48621,7 +48676,10 @@
       "outOf_other": "Out of {{count}} cases",
       "seeCases_one": "See the case",
       "seeCases_other": "See the {{count}} cases",
-      "askedChange": "You are asked to change a flow"
+      "askedChange": "You are asked to change a flow",
+      "questionChanged": "The question has changed. Answer this one.",
+      "notCancelled": "The request is not cancelled.",
+      "untried": "I have no real cases to try it on yet, so start from “Always asks you”. You can change it whenever you want."
     },
     "nudge": {
       "label": "Something new from CasaZen"
@@ -49177,7 +49235,8 @@
         "homeData": "Complete the details of the home",
         "homeActivation": "Activate the home",
         "homeDocuments": "Open the documents of the home",
-        "homeChannels": "Connect the portals of the home"
+        "homeChannels": "Connect the portals of the home",
+        "payment": "Open the payment"
       }
     },
     "improvement": {
@@ -49533,6 +49592,7 @@
         "supplier_replace": "Move to another supplier",
         "supplier_accept_offer": "Accept the supplier's offer",
         "supplier_decline_offer": "Decline the supplier's offer",
+        "supplier_payment_prepare": "Prepare the supplier's payment",
         "activities_list": "Tasks",
         "cleaning_find_window": "Find a time for the cleaning",
         "cleaning_status": "Cleaning status",

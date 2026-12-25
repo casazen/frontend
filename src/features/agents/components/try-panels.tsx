@@ -13,10 +13,13 @@ import { useRunAgentFlow, useTestAgentFlow } from '@/queries/agents.queries';
 import { useSimulateRoutine } from '@/queries/routines';
 import type { Routine, RoutineSimulationResult } from '@/types';
 import type { AgentFlowSummary, AgentTestResult } from '@/types/agents.types';
+import type { RunnableCase } from '../agents-model';
 import { agentRunPath } from '../agents-paths';
+import type { RunnableFlow } from '../agents-store';
 import { useAgentsBase } from '../use-agents-base';
 import { AgentPanel } from './agent-panel';
 import { BookingChoice } from './booking-choice';
+import { HomeChoice } from './home-choice';
 
 const OUTCOME = {
   ok: { icon: Check, tone: 'bg-success-soft text-success-foreground' },
@@ -130,11 +133,11 @@ export function TestPanel({ flow, routine, onClose }: TestPanelProps) {
   );
 }
 
-export function RunNowPanel({ flow, onClose }: { flow: Pick<AgentFlowSummary, 'id' | 'name' | 'usesAi' | 'autonomy'>; onClose: () => void }) {
+export function RunNowPanel({ flow, subject, onClose }: { flow: RunnableFlow; subject: RunnableCase; onClose: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const base = useAgentsBase();
-  const [bookingId, setBookingId] = useState('');
+  const [subjectId, setSubjectId] = useState('');
   const run = useRunAgentFlow();
   return (
     <AgentPanel
@@ -146,14 +149,16 @@ export function RunNowPanel({ flow, onClose }: { flow: Pick<AgentFlowSummary, 'i
       footer={(
         <>
           <Button type="button" variant="outline" disabled={run.isPending} onClick={onClose}>{t('agents.cancel')}</Button>
-          <Button type="button" disabled={!bookingId} loading={run.isPending} data-testid="agent-run-start"
-            onClick={() => run.mutate({ id: flow.id, subjectType: 'booking', subjectId: bookingId }, { onSuccess: (started) => void navigate(agentRunPath(base, started.id)) })}>
+          <Button type="button" disabled={!subjectId} loading={run.isPending} data-testid="agent-run-start"
+            onClick={() => run.mutate({ id: flow.id, subjectType: subject, subjectId }, { onSuccess: (started) => void navigate(agentRunPath(base, started.id)) })}>
             {t('agents.runNow.start')}
           </Button>
         </>
       )}
     >
-      <BookingChoice value={bookingId} onChange={setBookingId} disabled={run.isPending} />
+      {subject === 'booking'
+        ? <BookingChoice value={subjectId} onChange={setSubjectId} disabled={run.isPending} />
+        : <HomeChoice value={subjectId} onChange={setSubjectId} disabled={run.isPending} />}
       <p className="text-sm">{t(`agents.runNow.hint.${flow.autonomy}`)}</p>
     </AgentPanel>
   );

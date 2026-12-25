@@ -25,6 +25,7 @@ export const groups = [
       'ReviewFailedPayment',
       'ConfirmFinalAmount',
       'PayServiceRequest',
+      'SupplierPaymentReady',
       'TouristTaxRefundDue',
     ],
   },

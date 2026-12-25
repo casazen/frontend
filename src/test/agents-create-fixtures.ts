@@ -13,7 +13,7 @@ const requestOf = (changes: Partial<AgentRequestState>, text = CLEANING_WORDS): 
 
 export const ASKS_WHO = requestOf({
   question: {
-    text: 'Chi contatto per prima?', kind: 'choice', allowText: true,
+    id: 'question-who', text: 'Chi contatto per prima?', kind: 'choice', allowText: true,
     options: [{ key: 'anna', label: 'Anna, poi Marco' }, { key: 'first', label: 'Chi risponde prima' }, { key: 'ask', label: 'Te lo chiedo ogni volta' }],
   },
 });
@@ -21,7 +21,7 @@ export const ASKS_WHO = requestOf({
 /** What the owner of a flow reads when somebody who may not change it asks for a change. */
 export const ASKED_BY_COLLEAGUE = requestOf({
   messages: [{ from: 'casazen', text: 'Anna (TEST) ti chiede di cambiare «Pulizie tra i soggiorni»: «La domenica contatta prima Marco»' }],
-  question: { text: 'Vuoi che prepari la modifica?', kind: 'choice', allowText: false, options: [{ key: 'yes', label: 'Sì, preparala' }, { key: 'no', label: "No, lascia com'è" }] },
+  question: { id: 'question-colleague', text: 'Vuoi che prepari la modifica?', kind: 'choice', allowText: false, options: [{ key: 'yes', label: 'Sì, preparala' }, { key: 'no', label: "No, lascia com'è" }] },
 });
 
 export const PROPOSES_CLEANING = requestOf({
@@ -66,7 +66,7 @@ export const CONFLICTS = requestOf({
   status: 'conflict',
   messages: [{ from: 'you', text: 'Rispondi agli ospiti la sera' }, { from: 'casazen', text: 'Due flussi risponderebbero allo stesso messaggio.' }],
   question: {
-    text: 'Chi risponde la sera?', kind: 'choice', allowText: false,
+    id: 'question-evening', text: 'Chi risponde la sera?', kind: 'choice', allowText: false,
     options: [{ key: 'new', label: 'Il flusso nuovo', detail: 'Dalle 20 alle 8, tutti gli ospiti' }, { key: 'old', label: 'Una notte in più', detail: 'Solo chi chiede di restare' }],
   },
 });

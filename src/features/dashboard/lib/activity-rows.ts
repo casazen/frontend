@@ -84,15 +84,20 @@ export function activityRows(activities: readonly TodoActivity[], known: readonl
     });
 }
 
-/** A stay that ended asks both to declare the property ready and to have it cleaned, on the same page: the cleaning stays, and it is work of today as the other one was. */
-export function withoutReadyTwice(known: readonly HomeRow[], others: readonly HomeRow[]): HomeRow[] {
+/**
+ * A stay that ended asks both to declare the property ready and to have it cleaned, on the same page: the cleaning stays, and it is work of today as the other one was.
+ * Of a payment a flow has prepared stays the line of the flow, which says the amount and how the check went.
+ */
+export function withoutRepeats(known: readonly HomeRow[], others: readonly HomeRow[]): HomeRow[] {
   const bookingsOf = (rows: readonly HomeRow[], wanted: (row: HomeRow) => boolean) => new Set(rows.flatMap((row) => (row.bookingId && wanted(row) ? [row.bookingId] : [])));
   const isReady = (row: HomeRow) => row.taskType === 'ConfirmPropertyReady';
   const isCleaning = (row: HomeRow) => row.activityType === 'CleaningDue';
   const ready = bookingsOf(known, isReady);
   const cleaning = bookingsOf(others, isCleaning);
+  const prepared = new Set(others.flatMap((row) => (row.activityType === 'SupplierPaymentReady' ? [row.entityId] : [])));
+  const isPrepared = ({ taskType, source }: HomeRow) => taskType === 'PayServiceRequest' && prepared.has(source?.todo?.serviceRequestId ?? undefined);
   return [
-    ...known.filter((row) => !isReady(row) || !row.bookingId || !cleaning.has(row.bookingId)),
+    ...known.filter((row) => !isPrepared(row) && (!isReady(row) || !row.bookingId || !cleaning.has(row.bookingId))),
     ...others.map((row) => (isCleaning(row) && row.bookingId && ready.has(row.bookingId) ? { ...row, dueToday: true } : row)),
   ];
 }

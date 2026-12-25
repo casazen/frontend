@@ -4,7 +4,6 @@ export const MEMORY_TOPICS = ['property', 'supplier', 'guestRequests', 'solution
 export type MemoryTopic = (typeof MEMORY_TOPICS)[number];
 export type MemoryFilter = 'all' | MemoryTopic;
 
-/** The counts of the guests and the solved errors come only from CasaZen; a person writes the others. */
 export const WRITABLE_TOPICS = ['organization', 'property', 'supplier'] as const;
 export type WritableTopic = (typeof WRITABLE_TOPICS)[number];
 
@@ -25,6 +24,12 @@ const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1
 export function topicOf(item: Pick<AgentMemoryItem, 'scope'>): MemoryTopic {
   const scope = lowerFirst(item.scope);
   return MEMORY_TOPICS.find((topic) => topic === scope) ?? 'organization';
+}
+
+/** The counts of the guests and the solved errors come only from CasaZen: a person can only remove them. */
+export function isEditable(item: Pick<AgentMemoryItem, 'scope'>): boolean {
+  const topic = topicOf(item);
+  return topic !== 'guestRequests' && topic !== 'solutions';
 }
 
 /** `null` when the server already says in words where the information comes from. */

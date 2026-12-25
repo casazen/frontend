@@ -1,9 +1,11 @@
 import { addDays, formatStayDate } from '@/lib/stay-dates';
 import type {
   AgentFlowDetail, AgentImprovement, AgentMemoryItem, AgentNotice, AgentPortal, AgentPortalAccess, AgentPortalSite, AgentPortalSites, AgentQuestion, AgentRequestState, AgentRunDetail, AgentRunStep,
-  AgentSettings, AgentStepKind, AgentSuggestion,
+  AgentSettings, AgentStepKind, AgentSuggestion, AgentTriggerKind,
 } from '@/types/agents.types';
 import type { Routine } from '@/types';
+import { isOpenRun } from '@/features/agents/agents-model';
+import { PAYMENT_REQUEST_ID } from './agents-templates';
 import { SAMPLE_BOOKING_ID, sampleVilla } from './scenario';
 
 /** Everything here is invented: people and sites carry «(TEST)», the addresses are of `example.com`. */
@@ -32,19 +34,28 @@ export const DELIVERY_ID = 'demo-flow-delivery';
 export const ASSISTED_ID = '40000000-0000-4000-8000-000000000002';
 const YOU = { id: 'demo', name: 'Demo User' };
 const ANNA = { id: 'demo-anna', name: 'Anna (TEST)' };
-const HOME = { type: 'property', id: sampleVilla.id, label: sampleVilla.name };
-const STAY = { type: 'booking', id: SAMPLE_BOOKING_ID, label: `${sampleVilla.name} · Piet Jansen` };
+export const HOME = { type: 'property', id: sampleVilla.id, label: sampleVilla.name };
+export const STAY = { type: 'booking', id: SAMPLE_BOOKING_ID, label: `${sampleVilla.name} · Piet Jansen` };
 const LIMITS = { maxAmount: 60, currency: 'EUR', maxSteps: 12, maxTokens: 60_000 };
 
 const step = (key: string, kind: AgentStepKind, title: string, detail: string | null = null, more: Partial<AgentFlowDetail['steps'][number]> = {}) =>
   ({ key, kind, title, detail, agentName: null, tools: [], status: 'idle' as const, ...more });
+
+type DemoTriggers = AgentFlowDetail['definition']['triggers'];
+
+/** The start the page of the flow says in words, as the server keeps it: from here the app knows on what the flow can be started by hand. */
+const TRIGGERS: Partial<Record<AgentTriggerKind, DemoTriggers>> = {
+  event: [{ kind: 'event', event: 'checkoutOccurred' }],
+  schedule: [{ kind: 'schedule', days: [5], time: '09:00' }],
+  webhook: [{ kind: 'webhook', fields: ['consegna', 'pezzi'] }],
+};
 
 export function demoFlow(day: string, { id, name, goal, steps, ...more }: Pick<AgentFlowDetail, 'id' | 'name' | 'goal' | 'steps'> & Partial<AgentFlowDetail>): AgentFlowDetail {
   return {
     id, name, goal, steps, status: 'active', autonomy: 'withinLimits', version: 1, createdBy: YOU, owner: YOU, canEdit: true, trigger: null, stats: { done30d: 0, total30d: 0, askedYou30d: 0, running: 0 },
     routineId: null, builtin: null, usesAi: true, updatedAt: `${addDays(day, -3)}T10:00:00Z`, stepKinds: steps.map(({ kind, title }) => ({ kind, label: title })),
     definition: {
-      schema: 2, goal: { text: goal }, ...(more.trigger?.kind === 'webhook' ? { triggers: [{ kind: 'webhook', fields: ['consegna', 'pezzi'] }] } : {}),
+      schema: 2, goal: { text: goal }, triggers: (more.trigger && TRIGGERS[more.trigger.kind]) ?? [],
       steps: steps.map(({ key, kind }, index) => ({ key, kind, ...(kind === 'routine' && more.routineId ? { routine: more.routineId } : {}), ...(index > 0 ? { after: [steps[index - 1].key] } : {}) })),
     },
     limits: LIMITS, asks: [], propertyIds: null, versions: [{ number: 1, active: true, reason: null, author: YOU.name, createdAt: `${addDays(day, -30)}T10:00:00Z`, canRestore: false }],
@@ -115,6 +126,11 @@ function flows(day: string): AgentFlowDetail[] {
   ];
 }
 
+/** What can still be done with a job, as the server says it to who may change its flow. */
+export function demoRunActions(status: AgentRunDetail['status']): Pick<AgentRunDetail, 'canCancel' | 'canResume'> {
+  return { canCancel: isOpenRun(status), canResume: status === 'handedOver' || status === 'failed' };
+}
+
 const numeric = (date: string) => formatStayDate(date, 'it', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const YES_NO = (yes: string, no: string): AgentQuestion['options'] => [{ key: 'approve', label: yes, primary: true }, { key: 'reject', label: no }];
 
@@ -123,13 +139,16 @@ function runs(day: string): AgentRunDetail[] {
   const story = (number: number, at: string, kind: AgentStepKind, actor: string | null, title: string, more: Partial<AgentRunStep> = {}): AgentRunStep =>
     ({ number, kind, actor, title, detail: null, outcome: 'ok', at: today(at), proof: [], ...more });
   const run = (id: string, flowId: string, flowName: string, goal: string, more: Partial<AgentRunDetail>): AgentRunDetail =>
-    ({ id, flowId, flowName, goal, subject: STAY, status: 'waitingPerson', startedAt: today('06:00'), endedAt: null, deadline: null, tokens: 8200, question: null, checks: [], steps: [], version: 1, ...more });
+    ({
+      id, flowId, flowName, goal, subject: STAY, status: 'waitingPerson', startedAt: today('06:00'), endedAt: null, deadline: `${addDays(day, 2)}T14:00:00Z`, tokens: 8200, question: null, assignee: null, checks: [], steps: [], version: 1,
+      ...more, ...demoRunActions(more.status ?? 'waitingPerson'),
+    });
   return [
     run('demo-run-price', CLEANING_ID, 'Pulizie tra i soggiorni', "Ogni casa pulita e controllata un'ora prima dell'arrivo", {
-      version: 2, deadline: `${addDays(day, 2)}T14:00:00Z`,
+      version: 2,
       question: {
         id: 'demo-wait-price', code: 'amount.over_limit', title: 'Marco (TEST) chiede 70 €. Il tuo limite è 60 €', detail: 'Senza risposta contatto la persona successiva.', deadline: `${addDays(day, 1)}T17:00:00Z`,
-        options: YES_NO('Accetta 70 €', 'Rifiuta'), input: { kind: 'amount', value: 70 },
+        options: YES_NO('Accetta 70 €', 'Rifiuta'), input: { kind: 'amount', value: 70, currency: 'EUR' },
       },
       checks: [{ code: 'accepted', label: 'Qualcuno ha accettato', ok: null }, { code: 'done', label: 'Pulizia finita', ok: null }, { code: 'proof', label: 'Foto controllate', ok: null }],
       steps: [
@@ -142,7 +161,7 @@ function runs(day: string): AgentRunDetail[] {
     run('demo-run-prices', 'demo-flow-prices', 'Prezzi del fine settimana', 'Prezzi giusti per il fine settimana', {
       subject: HOME,
       question: {
-        id: 'demo-wait-prices', code: 'pricing.apply', title: `Cambio il prezzo di 3 notti, dal ${numeric(addDays(day, 10))} al ${numeric(addDays(day, 17))}, da 180 € a 210 € – 230 €?`, deadline: null,
+        id: 'demo-wait-prices', code: 'pricing.apply', title: `Cambio il prezzo di 3 notti, dal ${numeric(addDays(day, 10))} al ${numeric(addDays(day, 17))}, da 180 € a 210 € – 230 €?`, deadline: `${addDays(day, 2)}T08:00:00Z`,
         detail: `Case: ${sampleVilla.name}. Arriva da solo su: Il tuo sito. Da aggiornare a mano: Calendario collegato (TEST).`, options: YES_NO('Accetta', 'Rifiuta'),
         input: { kind: 'priceProposal', value: { houses: [{
           propertyId: sampleVilla.id, name: sampleVilla.name, currency: 'EUR',
@@ -161,10 +180,20 @@ function runs(day: string): AgentRunDetail[] {
     run('demo-run-istat', 'demo-flow-istat', 'Invii ISTAT del mese', 'I dati delle presenze mandati entro la scadenza', {
       subject: null,
       question: {
-        id: 'demo-wait-istat', code: 'portal.access_needed', title: 'Manca solo il tuo accesso', detail: 'Ho preparato gli invii del mese. Entra con SPID: al resto penso io.', deadline: null,
+        id: 'demo-wait-istat', code: 'portal.access_needed', title: 'Manca solo il tuo accesso', detail: 'Ho preparato gli invii del mese. Entra con SPID: al resto penso io.', deadline: `${addDays(day, 5)}T17:00:00Z`,
         options: [{ key: 'enter', label: 'Entra', primary: true }, { key: 'later', label: 'Ricordamelo domani' }], input: { kind: 'portalAccess', value: { connectionId: ASSISTED_ID } },
       },
       steps: [story(1, '07:00', 'browser', null, 'Ho preparato gli invii del mese')],
+    }),
+    run('demo-run-payment', CLEANING_ID, 'Pulizie tra i soggiorni', "Ogni casa pulita e controllata un'ora prima dell'arrivo", {
+      subject: HOME, status: 'done', version: 2, startedAt: `${addDays(day, -1)}T06:00:00Z`, endedAt: `${addDays(day, -1)}T11:45:00Z`,
+      checks: [{ code: 'accepted', label: 'Qualcuno ha accettato', ok: true }, { code: 'done', label: 'Pulizia finita', ok: true }, { code: 'proof', label: 'Foto controllate', ok: true }],
+      steps: ([
+        ['06:01', 'agent', 'Pulizie', 'Richiesta mandata a Marco (TEST)', null], ['11:41', 'check', 'Qualità', 'Controllo superato', '5 foto su 5, lista completa, finita in orario.'],
+        ['11:45', 'agent', 'Pulizie', 'Ha preparato il pagamento', '70,00 € a Marco (TEST). Paghi tu, quando vuoi.'],
+      ] as const).map(([time, kind, actor, title, detail], index) => ({
+        number: index + 1, kind, actor, title, detail, outcome: 'ok', at: `${addDays(day, -1)}T${time}:00Z`, proof: index === 2 ? [{ kind: 'payment', url: `/app/short-rent/interventions/${PAYMENT_REQUEST_ID}` }] : [],
+      })),
     }),
     run('demo-run-done', 'demo-flow-linen', 'Biancheria della settimana', 'Biancheria ordinata ogni venerdì, giusta per gli arrivi', {
       subject: HOME, status: 'done', endedAt: today('07:20'), tokens: 0,
@@ -232,6 +261,9 @@ export function demoAgents(day: string): DemoAgents {
       memory('demo-memory-boiler', day, 'Property', 'La caldaia si riavvia dal pulsante in cucina', { subject: HOME }),
       memory('demo-memory-sofa', day, 'Property', 'Il divano letto va aperto se gli ospiti sono più di due', { subject: HOME }),
       memory('demo-memory-cot', day, 'GuestRequests', 'La culla: 6 volte in due mesi', { source: 'system', byReader: false }),
+      memory('demo-memory-solved', day, 'Solutions', '«Pulizie tra i soggiorni»: ho corretto un errore così: «Chiedere la foto del bagno prima di chiudere il lavoro»', {
+        subject: { type: 'flow', id: CLEANING_ID, label: 'Pulizie tra i soggiorni' }, source: 'Con la versione 2 le cose non sono peggiorate', byReader: false,
+      }),
     ],
     suggestions: [suggestion, { ...suggestion, id: 'demo-suggestion-reviews', title: 'Rispondi tu alle recensioni', status: 'dismissed' }],
     notices: [{

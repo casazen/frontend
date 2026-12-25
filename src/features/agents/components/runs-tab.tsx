@@ -46,8 +46,10 @@ export function RunsTab({ phone }: { phone: boolean }) {
     return <EmptyState icon={ClipboardList} title={t('agents.runs.empty.title')} description={t('agents.runs.empty.text')} />;
   }
 
+  const managed = new Set((flows.data ?? []).filter((flow) => flow.canEdit).map((flow) => flow.id));
   const matching = runs.data.filter((run) => matchesRunText(run, text));
-  const shown = matching.filter((run) => matchesRunFilter(run.status, filter));
+  const under = (value: RunFilter) => matching.filter((run) => matchesRunFilter(run, value, managed.has(run.flowId)));
+  const shown = under(filter);
   const time = (run: (typeof shown)[number]) => {
     if (run.endedAt) return t('agents.runs.ended', { moment: say(momentText(run.endedAt, i18n.language)) });
     if (!isOpenRun(run.status)) return null;
@@ -64,7 +66,7 @@ export function RunsTab({ phone }: { phone: boolean }) {
         search={<FilterSearchInput label={t('agents.runs.search')} placeholder={t('agents.runs.search')} value={text} onChange={(event) => setText(event.target.value)} />}
         pillsLabel={t('agents.runs.byStatus')}
         pills={RUN_FILTERS.map((value) => (
-          <FilterPill key={value} aria-pressed={filter === value} count={matching.filter((run) => matchesRunFilter(run.status, value)).length} onClick={() => setFilter(value)}>
+          <FilterPill key={value} aria-pressed={filter === value} count={under(value).length} onClick={() => setFilter(value)}>
             {t(`agents.runs.filter.${value}`)}
           </FilterPill>
         ))}
@@ -90,7 +92,7 @@ export function RunsTab({ phone }: { phone: boolean }) {
                 <h2 className="min-w-0 flex-1 font-sans text-[15px] font-semibold leading-6 tracking-normal wrap-anywhere">
                   <Link to={agentRunPath(base, run.id)} className='outline-none after:absolute after:inset-0 after:content-[""]'>{run.subject?.label ?? run.flowName}</Link>
                 </h2>
-                <RunStatusPill status={run.status} />
+                <RunStatusPill run={run} managesFlow={managed.has(run.flowId)} />
               </div>
               <p className="mt-1 text-sm text-(--stone-700) wrap-anywhere">{[run.flowName, time(run)].filter(Boolean).join(' · ')}</p>
             </li>
@@ -116,7 +118,7 @@ export function RunsTab({ phone }: { phone: boolean }) {
                     {say(momentText(run.startedAt, i18n.language))}
                     {time(run) ? <span className="mt-0.5 block text-[13px] text-(--stone-700)">{time(run)}</span> : null}
                   </td>
-                  <td className="px-4 py-4"><RunStatusPill status={run.status} /></td>
+                  <td className="px-4 py-4"><RunStatusPill run={run} managesFlow={managed.has(run.flowId)} /></td>
                 </tr>
               ))}
             </tbody>

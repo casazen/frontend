@@ -165,6 +165,12 @@ describe('locale files', () => {
     expect(missingInIt, 'keys present in en.json but missing in it.json').toEqual([]);
   });
 
+  it('errorCodes_Keys_AreWrittenTheWayTheCodesOfTheServerAreLookedUp', () => {
+    const codes = [...itKeys.keys()].filter((key) => key.startsWith('apiErrors.codes.')).map((key) => key.slice('apiErrors.codes.'.length));
+    expect(codes.length).toBeGreaterThan(0);
+    expect(codes.filter((code) => !/^[a-z][A-Za-z0-9]*$/.test(code))).toEqual([]);
+  });
+
   it('includes the owner wizard translations in the complete runtime bundles', () => {
     expect(i18n.getResourceBundle('it', 'translation')).toEqual(APP_RESOURCES.it.translation);
     expect(i18n.getResourceBundle('en', 'translation')).toEqual(APP_RESOURCES.en.translation);

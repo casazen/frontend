@@ -34,7 +34,7 @@ export class UnexpectedApiResponseError extends Error {
 
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_VALIDATION_MESSAGES = 3;
-const CODE_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
+const CODE_PATTERN = /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*$/;
 const RFC_TYPE_PATTERN = /tools\.ietf\.org|rfc-editor\.org|datatracker\.ietf\.org/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,7 +71,7 @@ function validationMessages(errors: unknown): string | undefined {
 }
 
 export function toCamelCase(code: string): string {
-  const [first = '', ...rest] = code.toLowerCase().split('_').filter(Boolean);
+  const [first = '', ...rest] = code.toLowerCase().split(/[._]/).filter(Boolean);
   return first + rest.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
 }
 

@@ -22,7 +22,7 @@ const FAMILY_OF_ACTIVITY: Readonly<Record<string, WorkFamily>> = {
   AlloggiatiDeadline: 'law', IstatDeadline: 'law', ReceiptToRetrieve: 'law', ReceiptToCheck: 'law', IstatToCheck: 'law', TouristTaxDeadline: 'law', PoliceNotificationDue: 'law', MunicipalityTaxRateMissing: 'law', TouristTaxRefundDue: 'money',
   MessageToApprove: 'messages', MessageToReply: 'messages', ScheduledMessageIssue: 'messages',
   CleaningDue: 'homes', CleaningDateChanged: 'homes',
-  FiscalDocument: 'money', SelfBillingRejected: 'money', SelfBillingDraftsToReview: 'money', CleaningVatToState: 'money',
+  FiscalDocument: 'money', SelfBillingRejected: 'money', SelfBillingDraftsToReview: 'money', CleaningVatToState: 'money', SupplierPaymentReady: 'money',
   OwnerStayToReview: 'owners', OwnerStaySyncFailed: 'owners', OwnerDocumentExpiring: 'owners', OwnerStatementNoticeFailed: 'owners', CompanyTenantDecision: 'money',
 };
 

@@ -2,6 +2,7 @@ import type { StatusTone } from '@/lib/status-dictionary';
 import { addDays, formatRomeDateTime, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import type {
   AgentAutonomy,
+  AgentFlowDefinition,
   AgentFlowDetail,
   AgentFlowStatus,
   AgentFlowSummary,
@@ -45,6 +46,19 @@ export type AskingRun = AgentRunSummary & { question: AgentQuestion };
 export const isAsking = (run: AgentRunSummary): run is AskingRun => run.question !== null;
 
 export const isOpenRun = (status: AgentRunStatus): boolean => OPEN_RUN.has(status);
+
+export type RunnableCase = 'booking' | 'property';
+
+const SUPPLIER_JOB_EVENTS: ReadonlySet<string> = new Set(['activityCompleted', 'supplierJobAgreed', 'supplierJobDeclined', 'supplierQuoteReceived']);
+
+/** What the person chooses to start the flow by hand, with the rule the server follows for the trials. `null` when it works on something that cannot be chosen here. */
+export function caseOf({ triggers = [] }: Pick<AgentFlowDefinition, 'triggers'>): RunnableCase | null {
+  if (triggers.some(({ event }) => event && SUPPLIER_JOB_EVENTS.has(event))) return null;
+  const fields = triggers.filter(({ kind }) => kind === 'webhook').flatMap((webhook) => webhook.fields ?? []);
+  if (triggers.some(({ kind, event }) => kind === 'request' || (kind === 'event' && event !== 'weeklyRecurrence')) || fields.includes('bookingId')) return 'booking';
+  if (fields.includes('propertyId')) return 'property';
+  return triggers.length === 0 ? 'booking' : null;
+}
 
 export type AgentChipKind = AgentStepKind | 'agents';
 
@@ -123,11 +137,18 @@ export function filterFlows(flows: readonly AgentFlowSummary[], filters: FlowLis
 export type RunFilter = 'all' | 'you' | 'open' | 'closed';
 export const RUN_FILTERS: readonly RunFilter[] = ['all', 'you', 'open', 'closed'];
 
-export function matchesRunFilter(status: AgentRunStatus, filter: RunFilter): boolean {
+/** CasaZen often stops a job that nobody has taken yet: until then it waits for who manages the flow. */
+export function isLeftToYou({ status, assignee }: Pick<AgentRunSummary, 'status' | 'assignee'>, managesFlow: boolean): boolean {
+  return status === 'handedOver' && (assignee?.isMe ?? managesFlow);
+}
+
+export function matchesRunFilter(run: Pick<AgentRunSummary, 'status' | 'assignee'>, filter: RunFilter, managesFlow: boolean): boolean {
+  const { status } = run;
+  const leftToYou = isLeftToYou(run, managesFlow);
   if (filter === 'all') return true;
-  if (filter === 'you') return status === 'waitingPerson' || status === 'handedOver';
+  if (filter === 'you') return status === 'waitingPerson' || leftToYou;
   if (filter === 'open') return isOpenRun(status) && status !== 'waitingPerson';
-  return !isOpenRun(status) && status !== 'handedOver';
+  return !isOpenRun(status) && !leftToYou;
 }
 
 export function matchesRunText(run: { flowName: string; subject: { label: string } | null }, text: string): boolean {
@@ -187,6 +208,14 @@ export function isAnsweredInRun(question: Pick<AgentQuestion, 'input'>): boolean
   return question.input !== null && ANSWERED_IN_RUN.has(question.input.kind);
 }
 
+const WORDS_TO_SEND: ReadonlySet<string> = new Set(['guests.reply', 'guide.save_section', 'guide.section_filled', 'properties.update_description']);
+const SHORT_DETAIL = 160;
+
+/** Words that go to somebody, or too many to be read in a line of the list: the yes is given in the page of the job, where they are whole. */
+export function isReadInRun({ code, detail }: Pick<AgentQuestion, 'code' | 'detail'>): boolean {
+  return WORDS_TO_SEND.has(code) || (detail !== null && (detail.length > SHORT_DETAIL || detail.trim().includes('\n')));
+}
+
 export interface AttemptRow {
   key: number;
   who: string;
@@ -222,6 +251,11 @@ export function parseAmount(text: string): number | null {
 
 export function amountInput(value: number, locale: string): string {
   return new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 2 }).format(value);
+}
+
+/** The money as it is said after «Importo in»: «euro», «franchi svizzeri». */
+export function currencyName(currency: string, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'name', maximumFractionDigits: 0 }).formatToParts(2).find(({ type }) => type === 'currency')?.value ?? currency;
 }
 
 export function euros(value: number, currency: string, locale: string): string {

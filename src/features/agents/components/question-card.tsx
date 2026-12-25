@@ -5,14 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { cn } from '@/lib/utils';
 import { useAnswerAgentRun } from '@/queries/agents.queries';
-import { MAX_TEXT_ANSWER, amountInput, deadlineText, euros, isAnsweredInRun, needsPerson, orderedOptions, parseAmount, type AskingRun } from '../agents-model';
+import { MAX_TEXT_ANSWER, amountInput, currencyName, deadlineText, euros, isAnsweredInRun, isReadInRun, needsPerson, orderedOptions, parseAmount, type AskingRun } from '../agents-model';
 import { agentRunPath } from '../agents-paths';
 import { useAgentsBase } from '../use-agents-base';
 import { portalInputOf } from '../portals/portal-model';
 import { useOpenPortal } from '../portals/use-open-portal';
 import { TopicTile } from './agent-parts';
 import { LINK_BUTTON } from './agent-looks';
+import { REJECT_OPTION, RejectReason } from './reject-reason';
 import { useAgentText } from '../use-agent-text';
 import { ComputedPrices, PriceProposal } from '../results/price-proposal';
 
@@ -33,6 +35,7 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
   const answer = useAnswerAgentRun();
   const [otherAmount, setOtherAmount] = useState(false);
   const [amountClosed, setAmountClosed] = useState(false);
+  const [refusal, setRefusal] = useState<'closed' | 'open' | 'left'>('closed');
   const openPortal = useOpenPortal();
   const canSeePrices = useWorkspace().hasPermission('short-rent', 'property.write');
   const { question } = run;
@@ -44,21 +47,23 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
   // The access is given in its panel, and the job goes on by itself: «Entra» is never an answer.
   const options = orderedOptions(question.options).filter((option) => !portal || !option.primary || openPortal);
   const primary = question.options.find((option) => option.primary);
-  // Prices to look at and answers to write need the room of the page of the job.
-  const byPage = place === 'list' && isAnsweredInRun(question);
+  // Prices to look at, words to read and answers to write need the room of the page of the job.
+  const byPage = place === 'list' && (isAnsweredInRun(question) || isReadInRun(question));
   const byPanel = place === 'list' && needsPerson(question) && Boolean(onOpenPerson);
   const Title = place === 'list' ? 'h3' : 'h2';
 
-  function send(option: string, value?: number | string) {
+  const rejecting = canAnswer && refusal === 'open' ? question.options.find((option) => option.key === REJECT_OPTION) : undefined;
+
+  function send(option: string, value?: number | string, reason?: string) {
     // Not the callback of `mutate`: an answered question leaves the page before it would run, and the focus would be lost with it.
-    answer.mutateAsync({ id: run.id, answer: { waitId: question.id, option, ...(value === undefined ? {} : { value }) } }).then(() => {
+    answer.mutateAsync({ id: run.id, answer: { waitId: question.id, option, ...(value === undefined ? {} : { value }), ...(reason ? { reason } : {}) } }).then(() => {
       if (document.activeElement === null || document.activeElement === document.body) onAnswered?.();
     }, () => undefined);
   }
 
   const detail = place === 'run'
     ? [deadline && t('agents.question.answerBySentence', { deadline: say(deadline) }), question.detail].filter(Boolean).join(' ')
-    : null;
+    : question.detail;
 
   return (
     <article aria-labelledby={titleId} data-testid={`agent-question-${run.id}`} className="rounded-lg border bg-card px-5 py-4 max-md:p-3.5">
@@ -73,15 +78,15 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
           {place === 'list' ? (
             <p className="mt-0.5 text-sm text-(--stone-700) wrap-anywhere">
               <span className="max-md:hidden">{run.flowName} · </span>
-              {run.subject ? `${run.subject.label} · ` : null}
-              {deadline ? t('agents.question.answerBy', { deadline: say(deadline) }) : question.detail}
+              {[run.subject?.label, deadline && t('agents.question.answerBy', { deadline: say(deadline) })].filter(Boolean).join(' · ')}
             </p>
-          ) : detail ? <p className="mt-0.5 text-sm text-(--stone-700) wrap-anywhere">{detail}</p> : null}
-          {canAnswer && place === 'run' && amount && !otherAmount
+          ) : null}
+          {detail ? <p className={cn('mt-0.5 text-sm text-(--stone-700) wrap-anywhere', byPage ? 'line-clamp-3' : 'whitespace-pre-line')}>{detail}</p> : null}
+          {canAnswer && !rejecting && place === 'run' && amount && !otherAmount
             ? <button type="button" className={`${LINK_BUTTON} -mb-2`} autoFocus={amountClosed} onClick={() => setOtherAmount(true)} data-testid="agent-other-amount">{t('agents.question.otherAmount')}</button>
             : null}
         </div>
-        {!canAnswer ? null : byPanel ? (
+        {!canAnswer || rejecting ? null : byPanel ? (
           <Button type="button" className="min-h-11 max-md:w-full" aria-haspopup="dialog" onClick={() => onOpenPerson?.(run)} data-testid={`agent-question-open-${run.id}`}>
             {t('agents.question.see')}
           </Button>
@@ -98,8 +103,10 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
                 className="min-h-11 whitespace-normal"
                 disabled={answer.isPending}
                 aria-haspopup={portal && option.primary ? 'dialog' : undefined}
+                autoFocus={refusal === 'left' && option.key === REJECT_OPTION}
                 onClick={() => {
                   if (portal && option.primary) openPortal?.(portal.value.connectionId);
+                  else if (option.key === REJECT_OPTION) setRefusal('open');
                   else send(option.key, option.primary ? amount?.value : undefined);
                 }}
                 data-testid={`agent-answer-${option.key}`}
@@ -112,20 +119,22 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
       </div>
       {place === 'run' && question.input?.kind === 'calendarChange' && canSeePrices ? <div className="mt-4 border-t border-(--stone-100) pt-4"><PriceProposal request={question.input.value} /></div> : null}
       {place === 'run' && question.input?.kind === 'priceProposal' ? <div className="mt-4 border-t border-(--stone-100) pt-4"><ComputedPrices houses={question.input.value.houses} /></div> : null}
-      {canAnswer && place === 'run' && inWords && primary ? <WordsForm label={primary.label} busy={answer.isPending} onSend={(text) => send(primary.key, text)} /> : null}
-      {canAnswer && place === 'run' && amount && primary && otherAmount
-        ? <AmountForm initial={amount.value} busy={answer.isPending} onCancel={() => { setAmountClosed(true); setOtherAmount(false); }} onSend={(value) => send(primary.key, value)} />
+      {canAnswer && !rejecting && place === 'run' && inWords && primary ? <WordsForm label={primary.label} busy={answer.isPending} onSend={(text) => send(primary.key, text)} /> : null}
+      {canAnswer && !rejecting && place === 'run' && amount && primary && otherAmount
+        ? <AmountForm initial={amount.value} currency={amount.currency ?? 'EUR'} busy={answer.isPending} onCancel={() => { setAmountClosed(true); setOtherAmount(false); }} onSend={(value) => send(primary.key, value)} />
         : null}
+      {rejecting ? <RejectReason className="mt-4" label={rejecting.label} busy={answer.isPending} onBack={() => setRefusal('left')} onReject={(reason) => send(rejecting.key, undefined, reason)} /> : null}
     </article>
   );
 }
 
-function AmountForm({ initial, busy, onCancel, onSend }: { initial: number; busy: boolean; onCancel: () => void; onSend: (value: number) => void }) {
+function AmountForm({ initial, currency, busy, onCancel, onSend }: { initial: number; currency: string; busy: boolean; onCancel: () => void; onSend: (value: number) => void }) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const [text, setText] = useState(() => amountInput(initial, i18n.language));
   const [checked, setChecked] = useState(false);
-  const value = parseAmount(text);
+  const typed = parseAmount(text);
+  const value = typed === 0 ? null : typed;
   const problem = checked && value === null;
 
   function submit(event: FormEvent) {
@@ -136,12 +145,12 @@ function AmountForm({ initial, busy, onCancel, onSend }: { initial: number; busy
 
   return (
     <form onSubmit={submit} noValidate className="mt-3 border-t border-(--stone-100) pt-3">
-      <label htmlFor={id} className="text-sm font-semibold">{t('agents.question.amount')}</label>
+      <label htmlFor={id} className="text-sm font-semibold">{t('agents.question.amountIn', { currency: currencyName(currency, i18n.language) })}</label>
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <Input id={id} autoFocus inputMode="decimal" autoComplete="off" className="h-11 w-32 max-md:flex-1" value={text} onChange={(event) => setText(event.target.value)}
           aria-invalid={problem || undefined} aria-describedby={problem ? `${id}-problem` : undefined} />
         <Button type="submit" className="min-h-11" disabled={busy}>
-          {value === null ? t('agents.question.sendAmount') : t('agents.question.sendThisAmount', { amount: euros(value, 'EUR', i18n.language) })}
+          {value === null ? t('agents.question.sendAmount') : t('agents.question.sendThisAmount', { amount: euros(value, currency, i18n.language) })}
         </Button>
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onCancel}>{t('agents.cancel')}</Button>
       </div>

@@ -3,7 +3,8 @@ import type { Routine } from '@/types';
 import type {
   AgentAssistantLink, AgentFlowDetail, AgentFlowSummary, AgentMemoryItem, AgentOverview, AgentPortal, AgentRequestConfirm, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentTestResult, AgentWebhookTarget,
 } from '@/types/agents.types';
-import { ASSISTED_ID, CLEANING_ID, DEMO_SITES, demoAgents, demoFlow, demoPortal, type DemoAgents } from './agents-data';
+import { ASSISTED_ID, CLEANING_ID, DEMO_SITES, HOME, STAY, demoAgents, demoFlow, demoPortal, demoRunActions, type DemoAgents } from './agents-data';
+import { DEMO_TEMPLATES, demoTemplates } from './agents-templates';
 import { sampleVilla } from './scenario';
 
 /** The functions of the agents that have a screen. */
@@ -49,6 +50,7 @@ export function answerDemoAgents(request: DemoRequest, day: string): Answer | nu
     case 'flows': return flows(context);
     case 'runs': return runs(context);
     case 'requests': return requests(context);
+    case 'templates': return templates(context);
     case 'memory': return memory(context);
     case 'suggestions': return suggestions(context);
     case 'notices': return listOrAnswer(state, 'notices', rest[0]);
@@ -104,8 +106,8 @@ function assistantLink({ state, request }: Context): Answer {
 const summaryOf = ({ id, name, goal, status, autonomy, stepKinds, version, createdBy, owner, canEdit, trigger, stats, routineId, builtin, usesAi, updatedAt }: AgentFlowDetail): AgentFlowSummary =>
   ({ id, name, goal, status, autonomy, stepKinds, version, createdBy, owner, canEdit, trigger, stats, routineId, builtin, usesAi, updatedAt });
 
-const summaryOfRun = ({ id, flowId, flowName, subject, status, startedAt, endedAt, deadline, tokens, question }: AgentRunDetail): AgentRunSummary =>
-  ({ id, flowId, flowName, subject, status, startedAt, endedAt, deadline, tokens, question });
+const summaryOfRun = ({ id, flowId, flowName, subject, status, startedAt, endedAt, deadline, tokens, question, assignee }: AgentRunDetail): AgentRunSummary =>
+  ({ id, flowId, flowName, subject, status, startedAt, endedAt, deadline, tokens, question, assignee });
 
 const TRIAL: AgentTestResult = {
   cases: [
@@ -160,8 +162,8 @@ function flows({ state, day, request: { method, body }, rest: [id, action] }: Co
     }
     case 'run': {
       const run: AgentRunDetail = {
-        id: `demo-run-${state.runs.length + 1}`, flowId: id, flowName: flow.name, goal: flow.goal, subject: { type: 'property', id: sampleVilla.id, label: sampleVilla.name }, status: 'done', startedAt: `${day}T10:00:00Z`,
-        endedAt: `${day}T10:01:00Z`, deadline: null, tokens: 0, question: null, checks: [], version: flow.version,
+        id: `demo-run-${state.runs.length + 1}`, flowId: id, flowName: flow.name, goal: flow.goal, subject: body.subjectType === 'property' ? HOME : { ...STAY, id: text(body.subjectId) || STAY.id }, status: 'done', startedAt: `${day}T10:00:00Z`,
+        endedAt: `${day}T10:01:00Z`, deadline: `${addDays(day, 1)}T10:00:00Z`, tokens: 0, ...demoRunActions('done'), question: null, assignee: null, checks: [], version: flow.version,
         steps: flow.steps.map(({ kind, title, detail, agentName }, index) => ({ number: index + 1, kind, title, detail, actor: agentName, outcome: 'ok', at: `${day}T10:00:00Z`, proof: [] })),
       };
       state.runs = [run, ...state.runs];
@@ -207,10 +209,10 @@ function saveRoutine(state: DemoAgents, day: string, before: Routine, { eventCon
 
 const NEXT_STATUS = { answer: 'done', cancel: 'cancelled', 'take-over': 'handedOver', resume: 'running' } as const;
 
-function closeRun(state: DemoAgents, run: AgentRunDetail, status: AgentRunDetail['status'], title: string, day: string): AgentRunDetail {
+function closeRun(state: DemoAgents, run: AgentRunDetail, status: AgentRunDetail['status'], title: string, day: string, detail: string | null = null): AgentRunDetail {
   const next: AgentRunDetail = {
-    ...run, status, question: null, endedAt: status === 'done' || status === 'cancelled' ? `${day}T10:00:00Z` : null,
-    steps: [...run.steps, { number: run.steps.length + 1, kind: 'confirm', actor: 'Demo User', title, detail: null, outcome: 'ok', at: `${day}T10:00:00Z`, proof: [] }],
+    ...run, status, question: null, endedAt: status === 'done' || status === 'cancelled' ? `${day}T10:00:00Z` : null, assignee: status === 'handedOver' ? { name: 'Demo User', isMe: true } : null, ...demoRunActions(status),
+    steps: [...run.steps, { number: run.steps.length + 1, kind: 'confirm', actor: 'Demo User', title, detail, outcome: 'ok', at: `${day}T10:00:00Z`, proof: [] }],
   };
   state.runs = replace(state.runs, next);
   return next;
@@ -227,10 +229,12 @@ function runs({ state, day, request: { params, body }, rest: [id, action] }: Con
   const status = NEXT_STATUS[action as keyof typeof NEXT_STATUS];
   if (!status) return MISSING;
   const chosen = run.question?.options.find(({ key }) => key === body.option)?.label;
-  return ok(closeRun(state, run, status, action === 'answer' ? `Hai risposto: ${chosen ?? ''}` : action === 'cancel' ? 'Incarico annullato' : action === 'take-over' ? 'Ci pensi tu' : 'Riprendo il lavoro', day));
+  return ok(closeRun(state, run, status, action === 'answer' ? `Hai risposto: ${chosen ?? ''}` : action === 'cancel' ? 'Incarico annullato' : action === 'take-over' ? 'Ci pensi tu' : 'Riprendo il lavoro', day, action === 'answer' && body.option === 'reject' && body.reason ? `Che cosa non andava: ${text(body.reason)}` : null));
 }
 
-function newFlow(state: DemoAgents, day: string, words: string): AgentFlowDetail {
+function newFlow(state: DemoAgents, day: string, words: string, name?: string): AgentFlowDetail {
+  const ready = DEMO_TEMPLATES.find((template) => template.name === name);
+  if (ready) return demoFlow(day, { id: `demo-flow-new-${state.flows.length}`, name: ready.name, goal: ready.description, status: 'draft', trigger: ready.trigger, usesAi: ready.usesAi, steps: ready.steps });
   return demoFlow(day, {
     id: `demo-flow-new-${state.flows.length}`, name: 'Casa pronta per gli ospiti', goal: words, status: 'draft', trigger: { kind: 'event', label: "Alla partenza dell'ospite" },
     steps: [
@@ -253,7 +257,7 @@ function firstAnswer(state: DemoAgents, id: string, words: string, flowId: strin
   return {
     ...empty,
     question: {
-      text: 'Chi contatto per prima?', kind: 'choice', allowText: true,
+      id: `${id}-question`, text: 'Chi contatto per prima?', kind: 'choice', allowText: true,
       options: [{ key: 'anna', label: 'Anna (TEST), poi Marco (TEST)' }, { key: 'first', label: 'Chi risponde prima' }, { key: 'ask', label: 'Te lo chiedo ogni volta' }],
     },
   };
@@ -271,16 +275,41 @@ function proposal(state: DemoAgents, day: string, request: AgentRequestState): A
 }
 
 function confirm(state: DemoAgents, day: string, request: AgentRequestState, { choice, autonomy }: AgentRequestConfirm): AgentRequestState {
+  if (request.status === 'done') return request;
+  if (choice === 'cancel') return { ...request, status: 'done', question: null, result: null };
   if (choice === 'separate') return proposal(state, day, { ...request, match: null });
-  if (!request.test) return { ...request, status: 'ready', test: TRIAL };
+  // Only the cleanings have past stays to be tried on.
+  const untried = DEMO_TEMPLATES.some(({ key, name }) => name === request.proposal?.name && key !== 'cleanings-between-stays');
+  if (!request.test) return { ...request, status: 'ready', test: untried ? { cases: [], summary: { ok: 0, ask: 0, fail: 0 } } : TRIAL };
   const known = choice === 'modify' ? state.flows.find((flow) => flow.id === request.match?.flowId) : undefined;
   const flow: AgentFlowDetail = known
     ? withVersion({ ...known, autonomy: autonomy ?? known.autonomy }, lastVersion(known) + 1, request.match?.after ?? '', day)
-    : { ...newFlow(state, day, request.proposal?.goal ?? ''), autonomy: autonomy ?? 'withinLimits', status: autonomy === 'testOnly' ? 'testing' : 'active' };
+    : { ...newFlow(state, day, request.proposal?.goal ?? '', request.proposal?.name), autonomy: autonomy ?? 'withinLimits', status: autonomy === 'testOnly' ? 'testing' : 'active' };
   state.flows = replace(state.flows, flow);
   return {
     ...request, status: 'done', messages: [...request.messages, { from: 'casazen', text: 'Parte alla prossima partenza.' }], result: { kind: 'flow', flowId: flow.id, label: `«${flow.name}» è attivo` },
   };
+}
+
+function templates({ state, day, request: { method }, rest: [key] }: Context): Answer {
+  if (!key && method === 'get') return ok(demoTemplates());
+  const template = DEMO_TEMPLATES.find((candidate) => candidate.key === key);
+  if (!template) return { status: 404, data: { code: 'agent_template_not_found', message: '' } };
+  const flow = newFlow(state, day, template.description, template.name);
+  const same = state.flows.some(({ name, status }) => name === template.name && status === 'active');
+  const request: AgentRequestState = {
+    id: `demo-request-${Object.keys(state.requests).length + 1}`, status: 'proposal', question: null, match: null, gap: null, test: null, result: null,
+    messages: [
+      { from: 'you', text: `Usa il flusso pronto «${template.name}»` }, { from: 'casazen', text: template.description },
+      ...(same ? [{ from: 'casazen' as const, text: `Hai già «${template.name}», acceso, che fa lo stesso lavoro nello stesso momento. Se attivi anche questo il lavoro si fa due volte: prima metti in pausa quello.` }] : []),
+    ],
+    proposal: {
+      name: flow.name, goal: flow.goal, definition: flow.definition, steps: flow.steps.map(({ kind, title, detail }) => ({ kind, title, detail })),
+      facts: [{ label: 'Case', value: 'Tutte' }, ...(flow.trigger ? [{ label: 'Quando parte', value: flow.trigger.label }] : [])],
+    },
+  };
+  state.requests[request.id] = request;
+  return ok(request);
 }
 
 function requests({ state, day, request: { method, body }, rest: [id, action] }: Context): Answer {
@@ -292,11 +321,8 @@ function requests({ state, day, request: { method, body }, rest: [id, action] }:
   const request = state.requests[id];
   if (!request) return MISSING;
   if (method === 'get') return ok(request);
-  if (action === 'confirm') {
-    if (body.choice !== 'cancel') return save(confirm(state, day, request, body as unknown as AgentRequestConfirm));
-    delete state.requests[id];
-    return DONE;
-  }
+  if (action === 'confirm') return save(confirm(state, day, request, body as unknown as AgentRequestConfirm));
+  if (body.questionId !== request.question?.id) return { status: 409, data: { code: 'agent_request_question_changed', message: '' } };
   return save(proposal(state, day, request));
 }
 

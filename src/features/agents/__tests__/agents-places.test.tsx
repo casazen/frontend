@@ -42,7 +42,7 @@ const api = vi.mocked(agentsApi, { deep: true });
 const booking = { id: 'booking-1', propertyId: 'property-1' } as Booking;
 const cleaning = { id: 'request-1', bookingId: 'booking-1', createdByCleaningRoutine: true } as ServiceRequest;
 const [title, detail] = ['Offerta di 95 € a Ospite di prova', 'Una notte in più · Casa Navigli (TEST)'];
-const approval = { id: 'approval-1', itemType: 'AgentAction', itemId: PRICE_RUN.question.id, contentText: `${title}\n\n${detail}`, status: 'Pending', expiresAt: '2026-12-27T10:00:00Z', createdAt: '2026-12-26T08:00:00Z' } as unknown as ApprovalQueueItem;
+const approval = { id: 'approval-1', itemType: 'AgentAction', itemId: PRICE_RUN.question.id, contentText: `${title}\n\n${detail}`, source: 'flow', status: 'Pending', expiresAt: '2026-12-27T10:00:00Z', createdAt: '2026-12-26T08:00:00Z' } as unknown as ApprovalQueueItem;
 
 const EVERYTHING: readonly string[] = SHORT_RENT_ROLE_PERMISSIONS.property_owner;
 const ONLY_READS = EVERYTHING.filter((permission) => permission !== 'agents.write');
@@ -195,6 +195,27 @@ describe('in «Da approvare», in the messages and in the search', () => {
     expect(onApprove).toHaveBeenCalledWith(approval);
     expect(onReject).toHaveBeenCalledWith(approval);
     expect(screen.queryByRole('button', { name: /Modifica/ })).toBeNull();
+  });
+
+  it('a request whose terms changed after the yes is approved again, not tried again', () => {
+    show(<AgentApproval item={approval} failure="outside.changed" busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />);
+    expect(screen.getByTestId('approval-item-failure')).toHaveTextContent('Le condizioni sono cambiate: controlla e approva di nuovo.');
+    expect(screen.getByRole('button', { name: 'Approva' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Riprova' })).toBeNull();
+  });
+
+  it('any other yes that did not work is tried again', () => {
+    show(<AgentApproval item={approval} failure="tool.unavailable" busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />);
+    expect(screen.getByTestId('approval-item-failure')).toHaveTextContent('Il servizio non risponde. Riprova tra poco.');
+    expect(screen.getByRole('button', { name: 'Riprova' })).toBeVisible();
+  });
+
+  it('the request of a connected assistant is told apart from the step of a flow', () => {
+    const request = { ...approval, itemId: 'request-1', source: 'assistant' as const, contentText: 'Chiedi a un fornitore\nFornitore: Marco (TEST)' };
+    show(<AgentApproval item={request} failure="tool.out_of_scope" busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />);
+    expect(screen.getByTestId('approval-item-flow')).toHaveTextContent(/^Richiesta di un assistente · Scade/);
+    expect(screen.getByTestId('approval-item-failure')).toHaveTextContent('Non puoi farlo su questa casa.');
+    expect(screen.getByTestId('approval-item')).not.toHaveTextContent(/flusso/);
   });
 
   it('a person can answer from here on instead of the agent, while the job is open', async () => {

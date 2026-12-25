@@ -30,8 +30,8 @@ describe('agentsApi', () => {
       ['/agents/flows/flow-1/pause'],
       ['/agents/flows/flow-1/restore', { version: 3 }],
       ['/agents/flows/flow-1/duplicate'],
-      ['/agents/flows/flow-1/test', {}],
-      ['/agents/flows/flow-1/test', { subjectId: 'booking-1' }],
+      ['/agents/flows/flow-1/test', {}, { timeout: 120_000 }],
+      ['/agents/flows/flow-1/test', { subjectId: 'booking-1' }, { timeout: 120_000 }],
       ['/agents/flows/flow-1/run', { subjectType: 'booking', subjectId: 'booking-1' }],
     ]);
     void agentsApi.flows.update('flow-1', { autonomy: 'ask' });
@@ -53,8 +53,20 @@ describe('agentsApi', () => {
     ]);
   });
 
+  it('sends why it was a no', () => {
+    void agentsApi.runs.answer('run-1', { waitId: 'wait-1', option: 'reject', reason: 'Troppo caro' });
+    expect(client.post).toHaveBeenCalledWith('/agents/runs/run-1/answer', { waitId: 'wait-1', option: 'reject', reason: 'Troppo caro' });
+  });
+
+  it('asks for the ready flows in the language of the page, and starts one without a body', () => {
+    void agentsApi.templates.list('it');
+    void agentsApi.templates.start('istat-month', 'en');
+    expect(client.get).toHaveBeenCalledWith('/agents/templates', undefined, { headers: { 'Accept-Language': 'it' } });
+    expect(client.post).toHaveBeenCalledWith('/agents/templates/istat-month', undefined, { headers: { 'Accept-Language': 'en' } });
+  });
+
   it('knows the addresses of what the next screens need', () => {
-    void agentsApi.requests.answer('req-1', 'Marco');
+    void agentsApi.requests.answer('req-1', 'Marco', 'question-1');
     void agentsApi.memory.confirm('mem-1');
     void agentsApi.memory.reject('mem-1');
     void agentsApi.suggestions.accept('sug-1');
@@ -71,7 +83,7 @@ describe('agentsApi', () => {
     void agentsApi.portals.consentSpid('portal-1', consent);
     void agentsApi.portals.revoke('portal-1');
     expect(client.post.mock.calls).toEqual([
-      ['/agents/requests/req-1/answers', { answer: 'Marco' }, { timeout: 120_000 }],
+      ['/agents/requests/req-1/answers', { answer: 'Marco', questionId: 'question-1' }, { timeout: 120_000 }],
       ['/agents/memory/mem-1/confirm'],
       ['/agents/memory/mem-1/reject'],
       ['/agents/suggestions/sug-1/accept', undefined, { timeout: 120_000 }],
@@ -96,12 +108,12 @@ describe('agentsApi', () => {
     void agentsApi.requests.get('req-1');
     void agentsApi.requests.create({ text: 'Fai trovare sempre pronta la casa agli ospiti' });
     void agentsApi.requests.confirm('req-1', { choice: 'create' });
-    void agentsApi.requests.sendFile('req-1', file);
-    expect(client.get).toHaveBeenCalledWith('/agents/requests/req-1');
+    void agentsApi.requests.sendFile('req-1', file, 'question-1');
+    expect(client.get).toHaveBeenCalledWith('/agents/requests/req-1', undefined, { timeout: 120_000 });
     expect(client.post).toHaveBeenCalledWith('/agents/requests', { text: 'Fai trovare sempre pronta la casa agli ospiti' }, { timeout: 120_000 });
     expect(client.post).toHaveBeenCalledWith('/agents/requests/req-1/confirm', { choice: 'create' }, { timeout: 120_000 });
     const [address, body] = client.post.mock.calls.at(-1)!;
-    expect([address, (body as FormData).get('file')]).toEqual(['/agents/requests/req-1/files', file]);
+    expect([address, (body as FormData).get('file'), (body as FormData).get('questionId')]).toEqual(['/agents/requests/req-1/files', file, 'question-1']);
   });
 
   it('reads the address of a webhook, asks for a new key and takes it back', () => {

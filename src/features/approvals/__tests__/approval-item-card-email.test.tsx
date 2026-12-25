@@ -44,6 +44,21 @@ beforeEach(async () => {
   await i18n.changeLanguage('it');
 });
 
+describe('a yes that did not work', () => {
+  const failed = (originActionError: string): ApprovalQueueItem => ({ ...campaign('Offerta\n\nTesto di prova.'), itemType: 'AgentAction', originActionStatus: 'Failed', originActionError });
+
+  it('is approved again when the terms changed, and tried again otherwise', () => {
+    const { unmount } = view(failed('outside.changed'));
+    expect(screen.getByTestId('approval-item-failure')).toHaveTextContent('Le condizioni sono cambiate: controlla e approva di nuovo.');
+    expect(screen.getByTestId('approval-item-failure')).not.toHaveTextContent('Puoi riprovare');
+    expect(screen.getByRole('button', { name: 'Approva' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Riprova' })).toBeNull();
+    unmount();
+    view(failed('tool.busy'));
+    expect(screen.getByRole('button', { name: 'Riprova' })).toBeVisible();
+  });
+});
+
 describe('campaign e-mail in the approval queue', () => {
   it('shows an HTML campaign as the guest sees it, in a frame without scripts, instead of raw tags', () => {
     view(campaign('Vendemmia a Villa Sofia\n\n<h1>La vendemmia ti aspetta</h1><p>Tre notti tra i filari.</p>'));

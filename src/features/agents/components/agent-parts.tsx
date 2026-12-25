@@ -3,8 +3,8 @@ import { Check, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { cn } from '@/lib/utils';
-import type { AgentFlowStatus, AgentFlowSummary, AgentRunStatus } from '@/types/agents.types';
-import { FLOW_STATUS_TONE, RUN_STATUS_TONE, flowChips, type AgentChipKind } from '../agents-model';
+import type { AgentFlowStatus, AgentFlowSummary, AgentRunSummary } from '@/types/agents.types';
+import { FLOW_STATUS_TONE, RUN_STATUS_TONE, flowChips, isLeftToYou, type AgentChipKind } from '../agents-model';
 import { AGENT_PILL_CLASS, kindLook, topicLook } from './agent-looks';
 
 export function KindChip({ kind, count = 1, label, className }: { kind: AgentChipKind; count?: number; label?: string; className?: string }) {
@@ -32,9 +32,11 @@ export function FlowStatusPill({ status, className }: { status: AgentFlowStatus;
 }
 
 /** A routine has no goal to reach: when it is over it was simply done. */
-export function RunStatusPill({ status, routine = false, className }: { status: AgentRunStatus; routine?: boolean; className?: string }) {
+export function RunStatusPill({ run, managesFlow, routine = false, className }: { run: Pick<AgentRunSummary, 'status' | 'assignee'>; managesFlow: boolean; routine?: boolean; className?: string }) {
   const { t } = useTranslation();
-  return <StatusPill tone={RUN_STATUS_TONE[status]} className={cn(AGENT_PILL_CLASS, className)}>{t(routine && status === 'done' ? 'agents.runStatus.routineDone' : `agents.runStatus.${status}`)}</StatusPill>;
+  const { status } = run;
+  const label = routine && status === 'done' ? 'routineDone' : status === 'handedOver' && !isLeftToYou(run, managesFlow) ? 'handedOverOthers' : status;
+  return <StatusPill tone={RUN_STATUS_TONE[status]} className={cn(AGENT_PILL_CLASS, className)}>{t(`agents.runStatus.${label}`)}</StatusPill>;
 }
 
 export function AgentCard({ title, titleId, action, className, children, testId }: {

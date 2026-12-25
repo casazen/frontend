@@ -84,7 +84,9 @@ const close = vi.fn();
 const build = (request: AgentBuilderRequest = { intent: 'new' }) => show(<BuilderPanel request={request} onClose={close} />);
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const next = () => fireEvent.click(screen.getByTestId('agent-builder-continue'));
-const failure = () => new AxiosError('', undefined, undefined, undefined, { status: 503, data: { code: 'x', message: '' }, statusText: '', headers: {}, config: {} as never });
+const refusal = (status: number, data: Record<string, unknown>) => new AxiosError('', undefined, undefined, undefined, { status, data, statusText: '', headers: {}, config: {} as never });
+const failure = () => refusal(503, { code: 'x', message: '' });
+const lost = () => new AxiosError('Network Error', AxiosError.ERR_NETWORK);
 
 async function begin(state: AgentRequestState, words = CLEANING_WORDS) {
   api.requests.create.mockResolvedValue(state);
@@ -130,7 +132,7 @@ describe('«Affida un lavoro»', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Anna, poi Marco' }));
     next();
     expect(await screen.findByText('Avviso di ritardo')).toBeVisible();
-    expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'anna');
+    expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'anna', 'question-who');
     expect(screen.getByRole('heading', { name: 'Pulizie tra i soggiorni' })).toBeVisible();
 
     api.requests.confirm.mockResolvedValue(TRIED);
@@ -168,11 +170,11 @@ describe('«Affida un lavoro»', () => {
     cleanup();
 
     useBuilderStore.getState().patch('org-1:me:new', { state: ASKS_WHO });
-    api.requests.confirm.mockResolvedValue(ASKS_WHO);
+    api.requests.confirm.mockResolvedValue({ ...ASKS_WHO, status: 'done', question: null });
     build();
     press('Annulla');
+    await waitFor(() => expect(close).toHaveBeenCalled());
     expect(api.requests.confirm).toHaveBeenLastCalledWith(REQUEST_ID, { choice: 'cancel' });
-    expect(close).toHaveBeenCalled();
     cleanup();
     build();
     expect(screen.getByText('Scrivi con parole tue')).toBeVisible();
@@ -183,7 +185,7 @@ describe('«Affida un lavoro»', () => {
     await begin(ASKS_WHO, 'Parole riservate');
     await screen.findByRole('radiogroup');
     expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toContain('Parole riservate');
-    expect(Object.values({ ...sessionStorage })).toEqual([REQUEST_ID]);
+    expect(Object.values({ ...sessionStorage })).toEqual([`create:${REQUEST_ID}`]);
   });
 
   it('says it when CasaZen does not answer, and keeps the words', async () => {
@@ -203,22 +205,22 @@ describe('«Affida un lavoro»', () => {
     ['date', 'Data', '2027-01-15', '2027-01-15'],
     ['property', 'Casa', 'property-1', 'property-1'],
   ])('asks for a %s with its own field', async (kind, label, typed, sent) => {
-    await begin({ ...ASKS_WHO, question: { text: 'Mi serve una cosa', kind, options: [], allowText: false } });
+    await begin({ ...ASKS_WHO, question: { id: 'question-field', text: 'Mi serve una cosa', kind, options: [], allowText: false } });
     const field = await screen.findByLabelText(label);
     expect(screen.getByTestId('agent-builder-continue')).toBeDisabled();
     fireEvent.change(field, { target: { value: typed } });
     api.requests.answer.mockResolvedValue(PROPOSES_CLEANING);
     next();
-    await waitFor(() => expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, sent));
+    await waitFor(() => expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, sent, 'question-field'));
   });
 
   it('takes a file', async () => {
-    await begin({ ...ASKS_WHO, question: { text: 'Mandami il listino', kind: 'file', options: [], allowText: false } });
+    await begin({ ...ASKS_WHO, question: { id: 'question-file', text: 'Mandami il listino', kind: 'file', options: [], allowText: false } });
     await screen.findByText('Trascina qui il file');
     const file = new File(['TEST'], 'listino-test.pdf', { type: 'application/pdf' });
     api.requests.sendFile.mockResolvedValue(PROPOSES_CLEANING);
     fireEvent.change(document.querySelector('input[type=file]')!, { target: { files: [file] } });
-    await waitFor(() => expect(api.requests.sendFile).toHaveBeenCalledWith(REQUEST_ID, file));
+    await waitFor(() => expect(api.requests.sendFile).toHaveBeenCalledWith(REQUEST_ID, file, 'question-file'));
   });
 
   it('shows before and after when a flow already does it, and changes it only after the trial', async () => {
@@ -246,7 +248,7 @@ describe('«Affida un lavoro»', () => {
     expect(await screen.findByText('Non posso aprire la serratura')).toBeVisible();
     api.requests.answer.mockResolvedValue(PROPOSES_CLEANING);
     press('Manda il codice a mano');
-    await waitFor(() => expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'Manda il codice a mano'));
+    await waitFor(() => expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'Manda il codice a mano', undefined));
   });
 
   it('asks who answers when two flows would act on the same case', async () => {
@@ -255,7 +257,177 @@ describe('«Affida un lavoro»', () => {
     api.requests.answer.mockResolvedValue(PROPOSES_CLEANING);
     fireEvent.click(screen.getByRole('radio', { name: /Una notte in più/ }));
     press('Conferma');
-    await waitFor(() => expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'old'));
+    await waitFor(() => expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'old', 'question-evening'));
+  });
+});
+
+describe('an answer that got lost on the way', () => {
+  const YES_NO = [{ key: 'yes', label: 'Sì' }, { key: 'no', label: 'No' }];
+  const asks = (id: string, text: string, said: AgentRequestState['messages'] = []): AgentRequestState => ({
+    ...ASKS_WHO, messages: [...ASKS_WHO.messages, ...said], question: { id, text, kind: 'choice', allowText: false, options: YES_NO },
+  });
+  const FIRST = asks('question-booking', 'Creo la prenotazione da 300 €?');
+  const SECOND = asks('question-message', "Mando il messaggio all'ospite?", [{ from: 'casazen', text: 'Creo la prenotazione da 300 €?' }, { from: 'you', text: 'Sì' }]);
+  const sayYes = () => {
+    fireEvent.click(screen.getByRole('radio', { name: 'Sì' }));
+    next();
+  };
+
+  it('is looked up before another yes can be given, and the next question starts with nothing chosen', async () => {
+    await begin(FIRST);
+    await screen.findByRole('radiogroup', { name: 'Creo la prenotazione da 300 €?' });
+    let tell!: (state: AgentRequestState) => void;
+    api.requests.get.mockReturnValue(new Promise((resolve) => { tell = resolve; }));
+    api.requests.answer.mockRejectedValue(lost());
+    sayYes();
+    await waitFor(() => expect(api.requests.get).toHaveBeenCalledWith(REQUEST_ID));
+    expect(screen.getByRole('radio', { name: 'Sì' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Annulla' })).toBeDisabled();
+    next();
+    expect(api.requests.answer).toHaveBeenCalledTimes(1);
+    await act(async () => tell(SECOND));
+    expect(await screen.findByRole('radiogroup', { name: "Mando il messaggio all'ospite?" })).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Sì' })).not.toBeChecked();
+    expect(screen.getByTestId('agent-builder-continue')).toBeDisabled();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(api.requests.answer).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be sent again when the server never had it', async () => {
+    await begin(FIRST);
+    await screen.findByRole('radiogroup');
+    api.requests.get.mockResolvedValue(FIRST);
+    api.requests.answer.mockRejectedValueOnce(lost()).mockResolvedValue(PROPOSES_CLEANING);
+    sayYes();
+    expect(await screen.findByRole('alert')).toBeVisible();
+    await waitFor(() => expect(screen.getByTestId('agent-builder-continue')).toBeEnabled());
+    next();
+    expect(await screen.findByText('Avviso di ritardo')).toBeVisible();
+    expect(api.requests.answer.mock.calls).toEqual([[REQUEST_ID, 'yes', 'question-booking'], [REQUEST_ID, 'yes', 'question-booking']]);
+  });
+
+  it('shows the question of now, and says that it changed, when the answer was for another one', async () => {
+    await begin(FIRST);
+    await screen.findByRole('radiogroup');
+    api.requests.answer.mockRejectedValue(refusal(409, { code: 'agent_request_question_changed' }));
+    api.requests.get.mockResolvedValue(SECOND);
+    sayYes();
+    expect(await screen.findByRole('radiogroup', { name: "Mando il messaggio all'ospite?" })).toBeVisible();
+    expect(screen.getByTestId('agent-builder-changed')).toHaveTextContent('La domanda è cambiata. Rispondi a questa.');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await expectNoAxeViolations(screen.getByTestId('agent-builder'));
+    api.requests.answer.mockResolvedValue(PROPOSES_CLEANING);
+    sayYes();
+    expect(await screen.findByText('Avviso di ritardo')).toBeVisible();
+    expect(api.requests.answer).toHaveBeenLastCalledWith(REQUEST_ID, 'yes', 'question-message');
+    expect(screen.queryByTestId('agent-builder-changed')).toBeNull();
+  });
+
+  it('shows that the flow is on when only the answer of «Attiva» was lost', async () => {
+    await begin(TRIED);
+    await screen.findByText('Vedi i 10 casi');
+    next();
+    api.requests.confirm.mockRejectedValue(lost());
+    api.requests.get.mockResolvedValue(ACTIVATED);
+    fireEvent.click(await screen.findByTestId('agent-builder-activate'));
+    expect(await screen.findByText('«Pulizie tra i soggiorni» è attivo')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('asks the server first when even the look up failed: a second «Prova» never turns the flow on', async () => {
+    await begin(PROPOSES_CLEANING);
+    await screen.findByText('Avviso di ritardo');
+    api.requests.confirm.mockRejectedValue(lost());
+    api.requests.get.mockRejectedValueOnce(lost()).mockResolvedValue(TRIED);
+    press('Prova');
+    expect(await screen.findByRole('alert')).toBeVisible();
+    await waitFor(() => expect(screen.getByTestId('agent-builder-try')).toBeEnabled());
+    press('Prova');
+    expect(await screen.findByText('Vedi i 10 casi')).toBeVisible();
+    expect(api.requests.confirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('«Annulla»', () => {
+  it('waits while an answer is on its way', async () => {
+    await begin(ASKS_WHO);
+    await screen.findByRole('radiogroup');
+    api.requests.answer.mockReturnValue(new Promise(() => undefined));
+    fireEvent.click(screen.getByRole('radio', { name: 'Anna, poi Marco' }));
+    next();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Annulla' })).toBeDisabled());
+    expect(api.requests.confirm).not.toHaveBeenCalled();
+  });
+
+  it('waits while the first words are on their way', async () => {
+    api.requests.create.mockReturnValue(new Promise(() => undefined));
+    build();
+    press('Scrivi con parole tue');
+    fireEvent.change(screen.getByLabelText('Che lavoro vuoi affidare?'), { target: { value: CLEANING_WORDS } });
+    next();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Annulla' })).toBeDisabled());
+  });
+
+  it('says that it did not work, and the panel stays', async () => {
+    await begin(ASKS_WHO);
+    await screen.findByRole('radiogroup');
+    api.requests.confirm.mockRejectedValue(refusal(409, { code: 'agent_request_busy', detail: 'Sto ancora lavorando alla tua richiesta. Aspetta qualche secondo.' }));
+    api.requests.get.mockResolvedValue(ASKS_WHO);
+    press('Annulla');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('La richiesta non è annullata.');
+    expect(alert).toHaveTextContent('Sto ancora lavorando alla tua richiesta. Aspetta qualche secondo.');
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.getByRole('radiogroup')).toBeVisible();
+  });
+
+  it('shows what was already done instead of closing on it', async () => {
+    await begin(ASKS_WHO);
+    await screen.findByRole('radiogroup');
+    api.requests.confirm.mockResolvedValue(ACTIVATED);
+    press('Annulla');
+    expect(await screen.findByText('«Pulizie tra i soggiorni» è attivo')).toBeVisible();
+    expect(close).not.toHaveBeenCalled();
+  });
+});
+
+describe('a change to a flow CasaZen found', () => {
+  it('does not ask for its freedom again after the page is reloaded', async () => {
+    await begin(MATCHES, 'La domenica chiama prima Marco');
+    api.requests.confirm.mockResolvedValue(TRIED);
+    fireEvent.click(await screen.findByTestId('agent-builder-modify'));
+    await screen.findByText('Vedi i 10 casi');
+    cleanup();
+    useBuilderStore.setState({ conversations: {} });
+
+    api.requests.get.mockResolvedValue({ ...TRIED, match: null });
+    build();
+    await screen.findByText('Vedi i 10 casi');
+    api.requests.confirm.mockResolvedValue(ACTIVATED);
+    press('Attiva');
+    expect(await screen.findByText('«Pulizie tra i soggiorni» è attivo')).toBeVisible();
+    expect(api.requests.confirm).toHaveBeenLastCalledWith(REQUEST_ID, { choice: 'modify' });
+  });
+});
+
+describe('a flow with no past case to try on', () => {
+  it('starts from «Chiede sempre a te» and says why', async () => {
+    await begin({ ...TRIED, test: { cases: [], summary: { ok: 0, ask: 0, fail: 0 } } });
+    expect(await screen.findByText('Non ci sono ancora casi su cui provare.')).toBeVisible();
+    next();
+    expect(await screen.findByRole('radio', { name: /Chiede sempre a te/ })).toBeChecked();
+    expect(screen.getByText('Non ho ancora casi veri su cui provarlo, quindi parti da «Chiede sempre a te». Puoi cambiare quando vuoi.')).toBeVisible();
+    api.requests.confirm.mockResolvedValue(ACTIVATED);
+    fireEvent.click(screen.getByTestId('agent-builder-activate'));
+    await waitFor(() => expect(api.requests.confirm).toHaveBeenLastCalledWith(REQUEST_ID, { choice: 'create', autonomy: 'ask' }));
+  });
+
+  it('keeps the freedom of the general rules when the trial had cases', async () => {
+    await begin(TRIED);
+    await screen.findByText('Vedi i 10 casi');
+    next();
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Da solo entro i limiti/ })).toBeChecked());
+    expect(screen.queryByText(/Non ho ancora casi veri/)).toBeNull();
   });
 });
 
@@ -285,6 +457,10 @@ describe('the memory', () => {
     expect(await screen.findByTestId('agent-memory-memory-sofa')).toHaveTextContent('Casa Trastevere (TEST) · detto da te il 10 dicembre');
     expect(screen.getByTestId('agent-memory-memory-linen')).toHaveTextContent('detto da Anna (TEST)');
     expect(within(screen.getByTestId('agent-memory-memory-cot')).getByRole('button', { name: 'Usa in un flusso' })).toBeVisible();
+    const buttonsOf = (id: string) => within(screen.getByTestId(`agent-memory-${id}`)).getAllByRole('button').map(({ textContent }) => textContent);
+    expect(buttonsOf('memory-sofa')).toEqual(['Modifica', 'Elimina']);
+    expect(buttonsOf('memory-cot')).toEqual(['Usa in un flusso', 'Elimina']);
+    expect(buttonsOf('memory-receipt')).toEqual(['Elimina']);
     fireEvent.click(screen.getByTestId('agent-memory-filter-supplier'));
     expect(screen.queryByTestId('agent-memory-memory-sofa')).toBeNull();
     press('Elimina «Anna accetta la domenica solo dopo le 11»');
@@ -292,6 +468,20 @@ describe('the memory', () => {
     expect(api.memory.remove).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Elimina' }));
     await waitFor(() => expect(api.memory.remove).toHaveBeenCalledWith('memory-anna'));
+  });
+
+  it.each([['2027-01-15', '2027-01-15T22:59:00.000Z'], ['2027-07-15', '2027-07-15T21:59:00.000Z']])('holds until the end of %s in Rome, and shows that same day', async (day, end) => {
+    api.memory.list.mockResolvedValue([{ ...MEMORY[2], expiresAt: '2026-12-31T22:59:00Z' }]);
+    api.memory.update.mockResolvedValue(MEMORY[2]);
+    show(<MemoryTab adding={false} onAddingChange={vi.fn()} />);
+    const row = await screen.findByTestId('agent-memory-memory-sofa');
+    expect(row).toHaveTextContent('vale fino al 31 dicembre');
+    fireEvent.click(within(row).getByRole('button', { name: /^Modifica/ }));
+    const until = await screen.findByLabelText(/^Vale fino al/);
+    expect(until).toHaveValue('2026-12-31');
+    fireEvent.change(until, { target: { value: day } });
+    fireEvent.click(screen.getByTestId('agent-memory-save'));
+    await waitFor(() => expect(api.memory.update).toHaveBeenCalledWith('memory-sofa', expect.objectContaining({ expiresAt: end })));
   });
 
   it('writes a new one about a home', async () => {
@@ -315,6 +505,7 @@ describe('the suggestions', () => {
     await waitFor(() => expect(api.suggestions.dismiss).toHaveBeenCalledWith('suggestion-dismissed', false));
     fireEvent.click(within(screen.getByTestId('agent-suggestion-suggestion-late')).getByRole('button', { name: 'Non ora' }));
     await waitFor(() => expect(api.suggestions.snooze).toHaveBeenCalledWith('suggestion-late'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledExactlyOnceWith('Va bene. Te lo riproponiamo tra 30 giorni.'));
     await expectNoAxeViolations(screen.getByTestId('agent-suggestions'));
   });
 
@@ -401,7 +592,7 @@ describe('a colleague who asks to change a flow', () => {
     fireEvent.click(within(panel).getByRole('radio', { name: 'Sì, preparala' }));
     next();
     expect(await screen.findByText('Avviso di ritardo')).toBeVisible();
-    expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'yes');
+    expect(api.requests.answer).toHaveBeenCalledWith(REQUEST_ID, 'yes', 'question-colleague');
     press('Prova');
     await waitFor(() => expect(api.requests.confirm).toHaveBeenCalledWith(REQUEST_ID, { choice: 'modify' }));
   });
