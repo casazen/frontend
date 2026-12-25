@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useAcceptAgentImprovement, useDismissAgentImprovement } from '@/queries/agents.queries';
 import type { AgentImprovement, AgentImprovementScore } from '@/types/agents.types';
+import { tokenCount } from '../agents-model';
 import { agentFlowPath } from '../agents-paths';
 import { BeforeAfter, OutcomeRow } from '../builder/builder-parts';
 import { LINK_BUTTON } from '../components/agent-looks';
@@ -31,15 +32,16 @@ function Proposal({ improvement, accept, onAccepted, onClose }: {
   onAccepted: (version: number) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { canWrite } = useAgentsOn();
   const dismiss = useDismissAgentImprovement();
   const [open, setOpen] = useState(false);
-  const { id, before, after, cases, changes } = improvement;
+  const { id, before, after, cases, changes, saving } = improvement;
   const canDecide = canWrite && improvement.canDecide;
   const busy = accept.isPending || dismiss.isPending;
   const version = (number: number) => t('agents.versions.number', { number });
   const score = ({ right, total }: AgentImprovementScore) => t('agents.improvement.right', { count: right, total });
+  const tokens = (count: number) => t('agents.improvement.tokens', { count, value: tokenCount(count, i18n.language) });
   // The flow changed in the meantime, or somebody else already answered: there is nothing left to decide here.
   const over = (error: unknown) => { if (getHttpStatus(error) === 409 || getHttpStatus(error) === 404) onClose(); };
 
@@ -57,7 +59,7 @@ function Proposal({ improvement, accept, onAccepted, onClose }: {
       ) : <Button type="button" onClick={onClose}>{t('agents.understood')}</Button>}
     >
       <CasaZenSays>{improvement.text}</CasaZenSays>
-      <BeforeAfter labels={{ before: version(before.version), after: version(after.version) }} before={score(before)} after={score(after)} />
+      <BeforeAfter labels={{ before: version(before.version), after: version(after.version) }} before={saving ? tokens(saving.before) : score(before)} after={saving ? tokens(saving.after) : score(after)} />
       {cases.length + changes.length > 0 ? (
         <button type="button" className={LINK_BUTTON} aria-expanded={open} onClick={() => setOpen(!open)} data-testid="agent-improvement-cases">
           {t(open ? 'agents.builder.hideCases' : 'agents.improvement.seeCases')}

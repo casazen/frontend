@@ -130,6 +130,12 @@ export const IMPROVEMENT: AgentImprovement = {
   ],
   canDecide: true, createdAt: '2026-12-26T02:00:00Z',
 };
+export const LESS_AI: AgentImprovement = {
+  ...IMPROVEMENT, id: 'improvement-less-ai', title: 'Pulizie: stesso lavoro, meno AI',
+  text: "In 10 casi ho fatto sempre le stesse azioni. Quando un caso è uguale ai precedenti posso farle senza chiedere all'AI: sarebbe bastato in 8 casi su 10.",
+  changes: [{ title: 'Chi fa il lavoro: Pulizie', before: "L'AI, in ogni caso", after: "CasaZen nei casi uguali ai precedenti, l'AI negli altri" }],
+  saving: { before: 7000, after: 1400, recognized: 8, cases: 10 },
+};
 export const NEW_VERSION: AgentNotice = {
   ...UPDATED, id: 'notice-available', status: 'available', text: 'La versione nuova può fare di più: la accendi tu.', items: [{ title: 'Può scrivere anche al fornitore di riserva', detail: 'Prima chiedeva a te' }],
 };

@@ -77,7 +77,7 @@ function flows(day: string): AgentFlowDetail[] {
   return [
     demoFlow(day, {
       id: CLEANING_ID, name: 'Pulizie tra i soggiorni', goal: "Ogni casa pulita e controllata un'ora prima dell'arrivo", version: 2, routineId: DEMO_ROUTINE_ID, trigger: { kind: 'event', label: "Alla partenza dell'ospite" },
-      stats: { done30d: 18, total30d: 20, askedYou30d: 2, running: 1 }, asks: ['amount.over_limit', "Nessuno disponibile a 3 ore dall'arrivo", 'proof.insufficient'],
+      stats: { done30d: 18, total30d: 20, askedYou30d: 2, running: 1, tokensPerCase: 7000, tokensThisMonth: 84000 }, asks: ['amount.over_limit', "Nessuno disponibile a 3 ore dall'arrivo", 'proof.insufficient'],
       steps: [
         step('request', 'routine', 'Pulizie alla partenza', 'Crea la richiesta di pulizia'),
         step('assign', 'agent', 'Pulizie', 'Trova chi pulisce e quando', { agentName: 'Pulizie', tools: ['cleaning.find_window', 'supplier.request', 'supplier.remind'], status: 'waiting' }),
@@ -111,7 +111,7 @@ function flows(day: string): AgentFlowDetail[] {
     }),
     demoFlow(day, {
       id: 'demo-flow-prices', name: 'Prezzi del fine settimana', goal: 'Prezzi giusti per il fine settimana', autonomy: 'ask', trigger: { kind: 'schedule', label: 'Ogni mercoledì alle 9' },
-      stats: { done30d: 3, total30d: 4, askedYou30d: 4, running: 1 }, steps: [step('prices', 'agent', 'Prezzi', 'Propone i prezzi', { agentName: 'Prezzi', tools: ['pricing.propose', 'pricing.apply'], status: 'waiting' })],
+      stats: { done30d: 3, total30d: 4, askedYou30d: 4, running: 1, tokensPerCase: 5400, tokensThisMonth: 21600 }, steps: [step('prices', 'agent', 'Prezzi', 'Propone i prezzi', { agentName: 'Prezzi', tools: ['pricing.propose', 'pricing.apply'], status: 'waiting' })],
     }),
     demoFlow(day, {
       id: 'demo-flow-istat', name: ISTAT_NAME, goal: ISTAT_GOAL, usesAi: false, trigger: { kind: 'schedule', label: 'Il 5 di ogni mese' }, stats: { done30d: 1, total30d: 1, askedYou30d: 1, running: 1 },
@@ -282,6 +282,12 @@ export function demoAgents(day: string): DemoAgents {
       before: { version: 2, right: 14, total: 20 }, after: { version: 3, right: 18, total: 20 },
       changes: [{ title: 'Pulizie', before: 'Contatta prima Anna (TEST), poi Marco (TEST)', after: 'La domenica contatta prima Marco (TEST)' }],
       cases: [-5, -12, -19].map((days) => ({ label: `${sampleVilla.name} · ${formatStayDate(addDays(day, days), 'it', { day: 'numeric', month: 'long' })}`, before: refused, after: found })), canDecide: true, createdAt: `${day}T02:00:00Z`,
+    }, {
+      id: 'demo-less-ai', flowId: 'demo-flow-prices', flowName: 'Prezzi del fine settimana', title: 'Prezzi: stesso lavoro, meno AI',
+      text: "In 6 casi l'AI ha sempre iniziato leggendo le stesse informazioni. Posso leggerle prima io, così l'AI parte già con tutto. Le decisioni restano all'AI.",
+      before: { version: 1, right: 6, total: 6 }, after: { version: 2, right: 6, total: 6 },
+      changes: [{ title: 'Chi fa il lavoro: Prezzi', before: "L'AI, in ogni caso", after: "CasaZen legge le informazioni, l'AI decide" }],
+      cases: [], canDecide: true, createdAt: `${day}T02:00:00Z`, saving: { before: 5400, after: 2100, recognized: 6, cases: 6 },
     }],
     portals: [
       demoPortal(day, DEMO_SITES.sites[0], { id: receipts }),

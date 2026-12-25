@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAgentSettings, useRestoreAgentFlow } from '@/queries/agents.queries';
 import type { AgentFlowDetail, AgentFlowVersion } from '@/types/agents.types';
-import { askText, autonomyRows, caseOf, guestsYes, hasAgents, scriptParts } from '../agents-model';
+import { askText, autonomyRows, caseOf, guestsYes, hasAgents, scriptParts, tokenCount } from '../agents-model';
 import { AgentCard, FactList, KindChip, NodeFlow, PlainList, Row, RowList } from './agent-parts';
 import { AGENT_PILL_CLASS } from './agent-looks';
 import { useAgentText } from '../use-agent-text';
@@ -22,8 +22,12 @@ export function GoalCard({ goal }: { goal: string }) {
 }
 
 export function StatsCard({ flow }: { flow: AgentFlowDetail }) {
-  const { t } = useTranslation();
-  const { done30d, total30d, askedYou30d } = flow.stats;
+  const { t, i18n } = useTranslation();
+  const { done30d, total30d, askedYou30d, tokensPerCase, tokensThisMonth } = flow.stats;
+  const spent = [
+    { term: t('agents.stats.tokensPerCase'), value: tokensPerCase },
+    { term: t('agents.stats.tokensThisMonth'), value: tokensThisMonth },
+  ].flatMap(({ term, value }) => (value == null ? [] : [{ term, value: tokenCount(value, i18n.language) }]));
   const numbers = [
     { value: total30d > 0 ? t('agents.stats.of', { done: done30d, total: total30d }) : '0', label: t('agents.stats.succeeded', { count: total30d }) },
     // Fixed steps never have a doubt to ask about: what counts for them is how many times something went wrong.
@@ -41,6 +45,7 @@ export function StatsCard({ flow }: { flow: AgentFlowDetail }) {
           </div>
         ))}
       </dl>
+      {flow.usesAi && spent.length > 0 ? <FactList facts={spent} className="mt-3.5" /> : null}
     </AgentCard>
   );
 }

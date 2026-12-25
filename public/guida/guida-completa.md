@@ -3036,6 +3036,7 @@ Su attivazione (Cosa significa «Su attivazione»?). Quando è attivo, «Agenti 
 - Suggerimenti. Quando attivi, CasaZen nota un lavoro che ripeti e ti propone di farlo al posto tuo. Compare al massimo un suggerimento al giorno, mai durante una procedura o mentre scrivi. Dire sì non attiva nulla: apre la prova.
 - Aggiornamenti. Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Da lì puoi tornare alla versione di prima. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu con «Usa la versione».
 - Miglioramenti. Quando attivi, CasaZen prova sui casi passati una versione migliore di un flusso. Ti mostra quanti casi vanno bene con la versione di adesso e quanti con quella nuova. Decide chi può modificare il flusso. Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa.
+- Stesso lavoro, meno AI. Su attivazione. Se un flusso fa sempre le stesse azioni, CasaZen può proporti di farle da solo nei casi uguali ai precedenti. Gli altri casi restano all'AI. La proposta mostra quanti token AI usa un caso, in media, prima e dopo. Limiti e conferme non cambiano. Il consumo di ogni flusso è nella sua pagina, sotto «Ultimi 30 giorni».
 - Controllo delle pulizie. CasaZen controlla quante foto ha mandato il fornitore, se ci sono quelle obbligatorie, se la lista è completa e se il lavoro è finito in orario. Non guarda che cosa si vede nelle foto: se hai un dubbio, aprile tu.
 - Pagamenti ai fornitori. Gli agenti non pagano. Dopo il controllo un flusso può preparare il pagamento: trovi «Pronto da pagare» in «Da fare», con l'importo e l'esito del controllo. Paghi tu, quando vuoi. Se il pagamento parte già da solo o è già fatto, CasaZen te lo dice nell'incarico e non aggiunge nulla da fare.
 - Prezzi. Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
@@ -3245,7 +3246,7 @@ Risultato: il lavoro parte solo se arrivi in fondo e premi «Attiva». Se qualco
 
 Ti serve: i miglioramenti attivi e poter modificare il flusso.
 1. Apri l'avviso nelle notifiche oppure la pagina del flusso, e premi «Vedi».
-2. Confronta quanti casi vanno bene con le due versioni.
+2. Confronta quanti casi vanno bene con le due versioni. Se la proposta è «stesso lavoro, meno AI» confronti i token AI per caso.
 3. Premi «Vedi i casi della prova» per vedere che cosa cambia, caso per caso.
 4. Premi «Usa la versione» oppure «Non adesso».
 Risultato: i prossimi incarichi usano la versione che hai scelto. Se qualcosa non va: premi «Torna alla versione», oppure apri il flusso e in «Versioni» premi «Ripristina».

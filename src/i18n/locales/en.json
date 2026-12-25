@@ -4498,6 +4498,8 @@
           "agentFlowUpdates": "Flows adapt when CasaZen changes, with a notice of what is different. Requires the agent engine.",
           "agentMemory": "“Memory” tab: agents remember preferences and useful facts, which people confirm, correct or delete. Requires the agent engine.",
           "agentImprovement": "CasaZen suggests a new version of a flow from the cases that went wrong. It uses it only after approval. Requires the agent engine.",
+          "agentBuilderSkill": "The Builder starts from the most common automations and from those the organization already accepted. Requires the Builder.",
+          "agentDistillation": "The steps a flow always does in the same way pass from the AI to the code, after approval. Requires improvements.",
           "automationSuggestions": "CasaZen notices repeated work and offers to take it over, once a day at most. Requires the agent engine.",
           "agentMcp": "The tools of the agents can also be used by authorized external programs. Requires the agent engine.",
           "agentBrowser": "Agents work on an external site that has no automatic connection. Requires the agent engine.",
@@ -28804,7 +28806,7 @@
           "The Rules tab says how much new flows can do on their own and how much they can spend without asking. The owner and the administrators change it. It also shows how much AI credit you have used: only the steps with AI use it. If the credit runs out the agents stop and go on from where they were; the routines without AI keep working.",
           "If the Memory tab is on, confirm with «Remember» what CasaZen noticed or write a sentence yourself with «Add». Every memory says where it comes from, and you can edit or delete it. Guest requests and solved errors are written by CasaZen: you cannot edit them, but you can delete them. What already has its place in the settings is changed there. Do not write passwords, documents or guest data.",
           "If suggestions are on, CasaZen proposes the jobs you repeat often, one a day at most and never during a procedure. «View» shows when it would start and what it would do; saying yes opens the trial and turns nothing on. With «Not now» or «Only this time» we suggest it again in 30 days. With «Do not suggest this again» you put it aside: to get it back press «Suggest it again».",
-          "If improvements are on, CasaZen tries a better version of a flow on past cases and shows you how many go well now and how many with the new one. «See the cases of the trial» shows the difference. You decide: «Use version» or «Not now». If the new version does worse, CasaZen puts the earlier one back and lets you know. You can go back yourself too.",
+          "If improvements are on, CasaZen tries a better version of a flow on past cases and shows you how many go well now and how many with the new one. «See the cases of the trial» shows the difference. You decide: «Use version» or «Not now». If the new version does worse, CasaZen puts the earlier one back and lets you know. You can go back yourself too. If a flow always does the same actions, the proposal can be «same work, less AI»: you see how many AI tokens a case uses before and after. CasaZen does the cases like the previous ones by itself and leaves the others to the AI. Limits and approvals do not change. What each flow uses is on its page, under «Last 30 days».",
           "When a flow is updated, a notice says what more you can do. If the new version can do more or ask you for fewer approvals, you turn it on yourself.",
           "If webhooks are on, a flow can work with other programs. To start it from outside, open the flow and, under the three dots, «Start from another program»: copy the address and create the key, which is shown only once. The flow reads only the data listed there; with «Remove the key» no program can start it any more. To send data out, an administrator confirms the address in Rules. Guest data needs a yes of its own: without it, CasaZen takes it out of what it sends.",
           "You also find the flows where you work: the decisions waiting on the Dashboard, the flows and their history on the booking, the cleaning flow on the property page, who made the request in the interventions, the steps to approve in To approve.",
@@ -48266,7 +48268,9 @@
       "askedYou_one": "time it asked you",
       "askedYou_other": "times it asked you",
       "errors_one": "error",
-      "errors_other": "errors"
+      "errors_other": "errors",
+      "tokensPerCase": "AI tokens per case, on average",
+      "tokensThisMonth": "AI tokens this month"
     },
     "autonomy": {
       "title": "Autonomy",
@@ -49244,6 +49248,8 @@
       "use": "Use version {{number}}",
       "right_one": "{{count}} case right out of {{total}}",
       "right_other": "{{count}} cases right out of {{total}}",
+      "tokens_one": "{{value}} AI tokens per case, on average",
+      "tokens_other": "{{value}} AI tokens per case, on average",
       "seeCases": "See the cases of the trial",
       "readOnly": "The person who manages the flow decides.",
       "inUse": "“{{name}}” uses version {{number}}",

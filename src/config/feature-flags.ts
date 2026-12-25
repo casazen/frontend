@@ -5,6 +5,8 @@ const DEPENDENT_AGENT_FLAGS = [
   'agentFlowUpdates',
   'agentMemory',
   'agentImprovement',
+  'agentBuilderSkill',
+  'agentDistillation',
   'automationSuggestions',
   'agentMcp',
   'agentBrowser',
@@ -652,6 +654,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   agentMemory: false,
   // New versions proposed from the cases that went wrong (backend `AgentImprovement`).
   agentImprovement: false,
+  // The Builder starts from known solutions and from what the organization accepted (backend `AgentBuilderSkill`).
+  agentBuilderSkill: false,
+  // The steps that always do the same pass to the code (backend `AgentDistillation`).
+  agentDistillation: false,
   // The tab «Suggerimenti»: work done by hand over and over (backend `AutomationSuggestions`).
   automationSuggestions: false,
   // External access to the tools of the agents (backend `AgentMcp`).

@@ -217,7 +217,7 @@ describe('the agents in the guided tour', () => {
     expect(await ask('post', 'runs/demo-run-price/answer', { waitId: 'demo-wait-price', option: 'approve', value: 65 })).toMatchObject({ status: 'done', question: null });
     expect((await ask<AgentOverview>('get', 'overview')).questions).toHaveLength(2);
     expect(await ask('post', 'improvements/demo-improvement/accept')).toEqual({ version: 3 });
-    expect(await ask('get', 'improvements')).toEqual([]);
+    expect(await ask('get', 'improvements')).toMatchObject([{ id: 'demo-less-ai', saving: { before: 5400, after: 2100 } }]);
     expect(await ask('post', 'flows/demo-flow-cleaning/restore', { version: 2 })).toMatchObject({ version: 2, versions: [{ number: 3, active: false, canRestore: true }, { number: 2, active: true }, { number: 1 }] });
     expect((await ask<AgentFlowDetail>('post', 'flows/demo-flow-cleaning/restore', { version: 1 })).steps.map(({ kind }) => kind)).toEqual(['routine']);
   });

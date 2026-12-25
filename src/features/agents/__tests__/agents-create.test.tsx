@@ -13,7 +13,7 @@ import i18n from '@/i18n/config';
 import { useUiStore } from '@/store/ui-store';
 import { CLEANING_FLOW, FLOWS, SETTINGS, flowDetail } from '@/test/agents-fixtures';
 import {
-  ACTIVATED, ALREADY_DONE, ASKED_BY_COLLEAGUE, ASKS_WHO, CANNOT, CLEANING_WORDS, CONFLICTS, IMPROVEMENT, INLINE, KEPT, MATCHES, MEMORY, NEW_VERSION, PASSED, POPUP,
+  ACTIVATED, ALREADY_DONE, ASKED_BY_COLLEAGUE, ASKS_WHO, CANNOT, CLEANING_WORDS, CONFLICTS, IMPROVEMENT, LESS_AI, INLINE, KEPT, MATCHES, MEMORY, NEW_VERSION, PASSED, POPUP,
   PROPOSES_CLEANING, REQUEST_ID, STOPPED, SUGGESTIONS, TOASTER, TRIED, UPDATED, WAITS_CREDIT, WENT_BACK,
 } from '@/test/agents-create-fixtures';
 import { expectNoAxeViolations } from '@/test/axe';
@@ -718,6 +718,17 @@ describe('a better version of a flow', () => {
     expect(within(panel).getAllByText('Non riuscito')).toHaveLength(1);
     await expectNoAxeViolations(panel);
     expect(api.improvements.accept).not.toHaveBeenCalled();
+  });
+
+  it('that does the same work with less AI shows the tokens of a case', async () => {
+    const panel = await openProposal(LESS_AI);
+    expect(within(panel).getByRole('heading', { name: 'Pulizie: stesso lavoro, meno AI' })).toBeVisible();
+    expect(panel).toHaveTextContent(/7\.000 token AI per caso, in media/);
+    expect(panel).toHaveTextContent(/1\.400 token AI per caso, in media/);
+    expect(panel).not.toHaveTextContent('casi giusti');
+    press('Vedi i casi della prova');
+    expect(within(panel).getByText('Chi fa il lavoro: Pulizie')).toBeVisible();
+    await expectNoAxeViolations(panel);
   });
 
   it('once accepted says how to go back, and goes back', async () => {

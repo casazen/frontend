@@ -60,6 +60,9 @@ export interface AgentFlowStats {
   total30d: number;
   askedYou30d: number;
   running: number;
+  /** The AI tokens of a finished case, on average in the last 30 days; null before the first one. */
+  tokensPerCase?: number | null;
+  tokensThisMonth?: number;
 }
 
 export interface AgentFlowSummary {
@@ -159,6 +162,8 @@ export interface AgentImprovement {
   cases: { label: string; before: AgentImprovementEnd; after: AgentImprovementEnd }[];
   canDecide: boolean;
   createdAt: string;
+  /** The same work with less AI: the average tokens of a case, before and after. */
+  saving?: { before: number; after: number; recognized: number; cases: number } | null;
 }
 
 interface AgentImprovementEnd {

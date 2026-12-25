@@ -4498,6 +4498,8 @@
           "agentFlowUpdates": "I flussi si adattano quando CasaZen cambia, con un avviso su che cosa è diverso. Richiede il motore degli agenti.",
           "agentMemory": "Scheda «Memoria»: gli agenti ricordano preferenze e fatti utili, che le persone confermano, correggono o eliminano. Richiede il motore degli agenti.",
           "agentImprovement": "CasaZen propone una versione nuova di un flusso dai casi andati male. La usa solo dopo la conferma. Richiede il motore degli agenti.",
+          "agentBuilderSkill": "Il Builder parte dalle automazioni più comuni e da quelle già accettate dall’organizzazione. Richiede il Builder.",
+          "agentDistillation": "I passi che un flusso fa sempre allo stesso modo passano dall’AI al codice, dopo la conferma. Richiede i miglioramenti.",
           "automationSuggestions": "CasaZen nota i lavori ripetuti e propone di affidarglieli, al massimo una volta al giorno. Richiede il motore degli agenti.",
           "agentMcp": "Gli strumenti degli agenti si possono usare anche da programmi esterni autorizzati. Richiede il motore degli agenti.",
           "agentBrowser": "Gli agenti lavorano su un sito esterno che non ha un collegamento automatico. Richiede il motore degli agenti.",
@@ -28804,7 +28806,7 @@
           "La scheda Regole dice quanto possono fare da soli i nuovi flussi e quanto possono spendere senza chiedere. La modificano il titolare e gli amministratori. Mostra anche quanto credito AI hai usato: lo usano solo i passi con l’AI. Se il credito finisce gli agenti si fermano e riprendono da dove erano; le routine senza AI continuano.",
           "Se la scheda Memoria è attiva, conferma con «Ricorda» quello che CasaZen ha notato o scrivi tu una frase con «Aggiungi». Ogni ricordo dice da dove viene e puoi modificarlo o eliminarlo. Le richieste degli ospiti e gli errori risolti li scrive CasaZen: non si modificano, ma puoi eliminarli. Quello che ha già il suo posto nelle impostazioni si cambia lì. Non scrivere password, documenti o dati degli ospiti.",
           "Se i suggerimenti sono attivi, CasaZen ti propone i lavori che ripeti spesso, al massimo uno al giorno e mai durante una procedura. «Vedi» mostra quando partirebbe e che cosa farebbe; dire sì apre la prova e non attiva nulla. Con «Non ora» o «Solo questa volta» te lo riproponiamo tra 30 giorni. Con «Non propormelo più» lo metti da parte: per riaverlo premi «Proponi di nuovo».",
-          "Se i miglioramenti sono attivi, CasaZen prova sui casi passati una versione migliore di un flusso e ti mostra quanti casi vanno bene adesso e quanti con la nuova. «Vedi i casi della prova» mostra la differenza. Decidi tu: «Usa la versione» o «Non adesso». Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa. Puoi tornare indietro anche tu.",
+          "Se i miglioramenti sono attivi, CasaZen prova sui casi passati una versione migliore di un flusso e ti mostra quanti casi vanno bene adesso e quanti con la nuova. «Vedi i casi della prova» mostra la differenza. Decidi tu: «Usa la versione» o «Non adesso». Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa. Puoi tornare indietro anche tu. Se un flusso fa sempre le stesse azioni, la proposta può essere «stesso lavoro, meno AI»: vedi quanti token AI usa un caso prima e dopo. CasaZen fa da solo i casi uguali ai precedenti e lascia gli altri all’AI. I limiti e le conferme non cambiano. Il consumo di ogni flusso è nella sua pagina, sotto «Ultimi 30 giorni».",
           "Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu.",
           "Se i webhook sono attivi, un flusso può lavorare con altri programmi. Per farlo partire da fuori apri il flusso e, nei tre puntini, «Fai partire da un altro programma»: copia l’indirizzo e crea la chiave, che si vede una volta sola. Il flusso legge solo i dati elencati lì; con «Rimuovi la chiave» nessun programma lo fa più partire. Per mandare dati fuori, un amministratore conferma l’indirizzo in Regole. I dati degli ospiti hanno un sì a parte: senza, CasaZen li toglie da quello che manda.",
           "Trovi i flussi anche dove lavori: le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell’immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in Da approvare.",
@@ -48266,7 +48268,9 @@
       "askedYou_one": "volta ha chiesto a te",
       "askedYou_other": "volte ha chiesto a te",
       "errors_one": "errore",
-      "errors_other": "errori"
+      "errors_other": "errori",
+      "tokensPerCase": "Token AI per caso, in media",
+      "tokensThisMonth": "Token AI questo mese"
     },
     "autonomy": {
       "title": "Autonomia",
@@ -49244,6 +49248,8 @@
       "use": "Usa la versione {{number}}",
       "right_one": "{{count}} caso giusto su {{total}}",
       "right_other": "{{count}} casi giusti su {{total}}",
+      "tokens_one": "{{value}} token AI per caso, in media",
+      "tokens_other": "{{value}} token AI per caso, in media",
       "seeCases": "Vedi i casi della prova",
       "readOnly": "Decide chi gestisce il flusso.",
       "inUse": "«{{name}}» usa la versione {{number}}",

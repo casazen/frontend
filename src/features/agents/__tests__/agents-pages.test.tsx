@@ -444,6 +444,18 @@ describe('a flow', () => {
     await waitFor(() => expect(api.flows.restore).toHaveBeenCalledWith(CLEANING_FLOW.id, 3));
   });
 
+  it('says how much AI a case takes, only when it uses any', async () => {
+    api.flows.get.mockResolvedValue(flowDetail(CLEANING_FLOW, { stats: { ...CLEANING_FLOW.stats, tokensPerCase: 7000, tokensThisMonth: 84000 } }));
+    const { unmount } = open(flowPath(CLEANING_FLOW));
+    const card = await screen.findByTestId('agent-stats');
+    expect(card).toHaveTextContent(/Token AI per caso, in media7\.000/);
+    expect(card).toHaveTextContent(/Token AI questo mese84\.000/);
+    unmount();
+    api.flows.get.mockResolvedValue(flowDetail(CLEANING_FLOW, { usesAi: false, stats: { ...CLEANING_FLOW.stats, tokensPerCase: null, tokensThisMonth: 0 } }));
+    open(flowPath(CLEANING_FLOW));
+    expect(await screen.findByTestId('agent-stats')).not.toHaveTextContent('Token AI');
+  });
+
   it('keeps every other action in one list, and goes back to the routine alone', async () => {
     api.flows.restore.mockResolvedValue(flowDetail(CLEANING_FLOW));
     open(flowPath(CLEANING_FLOW));
