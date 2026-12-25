@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
-export function CopyButton({ value, label, variant }: { value: string; label: string; variant?: ButtonProps['variant'] }) {
+export function CopyButton({ value, label, variant, className }: { value: string; label: string; variant?: ButtonProps['variant']; className?: string }) {
   const { t } = useTranslation();
   const copy = () => {
     navigator.clipboard.writeText(value).then(() => toast.success(t('agents.webhookIn.copied')), () => toast.error(t('agents.webhookIn.notCopied')));
   };
-  return <Button type="button" variant={variant} className="min-h-11" onClick={copy}>{label}</Button>;
+  return <Button type="button" variant={variant} className={cn('min-h-11', className)} onClick={copy}>{label}</Button>;
 }
 
 export function ReadOnlyField({ label, value, hint, testId }: { label: string; value: string; hint?: string; testId?: string }) {

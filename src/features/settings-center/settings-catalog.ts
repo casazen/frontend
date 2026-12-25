@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import type { FeatureFlagRule } from '@/config/feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
-import { AGENTS_PATH } from '@/features/agents/agents-paths';
+import { AGENTS_PATH, CONNECTED_ASSISTANT_PATH } from '@/features/agents/agents-paths';
 
 export const SETTINGS_SECTION_IDS = [
   'agency',
@@ -16,6 +16,7 @@ export const SETTINGS_SECTION_IDS = [
   'operations',
   'communication',
   'website',
+  'integrations',
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number];
@@ -32,6 +33,7 @@ export const SETTINGS_SECTION_ICONS: Record<SettingsSectionId, string> = {
   operations: 'Wrench',
   communication: 'Sparkles',
   website: 'Globe',
+  integrations: 'Plug',
 };
 
 type Loader = () => Promise<{ default: ComponentType }>;
@@ -203,6 +205,8 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
   page('website', 'domain', { source: '/app/short-rent/settings/domain' }),
   page('website', 'embed', { source: '/app/short-rent/settings/embed' }),
   page('website', 'documents', { source: '/app/short-rent/settings/site-documents' }),
+
+  page('integrations', 'assistant', { source: CONNECTED_ASSISTANT_PATH }),
 ];
 
 /**

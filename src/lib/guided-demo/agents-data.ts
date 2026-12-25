@@ -12,6 +12,7 @@ export interface DemoAgents {
   runs: AgentRunDetail[];
   routines: Routine[];
   settings: AgentSettings;
+  assistantAllowed: boolean;
   memory: AgentMemoryItem[];
   suggestions: AgentSuggestion[];
   notices: AgentNotice[];
@@ -251,6 +252,7 @@ export function demoAgents(day: string): DemoAgents {
       { id: 'demo-access-1', kind: 'read', outcome: 'ok', reasonCode: null, text: 'Lette le ricevute del mese', at: `${day}T07:00:00Z`, runId: null, by: null },
       { id: 'demo-access-2', kind: 'consent', outcome: 'ok', reasonCode: null, text: 'Autorizzazione data', at: `${addDays(day, -15)}T09:00:00Z`, runId: null, by: YOU },
     ] },
+    assistantAllowed: false,
     webhookKeys: [DELIVERY_ID],
     requests: {},
     pages: {},

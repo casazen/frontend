@@ -11347,7 +11347,8 @@
       "adminBilling": "fatture|invio|sdi|iva|stripe|xml|fatturazione elettronica",
       "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti",
       "supplierToday": "inizio|panoramica|home|dashboard|giornata",
-      "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario"
+      "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario",
+      "connectedAssistant": "claude|chatgpt|mcp|connettore|connettori|assistente esterno|plugin"
     },
     "kinds": {
       "action": "Azione",
@@ -22049,7 +22050,8 @@
     "touristTax": "Imposta di soggiorno",
     "complianceProofs": "Archivio delle prove",
     "cantonalNotification": "Notifica cantonale",
-    "agents": "Agenti AI"
+    "agents": "Agenti AI",
+    "connectedAssistant": "Collega un assistente"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -28588,7 +28590,7 @@
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella scheda Alloggiati: le schedine da inviare sono divise per giorno di arrivo, con stati e filtri nella stessa riga. A lato scarichi le ultime ricevute e apri l’Archivio delle prove. La completezza del check-in non costituisce prova di trasmissione. Dove è attivo, Esporta il registro scarica l’elenco delle comunicazioni in CSV, senza documenti né date di nascita.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta. Quando più schedine sono pronte, Invia le schedine le manda una prenotazione alla volta dopo la tua conferma e ti dice quali controllare.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla. Se le attività automatiche sono attive, salva una volta le credenziali di Alloggiati Web in «Invio a Polizia e ISTAT»: ogni mattina CasaZen cerca e archivia le ricevute dei giorni di arrivo, chiunque abbia inviato gli ospiti. Le comunicazioni inviate dal tuo channel manager o da CasaZen stanno in «Ci pensa CasaZen» e non chiedono nulla. Ti avvisiamo se le credenziali sono rifiutate, se un invio non riesce o se la ricevuta non si trova dopo 5 giorni. La ricevuta del giorno non elenca gli ospiti e da sola non prova il singolo soggiorno.",
-          "Quando in Agenti AI è attivo il flusso «Ricevute e verifica degli invii», ogni sera CasaZen scarica le ricevute di Alloggiati Web che mancano, le mette nelle prenotazioni e controlla gli invii ad Alloggiati Web e ISTAT. Se qualcosa non torna apre un’attività in Da fare e scrive che cosa: il numero di schedine è diverso, la ricevuta non si legge, l’esito della regione manca o è parziale. Controlla la ricevuta apre la prenotazione; Controlla il mese apre il mese ISTAT dell’immobile. Il controllo non invia nulla: correggi e confermi tu.",
+          "Quando in Agenti AI è attivo il flusso «Ricevute e verifica degli invii», ogni sera CasaZen scarica le ricevute di Alloggiati Web che mancano, le mette nelle prenotazioni e controlla gli invii ad Alloggiati Web e ISTAT. Se qualcosa non torna apre un’attività in Da fare e scrive che cosa: il numero di schedine è diverso, la ricevuta non si legge, l’esito della regione manca o è parziale. Controlla la ricevuta apre la prenotazione; Controlla il mese apre il mese ISTAT dell’immobile. Il controllo non invia nulla: correggi e confermi tu. Se non hai ancora questo flusso chiedilo in Agenti AI con «Affida un lavoro», per esempio «Ogni sera controlla che le comunicazioni degli ospiti siano partite»: CasaZen prepara i passi, li prova e aspetta il tuo sì.",
           "In Adempimenti › ISTAT scegli il mese e controlli, immobile per immobile, se la prova dell’invio è archiviata, manca o è da verificare. Con Carica la prova archivi la ricevuta del portale regionale. Per gli immobili in provincia di Como prepari da qui il movimento del giorno per ROSS1000; CasaZen lo invia solo dove l’invio diretto è attivo. Nelle altre zone CasaZen te lo dice e non invia nulla: i dati li manda una persona dal portale della regione, o il tuo channel manager dove copre la regione. Dove è attivo il mese giorno per giorno, controlli camere e letti di ogni giorno, scarichi il file del mese da caricare sul portale oppure, con l’invio diretto, usi Invia i giorni pronti. Scaricare il file non invia nulla.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
@@ -28777,6 +28779,19 @@
           "Quando un sito aspetta il tuo accesso, premi «Pensaci tu anche per SPID». Scegli il gestore, scrivi nome utente e password, leggi il testo, conferma che lo SPID è tuo e premi «Autorizza».",
           "CasaZen ti avvisa ogni volta che entra. Se il gestore chiede un codice o una conferma, la domanda arriva a te.",
           "Per tornare indietro apri il sito in Agenti AI → Regole → «Siti collegati» e premi «Preferisco entrare io». CasaZen cancella subito i dati SPID."
+        ]
+      },
+      "connected-assistant": {
+        "title": "Collega un assistente",
+        "keywords": "claude chatgpt openai mcp connettore plugin assistente esterno integrazioni collega scollega nomi ospiti amministratore",
+        "steps": [
+          "Puoi chiedere a Claude o ChatGPT delle tue case e delle tue prenotazioni, senza aprire CasaZen. La pagina è in Impostazioni → Integrazioni → «Collega un assistente». Chi non è amministratore la trova nel menu.",
+          "All’inizio è spento. Un amministratore accende «Permetti di collegare Claude o ChatGPT» e conferma: quello che l’assistente legge, compresi i nomi degli ospiti, esce da CasaZen e arriva a Claude o ChatGPT. Contatti, documenti, IBAN e codici di accesso no.",
+          "Quando è acceso scegli il tuo assistente e premi «Continua». Copia l’indirizzo, incollalo dove dicono i passi e premi «Fatto, continua».",
+          "Nel tuo assistente premi «Connetti» ed entra con la stessa email che usi in CasaZen. Poi prova a chiedere «Chi arriva domani?». Ogni persona collega il proprio assistente con il proprio account.",
+          "L’assistente vede solo quello che puoi vedere tu. La scheda «Che cosa può fare» dice se legge soltanto o se può anche chiedere azioni. Un’azione aspetta sempre una conferma in Da approvare.",
+          "Con ChatGPT servono i piani Business, Enterprise o Edu, e lo aggiunge chi amministra ChatGPT in azienda. I nomi dei pulsanti di Claude e ChatGPT possono cambiare: nella pagina trovi il collegamento alla loro guida.",
+          "Per scollegare il tuo assistente segui «Come scollegare», in fondo alla pagina. Per fermare tutti, un amministratore spegne l’interruttore: gli assistenti già collegati smettono subito di leggere."
         ]
       },
       "troubleshooting": {
@@ -33727,7 +33742,7 @@
     },
     "demoBanner": {
       "message": "Demo · Dati di esempio",
-      "guided": "Demo · Dati di esempio in sola lettura"
+      "guided": "Demo · Dati di esempio: qui non si salva niente"
     },
     "confirm": "Conferma",
     "cancel": "Annulla",
@@ -44614,6 +44629,10 @@
       "website": {
         "title": "Booking engine",
         "description": "Il tuo canale diretto."
+      },
+      "integrations": {
+        "title": "Integrazioni",
+        "description": "Gli altri programmi che lavorano con CasaZen."
       }
     },
     "pages": {
@@ -44884,6 +44903,12 @@
         "description": "Lavori ricorrenti affidati a CasaZen: routine, agenti e regole",
         "synonyms": "routine, routine AI, automazioni, automatismi, messaggi automatici, modelli messaggi, flussi, incarichi, agenti, agente, intelligenza artificiale, credito AI, spesa AI, script, webhook",
         "intro": "Lavori ricorrenti affidati a CasaZen: routine, agenti e regole."
+      },
+      "integrations_assistant": {
+        "title": "Collega un assistente",
+        "description": "Usa CasaZen da Claude o ChatGPT",
+        "synonyms": "Claude, ChatGPT, OpenAI, Anthropic, MCP, server MCP, connettore, connettori, plugin, assistente, assistente esterno, chatbot",
+        "intro": "Chiedi a Claude o ChatGPT delle tue case e delle tue prenotazioni, senza aprire CasaZen."
       }
     },
     "eInvoicing": {
@@ -48407,7 +48432,9 @@
       "takenOver": "Adesso te ne occupi tu.",
       "cancelled": "Incarico annullato.",
       "resumed": "CasaZen ha ripreso il lavoro.",
-      "settingsSaved": "Regole salvate."
+      "settingsSaved": "Regole salvate.",
+      "assistantOn": "Acceso. Ora ognuno può collegare il proprio assistente.",
+      "assistantOff": "Spento. Gli assistenti collegati non leggono più niente."
     },
     "errors": {
       "save": "Non riesco a salvare il flusso. Riprova.",
@@ -48432,7 +48459,8 @@
       "improvement": "Non riesco a salvare la tua scelta. Riprova.",
       "requestGone": "La richiesta non c'è più. Chiedi a chi l'ha mandata di scriverla di nuovo.",
       "webhookKeyRemove": "Non riesco a rimuovere la chiave. Riprova.",
-      "webhookSecret": "Non riesco a creare il segreto. Riprova."
+      "webhookSecret": "Non riesco a creare il segreto. Riprova.",
+      "assistant": "Non riesco a salvare la tua scelta. Riprova."
     },
     "builder": {
       "steps": {
@@ -48665,7 +48693,8 @@
       "fieldsRest": "Tutto il resto che arriva viene ignorato.",
       "removeKey": "Rimuovi la chiave",
       "removeTitle": "Rimuovere la chiave?",
-      "removeText": "Gli altri programmi non fanno più partire questo flusso, finché non crei una chiave nuova."
+      "removeText": "Gli altri programmi non fanno più partire questo flusso, finché non crei una chiave nuova.",
+      "createKey": "Crea la chiave"
     },
     "webhookOut": {
       "title": "Inviare dati a {{host}}?",
@@ -49090,6 +49119,104 @@
       "readOnly": "Decide chi gestisce il flusso.",
       "inUse": "«{{name}}» usa la versione {{number}}",
       "watching": "Controllo come va. Se fa peggio di prima, rimetto da solo la versione {{number}} e ti avviso."
+    },
+    "assistant": {
+      "loadError": "Non riesco a caricare il collegamento",
+      "newTab": "(si apre in una nuova scheda)",
+      "back": "Indietro",
+      "permission": {
+        "title": "Permetti di collegare Claude o ChatGPT",
+        "leaves": "Quello che l'assistente legge, compresi i nomi degli ospiti, esce da CasaZen e arriva a Claude o ChatGPT.",
+        "on": "Se lo spegni, gli assistenti già collegati smettono subito di leggere.",
+        "off": "È spento finché non lo accendi tu.",
+        "askTitle": "Permettere di collegare Claude o ChatGPT?",
+        "askText": "Ogni persona che lavora con te potrà collegare il proprio assistente. Case, prenotazioni e nomi degli ospiti che legge arrivano a Claude o ChatGPT. Contatti, documenti, IBAN e codici di accesso no.",
+        "confirm": "Permetti"
+      },
+      "orgOff": {
+        "title": "Lo attiva un amministratore",
+        "text": "Il collegamento con Claude e ChatGPT è spento. Chiedi a chi amministra CasaZen da voi di accenderlo."
+      },
+      "off": {
+        "title": "Non è ancora attivo",
+        "text": "Il collegamento con Claude e ChatGPT non è ancora disponibile. Quando lo sarà, qui trovi i passi da seguire."
+      },
+      "notConfigured": {
+        "title": "L'indirizzo non è ancora pronto",
+        "text": "Dobbiamo finire di prepararlo noi. Tu non devi fare niente: torna tra qualche giorno."
+      },
+      "steps": {
+        "label": "Passi per collegare un assistente",
+        "choose": "Scegli",
+        "copy": "Copia",
+        "signIn": "Accedi"
+      },
+      "choose": {
+        "title": "Quale assistente usi?",
+        "chatgptPlans": "Con i piani Business, Enterprise o Edu",
+        "next": "Continua"
+      },
+      "copy": {
+        "title": "Copia l'indirizzo e incollalo in {{name}}",
+        "address": "Indirizzo di CasaZen",
+        "next": "Fatto, continua",
+        "guide": "I nomi dei pulsanti possono cambiare. <page>Apri la guida di {{name}}</page>",
+        "claude": {
+          "open": "Apri i <page>Connettori di Claude</page>.",
+          "add": "Premi <strong>Aggiungi</strong>, poi <strong>Aggiungi connettore personalizzato</strong>.",
+          "paste": "Incolla l'indirizzo e premi <strong>Continua</strong>, poi <strong>Aggiungi</strong>.",
+          "who": "Con Claude Team o Enterprise lo aggiunge prima chi gestisce Claude in azienda."
+        },
+        "chatgpt": {
+          "open": "Dal computer <page>apri ChatGPT</page>, vai in <strong>Plugin</strong> e premi <strong>+</strong>.",
+          "choose": "Scegli la voce per aggiungere un server personalizzato.",
+          "paste": "Scrivi il nome <strong>CasaZen</strong> e incolla l'indirizzo in <strong>Connessione</strong>.",
+          "create": "Conferma e premi <strong>Crea come plugin</strong>.",
+          "who": "Lo fa chi amministra ChatGPT in azienda."
+        }
+      },
+      "signIn": {
+        "title": "Accedi con CasaZen",
+        "next": "Ho finito",
+        "claude": {
+          "connect": "In Claude premi <strong>Connetti</strong> accanto a CasaZen.",
+          "enter": "Entra con la stessa email che usi qui.",
+          "use": "In una chat premi <strong>+</strong>, apri <strong>Connettori</strong> e accendi CasaZen."
+        },
+        "chatgpt": {
+          "connect": "In ChatGPT installa il plugin CasaZen e premi <strong>Connetti</strong>.",
+          "enter": "Entra con la stessa email che usi qui.",
+          "use": "In una chat scrivi <strong>@</strong> e scegli CasaZen."
+        }
+      },
+      "finished": {
+        "title": "Ora chiedi al tuo assistente",
+        "text": "Se risponde con i dati di CasaZen, è collegato. Ogni persona collega il proprio assistente con il proprio account.",
+        "example": "Per esempio",
+        "question": "Chi arriva domani?",
+        "again": "Rivedi i passi"
+      },
+      "can": {
+        "title": "Che cosa può fare",
+        "reads": "Solo lettura",
+        "acts": "Può chiedere azioni",
+        "sees": "Vede solo quello che puoi vedere tu.",
+        "readsText": "Risponde alle tue domande. Non cambia niente in CasaZen.",
+        "actsText": "Può preparare un'azione, per esempio un messaggio. Non parte niente finché non la confermi in <page>Da approvare</page>.",
+        "actsForOthers": "Può preparare un'azione, per esempio un messaggio. Non parte niente finché chi approva non la conferma in <page>Da approvare</page>.",
+        "neverGets": "Non riceve contatti, documenti, IBAN e codici di accesso.",
+        "leaves": "Quello che legge, compresi i nomi degli ospiti, arriva a Claude o ChatGPT."
+      },
+      "disconnect": {
+        "title": "Come scollegare",
+        "claude": "Apri i tuoi connettori, scegli CasaZen, apri il menu con i tre puntini e premi «Rimuovi».",
+        "chatgpt": "Apri Impostazioni, poi Plugin. Scegli CasaZen e premi «Scollega»."
+      },
+      "before": {
+        "title": "Che cosa potrà fare",
+        "sees": "Ognuno vede solo quello che può già vedere in CasaZen.",
+        "acts": "Se può preparare un'azione, per esempio un messaggio, non parte niente senza una conferma in <page>Da approvare</page>."
+      }
     }
   }
 }

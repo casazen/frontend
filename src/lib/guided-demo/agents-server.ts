@@ -1,7 +1,7 @@
 import { addDays } from '@/lib/stay-dates';
 import type { Routine } from '@/types';
 import type {
-  AgentFlowDetail, AgentFlowSummary, AgentMemoryItem, AgentOverview, AgentPortal, AgentRequestConfirm, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentTestResult, AgentWebhookTarget,
+  AgentAssistantLink, AgentFlowDetail, AgentFlowSummary, AgentMemoryItem, AgentOverview, AgentPortal, AgentRequestConfirm, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentTestResult, AgentWebhookTarget,
 } from '@/types/agents.types';
 import { ASSISTED_ID, CLEANING_ID, DEMO_SITES, demoAgents, demoFlow, demoPortal, type DemoAgents } from './agents-data';
 import { sampleVilla } from './scenario';
@@ -9,7 +9,7 @@ import { sampleVilla } from './scenario';
 /** The functions of the agents that have a screen. */
 export const DEMO_AGENT_FLAGS = {
   agentEngine: true, agentBuilder: true, agentScripts: true, agentWebhooks: true, agentFlowUpdates: true, agentMemory: true, agentImprovement: true, automationSuggestions: true, agentBrowser: true,
-  agentSpidAccess: true,
+  agentSpidAccess: true, agentMcp: true,
 };
 
 export interface DemoRequest {
@@ -45,6 +45,7 @@ export function answerDemoAgents(request: DemoRequest, day: string): Answer | nu
   switch (part) {
     case 'overview': return ok(overviewOf(state));
     case 'settings': return settings(context);
+    case 'mcp': return assistantLink(context);
     case 'flows': return flows(context);
     case 'runs': return runs(context);
     case 'requests': return requests(context);
@@ -91,6 +92,13 @@ function listOrAnswer(state: DemoAgents, part: 'notices' | 'improvements', id: s
 function settings({ state, request }: Context): Answer {
   if (request.method === 'put') state.settings = { ...state.settings, ...request.body };
   return ok(state.settings);
+}
+
+/** Off until the visitor turns it on, as in a real workspace. */
+function assistantLink({ state, request }: Context): Answer {
+  if (request.method === 'put') state.assistantAllowed = request.body.allowed === true;
+  const allowed = state.assistantAllowed;
+  return ok({ available: allowed, url: allowed ? 'https://api.example.com/mcp' : null, canAct: allowed, allowed, canManage: true, reasonCode: allowed ? null : 'org_off' } satisfies AgentAssistantLink);
 }
 
 const summaryOf = ({ id, name, goal, status, autonomy, stepKinds, version, createdBy, owner, canEdit, trigger, stats, routineId, builtin, usesAi, updatedAt }: AgentFlowDetail): AgentFlowSummary =>

@@ -4,7 +4,7 @@ import { commercialModuleForPath, commercialPartAllowed, commercialRouteAllowed 
 const base = { workspaceSubscriptionActive: true, commercialEnabledAddons: [] };
 
 describe('workspace subscription access', () => {
-  it.each(['settings/ai', 'settings/assistant', 'automations'])('hides %s unless AI is active', route => {
+  it.each(['settings/ai', 'settings/assistant', 'settings/agents', 'settings/connected-assistant', 'automations'])('hides %s unless AI is active', route => {
     const path = '/app/short-rent/' + route + '?view=library';
     expect(commercialRouteAllowed(base, path)).toBe(false);
     expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: ['ai'] }, path)).toBe(true);

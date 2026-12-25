@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft, ArrowUpLeft, BookOpen, Bot, Building2, CalendarSync, ChevronRight, ClipboardCheck,
-  DoorOpen, FileSignature, Fingerprint, Globe, House, LifeBuoy, ListChecks, Search, Users, Wallet, Wrench,
+  DoorOpen, FileSignature, Fingerprint, Globe, House, LifeBuoy, ListChecks, Plug, Search, Users, Wallet, Wrench,
 } from 'lucide-react';
 import { useAppShell } from '@/components/layout/app-shell-context';
 import { PageHeader } from '@/components/layout/page-header';
@@ -24,7 +24,7 @@ interface GuideSection {
 const icons = {
   start: DoorOpen, properties: House, bookings: ListChecks, ical: CalendarSync, guests: Users,
   compliance: ClipboardCheck, payments: Wallet, team: Building2, leases: FileSignature,
-  suppliers: Wrench, agents: Bot, 'connected-sites': Globe, 'automatic-spid': Fingerprint, troubleshooting: LifeBuoy,
+  suppliers: Wrench, agents: Bot, 'connected-sites': Globe, 'automatic-spid': Fingerprint, 'connected-assistant': Plug, troubleshooting: LifeBuoy,
 };
 
 /** The topics of a function that is not on do not appear at all. */
@@ -32,6 +32,7 @@ const flagsOfTopic: Record<string, readonly (keyof FeatureFlags)[]> = {
   agents: ['agentEngine'],
   'connected-sites': ['agentEngine', 'agentBrowser'],
   'automatic-spid': ['agentEngine', 'agentBrowser', 'agentSpidAccess'],
+  'connected-assistant': ['agentEngine', 'agentMcp'],
 };
 
 export function ProductGuidePage() {

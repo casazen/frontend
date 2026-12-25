@@ -11347,7 +11347,8 @@
       "adminBilling": "invoices|submit|sdi|vat|stripe|xml|e-invoicing",
       "adminWorkspaces": "organizations|plans|subscriptions",
       "supplierToday": "start|overview|home|dashboard|day",
-      "supplierMoney": "earnings|invoices|payments|money|commissions|sdi|deadlines"
+      "supplierMoney": "earnings|invoices|payments|money|commissions|sdi|deadlines",
+      "connectedAssistant": "claude|chatgpt|mcp|connector|connectors|external assistant|plugin"
     },
     "kinds": {
       "action": "Action",
@@ -22049,7 +22050,8 @@
     "touristTax": "Tourist tax",
     "complianceProofs": "Proof archive",
     "cantonalNotification": "Cantonal notification",
-    "agents": "AI agents"
+    "agents": "AI agents",
+    "connectedAssistant": "Connect an assistant"
   },
   "notFound": {
     "title": "Page not found",
@@ -28588,7 +28590,7 @@
           "Check required guest details and deadlines in the Alloggiati tab for each stay: reports to send are grouped by arrival day, with statuses and filters on one line. On the side you download the latest receipts and open the Proof archive. A complete check-in is not evidence of submission. Where it is active, Export the register downloads the list of communications as CSV, without documents or dates of birth.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt. When several reports are ready, Send the reports sends them one booking at a time after you confirm, and tells you which ones to check.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there. If automatic tasks are on, save the Alloggiati Web credentials once in the police and ISTAT sending settings of the property: every morning CasaZen looks for the receipts of the arrival days and archives them, whoever sent the guests. Communications sent by your channel manager or by CasaZen are under «CasaZen takes care of it» and ask for nothing. We tell you if the credentials are refused, if a send fails or if the receipt cannot be found after 5 days. The receipt of the day does not list the guests and by itself does not prove a single stay.",
-          "When the flow “Receipts and submission check” is on in AI agents, every evening CasaZen downloads the Alloggiati Web receipts that are missing, puts them in the bookings and checks the submissions to Alloggiati Web and ISTAT. If something does not add up it opens a task in To do and says what: the number of guest records is different, the receipt cannot be read, the region’s answer is missing or partial. Check the receipt opens the booking; Check the month opens the ISTAT month of the property. The check sends nothing: you correct and confirm.",
+          "When the flow “Receipts and submission check” is on in AI agents, every evening CasaZen downloads the Alloggiati Web receipts that are missing, puts them in the bookings and checks the submissions to Alloggiati Web and ISTAT. If something does not add up it opens a task in To do and says what: the number of guest records is different, the receipt cannot be read, the region’s answer is missing or partial. Check the receipt opens the booking; Check the month opens the ISTAT month of the property. The check sends nothing: you correct and confirm. If you do not have this flow yet, ask for it in AI agents with “Hand over a job”, for example “Every evening check that the guest communications have gone out”: CasaZen prepares the steps, tries them and waits for your yes.",
           "In Compliance › ISTAT choose the month and check, property by property, whether the proof of submission is archived, missing or to verify. Upload proof archives the receipt of the regional portal. For properties in the province of Como you prepare the daily ROSS1000 report here; CasaZen sends it only where direct submission is active. In the other areas CasaZen tells you and sends nothing: a person sends the data from the region’s portal, or your channel manager does where it covers the region. Where the day-by-day month is active, you check the rooms and beds of each day, download the month file to upload on the portal or, with direct submission, use Send the ready days. Downloading the file sends nothing.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
@@ -28777,6 +28779,19 @@
           "When a site is waiting for you to sign in, press “You do it for SPID too”. Choose the provider, write the user name and the password, read the text, confirm that the SPID is yours and press “Authorize”.",
           "CasaZen tells you every time it signs in. If the provider asks for a code or a confirmation, the question comes to you.",
           "To go back open the site in AI agents → Rules → “Connected sites” and press “I prefer to sign in myself”. CasaZen deletes the SPID details at once."
+        ]
+      },
+      "connected-assistant": {
+        "title": "Connect an assistant",
+        "keywords": "claude chatgpt openai mcp connector plugin external assistant integrations connect disconnect guest names administrator",
+        "steps": [
+          "You can ask Claude or ChatGPT about your homes and your bookings, without opening CasaZen. The page is in Settings → Integrations → “Connect an assistant”. Who is not an administrator finds it in the menu.",
+          "At the start it is off. An administrator turns on “Allow connecting Claude or ChatGPT” and confirms: what the assistant reads, guests’ names included, leaves CasaZen and reaches Claude or ChatGPT. Contacts, documents, IBANs and access codes do not.",
+          "When it is on choose your assistant and press “Continue”. Copy the address, paste it where the steps say and press “Done, continue”.",
+          "In your assistant press “Connect” and sign in with the same email you use in CasaZen. Then try asking “Who arrives tomorrow?”. Each person connects their own assistant with their own account.",
+          "The assistant sees only what you can see. The card “What it can do” says whether it only reads or can also ask for actions. An action always waits for a confirmation in To approve.",
+          "ChatGPT needs the Business, Enterprise or Edu plans, and whoever administers ChatGPT in your company adds it. The names of the buttons in Claude and ChatGPT may change: the page links to their guide.",
+          "To disconnect your assistant follow “How to disconnect”, at the bottom of the page. To stop everyone, an administrator turns off the switch: the assistants already connected stop reading at once."
         ]
       },
       "troubleshooting": {
@@ -33727,7 +33742,7 @@
     },
     "demoBanner": {
       "message": "Demo · Sample data",
-      "guided": "Demo · Read-only sample data"
+      "guided": "Demo · Sample data: nothing is saved here"
     },
     "confirm": "Confirm",
     "cancel": "Cancel",
@@ -44614,6 +44629,10 @@
       "website": {
         "title": "Booking engine",
         "description": "Your direct channel."
+      },
+      "integrations": {
+        "title": "Integrations",
+        "description": "The other programs that work with CasaZen."
       }
     },
     "pages": {
@@ -44884,6 +44903,12 @@
         "description": "Recurring work handed over to CasaZen: routines, agents and rules",
         "synonyms": "routine, AI routines, automations, automation, automatic messages, message templates, flows, jobs, agents, artificial intelligence, AI credit, AI spend, script, webhook",
         "intro": "Recurring work handed over to CasaZen: routines, agents and rules."
+      },
+      "integrations_assistant": {
+        "title": "Connect an assistant",
+        "description": "Use CasaZen from Claude or ChatGPT",
+        "synonyms": "Claude, ChatGPT, OpenAI, Anthropic, MCP, MCP server, connector, connectors, plugin, assistant, external assistant, chatbot",
+        "intro": "Ask Claude or ChatGPT about your homes and your bookings, without opening CasaZen."
       }
     },
     "eInvoicing": {
@@ -48407,7 +48432,9 @@
       "takenOver": "You are handling it now.",
       "cancelled": "Job cancelled.",
       "resumed": "CasaZen is working on it again.",
-      "settingsSaved": "Rules saved."
+      "settingsSaved": "Rules saved.",
+      "assistantOn": "On. Now everyone can connect their own assistant.",
+      "assistantOff": "Off. The connected assistants no longer read anything."
     },
     "errors": {
       "save": "The flow could not be saved. Try again.",
@@ -48432,7 +48459,8 @@
       "improvement": "Your choice could not be saved. Try again.",
       "requestGone": "The request is no longer there. Ask who sent it to write it again.",
       "webhookKeyRemove": "The key could not be removed. Try again.",
-      "webhookSecret": "The secret could not be created. Try again."
+      "webhookSecret": "The secret could not be created. Try again.",
+      "assistant": "I can't save your choice. Try again."
     },
     "builder": {
       "steps": {
@@ -48665,7 +48693,8 @@
       "fieldsRest": "Anything else that arrives is ignored.",
       "removeKey": "Remove the key",
       "removeTitle": "Remove the key?",
-      "removeText": "Other programs can no longer start this flow until you create a new key."
+      "removeText": "Other programs can no longer start this flow until you create a new key.",
+      "createKey": "Create the key"
     },
     "webhookOut": {
       "title": "Send data to {{host}}?",
@@ -49090,6 +49119,104 @@
       "readOnly": "The person who manages the flow decides.",
       "inUse": "“{{name}}” uses version {{number}}",
       "watching": "I check how it goes. If it does worse than before, I put version {{number}} back by myself and let you know."
+    },
+    "assistant": {
+      "loadError": "I can't load the connection",
+      "newTab": "(opens in a new tab)",
+      "back": "Back",
+      "permission": {
+        "title": "Allow connecting Claude or ChatGPT",
+        "leaves": "What the assistant reads, guests' names included, leaves CasaZen and reaches Claude or ChatGPT.",
+        "on": "If you turn it off, the assistants already connected stop reading at once.",
+        "off": "It stays off until you turn it on.",
+        "askTitle": "Allow connecting Claude or ChatGPT?",
+        "askText": "Everyone who works with you will be able to connect their own assistant. The homes, bookings and guests' names it reads reach Claude or ChatGPT. Contacts, documents, IBANs and access codes do not.",
+        "confirm": "Allow"
+      },
+      "orgOff": {
+        "title": "An administrator turns it on",
+        "text": "The connection with Claude and ChatGPT is off. Ask whoever administers CasaZen in your team to turn it on."
+      },
+      "off": {
+        "title": "Not active yet",
+        "text": "The connection with Claude and ChatGPT is not available yet. When it is, you will find the steps here."
+      },
+      "notConfigured": {
+        "title": "The address is not ready yet",
+        "text": "We still have to finish setting it up. You have nothing to do: come back in a few days."
+      },
+      "steps": {
+        "label": "Steps to connect an assistant",
+        "choose": "Choose",
+        "copy": "Copy",
+        "signIn": "Sign in"
+      },
+      "choose": {
+        "title": "Which assistant do you use?",
+        "chatgptPlans": "With the Business, Enterprise or Edu plans",
+        "next": "Continue"
+      },
+      "copy": {
+        "title": "Copy the address and paste it into {{name}}",
+        "address": "CasaZen address",
+        "next": "Done, continue",
+        "guide": "The names of the buttons may change. <page>Open the {{name}} guide</page>",
+        "claude": {
+          "open": "Open <page>Claude's connectors</page>.",
+          "add": "Press <strong>Add</strong>, then <strong>Add custom connector</strong>.",
+          "paste": "Paste the address and press <strong>Continue</strong>, then <strong>Add</strong>.",
+          "who": "With Claude Team or Enterprise, whoever manages Claude in your company adds it first."
+        },
+        "chatgpt": {
+          "open": "On a computer, <page>open ChatGPT</page>, go to <strong>Plugins</strong> and press <strong>+</strong>.",
+          "choose": "Choose the option to add a custom server.",
+          "paste": "Type the name <strong>CasaZen</strong> and paste the address under <strong>Connection</strong>.",
+          "create": "Confirm and press <strong>Create as a plugin</strong>.",
+          "who": "Whoever administers ChatGPT in your company does this."
+        }
+      },
+      "signIn": {
+        "title": "Sign in with CasaZen",
+        "next": "I'm done",
+        "claude": {
+          "connect": "In Claude press <strong>Connect</strong> next to CasaZen.",
+          "enter": "Sign in with the same email you use here.",
+          "use": "In a chat press <strong>+</strong>, open <strong>Connectors</strong> and turn on CasaZen."
+        },
+        "chatgpt": {
+          "connect": "In ChatGPT install the CasaZen plugin and press <strong>Connect</strong>.",
+          "enter": "Sign in with the same email you use here.",
+          "use": "In a chat type <strong>@</strong> and choose CasaZen."
+        }
+      },
+      "finished": {
+        "title": "Now ask your assistant",
+        "text": "If it answers with your CasaZen data, it is connected. Each person connects their own assistant with their own account.",
+        "example": "For example",
+        "question": "Who arrives tomorrow?",
+        "again": "See the steps again"
+      },
+      "can": {
+        "title": "What it can do",
+        "reads": "Read only",
+        "acts": "Can ask for actions",
+        "sees": "It sees only what you can see.",
+        "readsText": "It answers your questions. It changes nothing in CasaZen.",
+        "actsText": "It can prepare an action, for example a message. Nothing goes out until you confirm it in <page>To approve</page>.",
+        "actsForOthers": "It can prepare an action, for example a message. Nothing goes out until whoever approves confirms it in <page>To approve</page>.",
+        "neverGets": "It does not receive contacts, documents, IBANs or access codes.",
+        "leaves": "What it reads, guests' names included, reaches Claude or ChatGPT."
+      },
+      "disconnect": {
+        "title": "How to disconnect",
+        "claude": "Open your connectors, choose CasaZen, open the three-dot menu and press \"Remove\".",
+        "chatgpt": "Open Settings, then Plugins. Choose CasaZen and press \"Disconnect\"."
+      },
+      "before": {
+        "title": "What it will be able to do",
+        "sees": "Everyone sees only what they can already see in CasaZen.",
+        "acts": "If it can prepare an action, for example a message, nothing goes out without a confirmation in <page>To approve</page>."
+      }
     }
   }
 }

@@ -613,6 +613,17 @@ describe('the webhooks', () => {
     expect(screen.getByText('Si vede una volta sola')).toBeVisible();
   });
 
+  it('ask for the key first when there is none, without a warning about an old one', async () => {
+    api.flows.webhook.mockResolvedValue({ url: HOOK, hasKey: false, lastArrivalAt: null });
+    api.flows.newWebhookKey.mockResolvedValue({ url: HOOK, key: 'TEST-chiave' });
+    show(<IncomingWebhookPanel flow={flowDetail(CLEANING_FLOW)} onClose={close} />);
+    expect(await screen.findByText('Crea una chiave: senza, il flusso non accetta richieste.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Crea la chiave' }));
+    expect(await screen.findByTestId('agent-webhook-key')).toHaveValue('TEST-chiave');
+    expect(screen.queryByText('Crea una chiave: senza, il flusso non accetta richieste.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Nuova chiave' })).toBeEnabled();
+  });
+
   it('say what the flow reads of a call, and take the key back', async () => {
     api.flows.webhook.mockResolvedValue({ url: HOOK, hasKey: true, lastArrivalAt: null });
     api.flows.removeWebhookKey.mockResolvedValue(undefined);

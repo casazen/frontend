@@ -902,6 +902,19 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/agents/agents-page')).AgentsPage }),
   },
   {
+    // Each person connects an assistant with an account of their own: the page is for who reads the agents, not only for the administrators.
+    path: '/app/short-rent/settings/connected-assistant',
+    context: 'short-rent',
+    requiredPermissions: [AGENTS_READ_PERMISSION],
+    navParent: '/app/short-rent/settings',
+    navOrder: 146,
+    settingsGroup: 'operations',
+    featureFlag: 'agentMcp',
+    navKey: 'nav.connectedAssistant',
+    icon: 'Plug',
+    component: async () => ({ default: (await import('@/features/agents/assistant/connect-assistant-page')).ConnectAssistantPage }),
+  },
+  {
     path: '/app/short-rent/settings/agents/flows/:flowId',
     context: 'short-rent',
     requiredPermissions: [AGENTS_READ_PERMISSION],

@@ -26,6 +26,7 @@ const FLOWS_KEY = [AGENTS_KEY, 'flows'] as const;
 const RUNS_KEY = [AGENTS_KEY, 'runs'] as const;
 const OVERVIEW_KEY = [AGENTS_KEY, 'overview'] as const;
 const SETTINGS_KEY = [AGENTS_KEY, 'settings'] as const;
+const ASSISTANT_KEY = [AGENTS_KEY, 'assistant'] as const;
 const MEMORY_KEY = [AGENTS_KEY, 'memory'] as const;
 const SUGGESTIONS_KEY = [AGENTS_KEY, 'suggestions'] as const;
 const NOTICES_KEY = [AGENTS_KEY, 'notices'] as const;
@@ -236,6 +237,22 @@ export function useSaveAgentSettings() {
       return invalidate(client, SETTINGS_KEY);
     },
     onError: showProblem('agents.errors.settings'),
+  });
+}
+
+export function useAgentAssistant() {
+  return useQuery({ queryKey: ASSISTANT_KEY, queryFn: agentsApi.assistant.get, ...fresh });
+}
+
+export function useAllowAgentAssistant() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (allowed: boolean) => agentsApi.assistant.allow(allowed),
+    onSuccess: (link) => {
+      client.setQueryData(ASSISTANT_KEY, link);
+      toast.success(i18n.t(link.allowed ? 'agents.done.assistantOn' : 'agents.done.assistantOff'));
+    },
+    onError: showProblem('agents.errors.assistant'),
   });
 }
 

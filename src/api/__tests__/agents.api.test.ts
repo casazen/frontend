@@ -112,4 +112,11 @@ describe('agentsApi', () => {
     expect(client.post).toHaveBeenCalledWith('/agents/flows/flow-1/webhook-key');
     expect(client.delete).toHaveBeenCalledWith('/agents/flows/flow-1/webhook-key');
   });
+
+  it('reads the address for an assistant and says whether the workspace allows one', () => {
+    void agentsApi.assistant.get();
+    void agentsApi.assistant.allow(true);
+    expect(client.get).toHaveBeenCalledWith('/agents/mcp');
+    expect(client.put).toHaveBeenCalledWith('/agents/mcp', { allowed: true });
+  });
 });

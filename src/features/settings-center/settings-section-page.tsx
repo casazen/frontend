@@ -186,6 +186,7 @@ export function SettingsFrame({ sectionId, sectionTitle, pages, current, adminis
         <AgencySettingsLayoutContext.Provider value>
           <SettingsPageHeadingContext.Provider value={heading}>
             <section className="settings-page min-w-0 space-y-5" aria-label={current?.title ?? sectionTitle}>
+              {phoneBar && current && !current.def.hideIntro ? <p className="workspace-description">{t(settingsPageKeys(current.def).introKey)}</p> : null}
               {current && !phoneBar && (
                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3" data-testid="settings-page-heading">
                   <div className="min-w-0 grow basis-56">

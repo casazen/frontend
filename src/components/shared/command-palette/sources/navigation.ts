@@ -18,6 +18,7 @@ const PAGE_KEYWORDS: ReadonlyArray<{ navKey: string; keywordsKey: string }> = [
   { navKey: 'nav.cin', keywordsKey: 'commandPalette.keywords.cin' },
   { navKey: 'nav.compliance', keywordsKey: 'commandPalette.keywords.compliance' },
   { navKey: 'nav.complianceAudit', keywordsKey: 'commandPalette.keywords.complianceAudit' },
+  { navKey: 'nav.connectedAssistant', keywordsKey: 'commandPalette.keywords.connectedAssistant' },
   { navKey: 'nav.dashboard', keywordsKey: 'commandPalette.keywords.dashboard' },
   { navKey: 'nav.directBooking', keywordsKey: 'commandPalette.keywords.directBooking' },
   { navKey: 'nav.domain', keywordsKey: 'commandPalette.keywords.domain' },

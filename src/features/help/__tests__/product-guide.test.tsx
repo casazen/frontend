@@ -64,6 +64,18 @@ describe('Product guide', () => {
     expect(screen.queryAllByRole('link', { name: /Siti collegati|SPID/ })).toHaveLength(count);
   });
 
+  it.each<[string, Partial<FeatureFlags>]>([
+    ['shown', { agentEngine: true, agentMcp: true }],
+    ['hidden', { agentEngine: true }],
+  ])('keeps the topic of the assistants %s with their flag', (state, flags) => {
+    render(
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent/help']}><ProductGuidePage /></MemoryRouter>
+      </FeatureFlagsContext.Provider>,
+    );
+    expect(screen.queryAllByRole('link', { name: 'Collega un assistente' })).toHaveLength(state === 'shown' ? 1 : 0);
+  });
+
   it('tells what the agents do and what they do not, only where they are on', () => {
     const guide = (flags: Partial<FeatureFlags>) => (
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>

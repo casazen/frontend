@@ -108,6 +108,8 @@ Per sapere se la Questura ha ricevuto i dati serve la **ricevuta** del portale, 
 - controlla che cosa hanno risposto la Questura e la Regione;
 - apre in **Da fare** un'attività per ogni cosa che non torna e la chiude da sola quando è a posto.
 
+Se non hai ancora questo flusso, chiedilo in **Agenti AI** con «Affida un lavoro», per esempio «Ogni sera controlla che le comunicazioni degli ospiti siano partite». CasaZen prepara i passi, li prova e aspetta il tuo sì ([[routine-ai-crm#affidare-un-lavoro-a-casazen]]).
+
 Il controllo **non invia nulla**: correggi e confermi tu. Che cosa puoi trovare è in «Quando qualcosa non torna dopo un invio».
 
 ### Gli stati di una comunicazione

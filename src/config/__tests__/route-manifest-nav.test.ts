@@ -31,6 +31,7 @@ import { profilePathForContext } from '@/lib/profile-path';
 const CONTEXTS: AppContextKey[] = ['short-rent', 'long-rent', 'account', 'supplier', 'admin'];
 
 const AGENTS = '/app/short-rent/settings/agents';
+const CONNECTED_ASSISTANT = '/app/short-rent/settings/connected-assistant';
 
 const allowAll = () => true;
 const notBillingAdmin: PermissionPredicate = (_ctx, permission) => permission !== ORG_BILLING_ADMIN_PERMISSION;
@@ -593,7 +594,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       expect(paths(getNavChildren(parent, allowAll, flagsOf(parent))), parent).toEqual(pages);
     }
     // «Agenti AI» is never beside «Routine AI»: with its flag on it is in that same place.
-    expect(hanging.map((entry) => entry.path).sort()).toEqual([...Object.values(SECTIONS).flat(), AGENTS].sort());
+    expect(hanging.map((entry) => entry.path).sort()).toEqual([...Object.values(SECTIONS).flat(), AGENTS, CONNECTED_ASSISTANT].sort());
     const settings = '/app/short-rent/settings';
     expect(paths(getNavChildren(settings, allowAll, { ...EVERY_FLAG, agentEngine: true })))
       .toEqual(SECTIONS[settings].map((path) => (path === '/app/short-rent/automations' ? AGENTS : path)));
@@ -604,6 +605,8 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(paths(getVisibleNavEntries('short-rent', reader, { ...EVERY_FLAG, agentEngine: true }))).toContain(AGENTS);
     expect(paths(getVisibleNavEntries('short-rent', reader, EVERY_FLAG))).not.toContain(AGENTS);
     expect(paths(getVisibleNavEntries('short-rent', allowAll, { ...EVERY_FLAG, agentEngine: true }))).not.toContain(AGENTS);
+    expect(paths(getVisibleNavEntries('short-rent', reader, { ...EVERY_FLAG, agentEngine: true, agentMcp: true }))).toContain(CONNECTED_ASSISTANT);
+    expect(paths(getVisibleNavEntries('short-rent', allowAll, { ...EVERY_FLAG, agentEngine: true, agentMcp: true }))).not.toContain(CONNECTED_ASSISTANT);
   });
 
   it('reaches a menu or the profile within the same area, without a navigation cycle', () => {
@@ -796,7 +799,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       ownerMonthlyStatement: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
-      const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : { ...flags, agentEngine: entry.path === AGENTS }));
+      const tabs = paths(getNavSection(entry.path, allowAll, entry.featureFlag === 'unifiedNavigation' || entry.permissionContext ? { ...flags, unifiedNavigation: true } : { ...flags, agentEngine: entry.path === AGENTS, agentMcp: entry.path === CONNECTED_ASSISTANT }));
       if (entry.path === '/app/short-rent/alloggiati/reports') {
         // A page of a tab, not a tab: the strip stays the one of Adempimenti.
         expect(tabs[0]).toBe('/app/short-rent/compliance');
@@ -1264,8 +1267,8 @@ describe('route-manifest nav helpers', () => {
   });
 
   it('makes «Impostazioni» of short rent the administrators\' one place for the configuration, at the door too', () => {
-    // Everybody reads the agents and has flows of their own: what only an administrator may change there, the API and the page keep.
-    const settingsPages = ROUTE_MANIFEST.filter((entry) => entry.path !== AGENTS && (entry.path === '/app/short-rent/settings' || entry.navParent === '/app/short-rent/settings'));
+    // Everybody reads the agents, has flows of their own and connects an assistant of their own: what only an administrator may change there, the API and the page keep.
+    const settingsPages = ROUTE_MANIFEST.filter((entry) => ![AGENTS, CONNECTED_ASSISTANT].includes(entry.path) && (entry.path === '/app/short-rent/settings' || entry.navParent === '/app/short-rent/settings'));
     expect(settingsPages.length).toBeGreaterThan(20);
     for (const entry of settingsPages) {
       expect(entry.orgBillingAdmin, entry.path).toBe(true);

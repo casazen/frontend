@@ -1,6 +1,7 @@
 import { ApiClient } from './client';
 import { fileApi } from './file.api';
 import type {
+  AgentAssistantLink,
   AgentFlowDetail,
   AgentFlowFilters,
   AgentFlowSummary,
@@ -82,6 +83,11 @@ export const agentsApi = {
   settings: {
     get: () => ApiClient.get<AgentSettings>(`${ROOT}/settings`),
     save: (settings: AgentOrgSettings) => ApiClient.put<AgentSettings>(`${ROOT}/settings`, settings),
+  },
+
+  assistant: {
+    get: () => ApiClient.get<AgentAssistantLink>(`${ROOT}/mcp`),
+    allow: (allowed: boolean) => ApiClient.put<AgentAssistantLink>(`${ROOT}/mcp`, { allowed }),
   },
 
   requests: {

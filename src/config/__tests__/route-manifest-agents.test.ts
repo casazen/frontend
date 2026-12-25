@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AGENT_FLOW_ROUTE, AGENT_RUN_ROUTE, AGENTS_PATH, agentsBase, agentsSettingsPathOf, isAgentsSection } from '@/features/agents/agents-paths';
+import { AGENT_FLOW_ROUTE, AGENT_RUN_ROUTE, AGENTS_PATH, CONNECTED_ASSISTANT_PATH, agentsBase, agentsSettingsPathOf, isAgentsSection } from '@/features/agents/agents-paths';
 import { DEFAULT_FEATURE_FLAGS, parseFeatureFlags, type FeatureFlagKey } from '../feature-flags';
 import { getManifestEntry, isEntryAvailable, isEntryReplaced, type RouteManifestEntry } from '../route-manifest';
 
@@ -42,6 +42,15 @@ describe('the pages of the agents', () => {
     const flags = { agentEngine: true };
     expect(isEntryAvailable(entry(path), (_context, permission) => permission === 'agents.read', flags)).toBe(true);
     expect(isEntryAvailable(entry(path), (_context, permission) => permission === 'property.write', flags)).toBe(false);
+  });
+
+  it('let who may read the agents connect an assistant, only where assistants are on', () => {
+    const page = entry(CONNECTED_ASSISTANT_PATH);
+    const reader = (_context: string, permission: string) => permission === 'agents.read';
+    expect(isEntryAvailable(page, reader, { agentEngine: true })).toBe(false);
+    expect(isEntryAvailable(page, reader, { agentEngine: true, agentMcp: true })).toBe(true);
+    expect(isEntryAvailable(page, () => false, { agentEngine: true, agentMcp: true })).toBe(false);
+    expect(isAgentsSection(CONNECTED_ASSISTANT_PATH)).toBe(false);
   });
 
   it('are the same page in the work area and in Impostazioni', () => {

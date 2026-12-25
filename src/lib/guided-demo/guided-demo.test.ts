@@ -115,6 +115,14 @@ describe('the agents in the guided tour', () => {
     expect(await ask('post', `webhook-targets/${target.id}/secret`)).toMatchObject({ secret: expect.stringContaining('TEST') });
   });
 
+  it('connect to an assistant only after the visitor allows it, and stop when the yes is taken back', async () => {
+    expect(readGuidedFixture('/public/features', 'short-stay', day)).toMatchObject({ agentMcp: true });
+    expect(await ask('get', 'mcp')).toMatchObject({ available: false, url: null, allowed: false, canManage: true, reasonCode: 'org_off' });
+    expect(await ask('put', 'mcp', { allowed: true })).toMatchObject({ available: true, url: 'https://api.example.com/mcp', reasonCode: null });
+    expect(await ask('get', 'mcp')).toMatchObject({ allowed: true });
+    expect(await ask('put', 'mcp', { allowed: false })).toMatchObject({ available: false, url: null, reasonCode: 'org_off' });
+  });
+
   it('keep a routine written from a model as a flow of one step, until it is deleted', async () => {
     const send = async <TData>(method: string, url: string, body?: object): Promise<TData> => (await guidedDemoAdapter({ method, url, headers, data: body && JSON.stringify(body) })).data as TData;
     const { id } = await send<Routine>('post', '/routines', { name: 'Avviso di prova (TEST)', eventType: 'CheckinOccurred', actions: [{ type: 'CreateCleaningRequest' }], testMode: true, active: true });

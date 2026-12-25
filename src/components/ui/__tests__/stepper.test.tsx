@@ -20,6 +20,13 @@ const extended = () => screen.getByRole('list', { name: 'Passaggi' });
 const itemsOf = () => within(extended()).getAllByRole('listitem');
 
 describe('Stepper extended', () => {
+  it('keeps the names on a phone only where the steps are few and short', () => {
+    const { rerender } = render(<Stepper steps={STEPS} current={1} orientation="line" numbersOnPhone="named" />);
+    expect(within(extended()).getByText('Dati')).not.toHaveClass('max-md:sr-only');
+    rerender(<Stepper steps={STEPS} current={1} orientation="line" numbersOnPhone />);
+    expect(within(extended()).getByText('Dati')).toHaveClass('max-md:sr-only');
+  });
+
   it('Stepper_Steps_AreAnOrderedListWithOneItemEach', () => {
     render(<Stepper steps={STEPS} current={1} />);
 

@@ -10,7 +10,7 @@ import { momentText, webhookFields, webhookHost } from '../agents-model';
 import { useAgentAccess } from '../use-agents-base';
 import { useAgentText } from '../use-agent-text';
 import { LINK_BUTTON } from './agent-looks';
-import { AgentPanel } from './agent-panel';
+import { AgentPanel, PanelAlert } from './agent-panel';
 import { FactList } from './agent-parts';
 import { CopyButton, ReadOnlyField, SecretOnce } from './copy-field';
 import { ListLoading } from './list-states';
@@ -33,6 +33,12 @@ export function IncomingWebhookPanel({ flow, onClose }: { flow: Pick<AgentFlowDe
     await removeKey.mutateAsync(flow.id);
     newKey.reset();
   };
+  const keyButton = (
+    <Button key="key" type="button" variant={hasKey ? 'outline' : 'default'} loading={newKey.isPending} disabled={busy} onClick={() => (hasKey ? setAsked('replace') : void create().catch(() => undefined))} data-testid="agent-webhook-new-key">
+      {t(hasKey ? 'agents.webhookIn.newKey' : 'agents.webhookIn.createKey')}
+    </Button>
+  );
+  const copyAddress = data ? <CopyButton key="copy" variant={hasKey ? 'default' : 'outline'} value={data.url} label={t('agents.webhookIn.copyAddress')} /> : null;
 
   return (
     <AgentPanel
@@ -41,12 +47,7 @@ export function IncomingWebhookPanel({ flow, onClose }: { flow: Pick<AgentFlowDe
       busy={busy}
       onClose={onClose}
       testId="agent-webhook-in"
-      footer={data ? (
-        <>
-          <Button type="button" variant="outline" loading={newKey.isPending} disabled={busy} onClick={() => (hasKey ? setAsked('replace') : void create().catch(() => undefined))} data-testid="agent-webhook-new-key">{t('agents.webhookIn.newKey')}</Button>
-          <CopyButton value={data.url} label={t('agents.webhookIn.copyAddress')} />
-        </>
-      ) : undefined}
+      footer={data ? (hasKey ? [keyButton, copyAddress] : [copyAddress, keyButton]) : undefined}
     >
       {webhook.isError && !data ? <ErrorState title={t('agents.webhookIn.loadError')} error={webhook.error} onRetry={() => void webhook.refetch()} testId="agent-webhook-error" /> : null}
       {webhook.isPending ? <ListLoading testId="agent-webhook-loading" /> : null}
@@ -60,7 +61,7 @@ export function IncomingWebhookPanel({ flow, onClose }: { flow: Pick<AgentFlowDe
             ...(fields ? [{ term: t('agents.webhookIn.fields'), value: fields.length > 0 ? fields.join(', ') : t('agents.webhookIn.noFields') }] : []),
           ]} />
           {fields ? <p className="text-sm text-(--stone-700)">{t('agents.webhookIn.fieldsRest')}</p> : null}
-          <p className="text-sm">{t(hasKey ? 'agents.webhookIn.signed' : 'agents.webhookIn.keyNeeded')}</p>
+          {hasKey ? <p className="text-sm">{t('agents.webhookIn.signed')}</p> : <PanelAlert tone="warning" title={t('agents.webhookIn.keyNeeded')} />}
           {hasKey ? <button type="button" className={LINK_BUTTON} disabled={busy} onClick={() => setAsked('remove')} data-testid="agent-webhook-remove-key">{t('agents.webhookIn.removeKey')}</button> : null}
         </>
       ) : null}

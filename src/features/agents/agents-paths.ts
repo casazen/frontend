@@ -8,6 +8,10 @@ export const AGENTS_PATH = '/app/short-rent/settings/agents';
 export const AGENT_FLOW_ROUTE = `${AGENTS_PATH}/flows/:flowId`;
 export const AGENT_RUN_ROUTE = `${AGENTS_PATH}/runs/:runId`;
 
+/** Where each person connects an assistant of their own. */
+export const CONNECTED_ASSISTANT_PATH = '/app/short-rent/settings/connected-assistant';
+export const CONNECTED_ASSISTANT_SETTINGS_PATH = `${SETTINGS_ROOT}/integrations/assistant`;
+
 /** The same page inside Impostazioni, for the administrators of the organization. */
 export const AGENTS_SETTINGS_PATH = `${SETTINGS_ROOT}/operations/agents`;
 

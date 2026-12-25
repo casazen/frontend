@@ -110,6 +110,20 @@ describe('settings center', () => {
     expect(settingsPathOutsideHub('/app/settings/operations/agents/runs/run-1', '', 'short-rent')).toBe('/app/short-rent/settings/agents/runs/run-1');
   });
 
+  it('has «Integrazioni» only when an assistant can be connected, and finds it by the names people know', () => {
+    const flags = { unifiedNavigation: true, agentEngine: true };
+    const path = '/app/settings/integrations/assistant';
+    const built = center(owner, allAddons, { ...flags, agentMcp: true });
+    expect(center(owner, allAddons, flags).sections.map((section) => section.id)).not.toContain('integrations');
+    expect(built.sections.at(-1)?.id).toBe('integrations');
+    expect(built.sections.at(-1)?.pages.map((page) => page.path)).toEqual([path]);
+    for (const term of ['Claude', 'chatgpt', 'MCP', 'connettore', 'integrazioni']) {
+      expect(searchSettings(term, built, (id) => i18n.t(`settingsCenter.sections.${id}.title`)).map((result) => result.path), term).toContain(path);
+    }
+    expect(canonicalSettingsPath('/app/short-rent/settings/connected-assistant', '', ['short-rent', 'account'])).toBe(path);
+    expect(settingsPathOutsideHub(path, '', 'short-rent', ['short-rent'])).toBe('/app/short-rent/settings/connected-assistant');
+  });
+
   it('lists groups and codes among the properties with the compact planner', () => {
     const built = center(owner, allAddons, { unifiedNavigation: true, plannerCompact: true });
     expect(allPaths(built)).toContain('/app/settings/properties/groups');

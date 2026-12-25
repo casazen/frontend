@@ -41,6 +41,47 @@ for (const width of [1440, 390]) {
     }
   });
 
+  test(`an administrator allows an assistant and connects it one step at a time, at ${width}px`, async ({ page }) => {
+    await open(page, width, '/app/short-rent/settings/connected-assistant');
+    const checked = async (name: string) => {
+      await page.mouse.move(0, 0);
+      await untilStill(page);
+      await expectNothingSticksOut(page, name);
+      await expectNoAxeViolations(page, { include: await page.getByRole('dialog').count() ? '[role=dialog]' : 'main' });
+      await shot(page, `assistente-${name}`, width);
+    };
+    const allow = page.getByRole('switch', { name: 'Permetti di collegare Claude o ChatGPT' });
+    await expect(allow).not.toBeChecked();
+    await expect(page.getByTestId('assistant-steps')).toHaveCount(0);
+    await expect(page.getByText('qui non si salva niente')).toBeVisible();
+    await expect(page.locator('main').getByText('senza aprire CasaZen')).toBeVisible();
+    await checked('spento');
+    await allow.click();
+    await expect(page.getByRole('dialog')).toContainText('nomi degli ospiti');
+    await checked('conferma');
+    await page.getByRole('button', { name: 'Permetti', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(allow).toBeChecked();
+    await checked('scegli');
+
+    const next = page.getByTestId('assistant-next');
+    for (const assistant of ['ChatGPT', 'Claude']) {
+      await page.getByRole('radio', { name: assistant }).check();
+      await next.click();
+      await expect(page.getByTestId('assistant-address')).toHaveValue('https://api.example.com/mcp');
+      await checked(`copia-${assistant.toLowerCase()}`);
+      await next.click();
+      await checked(`accedi-${assistant.toLowerCase()}`);
+      await next.click();
+      await expect(page.getByTestId('assistant-finished')).toContainText('Chi arriva domani?');
+      if (assistant === 'ChatGPT') await page.getByRole('button', { name: 'Rivedi i passi' }).click();
+    }
+    await checked('finito');
+    await allow.click();
+    await expect(allow).not.toBeChecked();
+    await expect(page.getByTestId('assistant-finished')).toHaveCount(0);
+  });
+
   test(`the tour takes a job from the words to the flow at work, at ${width}px`, async ({ page }) => {
     await open(page, width, AGENTS);
     await welcomeRead(page);

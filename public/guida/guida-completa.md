@@ -2974,6 +2974,7 @@ Funzionalità: Siti collegati; Cosa fa: I siti dove CasaZen lavora per te, per e
 Funzionalità: Accesso con il tuo SPID; Cosa fa: Entri tu quando un sito lo chiede; se vuoi e lo autorizzi, entra CasaZen al posto tuo; Dove si trova: Cruscotto · incarico · «Siti collegati»; Chi può usarla: chi è titolare dello SPID; Disponibilità: Su attivazione; Come si usa: Entrare in un sito con SPID
 Funzionalità: Flusso avviato da un altro programma; Cosa fa: Un indirizzo e una chiave con cui un altro programma fa partire il flusso; Dove si trova: Flusso › tre puntini › «Fai partire da un altro programma»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Far partire un flusso da un altro programma
 Funzionalità: Dati mandati a un altro programma; Cosa fa: Un indirizzo confermato, un segreto per la firma e un sì a parte per i dati degli ospiti; Dove si trova: Agenti AI › Regole › «Indirizzi per i webhook»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Mandare dati a un altro programma
+Funzionalità: Assistente collegato; Cosa fa: Chiedi a Claude o ChatGPT delle tue case e delle tue prenotazioni, senza aprire CasaZen; Dove si trova: Impostazioni › Integrazioni › «Collega un assistente»; Chi può usarla: gestore, amministratore, collaboratore (lo accende un amministratore); Disponibilità: Su attivazione; Come si usa: Collegare Claude o ChatGPT
 Funzionalità: Elenco ospiti; Cosa fa: Ospiti con soggiorni, spesa, canali e raggiungibilità, con un riepilogo in alto; Dove si trova: Ospiti e marketing › «Ospiti»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Trovare un ospite
 Funzionalità: Scheda ospite; Cosa fa: Totali, come viaggia, storico, tag e contatti; Dove si trova: Ospiti e marketing › nome; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Trovare un ospite
 Funzionalità: Tag; Cosa fa: Parole tue per ritrovare gli ospiti; Dove si trova: Scheda ospite; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere tag a un ospite
@@ -3026,10 +3027,11 @@ Su attivazione (Cosa significa «Su attivazione»?). Quando è attivo, «Agenti 
 - Miglioramenti. Quando attivi, CasaZen prova sui casi passati una versione migliore di un flusso. Ti mostra quanti casi vanno bene con la versione di adesso e quanti con quella nuova. Decide chi può modificare il flusso. Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa.
 - Prezzi. Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
 - Risultati. Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi, le ricevute dei siti. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
-- Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili).
+- Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili). Se non ce l'hai ancora, chiedilo con «Affida un lavoro».
 - Che cosa non fanno. Gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
 - Siti collegati. Quando attivi, CasaZen può leggere e, se lo permetti, compilare i siti che ti servono, per esempio quello della Regione. Prima di ogni invio chiede conferma. Password e codici sono protetti e non si rivedono più, nemmeno da te. Se un sito rifiuta la password, CasaZen si ferma subito per non bloccare l'accesso.
 - SPID. È personale. Di partenza entri sempre tu: CasaZen apre la pagina vera del sito, tu fai l'accesso e lei continua. Se è disponibile e lo autorizzi, può entrare CasaZen con il tuo SPID, solo per quel sito. Ti avvisa ogni volta e puoi smettere quando vuoi.
+- Assistente collegato. Quando attivo, puoi fare domande a CasaZen da Claude o ChatGPT. Lo accende un amministratore, perché quello che l'assistente legge, compresi i nomi degli ospiti, esce da CasaZen. Contatti, documenti, IBAN e codici di accesso non escono. L'assistente vede solo quello che puoi vedere tu. Se può anche chiedere azioni, ognuna aspetta una conferma in «Da approvare».
 - Nelle altre pagine. Con «Agenti AI» attivo trovi le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell'immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in «Da approvare» e i flussi nella ricerca.
 
 #### Ospiti e marketing
@@ -3252,9 +3254,9 @@ Risultato: CasaZen non entra più e cancella subito password e accesso. I lavori
 Ti serve: i webhook attivi e un flusso che parte da un altro programma.
 1. Apri il flusso, premi i tre puntini e «Fai partire da un altro programma».
 2. Premi «Copia indirizzo» e incollalo nell'altro programma.
-3. Premi «Nuova chiave», poi «Copia chiave». La chiave si vede una volta sola: chi configura l'altro programma la usa per firmare ogni richiesta, nel formato Standard Webhooks.
+3. Premi «Crea la chiave», poi «Copia chiave». La chiave si vede una volta sola: chi configura l'altro programma la usa per firmare ogni richiesta, nel formato Standard Webhooks.
 4. In «Dati che legge» controlla che cosa il flusso prende dalla richiesta. Tutto il resto viene ignorato.
-Risultato: l'altro programma fa partire il flusso. In «Ultimo arrivo» vedi quando è successo. Se qualcosa non va: se hai perso la chiave creane una nuova. Quella di prima smette subito di funzionare. Se nessun programma deve più farlo partire premi «Rimuovi la chiave».
+Risultato: l'altro programma fa partire il flusso. In «Ultimo arrivo» vedi quando è successo. Se qualcosa non va: se hai perso la chiave premi «Nuova chiave». Quella di prima smette subito di funzionare. Se nessun programma deve più farlo partire premi «Rimuovi la chiave».
 
 #### Mandare dati a un altro programma
 
@@ -3265,6 +3267,22 @@ Ti serve: i webhook attivi ed essere titolare o amministratore.
 4. Premi «Conferma indirizzo».
 5. Se chi riceve vuole controllare che i dati arrivino da CasaZen premi «Vedi», poi «Nuovo segreto», e daglielo. Si vede una volta sola.
 Risultato: i flussi mandano dati solo agli indirizzi confermati. Senza il sì per gli ospiti, nomi, contatti, documenti e codici vengono tolti. Se qualcosa non va: per non mandare più i dati degli ospiti rimuovi l'indirizzo e aggiungilo di nuovo.
+
+#### Collegare Claude o ChatGPT
+
+Ti serve: «Collega un assistente» attivo per la tua organizzazione, il modulo «AI: agenti e assistente messaggi» e un account Claude o ChatGPT. Con ChatGPT servono i piani Business, Enterprise o Edu.
+1. Apri Impostazioni › Integrazioni › «Collega un assistente». Se non sei amministratore la trovi nel menu.
+2. Se è spento, un amministratore accende «Permetti di collegare Claude o ChatGPT» e preme «Permetti».
+3. Scegli il tuo assistente e premi «Continua».
+4. Premi «Copia indirizzo», incollalo nell'assistente come dicono i passi e premi «Fatto, continua».
+5. Nell'assistente premi «Connetti» ed entra con la stessa email che usi in CasaZen. Poi premi «Ho finito».
+Risultato: prova a chiedere «Chi arriva domani?». Se risponde con i dati di CasaZen, è collegato. Ogni persona collega il proprio assistente con il proprio account. Se qualcosa non va: i nomi dei pulsanti di Claude e ChatGPT possono cambiare, quindi nella pagina trovi il collegamento alla loro guida. Se leggi «Lo attiva un amministratore», chiedi a chi amministra CasaZen da voi. Se leggi «L'indirizzo non è ancora pronto», dobbiamo finire di prepararlo noi.
+
+#### Scollegare Claude o ChatGPT
+
+1. Per scollegare solo il tuo, segui «Come scollegare» in fondo a «Collega un assistente»: si fa in Claude o in ChatGPT.
+2. Per fermare tutti, un amministratore spegne «Permetti di collegare Claude o ChatGPT».
+Risultato: quando un amministratore lo spegne, gli assistenti già collegati smettono subito di leggere.
 
 #### Decidere quanto possono fare gli agenti
 
@@ -3417,6 +3435,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 - Al massimo 50 routine per organizzazione.
 - Siti collegati: CasaZen usa solo i siti che ha già verificato. Se un sito mostra un controllo «non sono un robot», l'accesso lo fai tu.
 - Agenti AI: pagamenti e operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
+- Assistente collegato: è spento finché un amministratore non lo accende. Legge solo quello che può vedere chi lo collega e non riceve contatti, documenti, IBAN e codici di accesso.
 - Una routine nasce in pausa; l'attivazione con azioni reali chiede conferma.
 - Le routine vedono solo l'organizzazione intera: chi ha accesso a pochi immobili non le gestisce.
 - Un messaggio di una routine parte tra le 8:00 e le 21:00 (ora italiana); non viene mandato se l'orario previsto è passato da troppo tempo.
@@ -3440,6 +3459,10 @@ Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio 
 #### Gli agenti possono spendere i miei soldi?
 
 Senza il tuo sì non pagano nessuno. Possono chiedere un intervento a un fornitore entro la spesa massima del flusso; sopra quell'importo, o se il fornitore è pagato subito con la tua carta, aspettano la tua risposta. Che cosa può fare da solo un flusso lo vedi nella sua pagina, in «Autonomia».
+
+#### Che cosa vede Claude o ChatGPT se lo collego?
+
+Solo quello che puoi vedere tu, senza contatti, documenti, IBAN e codici di accesso. I nomi degli ospiti restano e arrivano a Claude o ChatGPT: per questo decide un amministratore.
 
 #### Che cosa succede se finisce il credito AI?
 
@@ -3569,6 +3592,7 @@ Controllo della sera (su attivazione). Quando in Agenti AI è attivo il flusso �
 - scarica le ricevute di Alloggiati Web che mancano e, se il numero di schedine torna, le mette nelle prenotazioni;
 - controlla che cosa hanno risposto la Questura e la Regione;
 - apre in Da fare un'attività per ogni cosa che non torna e la chiude da sola quando è a posto.
+Se non hai ancora questo flusso, chiedilo in Agenti AI con «Affida un lavoro», per esempio «Ogni sera controlla che le comunicazioni degli ospiti siano partite». CasaZen prepara i passi, li prova e aspetta il tuo sì (Affidare un lavoro a CasaZen).
 Il controllo non invia nulla: correggi e confermi tu. Che cosa puoi trovare è in «Quando qualcosa non torna dopo un invio».
 
 #### Gli stati di una comunicazione

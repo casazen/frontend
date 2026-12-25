@@ -285,6 +285,18 @@ export interface AgentSettings extends AgentOrgSettings {
   webhookTargets: AgentWebhookTarget[];
 }
 
+/** Why the address is not there: not switched on by CasaZen, not set up yet, not allowed by the administrator. */
+export type AgentAssistantReason = 'off' | 'not_configured' | 'org_off';
+
+export interface AgentAssistantLink {
+  available: boolean;
+  url: string | null;
+  canAct: boolean;
+  allowed: boolean;
+  canManage: boolean;
+  reasonCode: AgentAssistantReason | null;
+}
+
 export interface AgentTestResult {
   cases: { label: string; outcome: 'ok' | 'ask' | 'fail'; detail: string | null }[];
   summary: { ok: number; ask: number; fail: number };
