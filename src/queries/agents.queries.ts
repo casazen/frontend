@@ -18,8 +18,6 @@ import type {
   AgentRunAnswer,
   AgentRunDetail,
   AgentRunFilters,
-  CreateAgentFlow,
-  CreateAgentFlowVersion,
   UpdateAgentFlow,
 } from '@/types/agents.types';
 
@@ -148,16 +146,8 @@ function useFlowWrite<TVariables, TResult>(
   });
 }
 
-export function useCreateAgentFlow() {
-  return useFlowWrite((flow: CreateAgentFlow) => agentsApi.flows.create(flow), { errorKey: 'agents.errors.save' });
-}
-
 export function useUpdateAgentFlow() {
   return useFlowWrite(({ id, changes }: { id: string; changes: UpdateAgentFlow }) => agentsApi.flows.update(id, changes), { errorKey: 'agents.errors.save' });
-}
-
-export function useAddAgentFlowVersion() {
-  return useFlowWrite(({ id, version }: { id: string; version: CreateAgentFlowVersion }) => agentsApi.flows.addVersion(id, version), { errorKey: 'agents.errors.save' });
 }
 
 export function useActivateAgentFlow() {
