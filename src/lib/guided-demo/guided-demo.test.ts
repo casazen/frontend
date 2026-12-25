@@ -9,7 +9,7 @@ import type { HostStayChangeState } from '@/types/stay-change.types';
 import { invitationDestination } from '../host-invite-path';
 import { guidedDemoAdapter, readGuidedFixture } from './adapter';
 import { ASSISTED_ID } from './agents-data';
-import { forgetDemoAgents } from './agents-server';
+import { answerDemoAgents, forgetDemoAgents } from './agents-server';
 import { SAMPLE_BOOKING_ID, sampleBooking, sampleFlat, sampleLease, sampleVilla } from './scenario';
 import { ACCEPTED_BOOKING_ID, directBookings, forgetDemoOffer, OFFER_BOOKING_ID } from './stay-offer-data';
 
@@ -128,11 +128,11 @@ describe('the agents in the guided tour', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('are on for who rents for short stays, with an answer for each of their screens', async () => {
-    expect(readGuidedFixture('/public/features', 'short-stay', day)).toMatchObject({ agentEngine: true, agentImprovement: true, agentBrowser: true });
+    expect(readGuidedFixture('/public/features', 'short-stay', day)).toMatchObject({ agentEngine: true, agentImprovement: true, agentBrowser: false, agentSpidAccess: false });
     expect(readGuidedFixture('/public/features', 'long-term', day)).toEqual({});
     for (const part of ['flows', 'runs', 'memory', 'suggestions', 'notices', 'improvements', 'webhook-targets', 'portals']) expect((await ask<unknown[]>('get', part)).length, part).toBeGreaterThan(0);
     const overview = await ask<AgentOverview>('get', 'overview');
-    expect(overview.questions.map(({ question }) => question?.input?.kind)).toEqual(['amount', 'priceProposal', 'portalAccess']);
+    expect(overview.questions.map(({ question }) => question?.input?.kind ?? question?.code)).toEqual(['amount', 'priceProposal', 'istat.send_direct']);
     for (const { id } of await ask<AgentFlowSummary[]>('get', 'flows')) expect((await ask<AgentFlowDetail>('get', `flows/${id}`)).steps.length).toBeGreaterThan(0);
     for (const { id } of await ask<AgentRunSummary[]>('get', 'runs')) expect((await ask<AgentRunDetail>('get', `runs/${id}`)).steps.length).toBeGreaterThan(0);
   });
@@ -257,6 +257,22 @@ describe('the agents in the guided tour', () => {
     expect(await send<unknown[]>('get', '/routines/demo-cleaning/executions')).toHaveLength(1);
   });
 
+  it('send the month to the region only after a yes, through the direct link and without a site or SPID', async () => {
+    const job = await ask<AgentRunDetail>('get', 'runs/demo-run-istat');
+    expect(job.question).toMatchObject({ code: 'istat.send_direct', input: null, options: [{ key: 'approve' }, { key: 'reject' }] });
+    const inJanuary = answerDemoAgents({ method: 'get', path: '/agents/runs/demo-run-istat', params: {}, body: {} }, '2027-01-03')?.data as AgentRunDetail;
+    expect(inJanuary.question?.title).toBe("Invio alla Regione l'ISTAT di dicembre 2026?");
+    // The direct link is proven only for the province of Como: the tour may show it only there, and says so.
+    expect(sampleVilla.city).toBe('Como');
+    expect(job.steps[0].detail).toContain('in provincia di Como');
+    const flow = await ask<AgentFlowDetail>('get', `flows/${job.flowId}`);
+    expect(flow.asks).toEqual(['Prima di ogni invio alla Regione']);
+    expect(Date.parse(job.question!.deadline!)).toBeLessThan(Date.parse(job.deadline!));
+    expect([...job.steps, ...flow.steps].map(({ kind }) => kind)).not.toContain('browser');
+    expect(await ask('post', 'runs/demo-run-istat/answer', { waitId: 'demo-wait-istat', option: 'approve' })).toMatchObject({ status: 'done', question: null });
+    for (const part of ['flows', 'runs', 'templates', 'notices', 'suggestions', 'memory', 'improvements']) expect(JSON.stringify(await ask('get', part)), part).not.toMatch(/SPID|sito della Regione/i);
+  });
+
   it('open the page of a site without keeping what is typed', async () => {
     const site = `portals/${ASSISTED_ID}/assisted-session`;
     expect(await ask('post', site, { width: 700, height: 900 })).toMatchObject({ state: 'open' });
@@ -264,7 +280,6 @@ describe('the agents in the guided tour', () => {
     expect(await ask('get', site)).toMatchObject({ state: 'open' });
     await ask('post', `${site}/input`, { kind: 'key', value: 'Enter' });
     expect(await ask('get', site)).toMatchObject({ state: 'signedIn' });
-    expect(await ask('get', 'runs/demo-run-istat')).toMatchObject({ status: 'done' });
     await ask('post', 'portals', { portalKey: 'demo-bills', username: 'prova', password: 'parola-di-prova' });
     expect(JSON.stringify(await ask('get', 'portals'))).not.toContain('parola-di-prova');
   });

@@ -38,8 +38,8 @@ export const DEMO_TEMPLATES: readonly DemoTemplate[] = [
   },
   {
     key: 'istat-month', name: 'ISTAT del mese', usesAi: false, trigger: { kind: 'schedule', label: 'Il primo giorno di ogni mese' },
-    description: 'Quando il mese è chiuso sceglie la strada per ogni casa: collegamento diretto, sito della Regione o file pronto per te. Chiede conferma, scarica la ricevuta e la confronta con i soggiorni.',
-    steps: [step('way', 'script', 'Scegli la strada', 'Una per ogni casa'), step('send', 'builtin', 'Invio del mese', 'Chiede conferma e scarica la ricevuta')],
+    description: 'Quando il mese è chiuso sceglie la strada per ogni casa: collegamento diretto con la Regione, dove è attivo, oppure numeri pronti per te. Chiede conferma prima di inviare e poi controlla che la Regione abbia accettato i dati.',
+    steps: [step('way', 'script', 'Scegli la strada', 'Una per ogni casa'), step('send', 'builtin', 'Invio del mese', "Chiede conferma e controlla l'esito")],
   },
   {
     key: 'pay-supplier-after-check', name: 'Paga il fornitore dopo il controllo', usesAi: false, trigger: { kind: 'event', label: 'Quando un lavoro è finito' },

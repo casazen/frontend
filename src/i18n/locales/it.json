@@ -28808,7 +28808,7 @@
           "Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu.",
           "Se i webhook sono attivi, un flusso può lavorare con altri programmi. Per farlo partire da fuori apri il flusso e, nei tre puntini, «Fai partire da un altro programma»: copia l’indirizzo e crea la chiave, che si vede una volta sola. Il flusso legge solo i dati elencati lì; con «Rimuovi la chiave» nessun programma lo fa più partire. Per mandare dati fuori, un amministratore conferma l’indirizzo in Regole. I dati degli ospiti hanno un sì a parte: senza, CasaZen li toglie da quello che manda.",
           "Trovi i flussi anche dove lavori: le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell’immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in Da approvare.",
-          "Che cosa non fanno: gli agenti non pagano, paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID se non lo autorizzi. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
+          "Che cosa non fanno: gli agenti non pagano, paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
         ]
       },
       "connected-sites": {
