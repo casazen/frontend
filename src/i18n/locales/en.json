@@ -28808,7 +28808,7 @@
           "When a flow is updated, a notice says what more you can do. If the new version can do more or ask you for fewer approvals, you turn it on yourself.",
           "If webhooks are on, a flow can work with other programs. To start it from outside, open the flow and, under the three dots, «Start from another program»: copy the address and create the key, which is shown only once. The flow reads only the data listed there; with «Remove the key» no program can start it any more. To send data out, an administrator confirms the address in Rules. Guest data needs a yes of its own: without it, CasaZen takes it out of what it sends.",
           "You also find the flows where you work: the decisions waiting on the Dashboard, the flows and their history on the booking, the cleaning flow on the property page, who made the request in the interventions, the steps to approve in To approve.",
-          "What they do not do: agents do not pay, you pay from the payment page. They do not refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID unless you authorize it. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
+          "What they do not do: agents do not pay, you pay from the payment page. They do not refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
         ]
       },
       "connected-sites": {

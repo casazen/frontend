@@ -3,14 +3,15 @@ import type { Routine } from '@/types';
 import type {
   AgentAssistantLink, AgentFlowDetail, AgentFlowSummary, AgentMemoryItem, AgentOverview, AgentPortal, AgentRequestConfirm, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentTestResult, AgentWebhookTarget,
 } from '@/types/agents.types';
-import { ASSISTED_ID, CLEANING_ID, DEMO_SITES, HOME, STAY, demoAgents, demoFlow, demoPortal, demoRunActions, type DemoAgents } from './agents-data';
+import { CLEANING_ID, DEMO_SITES, HOME, STAY, demoAgents, demoFlow, demoPortal, demoRunActions, type DemoAgents } from './agents-data';
 import { DEMO_TEMPLATES, demoTemplates } from './agents-templates';
 import { sampleVilla } from './scenario';
 
 /** The functions of the agents that have a screen. */
 export const DEMO_AGENT_FLAGS = {
-  agentEngine: true, agentBuilder: true, agentScripts: true, agentWebhooks: true, agentFlowUpdates: true, agentMemory: true, agentImprovement: true, automationSuggestions: true, agentBrowser: true,
-  agentSpidAccess: true, agentMcp: true,
+  agentEngine: true, agentBuilder: true, agentScripts: true, agentWebhooks: true, agentFlowUpdates: true, agentMemory: true, agentImprovement: true, automationSuggestions: true, agentMcp: true,
+  // Outside services are reached with their official interfaces: the tour shows no site to connect and no access with SPID.
+  agentBrowser: false, agentSpidAccess: false,
 };
 
 export interface DemoRequest {
@@ -456,6 +457,4 @@ function assistedSession(state: DemoAgents, day: string, portal: AgentPortal, me
 function enter(state: DemoAgents, day: string, portal: AgentPortal): void {
   state.pages[portal.id] = 'signedIn';
   state.portals = replace(state.portals, { ...portal, status: 'connected', lastErrorCode: null, lastErrorText: null, nextNeededAt: `${addDays(day, 35)}T00:00:00Z` });
-  const waiting = state.runs.find(({ question }) => portal.id === ASSISTED_ID && question?.input?.kind === 'portalAccess');
-  if (waiting) closeRun(state, waiting, 'done', 'Invii del mese fatti', day);
 }

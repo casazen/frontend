@@ -411,4 +411,4 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - [[imposta-soggiorno-documenti]]: imposta di soggiorno, archivio documenti e check-out.
 - [[ospiti-checkin]]: il check-in online dell'ospite.
 - [[canali-channel-manager]]: il collegamento con il tuo channel manager.
-- [[routine-ai-crm#collegare-un-sito]]: far controllare a CasaZen il sito della Regione (su attivazione).
+- [[routine-ai-crm]]: i flussi di Agenti AI che controllano ricevute e invii (su attivazione).

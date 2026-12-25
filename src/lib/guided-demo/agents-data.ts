@@ -36,6 +36,8 @@ const YOU = { id: 'demo', name: 'Demo User' };
 const ANNA = { id: 'demo-anna', name: 'Anna (TEST)' };
 export const HOME = { type: 'property', id: sampleVilla.id, label: sampleVilla.name };
 export const STAY = { type: 'booking', id: SAMPLE_BOOKING_ID, label: `${sampleVilla.name} · Piet Jansen` };
+const ISTAT_NAME = 'Invii ISTAT del mese';
+const ISTAT_GOAL = "L'ISTAT dell'ultimo mese chiuso ha la sua prova per ogni casa, oppure una persona lo segue con i numeri pronti.";
 const LIMITS = { maxAmount: 60, currency: 'EUR', maxSteps: 12, maxTokens: 60_000 };
 
 const step = (key: string, kind: AgentStepKind, title: string, detail: string | null = null, more: Partial<AgentFlowDetail['steps'][number]> = {}) =>
@@ -112,8 +114,9 @@ function flows(day: string): AgentFlowDetail[] {
       stats: { done30d: 3, total30d: 4, askedYou30d: 4, running: 1 }, steps: [step('prices', 'agent', 'Prezzi', 'Propone i prezzi', { agentName: 'Prezzi', tools: ['pricing.propose', 'pricing.apply'], status: 'waiting' })],
     }),
     demoFlow(day, {
-      id: 'demo-flow-istat', name: 'Invii ISTAT del mese', goal: 'I dati delle presenze mandati entro la scadenza', trigger: { kind: 'schedule', label: 'Il 5 di ogni mese' },
-      stats: { done30d: 1, total30d: 1, askedYou30d: 1, running: 1 }, steps: [step('send', 'browser', 'Presenze turistiche (TEST)', 'Entra nel sito e manda i dati', { status: 'waiting' })],
+      id: 'demo-flow-istat', name: ISTAT_NAME, goal: ISTAT_GOAL, usesAi: false, trigger: { kind: 'schedule', label: 'Il 5 di ogni mese' }, stats: { done30d: 1, total30d: 1, askedYou30d: 1, running: 1 },
+      asks: ['Prima di ogni invio alla Regione'], steps: [step('routes', 'script', 'Scegli la strada per ogni casa'), step('send', 'builtin', 'Invia, controlla la ricevuta o passa a te', null, { status: 'waiting' })],
+      scripts: [{ stepKey: 'routes', explanation: "Conta le case che possono inviare da sole l'ISTAT dell'ultimo mese chiuso e quelle che hanno bisogno di te.", reads: ['Prenotazioni', 'case'], changes: [] }],
     }),
     demoFlow(day, {
       id: 'demo-flow-night', name: 'Una notte in più', goal: "Una notte in più venduta quando l'ospite la chiede", status: 'testing', autonomy: 'testOnly', trigger: { kind: 'event', label: "Quando l'ospite lo chiede" },
@@ -132,6 +135,7 @@ export function demoRunActions(status: AgentRunDetail['status']): Pick<AgentRunD
 }
 
 const numeric = (date: string) => formatStayDate(date, 'it', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const closedMonth = (day: string) => formatStayDate(addDays(`${day.slice(0, 7)}-01`, -1), 'it', { month: 'long', year: 'numeric' });
 const YES_NO = (yes: string, no: string): AgentQuestion['options'] => [{ key: 'approve', label: yes, primary: true }, { key: 'reject', label: no }];
 
 function runs(day: string): AgentRunDetail[] {
@@ -177,13 +181,16 @@ function runs(day: string): AgentRunDetail[] {
         story(2, '08:01', 'confirm', null, 'Ho preparato i prezzi. Aspetto il tuo sì', { outcome: 'needsConfirmation' }),
       ],
     }),
-    run('demo-run-istat', 'demo-flow-istat', 'Invii ISTAT del mese', 'I dati delle presenze mandati entro la scadenza', {
-      subject: null,
+    run('demo-run-istat', 'demo-flow-istat', ISTAT_NAME, ISTAT_GOAL, {
+      subject: null, tokens: 0,
       question: {
-        id: 'demo-wait-istat', code: 'portal.access_needed', title: 'Manca solo il tuo accesso', detail: 'Ho preparato gli invii del mese. Entra con SPID: al resto penso io.', deadline: `${addDays(day, 5)}T17:00:00Z`,
-        options: [{ key: 'enter', label: 'Entra', primary: true }, { key: 'later', label: 'Ricordamelo domani' }], input: { kind: 'portalAccess', value: { connectionId: ASSISTED_ID } },
+        id: 'demo-wait-istat', code: 'istat.send_direct', title: `Invio alla Regione l'ISTAT di ${closedMonth(day)}?`, detail: `Case: ${sampleVilla.name}. Arrivi 6, partenze 6, presenze 21.`, deadline: `${addDays(day, 2)}T08:00:00Z`,
+        options: YES_NO('Accetta', 'Rifiuta'), input: null,
       },
-      steps: [story(1, '07:00', 'browser', null, 'Ho preparato gli invii del mese')],
+      steps: [
+        story(1, '07:00', 'script', null, "L'ISTAT può partire con il collegamento diretto", { detail: `${sampleVilla.name} è in provincia di Como, dove il collegamento con la Regione è attivo. Nelle altre zone i dati li manda una persona.` }),
+        story(2, '07:01', 'confirm', null, 'Il mese è pronto. Aspetto il tuo sì', { outcome: 'needsConfirmation' }),
+      ],
     }),
     run('demo-run-payment', CLEANING_ID, 'Pulizie tra i soggiorni', "Ogni casa pulita e controllata un'ora prima dell'arrivo", {
       subject: HOME, status: 'done', version: 2, startedAt: `${addDays(day, -1)}T06:00:00Z`, endedAt: `${addDays(day, -1)}T11:45:00Z`,

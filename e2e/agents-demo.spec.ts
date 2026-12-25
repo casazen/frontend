@@ -29,16 +29,33 @@ for (const width of [1440, 390]) {
     test.setTimeout(120_000);
     const screens = [
       ['flussi', '', 'agent-flows'], ['incarichi', '?tab=runs', 'agent-runs'], ['memoria', '?tab=memory', 'agent-memory'], ['suggerimenti', '?tab=suggestions', 'agent-suggestions'], ['regole', '?tab=rules', 'agent-rules'],
-      ['flusso', '/flows/demo-flow-cleaning', 'agent-flow-page'], ['incarico', '/runs/demo-run-price', 'agent-run-page'], ['incarico-prezzi', '/runs/demo-run-prices', 'agent-price-proposal'], ['incarico-prenotazioni', '/runs/demo-run-done', 'agent-result-bookings'], ['incarico-spid', '/runs/demo-run-istat', 'agent-run-page'],
+      ['flusso', '/flows/demo-flow-cleaning', 'agent-flow-page'], ['incarico', '/runs/demo-run-price', 'agent-run-page'], ['incarico-prezzi', '/runs/demo-run-prices', 'agent-price-proposal'], ['incarico-prenotazioni', '/runs/demo-run-done', 'agent-result-bookings'], ['incarico-istat', '/runs/demo-run-istat', 'agent-run-page'],
     ] as const;
     for (const [name, path, testId] of screens) {
       await open(page, width, `${AGENTS}${path}`);
       if (name === 'flussi') await welcomeRead(page);
       await expect(page.getByTestId(testId), name).toBeVisible();
+      await expect(page.locator('main').getByText(/SPID|Siti collegati|sito della Regione/i), `${name} shows no site to connect`).toHaveCount(0);
       await expectNothingSticksOut(page, name);
       await expectNoAxeViolations(page, { include: 'main' });
       await shot(page, name, width);
     }
+  });
+
+  test(`the month for the region is ready and leaves only with a yes, at ${width}px`, async ({ page }) => {
+    await open(page, width, `${AGENTS}/runs/demo-run-istat`);
+    const job = page.getByTestId('agent-run-page');
+    await expect(job).toContainText(/Invio alla Regione l'ISTAT di [a-z]+ \d{4}\?/);
+    await expect(job).toContainText('in provincia di Como');
+    await job.getByRole('button', { name: 'Accetta', exact: true }).click();
+    await expect(job).toContainText('Hai risposto: Accetta');
+    await expect(job.getByRole('button', { name: 'Accetta', exact: true })).toHaveCount(0);
+
+    await open(page, width, `${AGENTS}/flows/demo-flow-istat`);
+    await expect(page.getByTestId('agent-flow-page')).toContainText('Prima di ogni invio alla Regione');
+    await expectNothingSticksOut(page, 'flusso-istat');
+    await expectNoAxeViolations(page, { include: 'main' });
+    await shot(page, 'flusso-istat', width);
   });
 
   test(`an administrator allows an assistant and connects it one step at a time, at ${width}px`, async ({ page }) => {

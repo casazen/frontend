@@ -2981,8 +2981,6 @@ Funzionalità: Suggerimenti; Cosa fa: I lavori che ripeti spesso e che puoi affi
 Funzionalità: Miglioramenti dei flussi; Cosa fa: Una versione migliore di un flusso, già provata sui casi passati: vedi prima e dopo e decidi tu; Dove si trova: Pagina del flusso · notifiche; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Decidere se usare una versione migliore
 Funzionalità: Prezzi preparati da un agente; Cosa fa: Il prezzo di adesso e quello nuovo, notte per notte, prima di cambiarlo; Dove si trova: Incarico; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Controllare i prezzi prima di dire sì
 Funzionalità: Risultati degli incarichi; Cosa fa: L'elenco delle prenotazioni, la casa nuova da completare, i conti dei proprietari e i file da scaricare; Dove si trova: Incarico; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Usare il risultato di un incarico
-Funzionalità: Siti collegati; Cosa fa: I siti dove CasaZen lavora per te, per esempio quello della Regione: che cosa può fare, tutti gli accessi fatti e «Smetti»; Dove si trova: Agenti AI › «Regole» › «Siti collegati»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Collegare un sito
-Funzionalità: Accesso con il tuo SPID; Cosa fa: Entri tu quando un sito lo chiede; se vuoi e lo autorizzi, entra CasaZen al posto tuo; Dove si trova: Cruscotto · incarico · «Siti collegati»; Chi può usarla: chi è titolare dello SPID; Disponibilità: Su attivazione; Come si usa: Entrare in un sito con SPID
 Funzionalità: Flusso avviato da un altro programma; Cosa fa: Un indirizzo e una chiave con cui un altro programma fa partire il flusso; Dove si trova: Flusso › tre puntini › «Fai partire da un altro programma»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Far partire un flusso da un altro programma
 Funzionalità: Dati mandati a un altro programma; Cosa fa: Un indirizzo confermato, un segreto per la firma e un sì a parte per i dati degli ospiti; Dove si trova: Agenti AI › Regole › «Indirizzi per i webhook»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Mandare dati a un altro programma
 Funzionalità: Assistente collegato; Cosa fa: Chiedi a Claude o ChatGPT delle tue case e delle tue prenotazioni, senza aprire CasaZen; Dove si trova: Impostazioni › Integrazioni › «Collega un assistente»; Chi può usarla: gestore, amministratore, collaboratore (lo accende un amministratore); Disponibilità: Su attivazione; Come si usa: Collegare Claude o ChatGPT
@@ -3043,11 +3041,11 @@ Su attivazione (Cosa significa «Su attivazione»?). Quando è attivo, «Agenti 
 - Prezzi. Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
 - Offerte agli ospiti. Un agente può proporre una notte in più o altre date a chi ha prenotato dal tuo sito. L'offerta vale al massimo 24 ore e la prenotazione cambia solo se l'ospite accetta. La vedi e la puoi ritirare nella prenotazione (Ritirare un'offerta fatta all'ospite).
 - Una sola risposta. Quando un agente sta già rispondendo a un ospite, le routine non gli scrivono: così non arrivano due risposte. Il registro della routine lo dice.
-- Risultati. Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi, le ricevute dei siti. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
+- Risultati. Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
 - Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili). Se non ce l'hai ancora, lo trovi in «Modelli».
 - Che cosa non fanno. Gli agenti non pagano: paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
-- Siti collegati. Quando attivi, CasaZen può leggere e, se lo permetti, compilare i siti che ti servono, per esempio quello della Regione. Prima di ogni invio chiede conferma. Password e codici sono protetti e non si rivedono più, nemmeno da te. Se un sito rifiuta la password, CasaZen si ferma subito per non bloccare l'accesso.
-- SPID. È personale. Di partenza entri sempre tu: CasaZen apre la pagina vera del sito, tu fai l'accesso e lei continua. Se è disponibile e lo autorizzi, può entrare CasaZen con il tuo SPID, solo per quel sito. Ti avvisa ogni volta e puoi smettere quando vuoi.
+- Alloggiati Web e ROSS1000. CasaZen li raggiunge con il loro collegamento ufficiale e con le tue credenziali, dove l'invio diretto è attivo. Per ROSS1000 oggi vale solo in provincia di Como (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili).
+- Dove il collegamento manca. I dati li manda una persona: carica il file del mese, se c'è per la tua zona, oppure li scrive nel portale della Regione. CasaZen non entra nei portali al posto tuo.
 - Assistente collegato. Quando attivo, puoi fare domande a CasaZen da Claude o ChatGPT. Lo accende un amministratore, perché quello che l'assistente legge, compresi i nomi degli ospiti, esce da CasaZen. Contatti, documenti, IBAN e codici di accesso non escono. L'assistente vede solo quello che puoi vedere tu. Se può anche chiedere azioni, ognuna aspetta una conferma in «Da approvare».
 - Nelle altre pagine. Con «Agenti AI» attivo trovi le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell'immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in «Da approvare» e i flussi nella ricerca.
 
@@ -3252,39 +3250,6 @@ Ti serve: i miglioramenti attivi e poter modificare il flusso.
 4. Premi «Usa la versione» oppure «Non adesso».
 Risultato: i prossimi incarichi usano la versione che hai scelto. Se qualcosa non va: premi «Torna alla versione», oppure apri il flusso e in «Versioni» premi «Ripristina».
 
-#### Collegare un sito
-
-Ti serve: «Siti collegati» attivo per la tua organizzazione e almeno una casa in CasaZen.
-1. Apri «Agenti AI», premi «Regole» e in «Siti collegati» premi «Collega un sito». CasaZen trova i siti che servono per le tue case. Se sono più di uno, scegli quale.
-2. Scrivi nome utente e password e premi «Collega».
-3. Se la password non ce l'hai e il sito permette di chiederla, premi «Non ce l'ho». Leggi il testo e premi «Invia la richiesta». La risposta dell'ufficio arriva alla tua email: poi riapri il sito in «Siti collegati» e scrivi i dati.
-4. Se il sito manda un codice, scrivilo prima che scada. Se è scaduto premi «Mandami un altro codice».
-Risultato: «Collegamento riuscito» dice quante case ha riconosciuto e che cosa ha letto. Con «Affida un lavoro» puoi fargli controllare il sito ogni sera. Se qualcosa non va: se leggi «Il sito non accetta più la password», scrivi quella nuova e premi «Riprendi». Se il sito non risponde premi «Riprova». Se il sito è bloccato, sbloccalo prima sul sito.
-
-#### Entrare in un sito con SPID
-
-Ti serve: un sito collegato che chiede SPID e il telefono del tuo SPID.
-1. Quando CasaZen ha preparato tutto, trovi la domanda nel Cruscotto, nelle notifiche e nell'incarico. Aprila.
-2. Premi «Entra con SPID»: vedi la pagina vera del sito. In alto c'è l'indirizzo e quanto tempo hai.
-3. Tocca un campo della pagina, scrivi nella casella qui sotto e premi «Scrivi nel sito». Quello che scrivi non viene salvato.
-4. Conferma sul telefono come fai di solito.
-Risultato: CasaZen riconosce l'accesso e continua da sola. Un accesso vale per tutte le case dello stesso sito. Se qualcosa non va: se il tempo finisce premi «Riapri la pagina». Se non puoi adesso premi «Ricordamelo domani».
-
-#### Far entrare CasaZen con il tuo SPID
-
-Ti serve: la funzione attiva, uno SPID tuo e un gestore che lo permette.
-1. Quando un sito aspetta il tuo accesso premi «Pensaci tu anche per SPID».
-2. Scegli il gestore e scrivi nome utente e password.
-3. Leggi il testo, conferma che lo SPID è tuo e premi «Autorizza».
-Risultato: CasaZen entra al posto tuo solo in quel sito e ti avvisa ogni volta. Se il gestore chiede un codice, la domanda arriva a te. Se qualcosa non va: se cambi idea apri il sito in «Siti collegati» e premi «Preferisco entrare io». I dati SPID vengono cancellati subito.
-
-#### Smettere di usare un sito
-
-1. In «Agenti AI» › «Regole» › «Siti collegati» apri il sito.
-2. In «Accessi fatti» vedi ogni accesso, con data ed esito.
-3. Premi «Smetti» e conferma.
-Risultato: CasaZen non entra più e cancella subito password e accesso. I lavori che usano quel sito si fermano. Per ricominciare premi «Collega di nuovo».
-
 #### Far partire un flusso da un altro programma
 
 Ti serve: i webhook attivi e un flusso che parte da un altro programma.
@@ -3469,7 +3434,6 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 - Routine AI e «Ospiti e marketing» sono spenti di partenza: compaiono solo se attivati per la tua organizzazione.
 - Al massimo 50 routine per organizzazione.
-- Siti collegati: CasaZen usa solo i siti che ha già verificato. Se un sito mostra un controllo «non sono un robot», l'accesso lo fai tu.
 - Agenti AI: gli agenti non pagano, paghi tu dalla pagina del pagamento. Rimborsi e altre operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
 - Agenti AI: delle foto di una pulizia si controllano il numero e quelle obbligatorie, non che cosa si vede.
 - Assistente collegato: è spento finché un amministratore non lo accende. Legge solo quello che può vedere chi lo collega e non riceve contatti, documenti, IBAN e codici di accesso.
@@ -3931,7 +3895,7 @@ No. L'e-mail con il link parte da CasaZen; i messaggi WhatsApp e SMS li invii tu
 - Imposta di soggiorno, archivio documenti e check-out: imposta di soggiorno, archivio documenti e check-out.
 - Ospiti e check-in online: il check-in online dell'ospite.
 - Canali, calendari e channel manager: il collegamento con il tuo channel manager.
-- Collegare un sito: far controllare a CasaZen il sito della Regione (su attivazione).
+- Routine AI, ospiti e marketing: i flussi di Agenti AI che controllano ricevute e invii (su attivazione).
 
 ## CIN, identificazione degli ospiti e notifiche in Svizzera
 
