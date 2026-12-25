@@ -146,7 +146,9 @@ describe('getProblemMessage (A9-09 FE)', () => {
 describe('getProblemCode', () => {
   it('getProblemCode_codeExtension_returnsIt', () => {
     expect(getProblemCode({ code: 'plan_limit_reached' })).toBe('plan_limit_reached');
+    expect(getProblemCode({ code: 'outside.changed' })).toBe('outside.changed');
     expect(getProblemCode({ code: 'not a code' })).toBeUndefined();
+    expect(getProblemCode({ code: 'outside.' })).toBeUndefined();
     expect(getProblemCode('plan_limit_reached')).toBeUndefined();
   });
 });

@@ -8,6 +8,7 @@ export interface FlowAction {
   label: string;
   onSelect: () => void;
   danger?: boolean;
+  disabled?: boolean;
 }
 
 interface ActionsPanelProps {
@@ -23,9 +24,9 @@ export function ActionsPanel({ title, withAi, actions, busy, onClose }: ActionsP
   return (
     <AgentPanel title={title} withAi={withAi} busy={busy} onClose={onClose} testId="agent-actions-panel" footer={<Button type="button" variant="outline" disabled={busy} onClick={onClose}>{t('agents.close')}</Button>}>
       <ul role="list" className="divide-y divide-(--stone-100) overflow-hidden rounded-lg border border-(--stone-300) bg-card">
-        {actions.map(({ key, label, onSelect, danger }) => (
+        {actions.map(({ key, label, onSelect, danger, disabled }) => (
           <li key={key}>
-            <button type="button" disabled={busy} onClick={onSelect} data-testid={`agent-action-${key}`}
+            <button type="button" disabled={busy || disabled} onClick={onSelect} data-testid={`agent-action-${key}`}
               className={cn('block min-h-12 w-full px-4 py-2 text-start text-[15px] font-medium wrap-anywhere hover:bg-(--stone-50) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50', danger && 'text-danger-foreground')}>
               {label}
             </button>

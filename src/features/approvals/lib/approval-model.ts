@@ -13,6 +13,10 @@ export const REVIEW_REPLY_TYPE: KnownApprovalItemType = 'ReviewReply';
 
 export const AGENT_ACTION_TYPE: KnownApprovalItemType = 'AgentAction';
 
+export const ASSISTANT_REQUEST = 'AssistantRequest';
+
+export type ApprovalKind = KnownApprovalItemType | typeof ASSISTANT_REQUEST;
+
 export const MESSAGE_TEXT_MAX_LENGTH = 2000;
 
 export const CAMPAIGN_SUBJECT_MAX_LENGTH = 200;
@@ -27,19 +31,28 @@ const NOT_FOUND_CODE = 'approval_item_not_found';
 
 const UNEXPECTED_ORIGIN_ERROR_CODE = 'origin_action_error';
 
-const TYPE_LABEL_KEYS: Record<KnownApprovalItemType, string> = {
+const TYPE_LABEL_KEYS: Record<ApprovalKind, string> = {
   MessageDraft: 'approval.type.messageDraft',
   Campaign: 'approval.type.campaign',
   Routine: 'approval.type.routine',
   AiText: 'approval.type.aiText',
   ReviewReply: 'approval.type.reviewReply',
   AgentAction: 'approval.type.agentAction',
+  AssistantRequest: 'approval.type.assistantRequest',
 };
 
-export const FILTERABLE_TYPES: readonly KnownApprovalItemType[] = APPROVAL_ITEM_TYPES;
+export const FILTERABLE_KINDS: readonly ApprovalKind[] = [...APPROVAL_ITEM_TYPES, ASSISTANT_REQUEST];
 
-export function approvalTypeLabel(itemType: string, t: TFunction): string {
-  const key = (TYPE_LABEL_KEYS as Record<string, string | undefined>)[itemType] ?? 'approval.type.other';
+function isAssistantRequest(item: Partial<Pick<ApprovalQueueItem, 'itemType' | 'source'>>): boolean {
+  return item.itemType === AGENT_ACTION_TYPE && item.source === 'assistant';
+}
+
+export function approvalKindOf(item: Pick<ApprovalQueueItem, 'itemType' | 'source'>): string {
+  return isAssistantRequest(item) ? ASSISTANT_REQUEST : item.itemType;
+}
+
+export function approvalTypeLabel(kind: string, t: TFunction): string {
+  const key = (TYPE_LABEL_KEYS as Record<string, string | undefined>)[kind] ?? 'approval.type.other';
   return t(key);
 }
 
@@ -228,7 +241,8 @@ export interface ApprovalOutcome {
  * an item that was already approved (nothing was sent again) or one with no action linked. The reply to a review (`itemType` `ReviewReply`) is told as the reply that was published, or
  * that the channel has not confirmed: it is not a message to the guest.
  */
-export function approvalOutcome(item: Pick<ApprovalQueueItem, 'originActionResult' | 'originActionStatus'> & Partial<Pick<ApprovalQueueItem, 'itemType'>>): ApprovalOutcome {
+export function approvalOutcome(item: Pick<ApprovalQueueItem, 'originActionResult' | 'originActionStatus'> & Partial<Pick<ApprovalQueueItem, 'itemType' | 'source'>>): ApprovalOutcome {
+  if (isAssistantRequest(item)) return { key: 'approval.action.executed.assistant', tone: 'success' };
   if (item.itemType === AGENT_ACTION_TYPE) return { key: 'approval.action.executed.agent', tone: 'success' };
   if (item.itemType === REVIEW_REPLY_TYPE) {
     if (item.originActionResult === 'Sent') return { key: 'approval.action.executed.review', tone: 'success' };
@@ -282,6 +296,11 @@ export function itemIsGone(error: unknown): boolean {
  */
 export function originErrorMessage(code: string | null | undefined, t: TFunction): string {
   return translateErrorCode(code, t) ?? t('approval.action.originUnknown');
+}
+
+/** The yes was given to terms that are not there any more: the item now carries the new ones, and waits for another yes instead of a retry. */
+export function asksAgain(failure: string | null | undefined): boolean {
+  return failure === 'outside.changed';
 }
 
 export function failureCodeOf(item: Pick<ApprovalQueueItem, 'originActionStatus' | 'originActionError'>): string | null {

@@ -16,7 +16,7 @@ import { useStayTasks } from '@/queries/use-stay-journey';
 import type { DashboardToday } from '@/types/dashboard.types';
 import type { HomeRow } from '../lib/home-model';
 import { useWaitingPages } from '../use-dashboard-section';
-import { activityRows, withoutReadyTwice } from '../lib/activity-rows';
+import { activityRows, withoutRepeats } from '../lib/activity-rows';
 import { balanceRows, buildWorkItems, stayOf, stayTaskRows, workRows, type WorkItem } from '../lib/work-model';
 import { TodayCards, type TodayHeader } from './today-cards';
 import { WorkContext } from './work-context';
@@ -75,7 +75,7 @@ export function HomeWork({ today, rows, propertyId, phone, stayJourney, properti
     t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyId, hasPermission, pathOf, aiAccess, sdiAccess,
     propertyNames: new Map(properties.map((property) => [property.id, property.name])),
   });
-  const all = withoutReadyTwice(known, others);
+  const all = withoutRepeats(known, others);
   const settled = calendar.isSuccess || calendar.isError;
   const unknownStays = settled ? [...new Set(all.flatMap((row) => (row.bookingId && !stayOf(row.bookingId, today, calendar.data) ? [row.bookingId] : [])))].slice(0, BOOKINGS_READ) : [];
   const read = useQueries({

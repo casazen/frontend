@@ -14,6 +14,7 @@ import type { DashboardOverview } from '@/types/dashboard.types';
 import type { PagedResult } from '@/types/users.types';
 import { DEMO_ROUTINE_ID, DEMO_ROUTINE_NAME, demoRoutines } from './agents-data';
 import { answerDemoAgents, DEMO_AGENT_FLAGS } from './agents-server';
+import { demoJobToPay, demoPaymentToDo, demoWorkPhoto, PAYMENT_REQUEST_ID } from './agents-templates';
 import { readAgentHealthDemo } from './agent-health-demo';
 import { sampleBooking, sampleDay, sampleFlat, sampleLease, sampleVilla } from './scenario';
 import { ACCEPTED_BOOKING_ID, answerDemoOffer, demoBookings, directBookings, offerAcceptedAt } from './stay-offer-data';
@@ -30,6 +31,8 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
   const direct = directBookings(day);
   const booking = direct.find(({ id }) => path.includes(id)) ?? sampleBooking(day);
   const empty = { count: 0, items: [] };
+  const photo = demoWorkPhoto(path);
+  if (photo) return photo;
   switch (path) {
     case '/dashboard/today': return sampleDay(day);
     case '/dashboard/overview': {
@@ -112,7 +115,8 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
           entityType: 'Booking', entityId: item.bookingId, propertyId: item.propertyId,
           dueAt: item.dueAt, urgency: 'High', reason: null, createdAt: booking.createdAt,
         }));
-      return path.endsWith('/count') ? { count: activities.length } : activities;
+      // The count is of what is urgent.
+      return path.endsWith('/count') ? { count: activities.length } : [...activities, demoPaymentToDo(day)];
     }
     case '/me/notifications':
     case '/me/notifications/unread-count': {
@@ -129,6 +133,7 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       startedAt: booking.createdAt, completedAt: booking.createdAt, outcome: 'Success',
       resultJson: JSON.stringify({ actions: [{ index: 0, type: 'CreateCleaningRequest', outcome: 'done' }] }),
     }];
+    case `/service-requests/${PAYMENT_REQUEST_ID}`: return demoJobToPay(day);
     case '/service-requests':
     case `/service-requests/${cleaningId}`: {
       const request = {

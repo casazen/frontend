@@ -575,6 +575,7 @@ La coda di approvazione raccoglie quello che CasaZen o le tue regole hanno prepa
 - Campagna (email di marketing).
 - Testo AI.
 - Routine.
+- Passo di un flusso e Richiesta di un assistente, quando sono attivi gli agenti AI e gli assistenti collegati: qui dici solo sì o no (Agenti AI).
 Ogni elemento mostra il contenuto, se è «Generato da AI», una affidabilità (alta o bassa, «controllala bene»), quando scade e, per le bozze, la «Situazione» (per esempio Wi-Fi, Come arrivare, Reclamo). Puoi:
 - Approvare («Approva», «Approva e invia» o «Approva e pubblica»);
 - Modificare il testo prima (resta visibile l'originale; «Ripristina l'originale»); un messaggio non può essere vuoto né più lungo di 2000 caratteri; una campagna ha bisogno di oggetto (una sola riga) e testo;
@@ -2973,6 +2974,8 @@ Funzionalità: Agenti AI; Cosa fa: Flussi fatti di routine, script, webhook e ag
 Funzionalità: Incarichi degli agenti; Cosa fa: Ogni lavoro con ciò che è successo e le domande a cui rispondere; Dove si trova: Agenti AI › «Incarichi»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Rispondere a un agente
 Funzionalità: Regole degli agenti; Cosa fa: Quanto possono fare da soli, quanto possono spendere e il credito AI usato; Dove si trova: Agenti AI › «Regole»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Decidere quanto possono fare gli agenti
 Funzionalità: Affida un lavoro; Cosa fa: Descrivi un lavoro con parole tue: CasaZen fa poche domande, propone i passi, li prova sui casi passati e aspetta il tuo sì; Dove si trova: Agenti AI › «Affida un lavoro» · «Chiedi a CasaZen»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Affidare un lavoro a CasaZen
+Funzionalità: Flussi pronti; Cosa fa: Lavori già pronti, per esempio le pulizie tra i soggiorni o l'ISTAT del mese: vedi i passi, fai una prova e poi decidi; Dove si trova: Agenti AI › «Modelli»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Partire da un flusso pronto
+Funzionalità: Pagamento preparato; Cosa fa: Importo ed esito del controllo di un lavoro finito, con il collegamento alla pagina dove paghi tu; Dove si trova: Cruscotto › «Da fare» · incarico; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Pagare un fornitore quando il controllo è finito
 Funzionalità: Memoria di Agenti AI; Cosa fa: Quello che CasaZen ricorda di case, fornitori e richieste degli ospiti, con l'origine di ogni ricordo; Dove si trova: Agenti AI › «Memoria»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Decidere che cosa ricorda CasaZen
 Funzionalità: Suggerimenti; Cosa fa: I lavori che ripeti spesso e che puoi affidare; Dove si trova: Agenti AI › «Suggerimenti»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Rispondere a un suggerimento
 Funzionalità: Miglioramenti dei flussi; Cosa fa: Una versione migliore di un flusso, già provata sui casi passati: vedi prima e dopo e decidi tu; Dove si trova: Pagina del flusso · notifiche; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Decidere se usare una versione migliore
@@ -3024,21 +3027,25 @@ Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaio
 
 Su attivazione (Cosa significa «Su attivazione»?). Quando è attivo, «Agenti AI» prende il posto di «Routine AI» nello stesso punto delle impostazioni. Le tue routine sono già lì, con lo stesso nome, lo stesso stato e lo stesso registro: lavorano come prima. La prima volta CasaZen te lo dice con un avviso.
 - Flusso. È un lavoro che si ripete. Ha un obiettivo e uno o più passi: una routine, uno script (passi sempre uguali, senza credito AI), un webhook (manda dati a un altro programma), un agente (decide con l'AI), un controllo o la tua conferma. Una routine da sola è un flusso con un passo solo.
-- Incarico. È una volta in cui il flusso ha lavorato, per esempio per un soggiorno. Finisce in uno di questi modi: «Raggiunto», «Consegnato a te», «Non raggiungibile» o «Annullato».
-- Autonomia. «Chiede sempre a te» prepara e aspetta la tua conferma. «Da solo entro i limiti» lavora e chiede quando supera un limite. «Solo prova» mostra che cosa farebbe. I pagamenti li conferma sempre una persona.
+- Incarico. È una volta in cui il flusso ha lavorato, per esempio per un soggiorno. Finisce in uno di questi modi: «Raggiunto», «Consegnato a te», «Non raggiungibile» o «Annullato». Quando se ne occupa un'altra persona leggi «Consegnato a una persona» e, dentro l'incarico, il suo nome.
+- Autonomia. «Chiede sempre a te» prepara e aspetta la tua conferma. «Da solo entro i limiti» lavora e chiede quando supera un limite. «Solo prova» mostra che cosa farebbe. I pagamenti li fa sempre una persona.
 - Chi può fare cosa. Tutti possono vedere i flussi e farne una copia. Modifica, mette in pausa ed elimina solo chi ha creato il flusso o un amministratore. Le regole generali e gli indirizzi dei webhook li cambiano il titolare e gli amministratori.
+- Chi vede solo alcune case. Può affidare lavori per le case che vede. Una routine però vale per tutta l'organizzazione: per questo «Affida un lavoro» non gliela propone. Se serve una routine, la crea chi vede tutte le case.
+- Avvia ora. Fa partire subito un flusso attivo su una prenotazione o su una casa che scegli tu. Dal telefono lo trovi dentro «…».
 - Versioni. Ogni modifica crea una versione. «Ripristina» ne rimette una precedente per i prossimi incarichi: quelli in corso finiscono con la loro.
 - Credito AI. Lo usano solo i passi con l'AI. Se finisce, gli agenti si fermano e riprendono da dove erano quando torna il credito. Le routine senza AI continuano.
 - Memoria. Quando attiva, CasaZen ricorda poche frasi utili, per esempio «Anna accetta la domenica solo dopo le 11». Ogni ricordo dice da dove viene. Quello che CasaZen nota da solo vale solo dopo il tuo «Ricorda». Se l'informazione ha già il suo posto nelle impostazioni, trovi «Cambia in Impostazioni». Non scrivere password, documenti o dati degli ospiti.
 - Suggerimenti. Quando attivi, CasaZen nota un lavoro che ripeti e ti propone di farlo al posto tuo. Compare al massimo un suggerimento al giorno, mai durante una procedura o mentre scrivi. Dire sì non attiva nulla: apre la prova.
 - Aggiornamenti. Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Da lì puoi tornare alla versione di prima. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu con «Usa la versione».
 - Miglioramenti. Quando attivi, CasaZen prova sui casi passati una versione migliore di un flusso. Ti mostra quanti casi vanno bene con la versione di adesso e quanti con quella nuova. Decide chi può modificare il flusso. Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa.
+- Controllo delle pulizie. CasaZen controlla quante foto ha mandato il fornitore, se ci sono quelle obbligatorie, se la lista è completa e se il lavoro è finito in orario. Non guarda che cosa si vede nelle foto: se hai un dubbio, aprile tu.
+- Pagamenti ai fornitori. Gli agenti non pagano. Dopo il controllo un flusso può preparare il pagamento: trovi «Pronto da pagare» in «Da fare», con l'importo e l'esito del controllo. Paghi tu, quando vuoi. Se il pagamento parte già da solo o è già fatto, CasaZen te lo dice nell'incarico e non aggiunge nulla da fare.
 - Prezzi. Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
 - Offerte agli ospiti. Un agente può proporre una notte in più o altre date a chi ha prenotato dal tuo sito. L'offerta vale al massimo 24 ore e la prenotazione cambia solo se l'ospite accetta. La vedi e la puoi ritirare nella prenotazione (Ritirare un'offerta fatta all'ospite).
 - Una sola risposta. Quando un agente sta già rispondendo a un ospite, le routine non gli scrivono: così non arrivano due risposte. Il registro della routine lo dice.
 - Risultati. Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi, le ricevute dei siti. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
-- Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili). Se non ce l'hai ancora, chiedilo con «Affida un lavoro».
-- Che cosa non fanno. Gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
+- Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili). Se non ce l'hai ancora, lo trovi in «Modelli».
+- Che cosa non fanno. Gli agenti non pagano: paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
 - Siti collegati. Quando attivi, CasaZen può leggere e, se lo permetti, compilare i siti che ti servono, per esempio quello della Regione. Prima di ogni invio chiede conferma. Password e codici sono protetti e non si rivedono più, nemmeno da te. Se un sito rifiuta la password, CasaZen si ferma subito per non bloccare l'accesso.
 - SPID. È personale. Di partenza entri sempre tu: CasaZen apre la pagina vera del sito, tu fai l'accesso e lei continua. Se è disponibile e lo autorizzi, può entrare CasaZen con il tuo SPID, solo per quel sito. Ti avvisa ogni volta e puoi smettere quando vuoi.
 - Assistente collegato. Quando attivo, puoi fare domande a CasaZen da Claude o ChatGPT. Lo accende un amministratore, perché quello che l'assistente legge, compresi i nomi degli ospiti, esce da CasaZen. Contatti, documenti, IBAN e codici di accesso non escono. L'assistente vede solo quello che puoi vedere tu. Se può anche chiedere azioni, ognuna aspetta una conferma in «Da approvare».
@@ -3157,7 +3164,7 @@ Ti serve: «Agenti AI» attivo per la tua organizzazione.
 2. In «Flussi» cerca per nome o scegli uno stato. Con «Filtri» scegli che cosa contiene il flusso e chi l'ha creato.
 3. Apri un flusso. Se è solo una routine trovi «Metti in pausa», «Prova» e «Modifica», come prima.
 4. Premi i tre puntini per le altre azioni: passare alla prova, tutte le esecuzioni, crea una copia, elimina.
-5. Per creare una routine da un modello premi «Modelli».
+5. Per partire da un lavoro già pronto premi «Modelli»: trovi i modelli di routine e, se «Affida un lavoro» è attivo, anche i flussi pronti.
 Risultato: gestisci routine e agenti dallo stesso posto. Se qualcosa non va: se non vedi i pulsanti per modificare, il flusso è di un'altra persona. Premi «Crea una copia» oppure, se «Affida un lavoro» è attivo, «Chiedi una modifica a» seguito dal nome: quella persona trova la richiesta nelle Notifiche, legge le tue parole e decide se far preparare la modifica.
 
 #### Rispondere a un agente
@@ -3167,7 +3174,8 @@ Ti serve: un incarico con lo stato «Aspetta te».
 2. Scegli una delle risposte, per esempio «Rifiuta» o «Accetta».
 3. Per proporre un importo diverso apri l'incarico, premi «Rispondi con un altro importo», scrivi la cifra e conferma.
 4. Se CasaZen ti chiede un'informazione, apri l'incarico, scrivila in «La tua risposta» e conferma.
-5. Se preferisci finire tu, apri l'incarico e premi «Prendi in mano». Con «Fai riprendere CasaZen» il lavoro riparte da lì.
+5. Se premi «Rifiuta», puoi scrivere che cosa non andava. È facoltativo: CasaZen lo usa per proporti cose più adatte. Premi di nuovo «Rifiuta» per confermare, oppure «Torna indietro».
+6. Se preferisci finire tu, apri l'incarico e premi «Prendi in mano». Con «Fai riprendere CasaZen» il lavoro riparte da lì.
 Risultato: l'incarico continua con la tua risposta e la trovi in «Che cosa è successo». Se qualcosa non va: «Annulla incarico» chiude il lavoro, ma non ritira da solo le richieste già mandate: avvisa tu il fornitore.
 
 #### Controllare i prezzi prima di dire sì
@@ -3196,9 +3204,27 @@ Ti serve: «Affida un lavoro» attivo per la tua organizzazione.
 2. Scegli un esempio o premi «Scrivi con parole tue», descrivi il lavoro e premi «Continua».
 3. Rispondi alle domande.
 4. Controlla i passi. Per cambiarli premi «Modifica» e scrivi che cosa vuoi. Poi premi «Prova».
-5. Guarda che cosa avrebbe fatto sui casi passati. La prova non manda nulla.
+5. Guarda che cosa avrebbe fatto sui casi passati. La prova non manda nulla. Se non ci sono ancora casi passati CasaZen te lo dice e parte dalla scelta più prudente, «Chiede sempre a te».
 6. Scegli quanto può fare da solo e premi «Attiva».
-Risultato: il flusso è in «Agenti AI» e parte al prossimo caso. Se qualcosa non va: se un flusso fa già quel lavoro, scegli «Cambia il flusso» o «Crea separato». Se CasaZen non può farlo tutto, ti dice che cosa manca e ti propone un'altra strada. Se chiudi a metà, riapri «Affida un lavoro» e riprendi da dove eri.
+Risultato: il flusso è in «Agenti AI» e parte al prossimo caso. Se qualcosa non va: se un flusso fa già quel lavoro, scegli «Cambia il flusso» o «Crea separato». Se CasaZen non può farlo tutto, ti dice che cosa manca e ti propone un'altra strada. Se chiudi a metà, riapri «Affida un lavoro» e riprendi da dove eri. Se vedi solo alcune case, CasaZen non ti propone le routine, perché valgono per tutta l'organizzazione.
+
+#### Partire da un flusso pronto
+
+Ti serve: «Affida un lavoro» attivo per la tua organizzazione.
+1. In «Agenti AI» premi «Modelli». In alto trovi i «Flussi pronti», sotto i «Modelli di routine».
+2. Leggi che cosa fa ogni flusso e se usa l'AI. Poi premi «Usa questo flusso».
+3. Controlla i passi e premi «Prova». La prova non manda nulla.
+4. Scegli quanto può fare da solo e premi «Attiva».
+Risultato: il flusso è in «Agenti AI» e parte al prossimo caso. Prima di «Attiva» non parte nulla. Se qualcosa non va: vedi solo i flussi che puoi usare. Dipende dal piano, dai permessi e dalle funzioni attive. Se CasaZen ti dice che hai già lo stesso flusso acceso, mettilo in pausa prima di attivare quello nuovo: altrimenti il lavoro si fa due volte.
+
+#### Pagare un fornitore quando il controllo è finito
+
+Ti serve: il flusso «Paga il fornitore dopo il controllo», che trovi in «Modelli», e il permesso di gestire gli interventi.
+1. Nel Cruscotto apri «Da fare» e cerca «Pronto da pagare». Leggi l'importo e com'è andato il controllo.
+2. Se c'è «Da guardare», per esempio una foto che manca, decidi tu se pagare.
+3. Premi «Apri il pagamento»: si apre la pagina dell'intervento.
+4. Controlla la prova del lavoro e paga come sempre (Come si paga un intervento).
+Risultato: il lavoro risulta pagato solo dopo che hai pagato tu, o dopo che lo hai segnato come pagato. Se qualcosa non va: se non trovi «Pronto da pagare», apri l'incarico: il lavoro può essere già pagato, oppure il pagamento parte da solo. Se parte da solo e il lavoro non va bene, segnala subito il problema (Segnalare un problema su un lavoro finito).
 
 #### Decidere che cosa ricorda CasaZen
 
@@ -3206,7 +3232,7 @@ Ti serve: «Memoria» attiva per la tua organizzazione.
 1. In «Agenti AI» premi «Memoria».
 2. In «Da confermare» premi «Ricorda» o «No». Se due ricordi si contraddicono, scegli quale vale.
 3. Per scriverne uno tu premi «Aggiungi», scegli se riguarda tutta l'attività, una casa o un fornitore, scrivi una frase e premi «Ricorda».
-4. Con «Modifica» ed «Elimina» correggi quello che c'è già.
+4. Con «Modifica» ed «Elimina» correggi quello che c'è già. Le richieste degli ospiti e gli errori risolti li scrive CasaZen: non si modificano, ma puoi eliminarli.
 Risultato: i flussi usano solo i ricordi che vedi in elenco.
 
 #### Rispondere a un suggerimento
@@ -3214,7 +3240,7 @@ Risultato: i flussi usano solo i ricordi che vedi in elenco.
 Ti serve: «Suggerimenti» attivo per la tua organizzazione.
 1. Quando compare l'avviso premi «Vedi», oppure apri «Agenti AI» e «Suggerimenti».
 2. Leggi quando partirebbe e che cosa farebbe. Premi «Prova» per vedere i passi e la prova sui casi passati.
-3. Se non ti serve premi «Non ora» o «Non propormelo più».
+3. Se non ti serve premi «Non ora» o «Solo questa volta»: te lo riproponiamo tra 30 giorni. Con «Non propormelo più» non torna da solo.
 Risultato: il lavoro parte solo se arrivi in fondo e premi «Attiva». Se qualcosa non va: se hai scelto «Non propormelo più» per errore, in «Suggerimenti» cerca «Messi da parte» e premi «Proponi di nuovo».
 
 #### Decidere se usare una versione migliore
@@ -3444,7 +3470,8 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 - Routine AI e «Ospiti e marketing» sono spenti di partenza: compaiono solo se attivati per la tua organizzazione.
 - Al massimo 50 routine per organizzazione.
 - Siti collegati: CasaZen usa solo i siti che ha già verificato. Se un sito mostra un controllo «non sono un robot», l'accesso lo fai tu.
-- Agenti AI: pagamenti e operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
+- Agenti AI: gli agenti non pagano, paghi tu dalla pagina del pagamento. Rimborsi e altre operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
+- Agenti AI: delle foto di una pulizia si controllano il numero e quelle obbligatorie, non che cosa si vede.
 - Assistente collegato: è spento finché un amministratore non lo accende. Legge solo quello che può vedere chi lo collega e non riceve contatti, documenti, IBAN e codici di accesso.
 - Una routine nasce in pausa; l'attivazione con azioni reali chiede conferma.
 - Le routine vedono solo l'organizzazione intera: chi ha accesso a pochi immobili non le gestisce.
@@ -3468,7 +3495,11 @@ Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio 
 
 #### Gli agenti possono spendere i miei soldi?
 
-Senza il tuo sì non pagano nessuno. Possono chiedere un intervento a un fornitore entro la spesa massima del flusso; sopra quell'importo, o se il fornitore è pagato subito con la tua carta, aspettano la tua risposta. Che cosa può fare da solo un flusso lo vedi nella sua pagina, in «Autonomia».
+No, non pagano: preparano il pagamento e paghi tu dalla pagina del pagamento. Possono chiedere un intervento a un fornitore entro la spesa massima del flusso; sopra quell'importo, o se il fornitore è pagato subito con la tua carta, aspettano la tua risposta. Che cosa può fare da solo un flusso lo vedi nella sua pagina, in «Autonomia».
+
+#### CasaZen guarda le foto della pulizia?
+
+Controlla quante sono, se ci sono quelle obbligatorie, se la lista è completa e se il lavoro è finito in orario. Non riconosce che cosa si vede nelle foto. Le trovi nella pagina dell'intervento.
 
 #### Che cosa vede Claude o ChatGPT se lo collego?
 
@@ -10905,7 +10936,7 @@ Il piano stabilisce quanti posti hai per il team. Contano le persone attive, anc
 #### Piano, limiti e moduli
 
 Il confronto usa lo stesso numero di immobili e posti. La differenza tra canoni riguarda le tariffe fisse confrontabili a parità di valuta e trattamento IVA. I moduli e i consumi restano separati. Se il piano consente di cambiare il numero di immobili, digitando il nuovo valore vedi una stima prima della conferma.
-Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
+Il listino 3.11 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
 Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, suggerimenti stagionali di prezzo e sconti per soggiorni lunghi, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare
 Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile
 Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token

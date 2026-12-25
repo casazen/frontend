@@ -77,7 +77,7 @@ const DETAIL = {
 const step = (key: string, kind: AgentStepKind, title: string, detail: string | null, more: Partial<AgentFlowDetail['steps'][number]> = {}): AgentFlowDetail['steps'][number] => ({
   key, kind, title, detail, agentName: null, tools: [], status: 'idle', ...more,
 });
-const definition = (text: string): AgentFlowDetail['definition'] => ({ schema: 2, goal: { text }, steps: [] });
+const definition = (text: string, triggers: AgentFlowDetail['definition']['triggers'] = []): AgentFlowDetail['definition'] => ({ schema: 2, goal: { text }, triggers, steps: [] });
 
 const DETAILS: Record<string, Partial<AgentFlowDetail>> = {
   [CLEANING_FLOW.id]: {
@@ -88,7 +88,7 @@ const DETAILS: Record<string, Partial<AgentFlowDetail>> = {
       step('late', 'routine', 'Avviso di ritardo', "Scrive all'ospite se serve"),
     ],
     definition: {
-      ...definition("Ogni casa pulita e controllata un'ora prima dell'arrivo"),
+      ...definition("Ogni casa pulita e controllata un'ora prima dell'arrivo", [{ kind: 'event', event: 'checkoutOccurred' }]),
       steps: [
         { key: 'request', kind: 'routine', routine: CLEANING_ROUTINE.id }, { key: 'assign', kind: 'agent', after: ['request'] },
         { key: 'quality', kind: 'check', after: ['assign'] }, { key: 'late', kind: 'routine', routine: LATE_ROUTINE.id, after: ['quality'] },
@@ -106,6 +106,7 @@ const DETAILS: Record<string, Partial<AgentFlowDetail>> = {
   [ARRIVAL_FLOW.id]: { steps: [step('routine', 'routine', ARRIVAL_ROUTINE.name, null)], routine: ARRIVAL_ROUTINE },
   [REVIEW_FLOW.id]: { steps: [step('routine', 'routine', REVIEW_ROUTINE.name, null)], routine: REVIEW_ROUTINE },
   [LINEN_FLOW.id]: {
+    definition: definition(LINEN_FLOW.goal, [{ kind: 'schedule', days: [5], time: '09:00' }]),
     steps: [
       step('count', 'script', 'Conta arrivi e letti', 'Prepara la lista della biancheria'),
       step('yes', 'confirm', 'Il tuo sì', 'Controlli le quantità'),
@@ -118,8 +119,8 @@ const DETAILS: Record<string, Partial<AgentFlowDetail>> = {
     webhooks: [{ stepKey: 'send', host: 'lavanderia.example.com', confirmed: true, includesGuests: false }],
     versions: [{ number: 1, active: true, reason: null, author: 'Builder', createdAt: '2026-12-04T10:00:00Z', canRestore: false }],
   },
-  [NIGHT_FLOW.id]: { steps: [step('routine', 'routine', 'Richiesta di notte in più', null), step('offer', 'agent', 'Offerte', 'Prepara il prezzo', { tools: ['booking.extend'] })] },
-  [PRICES_FLOW.id]: { steps: [step('prices', 'agent', 'Prezzi', 'Propone i prezzi', { tools: ['price.propose'] })] },
+  [NIGHT_FLOW.id]: { definition: definition(NIGHT_FLOW.goal, [{ kind: 'event', event: 'stayChangeRequested' }]), steps: [step('routine', 'routine', 'Richiesta di notte in più', null), step('offer', 'agent', 'Offerte', 'Prepara il prezzo', { tools: ['booking.extend'] })] },
+  [PRICES_FLOW.id]: { definition: definition(PRICES_FLOW.goal, [{ kind: 'schedule', days: [3], time: '09:00' }]), steps: [step('prices', 'agent', 'Prezzi', 'Propone i prezzi', { tools: ['price.propose'] })] },
   [RECEIPTS_FLOW.id]: { steps: [step('receipts', 'builtin', RECEIPTS_FLOW.name, null)] },
 };
 
@@ -129,28 +130,28 @@ export function flowDetail(flow: AgentFlowSummary, changes: Partial<AgentFlowDet
 
 export const PRICE_RUN: AgentRunSummary & { question: NonNullable<AgentRunSummary['question']> } = {
   id: 'run-price', flowId: CLEANING_FLOW.id, flowName: CLEANING_FLOW.name, subject: { type: 'booking', id: 'booking-1', label: 'Casa Trastevere (TEST) · 27 dicembre' },
-  status: 'waitingPerson', startedAt: '2026-12-26T08:00:00Z', endedAt: null, deadline: '2026-12-27T14:00:00Z', tokens: 8200,
+  status: 'waitingPerson', startedAt: '2026-12-26T08:00:00Z', endedAt: null, deadline: '2026-12-27T14:00:00Z', tokens: 8200, assignee: null,
   question: {
     id: 'wait-price', code: 'amount.over_limit', title: 'Marco chiede 70 € per domenica. Il tuo limite è 60 €', detail: 'Senza risposta contatto la persona successiva.',
-    deadline: '2026-12-26T17:00:00Z', options: [{ key: 'approve', label: 'Accetta 70 €', primary: true }, { key: 'reject', label: 'Rifiuta' }], input: { kind: 'amount', value: 70 },
+    deadline: '2026-12-26T17:00:00Z', options: [{ key: 'approve', label: 'Accetta 70 €', primary: true }, { key: 'reject', label: 'Rifiuta' }], input: { kind: 'amount', value: 70, currency: 'EUR' },
   },
 };
 export const NOBODY_RUN: AgentRunSummary & { question: NonNullable<AgentRunSummary['question']> } = {
   id: 'run-nobody', flowId: CLEANING_FLOW.id, flowName: CLEANING_FLOW.name, subject: { type: 'booking', id: 'booking-2', label: 'Casa Navigli (TEST)' },
-  status: 'waitingPerson', startedAt: '2026-12-26T07:00:00Z', endedAt: null, deadline: '2026-12-27T13:00:00Z', tokens: 9100,
+  status: 'waitingPerson', startedAt: '2026-12-26T07:00:00Z', endedAt: null, deadline: '2026-12-27T13:00:00Z', tokens: 9100, assignee: null,
   question: {
     id: 'wait-nobody', code: 'supplier.none_available', title: 'Nessuno ha accettato la pulizia di domenica.', detail: "L'ospite arriva alle 16:00.", deadline: '2026-12-26T19:00:00Z',
     options: [{ key: 'choose', label: 'Scegli una persona', primary: true }, { key: 'retry', label: 'Riprova domani mattina' }], input: null,
   },
 };
-const CLOSED = { subject: { type: 'booking', id: 'booking-3', label: 'Casa Brera (TEST) · 22 dicembre' }, deadline: null, question: null, tokens: 0 };
+const CLOSED = { subject: { type: 'booking', id: 'booking-3', label: 'Casa Brera (TEST) · 22 dicembre' }, deadline: null, question: null, assignee: null, tokens: 0 };
 export const RUNS: AgentRunSummary[] = [
   PRICE_RUN,
   NOBODY_RUN,
   { ...CLOSED, id: 'run-arrival-1', flowId: ARRIVAL_FLOW.id, flowName: ARRIVAL_FLOW.name, subject: { type: 'booking', id: 'booking-1', label: 'Casa Trastevere (TEST)' }, status: 'done', startedAt: '2026-12-26T08:00:00Z', endedAt: '2026-12-26T08:00:05Z' },
   { ...CLOSED, id: 'run-arrival-2', flowId: ARRIVAL_FLOW.id, flowName: ARRIVAL_FLOW.name, subject: { type: 'booking', id: 'booking-2', label: 'Casa Navigli (TEST)' }, status: 'done', startedAt: '2026-12-25T08:00:00Z', endedAt: '2026-12-25T08:00:05Z' },
   { ...CLOSED, id: 'run-arrival-3', flowId: ARRIVAL_FLOW.id, flowName: ARRIVAL_FLOW.name, subject: { type: 'booking', id: 'booking-3', label: 'Casa Brera (TEST)' }, status: 'cancelled', startedAt: '2026-12-22T08:00:00Z', endedAt: '2026-12-22T08:00:05Z' },
-  { ...CLOSED, id: 'run-taken', flowId: NIGHT_FLOW.id, flowName: NIGHT_FLOW.name, status: 'handedOver', startedAt: '2026-12-24T08:00:00Z', endedAt: null },
+  { ...CLOSED, id: 'run-taken', flowId: NIGHT_FLOW.id, flowName: NIGHT_FLOW.name, status: 'handedOver', startedAt: '2026-12-24T08:00:00Z', endedAt: null, assignee: { name: ME.name, isMe: true } },
 ];
 
 const story = (number: number, at: string, kind: AgentStepKind, actor: string | null, title: string, more: Partial<AgentRunDetail['steps'][number]> = {}): AgentRunDetail['steps'][number] => ({
@@ -184,7 +185,11 @@ const RUN_DETAILS: Record<string, Partial<AgentRunDetail>> = {
 };
 
 export function runDetail(run: AgentRunSummary, changes: Partial<AgentRunDetail> = {}): AgentRunDetail {
-  return { ...run, goal: FLOWS.find((flow) => flow.id === run.flowId)?.goal ?? '', checks: [], steps: [], version: 1, ...RUN_DETAILS[run.id], ...changes };
+  const status = changes.status ?? run.status;
+  const open = status === 'running' || status === 'waiting' || status === 'waitingPerson';
+  return {
+    ...run, goal: FLOWS.find((flow) => flow.id === run.flowId)?.goal ?? '', checks: [], steps: [], version: 1, canCancel: open, canResume: status === 'handedOver', ...RUN_DETAILS[run.id], ...changes,
+  };
 }
 
 export const OVERVIEW: AgentOverview = { questions: [PRICE_RUN, NOBODY_RUN], counts: { flows: FLOWS.length, runsToday: 4, memoryToConfirm: 2, suggestions: 1 } };

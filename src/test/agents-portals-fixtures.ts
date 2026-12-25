@@ -73,7 +73,7 @@ const FILING = { ...CLEANING_FLOW, id: 'flow-istat', name: 'Invii ISTAT del mese
 
 export function runAsking(connectionId: string, kind: AgentPortalQuestionKind = 'portalAccess', code = 'portal.access_needed'): AgentRunSummary {
   return {
-    id: 'run-istat', flowId: FILING.id, flowName: FILING.name, subject: null, status: 'waitingPerson', startedAt: '2026-12-26T07:00:00Z', endedAt: null, deadline: null, tokens: 0,
+    id: 'run-istat', flowId: FILING.id, flowName: FILING.name, subject: null, status: 'waitingPerson', startedAt: '2026-12-26T07:00:00Z', endedAt: null, deadline: null, tokens: 0, assignee: null,
     question: {
       id: 'wait-istat', code, title: 'Manca solo il tuo accesso', detail: 'Ho preparato gli invii di dicembre per le tue 3 case in Veneto. Entra con SPID: al resto penso io.', deadline: null,
       options: [{ key: 'enter', label: 'Entra', primary: true }, { key: 'later', label: 'Ricordamelo domani' }], input: { kind, value: { connectionId } },

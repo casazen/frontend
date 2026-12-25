@@ -3,11 +3,12 @@ import { expect, test } from './test';
 import { mockAgents } from './helpers/agents-mock';
 import { demoUrl } from './helpers/demo-profile';
 import { DEMO_ORG } from './helpers/org-api-mock';
-import { ARRIVAL_FLOW, CLEANING_FLOW, LINEN_FLOW, NO_CREDIT, ME, NOBODY_RUN, PRICE_RUN, RECEIPTS_FLOW, SETTINGS } from '../src/test/agents-fixtures';
+import { ARRIVAL_FLOW, CLEANING_FLOW, FLOWS, LINEN_FLOW, NO_CREDIT, ME, NOBODY_RUN, PRICE_RUN, RECEIPTS_FLOW, RUNS, SETTINGS } from '../src/test/agents-fixtures';
 
 const SHOTS = process.env.E2E_SHOT_DIR;
 const AGENTS = '/app/settings/operations/agents';
 const WIDTHS = [1440, 390];
+const TAKEN = RUNS.find(({ status }) => status === 'handedOver')!;
 
 async function open(page: Page, width: number, path = '') {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
@@ -97,6 +98,31 @@ for (const width of WIDTHS) {
     await page.getByRole('button', { name: 'Ripristina la versione 3' }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Ripristina' }).click();
     await expect.poll(() => state.calls.at(-1)).toMatchObject({ path: `flows/${CLEANING_FLOW.id}/restore`, body: { version: 3 } });
+  });
+
+  for (const status of ['needsAttention', 'active'] as const) test(`the actions of a flow stay on one row, ${status}, at ${width}px`, async ({ page }) => {
+    await mockAgents(page, { flags: { agentBuilder: true }, flows: FLOWS.map((flow) => (flow.id === CLEANING_FLOW.id ? { ...flow, status } : flow)) });
+    await open(page, width, `/flows/${CLEANING_FLOW.id}`);
+    await expect(page.locator('[data-testid=agent-more]:visible')).toBeVisible();
+    await expect(page.getByTestId('agent-attention')).toHaveCount(status === 'active' ? 0 : 1);
+    await expect(page.locator('[data-testid=agent-run-now]:visible')).toHaveCount(width === 390 ? 0 : 1);
+    const tops = await page.locator(['agent-toggle', 'agent-edit-words', 'agent-more'].map((id) => `[data-testid=${id}]:visible`).join(', ')).evaluateAll((buttons) => buttons.map((button) => Math.round(button.getBoundingClientRect().top)));
+    expect(tops).toHaveLength(3);
+    expect(new Set(tops).size).toBe(1);
+    await shot(page, `flusso-${status}`, width);
+    if (width === 390) {
+      await page.locator('[data-testid=agent-more]:visible').click();
+      await expect(page.getByTestId('agent-action-run')).toBeEnabled({ enabled: status === 'active' });
+      await shot(page, `flusso-${status}-altre-azioni`, width);
+    }
+  });
+
+  test(`a job left to a person says to whom it is left, at ${width}px`, async ({ page }) => {
+    await mockAgents(page, { flows: FLOWS.map((flow) => (flow.id === TAKEN.flowId ? { ...flow, canEdit: false } : flow)), runs: RUNS.map((run) => (run.id === TAKEN.id ? { ...run, assignee: { name: 'Anna (TEST)', isMe: false } } : run)) });
+    await open(page, width, `/runs/${TAKEN.id}`);
+    await expect(page.getByTestId('agent-run-handed-over')).toContainText('Se ne occupa Anna (TEST)');
+    await expect(page.getByTestId('agent-run-page')).toContainText('Consegnato a una persona');
+    await shot(page, 'incarico-di-altri', width);
   });
 
   test(`the flow of another person can only be copied, at ${width}px`, async ({ page }) => {

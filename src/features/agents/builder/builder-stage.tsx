@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAgentFlow, useAgentSettings } from '@/queries/agents.queries';
 import type { AgentAutonomy, AgentRequestState } from '@/types/agents.types';
-import { AUTONOMIES, euros, hasAgents } from '../agents-model';
+import { AUTONOMIES, caseOf, euros, hasAgents } from '../agents-model';
 import { agentFlowPath } from '../agents-paths';
 import { useAgentsStore } from '../agents-store';
 import { LINK_BUTTON } from '../components/agent-looks';
@@ -32,7 +32,7 @@ interface StageProps {
 export function BuilderStage({ builder, onClose, onExpand }: Pick<StageProps, 'builder' | 'onClose' | 'onExpand'>) {
   const { t } = useTranslation();
   const { state, stage, request } = builder;
-  const place = `${stage}:${state?.question?.text ?? ''}:${state?.messages.length ?? 0}`;
+  const place = `${stage}:${state?.question?.id ?? ''}:${state?.messages.length ?? 0}`;
   const [firstPlace] = useState(place);
   const region = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -43,10 +43,7 @@ export function BuilderStage({ builder, onClose, onExpand }: Pick<StageProps, 'b
     if (moved.current) region.current?.focus();
   }, [place, firstPlace]);
 
-  const cancel = () => {
-    builder.cancel();
-    onClose();
-  };
+  const cancel = () => void builder.cancel().then((closed) => { if (closed) onClose(); });
 
   return (
     <div ref={region} tabIndex={-1} className="space-y-5 outline-none" data-testid="agent-builder-stage" data-stage={stage}>
@@ -57,11 +54,12 @@ export function BuilderStage({ builder, onClose, onExpand }: Pick<StageProps, 'b
           <button type="button" className={LINK_BUTTON} disabled={builder.busy} onClick={builder.restart}>{t('agents.builder.restart')}</button>
         </p>
       ) : null}
+      {builder.changed && stage === 'question' ? <div data-testid="agent-builder-changed"><PanelAlert tone="warning" title={t('agents.builder.questionChanged')} /></div> : null}
       {stage === 'opening' ? <Working label={t('agents.builder.opening')} />
         : state === null ? <StartStage builder={builder} onCancel={cancel} />
           : <RequestStage key={place} builder={builder} state={state} onCancel={cancel} onClose={onClose} onExpand={onExpand} />}
       {builder.busy ? <Working label={t('agents.builder.working')} /> : null}
-      {builder.problem ? <PanelAlert tone="danger" title={builder.problem} /> : null}
+      {builder.problem ? <PanelAlert tone="danger" title={builder.problem.title}>{builder.problem.detail}</PanelAlert> : null}
     </div>
   );
 }
@@ -183,9 +181,9 @@ function CoveredStage({ builder, state, onClose }: StageProps) {
   const flow = useAgentFlow(state.match?.flowId ?? '').data;
   const { you } = lastExchange(state);
   if (!state.match) return null;
-  const startable = flow && (flow.status === 'active' || flow.status === 'testing') && flow.trigger?.kind !== 'schedule' && flow.builtin === null;
+  const subject = flow && flow.status === 'active' && flow.builtin === null ? caseOf(flow.definition) : null;
   const leave = () => {
-    builder.cancel();
+    builder.leave();
     onClose();
   };
   return (
@@ -193,7 +191,7 @@ function CoveredStage({ builder, state, onClose }: StageProps) {
       {you ? <YouSaid>{you}</YouSaid> : null}
       <Says state={state} or={state.match.before || t('agents.builder.covered')} />
       <StageFooter>
-        {startable ? <Button type="button" variant="outline" onClick={() => { leave(); open({ kind: 'run', flow }); }}>{t('agents.runNow.start')}</Button> : <Button type="button" variant="outline" onClick={leave}>{t('agents.close')}</Button>}
+        {flow && subject ? <Button type="button" variant="outline" onClick={() => { leave(); open({ kind: 'run', flow, subject }); }}>{t('agents.runNow.start')}</Button> : <Button type="button" variant="outline" onClick={leave}>{t('agents.close')}</Button>}
         <Button asChild><Link to={agentFlowPath(base, state.match.flowId)} onClick={leave}>{t('agents.builder.open')}</Link></Button>
       </StageFooter>
     </>
@@ -282,12 +280,14 @@ function AutonomyStage({ builder, state }: StageProps) {
   const { t, i18n } = useTranslation();
   const settings = useAgentSettings().data;
   const [chosen, setChosen] = useState<AgentAutonomy | null>(null);
-  const autonomy = chosen ?? settings?.defaultAutonomy ?? 'ask';
+  const untried = state.test?.cases.length === 0;
+  const autonomy = chosen ?? (untried ? 'ask' : settings?.defaultAutonomy ?? 'ask');
   const limits = state.proposal?.definition.limits;
   const maximum = limits?.maxAmount ?? settings?.defaultMaxAmount ?? null;
   const amount = maximum === null ? null : euros(maximum, limits?.currency ?? 'EUR', i18n.language);
   return (
     <>
+      {untried ? <p className="text-[15px]">{t('agents.builder.untried')}</p> : null}
       <RadioCards
         legend={t('agents.autonomy.question')}
         value={autonomy}

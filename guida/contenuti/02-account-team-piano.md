@@ -95,7 +95,7 @@ Il piano stabilisce quanti **posti** hai per il team. Contano le persone attive,
 ### Piano, limiti e moduli
 Il confronto usa lo stesso numero di immobili e posti. La differenza tra canoni riguarda le tariffe fisse confrontabili a parità di valuta e trattamento IVA. I moduli e i consumi restano separati. Se il piano consente di cambiare il numero di immobili, digitando il nuovo valore vedi una stima prima della conferma.
 
-Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
+Il listino 3.11 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
 
 | Piano | Canone | Cosa comprende |
 |---|---|---|

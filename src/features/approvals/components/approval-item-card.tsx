@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { CampaignBodyPreview } from '@/features/approvals/components/campaign-body-preview';
 import {
+  approvalKindOf,
   approvalTypeLabel,
+  asksAgain,
   confidenceView,
   failureCodeOf,
   finalTextOf,
@@ -88,7 +90,7 @@ export function ApprovalItemCard({ item, failureCode, busy, approving, editInStu
   else if (reviewReply) hint = t('approval.hint.reviewReply');
 
   let approveLabel = t('approval.action.approve');
-  if (failure) approveLabel = t('approval.action.retry');
+  if (failure && !asksAgain(failure)) approveLabel = t('approval.action.retry');
   else if (draft) approveLabel = t('approval.action.approveAndSend');
   else if (reviewReply) approveLabel = t('approval.action.approveAndPublish');
 
@@ -96,7 +98,7 @@ export function ApprovalItemCard({ item, failureCode, busy, approving, editInStu
     <Card data-testid="approval-item" data-guide="approve" data-item-id={item.id} data-item-type={item.itemType}>
       <CardHeader>
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-none tracking-tight">
-          <span>{approvalTypeLabel(item.itemType, t)}</span>
+          <span>{approvalTypeLabel(approvalKindOf(item), t)}</span>
           {item.isAiGenerated ? (
             <Badge variant="secondary" className="flex items-center gap-1">
               <Sparkles aria-hidden="true" className="h-3 w-3" />
@@ -151,7 +153,7 @@ export function ApprovalItemCard({ item, failureCode, busy, approving, editInStu
         {failure ? (
           <Alert variant="danger" title={t('approval.action.originFailed')} data-testid="approval-item-failure">
             <p>{originErrorMessage(failure, t)}</p>
-            <p className="mt-1">{t('approval.action.originFailedHint')}</p>
+            {asksAgain(failure) ? null : <p className="mt-1">{t('approval.action.originFailedHint')}</p>}
           </Alert>
         ) : null}
 

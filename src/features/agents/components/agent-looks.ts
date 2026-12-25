@@ -1,4 +1,4 @@
-import { Bed, Broom, Clock, Code, Eye, Globe, Link2, MessageSquare, Sparkles, User, Workflow, type LucideIcon } from 'lucide-react';
+import { Bed, BookOpen, Broom, ChartColumn, Clock, Code, Coins, Eye, Globe, Link2, MessageSquare, ShieldCheck, Sparkles, User, Workflow, type LucideIcon } from 'lucide-react';
 import type { AgentChipKind } from '../agents-model';
 
 export interface Look {
@@ -33,9 +33,21 @@ const TOPICS: readonly (Look & { test: RegExp })[] = [
   { test: /^(?:amount|supplier|cleaning|proof)/, icon: Broom, tone: 'bg-[#dceff2] text-[#1c5f6e]' },
 ];
 
+/** The look of the ready flows known here; a new one of the server has the look of the agents. */
+const TEMPLATES: ReadonlyMap<string, Look> = new Map([
+  ['cleanings-between-stays', { icon: Broom, tone: 'bg-[#dceff2] text-[#1c5f6e]' }],
+  ['one-more-night', { icon: Bed, tone: PERSON_TONE }],
+  ['house-guide', { icon: BookOpen, tone: 'bg-[#fce8ee] text-[#9b2c4e]' }],
+  ['receipts-and-submissions', { icon: ShieldCheck, tone: SCRIPT_TONE }],
+  ['istat-month', { icon: ChartColumn, tone: SCRIPT_TONE }],
+  ['pay-supplier-after-check', { icon: Coins, tone: 'bg-[#dceff2] text-[#1c5f6e]' }],
+]);
+
 export const kindLook = (kind: AgentChipKind): Look => KIND[kind];
 
 export const topicLook = (code: string): Look => TOPICS.find(({ test }) => test.test(code)) ?? KIND.agent;
+
+export const templateLook = (key: string): Look => TEMPLATES.get(key) ?? KIND.agent;
 
 export const AGENT_PILL_CLASS = 'shrink-0 whitespace-nowrap px-2.5 py-1 text-[13px] leading-normal ring-0';
 

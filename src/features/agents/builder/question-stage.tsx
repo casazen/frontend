@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dropzone } from '@/components/ui/dropzone';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useProperties } from '@/queries/use-properties';
 import type { AgentRequestState } from '@/types/agents.types';
 import { parseAmount } from '../agents-model';
 import { CasaZenSays } from '../components/agent-panel';
+import { HomeChoice } from '../components/home-choice';
 import { RadioCards } from '../components/radio-cards';
 import { isDecision, lastExchange } from './builder-model';
 import { StageFooter, YouSaid } from './builder-parts';
@@ -53,7 +52,7 @@ export function QuestionStage({ builder, state, onCancel }: { builder: Builder; 
         />
       ) : kind === 'amount' ? <AmountField value={value} onChange={setValue} disabled={busy} />
         : kind === 'date' ? <DateField value={value} onChange={setValue} disabled={busy} />
-          : kind === 'property' ? <PropertyField value={value} onChange={setValue} disabled={busy} />
+          : kind === 'property' ? <HomeChoice value={value} onChange={setValue} disabled={busy} />
             : kind === 'file' ? (
               <Dropzone accept={FILES} multiple={false} disabled={busy} title={t('agents.builder.file.title')} buttonLabel={t('agents.builder.file.choose')} hint={t('agents.builder.file.hint')} onFiles={([file]) => builder.sendFile(file)} />
             ) : null}
@@ -62,7 +61,7 @@ export function QuestionStage({ builder, state, onCancel }: { builder: Builder; 
           <WrittenAnswer label={t('agents.builder.orWrite')} value={text} onChange={setText} disabled={busy} onSend={() => builder.answer(text.trim())} />
         ) : null}
       <StageFooter>
-        <Button type="button" variant="outline" onClick={onCancel}>{t('agents.cancel')}</Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>{t('agents.cancel')}</Button>
         {kind === 'file' && options.length === 0 ? null : (
           <Button type="button" disabled={!ready} loading={busy} onClick={() => builder.answer(ready)} data-testid="agent-builder-continue">{t(state.status === 'conflict' ? 'agents.builder.confirm' : 'agents.builder.continue')}</Button>
         )}
@@ -119,28 +118,6 @@ function DateField({ value, onChange, disabled }: FieldProps) {
     <div className="max-w-60">
       <label htmlFor={id} className="text-sm font-semibold">{t('agents.builder.date')}</label>
       <Input id={id} type="date" className="mt-1.5 h-11" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
-    </div>
-  );
-}
-
-function PropertyField({ value, onChange, disabled }: FieldProps) {
-  const { t } = useTranslation();
-  const id = useId();
-  const properties = useProperties();
-  const homes = Array.isArray(properties.data) ? properties.data : [];
-  return (
-    <div>
-      <label htmlFor={id} className="text-sm font-semibold">{t('agents.builder.home')}</label>
-      <Select id={id} wrapperClassName="mt-1.5" className="h-11" value={value} disabled={disabled || properties.isPending} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{t(properties.isPending ? 'agents.loading' : 'agents.builder.chooseHome')}</option>
-        {homes.map((home) => <option key={home.id} value={home.id}>{home.name}</option>)}
-      </Select>
-      {properties.isError ? (
-        <p role="alert" className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-danger-foreground">
-          {t('agents.builder.homesError')}
-          <Button type="button" variant="outline" size="sm" onClick={() => void properties.refetch()}>{t('agents.builder.retry')}</Button>
-        </p>
-      ) : null}
     </div>
   );
 }

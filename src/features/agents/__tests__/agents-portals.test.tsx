@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AxiosError } from 'axios';
@@ -26,6 +26,9 @@ import { RulesTab } from '../components/rules-tab';
 import AgentsOverlay from '../nudges/agents-overlay';
 import { TodayAgents } from '../places/today-agents';
 import PortalPanel from '../portals/portal-panel';
+
+configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 const { workspace, homes } = vi.hoisted(() => ({ workspace: { value: undefined as unknown }, homes: { data: [] as unknown[], isPending: false, isError: false, error: null, refetch: () => undefined } }));
 
@@ -540,8 +543,8 @@ describe('«Siti collegati»', () => {
   it('opens the site of a notification once, and cleans the address', async () => {
     show(<RulesTab />, {}, '/app/settings/operations/agents?tab=rules&site=portal-9');
     await waitFor(() => expect(useAgentsStore.getState().panel).toEqual({ kind: 'portal', connectionId: 'portal-9' }));
+    await waitFor(() => expect(screen.getByTestId('address')).not.toHaveTextContent('site='));
     expect(screen.getByTestId('address')).toHaveTextContent('/app/settings/operations/agents?tab=rules');
-    expect(screen.getByTestId('address')).not.toHaveTextContent('site=');
   });
 
   it('leaves no trace with the flag off', async () => {

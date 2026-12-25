@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useAgentSettings, useRestoreAgentFlow } from '@/queries/agents.queries';
 import type { AgentFlowDetail, AgentFlowVersion } from '@/types/agents.types';
-import { askText, autonomyRows, guestsYes, hasAgents, scriptParts } from '../agents-model';
+import { askText, autonomyRows, caseOf, guestsYes, hasAgents, scriptParts } from '../agents-model';
 import { AgentCard, FactList, KindChip, NodeFlow, PlainList, Row, RowList } from './agent-parts';
 import { AGENT_PILL_CLASS } from './agent-looks';
 import { useAgentText } from '../use-agent-text';
@@ -48,7 +48,7 @@ export function StatsCard({ flow }: { flow: AgentFlowDetail }) {
 export function StartAndAskCards({ flow }: { flow: AgentFlowDetail }) {
   const { t, i18n } = useTranslation();
   const say = useAgentText();
-  const starts = [...(flow.trigger ? [flow.trigger.label] : []), ...(flow.trigger?.kind === 'request' || flow.trigger?.kind === 'schedule' ? [] : [t('agents.flow.whenYouAsk')])];
+  const starts = [...(flow.trigger ? [flow.trigger.label] : []), ...(flow.trigger?.kind === 'request' || caseOf(flow.definition) === null ? [] : [t('agents.flow.whenYouAsk')])];
   const codes = flow.asks.length === 0 && flow.stepKinds.some(({ kind }) => kind === 'confirm') ? ['confirm.step'] : flow.asks;
   const asks = [...new Set(codes.map((ask) => say(askText(ask, flow.limits, i18n.language))))];
   return (

@@ -127,6 +127,7 @@ La **coda di approvazione** raccoglie quello che CasaZen o le tue regole hanno p
 - **Campagna** (email di marketing).
 - **Testo AI**.
 - **Routine**.
+- **Passo di un flusso** e **Richiesta di un assistente**, quando sono attivi gli agenti AI e gli assistenti collegati: qui dici solo sì o no ([[routine-ai-crm#agenti-ai]]).
 
 Ogni elemento mostra il contenuto, se è «Generato da AI», una **affidabilità** (alta o bassa, «controllala bene»), quando **scade** e, per le bozze, la «Situazione» (per esempio Wi-Fi, Come arrivare, Reclamo). Puoi:
 - **Approvare** («Approva», «Approva e invia» o «Approva e pubblica»);

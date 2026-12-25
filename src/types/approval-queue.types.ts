@@ -34,6 +34,8 @@ export interface ApprovalQueueItem {
   editedAt: string | null;
   rejectionReason: string | null;
   studioAssetId?: string | null;
+  /** Who asks, only for the items of the agents. */
+  source?: 'flow' | 'assistant';
 }
 
 export type ApprovalEditBodyFormat = 'text' | 'html';

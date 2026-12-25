@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { todayInRome } from '@/lib/stay-dates';
+import { romeDateOf, romeWallTimeToUtc, todayInRome } from '@/lib/stay-dates';
 import { useAddAgentMemory, useUpdateAgentMemory } from '@/queries/agents.queries';
 import { useTrustedSuppliers } from '@/queries/trustedSuppliers';
 import { useProperties } from '@/queries/use-properties';
@@ -14,8 +14,8 @@ import { topicOf, WRITABLE_TOPICS, type WritableTopic } from './memory-model';
 
 const MAX_LENGTH = 400;
 
-/** The end of the day the person chose: the information still holds on that day. */
-const endOf = (day: string) => (day ? `${day}T23:59:59Z` : null);
+/** The end of the day the person chose, in Italy: the information still holds on that day. */
+const endOf = (day: string) => (day ? romeWallTimeToUtc(day, '23:59') : null);
 
 export function MemoryForm({ item, onClose }: { item: AgentMemoryItem | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -23,7 +23,7 @@ export function MemoryForm({ item, onClose }: { item: AgentMemoryItem | null; on
   const [text, setText] = useState(item?.text ?? '');
   const [topic, setTopic] = useState<WritableTopic>('organization');
   const [subjectId, setSubjectId] = useState('');
-  const [until, setUntil] = useState(item?.expiresAt?.slice(0, 10) ?? '');
+  const [until, setUntil] = useState(romeDateOf(item?.expiresAt));
   const properties = useProperties(undefined, { enabled: item === null && topic === 'property' });
   const suppliers = useTrustedSuppliers(item === null && topic === 'supplier');
   const add = useAddAgentMemory();

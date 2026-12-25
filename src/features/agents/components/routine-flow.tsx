@@ -92,7 +92,7 @@ export function RoutineFlowCard({ routine, availability }: { routine: Routine; a
   );
 }
 
-export function LatestExecutions({ flowId, routineId, onShowAll }: { flowId: string; routineId: string; onShowAll: () => void }) {
+export function LatestExecutions({ flowId, routineId, managesFlow, onShowAll }: { flowId: string; routineId: string; managesFlow: boolean; onShowAll: () => void }) {
   const { t, i18n } = useTranslation();
   const say = useAgentText();
   const runs = useAgentRuns({ flowId });
@@ -114,7 +114,7 @@ export function LatestExecutions({ flowId, routineId, onShowAll }: { flowId: str
       ) : (
         <RowList>
           {latestRuns.map((run) => (
-            <Row key={run.id} title={run.subject?.label ?? run.flowName} detail={say(momentText(run.startedAt, i18n.language))} end={<RunStatusPill status={run.status} routine />} />
+            <Row key={run.id} title={run.subject?.label ?? run.flowName} detail={say(momentText(run.startedAt, i18n.language))} end={<RunStatusPill run={run} managesFlow={managesFlow} routine />} />
           ))}
           {latest.map((execution) => {
             const headline = executionHeadline(execution.outcome, parseExecutionResult(execution.resultJson).actions);

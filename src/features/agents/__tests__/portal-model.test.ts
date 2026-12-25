@@ -110,6 +110,8 @@ describe('what a step leaves behind', () => {
     ['property', `/app/short-rent/properties/${HOME}/edit`, 'homeData'],
     ['property', `/app/short-rent/properties/${HOME}/activation`, 'homeActivation'],
     ['property', `/app/short-rent/properties/${HOME}?tab=documents`, 'homeDocuments'],
+    ['payment', `/app/short-rent/interventions/${HOME}`, 'payment'],
+    ['page', `/app/short-rent/interventions/${HOME}`, 'proof'],
     ['property', `/app/short-rent/properties/${HOME}?tab=ical`, 'homeChannels'],
     ['property', `/app/short-rent/properties/${HOME}?tab=cin`, 'home'],
     ['guide', `/app/short-rent/settings/house-guide?propertyId=${HOME}`, 'guide'],

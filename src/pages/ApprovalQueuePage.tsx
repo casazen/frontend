@@ -14,14 +14,14 @@ import { ApprovalDecidedList } from '@/features/approvals/components/approval-de
 import { ApprovalEditDialog } from '@/features/approvals/components/approval-edit-dialog';
 import { ApprovalItemCard } from '@/features/approvals/components/approval-item-card';
 import { ApprovalRejectDialog } from '@/features/approvals/components/approval-reject-dialog';
-import { AGENT_ACTION_TYPE, FILTERABLE_TYPES, approvalTypeLabel, failureCodeOf, finalTextOf, isCampaign, isReviewReply, originActionErrorOf } from '@/features/approvals/lib/approval-model';
+import { AGENT_ACTION_TYPE, ASSISTANT_REQUEST, FILTERABLE_KINDS, approvalKindOf, approvalTypeLabel, failureCodeOf, finalTextOf, isCampaign, isReviewReply, originActionErrorOf } from '@/features/approvals/lib/approval-model';
 import { PublishReplyDialog } from '@/features/messages/components/publish-reply-dialog';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { invalidateQueue, useApproveItem, useEditItem, usePendingApprovals, useRejectItem, useSaveAndApproveItem } from '@/queries/approvalQueue';
 import { invalidateReviews } from '@/queries/use-ota-reviews';
 import type { ApprovalQueueItem } from '@/types/approval-queue.types';
 
-const matchesType = (item: ApprovalQueueItem, typeFilter: string) => typeFilter === 'all' || item.itemType === typeFilter;
+const matchesType = (item: ApprovalQueueItem, typeFilter: string) => typeFilter === 'all' || approvalKindOf(item) === typeFilter;
 
 const ContentStudioDialog = lazy(() => import('@/features/marketing/studio/content-studio').then((module) => ({ default: module.ContentStudioDialog })));
 
@@ -146,7 +146,7 @@ export function ApprovalQueuePage() {
                 label={t('listView.filters.title')}
                 pillsLabel={t('approval.filter.type')}
                 pillsTestId="type-filter"
-                pills={['all', ...FILTERABLE_TYPES.filter((type) => (aiAccess !== false || type === 'Campaign') && (agents || type !== AGENT_ACTION_TYPE))].map((type) => (
+                pills={['all', ...FILTERABLE_KINDS.filter((type) => (aiAccess !== false || type === 'Campaign') && (agents || type !== AGENT_ACTION_TYPE) && ((agents && flags.agentMcp) || type !== ASSISTANT_REQUEST))].map((type) => (
                   <FilterPill
                     key={type}
                     aria-pressed={typeFilter === type}
@@ -154,7 +154,7 @@ export function ApprovalQueuePage() {
                     onClick={() => setTypeFilter(type)}
                     data-testid={`type-filter-${type}`}
                   >
-                    {type === 'all' ? t('approval.filter.allTypes') : approvalTypeLabel(type as ApprovalQueueItem['itemType'], t)}
+                    {type === 'all' ? t('approval.filter.allTypes') : approvalTypeLabel(type, t)}
                   </FilterPill>
                 ))}
               />

@@ -2120,7 +2120,8 @@
       },
       "object": {
         "organization": "Il tuo account",
-        "property": "Un immobile"
+        "property": "Un immobile",
+        "intervention": "Intervento"
       },
       "summary": {
         "first": "Le prime {{max}} attività da fare",
@@ -2179,6 +2180,10 @@
         "CleaningVatToState": {
           "title": "Riaddebito di pulizia senza IVA indicata",
           "why": "Rispondi alla domanda: la ditta di pulizie ha applicato l'IVA su questa fattura? Con «Sì» la riga del riaddebito porta l'IVA della ditta, con «No» resta senza IVA, con «Non lo so» l'importo non cambia e la domanda torna una volta, alla chiusura del rendiconto."
+        },
+        "SupplierPaymentReady": {
+          "title": "Pronto da pagare",
+          "why": "Il lavoro è finito e l'importo è pronto. Apri il pagamento: paghi tu, quando vuoi."
         },
         "CompanyTenantDecision": {
           "title": "Conduttore società da decidere",
@@ -2340,6 +2345,7 @@
         "FixScheduledMessage": "Sistema il messaggio",
         "ReviewOwnerStatement": "Apri il rendiconto",
         "StateCleaningVat": "Indica l'IVA",
+        "PaySupplier": "Apri il pagamento",
         "BookingOverlap": "Vedi nel planner",
         "BookingSyncConflict": "Scegli la versione",
         "CleaningDateChanged": "Rivedi la pulizia",
@@ -5930,14 +5936,34 @@
       "designPartnerCodeInvalid": "Il codice Design Partner non è valido o non è più utilizzabile.",
       "designPartnerChangeUnavailable": "I moduli di un abbonamento Design Partner si modificano con l'assistenza CasaZen.",
       "flowVersionConflict": "Il flusso è cambiato mentre lo modificavi. Ora vedi la versione nuova: controlla e riprova.",
-      "agent_answer_not_allowed": "Può rispondere solo chi gestisce il flusso o un amministratore.",
-      "agent_answer_needs_value": "Questa risposta vuole una scelta o un importo: apri l'incarico e rispondi da lì.",
-      "agent_wait_not_found": "Il flusso non aspetta più questa risposta.",
-      "agent_answer_invalid": "Questa risposta non va bene per la domanda. Apri l'incarico e riprova.",
+      "agentAnswerNotAllowed": "Non hai il permesso per questa funzione in questa casa. Chiedi a un amministratore.",
+      "agentAnswerNeedsValue": "Questa risposta vuole una scelta o un importo: apri l'incarico e rispondi da lì.",
+      "agentWaitNotFound": "Il flusso non aspetta più questa risposta.",
+      "agentAnswerInvalid": "Questa risposta non va bene per la domanda. Scegline un'altra.",
+      "agentRejectReasonTooLong": "Il motivo è troppo lungo: scrivi al massimo 500 caratteri.",
+      "agentTemplateNotFound": "Questo flusso pronto non c'è, o non puoi usarlo.",
       "evaluationRunning": "C'è già un giro in corso. Aspetta che finisca oppure fermalo.",
       "evaluationNotAllowed": "Le prove con AI vera non sono disponibili in questo ambiente.",
       "evaluationNotFound": "Questo giro non c'è più.",
-      "evaluationSetUnknown": "Questo giro non esiste. Aggiorna la pagina e riprova."
+      "evaluationSetUnknown": "Questo giro non esiste. Aggiorna la pagina e riprova.",
+      "agentFlowNotYours": "Può farlo solo chi ha creato il flusso o un amministratore.",
+      "agentRequestQuestionChanged": "La domanda è cambiata. Rispondi a quella nuova.",
+      "outsideOrgOff": "Gli assistenti esterni sono spenti. Li accende un amministratore.",
+      "outsideSaidNo": "Qualcuno ha già detto di no. Non è stato fatto niente.",
+      "outsideExpired": "Il tempo per rispondere è finito. Non è stato fatto niente.",
+      "outsideChanged": "Le condizioni sono cambiate: controlla e approva di nuovo.",
+      "outsideNotEditable": "Questo testo non si può cambiare. Rifiuta e chiedi di nuovo all'assistente.",
+      "outsideUnsure": "Non sappiamo se è stato fatto. Controlla prima di riprovare.",
+      "outsideNotFound": "Questa richiesta non c'è più.",
+      "toolBusy": "L'azione è già in corso. Aspetta qualche secondo.",
+      "toolDisabled": "Questa funzione è spenta.",
+      "toolError": "L'azione non è riuscita. Riprova tra poco.",
+      "toolForbidden": "Non hai il permesso per questa funzione in questa casa. Chiedi a un amministratore.",
+      "toolInputInvalid": "Mancano dei dati per fare questa azione.",
+      "toolKeyReused": "L'azione è già stata fatta con altri dati.",
+      "toolModuleMissing": "Il tuo piano non include questa funzione.",
+      "toolOutOfScope": "Non puoi farlo su questa casa.",
+      "toolUnavailable": "Il servizio non risponde. Riprova tra poco."
     }
   },
   "appShell": {
@@ -5981,7 +6007,8 @@
         "none": "Approvato. Non c'era nessuna azione collegata da eseguire.",
         "review": "Risposta pubblicata.",
         "reviewVerify": "Non sappiamo se il portale ha ricevuto la risposta: controlla la recensione prima di scriverla di nuovo.",
-        "agent": "Risposta mandata al flusso."
+        "agent": "Risposta mandata al flusso.",
+        "assistant": "CasaZen ha fatto quello che chiedeva l'assistente."
       },
       "originFailed": "Non è stato possibile completare l'approvazione: l'elemento resta in attesa.",
       "originFailedHint": "Puoi riprovare, oppure modificare il testo e approvarlo di nuovo.",
@@ -6099,7 +6126,8 @@
       "other": "Altro",
       "reviewReply": "Risposta a una recensione",
       "routine": "Routine",
-      "agentAction": "Passo di un flusso"
+      "agentAction": "Passo di un flusso",
+      "assistantRequest": "Richiesta di un assistente"
     }
   },
   "areas": {
@@ -28761,24 +28789,26 @@
       },
       "agents": {
         "title": "Agenti AI",
-        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova due risposte offerta ospite",
+        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova due risposte offerta ospite modelli flussi pronti rifiuto motivo pagamento fornitore pronto da pagare foto pulizia",
         "steps": [
           "Un flusso è un lavoro che si ripete e che CasaZen fa per te. Ha un obiettivo e dei passi: routine, agenti che decidono con l’AI, controlli, script, webhook e le tue conferme. Lo trovi in Impostazioni → Operatività e fornitori → Agenti AI, al posto di «Routine AI». Le tue routine sono già lì, con lo stesso nome e lo stesso stato: non devi fare nulla.",
-          "Se «Affida un lavoro» è attivo, descrivi un lavoro con parole tue o scegli un esempio. CasaZen fa poche domande, propone i passi e li prova sui casi passati senza mandare nulla. Tu scegli quanto può fare da solo e premi «Attiva». Se un flusso lo fa già, scegli se cambiarlo o crearne uno separato. Trovi lo stesso percorso in «Chiedi a CasaZen». Se chiudi a metà, riprendi da dove eri.",
+          "Se «Affida un lavoro» è attivo, descrivi un lavoro con parole tue o scegli un esempio. CasaZen fa poche domande, propone i passi e li prova sui casi passati senza mandare nulla. Se non ci sono ancora casi passati te lo dice e parte da «Chiede sempre a te». Tu scegli quanto può fare da solo e premi «Attiva». Se un flusso lo fa già, scegli se cambiarlo o crearne uno separato. Trovi lo stesso percorso in «Chiedi a CasaZen». Se chiudi a metà, riprendi da dove eri. Se vedi solo alcune case puoi affidare lavori per quelle, ma non creare routine: valgono per tutta l’organizzazione.",
+          "Se «Affida un lavoro» è attivo, in «Modelli» trovi anche i flussi pronti, per esempio le pulizie tra i soggiorni o l’ISTAT del mese. Premi «Usa questo flusso», guarda i passi, fai una prova e poi decidi se attivarlo: prima non parte nulla. Vedi solo quelli che puoi usare con il tuo piano e i tuoi permessi.",
           "Nella scheda Flussi trovi in alto le domande che aspettano te, poi l’elenco con ricerca, stato e «Filtri». Apri un flusso per vedere obiettivo, passi, autonomia e versioni. Ogni flusso ha «Metti in pausa» e, nei tre puntini, le altre azioni. «Ripristina» rimette una versione precedente: gli incarichi in corso finiscono con la loro. Può modificare un flusso solo chi l’ha creato o un amministratore. Gli altri possono farne una copia o chiedere il cambio con parole loro: il titolare del flusso trova la richiesta in Notifiche e decide se far preparare la modifica.",
-          "La scheda Incarichi mostra ogni lavoro: che cosa è successo, che cosa manca e se serve una tua risposta. Puoi accettare, rifiutare o rispondere con un altro importo. Se CasaZen ti chiede un’informazione, scrivila nell’incarico. Con «Prendi in mano» CasaZen si ferma e te ne occupi tu; con «Annulla incarico» il lavoro si chiude, ma le richieste già mandate non si ritirano da sole.",
+          "La scheda Incarichi mostra ogni lavoro: che cosa è successo, che cosa manca e se serve una tua risposta. Puoi accettare, rifiutare o rispondere con un altro importo. Se rifiuti puoi scrivere che cosa non andava: è facoltativo e CasaZen lo usa per proporti cose più adatte. Se CasaZen ti chiede un’informazione, scrivila nell’incarico. Con «Prendi in mano» CasaZen si ferma e te ne occupi tu; con «Annulla incarico» il lavoro si chiude, ma le richieste già mandate non si ritirano da sole.",
           "Quando un agente sta già rispondendo a un ospite, le routine non gli scrivono: così non arrivano due risposte. Lo leggi nel registro della routine e nella prova su una prenotazione.",
           "Un agente può preparare i prezzi. Apri l’incarico: per ogni casa vedi quante notti cambiano, il prezzo di adesso, quello nuovo e, quando c’è, il motivo. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l’incarico dice dove arriva da solo e dove lo aggiorni tu. I prezzi cambiano solo se confermi.",
+          "Dopo una pulizia CasaZen controlla quante foto ci sono, se ci sono quelle obbligatorie, se la lista è completa e se il lavoro è finito in orario. Non guarda che cosa si vede nelle foto. Poi un flusso può preparare il pagamento: in «Da fare» trovi «Pronto da pagare» con l’importo e l’esito del controllo. «Apri il pagamento» porta alla pagina dell’intervento, dove paghi tu.",
           "Nell’incarico trovi anche il risultato. Se chiedi un elenco di prenotazioni lo vedi già filtrato: «Apri l’elenco» lo apre, «Esporta» lo scarica. Se CasaZen prepara una casa nuova, aggiungi lì le foto e i documenti: la casa la attivi tu. Se un sito dà una ricevuta, la scarichi dal passo.",
           "Se amministri l’organizzazione e la rendicontazione ai proprietari è attiva, puoi chiedere i conti dei proprietari. Nell’incarico trovi i totali del mese, i bonifici già pagati e quelli da pagare, e il report con le parti che hai chiesto: «Scarica il report» lo salva in PDF, Excel o CSV. CasaZen non lo manda a nessuno e non muove denaro.",
           "La scheda Regole dice quanto possono fare da soli i nuovi flussi e quanto possono spendere senza chiedere. La modificano il titolare e gli amministratori. Mostra anche quanto credito AI hai usato: lo usano solo i passi con l’AI. Se il credito finisce gli agenti si fermano e riprendono da dove erano; le routine senza AI continuano.",
-          "Se la scheda Memoria è attiva, conferma con «Ricorda» quello che CasaZen ha notato o scrivi tu una frase con «Aggiungi». Ogni ricordo dice da dove viene e puoi modificarlo o eliminarlo. Quello che ha già il suo posto nelle impostazioni si cambia lì. Non scrivere password, documenti o dati degli ospiti.",
-          "Se i suggerimenti sono attivi, CasaZen ti propone i lavori che ripeti spesso, al massimo uno al giorno e mai durante una procedura. «Vedi» mostra quando partirebbe e che cosa farebbe; dire sì apre la prova e non attiva nulla. Con «Non propormelo più» lo metti da parte: per riaverlo premi «Proponi di nuovo».",
+          "Se la scheda Memoria è attiva, conferma con «Ricorda» quello che CasaZen ha notato o scrivi tu una frase con «Aggiungi». Ogni ricordo dice da dove viene e puoi modificarlo o eliminarlo. Le richieste degli ospiti e gli errori risolti li scrive CasaZen: non si modificano, ma puoi eliminarli. Quello che ha già il suo posto nelle impostazioni si cambia lì. Non scrivere password, documenti o dati degli ospiti.",
+          "Se i suggerimenti sono attivi, CasaZen ti propone i lavori che ripeti spesso, al massimo uno al giorno e mai durante una procedura. «Vedi» mostra quando partirebbe e che cosa farebbe; dire sì apre la prova e non attiva nulla. Con «Non ora» o «Solo questa volta» te lo riproponiamo tra 30 giorni. Con «Non propormelo più» lo metti da parte: per riaverlo premi «Proponi di nuovo».",
           "Se i miglioramenti sono attivi, CasaZen prova sui casi passati una versione migliore di un flusso e ti mostra quanti casi vanno bene adesso e quanti con la nuova. «Vedi i casi della prova» mostra la differenza. Decidi tu: «Usa la versione» o «Non adesso». Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa. Puoi tornare indietro anche tu.",
           "Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu.",
           "Se i webhook sono attivi, un flusso può lavorare con altri programmi. Per farlo partire da fuori apri il flusso e, nei tre puntini, «Fai partire da un altro programma»: copia l’indirizzo e crea la chiave, che si vede una volta sola. Il flusso legge solo i dati elencati lì; con «Rimuovi la chiave» nessun programma lo fa più partire. Per mandare dati fuori, un amministratore conferma l’indirizzo in Regole. I dati degli ospiti hanno un sì a parte: senza, CasaZen li toglie da quello che manda.",
           "Trovi i flussi anche dove lavori: le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell’immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in Da approvare.",
-          "Che cosa non fanno: gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID se non lo autorizzi. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
+          "Che cosa non fanno: gli agenti non pagano, paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID se non lo autorizzi. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
         ]
       },
       "connected-sites": {
@@ -28811,7 +28841,7 @@
           "All’inizio è spento. Un amministratore accende «Permetti di collegare Claude o ChatGPT» e conferma: quello che l’assistente legge, compresi i nomi degli ospiti, esce da CasaZen e arriva a Claude o ChatGPT. Contatti, documenti, IBAN e codici di accesso no.",
           "Quando è acceso scegli il tuo assistente e premi «Continua». Copia l’indirizzo, incollalo dove dicono i passi e premi «Fatto, continua».",
           "Nel tuo assistente premi «Connetti» ed entra con la stessa email che usi in CasaZen. Poi prova a chiedere «Chi arriva domani?». Ogni persona collega il proprio assistente con il proprio account.",
-          "L’assistente vede solo quello che puoi vedere tu. La scheda «Che cosa può fare» dice se legge soltanto o se può anche chiedere azioni. Un’azione aspetta sempre una conferma in Da approvare.",
+          "L’assistente vede solo quello che puoi vedere tu. La scheda «Che cosa può fare» dice se legge soltanto o se può anche chiedere azioni. Un’azione aspetta sempre una conferma in Da approvare, dove si chiama «Richiesta di un assistente».",
           "Con ChatGPT servono i piani Business, Enterprise o Edu, e lo aggiunge chi amministra ChatGPT in azienda. I nomi dei pulsanti di Claude e ChatGPT possono cambiare: nella pagina trovi il collegamento alla loro guida.",
           "Per scollegare il tuo assistente segui «Come scollegare», in fondo alla pagina. Per fermare tutti, un amministratore spegne l’interruttore: gli assistenti già collegati smettono subito di leggere."
         ]
@@ -48035,6 +48065,21 @@
   },
   "agents": {
     "models": "Modelli",
+    "templates": {
+      "title": "Flussi pronti",
+      "description": "Parti da un lavoro già pronto. Nulla parte finché non lo attivi tu.",
+      "text": "Vedi i passi, fai una prova e poi decidi se attivarlo.",
+      "use": "Usa questo flusso",
+      "preparing": "Preparo il flusso…",
+      "loading": "Carico i flussi pronti…",
+      "loadError": "Non riesco a caricare i flussi pronti.",
+      "routinesWork": "I modelli di routine qui sotto funzionano.",
+      "startError": "Non riesco a preparare il flusso. Riprova.",
+      "empty": {
+        "title": "Nessun flusso pronto per te",
+        "text": "Dipende dal tuo piano, dai tuoi permessi e dalle funzioni attive. Puoi sempre scrivere il lavoro con parole tue."
+      }
+    },
     "handOver": "Affida un lavoro",
     "pause": "Metti in pausa",
     "pauseShort": "Pausa",
@@ -48091,6 +48136,7 @@
       "routineDone": "Fatto",
       "failed": "Non raggiungibile",
       "handedOver": "Consegnato a te",
+      "handedOverOthers": "Consegnato a una persona",
       "cancelled": "Annullato"
     },
     "stepStatus": {
@@ -48155,7 +48201,11 @@
       "sendThisAmount": "Accetta {{amount}}",
       "amountProblem": "Scrivi un importo, per esempio 65 o 65,50.",
       "loadError": "Non riesco a caricare le domande per te.",
-      "wordsProblem": "Scrivi una risposta."
+      "wordsProblem": "Scrivi una risposta.",
+      "rejectReason": "Che cosa non andava?",
+      "rejectReasonHint": "CasaZen lo usa per proporti cose più adatte. Al massimo {{max}} caratteri.",
+      "goBack": "Torna indietro",
+      "amountIn": "Importo in {{currency}}"
     },
     "deadline": {
       "today": "entro le {{time}}",
@@ -48491,7 +48541,11 @@
         "skipped": "Saltato"
       },
       "proof": "Allegato {{number}}",
-      "proofPhoto": "Foto {{number}}"
+      "proofPhoto": "Foto {{number}}",
+      "yoursOthers": "CasaZen è ferma su questo lavoro. Può farlo riprendere chi ha creato il flusso o un amministratore.",
+      "yoursOnly": "CasaZen è ferma su questo lavoro.",
+      "others": "Se ne occupa una persona",
+      "othersNamed": "Se ne occupa {{name}}"
     },
     "done": {
       "activated": "Flusso attivo.",
@@ -48504,7 +48558,8 @@
       "resumed": "CasaZen ha ripreso il lavoro.",
       "settingsSaved": "Regole salvate.",
       "assistantOn": "Acceso. Ora ognuno può collegare il proprio assistente.",
-      "assistantOff": "Spento. Gli assistenti collegati non leggono più niente."
+      "assistantOff": "Spento. Gli assistenti collegati non leggono più niente.",
+      "putOff": "Va bene. Te lo riproponiamo tra 30 giorni."
     },
     "errors": {
       "save": "Non riesco a salvare il flusso. Riprova.",
@@ -48621,7 +48676,10 @@
       "outOf_other": "Su {{count}} casi",
       "seeCases_one": "Vedi il caso",
       "seeCases_other": "Vedi i {{count}} casi",
-      "askedChange": "Ti chiedono di cambiare un flusso"
+      "askedChange": "Ti chiedono di cambiare un flusso",
+      "questionChanged": "La domanda è cambiata. Rispondi a questa.",
+      "notCancelled": "La richiesta non è annullata.",
+      "untried": "Non ho ancora casi veri su cui provarlo, quindi parti da «Chiede sempre a te». Puoi cambiare quando vuoi."
     },
     "nudge": {
       "label": "Una novità da CasaZen"
@@ -49177,7 +49235,8 @@
         "homeData": "Completa i dati della casa",
         "homeActivation": "Attiva la casa",
         "homeDocuments": "Apri i documenti della casa",
-        "homeChannels": "Collega i portali della casa"
+        "homeChannels": "Collega i portali della casa",
+        "payment": "Apri il pagamento"
       }
     },
     "improvement": {
@@ -49533,6 +49592,7 @@
         "supplier_replace": "Passa a un altro fornitore",
         "supplier_accept_offer": "Accetta la proposta del fornitore",
         "supplier_decline_offer": "Rifiuta la proposta del fornitore",
+        "supplier_payment_prepare": "Prepara il pagamento del fornitore",
         "activities_list": "Attività da fare",
         "cleaning_find_window": "Trova l'orario per la pulizia",
         "cleaning_status": "Stato della pulizia",

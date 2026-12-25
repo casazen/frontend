@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   ANNA, ARRIVAL_FLOW, AGENTS_NOW, CLEANING_FLOW, FLOWS, LINEN_FLOW, ME, NO_CREDIT, NOBODY_RUN, PRICES_FLOW, RECEIPTS_FLOW, REVIEW_FLOW, SETTINGS, flowDetail, runDetail,
 } from '@/test/agents-fixtures';
+import type { AgentFlowTrigger } from '@/types/agents.types';
 import {
-  NO_FLOW_FILTERS, amountInput, askText, attemptsOf, autonomyRows, deadlineText, euros, filterFlows, flowAuthor, flowChips, flowProgress, isOutOfCredit, isRoutineOnly,
-  matchesRunFilter, matchesRunText, momentText, needsPerson, orderedOptions, parseAmount, routineVersionOf, guestsYes, scriptParts, storyTime, webhookHost,
+  NO_FLOW_FILTERS, amountInput, askText, attemptsOf, autonomyRows, caseOf, currencyName, deadlineText, euros, filterFlows, flowAuthor, flowChips, flowProgress, isOutOfCredit, isRoutineOnly,
+  matchesRunFilter, matchesRunText, momentText, needsPerson, orderedOptions, parseAmount, routineVersionOf, guestsYes, isReadInRun, scriptParts, storyTime, webhookHost,
 } from '../agents-model';
 
 const NOW = new Date(AGENTS_NOW);
@@ -28,6 +29,27 @@ describe('the parts of a flow', () => {
     expect(routineVersionOf(flowDetail(ARRIVAL_FLOW))).toBeNull();
     expect(routineVersionOf({ ...flow, versions: flow.versions.map((version) => ({ ...version, canRestore: version.number !== 1 })) })).toBeNull();
     expect(routineVersionOf(flowDetail(PRICES_FLOW))).toBeNull();
+  });
+});
+
+describe('the case a flow is started on by hand', () => {
+  it.each<[string, AgentFlowTrigger[], ReturnType<typeof caseOf>]>([
+    ['nothing said', [], 'booking'],
+    ['a request', [{ kind: 'request' }], 'booking'],
+    ['a stay', [{ kind: 'event', event: 'checkoutOccurred' }], 'booking'],
+    ['a day of the week', [{ kind: 'schedule', days: [5], time: '09:00' }], null],
+    ['the week that starts', [{ kind: 'event', event: 'weeklyRecurrence' }], null],
+    ['a day or a stay', [{ kind: 'schedule', days: [5], time: '09:00' }, { kind: 'event', event: 'checkinOccurred' }], 'booking'],
+    ['the job of a supplier', [{ kind: 'event', event: 'activityCompleted' }], null],
+    ['another program, with a booking', [{ kind: 'webhook', fields: ['propertyId', 'bookingId'] }], 'booking'],
+    ['another program, with a home', [{ kind: 'webhook', fields: ['propertyId'] }], 'property'],
+    ['another program, with neither', [{ kind: 'webhook', fields: ['amount'] }], null],
+  ])('%s', (_, triggers, expected) => {
+    expect(caseOf({ triggers })).toBe(expected);
+  });
+
+  it('a flow that says nothing of how it starts is started on a booking', () => {
+    expect(caseOf({})).toBe('booking');
   });
 });
 
@@ -58,14 +80,27 @@ describe('the list of the flows', () => {
   });
 });
 
+describe('a job CasaZen stopped', () => {
+  it.each([
+    ['is of who took it, even without managing the flow', { name: 'Demo User', isMe: true }, false, 'you'],
+    ['is not of who manages the flow once somebody else took it', { name: 'Anna (TEST)', isMe: false }, true, 'closed'],
+    ['is not theirs when who took it has no name', { name: null, isMe: false }, true, 'closed'],
+    ['that nobody took waits for who manages the flow', null, true, 'you'],
+    ['that nobody took is not of who only sees the flow', null, false, 'closed'],
+  ] as const)('%s', (_, assignee, managesFlow, filter) => {
+    const run = { status: 'handedOver', assignee } as const;
+    expect((['you', 'open', 'closed'] as const).filter((value) => matchesRunFilter(run, value, managesFlow))).toEqual([filter]);
+  });
+});
+
 describe('the jobs', () => {
-  it('puts what waits for a person in its own filter, handed over jobs included', () => {
-    expect(matchesRunFilter('waitingPerson', 'you')).toBe(true);
-    expect(matchesRunFilter('handedOver', 'you')).toBe(true);
-    expect(matchesRunFilter('handedOver', 'closed')).toBe(false);
-    expect(matchesRunFilter('waiting', 'open')).toBe(true);
-    expect(matchesRunFilter('waitingPerson', 'open')).toBe(false);
-    expect(matchesRunFilter('failed', 'closed')).toBe(true);
+  const nobody = { assignee: null };
+
+  it('puts what waits for a person in its own filter', () => {
+    expect(matchesRunFilter({ status: 'waitingPerson', ...nobody }, 'you', false)).toBe(true);
+    expect(matchesRunFilter({ status: 'waiting', ...nobody }, 'open', true)).toBe(true);
+    expect(matchesRunFilter({ status: 'waitingPerson', ...nobody }, 'open', true)).toBe(false);
+    expect(matchesRunFilter({ status: 'failed', ...nobody }, 'closed', true)).toBe(true);
     expect(matchesRunText({ flowName: 'Una notte in più', subject: { label: 'Casa Brera' } }, 'PIU')).toBe(true);
     expect(matchesRunText({ flowName: 'Una notte in più', subject: null }, 'brera')).toBe(false);
   });
@@ -97,6 +132,12 @@ describe('the jobs', () => {
 });
 
 describe('amounts', () => {
+  it('says the money by its name', () => {
+    expect(currencyName('CHF', 'it')).toBe('franchi svizzeri');
+    expect(currencyName('CHF', 'en')).toBe('Swiss francs');
+    expect(currencyName('GBP', 'it')).toBe('sterline britanniche');
+  });
+
   it.each([['65', 65], ['65,50', 65.5], ['65.5', 65.5], ['65 €', 65], ['', null], ['-3', null], ['1.000,00', null], ['abc', null], ['10,555', null]])('reads «%s»', (text, value) => {
     expect(parseAmount(text)).toBe(value);
   });
@@ -123,6 +164,20 @@ describe('autonomy and questions', () => {
     expect(askText("Nessuno disponibile a 3 ore dall'arrivo", limits, 'it')).toBe("Nessuno disponibile a 3 ore dall'arrivo");
     expect(askText('something.new', limits, 'it')).toEqual({ key: 'agents.asks.other' });
     expect(askText('toString', limits, 'it')).toEqual({ key: 'agents.asks.other' });
+  });
+});
+
+describe('a question that has to be read whole', () => {
+  it.each<[string, string, string | null, boolean]>([
+    ['a short reason', 'amount.over_limit', 'Senza risposta contatto la persona successiva.', false],
+    ['no reason', 'amount.over_limit', null, false],
+    ['the words for a guest', 'guests.reply', 'Va bene, a domani!', true],
+    ['the words of the guide', 'guide.save_section', 'La chiave è nella cassetta.', true],
+    ['the words of the listing', 'properties.update_description', 'Casa luminosa.', true],
+    ['more than a line', 'istat.send_direct', 'Arrivi 12\nPartenze 11', true],
+    ['a long list', 'istat.send_direct', 'Casa '.repeat(40), true],
+  ])('%s', (_, code, detail, expected) => {
+    expect(isReadInRun({ code, detail })).toBe(expected);
   });
 });
 

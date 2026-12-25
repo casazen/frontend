@@ -9,6 +9,7 @@ import {
   ChartColumn,
   ClipboardList,
   Clock,
+  Coins,
   FilePen,
   FileText,
   FileUser,
@@ -297,6 +298,11 @@ export const ACTION_ROUTE_MAP = {
   ReviewOwnerStatement: {
     route: { path: '/app/account/owner-close/versions/:versionId', target: 'entity', entityType: OWNER_STATEMENT_VERSION, idParam: 'versionId' },
   },
+  // A flow only prepares the payment of a supplier: the person pays, on the page of the intervention.
+  PaySupplier: {
+    route: { path: '/app/short-rent/interventions/:id', target: 'entity', entityType: SERVICE_REQUEST, permissions: ['servicerequest.write'] },
+    fallback: { path: '/app/short-rent/interventions/:id', target: 'entity', entityType: SERVICE_REQUEST, view: true },
+  },
   // A cleaning recharged to an owner at its cost whose VAT nobody stated (FIX/FE-CLEANING-VAT-QUESTION, backend FIX/BE-CLEANING-VAT, `ActivityAction` 140, type `CleaningVatToState`): the item is about the cleaning request
   // (`ServiceRequest`), and «Fallo ora» opens the page of that request in the interventions with the question «La ditta di pulizie ha applicato l'IVA su questa fattura?» over it (`?cleaningVat=<request>`, the pattern of
   // `?decision=<booking>`). The page is read with `property.read` and the question is answered with `property.write` (what the endpoint asks): the button is for who may answer, and no other page stands in for it.
@@ -396,6 +402,7 @@ const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
   ReviewOwnerStay: CalendarCheck,
   EnterMunicipalityTaxRate: Landmark,
   NotifyTicinoPolice: Send,
+  PaySupplier: Coins,
   StateCleaningVat: SprayCan,
 };
 
@@ -538,7 +545,8 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
   const route = link && withGuide(pathOf(link.to), link.guide);
   const arrivalFollowUp = activity.activityType === 'CheckInArrivalFollowUp' || needsArrivalActions(activity);
   const actionLabel = arrivalFollowUp ? t('checkInFollowUp.manageAccess')
-    : route?.startsWith(VERIFICATIONS_PATH) ? t('checkInFollowUp.openReview') : null;
+    : route?.startsWith(VERIFICATIONS_PATH) ? t('checkInFollowUp.openReview')
+      : link && activity.action === 'PaySupplier' ? t(link.labelKey) : null;
   const Icon = Object.hasOwn(ACTION_ICONS, activity.action) ? ACTION_ICONS[activity.action as TodoAction] : ClipboardList;
   const cover = activity.propertyId && propertyPhotos ? (propertyPhotos.get(activity.propertyId) ?? []) : null;
 

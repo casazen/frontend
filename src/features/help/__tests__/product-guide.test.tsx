@@ -84,7 +84,7 @@ describe('Product guide', () => {
     );
     render(guide({ agentEngine: true }));
     expect(screen.getByRole('heading', { level: 2, name: 'Agenti AI' })).toHaveFocus();
-    expect(screen.getByText(/non pagano e non rimborsano nessuno senza il tuo sì/)).toBeInTheDocument();
+    expect(screen.getByText(/gli agenti non pagano, paghi tu dalla pagina del pagamento\. Non rimborsano nessuno senza il tuo sì/)).toBeInTheDocument();
     cleanup();
     render(guide({}));
     expect(screen.queryByRole('heading', { name: 'Agenti AI' })).toBeNull();

@@ -15,7 +15,7 @@ import { useAgentFlow, useAgentFlowBusy, useDeleteAgentFlow, useDuplicateAgentFl
 import { useRoutineIdsBeingWritten, useRoutines } from '@/queries/routines';
 import { useCurrentUser } from '@/queries/use-users';
 import type { AgentFlowDetail } from '@/types/agents.types';
-import { flowAuthor, hasAgents, isRoutineOnly, routineVersionOf } from './agents-model';
+import { caseOf, flowAuthor, hasAgents, isRoutineOnly, routineVersionOf } from './agents-model';
 import { agentFlowPath, agentTabPath } from './agents-paths';
 import { useAgentScreens, type AgentBuilderRequest } from './agents-screens';
 import { automationKindOf } from './builtin-automation';
@@ -99,7 +99,9 @@ function Flow({ flow }: { flow: AgentFlowDetail }) {
   const canEdit = canWrite && flow.canEdit;
   const otherRoutines = useRoutines(canEdit && flow.definition.steps.some((step) => step.routine !== undefined && step.routine !== flow.routineId));
   const openable = canEdit ? [...(routine ? [routine] : []), ...(otherRoutines.data ?? []).filter(({ id }) => id !== routine?.id)] : [];
-  const working = flow.status === 'active' || flow.status === 'testing' || flow.status === 'needsAttention';
+  const working = flow.status === 'active' || flow.status === 'testing';
+  const subject = caseOf(flow.definition);
+  const canStart = flow.status === 'active';
   const routineVersion = routineVersionOf(flow);
   const newAddress = flags.agentWebhooks ? flow.webhooks.find((webhook) => !webhook.confirmed) : undefined;
   const mine = flowAuthor(flow, user?.id) !== 'others';
@@ -124,6 +126,7 @@ function Flow({ flow }: { flow: AgentFlowDetail }) {
   };
 
   const actions: FlowAction[] = [
+    ...(phone && !routineOnly && subject !== null ? [{ key: 'run', label: t('agents.runNow.start'), onSelect: () => setPanel('run'), disabled: !canStart }] : []),
     ...(routineOnly
       ? [{ key: 'mode', label: t(routine.testMode ? 'agents.actions.goLive' : 'agents.actions.goTest'), onSelect: changeTest }]
       : flow.status === 'testing'
@@ -149,7 +152,7 @@ function Flow({ flow }: { flow: AgentFlowDetail }) {
       </Button>
       {routineOnly
         ? <Button type="button" variant="outline" disabled={busy} onClick={() => setPanel('test')} data-testid="agent-try">{t('agents.try')}</Button>
-        : flow.trigger?.kind === 'schedule' ? null : <Button type="button" variant="outline" disabled={busy || !working} onClick={() => setPanel('run')} data-testid="agent-run-now">{t('agents.runNow.start')}</Button>}
+        : phone || subject === null ? null : <Button type="button" variant="outline" disabled={busy || !canStart} onClick={() => setPanel('run')} data-testid="agent-run-now">{t('agents.runNow.start')}</Button>}
       {routineOnly
         ? <Button type="button" disabled={busy} onClick={() => desk.edit(routine)} data-testid="agent-edit">{t('agents.edit')}</Button>
         : Builder ? <Button type="button" disabled={busy} onClick={() => build({ intent: 'edit' })} data-testid="agent-edit-words">{t('agents.editInWords')}</Button> : null}
@@ -164,7 +167,7 @@ function Flow({ flow }: { flow: AgentFlowDetail }) {
 
   const phoneActions = buttons ? <PhoneActions>{buttons}</PhoneActions> : null;
 
-  const aside = routineOnly ? <LatestExecutions flowId={flow.id} routineId={routine.id} onShowAll={seeRuns} /> : (
+  const aside = routineOnly ? <LatestExecutions flowId={flow.id} routineId={routine.id} managesFlow={flow.canEdit} onShowAll={seeRuns} /> : (
     <>
       <StatsCard flow={flow} />
       {hasAgents(flow.stepKinds) ? <AutonomyCard flow={flow} /> : null}
@@ -223,7 +226,7 @@ function Flow({ flow }: { flow: AgentFlowDetail }) {
       {panel === 'test' ? <TestPanel flow={flow} routine={routineOnly ? routine : undefined} onClose={close} /> : null}
       {panel === 'webhookIn' ? <IncomingWebhookPanel flow={flow} onClose={close} /> : null}
       {panel === 'webhookOut' && newAddress ? <OutgoingWebhookPanel flow={flow} webhook={newAddress} onClose={close} /> : null}
-      {panel === 'run' ? <RunNowPanel flow={flow} onClose={close} /> : null}
+      {panel === 'run' && subject !== null ? <RunNowPanel flow={flow} subject={subject} onClose={close} /> : null}
       {panel === 'autonomy' || panel === 'activate' ? <AutonomyPanel key={panel} flow={flow} activate={panel === 'activate'} onClose={close} /> : null}
       <ConfirmationDialog
         open={panel === 'delete'}

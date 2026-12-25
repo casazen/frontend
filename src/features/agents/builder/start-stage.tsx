@@ -49,7 +49,7 @@ function InWords({ builder, onCancel }: { builder: Builder; onCancel: () => void
       {intent === 'askAuthor' ? <CasaZenSays>{t('agents.builder.askAuthorText')}</CasaZenSays> : null}
       <WrittenAnswer label={t(`agents.builder.ask.${intent}`)} value={builder.draft} onChange={builder.setDraft} disabled={builder.busy} />
       <StageFooter>
-        <Button type="button" variant="outline" onClick={onCancel}>{t('agents.cancel')}</Button>
+        <Button type="button" variant="outline" disabled={builder.busy} onClick={onCancel}>{t('agents.cancel')}</Button>
         <Button type="button" disabled={!text} loading={builder.busy} onClick={() => builder.begin(text)} data-testid="agent-builder-continue">{t(intent === 'askAuthor' ? 'agents.builder.send' : 'agents.builder.continue')}</Button>
       </StageFooter>
     </>
@@ -73,7 +73,7 @@ function AddAgent({ builder, flowId, onCancel }: { builder: Builder; flowId: str
         options={AGENT_JOBS.map((job) => ({ value: job, title: t(`agents.builder.agentJobs.${job}.title`), detail: t(`agents.builder.agentJobs.${job}.detail`) }))}
       />
       <StageFooter>
-        <Button type="button" variant="outline" onClick={onCancel}>{t('agents.cancel')}</Button>
+        <Button type="button" variant="outline" disabled={builder.busy} onClick={onCancel}>{t('agents.cancel')}</Button>
         <Button type="button" loading={builder.busy} data-testid="agent-builder-continue"
           onClick={() => (chosen === 'other' ? builder.see('write') : builder.begin(`${t(`agents.builder.agentJobs.${chosen}.title`)}. ${t(`agents.builder.agentJobs.${chosen}.detail`)}.`))}>
           {t('agents.builder.continue')}

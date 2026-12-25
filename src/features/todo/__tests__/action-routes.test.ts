@@ -561,6 +561,7 @@ const BACKEND_ACTIONS = [
   'CopyCheckInLink',
   'FixScheduledMessage',
   'StateCleaningVat',
+  'PaySupplier',
   'ReviewImportedProperty',
   'NotifyTicinoPolice',
   'CheckIstat',

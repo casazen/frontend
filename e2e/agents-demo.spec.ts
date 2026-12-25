@@ -111,6 +111,74 @@ for (const width of [1440, 390]) {
     await expect(page.getByTestId('agent-flows')).toContainText('Casa pronta per gli ospiti');
   });
 
+  test(`a ready flow goes to work without a word to write, at ${width}px`, async ({ page }) => {
+    await open(page, width, AGENTS);
+    await welcomeRead(page);
+    await page.getByRole('button', { name: 'Modelli' }).click();
+    const ready = page.getByTestId('agent-templates');
+    await expect(ready.getByRole('button', { name: /^Usa questo flusso/ })).toHaveCount(6);
+    await page.mouse.move(0, 0);
+    await untilStill(page);
+    await expectNothingSticksOut(page, 'modelli');
+    await expectNoAxeViolations(page, { include: '[role=dialog]' });
+    await shot(page, 'modelli', width);
+
+    await page.getByTestId('agent-template-use-istat-month').click();
+    const panel = page.getByTestId('agent-builder');
+    await expect(panel).toContainText('Scegli la strada');
+    await expect(ready).toHaveCount(0);
+    await shot(page, 'modelli-passi', width);
+    await page.getByTestId('agent-builder-try').click();
+    await expect(panel).toContainText('Non ci sono ancora casi su cui provare');
+    await shot(page, 'modelli-prova', width);
+    await page.getByTestId('agent-builder-continue').click();
+    await expect(panel.getByRole('radio', { name: /Chiede sempre a te/ })).toBeChecked();
+    await page.getByTestId('agent-builder-activate').click();
+    await expect(panel).toContainText('è attivo');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('agent-flows')).toContainText('ISTAT del mese');
+  });
+
+  test(`a no can say what was wrong, at ${width}px`, async ({ page }) => {
+    await open(page, width, `${AGENTS}/runs/demo-run-price`);
+    const no = page.getByRole('button', { name: 'Rifiuta', exact: true });
+    await no.click();
+    const why = page.getByTestId('agent-reject-reason');
+    await expect(why.getByLabel('Che cosa non andava?')).toBeFocused();
+    await untilStill(page);
+    await expectNothingSticksOut(page, 'rifiuto');
+    await expectNoAxeViolations(page, { include: 'main' });
+    await shot(page, 'rifiuto', width);
+    await why.getByRole('button', { name: 'Torna indietro' }).click();
+    await expect(why).toHaveCount(0);
+    await expect(no).toBeFocused();
+    await no.click();
+    await why.getByLabel('Che cosa non andava?').fill('Troppo caro per una domenica');
+    await page.getByTestId('agent-reject-send').click();
+    await expect(why).toHaveCount(0);
+    await expect(page.getByTestId('agent-run-page')).toContainText('Troppo caro per una domenica');
+  });
+
+  test(`a payment that is ready leads to the page of the job, at ${width}px`, async ({ page }) => {
+    await open(page, width, `${AGENTS}/runs/demo-run-payment`);
+    await expect(page.getByRole('link', { name: 'Apri il pagamento' })).toBeVisible();
+    await expectNothingSticksOut(page, 'pagamento');
+    await expectNoAxeViolations(page, { include: 'main' });
+    await shot(page, 'pagamento', width);
+
+    await open(page, width, '/app/short-rent/activities');
+    const ready = page.getByTestId('todo-activity').filter({ hasText: 'Pronto da pagare' });
+    await expect(ready).toContainText('70,00 €');
+    await shot(page, 'pagamento-attivita', width);
+    await page.locator('[data-testid^=agent-nudge]').getByRole('button').last().click();
+    // The visitor of the tour only looks: who can pay finds «Apri il pagamento» here too.
+    await ready.getByRole('link', { name: 'Apri', exact: true }).click();
+    await expect(page).toHaveURL(/\/app\/short-rent\/interventions\//);
+    await expect(page.locator('main')).toContainText('70,00');
+    await expectNothingSticksOut(page, 'intervento');
+    await shot(page, 'pagamento-intervento', width);
+  });
+
   test(`the notice in the corner leaves room to the rest of the tour, at ${width}px`, async ({ page }) => {
     await open(page, width, '/app/short-rent?today=arrivals');
     const nudge = page.locator('[data-testid^=agent-nudge]');

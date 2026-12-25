@@ -25,6 +25,7 @@ import { BuiltinPanel } from './components/builtin-panel';
 import { FlowsTab } from './components/flows-tab';
 import { ListLoading } from './components/list-states';
 import { PersonPanel } from './components/person-panel';
+import { ReadyFlows } from './components/ready-flows';
 import { QuestionCard } from './components/question-card';
 import { RulesTab } from './components/rules-tab';
 import { RunsTab } from './components/runs-tab';
@@ -50,7 +51,6 @@ export function AgentsPage() {
   const runs = useAgentRuns({}, outOfCredit);
   const offers = useAutomationOffers();
   const openAutomation = useAutomationStore((state) => state.open);
-  const desk = useRoutineDesk({ libraryReady: flows.isSuccess && flags.routines, createFromLibrary: true });
   const welcome = useWelcome();
   const tabsRef = useRef<HTMLElement>(null);
   const [builtin, setBuiltin] = useState<AgentFlowSummary | null>(null);
@@ -58,6 +58,26 @@ export function AgentsPage() {
   const [creditOpen, setCreditOpen] = useState(false);
   const [building, setBuilding] = useState<AgentBuilderRequest | null>(null);
   const [adding, setAdding] = useState(false);
+  const { builder: Builder, memory: Memory, suggestions: Suggestions } = screens;
+  const write = () => setBuilding({ intent: 'new' });
+  const canPrepare = canWrite && Builder !== undefined;
+  const desk = useRoutineDesk({
+    libraryReady: flows.isSuccess && (flags.routines || canPrepare),
+    createFromLibrary: true,
+    withRoutines: flags.routines,
+    // An address that names a model of the routines asks for that one, not for a choice.
+    lead: canPrepare && !(flags.routines && params.has('preset')) ? {
+      title: t('agents.models'),
+      description: t('agents.templates.description'),
+      content: (close) => {
+        const goToBuilder = () => {
+          close();
+          write();
+        };
+        return <ReadyFlows aboveRoutines={flags.routines} onReady={goToBuilder} onWrite={goToBuilder} />;
+      },
+    } : undefined,
+  });
 
   const tabs = AGENT_TABS.filter((tab) => (tab === 'memory' ? screens.memory : tab === 'suggestions' ? screens.suggestions : true));
   const wanted = params.get('tab');
@@ -68,14 +88,13 @@ export function AgentsPage() {
   // The library of the models is a tab of routines: opened by its address, it comes before any notice.
   const showWelcome = welcome.pending && routines.length > 0 && !params.has('view');
   const builtinKinds = (flows.data ?? []).flatMap((flow) => automationKindOf(flow.builtin) ?? []);
-  const { builder: Builder, memory: Memory, suggestions: Suggestions } = screens;
-  useAskedChange(canWrite && Builder !== undefined);
+  useAskedChange(canPrepare);
 
-  const models = canWrite && flags.routines && flows.isSuccess
+  const models = canWrite && (flags.routines || canPrepare) && flows.isSuccess
     ? <Button key="models" type="button" variant="outline" className="min-h-11" onClick={desk.openLibrary} data-testid="agent-models">{t('agents.models')}</Button>
     : null;
-  const handOver = canWrite && Builder
-    ? <Button key="new" type="button" className="min-h-11" onClick={() => setBuilding({ intent: 'new' })} data-testid="agent-new"><Plus aria-hidden="true" className="size-[18px]" />{t('agents.handOver')}</Button>
+  const handOver = canPrepare
+    ? <Button key="new" type="button" className="min-h-11" onClick={write} data-testid="agent-new"><Plus aria-hidden="true" className="size-[18px]" />{t('agents.handOver')}</Button>
     : null;
 
   const add = canWrite && Memory
@@ -142,7 +161,7 @@ export function AgentsPage() {
             onRetry={() => void flows.refetch()}
             phone={phone}
             onOpenBuiltin={setBuiltin}
-            emptyAction={!canWrite ? undefined : Builder ? { label: t('agents.handOver'), onClick: () => setBuilding({ intent: 'new' }) } : flags.routines ? { label: t('agents.models'), onClick: desk.openLibrary } : undefined}
+            emptyAction={!canWrite ? undefined : canPrepare ? { label: t('agents.handOver'), onClick: write } : flags.routines ? { label: t('agents.models'), onClick: desk.openLibrary } : undefined}
           />
           {flags.dashboardTodayCards && flows.isSuccess ? <HostAutomationList except={builtinKinds} /> : null}
         </>

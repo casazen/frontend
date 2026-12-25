@@ -408,6 +408,7 @@ describe('an answer in words', () => {
     api.runs.answer.mockResolvedValue(filingRun(VENETO_CONNECTED.id));
     card();
     fireEvent.click(screen.getByRole('button', { name: 'Rifiuta' }));
+    fireEvent.click(screen.getByTestId('agent-reject-send'));
     await waitFor(() => expect(api.runs.answer).toHaveBeenCalledWith('run-prices', { waitId: 'wait-prices', option: 'reject' }));
   });
 });

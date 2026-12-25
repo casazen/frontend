@@ -14,7 +14,7 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import i18n from '@/i18n/config';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import {
-  AGENTS_NOW, ARRIVAL_FLOW, ARRIVAL_ROUTINE, CLEANING_FLOW, FLOWS, LINEN_FLOW, ME, NO_CREDIT, NOBODY_RUN, OVERVIEW, PRICE_RUN, PRICES_FLOW, RECEIPTS_FLOW, ROUTINES, RUNS, SETTINGS,
+  AGENTS_NOW, ARRIVAL_FLOW, ARRIVAL_ROUTINE, CLEANING_FLOW, FLOWS, LINEN_FLOW, ME, NIGHT_FLOW, NO_CREDIT, NOBODY_RUN, OVERVIEW, PRICE_RUN, PRICES_FLOW, RECEIPTS_FLOW, ROUTINES, RUNS, SETTINGS,
   flowDetail, runDetail,
 } from '@/test/agents-fixtures';
 import { expectNoAxeViolations } from '@/test/axe';
@@ -22,7 +22,7 @@ import { freezeClock } from '@/test/clock';
 import { SHORT_RENT_ROLE_PERMISSIONS, workspacePredicateOf, type ShortRentRoleKey } from '@/test/host-roles';
 import { contextOf } from '@/test/org-contexts';
 import type { BookingListItem } from '@/types';
-import type { AgentFlowSummary, AgentRunSummary } from '@/types/agents.types';
+import type { AgentFlowSummary, AgentFlowTrigger, AgentRunSummary } from '@/types/agents.types';
 import { AgentFlowPage } from '../agent-flow-page';
 import { AgentRunPage } from '../agent-run-page';
 import { AgentsPage } from '../agents-page';
@@ -34,6 +34,7 @@ vi.mock('@/hooks/use-media-query', async (importOriginal) => ({ ...(await import
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
 vi.mock('@/hooks/use-commercial-profile', () => ({ useCommercialProfile: () => undefined }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: { id: 'auth0|demo-e2e' }, org: { id: 'org-1' } }) }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [{ id: 'property-1', name: 'Casa Trastevere (TEST)' }], isPending: false, isError: false }) }));
 vi.mock('@/features/automation/use-automation-offers', () => ({ useAutomationOffers: () => ({}) }));
 vi.mock('@/features/automation/automation-host', () => ({ AutomationHost: () => null }));
 vi.mock('@/api/message-hub.api', () => ({ messageHubApi: { listTemplates: vi.fn().mockResolvedValue([]) } }));
@@ -158,9 +159,37 @@ describe('the list', () => {
     await waitFor(() => expect(screen.getByTestId('agent-tabs')).toHaveFocus());
   });
 
+  it('shows what is asked next to the time to answer', async () => {
+    open(AGENTS_PATH);
+    const card = await screen.findByTestId(`agent-question-${PRICE_RUN.id}`);
+    expect(card).toHaveTextContent('rispondi entro le 18:00');
+    expect(card).toHaveTextContent('Senza risposta contatto la persona successiva.');
+    expect(within(card).getByRole('button', { name: 'Accetta 70 €' })).toBeVisible();
+  });
+
+  it.each([
+    ['words for a guest', 'guests.reply', 'Certo, potete arrivare alle 14. A presto!'],
+    ['a long list of things', 'istat.send_direct', `Case: ${'Casa Trastevere (TEST), '.repeat(8)}. Arrivi 12, partenze 11, presenze 40.`],
+  ])('never takes a yes from the list for %s: it shows them and opens the job', async (_, code, detail) => {
+    const run = { ...PRICE_RUN, question: { ...PRICE_RUN.question, code, detail, title: 'Lo mando?', options: [{ key: 'approve', label: 'Accetta', primary: true }, { key: 'reject', label: 'Rifiuta' }], input: null } };
+    api.overview.mockResolvedValue({ ...OVERVIEW, questions: [run] });
+    api.runs.get.mockResolvedValue(runDetail(run));
+    open(AGENTS_PATH);
+    const card = await screen.findByTestId(`agent-question-${run.id}`);
+    expect(card).toHaveTextContent(detail);
+    expect(within(card).queryByRole('button')).toBeNull();
+    fireEvent.click(within(card).getByRole('link', { name: 'Apri' }));
+    const question = await screen.findByTestId(`agent-question-${run.id}`);
+    expect(question).toHaveTextContent(detail);
+    fireEvent.click(within(question).getByRole('button', { name: 'Accetta' }));
+    await waitFor(() => expect(api.runs.answer).toHaveBeenCalledWith(run.id, { waitId: 'wait-price', option: 'approve' }));
+  });
+
   it('refuses without sending an amount', async () => {
     open(AGENTS_PATH);
-    fireEvent.click(within(await screen.findByTestId(`agent-question-${PRICE_RUN.id}`)).getByRole('button', { name: 'Rifiuta' }));
+    const card = within(await screen.findByTestId(`agent-question-${PRICE_RUN.id}`));
+    fireEvent.click(card.getByRole('button', { name: 'Rifiuta' }));
+    fireEvent.click(card.getByTestId('agent-reject-send'));
     await waitFor(() => expect(api.runs.answer).toHaveBeenCalledWith(PRICE_RUN.id, { waitId: 'wait-price', option: 'reject' }));
   });
 
@@ -262,6 +291,17 @@ describe('the jobs', () => {
     expect(RUNS).toHaveLength(6);
   });
 
+  it('tells a job somebody else took from the ones that wait for who is looking', async () => {
+    api.runs.list.mockResolvedValue(RUNS.map((run) => (run.status === 'handedOver' ? { ...run, assignee: { name: 'Anna (TEST)', isMe: false } } : run)));
+    open(`${AGENTS_PATH}?tab=runs`);
+    const status = await screen.findByText('Consegnato a una persona');
+    expect(screen.queryByText('Consegnato a te')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Aspettano te/ }));
+    expect(status).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Conclusi/ }));
+    expect(screen.getByText('Consegnato a una persona')).toBeVisible();
+  });
+
   it('answers with another amount, only when it is one', async () => {
     const { container } = open(runPath(PRICE_RUN));
     expect(await screen.findByTestId('agent-run-story')).toHaveTextContent('Anna ha rifiutato');
@@ -277,6 +317,21 @@ describe('the jobs', () => {
     fireEvent.change(amount, { target: { value: '65,50' } });
     fireEvent.click(screen.getByRole('button', { name: /Accetta 65,50/ }));
     await waitFor(() => expect(api.runs.answer).toHaveBeenCalledWith(PRICE_RUN.id, { waitId: 'wait-price', option: 'approve', value: 65.5 }));
+  });
+
+  it('asks for another amount in the money of the question, and never for zero', async () => {
+    const run = { ...PRICE_RUN, question: { ...PRICE_RUN.question, title: 'Marco chiede 70 CHF', input: { kind: 'amount' as const, value: 70, currency: 'CHF' } } };
+    api.runs.get.mockResolvedValue(runDetail(run));
+    open(runPath(run));
+    fireEvent.click(await screen.findByTestId('agent-other-amount'));
+    const amount = screen.getByLabelText('Importo in franchi svizzeri');
+    fireEvent.change(amount, { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Accetta' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Scrivi un importo');
+    expect(api.runs.answer).not.toHaveBeenCalled();
+    fireEvent.change(amount, { target: { value: '65' } });
+    fireEvent.click(screen.getByRole('button', { name: /Accetta 65\sCHF/ }));
+    await waitFor(() => expect(api.runs.answer).toHaveBeenCalledWith(run.id, { waitId: 'wait-price', option: 'approve', value: 65 }));
   });
 
   it('is taken over at once and cancelled only after a confirmation', async () => {
@@ -300,6 +355,41 @@ describe('the jobs', () => {
     expect(await screen.findByTestId('agent-run-handed-over')).toHaveTextContent('Te ne occupi tu');
     fireEvent.click(button('agent-run-resume'));
     await waitFor(() => expect(api.runs.resume).toHaveBeenCalledWith(taken.id));
+  });
+
+  it('who may not give it back is told who can, and has no button that would be refused', async () => {
+    const taken = RUNS.find(({ status }) => status === 'handedOver')!;
+    api.runs.get.mockResolvedValue(runDetail(taken, { canResume: false, assignee: null }));
+    api.flows.get.mockResolvedValue(flowDetail(NIGHT_FLOW, { canEdit: false }));
+    open(runPath(taken));
+    expect(await screen.findByTestId('agent-run-handed-over')).toHaveTextContent('Se ne occupa una persona');
+    await waitFor(() => expect(screen.getByTestId('agent-run-handed-over')).toHaveTextContent('Può farlo riprendere chi ha creato il flusso o un amministratore.'));
+    const page = screen.getByTestId('agent-run-page');
+    expect(page).toHaveTextContent('Consegnato a una persona');
+    expect(page).not.toHaveTextContent(/Consegnato a te|Te ne occupi tu/);
+    expect(screen.queryByTestId('agent-run-resume')).toBeNull();
+    expect(screen.queryByTestId('agent-run-cancel')).toBeNull();
+  });
+
+  it.each([
+    ['Te ne occupi tu', 'Consegnato a te', { name: 'Demo User', isMe: true }],
+    ['Se ne occupa Anna (TEST)', 'Consegnato a una persona', { name: 'Anna (TEST)', isMe: false }],
+    ['Se ne occupa una persona', 'Consegnato a una persona', { name: null, isMe: false }],
+  ])('says who has it: %s', async (title, status, assignee) => {
+    const taken = RUNS.find((run) => run.status === 'handedOver')!;
+    api.flows.get.mockResolvedValue(flowDetail(CLEANING_FLOW, { canEdit: false }));
+    api.runs.get.mockResolvedValue(runDetail(taken, { canResume: false, assignee }));
+    open(runPath(taken));
+    expect(await screen.findByTestId('agent-run-handed-over')).toHaveTextContent(title);
+    expect(screen.getByTestId('agent-run-page')).toHaveTextContent(status);
+  });
+
+  it('offers to stop a job only when the server would do it', async () => {
+    api.runs.get.mockResolvedValue(runDetail(PRICE_RUN, { canCancel: false }));
+    open(runPath(PRICE_RUN));
+    await screen.findByTestId('agent-run-page');
+    expect(screen.queryByTestId('agent-run-cancel')).toBeNull();
+    expect(screen.queryByTestId('agent-run-take-over')).toBeNull();
   });
 
   it('shows only safe links as proof', async () => {
@@ -406,6 +496,38 @@ describe('a flow', () => {
     await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent(runPath(PRICE_RUN)));
   });
 
+  const startingWith = (triggers: AgentFlowTrigger[]) => {
+    const flow = flowDetail(CLEANING_FLOW);
+    return { ...flow, definition: { ...flow.definition, triggers } };
+  };
+
+  it('starts now on a home when that is what it works on', async () => {
+    api.flows.get.mockResolvedValue(startingWith([{ kind: 'webhook', fields: ['propertyId'] }]));
+    api.flows.run.mockResolvedValue(PRICE_RUN);
+    open(flowPath(CLEANING_FLOW));
+    await screen.findByTestId('agent-flow-page');
+    fireEvent.click(button('agent-run-now'));
+    const panel = await screen.findByRole('dialog', { name: 'Avvia «Pulizie tra i soggiorni»' });
+    expect(within(panel).queryByLabelText('Prenotazione')).toBeNull();
+    await within(panel).findByRole('option', { name: 'Casa Trastevere (TEST)' });
+    expect(within(panel).getByTestId('agent-run-start')).toBeDisabled();
+    fireEvent.change(within(panel).getByLabelText('Casa'), { target: { value: 'property-1' } });
+    fireEvent.click(within(panel).getByTestId('agent-run-start'));
+    await waitFor(() => expect(api.flows.run).toHaveBeenCalledWith(CLEANING_FLOW.id, 'property', 'property-1'));
+  });
+
+  it.each<[string, AgentFlowTrigger[]]>([
+    ['the job of a supplier', [{ kind: 'event', event: 'supplierQuoteReceived' }]],
+    ['the whole organization', [{ kind: 'schedule', days: [3], time: '09:00' }]],
+    ['what another program sends', [{ kind: 'webhook', fields: ['amount'] }]],
+  ])('cannot be started by hand on %s', async (_, triggers) => {
+    api.flows.get.mockResolvedValue(startingWith(triggers));
+    open(flowPath(CLEANING_FLOW));
+    await screen.findByTestId('agent-flow-page');
+    expect(screen.queryByTestId('agent-run-now')).toBeNull();
+    expect(screen.queryByText('Quando lo chiedi tu')).toBeNull();
+  });
+
   it('of another person can be read and copied, never changed', async () => {
     api.flows.duplicate.mockResolvedValue(flowDetail({ ...LINEN_FLOW, id: PRICES_FLOW.id, canEdit: true }));
     open(flowPath(LINEN_FLOW));
@@ -436,6 +558,11 @@ describe('a flow', () => {
     api.flows.get.mockResolvedValue(flowDetail(CLEANING_FLOW, { status: 'needsAttention' }));
     open(flowPath(CLEANING_FLOW));
     expect(await screen.findByTestId('agent-attention')).toHaveTextContent('Questo flusso ha bisogno di un controllo.');
+    expect(button('agent-run-now')).toBeDisabled();
+    expect(button('agent-toggle')).toHaveTextContent('Attiva');
+    fireEvent.click(button('agent-toggle'));
+    expect(await screen.findByRole('dialog', { name: 'Quanto può fare da solo?' })).toBeVisible();
+    expect(api.flows.pause).not.toHaveBeenCalled();
   });
 
   it('that is gone leads back to the list', async () => {
@@ -540,5 +667,27 @@ describe('on the phone', () => {
     open(flowPath(CLEANING_FLOW));
     await screen.findByTestId('agent-flow-page');
     expect(screen.getAllByRole('button', { name: 'Pausa' }).length).toBeGreaterThan(0);
+  });
+
+  it('starts now from the other actions', async () => {
+    phone.value = true;
+    open(flowPath(CLEANING_FLOW));
+    await screen.findByTestId('agent-flow-page');
+    expect(screen.queryByTestId('agent-run-now')).toBeNull();
+    fireEvent.click(button('agent-more'));
+    fireEvent.click(await screen.findByTestId('agent-action-run'));
+    expect(await screen.findByRole('dialog', { name: 'Avvia «Pulizie tra i soggiorni»' })).toBeVisible();
+  });
+
+  it('keeps «Avvia ora» off among the other actions while the flow cannot start', async () => {
+    phone.value = true;
+    api.flows.get.mockResolvedValue(flowDetail(CLEANING_FLOW, { status: 'needsAttention' }));
+    open(flowPath(CLEANING_FLOW));
+    await screen.findByTestId('agent-flow-page');
+    expect(screen.queryByTestId('agent-run-now')).toBeNull();
+    fireEvent.click(button('agent-more'));
+    const start = await screen.findByTestId('agent-action-run');
+    expect(start).toHaveTextContent('Avvia ora');
+    expect(start).toBeDisabled();
   });
 });
