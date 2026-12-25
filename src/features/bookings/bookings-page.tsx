@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ListView } from '@/components/shared/list-view/list-view';
+import { visibleColumns } from '@/components/shared/list-view/list-data';
 import { useListState } from '@/components/shared/list-view/use-list-state';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
@@ -17,12 +18,13 @@ import type { BookingListItem, Property } from '@/types';
 import { useBookingLabels } from '@/queries/use-booking-labels';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
 import { useBookingFlowSettings } from './use-booking-flow-settings';
+import { useBookingsExport } from './use-bookings-export';
 import { BookingFlowError } from './components/booking-flow-error';
 import { canOpenCheckOut, canRegisterArrival, isNoShow } from './lib/stay-actions';
 import { CheckInDialog } from './components/check-in-dialog';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
-import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
+import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingExportParams, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
 
 const NO_PROPERTIES: readonly Property[] = [];
 const CALENDAR_PATH = `${BOOKINGS_PATH}/calendar`;
@@ -75,6 +77,8 @@ function BookingsListPage() {
   const rows = useBookingList(bookingListParams(state), { enabled: ready });
   const counts = useBookingCounts(bookingFilterParams(state), { enabled: ready });
 
+  const wholeFile = useBookingsExport(bookingExportParams(state, visibleColumns(list, state.columns).map(({ id }) => id)));
+
   const narrowed = state.q.trim() !== '' || Object.keys(state.filters).length > 0;
   const nothingAtAll = !narrowed && counts.data?.all === 0 && !counts.isPlaceholderData;
   const { icon: emptyIcon, ...empty } = list.empty;
@@ -115,6 +119,8 @@ function BookingsListPage() {
             errorTitle={t('booking.list.loadError')}
             onRetry={() => void rows.refetch()}
             viewsScope={viewsScope}
+            exportAll={flags.agentEngine ? wholeFile.run : undefined}
+            notice={wholeFile.notice}
             testId="bookings-list"
           />
         )}

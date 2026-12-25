@@ -51,6 +51,7 @@ describe('notification model', () => {
       'domain-verified', 'owner-login-ready', 'owner-login-failed',
       'owner-f24-deadline', 'owner-f24-overdue', 'owner-cu-deadline', 'owner-cu-overdue', 'owner-close-reminder',
       'guest-extra-requested', 'guest-extra-reminder', 'guest-extra-paid', 'guest-extra-lapsed', 'guest-extra-expired',
+      'guest-stay-offer-accepted',
     ];
     for (const type of backend) expect(notificationKind(type).textKey, type).not.toBe('notifications.types.generic');
   });
@@ -115,6 +116,7 @@ describe('notification model', () => {
     ['guest-data-missing', '/app/short-rent/bookings/b-1?tab=guest&focus=arrival'],
     ['guest-checkin-completed', '/app/short-rent/bookings/b-1?tab=guest'],
     ['checkin-link-failed', '/app/short-rent/bookings/b-1?tab=guest'],
+    ['guest-stay-offer-accepted', '/app/short-rent/bookings/b-1?tab=portal'],
     ['alloggiati-failed', '/app/short-rent/bookings/b-1?tab=alloggiati'],
   ])('notificationRoute_%s_OpensTheBooking', (type, expected) => {
     expect(notificationRoute({ type, entityId: 'b-1' }, 'short-rent')).toBe(expected);
@@ -320,8 +322,9 @@ describe('notification model', () => {
   });
 });
 
-it('opens the dispute for the recipient role even after a workspace switch', () => {
+it('opens the page of the recipient role even after a workspace switch', () => {
   const open = (type: string) => notificationRoute({ type, entityId: PROPERTY_ID }, 'short-rent');
+  expect(open('staff-agents-alert')).toBe('/app/admin/agents');
   expect(open('staff-dispute-action')).toBe(`/app/admin/service-disputes?dispute=${PROPERTY_ID}`);
   expect(open('supplier-refund-issued')).toBe(`/app/supplier/inbox/${PROPERTY_ID}?section=dispute`);
   expect(open('service-refund-issued')).toBe(`/app/short-rent/interventions/${PROPERTY_ID}`);

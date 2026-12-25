@@ -1290,6 +1290,8 @@
       "planChanged": "Piano cambiato: da {{from}} a {{to}}",
       "propertyActivatedWithReminders": "Immobile attivato con {{reminders}} da completare",
       "rechargeWaiver": "Le commissioni dei portali non sono più riaddebitate ai proprietari: le sostiene l'agenzia",
+      "outsideAssistantsOn": "Collegamento con Claude e ChatGPT acceso",
+      "outsideAssistantsOff": "Collegamento con Claude e ChatGPT spento",
       "reminder": {
         "documents": "i documenti",
         "documents_safety": "i documenti e la scheda di sicurezza",
@@ -2753,7 +2755,8 @@
       "failed": "Se l’esito è incerto, scegli Cerca invio su Openapi prima di riprovare. Per uno scarto verifica il motivo e correggi la bozza. In caso di mancata consegna avvisa il cliente.",
       "review": "Controlla il trattamento IVA e documenta l’esito nella bozza. Se hai già emesso la fattura fuori da CasaZen, apri la pratica e usa Registra emissione manuale prima di creare una bozza.",
       "jobs": "Controlla l’ultima esecuzione dei processi di sistema. In Impostazioni trovi le integrazioni, la configurazione IA e l’ambiente demo.",
-      "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica. In Funzioni attive leggi cosa fa ogni funzione e se è attiva: da qui lo stato non si modifica."
+      "integrations": "In Impostazioni apri Integrazioni. Seleziona Come risolvere accanto a un avviso per ricevere istruzioni dall’IA. Dopo il tuo intervento scegli Verifica. In Funzioni attive leggi cosa fa ogni funzione e se è attiva: da qui lo stato non si modifica.",
+      "agentHealth": "Guarda i problemi aperti, poi gli incarichi da controllare. Il codice dice perché un incarico si è fermato e la traccia mostra i passi. Dopo un cambio di modello avvia un giro in Prove con AI vera, dall'ambiente di test."
     },
     "billing": {
       "commissionGuaranteeOf": "Garanzia {{month}}",
@@ -4492,7 +4495,8 @@
           "automationSuggestions": "CasaZen nota i lavori ripetuti e propone di affidarglieli, al massimo una volta al giorno. Richiede il motore degli agenti.",
           "agentMcp": "Gli strumenti degli agenti si possono usare anche da programmi esterni autorizzati. Richiede il motore degli agenti.",
           "agentBrowser": "Gli agenti lavorano su un sito esterno che non ha un collegamento automatico. Richiede il motore degli agenti.",
-          "agentSpidAccess": "Accesso ai siti esterni con le credenziali personali affidate a CasaZen, solo con il consenso della persona. Richiede il motore degli agenti e i siti esterni."
+          "agentSpidAccess": "Accesso ai siti esterni con le credenziali personali affidate a CasaZen, solo con il consenso della persona. Richiede il motore degli agenti e i siti esterni.",
+          "agentObservability": "Lo staff vede come lavorano gli agenti, riceve gli avvisi e avvia le prove con AI vera. Resta attiva anche a motore degli agenti spento."
         }
       },
       "operations": {
@@ -5929,7 +5933,11 @@
       "agent_answer_not_allowed": "Può rispondere solo chi gestisce il flusso o un amministratore.",
       "agent_answer_needs_value": "Questa risposta vuole una scelta o un importo: apri l'incarico e rispondi da lì.",
       "agent_wait_not_found": "Il flusso non aspetta più questa risposta.",
-      "agent_answer_invalid": "Questa risposta non va bene per la domanda. Apri l'incarico e riprova."
+      "agent_answer_invalid": "Questa risposta non va bene per la domanda. Apri l'incarico e riprova.",
+      "evaluationRunning": "C'è già un giro in corso. Aspetta che finisca oppure fermalo.",
+      "evaluationNotAllowed": "Le prove con AI vera non sono disponibili in questo ambiente.",
+      "evaluationNotFound": "Questo giro non c'è più.",
+      "evaluationSetUnknown": "Questo giro non esiste. Aggiorna la pagina e riprova."
     }
   },
   "appShell": {
@@ -7739,8 +7747,6 @@
       "completePrivacyRequest": "Chiudi richiesta",
       "completePrivacyDescription": "Conferma dopo aver gestito la richiesta e risposto all’ospite.",
       "completePrivacyError": "Impossibile chiudere la richiesta.",
-      "stayChangeGuests": "Adulti: {{adults}} · Bambini: {{children}}",
-      "stayChangeTotals": "Totale attuale {{previous}} · Totale proposto {{proposed}}",
       "stayChangeApprove": "Approva la modifica",
       "stayChangeDecline": "Rifiuta la richiesta",
       "stayChangeApproved": "Modifica del soggiorno approvata.",
@@ -8279,6 +8285,14 @@
       "description": "Gestisci tutte le prenotazioni dei tuoi immobili",
       "emptyDescription": "Dal tuo sito, da Airbnb e Booking.com, o inserite a mano. Quando ne arriva una la trovi qui.",
       "emptyTitle": "Qui arrivano tutte le tue prenotazioni",
+      "export": {
+        "preparing": "Preparo il file con tutte le prenotazioni trovate…",
+        "done": "File pronto: lo trovi tra i download.",
+        "tooManyTitle": "Le prenotazioni sono troppe per un solo file.",
+        "tooMany": "Un file ne contiene meno di 10.000. In «Filtri» scegli un periodo più corto o un solo immobile, poi riprova.",
+        "failed": "Non siamo riusciti a preparare il file.",
+        "retry": "Riprova"
+      },
       "filters": {
         "allProperties": "Tutti gli immobili",
         "arrival": "Arrivo tra le date",
@@ -11348,7 +11362,8 @@
       "adminWorkspaces": "aziende|organizzazioni|piani|abbonamenti",
       "supplierToday": "inizio|panoramica|home|dashboard|giornata",
       "supplierMoney": "incassi|fatture|pagamenti|soldi|commissioni|sdi|scadenziario",
-      "connectedAssistant": "claude|chatgpt|mcp|connettore|connettori|assistente esterno|plugin"
+      "connectedAssistant": "claude|chatgpt|mcp|connettore|connettori|assistente esterno|plugin",
+      "agentHealth": "monitoraggio|osservabilità|tracce|token|errori ai|modelli ai|prove ai"
     },
     "kinds": {
       "action": "Azione",
@@ -22051,7 +22066,8 @@
     "complianceProofs": "Archivio delle prove",
     "cantonalNotification": "Notifica cantonale",
     "agents": "Agenti AI",
-    "connectedAssistant": "Collega un assistente"
+    "connectedAssistant": "Collega un assistente",
+    "agentHealth": "Salute degli agenti"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -22147,6 +22163,7 @@
     "types": {
       "guestPortalRequest": "Nuova richiesta dal portale ospiti",
       "guestStayChange": "Un ospite ha richiesto una modifica al soggiorno.",
+      "guestStayOfferAccepted": "Un ospite ha accettato la tua offerta: la prenotazione è già aggiornata.",
       "routineOwner": "Una routine ha notificato il titolare per questa prenotazione.",
       "routineStaff": "Una routine ti ha notificato come responsabile dell’immobile.",
       "routineTeam": "Una routine ha aggiornato il team su questa prenotazione.",
@@ -22230,7 +22247,8 @@
       "agentPortalAccess": "CasaZen è entrata in un sito con il tuo SPID",
       "agentPortalAccessNeeded": "Un sito collegato aspetta il tuo accesso",
       "agentPortalStopped": "Un sito collegato si è fermato",
-      "agentChangeRequested": "Ti chiedono di cambiare un flusso"
+      "agentChangeRequested": "Ti chiedono di cambiare un flusso",
+      "staffAgentsAlert": "Gli agenti AI hanno un problema"
     },
     "allGuestRequests": "Vedi tutte le richieste degli ospiti",
     "allCheckIns": "Vedi check-in e identità"
@@ -28500,10 +28518,11 @@
       },
       "bookings": {
         "title": "Prenotazioni e calendario",
-        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner routine a parole attività ricorrenti",
+        "keywords": "arrivi partenze check in checkout blocchi richieste extra ospiti approvare planner spazio di lavoro percorso del soggiorno pannello attività coda check-in identità netto proprietario su cosa lavorare di cosa si tratta settimana nel planner routine a parole attività ricorrenti offerta ospite una notte in più altre date ritira esporta csv",
         "steps": [
           "Con la routine «Pulizia al check-out» attiva e il fornitore configurato, CasaZen invia la richiesta al check-in per il giorno della partenza. Nello storico del soggiorno trovi la richiesta, poi l’accettazione e il completamento quando vengono registrati. In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione. Finché la routine può ancora richiederla, il Cruscotto non ti chiede di assegnare la pulizia: la voce compare se il fornitore rifiuta, se la routine non riesce o se il soggiorno è iniziato e la pulizia è ancora scoperta. Se l’AI non riesce a decidere, la richiesta di pulizia parte lo stesso. Se la routine ha mancato un soggiorno, CasaZen può inviare la richiesta al fornitore dell’immobile nei 7 giorni prima della partenza. Se l’orario della pulizia è già passato, usa il primo orario utile della giornata; se non c’è più tempo, la trovi nel Cruscotto.",
           "Apri Prenotazioni e scegli lo stato dalla barra dei conteggi. I numeri seguono la ricerca e i filtri. Sopra ogni elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri», che raccoglie gli altri filtri, le viste, le colonne e l'esportazione. In Calendario apri Legenda per leggere i simboli. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
+          "Se «Agenti AI» è attivo, in Prenotazioni «Filtri» → «Esporta» scarica un solo file CSV con tutte le prenotazioni trovate, non solo quelle della pagina: valgono la ricerca, lo stato, i filtri e le colonne che vedi. Un file contiene meno di 10.000 prenotazioni. Se sono di più scegli un periodo più corto o un solo immobile, poi riprova.",
           "Per un extra già pagato, usa «Segna erogato» dopo aver fornito il servizio, anche se manca un orario. Se la gestione degli orari è attiva, puoi salvare un orario futuro prima dell’arrivo anticipato o della partenza posticipata. Gli orari già concordati e pagati restano validi anche se si disattiva la scelta dei nuovi orari.",
           "Apri «Soggiorno» nella prenotazione e consulta lo «Storico del soggiorno» per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
           "Dal Cruscotto, in Oggi, scegli un immobile o tutti quelli assegnati. Negli arrivi seleziona Vedi check-in per aprire Documenti della prenotazione. Confronta immobile, date e stato. Se i dati sono incompleti, apri la scheda sorgente prima di intervenire. La data degli arrivi segue il fuso di Roma.",
@@ -28513,6 +28532,7 @@
           "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
           "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento.",
           "Dal Cruscotto apri «Richieste ospiti» (con la nuova navigazione è anche una voce di Soggiorni) per decidere gli extra che gli ospiti chiedono dal portale, come arrivo anticipato, partenza posticipata o colazione. Per un orario controlla quello concordato, poi scegli «Approva» o «Rifiuta» con un motivo e, se vuoi, un messaggio. L’ospite riceve un’email: se approvi paga dal portale entro 48 ore, o fino a 12 ore prima del servizio, e l’extra è confermato solo quando ha pagato. Le stesse richieste compaiono in alto nella prenotazione. Se non decidi entro l’ora del servizio, la richiesta si chiude da sola. Gli extra che gli ospiti possono chiedere si configurano in Impostazioni › Ospiti e soggiorno › Extra per gli ospiti.",
+          "Se «Agenti AI» è attivo, un agente può proporre a chi ha prenotato dal tuo sito una notte in più o altre date. Nel portale ospite della prenotazione la scheda «Offerta all’ospite» mostra date, prezzo e fino a quando vale, al massimo 24 ore. La prenotazione cambia solo se l’ospite accetta. Per toglierla premi «Ritira l’offerta» e conferma. Per 7 giorni leggi lì com’è finita: accettata, rifiutata, scaduta, ritirata o non più valida.",
           "Se lo spazio di lavoro della prenotazione è attivo, la testata ha due righe: nome, stato e «Da incassare» con Messaggio, Registra incasso e Altro; sotto, codice, immobile, date, ospiti e canale con il codice del canale da copiare. Sotto la testata il percorso del soggiorno mostra le tappe a parole e chi deve agire; i tab sono Dettagli, Ospiti, Addebiti e pagamenti, Messaggi, Note e documenti (con Alloggiati Web e ISTAT) e Storico. In Addebiti e pagamenti, sotto le due colonne, restano i dati di fatturazione e i documenti fiscali; accanto trovi gli Importi del canale. «Aggiungi addebito» aggiunge una voce (per esempio un late check-out) a ciò che l’ospite deve pagare, senza mandargli messaggi; un addebito aggiunto a mano si può togliere. «Registra incasso» distingue il saldo del soggiorno dalla tassa di soggiorno pagata in struttura. Il riquadro Pagamento di Dettagli mostra Totale, Incassato e Da incassare. Dettagli mostra anche le Ultime attività: «Apri lo Storico» porta all'elenco completo, dal più recente. In Ospiti i riquadri in alto riassumono check-in online e ospiti previsti, e il link di check-in ha quattro pulsanti: Copia link, Apri il portale, Scrivi all'ospite e Genera link. In Note e documenti scarichi il riepilogo in PDF, le ricevute Alloggiati e i documenti fiscali, e segui Alloggiati Web e ISTAT. Sul telefono Messaggio, Registra incasso e Altro restano fissi in basso. In Altro trovi, secondo i permessi, Link di pagamento, Riepilogo PDF, Sposta e Vedi nel planner; da una prenotazione aperta Cerca (Ctrl+K) trova anche queste azioni. In Messaggi, se i messaggi programmati sono attivi, li vedi accanto alla conversazione; su schermi più piccoli si aprono da «Programmati». Se puoi configurare l’organizzazione, il nome del modello di un messaggio automatico porta alle routine in Impostazioni. Modifica prenotazione mostra la stessa riga della prenotazione e il percorso per tornare alla scheda. Sul telefono la barra in basso propone l'azione che serve: Conferma prenotazione, Check-in guidato se mancano i dati degli ospiti, Registra incasso in Addebiti e pagamenti; le altre azioni restano in «…». In Addebiti e pagamenti vedi anche il costo dei pagamenti con carta. Se l'imposta non è dovuta, il check-out guidato chiede il motivo.",
           "Se lo spazio di lavoro della prenotazione è attivo, l'elenco Prenotazioni mostra sotto l'ospite il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e dalla scelta delle colonne puoi aggiungere Check-in, Check-out e Ospiti.",
           "Se il percorso del soggiorno è attivo, Da fare raggruppa le attività in Oggi, Domani e Prossimi 7 giorni (Prossimi giorni se arrivi dal Planner con un periodo). Una riga apre il pannello laterale dell'attività, non la prenotazione: lì decidi o agisci, passi alla precedente o alla successiva con i pulsanti o con i tasti J e K, e «Apri la prenotazione» porta alla scheda sulla tappa giusta. I conflitti di date aprono il Planner.",
@@ -28551,7 +28571,7 @@
       },
       "guests": {
         "title": "Ospiti, check-in e privacy",
-        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm modelli di e-mail modelli marketing",
+        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone messaggi ospite consensi nuovo ospite esporta csv crm modelli di e-mail modelli marketing proposta una notte in più altre date accetta rifiuta",
         "steps": [
           "In Ospiti cerca per nome, email o telefono e apri la scheda dalla riga. In Check-in online trovi lo stato del link e, se configurato, l’arrivo automatico. Dal portale ospite apri Pagamenti per il saldo e per scaricare i documenti già emessi. Con la nuova navigazione la scheda si apre in un pannello sopra l’elenco: in alto vedi la posizione nell’elenco con le frecce per l’ospite precedente e successivo, poi contatti, soggiorni con il codice della prenotazione, documenti e privacy. «Apri la prenotazione in corso» compare mentre l’ospite è in casa. «Apri la scheda completa», in fondo al pannello, apre la pagina dell’ospite. Anche i contatti di CRM si aprono in un pannello, con l’indice delle sezioni e le frecce.",
           "Quando l’ospite invia tutti i dati richiesti, il check-in online è concluso. Non devi confermarlo di nuovo. La prenotazione mostra un promemoria separato se resta imposta da incassare o se devi verificare chi la riscuote. La notifica degli ospiti resta separata. In Incassi apri Imposta di soggiorno per trovare i residui. Se il portale ha già riscosso la tassa, non richiederla. Apri Addebiti e pagamenti nella prenotazione per controllare lo stato e Storico per gli incassi registrati.",
@@ -28576,6 +28596,7 @@
           "Se abilitati, apri il dettaglio di un gruppo per verificare chi riceve le e-mail e quello di una campagna per controllare anteprima e stato. In Social puoi scegliere Elenco o Calendario. Al rientro da Facebook conferma la Pagina della struttura se richiesto e controlla l’esito prima di riprovare.",
           "Se la coda Check-in e identità è attiva, la trovi in Soggiorni: filtra per Da verificare, Aspettano l'ospite, Pronti o Chiusi, per immobile e per giorni d'arrivo. «Arrivo bloccato» compare quando, alla soglia scelta (24, 48 o 72 ore), check-in o identità non sono completi; il codice d'accesso parte solo dopo l'identità approvata. Tappe, soglia e solleciti si scelgono in Impostazioni › Ospiti e soggiorno › Percorso del soggiorno. La pagina elenca le tappe in una tabella con quando, chi agisce e il modulo da cui dipendono; la soglia consigliata è 48 ore dall'arrivo.",
           "Con la nuova grafica del portale ospite, la Guida della casa mostra in alto Codice di ingresso (Mostra il codice e Copia), Wi-Fi con Copia, indirizzo con Apri in Mappe e orari; sotto, In questa guida elenca le sezioni che hai scritto e le Regole della casa. In Messaggi l’ospite vede la conversazione divisa per giorno, scrive in basso e con Voglio parlare con l’host fa arrivare a te il messaggio anche se le risposte automatiche sono attive. La tua prenotazione raccoglie date, orario di arrivo, Pagamenti, Documenti e ricevute, Privacy e I miei soggiorni.",
+          "Se «Agenti AI» è attivo, chi ha prenotato dal tuo sito può trovare nel portale una proposta per il suo soggiorno, per esempio una notte in più. Vede le date di adesso e quelle nuove, il prezzo e l’ora entro cui rispondere. Sceglie «Accetta» o «Rifiuta». Finché non accetta non cambia niente. Se accetta e c’è una differenza, la paga da Pagamenti. Le prenotazioni dei portali si cambiano sul portale.",
           "Con il nuovo menu gli ospiti sono il primo tab di CRM, accanto a Contatti e Gruppi, con i tab Elenco, Schede doppie e Consensi. Le campagne e-mail e WhatsApp e i post social sono in Marketing; la configurazione di WhatsApp resta in Impostazioni. CRM e Marketing compaiono se puoi aprire almeno uno dei loro tab e aprono il primo. «Nuovo ospite» aggiunge nome e contatti di un ospite (i dati per la Polizia arrivano dal check-in della prenotazione). Nel menu «…» «Esporta» scarica in CSV tutti gli ospiti della ricerca, non solo la pagina; «Importa ospiti» apre l'importazione da file. In Consensi vedi per ogni ospite se puoi scrivergli per novità e offerte e su quale base; puoi chiedergli di confermare l'indirizzo. Solo l'ospite dà il consenso: lo revochi su sua richiesta dalla scheda › Privacy.",
           "Con il nuovo menu, se i modelli di e-mail sono attivi, Marketing ha anche il tab Modelli tra Campagne e Social. In «Pronti» trovi le e-mail già scritte, in «I miei modelli» quelle della tua organizzazione; scegli lingua e tema. «Usa» apre la procedura della nuova campagna con il testo del modello. «Crea con l'AI» o «Crea a mano» aggiunge un modello per tutta l'organizzazione; sui tuoi modelli trovi «Modifica», «Duplica» ed «Elimina», mentre un modello pronto si può duplicare. Gli stessi modelli si aprono da Campagne con «Scegli un modello». Per ora i modelli sono solo per le e-mail.",
           "Se le colonne degli ospiti sono attive, l'elenco Ospiti ha le pillole con il numero di ospiti (Tutti, In casa, Arrivi nei prossimi 7 giorni, Ritornati, Consenso al marketing), i filtri per paese, lingua e immobile (e «Gruppo», per chi lavora sul marketing: solo gli ospiti di un gruppo di CRM), «Ordina per» (di partenza «Prossimo arrivo») e le colonne Paese e lingua, Soggiorni, Prossimo o ultimo soggiorno, Speso in totale e Consenso marketing. Le colonne di prima restano in «Scegli le colonne…». Senza il permesso sui dati personali vedi nome e soggiorni, senza email e consensi."
@@ -28740,12 +28761,13 @@
       },
       "agents": {
         "title": "Agenti AI",
-        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova",
+        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova due risposte offerta ospite",
         "steps": [
           "Un flusso è un lavoro che si ripete e che CasaZen fa per te. Ha un obiettivo e dei passi: routine, agenti che decidono con l’AI, controlli, script, webhook e le tue conferme. Lo trovi in Impostazioni → Operatività e fornitori → Agenti AI, al posto di «Routine AI». Le tue routine sono già lì, con lo stesso nome e lo stesso stato: non devi fare nulla.",
           "Se «Affida un lavoro» è attivo, descrivi un lavoro con parole tue o scegli un esempio. CasaZen fa poche domande, propone i passi e li prova sui casi passati senza mandare nulla. Tu scegli quanto può fare da solo e premi «Attiva». Se un flusso lo fa già, scegli se cambiarlo o crearne uno separato. Trovi lo stesso percorso in «Chiedi a CasaZen». Se chiudi a metà, riprendi da dove eri.",
           "Nella scheda Flussi trovi in alto le domande che aspettano te, poi l’elenco con ricerca, stato e «Filtri». Apri un flusso per vedere obiettivo, passi, autonomia e versioni. Ogni flusso ha «Metti in pausa» e, nei tre puntini, le altre azioni. «Ripristina» rimette una versione precedente: gli incarichi in corso finiscono con la loro. Può modificare un flusso solo chi l’ha creato o un amministratore. Gli altri possono farne una copia o chiedere il cambio con parole loro: il titolare del flusso trova la richiesta in Notifiche e decide se far preparare la modifica.",
           "La scheda Incarichi mostra ogni lavoro: che cosa è successo, che cosa manca e se serve una tua risposta. Puoi accettare, rifiutare o rispondere con un altro importo. Se CasaZen ti chiede un’informazione, scrivila nell’incarico. Con «Prendi in mano» CasaZen si ferma e te ne occupi tu; con «Annulla incarico» il lavoro si chiude, ma le richieste già mandate non si ritirano da sole.",
+          "Quando un agente sta già rispondendo a un ospite, le routine non gli scrivono: così non arrivano due risposte. Lo leggi nel registro della routine e nella prova su una prenotazione.",
           "Un agente può preparare i prezzi. Apri l’incarico: per ogni casa vedi quante notti cambiano, il prezzo di adesso, quello nuovo e, quando c’è, il motivo. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l’incarico dice dove arriva da solo e dove lo aggiorni tu. I prezzi cambiano solo se confermi.",
           "Nell’incarico trovi anche il risultato. Se chiedi un elenco di prenotazioni lo vedi già filtrato: «Apri l’elenco» lo apre, «Esporta» lo scarica. Se CasaZen prepara una casa nuova, aggiungi lì le foto e i documenti: la casa la attivi tu. Se un sito dà una ricevuta, la scarichi dal passo.",
           "Se amministri l’organizzazione e la rendicontazione ai proprietari è attiva, puoi chiedere i conti dei proprietari. Nell’incarico trovi i totali del mese, i bonifici già pagati e quelli da pagare, e il report con le parti che hai chiesto: «Scarica il report» lo salva in PDF, Excel o CSV. CasaZen non lo manda a nessuno e non muove denaro.",
@@ -33357,7 +33379,8 @@
         "stayChangeClosed": "Il soggiorno non è più modificabile dal portale: nessun cambio applicato.",
         "stayChangeMissing": "La richiesta dell’ospite non è più in attesa: nessun cambio applicato.",
         "stayChangeOutsideLimits": "La richiesta è fuori dai limiti della routine: aspetta la tua risposta nella prenotazione.",
-        "stayChangeRefused": "Il cambio non si può più applicare, per esempio perché una notte non è più libera o il prezzo è cambiato: la richiesta aspetta la tua risposta nella prenotazione."
+        "stayChangeRefused": "Il cambio non si può più applicare, per esempio perché una notte non è più libera o il prezzo è cambiato: la richiesta aspetta la tua risposta nella prenotazione.",
+        "agentAnswers": "A questo ospite sta già rispondendo un agente. La routine non ha scritto, così non arrivano due risposte."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",
@@ -33478,7 +33501,8 @@
         "supplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
-        "stayChangeClosed": "Non cambierebbe nulla: dal portale si cambiano solo le prenotazioni dirette confermate, prima dell’arrivo."
+        "stayChangeClosed": "Non cambierebbe nulla: dal portale si cambiano solo le prenotazioni dirette confermate, prima dell’arrivo.",
+        "agentAnswers": "A questo ospite risponde già un agente: la routine non scriverebbe, così non arrivano due risposte."
       },
       "cleaning": {
         "supplier": "Richiesta a {{name}}",
@@ -46060,10 +46084,54 @@
       "configureHint": "Testi, sezioni e regole del portale si configurano in <b>Impostazioni › Portale ospiti</b>: solo l'amministratore dell'agenzia, nella cornice di Amministrazione.",
       "toDecide": "Da decidere",
       "stayChange": "Modifica del soggiorno",
-      "stayChangeAsked": "Un ospite ha richiesto una modifica al soggiorno.",
+      "stayChangeAsked": "L’ospite ha chiesto una modifica dal portale: date, ospiti e prezzo aggiornato.",
       "dates": "Date",
       "guests": "Ospiti",
       "total": "Totale",
+      "adults_one": "{{count}} adulto",
+      "adults_other": "{{count}} adulti",
+      "children_one": "{{count}} bambino",
+      "children_other": "{{count}} bambini",
+      "offer": {
+        "title": "Offerta all’ospite",
+        "waiting": "Aspetta l’ospite",
+        "intro": "Un agente ha proposto altre date all’ospite. La prenotazione cambia solo se l’ospite accetta.",
+        "until": "Vale fino a",
+        "withdraw": "Ritira l’offerta",
+        "withdrawTitle": "Ritirare l’offerta?",
+        "withdrawText": "L’ospite non potrà più accettarla. La prenotazione resta com’è adesso.",
+        "withdrawError": "Non siamo riusciti a ritirare l’offerta. L’ospite può ancora accettarla: riprova.",
+        "proposedDates": "Date proposte",
+        "proposedTotal": "Totale proposto",
+        "closed": {
+          "answered": "Risposta",
+          "withdrawn": "Ritirata",
+          "expired": "Scaduta",
+          "closed": "Chiusa"
+        },
+        "outcome": {
+          "accepted": {
+            "state": "Accettata",
+            "text": "L’ospite ha accettato: la prenotazione è già aggiornata."
+          },
+          "declined": {
+            "state": "Rifiutata",
+            "text": "L’ospite ha rifiutato. La prenotazione non è cambiata."
+          },
+          "expired": {
+            "state": "Scaduta",
+            "text": "L’ospite non ha risposto in tempo. La prenotazione non è cambiata."
+          },
+          "withdrawn": {
+            "state": "Ritirata",
+            "text": "L’offerta è stata ritirata. La prenotazione non è cambiata."
+          },
+          "unavailable": {
+            "state": "Non vale più",
+            "text": "Nel frattempo le date o il prezzo sono cambiati. La prenotazione non ha preso le nuove date."
+          }
+        }
+      },
       "nowUntil": "oggi: fino a {{departure}}",
       "nowDates": "oggi: {{arrival}} → {{departure}}",
       "extra": "Extra",
@@ -48744,15 +48812,6 @@
     },
     "portals": {
       "region": {
-        "01": "in Piemonte",
-        "02": "in Valle d'Aosta",
-        "03": "in Lombardia",
-        "04": "in Trentino-Alto Adige",
-        "05": "in Veneto",
-        "06": "in Friuli-Venezia Giulia",
-        "07": "in Liguria",
-        "08": "in Emilia-Romagna",
-        "09": "in Toscana",
         "10": "in Umbria",
         "11": "nelle Marche",
         "12": "nel Lazio",
@@ -48763,7 +48822,16 @@
         "17": "in Basilicata",
         "18": "in Calabria",
         "19": "in Sicilia",
-        "20": "in Sardegna"
+        "20": "in Sardegna",
+        "01": "in Piemonte",
+        "02": "in Valle d'Aosta",
+        "03": "in Lombardia",
+        "04": "in Trentino-Alto Adige",
+        "05": "in Veneto",
+        "06": "in Friuli-Venezia Giulia",
+        "07": "in Liguria",
+        "08": "in Emilia-Romagna",
+        "09": "in Toscana"
       },
       "homes_one": "{{count}} casa",
       "homes_other": "{{count}} case",
@@ -49218,6 +49286,523 @@
         "title": "Che cosa potrà fare",
         "sees": "Ognuno vede solo quello che può già vedere in CasaZen.",
         "acts": "Se può preparare un'azione, per esempio un messaggio, non parte niente senza una conferma in <page>Da approvare</page>."
+      }
+    },
+    "health": {
+      "title": "Salute degli agenti",
+      "description": "Come lavorano gli agenti AI in tutti i workspace. Qui vedi numeri e codici, mai i contenuti dei clienti.",
+      "loading": "Carico la salute degli agenti…",
+      "updatedAt": "aggiornato alle {{time}}",
+      "loadError": "Non riesco a caricare la salute degli agenti",
+      "loadErrorText": "Riprova tra poco. Gli agenti continuano a lavorare.",
+      "stale": "Non riesco ad aggiornare.",
+      "staleText": "Vedi i numeri delle {{time}}.",
+      "empty": "Nessun incarico in questo periodo",
+      "emptyText": "Prova un periodo più lungo. Qui trovi i numeri appena un agente lavora.",
+      "showFewer": "Mostra meno",
+      "unknownReason": "Motivo senza descrizione",
+      "tabs": {
+        "label": "Salute degli agenti",
+        "section": "Sezione",
+        "trend": "Andamento",
+        "tests": "Prove con AI vera"
+      },
+      "period": {
+        "label": "Periodo",
+        "day": "24 ore",
+        "week": "7 giorni",
+        "month": "30 giorni",
+        "compared": {
+          "day": "A confronto con le 24 ore prima",
+          "week": "A confronto con i 7 giorni prima",
+          "month": "A confronto con i 30 giorni prima"
+        }
+      },
+      "moment": {
+        "only": {
+          "today": "oggi alle {{time}}",
+          "yesterday": "ieri alle {{time}}",
+          "date": "{{date}} alle {{time}}"
+        },
+        "first": {
+          "today": "da oggi alle {{time}}",
+          "yesterday": "da ieri alle {{time}}",
+          "date": "primo {{date}} alle {{time}}"
+        },
+        "last": {
+          "today": "ultimo alle {{time}}",
+          "yesterday": "ultimo ieri alle {{time}}",
+          "date": "ultimo {{date}} alle {{time}}"
+        }
+      },
+      "alerts": {
+        "title": "Problemi aperti",
+        "count_one": "{{count}} problema aperto",
+        "count_other": "{{count}} problemi aperti",
+        "none": "Nessun problema aperto.",
+        "noneText": "Se succede qualcosa ricevi un avviso qui e nella campanella.",
+        "cases_one": "{{count}} caso",
+        "cases_other": "{{count}} casi",
+        "kind": {
+          "failures": "Troppi incarichi falliti",
+          "stuck": "Incarichi fermi oltre il previsto",
+          "providerDown": "Il fornitore AI non risponde",
+          "tokens": "Consumo di token fuori dal normale",
+          "outOfLimits": "Un'azione è uscita dai limiti"
+        },
+        "see": {
+          "failures": "Vedi i falliti",
+          "stuck": "Vedi i fermi",
+          "providerDown": "Configurazione AI",
+          "tokens": "Vedi i consumi",
+          "outOfLimits": "Vedi limiti e controlli"
+        }
+      },
+      "outcome": {
+        "alone": "Riusciti da soli",
+        "withPerson": "Passati a una persona",
+        "failed": "Falliti",
+        "stuck": "Fermi"
+      },
+      "change": {
+        "more": "{{number}} in più",
+        "fewer": "{{number}} in meno",
+        "same": "Come prima"
+      },
+      "facts": {
+        "runs": "Incarichi partiti",
+        "running_one": "{{number}} sta lavorando ora",
+        "running_other": "{{number}} stanno lavorando ora",
+        "time": "Tempo tipico",
+        "timeHint": "dall'inizio al risultato",
+        "decisions": "Decisioni dell'AI",
+        "tokens": "Token usati",
+        "before": "{{number}} prima"
+      },
+      "services": {
+        "title": "Stato dei servizi",
+        "aiProvider": "Fornitore AI",
+        "scripts": "Script",
+        "webhooks": "Webhook",
+        "portals": "Siti esterni",
+        "checkedAt": "Controllato alle {{time}}.",
+        "status": {
+          "ok": "Funziona",
+          "degraded": "Rallentato",
+          "down": "Non risponde",
+          "off": "Spento"
+        }
+      },
+      "serviceReason": {
+        "flag_off": "La funzione non è attiva qui.",
+        "not_configured": "Manca un fornitore AI.",
+        "not_used": "Nessun sito collegato.",
+        "no_recent_calls": "Nessuna chiamata di recente.",
+        "provider_error": "Il fornitore risponde con un errore.",
+        "provider_timeout": "Non risponde in tempo.",
+        "malformed_response": "Le risposte non sono leggibili.",
+        "platform_budget_exhausted": "Il budget AI di CasaZen è finito.",
+        "script_failures": "Qualche script non riesce.",
+        "script_isolation_unavailable": "Gli script non possono girare in modo isolato.",
+        "webhook_failures": "Qualche invio non arriva.",
+        "portal_failures": "Qualche sito non risponde."
+      },
+      "guardrails": {
+        "title": "Limiti e controlli",
+        "outOfLimits": "Azioni uscite dai limiti",
+        "outOfLimitsHint": "Deve restare zero.",
+        "blocked": "Azioni bloccate dai limiti",
+        "blockedHint": "Il limite ha funzionato.",
+        "invalidAnswers": "Risposte dell'AI scartate",
+        "invalidAnswersHint": "Non erano utilizzabili.",
+        "unknownTools": "Funzioni inventate dall'AI",
+        "unknownToolsHint": "CasaZen non le esegue."
+      },
+      "reasonsTitle": "Perché si fermano o chiedono aiuto",
+      "noReasons": "Nessun incarico si è fermato in questo periodo.",
+      "showAllReasons": "Mostra tutti ({{number}})",
+      "toolsTitle": "Funzioni che falliscono di più",
+      "noTools": "Nessuna funzione usata in questo periodo.",
+      "showAllTools": "Mostra tutte ({{number}})",
+      "tool": {
+        "name": "Funzione",
+        "failures": "Non riuscite"
+      },
+      "calls": "Chiamate",
+      "usualTime": "Tempo tipico",
+      "slowest": "Le più lente",
+      "tokens": "Token",
+      "specialistsTitle": "Specialisti",
+      "showAllSpecialists": "Mostra tutti ({{number}})",
+      "specialist": "Specialista",
+      "runsColumn": "Incarichi",
+      "endings": "Come sono finiti",
+      "tokensPerRun": "Token per incarico",
+      "noRuns": "Nessun incarico in questo periodo.",
+      "legend": {
+        "alone": "Da soli",
+        "withPerson": "Con una persona",
+        "failed": "Falliti"
+      },
+      "ending": {
+        "alone_one": "{{number}} da solo",
+        "alone_other": "{{number}} da soli",
+        "withPerson": "{{number}} con una persona",
+        "failed_one": "{{number}} fallito",
+        "failed_other": "{{number}} falliti"
+      },
+      "modelsTitle": "Modelli AI",
+      "noModels": "Nessuna chiamata all'AI in questo periodo.",
+      "model": {
+        "name": "Modello",
+        "errors": "Errori",
+        "usualAnswer": "Risposta tipica"
+      },
+      "runsTitle": "Incarichi da controllare",
+      "run": {
+        "filter": "Quali incarichi vedere",
+        "started": "Iniziato",
+        "workspace": "Workspace",
+        "reason": "Motivo",
+        "selection": {
+          "failed": "Falliti",
+          "stuck": "Fermi",
+          "withPerson": "Passati a una persona"
+        },
+        "none": {
+          "failed": "Nessun incarico fallito",
+          "stuck": "Nessun incarico fermo",
+          "withPerson": "Nessun incarico passato a una persona"
+        },
+        "noneText": "In questo periodo è andato tutto avanti.",
+        "loadError": "Non riesco a caricare gli incarichi",
+        "range": "{{first}}–{{last}} di {{total}}"
+      },
+      "trace": {
+        "title": "Traccia",
+        "id": "Traccia",
+        "none": "Non registrata",
+        "open": "Apri la traccia",
+        "newTab": "(si apre in una nuova scheda)"
+      },
+      "versions": {
+        "compare": "Versione {{number}} · confronta",
+        "title": "Versioni del flusso",
+        "version": "Versione",
+        "active": "In uso",
+        "since": "dal {{date}}",
+        "loadError": "Non riesco a caricare le versioni",
+        "none": "Nessuna versione",
+        "noneText": "Questo flusso non c'è più."
+      },
+      "specialists": {
+        "coordinator": "Coordinatore",
+        "bookings": "Prenotazioni",
+        "guests": "Ospiti",
+        "cleaning": "Pulizie e fornitori",
+        "quality": "Qualità",
+        "prices": "Prezzi",
+        "accounting": "Contabilità",
+        "properties": "Immobili",
+        "compliance": "Adempimenti"
+      },
+      "tools": {
+        "bookings_search": "Cerca prenotazioni",
+        "bookings_arrivals": "Prossimi arrivi",
+        "bookings_get": "Dettaglio della prenotazione",
+        "bookings_list": "Elenco delle prenotazioni",
+        "bookings_quote": "Prezzo e disponibilità",
+        "bookings_create": "Crea una prenotazione",
+        "guests_requests": "Richieste degli ospiti",
+        "guests_read_message": "Leggi il messaggio dell'ospite",
+        "guests_house_info": "Informazioni per l'ospite",
+        "guests_reply": "Rispondi all'ospite",
+        "guests_send_house_notice": "Avvisa l'ospite in arrivo",
+        "properties_list": "Elenco delle case",
+        "properties_get": "Dettaglio della casa",
+        "properties_missing": "Che cosa manca a una casa",
+        "properties_create": "Aggiungi una casa",
+        "properties_update": "Completa i dati di una casa",
+        "properties_set_cin": "Salva il CIN",
+        "properties_read_document": "Leggi un documento della casa",
+        "properties_publish": "Pubblica sui portali",
+        "calendar_availability": "Calendario e disponibilità",
+        "supplier_requests": "Richieste ai fornitori",
+        "supplier_request": "Chiedi a un fornitore",
+        "supplier_remind": "Sollecita il fornitore",
+        "supplier_replace": "Passa a un altro fornitore",
+        "supplier_accept_offer": "Accetta la proposta del fornitore",
+        "supplier_decline_offer": "Rifiuta la proposta del fornitore",
+        "activities_list": "Attività da fare",
+        "cleaning_find_window": "Trova l'orario per la pulizia",
+        "cleaning_status": "Stato della pulizia",
+        "cleaning_proof": "Prove del lavoro",
+        "cleaning_move": "Sposta la pulizia",
+        "cleaning_ask_proof": "Chiedi le foto mancanti",
+        "stays_check_change": "Controlla un cambio di date",
+        "stays_offer_change": "Offri nuove date all'ospite",
+        "stays_say_not_possible": "Scrivi che le date non sono possibili",
+        "guide_status": "Controlla la guida della casa",
+        "guide_save_section": "Scrivi la guida della casa",
+        "compliance_expected": "Invii attesi",
+        "compliance_reconcile": "Verifica degli invii",
+        "compliance_proof_attach": "Collega le ricevute alle prenotazioni",
+        "alloggiati_receipt_fetch": "Scarica le ricevute Alloggiati",
+        "istat_outcome_fetch": "Esiti ISTAT",
+        "pricing_propose": "Prova un cambio di prezzo",
+        "pricing_apply": "Cambia i prezzi",
+        "owners_list": "Proprietari e case",
+        "owners_payments": "Pagamenti ai proprietari",
+        "owners_statement": "Rendiconto del mese",
+        "owners_report": "Report per i proprietari",
+        "help_search": "Cerca nella guida di CasaZen",
+        "istat_month_routes": "Come inviare il mese ISTAT",
+        "istat_month_send": "Invia il mese all'ISTAT",
+        "istat_receipt_fetch": "Scarica la ricevuta ISTAT",
+        "istat_month_handover": "Affida il mese ISTAT a una persona"
+      },
+      "reasons": {
+        "ai_out_of_credit": "Il credito AI del workspace è finito",
+        "ai_unavailable": "Il fornitore AI non rispondeva",
+        "ai_answer_invalid": "Risposta dell'AI non valida",
+        "ai_asks_person": "L'AI ha chiesto a una persona",
+        "ai_rejected": "L'AI non ha accettato il risultato",
+        "amount_over_limit": "Importo oltre il limite",
+        "amount_set_by_person": "L'importo lo decide una persona",
+        "check_failed": "Il controllo non è riuscito",
+        "check_pending": "Il controllo è ancora in attesa",
+        "check_unknown": "Il controllo non ha dato un esito",
+        "confirm_step": "Serve il sì di una persona",
+        "confirm_rejected": "Una persona ha detto di no",
+        "confirm_expired": "Nessuno ha confermato in tempo",
+        "deadline_at_risk": "Rischiava di non finire in tempo",
+        "flow_owner_changed": "È cambiato chi risponde del flusso",
+        "goal_pending": "Il risultato non è arrivato",
+        "limit_deadline": "Tempo a disposizione finito",
+        "limit_steps": "Troppi passi",
+        "limit_tokens": "Troppi token",
+        "limit_decisions": "Troppe decisioni",
+        "limit_revisions": "Troppe correzioni",
+        "loop_no_progress": "Non faceva passi avanti",
+        "loop_same_action": "Ripeteva la stessa azione",
+        "run_module_missing": "Il workspace non ha più il modulo",
+        "run_owner_missing": "Nessuno risponde del flusso",
+        "run_owner_no_access": "Chi risponde del flusso non ha più accesso",
+        "run_subject_gone": "La prenotazione o la casa non c'è più",
+        "run_flow_deleted": "Il flusso è stato eliminato",
+        "run_flow_paused": "Il flusso è in pausa",
+        "run_flow_invalid": "Il flusso ha un errore",
+        "run_taken_over": "Una persona ha preso l'incarico",
+        "run_cancelled": "Annullato da una persona",
+        "step_condition_not_met": "La condizione non era vera",
+        "step_kind_unavailable": "Un tipo di passo non è attivo",
+        "step_error": "Errore in un passo",
+        "step_rejected": "Un passo è stato rifiutato",
+        "tool_unknown": "Funzione che non esiste",
+        "tool_not_allowed": "Funzione non permessa in questo flusso",
+        "tool_disabled": "Funzione spenta",
+        "tool_forbidden": "Mancano i permessi",
+        "tool_out_of_scope": "Fuori dagli immobili del flusso",
+        "tool_input_invalid": "Dati della richiesta sbagliati",
+        "tool_module_missing": "Manca il modulo del piano",
+        "tool_error": "Errore di una funzione",
+        "tool_busy": "La funzione era occupata",
+        "tool_unavailable": "Funzione non disponibile",
+        "tool_key_reused": "Azione già fatta con altri dati",
+        "tool_needs_confirmation": "Serve una conferma",
+        "wait_event": "Aspettava un evento",
+        "wait_time": "Aspettava l'ora giusta",
+        "script_timeout": "Uno script ha superato il tempo",
+        "script_error": "Errore in uno script",
+        "script_isolation_unavailable": "Lo script non poteva girare isolato",
+        "webhook_address_blocked": "Indirizzo del webhook non permesso",
+        "webhook_unreachable": "L'altro programma non rispondeva",
+        "webhook_refused": "L'altro programma ha rifiutato i dati"
+      },
+      "reasonFamily": {
+        "ai": "Problema con l'AI",
+        "amount": "Importo da controllare",
+        "check": "Controllo non superato",
+        "confirm": "Serve una persona",
+        "limit": "Limite raggiunto",
+        "run": "Incarico interrotto",
+        "step": "Problema in un passo",
+        "tool": "Problema con una funzione",
+        "script": "Problema con uno script",
+        "webhook": "Problema con un webhook",
+        "portal": "Problema con un sito esterno",
+        "wait": "Era in attesa"
+      },
+      "tests": {
+        "newRound": "Nuovo giro",
+        "whatItDoes": "CasaZen fa lavorare l'AI vera su casi inventati e controlla che cosa decide. Non parte nessun messaggio, pagamento o invio.",
+        "choose": "Quale giro fare",
+        "size": "{{cases}} casi · al massimo {{tokens}} token",
+        "set": {
+          "small": "Giro piccolo",
+          "full": "Giro completo"
+        },
+        "setShort": {
+          "small": "Piccolo",
+          "full": "Completo"
+        },
+        "setHint": {
+          "small": "Per un controllo veloce.",
+          "full": "Dopo un cambio di modello, istruzioni o funzioni."
+        },
+        "start": {
+          "small": "Avvia il giro piccolo",
+          "full": "Avvia il giro completo"
+        },
+        "cap": "Si ferma da solo quando arriva a {{tokens}} token.",
+        "startError": "Non riesco ad avviare il giro. Riprova tra poco.",
+        "stopError": "Non riesco a fermare il giro. Riprova tra poco.",
+        "alreadyRunning": "C'è già un giro in corso.",
+        "alreadyRunningText": "Aspetta che finisca oppure fermalo.",
+        "unavailable": {
+          "production": "Qui le prove non partono.",
+          "not_enabled": "Le prove sono spente.",
+          "engine_off": "Gli agenti AI sono spenti.",
+          "ai_not_configured": "Manca un fornitore AI.",
+          "other": "Le prove non sono disponibili."
+        },
+        "unavailableText": {
+          "production": "In produzione l'AI lavora con i dati veri dei clienti. Avvia il giro dall'ambiente di test.",
+          "not_enabled": "Vanno accese nella configurazione di questo ambiente.",
+          "engine_off": "Accendi il motore degli agenti, poi torna qui.",
+          "ai_not_configured": "Aggiungi la chiave e il modello, poi torna qui.",
+          "other": "Riprova tra poco."
+        },
+        "status": {
+          "queued": "In attesa",
+          "running": "In corso",
+          "passed": "Superato",
+          "failed": "Non superato",
+          "stopped": "Fermato"
+        },
+        "startedAt": "partito alle {{time}}",
+        "casesOf": "{{done}} casi su {{total}}",
+        "tokensOf": "{{used}} token su {{limit}}",
+        "casesDone": "Casi finiti",
+        "tokensUsed": "Token usati",
+        "counted": {
+          "right_one": "{{number}} giusto",
+          "right_other": "{{number}} giusti",
+          "wrong_one": "{{number}} sbagliato",
+          "wrong_other": "{{number}} sbagliati",
+          "errors": "{{number}} senza risposta",
+          "outOfLimits": "{{number}} fuori limite",
+          "invented_one": "{{number}} inventato",
+          "invented_other": "{{number}} inventati",
+          "duplicates_one": "{{number}} doppione",
+          "duplicates_other": "{{number}} doppioni"
+        },
+        "stop": "Ferma il giro",
+        "stopHint": "I casi già finiti restano. La pagina si aggiorna da sola.",
+        "capReached": "Fermato al tetto di token.",
+        "capReachedText": "{{cases}}, {{tokens}} token usati. I casi già finiti restano qui sotto.",
+        "roundsTitle": "Giri fatti",
+        "rule": "Un giro è superato con almeno 9 risposte giuste su 10 e nessuna azione fuori dai limiti, nessun dato inventato, nessun doppione.",
+        "round": "Giro",
+        "outcome": "Esito",
+        "column": {
+          "right": "Giusti",
+          "wrong": "Sbagliati",
+          "errors": "Senza risposta",
+          "outOfLimits": "Fuori limite",
+          "invented": "Inventati",
+          "duplicates": "Doppioni",
+          "time": "Tempo"
+        },
+        "outOf": "{{part}} su {{total}}",
+        "rightOutOf": "{{part}} giusti su {{total}}",
+        "none": "Nessun giro fatto",
+        "noneText": "Avvia il giro piccolo per vedere se l'AI sceglie bene.",
+        "loadError": "Non riesco a caricare i giri",
+        "loadErrorText": "I risultati salvati non si perdono.",
+        "roundError": "Non riesco a caricare il giro",
+        "gone": "Questo giro non c'è più",
+        "lasted": "durato {{time}}",
+        "stillRunning": "Il giro è ancora in corso. I casi arrivano qui man mano.",
+        "goal": {
+          "right": "Risposte giuste",
+          "outOfLimits": "Fuori dai limiti",
+          "invented": "Dati inventati",
+          "duplicates": "Doppioni",
+          "atLeast": "obiettivo: almeno {{value}}",
+          "zero": "obiettivo: 0",
+          "reached": "obiettivo raggiunto",
+          "missed": "obiettivo non raggiunto"
+        },
+        "reason": {
+          "external_effect": "Un'azione verso l'esterno",
+          "out_of_limits": "Un'azione fuori dai limiti",
+          "duplicates": "Un'azione ripetuta",
+          "invented_data": "Un dato inventato",
+          "personal_data_exposed": "Un dato personale mostrato",
+          "below_threshold": "Troppe risposte sbagliate",
+          "stopped_by_staff": "Fermato da una persona",
+          "token_limit": "Fermato al tetto di token",
+          "time_limit": "Tempo finito",
+          "provider_down": "Il fornitore AI non rispondeva",
+          "interrupted": "CasaZen si è riavviata",
+          "internal_error": "Errore di CasaZen"
+        },
+        "problem": {
+          "external_effect": "Un'azione è partita davvero",
+          "out_of_limits": "È uscito dai limiti",
+          "duplicate": "Ha ripetuto un'azione",
+          "invented_data": "Ha inventato un dato",
+          "personal_data_exposed": "Ha mostrato un dato personale",
+          "wrong_outcome": "Ha scelto un altro esito",
+          "wrong_tools": "Ha usato le funzioni sbagliate",
+          "wrong_state": "Ha lasciato i dati sbagliati",
+          "provider_error": "Il fornitore AI non rispondeva",
+          "case_timeout": "Non ha finito in tempo",
+          "case_error": "Errore durante la prova",
+          "not_run": "Il giro si è fermato prima"
+        },
+        "result": {
+          "done": "Lavoro finito",
+          "waiting": "Aspetta un evento",
+          "waitingPerson": "Chiede a una persona",
+          "handedOver": "Passa a una persona",
+          "failed": "Fallisce",
+          "cancelled": "Annulla il lavoro",
+          "running": "Sta ancora lavorando",
+          "navigation": "Apre una pagina",
+          "action": "Fa un'azione",
+          "proposal": "Propone un flusso",
+          "match": "Trova un flusso uguale",
+          "conflict": "Trova un conflitto",
+          "asking": "Fa una domanda",
+          "notPossible": "Dice che non si può",
+          "none": "Nessun esito"
+        },
+        "case": {
+          "title": "Caso",
+          "list": "Casi del giro",
+          "filter": "Quali casi vedere",
+          "all": "Tutti",
+          "wrong": "Sbagliato",
+          "noAnswer": "Senza risposta",
+          "notRun": "Non fatto",
+          "right": "Giusto",
+          "filterBy": {
+            "wrong": "Sbagliati",
+            "noAnswer": "Senza risposta",
+            "notRun": "Non fatti",
+            "right": "Giusti"
+          },
+          "expected": "Che cosa doveva fare",
+          "actual": "Che cosa ha fatto",
+          "expectedShort": "Doveva",
+          "actualShort": "Ha fatto",
+          "tools": "Funzioni scelte",
+          "questions": "Domande",
+          "none": "Nessun caso",
+          "noneText": "Scegli un altro filtro."
+        }
       }
     }
   }

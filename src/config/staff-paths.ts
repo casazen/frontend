@@ -7,7 +7,7 @@ export const STAFF_PATHS = {
   suppliers: ['suppliers', 'suppliers/payments', 'suppliers/invite', 'service-disputes'],
   fiscal: ['settings/invoicing', 'platform-invoices', 'billing', 'sdi-usage', 'settings/e-invoicing-service'],
   rules: ['cin', 'compliance/tax-rates', 'compliance/ltr-reference-data', 'compliance/istat-regions'],
-  operations: ['jobs', 'integrations', 'settings', 'profile'],
+  operations: ['jobs', 'agents', 'integrations', 'settings', 'profile'],
   // The AI playground needs its own server grant. Only AgentPlaygroundLink may offer it.
   content: ['ai', 'seo', 'marketing', 'demo'],
 };

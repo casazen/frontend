@@ -1,6 +1,6 @@
 import { parseDateRange, type ListState } from '@/components/shared/list-view/list-state';
 import type { ListSort } from '@/components/shared/list-view/list-types';
-import type { BookingFilterParams, BookingListParams, BookingListView } from '@/types';
+import type { BookingExportParams, BookingFilterParams, BookingListParams, BookingListView } from '@/types';
 
 export const BOOKINGS_PATH = '/app/short-rent/bookings';
 
@@ -36,6 +36,11 @@ function bookingSort(sort: ListSort | null, view: BookingListView): string {
 export function bookingListParams(state: ListState): BookingListParams {
   const view = state.chip as BookingListView;
   return { ...bookingFilterParams(state), view, sort: bookingSort(state.sort, view), page: state.page, pageSize: BOOKINGS_PAGE_SIZE };
+}
+
+export function bookingExportParams(state: ListState, columns: readonly string[]): BookingExportParams {
+  const view = state.chip as BookingListView;
+  return { ...bookingFilterParams(state), view, sort: bookingSort(state.sort, view), columns: columns.join(',') };
 }
 
 const LEGACY_STATUS_CHIPS: Record<string, BookingListView> = {

@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 
 interface ErrorStateProps {
   title: string;
+  /** What to know meanwhile, in place of the message of the error. */
+  description?: string;
   error?: unknown;
   onRetry?: () => void;
   /**
@@ -23,9 +25,9 @@ interface ErrorStateProps {
  * Error of a failed load: an API error is never shown as an empty list or an endless spinner (SU-06, A4-25). Announced to
  * screen readers (`role="alert"`) and offers a retry.
  */
-export function ErrorState({ title, error, onRetry, showSupport = false, bare = false, testId = 'error-state' }: ErrorStateProps) {
+export function ErrorState({ title, description, error, onRetry, showSupport = false, bare = false, testId = 'error-state' }: ErrorStateProps) {
   const { t } = useTranslation();
-  const detail = error === undefined ? undefined : getProblemMessage(error, t);
+  const detail = description ?? (error === undefined ? undefined : getProblemMessage(error, t));
   const supportEmail = showSupport ? supportConfig.email : null;
 
   return (

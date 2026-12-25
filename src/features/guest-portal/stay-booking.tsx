@@ -15,7 +15,7 @@ export interface StayBookingLink {
   onClick?: () => void;
 }
 
-export function StayBooking({ say, language, stay, photo, backHref, links, note, children }: {
+export function StayBooking({ say, language, stay, photo, backHref, links, note, lead, children }: {
   say: RedesignText;
   language: Language;
   stay: { propertyName: string; city: string; address: string | null; checkIn: string; checkOut: string; guests: number; bookingCode: string;
@@ -24,6 +24,7 @@ export function StayBooking({ say, language, stay, photo, backHref, links, note,
   backHref: string;
   links: readonly StayBookingLink[];
   note?: ReactNode;
+  lead?: ReactNode;
   children?: ReactNode;
 }) {
   const day = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`)
@@ -33,6 +34,7 @@ export function StayBooking({ say, language, stay, photo, backHref, links, note,
     <main className="sz-sub sb-page" data-testid="guest-stay-booking">
       <StayPageHead photo={photo} title={say('yourBooking')} subtitle={`${stay.propertyName} · ${stay.bookingCode}`} backHref={backHref} backLabel={say('back')} />
       <div className="sz-sub-body sb-body">
+        <div className="sb-lead">{lead}</div>
         <section className="sb-summary" aria-label={say('yourBooking')}>
           <dl>
             <div><dt>{say('arrival')}</dt><dd><time dateTime={stay.checkIn.slice(0, 10)}>{day(stay.checkIn)}</time></dd>

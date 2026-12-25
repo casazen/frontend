@@ -269,6 +269,20 @@ describe('ListView, the CSV', () => {
 
     expect(await screen.findByRole('button', { name: 'Export this page (2 rows, CSV)' })).toBeInTheDocument();
   });
+
+  it('asks the page for the whole list when a server can write it, and still saves the selected rows itself', async () => {
+    const exportAll = vi.fn();
+    renderList({ rows: [STAYS[0], STAYS[1]], props: { mode: 'server', totalCount: 45, pageSize: 20, exportAll } });
+    const panel = await openFilterMenu();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Export 45 rows (CSV)' }));
+    expect(exportAll).toHaveBeenCalledOnce();
+    expect(saveBlobAs).not.toHaveBeenCalled();
+
+    fireEvent.click(checkbox('Mario Rossi'));
+    fireEvent.click(within(bulkBar()).getByRole('button', { name: 'Export the selection (CSV)' }));
+    expect(exportAll).toHaveBeenCalledOnce();
+    expect((await savedCsv()).text.split('\r\n').filter(Boolean)).toHaveLength(2);
+  });
 });
 
 describe('ListView, the actions of a row', () => {

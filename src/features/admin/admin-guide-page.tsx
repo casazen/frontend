@@ -19,6 +19,7 @@ export function AdminGuidePage() {
     { title: t('admin.dashboard.taxReview'), description: t('admin.guide.review'), path: '/app/admin/billing?f_taxReview=true' },
     { title: t('nav.adminIntegrations'), description: t('admin.guide.integrations'), path: '/app/admin/integrations' },
     { title: t('nav.jobs'), description: t('admin.guide.jobs'), path: '/app/admin/jobs' },
+    { title: t('nav.agentHealth'), description: t('admin.guide.agentHealth'), path: '/app/admin/agents' },
   ].filter(topic => allowed(topic.path));
 
   const link = 'rounded-sm text-[13px] text-primary-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center';

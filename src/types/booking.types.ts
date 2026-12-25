@@ -217,6 +217,11 @@ export interface BookingListParams extends BookingFilterParams {
   pageSize?: number;
 }
 
+/** The list with every row: `columns` are the keys of the columns to write, in order and separated by commas. */
+export interface BookingExportParams extends Omit<BookingListParams, 'page' | 'pageSize'> {
+  columns: string;
+}
+
 interface OtaChannelBlock {
   id: string;
   startDate: string;

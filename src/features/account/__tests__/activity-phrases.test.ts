@@ -46,6 +46,16 @@ describe('activityPhrase', () => {
     expect(activityPhrase(waiver, context)).toBe('Portal commissions are no longer recharged to the owners: the agency pays them');
   });
 
+  it('activityPhrase_TheConnectionWithAnOutsideAssistant_SaysWhetherItWasTurnedOnOrOff', async () => {
+    const context = { t: i18n.t, memberName: () => undefined };
+    const change = (part: string) => activityPhrase(entry({ type: 'OrgSettingsChanged', subjectType: 'Org', details: { part } }), context);
+
+    expect(change('outsideAssistantsOn')).toBe('Collegamento con Claude e ChatGPT acceso');
+    expect(change('outsideAssistantsOff')).toBe('Collegamento con Claude e ChatGPT spento');
+    await i18n.changeLanguage('en');
+    expect(change('outsideAssistantsOn')).toBe('Connection with Claude and ChatGPT turned on');
+  });
+
   // E20/F03/US01/T01: every opening of a credential of the support vault is a line of the log that the host reads, with the kind of credential and never its value or the reason.
   describe('the «Do it for me» lines', () => {
     const context = { t: i18n.t, memberName: () => undefined };

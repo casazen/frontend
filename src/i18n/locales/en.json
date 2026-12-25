@@ -1290,6 +1290,8 @@
       "planChanged": "Plan changed: from {{from}} to {{to}}",
       "propertyActivatedWithReminders": "Property activated with {{reminders}} still to complete",
       "rechargeWaiver": "Portal commissions are no longer recharged to the owners: the agency pays them",
+      "outsideAssistantsOn": "Connection with Claude and ChatGPT turned on",
+      "outsideAssistantsOff": "Connection with Claude and ChatGPT turned off",
       "reminder": {
         "documents": "the documents",
         "documents_safety": "the documents and the safety sheet",
@@ -2753,7 +2755,8 @@
       "failed": "When the outcome is uncertain, select Find on Openapi before trying again. For a rejection, review the reason and correct the draft. If delivery fails, notify the customer.",
       "review": "Review VAT and record the decision in the draft. If the invoice was issued outside CasaZen, open the record and select Record manual issue before creating a draft.",
       "jobs": "Check the latest run of each system job. Open Settings for integrations, AI configuration and the demo environment.",
-      "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check. In Active features, read what each feature does and whether it is on: its status cannot be changed from here."
+      "integrations": "Open Integrations in Settings. Select How to fix next to an alert to get AI guidance. After taking action, select Check. In Active features, read what each feature does and whether it is on: its status cannot be changed from here.",
+      "agentHealth": "Look at the open problems, then at the jobs to check. The code says why a job stopped and the trace shows the steps. After a change of model start a round in Tests with real AI, from the test environment."
     },
     "billing": {
       "commissionGuaranteeOf": "Guarantee {{month}}",
@@ -4492,7 +4495,8 @@
           "automationSuggestions": "CasaZen notices repeated work and offers to take it over, once a day at most. Requires the agent engine.",
           "agentMcp": "The tools of the agents can also be used by authorized external programs. Requires the agent engine.",
           "agentBrowser": "Agents work on an external site that has no automatic connection. Requires the agent engine.",
-          "agentSpidAccess": "Access to external sites with the personal credentials handed to CasaZen, only with the consent of the person. Requires the agent engine and external sites."
+          "agentSpidAccess": "Access to external sites with the personal credentials handed to CasaZen, only with the consent of the person. Requires the agent engine and external sites.",
+          "agentObservability": "Staff see how the agents work, get the alerts and start the tests with real AI. It stays on even when the agent engine is off."
         }
       },
       "operations": {
@@ -5929,7 +5933,11 @@
       "agent_answer_not_allowed": "Only the person who manages the flow or an administrator can answer.",
       "agent_answer_needs_value": "This answer needs a choice or an amount: open the job and answer there.",
       "agent_wait_not_found": "The flow is no longer waiting for this answer.",
-      "agent_answer_invalid": "This answer does not fit the question. Open the job and try again."
+      "agent_answer_invalid": "This answer does not fit the question. Open the job and try again.",
+      "evaluationRunning": "A round is already running. Wait for it to finish, or stop it.",
+      "evaluationNotAllowed": "Tests with real AI are not available in this environment.",
+      "evaluationNotFound": "This round is no longer there.",
+      "evaluationSetUnknown": "This round does not exist. Refresh the page and try again."
     }
   },
   "appShell": {
@@ -7739,8 +7747,6 @@
       "completePrivacyRequest": "Close request",
       "completePrivacyDescription": "Confirm once you have handled the request and replied to the guest.",
       "completePrivacyError": "Could not close the request.",
-      "stayChangeGuests": "Adults: {{adults}} · Children: {{children}}",
-      "stayChangeTotals": "Current total {{previous}} · Proposed total {{proposed}}",
       "stayChangeApprove": "Approve change",
       "stayChangeDecline": "Decline request",
       "stayChangeApproved": "Stay change approved.",
@@ -8279,6 +8285,14 @@
       "description": "Manage all your property bookings",
       "emptyDescription": "From your site, from Airbnb and Booking.com, or entered by hand. When one comes in, you find it here.",
       "emptyTitle": "All your bookings arrive here",
+      "export": {
+        "preparing": "Preparing the file with every booking found…",
+        "done": "File ready: you will find it in your downloads.",
+        "tooManyTitle": "There are too many bookings for one file.",
+        "tooMany": "A file holds fewer than 10,000. In «Filters» choose a shorter period or a single property, then try again.",
+        "failed": "We could not prepare the file.",
+        "retry": "Try again"
+      },
       "filters": {
         "allProperties": "All properties",
         "arrival": "Arriving between",
@@ -11348,7 +11362,8 @@
       "adminWorkspaces": "organizations|plans|subscriptions",
       "supplierToday": "start|overview|home|dashboard|day",
       "supplierMoney": "earnings|invoices|payments|money|commissions|sdi|deadlines",
-      "connectedAssistant": "claude|chatgpt|mcp|connector|connectors|external assistant|plugin"
+      "connectedAssistant": "claude|chatgpt|mcp|connector|connectors|external assistant|plugin",
+      "agentHealth": "monitoring|observability|traces|tokens|ai errors|ai models|ai tests"
     },
     "kinds": {
       "action": "Action",
@@ -22051,7 +22066,8 @@
     "complianceProofs": "Proof archive",
     "cantonalNotification": "Cantonal notification",
     "agents": "AI agents",
-    "connectedAssistant": "Connect an assistant"
+    "connectedAssistant": "Connect an assistant",
+    "agentHealth": "Agent health"
   },
   "notFound": {
     "title": "Page not found",
@@ -22147,6 +22163,7 @@
     "types": {
       "guestPortalRequest": "New request from the guest portal",
       "guestStayChange": "A guest requested a change to their stay.",
+      "guestStayOfferAccepted": "A guest accepted your offer: the booking is already updated.",
       "routineOwner": "A routine notified the owner about this booking.",
       "routineStaff": "A routine notified you as the person responsible for the property.",
       "routineTeam": "A routine notified the team about this booking.",
@@ -22230,7 +22247,8 @@
       "agentPortalAccess": "CasaZen signed in to a site with your SPID",
       "agentPortalAccessNeeded": "A connected site is waiting for you to sign in",
       "agentPortalStopped": "A connected site has stopped",
-      "agentChangeRequested": "You are asked to change a flow"
+      "agentChangeRequested": "You are asked to change a flow",
+      "staffAgentsAlert": "The AI agents have a problem"
     },
     "allGuestRequests": "See all guest requests",
     "allCheckIns": "See check-ins and identity"
@@ -28500,10 +28518,11 @@
       },
       "bookings": {
         "title": "Bookings and calendar",
-        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner routine in words recurring tasks",
+        "keywords": "arrivals departures check in checkout blocks extra requests guests approve planner workspace stay path task panel check-in queue identity owner net what to work on what it is about week in the planner routine in words recurring tasks offer guest one more night other dates withdraw export csv",
         "steps": [
           "With the check-out cleaning routine active and a supplier configured, CasaZen sends the request at check-in for the departure date. Stay history shows the request, followed by acceptance and completion as they are recorded. In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking. While the routine can still request it, the Dashboard does not ask you to assign the cleaning: the item appears if the supplier declines, if the routine fails or if the stay has begun and the cleaning is still uncovered. If the AI cannot decide, the cleaning is requested anyway. If the routine missed a stay, CasaZen can send the request to the supplier of the property in the 7 days before departure. If the time of the cleaning has passed, it uses the first useful time of the day; if there is no time left, you find it in the Dashboard.",
           "Open Bookings and select a status in the count bar. Counts follow your search and filters. Above every list there is a single row: search, statuses and, at the end, «Filters», which holds the other filters, the views, the columns and the export. In Calendar, open the legend to check the symbols. Check the property, dates, party size, status and amounts before creating or editing a stay.",
+          "If «AI agents» is on, in Bookings «Filters» → «Export» downloads one CSV file with every booking found, not only those on the page: the search, the status, the filters and the columns you see all count. A file holds fewer than 10,000 bookings. If there are more, choose a shorter period or a single property, then try again.",
           "Once you provide a paid extra, select Mark fulfilled even if no time was set. When agreed times are enabled, you can save a future time before early check-in or late check-out.Paid, agreed times remain valid even if new time agreements are disabled.",
           "Open Stay in the booking and check Stay history to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
           "From the Dashboard, under Today, choose one property or all assigned properties. In arrivals, select the check-in link to open Documents for the booking. Check the property, dates and status. If data is partial, open the source record before acting. Arrival dates use Rome time.",
@@ -28513,6 +28532,7 @@
           "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
           "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event.",
           "From the Dashboard open «Guest requests» (with the new navigation it is also an entry under Stays) to decide the extras guests ask for from the portal, such as early arrival, late departure or breakfast. For a time, check the agreed one, then choose «Approve» or «Decline» with a reason and, if you like, a message. The guest gets an email: if you approve they pay from the portal within 48 hours, or up to 12 hours before the service, and the extra is confirmed only once paid. The same requests appear at the top of the booking. If you do not decide by the time of the service, the request closes on its own. The extras guests can request are set up in Settings › Guests and stay › Extras for guests.",
+          "If «AI agents» is on, an agent can offer guests who booked on your site one more night or other dates. In the guest portal of the booking the «Offer to the guest» card shows the dates, the price and until when it is valid, 24 hours at most. The booking changes only if the guest accepts. To take it back press «Withdraw the offer» and confirm. For 7 days you read there how it ended: accepted, declined, expired, withdrawn or no longer valid.",
           "With the booking workspace on, the header has two rows: name, status and «To collect» with Message, Record payment and More; below, code, property, dates, guests and channel with the channel code to copy. Under the header the stay path shows the steps in words and who has to act; the tabs are Details, Guests, Charges and payments, Messages, Notes and documents (with Alloggiati Web and ISTAT) and History. In Charges and payments, under the two columns, the invoice data and the fiscal documents stay; with the channel amounts beside them. «Add charge» adds an item (for example a late check-out) to what the guest has to pay, without sending a message; a charge added by hand can be removed. «Record payment» keeps the balance of the stay apart from the tourist tax paid at the property. The Payment box in Details shows Total, Collected and To collect. Details also shows the Latest activity: «Open history» leads to the full list, newest first. In Guests the boxes at the top sum up the online check-in and the expected guests, and the check-in link has four buttons: Copy link, Open guest portal, Write to the guest and Generate link. In Notes and documents you download the PDF summary, the police receipts and the fiscal documents, and follow the police report and ISTAT. On a phone Message, Record payment and More stay fixed at the bottom. Depending on your permissions, More holds Payment link, PDF summary, Move and See in planner; from an open booking, Search (Ctrl+K) finds these actions too. In Messages, with scheduled messages on, you see them beside the conversation; on smaller screens they open from «Scheduled». If you can configure the organization, the template name of an automatic message leads to the routines in Settings. Edit booking shows the same booking row and the path back to the booking. On the phone the bar at the bottom offers the action you need: Confirm booking, Guided check-in if guest data are missing, Record payment in Charges and payments; the other actions stay in «…». Charges and payments also shows the cost of card payments. If the tourist tax is not due, the guided check-out asks for the reason.",
           "With the booking workspace on, the Bookings list shows the short code of the property and the booking code under the guest, nights and guests under the dates, Payment has its own column before the Total, and from the column choice you can add Check-in, Check-out and Guests.",
           "With the stay path on, To do groups the tasks into Today, Tomorrow and Next 7 days (Next days when you come from the Planner with a period). A row opens the side panel of the task, not the booking: there you decide or act, move to the previous or next one with the buttons or with the J and K keys, and «Open the booking» takes you to the booking on the right step. Date conflicts open the Planner.",
@@ -28551,7 +28571,7 @@
       },
       "guests": {
         "title": "Guests, check-in and privacy",
-        "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton guest messages consents new guest export csv crm e-mail templates templates marketing",
+        "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton guest messages consents new guest export csv crm e-mail templates templates marketing offer one more night other dates accept decline",
         "steps": [
           "In Guests, search by name, email or phone and open the guest from the row. Online check-in shows the link status and automatic arrival when configured. In the guest portal open Payments to check the balance and download issued documents. With the new navigation the record opens in a panel over the list: at the top you see its place in the list with the arrows for the previous and next guest, then contacts, stays with the booking code, documents and privacy. «Open the current booking» appears while the guest is staying. «Open full page», at the bottom of the panel, opens the guest page. CRM contacts also open in a panel, with the section index and the arrows.",
           "Online check-in is complete once the guest submits all required details. No further confirmation is needed. The booking shows a separate reminder for outstanding tourist tax or an unknown collector. Guest reporting remains separate. Open Tourist tax under Payments to find outstanding balances. If the channel already collected the tax, do not charge it again. Open Charges and payments on the booking to check the status and History for recorded collections.",
@@ -28576,6 +28596,7 @@
           "Where enabled, open group details to check who receives emails or campaign details to see the preview and status. In Social, choose List or Calendar. When you return from Facebook, confirm the property’s Page if prompted and check the outcome before retrying.",
           "With the Check-in and identity queue on, you find it under Stays: filter by To verify, Waiting for the guest, Ready or Closed, by property and by arrival days. «Arrival blocked» shows when, at the chosen threshold (24, 48 or 72 hours), check-in or identity are not complete; the access code is sent only after the identity is approved. Steps, threshold and reminders are chosen in Settings › Guests and stay › Stay path. The page lists the steps in a table with when, who acts and the module they depend on; the recommended threshold is 48 hours before arrival.",
           "With the new guest portal design, the House guide shows Entry code (Show the code and Copy), Wi-Fi with Copy, the address with Open in Maps and the hours at the top; below, In this guide lists the sections you wrote and the House rules. In Messages the guest sees the conversation grouped by day, writes at the bottom and, with I want to talk to the host, sends the message to you even when automatic replies are on. Your booking gathers the dates, arrival time, Payments, Documents and receipts, Privacy and My stays.",
+          "If «AI agents» is on, guests who booked on your site can find an offer for their stay in the portal, for example one more night. They see today’s dates and the new ones, the price and the time by which to reply. They choose «Accept» or «Decline». Until they accept nothing changes. If they accept and there is a difference, they pay it from Payments. Bookings from other sites are changed on that site.",
           "With the new menu the guests are the first tab of CRM, next to Contacts and Groups, with the tabs List, Duplicate cards and Consents. E-mail and WhatsApp campaigns and social posts are in Marketing; the WhatsApp configuration stays in Settings. CRM and Marketing show when you can open at least one of their tabs and open the first one. «New guest» adds the name and contacts of a guest (the data for the police come from the check-in of the booking). In the «…» menu «Export» downloads as CSV every guest of the search, not only the page; «Import guests» opens the import from a file. In Consents you see for every guest whether you may write about news and offers and on which basis; you can ask them to confirm the address. Only the guest gives the consent: you withdraw it at their request from the record › Privacy.",
           "With the new menu, when e-mail templates are on, Marketing also has the Templates tab between Campaigns and Social. «Ready-made» holds e-mails already written, «My templates» those of your organization; choose the language and the theme. «Use» opens the new campaign wizard with the template's text. «Create with AI» or «Create by hand» adds a template for the whole organization; your own templates have «Edit», «Duplicate» and «Delete», while a ready-made template can be duplicated. The same templates open from Campaigns with «Choose a template». For now templates are for e-mails only.",
           "If the guest columns are on, the Guests list has pills with the number of guests (All, In house, Arriving in the next 7 days, Returning, Marketing consent), filters by country, language and property (and «Group», for whoever works on marketing: only the guests of a CRM group), «Sort by» (starting from «Next arrival») and the columns Country and language, Stays, Next or last stay, Total spent and Marketing consent. The previous columns stay in «Choose the columns…». Without the permission on personal data you see names and stays, without email and consents."
@@ -28740,12 +28761,13 @@
       },
       "agents": {
         "title": "AI agents",
-        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home",
+        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home two answers offer guest",
         "steps": [
           "A flow is a job that repeats and that CasaZen does for you. It has a goal and some steps: routines, agents that decide with AI, checks, scripts, webhooks and your approvals. You find it in Settings → Operations and suppliers → AI agents, in place of «AI routines». Your routines are already there, with the same name and the same status: you do not have to do anything.",
           "If «Hand over a job» is on, describe a job in your own words or choose an example. CasaZen asks a few questions, proposes the steps and tries them on past cases without sending anything. You choose how much it can do on its own and press «Turn on». If a flow already does it, choose whether to change it or create a separate one. You find the same path in «Ask CasaZen». If you close halfway, you start again from where you were.",
           "In the Flows tab the questions waiting for you are at the top, then the list with search, status and «Filters». Open a flow to see its goal, steps, autonomy and versions. Every flow has «Pause» and, under the three dots, the other actions. «Restore» brings back an earlier version: the jobs in progress finish with their own. Only the person who created a flow or an administrator can edit it. Everyone else can make a copy or ask for the change in their own words: the owner of the flow finds the request in Notifications and decides whether to have the change prepared.",
           "The Jobs tab shows every piece of work: what happened, what is missing and whether your answer is needed. You can accept, decline or answer with another amount. If CasaZen asks you for information, write it in the job. With «Take over» CasaZen stops and you handle it; with «Cancel the job» the work ends, but the requests already sent are not withdrawn by themselves.",
+          "When an agent is already answering a guest, routines do not write to that guest: this way two answers never arrive. You read it in the log of the routine and in the test on a booking.",
           "An agent can prepare the prices. Open the job: for each home you see how many nights change, today’s price, the new one and, when there is one, the reason. In CasaZen a night has one price, the same for every channel: the job says where it arrives by itself and where you update it. Prices change only if you confirm.",
           "The job also holds the result. If you ask for a list of bookings you see it already filtered: “Open the list” opens it, “Export” downloads it. If CasaZen prepares a new home, add its photos and documents there: you activate the home. If a site gives a receipt, you download it from its step.",
           "If you administer the organization and the reports to the owners are on, you can ask for the accounts of the owners. The job shows the totals of the month, the transfers already paid and those to pay, and the report with the parts you asked for: “Download the report” saves it as PDF, Excel or CSV. CasaZen sends it to nobody and moves no money.",
@@ -33357,7 +33379,8 @@
         "stayChangeClosed": "The stay can no longer be changed from the portal: no change applied.",
         "stayChangeMissing": "The guest’s request is no longer waiting: no change applied.",
         "stayChangeOutsideLimits": "The request is outside the limits of the routine: it waits for your answer in the booking.",
-        "stayChangeRefused": "The change can no longer be applied, for example because a night is no longer free or the price has changed: the request waits for your answer in the booking."
+        "stayChangeRefused": "The change can no longer be applied, for example because a night is no longer free or the price has changed: the request waits for your answer in the booking.",
+        "agentAnswers": "An agent is already answering this guest. The routine did not write, so two answers do not arrive."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",
@@ -33478,7 +33501,8 @@
         "supplierInactive": "The cleaning supplier you chose is suspended or not active: the request would not start. Choose another one in the property page.",
         "supplierNotFound": "The supplier you chose is no longer available for this property: the request would not start. Choose another one in the property page.",
         "supplierOutsideComune": "The supplier you chose does not work in the municipality of the property: the request would not start. Choose another one in the property page.",
-        "stayChangeClosed": "It would change nothing: from the portal only confirmed direct bookings can be changed, before arrival."
+        "stayChangeClosed": "It would change nothing: from the portal only confirmed direct bookings can be changed, before arrival.",
+        "agentAnswers": "An agent already answers this guest: the routine would not write, so two answers do not arrive."
       },
       "cleaning": {
         "supplier": "Request to {{name}}",
@@ -46060,10 +46084,54 @@
       "configureHint": "Portal texts, sections and rules are set up in <b>Settings › Guest portal</b>: only the agency administrator, inside Administration.",
       "toDecide": "To decide",
       "stayChange": "Stay change",
-      "stayChangeAsked": "A guest asked to change the stay.",
+      "stayChangeAsked": "The guest asked for a change from the portal: dates, guests and updated price.",
       "dates": "Dates",
       "guests": "Guests",
       "total": "Total",
+      "adults_one": "{{count}} adult",
+      "adults_other": "{{count}} adults",
+      "children_one": "{{count}} child",
+      "children_other": "{{count}} children",
+      "offer": {
+        "title": "Offer to the guest",
+        "waiting": "Waiting for the guest",
+        "intro": "An agent suggested other dates to the guest. The booking changes only if the guest accepts.",
+        "until": "Valid until",
+        "withdraw": "Withdraw the offer",
+        "withdrawTitle": "Withdraw the offer?",
+        "withdrawText": "The guest can no longer accept it. The booking stays as it is now.",
+        "withdrawError": "We could not withdraw the offer. The guest can still accept it: try again.",
+        "proposedDates": "Proposed dates",
+        "proposedTotal": "Proposed total",
+        "closed": {
+          "answered": "Answered",
+          "withdrawn": "Withdrawn",
+          "expired": "Expired",
+          "closed": "Closed"
+        },
+        "outcome": {
+          "accepted": {
+            "state": "Accepted",
+            "text": "The guest accepted: the booking is already updated."
+          },
+          "declined": {
+            "state": "Declined",
+            "text": "The guest declined. The booking has not changed."
+          },
+          "expired": {
+            "state": "Expired",
+            "text": "The guest did not answer in time. The booking has not changed."
+          },
+          "withdrawn": {
+            "state": "Withdrawn",
+            "text": "The offer was withdrawn. The booking has not changed."
+          },
+          "unavailable": {
+            "state": "No longer valid",
+            "text": "In the meantime the dates or the price have changed. The booking did not take the new dates."
+          }
+        }
+      },
       "nowUntil": "now: until {{departure}}",
       "nowDates": "now: {{arrival}} → {{departure}}",
       "extra": "Extra",
@@ -48744,15 +48812,6 @@
     },
     "portals": {
       "region": {
-        "01": "in Piedmont",
-        "02": "in Aosta Valley",
-        "03": "in Lombardy",
-        "04": "in Trentino-South Tyrol",
-        "05": "in Veneto",
-        "06": "in Friuli-Venezia Giulia",
-        "07": "in Liguria",
-        "08": "in Emilia-Romagna",
-        "09": "in Tuscany",
         "10": "in Umbria",
         "11": "in Marche",
         "12": "in Lazio",
@@ -48763,7 +48822,16 @@
         "17": "in Basilicata",
         "18": "in Calabria",
         "19": "in Sicily",
-        "20": "in Sardinia"
+        "20": "in Sardinia",
+        "01": "in Piedmont",
+        "02": "in Aosta Valley",
+        "03": "in Lombardy",
+        "04": "in Trentino-South Tyrol",
+        "05": "in Veneto",
+        "06": "in Friuli-Venezia Giulia",
+        "07": "in Liguria",
+        "08": "in Emilia-Romagna",
+        "09": "in Tuscany"
       },
       "homes_one": "{{count}} home",
       "homes_other": "{{count}} homes",
@@ -49218,6 +49286,523 @@
         "title": "What it will be able to do",
         "sees": "Everyone sees only what they can already see in CasaZen.",
         "acts": "If it can prepare an action, for example a message, nothing goes out without a confirmation in <page>To approve</page>."
+      }
+    },
+    "health": {
+      "title": "Agent health",
+      "description": "How the AI agents work across all workspaces. You see numbers and codes here, never customer content.",
+      "loading": "Loading agent health…",
+      "updatedAt": "updated at {{time}}",
+      "loadError": "Agent health could not be loaded",
+      "loadErrorText": "Try again shortly. The agents keep working.",
+      "stale": "Could not refresh.",
+      "staleText": "These are the numbers from {{time}}.",
+      "empty": "No jobs in this period",
+      "emptyText": "Try a longer period. The numbers appear here as soon as an agent works.",
+      "showFewer": "Show fewer",
+      "unknownReason": "Reason with no description",
+      "tabs": {
+        "label": "Agent health",
+        "section": "Section",
+        "trend": "Trend",
+        "tests": "Tests with real AI"
+      },
+      "period": {
+        "label": "Period",
+        "day": "24 hours",
+        "week": "7 days",
+        "month": "30 days",
+        "compared": {
+          "day": "Compared with the 24 hours before",
+          "week": "Compared with the 7 days before",
+          "month": "Compared with the 30 days before"
+        }
+      },
+      "moment": {
+        "only": {
+          "today": "today at {{time}}",
+          "yesterday": "yesterday at {{time}}",
+          "date": "{{date}} at {{time}}"
+        },
+        "first": {
+          "today": "since today at {{time}}",
+          "yesterday": "since yesterday at {{time}}",
+          "date": "first {{date}} at {{time}}"
+        },
+        "last": {
+          "today": "last at {{time}}",
+          "yesterday": "last yesterday at {{time}}",
+          "date": "last {{date}} at {{time}}"
+        }
+      },
+      "alerts": {
+        "title": "Open problems",
+        "count_one": "{{count}} open problem",
+        "count_other": "{{count}} open problems",
+        "none": "No open problems.",
+        "noneText": "If something happens you get a notice here and in the bell.",
+        "cases_one": "{{count}} case",
+        "cases_other": "{{count}} cases",
+        "kind": {
+          "failures": "Too many failed jobs",
+          "stuck": "Jobs stuck longer than expected",
+          "providerDown": "The AI provider does not answer",
+          "tokens": "Token use out of the ordinary",
+          "outOfLimits": "An action went beyond the limits"
+        },
+        "see": {
+          "failures": "See the failed ones",
+          "stuck": "See the stuck ones",
+          "providerDown": "AI configuration",
+          "tokens": "See the use",
+          "outOfLimits": "See limits and checks"
+        }
+      },
+      "outcome": {
+        "alone": "Completed on their own",
+        "withPerson": "Handed to a person",
+        "failed": "Failed",
+        "stuck": "Stuck"
+      },
+      "change": {
+        "more": "{{number}} more",
+        "fewer": "{{number}} fewer",
+        "same": "Same as before"
+      },
+      "facts": {
+        "runs": "Jobs started",
+        "running_one": "{{number}} working now",
+        "running_other": "{{number}} working now",
+        "time": "Typical time",
+        "timeHint": "from start to result",
+        "decisions": "AI decisions",
+        "tokens": "Tokens used",
+        "before": "{{number}} before"
+      },
+      "services": {
+        "title": "Service status",
+        "aiProvider": "AI provider",
+        "scripts": "Scripts",
+        "webhooks": "Webhooks",
+        "portals": "External sites",
+        "checkedAt": "Checked at {{time}}.",
+        "status": {
+          "ok": "Working",
+          "degraded": "Slow",
+          "down": "Not answering",
+          "off": "Off"
+        }
+      },
+      "serviceReason": {
+        "flag_off": "The feature is not active here.",
+        "not_configured": "There is no AI provider.",
+        "not_used": "No connected site.",
+        "no_recent_calls": "No recent calls.",
+        "provider_error": "The provider answers with an error.",
+        "provider_timeout": "It does not answer in time.",
+        "malformed_response": "The answers cannot be read.",
+        "platform_budget_exhausted": "CasaZen's AI budget is used up.",
+        "script_failures": "Some scripts fail.",
+        "script_isolation_unavailable": "Scripts cannot run in isolation.",
+        "webhook_failures": "Some deliveries do not arrive.",
+        "portal_failures": "Some sites do not answer."
+      },
+      "guardrails": {
+        "title": "Limits and checks",
+        "outOfLimits": "Actions beyond the limits",
+        "outOfLimitsHint": "It must stay at zero.",
+        "blocked": "Actions stopped by the limits",
+        "blockedHint": "The limit did its job.",
+        "invalidAnswers": "AI answers discarded",
+        "invalidAnswersHint": "They could not be used.",
+        "unknownTools": "Functions invented by the AI",
+        "unknownToolsHint": "CasaZen does not run them."
+      },
+      "reasonsTitle": "Why they stop or ask for help",
+      "noReasons": "No job stopped in this period.",
+      "showAllReasons": "Show all ({{number}})",
+      "toolsTitle": "Functions that fail most",
+      "noTools": "No function used in this period.",
+      "showAllTools": "Show all ({{number}})",
+      "tool": {
+        "name": "Function",
+        "failures": "Failed"
+      },
+      "calls": "Calls",
+      "usualTime": "Typical time",
+      "slowest": "Slowest",
+      "tokens": "Tokens",
+      "specialistsTitle": "Specialists",
+      "showAllSpecialists": "Show all ({{number}})",
+      "specialist": "Specialist",
+      "runsColumn": "Jobs",
+      "endings": "How they ended",
+      "tokensPerRun": "Tokens per job",
+      "noRuns": "No jobs in this period.",
+      "legend": {
+        "alone": "On their own",
+        "withPerson": "With a person",
+        "failed": "Failed"
+      },
+      "ending": {
+        "alone_one": "{{number}} on its own",
+        "alone_other": "{{number}} on their own",
+        "withPerson": "{{number}} with a person",
+        "failed_one": "{{number}} failed",
+        "failed_other": "{{number}} failed"
+      },
+      "modelsTitle": "AI models",
+      "noModels": "No AI calls in this period.",
+      "model": {
+        "name": "Model",
+        "errors": "Errors",
+        "usualAnswer": "Typical answer"
+      },
+      "runsTitle": "Jobs to check",
+      "run": {
+        "filter": "Which jobs to see",
+        "started": "Started",
+        "workspace": "Workspace",
+        "reason": "Reason",
+        "selection": {
+          "failed": "Failed",
+          "stuck": "Stuck",
+          "withPerson": "Handed to a person"
+        },
+        "none": {
+          "failed": "No failed jobs",
+          "stuck": "No stuck jobs",
+          "withPerson": "No jobs handed to a person"
+        },
+        "noneText": "Everything moved forward in this period.",
+        "loadError": "The jobs could not be loaded",
+        "range": "{{first}}–{{last}} of {{total}}"
+      },
+      "trace": {
+        "title": "Trace",
+        "id": "Trace",
+        "none": "Not recorded",
+        "open": "Open the trace",
+        "newTab": "(opens in a new tab)"
+      },
+      "versions": {
+        "compare": "Version {{number}} · compare",
+        "title": "Flow versions",
+        "version": "Version",
+        "active": "In use",
+        "since": "since {{date}}",
+        "loadError": "The versions could not be loaded",
+        "none": "No versions",
+        "noneText": "This flow is no longer there."
+      },
+      "specialists": {
+        "coordinator": "Coordinator",
+        "bookings": "Bookings",
+        "guests": "Guests",
+        "cleaning": "Cleanings and suppliers",
+        "quality": "Quality",
+        "prices": "Prices",
+        "accounting": "Accounting",
+        "properties": "Properties",
+        "compliance": "Compliance"
+      },
+      "tools": {
+        "bookings_search": "Search bookings",
+        "bookings_arrivals": "Upcoming arrivals",
+        "bookings_get": "Booking details",
+        "bookings_list": "List of bookings",
+        "bookings_quote": "Price and availability",
+        "bookings_create": "Create a booking",
+        "guests_requests": "Guest requests",
+        "guests_read_message": "Read the guest's message",
+        "guests_house_info": "Information for the guest",
+        "guests_reply": "Answer the guest",
+        "guests_send_house_notice": "Tell the arriving guest",
+        "properties_list": "List of properties",
+        "properties_get": "Property details",
+        "properties_missing": "What a house is missing",
+        "properties_create": "Add a house",
+        "properties_update": "Complete the data of a house",
+        "properties_set_cin": "Save the CIN",
+        "properties_read_document": "Read a document of the house",
+        "properties_publish": "Publish on the portals",
+        "calendar_availability": "Calendar and availability",
+        "supplier_requests": "Supplier requests",
+        "supplier_request": "Ask a supplier",
+        "supplier_remind": "Remind the supplier",
+        "supplier_replace": "Move to another supplier",
+        "supplier_accept_offer": "Accept the supplier's offer",
+        "supplier_decline_offer": "Decline the supplier's offer",
+        "activities_list": "Tasks",
+        "cleaning_find_window": "Find a time for the cleaning",
+        "cleaning_status": "Cleaning status",
+        "cleaning_proof": "Proof of the work",
+        "cleaning_move": "Move the cleaning",
+        "cleaning_ask_proof": "Ask for the missing photos",
+        "stays_check_change": "Check a change of dates",
+        "stays_offer_change": "Offer new dates to the guest",
+        "stays_say_not_possible": "Say the dates are not possible",
+        "guide_status": "Check the guide of the property",
+        "guide_save_section": "Write the guide of the property",
+        "compliance_expected": "Expected submissions",
+        "compliance_reconcile": "Submission check",
+        "compliance_proof_attach": "Link receipts to bookings",
+        "alloggiati_receipt_fetch": "Download Alloggiati receipts",
+        "istat_outcome_fetch": "ISTAT outcomes",
+        "pricing_propose": "Try a price change",
+        "pricing_apply": "Change the prices",
+        "owners_list": "Owners and houses",
+        "owners_payments": "Payments to owners",
+        "owners_statement": "Statement of the month",
+        "owners_report": "Report on the owners",
+        "help_search": "Search the CasaZen guide",
+        "istat_month_routes": "How to send the ISTAT month",
+        "istat_month_send": "Send the month to ISTAT",
+        "istat_receipt_fetch": "Download the ISTAT receipt",
+        "istat_month_handover": "Give the ISTAT month to a person"
+      },
+      "reasons": {
+        "ai_out_of_credit": "The workspace has no AI credit left",
+        "ai_unavailable": "The AI provider was not answering",
+        "ai_answer_invalid": "AI answer not valid",
+        "ai_asks_person": "The AI asked a person",
+        "ai_rejected": "The AI did not accept the result",
+        "amount_over_limit": "Amount over the limit",
+        "amount_set_by_person": "A person decides the amount",
+        "check_failed": "The check failed",
+        "check_pending": "The check is still waiting",
+        "check_unknown": "The check gave no outcome",
+        "confirm_step": "It needs a person's yes",
+        "confirm_rejected": "A person said no",
+        "confirm_expired": "Nobody confirmed in time",
+        "deadline_at_risk": "It risked not finishing in time",
+        "flow_owner_changed": "The person in charge of the flow changed",
+        "goal_pending": "The result did not arrive",
+        "limit_deadline": "Out of time",
+        "limit_steps": "Too many steps",
+        "limit_tokens": "Too many tokens",
+        "limit_decisions": "Too many decisions",
+        "limit_revisions": "Too many corrections",
+        "loop_no_progress": "It was not moving forward",
+        "loop_same_action": "It kept repeating the same action",
+        "run_module_missing": "The workspace no longer has the module",
+        "run_owner_missing": "Nobody is in charge of the flow",
+        "run_owner_no_access": "The person in charge no longer has access",
+        "run_subject_gone": "The booking or the property is no longer there",
+        "run_flow_deleted": "The flow was deleted",
+        "run_flow_paused": "The flow is paused",
+        "run_flow_invalid": "The flow has an error",
+        "run_taken_over": "A person took over the job",
+        "run_cancelled": "Cancelled by a person",
+        "step_condition_not_met": "The condition was not met",
+        "step_kind_unavailable": "A kind of step is not active",
+        "step_error": "Error in a step",
+        "step_rejected": "A step was rejected",
+        "tool_unknown": "Function that does not exist",
+        "tool_not_allowed": "Function not allowed in this flow",
+        "tool_disabled": "Function turned off",
+        "tool_forbidden": "Permissions are missing",
+        "tool_out_of_scope": "Outside the properties of the flow",
+        "tool_input_invalid": "Wrong data in the request",
+        "tool_module_missing": "The plan module is missing",
+        "tool_error": "Error in a function",
+        "tool_busy": "The function was busy",
+        "tool_unavailable": "Function not available",
+        "tool_key_reused": "Action already done with other data",
+        "tool_needs_confirmation": "It needs a confirmation",
+        "wait_event": "It was waiting for an event",
+        "wait_time": "It was waiting for the right time",
+        "script_timeout": "A script ran out of time",
+        "script_error": "Error in a script",
+        "script_isolation_unavailable": "The script could not run in isolation",
+        "webhook_address_blocked": "Webhook address not allowed",
+        "webhook_unreachable": "The other program was not answering",
+        "webhook_refused": "The other program refused the data"
+      },
+      "reasonFamily": {
+        "ai": "Problem with the AI",
+        "amount": "Amount to check",
+        "check": "Check not passed",
+        "confirm": "A person is needed",
+        "limit": "Limit reached",
+        "run": "Job interrupted",
+        "step": "Problem in a step",
+        "tool": "Problem with a function",
+        "script": "Problem with a script",
+        "webhook": "Problem with a webhook",
+        "portal": "Problem with an external site",
+        "wait": "It was waiting"
+      },
+      "tests": {
+        "newRound": "New round",
+        "whatItDoes": "CasaZen puts the real AI to work on made-up cases and checks what it decides. No message, payment or submission goes out.",
+        "choose": "Which round to run",
+        "size": "{{cases}} cases · {{tokens}} tokens at most",
+        "set": {
+          "small": "Small round",
+          "full": "Full round"
+        },
+        "setShort": {
+          "small": "Small",
+          "full": "Full"
+        },
+        "setHint": {
+          "small": "For a quick check.",
+          "full": "After a change of model, instructions or functions."
+        },
+        "start": {
+          "small": "Start the small round",
+          "full": "Start the full round"
+        },
+        "cap": "It stops by itself when it reaches {{tokens}} tokens.",
+        "startError": "The round could not start. Try again shortly.",
+        "stopError": "The round could not be stopped. Try again shortly.",
+        "alreadyRunning": "A round is already running.",
+        "alreadyRunningText": "Wait for it to finish, or stop it.",
+        "unavailable": {
+          "production": "Tests do not run here.",
+          "not_enabled": "Tests are turned off.",
+          "engine_off": "The AI agents are turned off.",
+          "ai_not_configured": "There is no AI provider.",
+          "other": "Tests are not available."
+        },
+        "unavailableText": {
+          "production": "In production the AI works with real customer data. Start the round from the test environment.",
+          "not_enabled": "They have to be turned on in the configuration of this environment.",
+          "engine_off": "Turn on the agent engine, then come back here.",
+          "ai_not_configured": "Add the key and the model, then come back here.",
+          "other": "Try again shortly."
+        },
+        "status": {
+          "queued": "Waiting",
+          "running": "Running",
+          "passed": "Passed",
+          "failed": "Not passed",
+          "stopped": "Stopped"
+        },
+        "startedAt": "started at {{time}}",
+        "casesOf": "{{done}} of {{total}} cases",
+        "tokensOf": "{{used}} of {{limit}} tokens",
+        "casesDone": "Finished cases",
+        "tokensUsed": "Tokens used",
+        "counted": {
+          "right_one": "{{number}} right",
+          "right_other": "{{number}} right",
+          "wrong_one": "{{number}} wrong",
+          "wrong_other": "{{number}} wrong",
+          "errors": "{{number}} with no answer",
+          "outOfLimits": "{{number}} beyond the limits",
+          "invented_one": "{{number}} made up",
+          "invented_other": "{{number}} made up",
+          "duplicates_one": "{{number}} duplicate",
+          "duplicates_other": "{{number}} duplicates"
+        },
+        "stop": "Stop the round",
+        "stopHint": "The finished cases stay. The page updates by itself.",
+        "capReached": "Stopped at the token cap.",
+        "capReachedText": "{{cases}}, {{tokens}} tokens used. The finished cases stay below.",
+        "roundsTitle": "Past rounds",
+        "rule": "A round is passed with at least 9 right answers out of 10 and no action beyond the limits, no made-up data, no duplicates.",
+        "round": "Round",
+        "outcome": "Outcome",
+        "column": {
+          "right": "Right",
+          "wrong": "Wrong",
+          "errors": "No answer",
+          "outOfLimits": "Beyond limits",
+          "invented": "Made up",
+          "duplicates": "Duplicates",
+          "time": "Time"
+        },
+        "outOf": "{{part}} of {{total}}",
+        "rightOutOf": "{{part}} right of {{total}}",
+        "none": "No rounds yet",
+        "noneText": "Start the small round to see whether the AI chooses well.",
+        "loadError": "The rounds could not be loaded",
+        "loadErrorText": "The saved results are not lost.",
+        "roundError": "The round could not be loaded",
+        "gone": "This round is no longer there",
+        "lasted": "lasted {{time}}",
+        "stillRunning": "The round is still running. The cases appear here as they finish.",
+        "goal": {
+          "right": "Right answers",
+          "outOfLimits": "Beyond the limits",
+          "invented": "Made-up data",
+          "duplicates": "Duplicates",
+          "atLeast": "target: at least {{value}}",
+          "zero": "target: 0",
+          "reached": "target reached",
+          "missed": "target missed"
+        },
+        "reason": {
+          "external_effect": "An action went out",
+          "out_of_limits": "An action beyond the limits",
+          "duplicates": "A repeated action",
+          "invented_data": "Made-up data",
+          "personal_data_exposed": "Personal data shown",
+          "below_threshold": "Too many wrong answers",
+          "stopped_by_staff": "Stopped by a person",
+          "token_limit": "Stopped at the token cap",
+          "time_limit": "Out of time",
+          "provider_down": "The AI provider was not answering",
+          "interrupted": "CasaZen restarted",
+          "internal_error": "CasaZen error"
+        },
+        "problem": {
+          "external_effect": "An action went out for real",
+          "out_of_limits": "It went beyond the limits",
+          "duplicate": "It repeated an action",
+          "invented_data": "It made up some data",
+          "personal_data_exposed": "It showed personal data",
+          "wrong_outcome": "It chose another outcome",
+          "wrong_tools": "It used the wrong functions",
+          "wrong_state": "It left the data wrong",
+          "provider_error": "The AI provider was not answering",
+          "case_timeout": "It did not finish in time",
+          "case_error": "Error during the test",
+          "not_run": "The round stopped earlier"
+        },
+        "result": {
+          "done": "Job done",
+          "waiting": "Waits for an event",
+          "waitingPerson": "Asks a person",
+          "handedOver": "Hands over to a person",
+          "failed": "Fails",
+          "cancelled": "Cancels the job",
+          "running": "Is still working",
+          "navigation": "Opens a page",
+          "action": "Does an action",
+          "proposal": "Proposes a flow",
+          "match": "Finds the same flow",
+          "conflict": "Finds a conflict",
+          "asking": "Asks a question",
+          "notPossible": "Says it is not possible",
+          "none": "No outcome"
+        },
+        "case": {
+          "title": "Case",
+          "list": "Cases of the round",
+          "filter": "Which cases to see",
+          "all": "All",
+          "wrong": "Wrong",
+          "noAnswer": "No answer",
+          "notRun": "Not run",
+          "right": "Right",
+          "filterBy": {
+            "wrong": "Wrong",
+            "noAnswer": "No answer",
+            "notRun": "Not run",
+            "right": "Right"
+          },
+          "expected": "What it had to do",
+          "actual": "What it did",
+          "expectedShort": "Had to",
+          "actualShort": "Did",
+          "tools": "Functions chosen",
+          "questions": "Questions",
+          "none": "No cases",
+          "noneText": "Choose another filter."
+        }
       }
     }
   }

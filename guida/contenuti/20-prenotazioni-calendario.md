@@ -6,10 +6,10 @@ ordine: 20
 riassunto: Come lavorare una prenotazione dall'arrivo della richiesta alla partenza dell'ospite: elenco, calendario, nuova prenotazione a mano, richieste da accettare, modifiche, annullamenti, chiusura del soggiorno e passaggi che CasaZen fa da solo.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Prenotazioni · Affitti brevi › Calendario
-parole_chiave: [prenotazione, prenotazioni, calendario, richiesta di prenotazione, paga in struttura, accettare, rifiutare, annullare, annullamento, cancellare prenotazione, rimborso, blocco date, bloccare date, iCal, Airbnb, Booking.com, no-show, arrivo, partenza, check-out, channel manager, soggiorno, nuova prenotazione, doppia prenotazione]
+parole_chiave: [prenotazione, prenotazioni, calendario, richiesta di prenotazione, paga in struttura, accettare, rifiutare, annullare, annullamento, cancellare prenotazione, rimborso, blocco date, bloccare date, iCal, Airbnb, Booking.com, no-show, arrivo, partenza, check-out, channel manager, soggiorno, nuova prenotazione, doppia prenotazione, esportare le prenotazioni, CSV]
 copre: [/app/short-rent/bookings, /app/short-rent/bookings/create, /app/short-rent/bookings/calendar, /app/short-rent/bookings/flow, /app/short-rent/bookings/:id, /app/short-rent/bookings/:id/edit, /book/:orgSlug/requests/:bookingId/confirm]
 stato: disponibile
-fonte_codice: [frontend/src/features/bookings/bookings-page.tsx, frontend/src/features/bookings/bookings-list.tsx, frontend/src/features/bookings/booking-create-page.tsx, frontend/src/features/bookings/booking-detail-page.tsx, frontend/src/features/bookings/booking-edit-page.tsx, frontend/src/features/bookings/calendar-page.tsx, frontend/src/features/bookings/booking-flow-page.tsx, backend/Casazen.Web/Controllers/BookingController.cs, backend/Casazen.Web/Controllers/BookingLifecycleController.cs, backend/Casazen.Web/Controllers/BookingApprovalController.cs, backend/Casazen.Web/Controllers/BookingCancellationController.cs, backend/Casazen.Core/Services/OnSiteRequests.cs, backend/Casazen.Core/Services/IBookingFlowSettingsService.cs, backend/Casazen.Infrastructure/Services/OnSiteRequestNotifier.cs, backend/Casazen.Infrastructure/Services/StayLifecycleService.cs, backend/Casazen.Core/Regulatory/CheckInReadinessRules.cs]
+fonte_codice: [frontend/src/features/bookings/bookings-page.tsx, frontend/src/features/bookings/bookings-list.tsx, frontend/src/features/bookings/use-bookings-export.tsx, frontend/src/features/bookings/booking-create-page.tsx, frontend/src/features/bookings/booking-detail-page.tsx, frontend/src/features/bookings/booking-edit-page.tsx, frontend/src/features/bookings/calendar-page.tsx, frontend/src/features/bookings/booking-flow-page.tsx, backend/Casazen.Web/Controllers/BookingController.cs, backend/Casazen.Web/Controllers/BookingLifecycleController.cs, backend/Casazen.Web/Controllers/BookingApprovalController.cs, backend/Casazen.Web/Controllers/BookingCancellationController.cs, backend/Casazen.Core/Services/OnSiteRequests.cs, backend/Casazen.Core/Services/IBookingFlowSettingsService.cs, backend/Casazen.Infrastructure/Services/OnSiteRequestNotifier.cs, backend/Casazen.Infrastructure/Services/StayLifecycleService.cs, backend/Casazen.Core/Regulatory/CheckInReadinessRules.cs]
 ---
 
 ## In breve
@@ -143,7 +143,15 @@ Se l’ospite non arriva, apri **Check-in online › Apri il check-in guidato** 
 5. Sempre in «Filtri» trovi le viste per ciò che cerchi spesso: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
 
-Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+
+### Esportare le prenotazioni in CSV
+1. In **Prenotazioni** scegli lo stato, la ricerca e i filtri che ti servono.
+2. Premi «Filtri» e scegli le colonne che vuoi nel file.
+3. Sempre in «Filtri», premi l'esportazione. Il pulsante dice quante righe avrà il file.
+
+**Risultato:** il file CSV è tra i download. Con «Agenti AI» attivo ([[routine-ai-crm#agenti-ai]]) contiene tutte le prenotazioni trovate; altrimenti «Esporta questa pagina» salva solo le righe che vedi. Per poche prenotazioni selezionale e premi «Esporta la selezione».
+**Se qualcosa non va:** «Le prenotazioni sono troppe per un solo file» vuol dire che sono 10.000 o più. Scegli un periodo più corto o un solo immobile, poi riprova.
 
 ### Usare le etichette
 Le etichette servono a raggruppare le prenotazioni a modo tuo, per esempio «Ospite abituale». Compaiono quando la funzione è attiva per la tua organizzazione.
@@ -375,7 +383,7 @@ Nell'elenco usa il filtro «Check-in online» (per esempio «Documenti ricevuti�
 Solo dove il portale lo permette, tramite il tuo channel manager («Chiedi l'annullamento»). Altrimenti la cancella l'ospite sul portale.
 
 ### Posso importare le prenotazioni da un file Excel?
-No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
+No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare: vedi «Esportare le prenotazioni in CSV».
 
 ## Glossario
 - **Canale**: da dove arriva la prenotazione (il tuo sito, un portale, tu).

@@ -171,6 +171,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/admin/cin',
       '/app/admin/jobs',
     ]);
+    expect(paths(getPrimaryNavEntries('admin', allowAll, { agentObservability: true })).slice(-2)).toEqual(['/app/admin/jobs', '/app/admin/agents']);
     expect(getContextNav('admin', allowAll, staffFlags).sections.map((section) => section.group)).toEqual(['platform', 'support', 'content', 'system']);
     expect(paths(getSecondaryNavEntries('admin', allowAll, staffFlags))).toEqual([]);
   });

@@ -10,6 +10,7 @@ import { COMPLIANCE_ARCHIVE_KEY } from '@/queries/compliance-archive';
 import { COMPLIANCE_HEALTH_KEY } from '@/queries/compliance-health';
 import { GUEST_REGISTER_KEY } from '@/queries/guestRegister';
 import { ADMIN_ASSIST_KEY } from '@/queries/use-admin-onboarding-assist';
+import { refreshAgentHealth } from '@/queries/use-agent-health';
 import { ALLOGGIATI_KEY } from '@/queries/use-alloggiati';
 import { BOOKING_THREAD_QUERY, HOST_THREADS_QUERY, UNREAD_MESSAGES_QUERY } from '@/queries/use-booking-messages';
 import { BOOKINGS_KEY } from '@/queries/use-bookings';
@@ -33,7 +34,7 @@ import { TOURIST_TAX_SUMMARY_KEY } from '@/queries/use-tourist-tax-summary';
 import { VERIFICATION_KEY } from '@/queries/verification';
 import { ACCOUNTANT_PACKAGE_KEY } from '@/queries/use-accountant-package';
 import type { PendingAlert } from '@/types/alert';
-import { isGuestExtraType } from './notification-model';
+import { STAFF_AGENTS_ALERT, isGuestExtraType } from './notification-model';
 import {
   createRealtimeClient,
   createSignalrFactory,
@@ -289,7 +290,8 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
     !isSwissType(change.type) &&
     !isDomainType(change.type) &&
     !isOwnerCloseType(change.type) &&
-    !isGuestExtraType(change.type);
+    !isGuestExtraType(change.type) &&
+    change.type !== STAFF_AGENTS_ALERT;
   if (change.entityId && entityIsBooking) {
     void queryClient.invalidateQueries({ queryKey: [BOOKING_THREAD_QUERY, change.entityId] });
   } else if (!change.entityId) {
@@ -313,6 +315,7 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
   if (isSwissType(change.type)) refreshSwissNotification(queryClient, change.entityId);
   if (isDomainType(change.type)) refreshOrgDomain(queryClient);
   if (isGuestExtraType(change.type)) refreshGuestExtraRequests(queryClient);
+  if (change.type === STAFF_AGENTS_ALERT) void refreshAgentHealth(queryClient);
 }
 
 export function refreshAfterGap(queryClient: QueryClient): void {

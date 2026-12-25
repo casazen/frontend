@@ -1,6 +1,7 @@
 import { useBookingFlowSettings } from './use-booking-flow-settings';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState } from 'react';
+import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { verificationPath } from '@/lib/arrival-routes';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, Bed, BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, ExternalLink, File, FileDown, Globe, HandCoins, History, Link2, Phone, MessageSquare, Pencil, Smartphone, Users, Wallet, XCircle } from 'lucide-react';
@@ -139,7 +140,8 @@ export function BookingDetailPage() {
   const unreadMessages = useBookingThread(id!, hasMessages).data?.unreadCount ?? 0;
   // With the workspace the scheduled messages sit next to the conversation; without a Messages tab they stay in Dettagli.
   const scheduledBeside = workspace && hasMessages && flags.scheduledMessages;
-  const hasPortal = !noShow && flags.guestPortal && hasPermission('short-rent', 'booking.write')
+  // The tour only reads, but the offer to a guest can be tried there: the demo answers it in the page.
+  const hasPortal = !noShow && flags.guestPortal && (hasPermission('short-rent', 'booking.write') || isGuidedDemo())
     && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
   const canDecideExtras = flags.guestExtraRequestInbox && hasPermission('short-rent', 'booking.write');
   const extraRequests = useGuestExtraRequests('todo', { bookingId: id, enabled: canDecideExtras && !noShow });

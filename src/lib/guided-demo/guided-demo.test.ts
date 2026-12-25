@@ -1,13 +1,15 @@
 import { AxiosHeaders } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as demoConfig from '@/config/demo.config';
-import type { Routine } from '@/types';
+import type { Booking, PagedResult, Routine } from '@/types';
 import type { AgentFlowDetail, AgentFlowSummary, AgentOverview, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentWebhookTarget } from '@/types/agents.types';
+import type { HostStayChangeState } from '@/types/stay-change.types';
 import { invitationDestination } from '../host-invite-path';
 import { guidedDemoAdapter, readGuidedFixture } from './adapter';
 import { ASSISTED_ID } from './agents-data';
 import { forgetDemoAgents } from './agents-server';
-import { sampleBooking, sampleFlat, sampleLease, sampleVilla } from './scenario';
+import { SAMPLE_BOOKING_ID, sampleBooking, sampleFlat, sampleLease, sampleVilla } from './scenario';
+import { ACCEPTED_BOOKING_ID, directBookings, forgetDemoOffer, OFFER_BOOKING_ID } from './stay-offer-data';
 
 const day = '2028-02-29';
 
@@ -51,6 +53,65 @@ describe('guided tour reads', () => {
     ]);
     await expect(guidedDemoAdapter({ url: `${path}/TEST-B/resume`, method: 'post', headers }))
       .rejects.toMatchObject({ response: { status: 405 } });
+  });
+
+  it('shows the health of the agents to demo administrators, with every write blocked', async () => {
+    const headers = new AxiosHeaders();
+    expect(readGuidedFixture('/public/features', 'admin', day)).toEqual({ agentObservability: true });
+    expect(readGuidedFixture('/admin/agents/health', 'short-stay', day)).toBeUndefined();
+    expect(readGuidedFixture('/admin/agents/health', 'admin', day, { period: 'month' })).toMatchObject({ period: 'month', totals: { runs: 482 } });
+    expect(readGuidedFixture('/admin/agents/evaluations', 'admin', day)).toMatchObject({ allowed: false, reasonCode: 'not_enabled' });
+    expect(readGuidedFixture('/admin/agents/evaluations/missing', 'admin', day)).toBeUndefined();
+    await expect(guidedDemoAdapter({ url: '/admin/agents/evaluations', method: 'post', headers })).rejects.toMatchObject({ response: { status: 405 } });
+  });
+});
+
+describe('the offer to a guest in the guided tour', () => {
+  const headers = new AxiosHeaders();
+  const send = async <TData>(method: string, url: string, params?: Record<string, string>): Promise<TData> => (await guidedDemoAdapter({ method, url, headers, params })).data as TData;
+  const offers = `/bookings/${OFFER_BOOKING_ID}/guest-stay-change`;
+
+  beforeEach(() => {
+    vi.spyOn(demoConfig, 'getDemoProfileKey').mockReturnValue('short-stay');
+    forgetDemoOffer();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is about a direct booking that has not started, with a price that follows its nights', () => {
+    const [booking, accepted] = directBookings(day);
+    expect(booking).toMatchObject({ id: OFFER_BOOKING_ID, source: 'Direct', status: 'Confirmed', checkInDate: '2028-03-05', checkOutDate: '2028-03-08', totalPrice: 540 });
+    expect(booking.guest).toMatchObject({ lastName: '(TEST)', email: 'greta@example.com' });
+    expect(readGuidedFixture(`/bookings/${booking.id}`, 'short-stay', day)).toEqual(booking);
+    expect(readGuidedFixture('/bookings', 'short-stay', day)).toEqual([sampleBooking(day), booking, accepted]);
+  });
+
+  it('waits for at most a day, and stays withdrawn after the host takes it back', async () => {
+    const { offer, pending, lastOffer } = await send<HostStayChangeState>('get', offers);
+    expect([pending, lastOffer]).toEqual([null, null]);
+    expect(offer).toMatchObject({ previousTotal: 540, newTotal: 720 });
+    const hours = (Date.parse(offer!.expiresAt) - Date.now()) / 3_600_000;
+    expect(hours).toBeGreaterThan(0);
+    expect(hours).toBeLessThanOrEqual(24);
+
+    await send('post', `${offers}/offer/${offer!.id}/withdraw`);
+    expect(await send('get', offers)).toMatchObject({ pending: null, offer: null, lastOffer: { id: offer!.id, status: 'withdrawn', total: 720 } });
+    expect(await send('get', `/bookings/${SAMPLE_BOOKING_ID}/guest-stay-change`)).toEqual({ pending: null, offer: null, lastOffer: null });
+    await expect(send('post', `${offers}/offer/another/withdraw`)).rejects.toMatchObject({ response: { status: 405 } });
+  });
+
+  it('tells the host of the guest who accepted, and opens the booking already changed', async () => {
+    const { items } = await send<{ items: { type: string; entityId: string }[] }>('get', '/me/notifications');
+    expect(items[0]).toMatchObject({ type: 'guest-stay-offer-accepted', entityId: ACCEPTED_BOOKING_ID });
+    const { checkInDate: checkIn, checkOutDate: checkOut, totalPrice: total } = await send<Booking>('get', `/bookings/${ACCEPTED_BOOKING_ID}`);
+    expect(await send('get', `/bookings/${ACCEPTED_BOOKING_ID}/guest-stay-change`)).toMatchObject({ offer: null, lastOffer: { status: 'accepted', checkIn, checkOut, total } });
+  });
+
+  it('comes with a file of the bookings of the list, with the columns asked for', async () => {
+    const { items } = await send<PagedResult<Booking>>('get', '/bookings/search');
+    const lines = async (params?: Record<string, string>) => new TextDecoder().decode(new Uint8Array(await (await send<Blob>('get', '/bookings/export', params)).arrayBuffer())).trim().split('\r\n');
+    expect(await lines({ columns: 'email,code' })).toEqual(['Email dell’ospite;Codice', ...items.map(({ bookingCode, guest }) => `${guest.email};${bookingCode}`)]);
+    expect(await lines({ columns: 'dates,checkIn' })).toEqual(['Arrivo;Partenza;Notti', ...items.map(() => expect.stringMatching(/^\d{4}-\d{2}-\d{2};\d{4}-\d{2}-\d{2};\d$/))]);
+    expect((await lines())[0].split(';')).toHaveLength(14);
   });
 });
 
@@ -173,8 +234,8 @@ it('links the open task, notification and history to the same arrival', () => {
   const read = (path: string) => readGuidedFixture(path, 'short-stay', day);
   expect(read('/me/activities')).toMatchObject([{ entityId: booking.id, activityType: 'CheckInPending' }]);
   expect(read('/me/activities/count')).toEqual({ count: 1 });
-  expect(read('/me/notifications')).toMatchObject({ items: [{ entityId: booking.id, readAt: null }] });
-  expect(read('/me/notifications/unread-count')).toEqual({ count: 1 });
+  expect(read('/me/notifications')).toMatchObject({ items: [{ entityId: ACCEPTED_BOOKING_ID, readAt: null }, { entityId: booking.id, readAt: null }] });
+  expect(read('/me/notifications/unread-count')).toEqual({ count: 2 });
   expect(read(`/bookings/${booking.id}/timeline`)).toMatchObject({ bookingId: booking.id,
     events: expect.arrayContaining([expect.objectContaining({ kind: 'CheckInLinkSent', state: 'Current' })]) });
 });

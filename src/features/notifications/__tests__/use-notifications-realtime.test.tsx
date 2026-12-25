@@ -9,6 +9,7 @@ import { INTERNAL_ACTIVITIES_KEY } from '@/lib/query-client';
 import { COMPLIANCE_ARCHIVE_KEY } from '@/queries/compliance-archive';
 import { COMPLIANCE_HEALTH_KEY } from '@/queries/compliance-health';
 import { ACCOUNTANT_PACKAGE_KEY } from '@/queries/use-accountant-package';
+import { AGENT_HEALTH_KEY } from '@/queries/use-agent-health';
 import { ADMIN_ASSIST_KEY } from '@/queries/use-admin-onboarding-assist';
 import { ALLOGGIATI_KEY } from '@/queries/use-alloggiati';
 import { ASSIST_REQUESTS_KEY } from '@/queries/use-onboarding-assist';
@@ -212,6 +213,17 @@ describe('useNotificationsRealtime', () => {
     expect(keys).toContainEqual([GUEST_EXTRA_REQUESTS_KEY]);
     expect(keys).toContainEqual([BOOKING_EXTRAS_KEY]);
     expect(keys).not.toContainEqual([BOOKINGS_KEY, 'req-1']);
+  });
+
+  it('reads the health of the agents again on an alarm, and not a booking with the id of the alarm', () => {
+    const { queryClient } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+
+    applyNotificationsChange(queryClient, { unreadCount: 1, type: 'staff-agents-alert', entityId: 'alarm-1' });
+
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([AGENT_HEALTH_KEY]);
+    expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY, 'alarm-1']);
   });
 
   it('useNotificationsRealtime_ReconnectAfterAGap_ReadsEverythingAgain', () => {

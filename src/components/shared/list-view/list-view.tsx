@@ -60,6 +60,8 @@ export interface ListViewProps<Row> {
   className?: string;
   /** What the page has to say about the whole list, between the filters and the rows. */
   notice?: ReactNode;
+  /** A file with every row found, written by the server: it takes the place of the one with the rows on the screen. */
+  exportAll?: () => void;
 }
 
 const LOW_ROWS = '[&_:is(th,td)]:px-3 [&_tbody_:is(th,td)]:py-2.5 [&_thead_th]:h-[38px] [&_thead_th]:py-0 [&_thead_th]:tracking-normal';
@@ -112,6 +114,7 @@ export function ListView<Row>({
   testId,
   className,
   notice,
+  exportAll,
 }: ListViewProps<Row>) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -257,9 +260,11 @@ export function ListView<Row>({
   const exportLabel =
     list.csv === false || shown.length === 0
       ? null
-      : mode === 'server' && total > shown.length
-        ? t('listView.export.menuPage', { count: shown.length })
-        : t('listView.export.menu', { count: shown.length });
+      : exportAll
+        ? t('listView.export.menu', { count: total })
+        : mode === 'server' && total > shown.length
+          ? t('listView.export.menuPage', { count: shown.length })
+          : t('listView.export.menu', { count: shown.length });
 
   const moveCard = async (row: Row, to: string) => {
     const board = list.board;
@@ -440,7 +445,7 @@ export function ListView<Row>({
           mode={mode}
           savedViews={savedViews}
           exportLabel={exportLabel}
-          onExport={() => exportRows(shown)}
+          onExport={exportAll ?? (() => exportRows(shown))}
           hasBulk={hasBulk && !list.cardsSelectable}
           selectMode={selectMode}
           onToggleSelectMode={toggleSelectMode}

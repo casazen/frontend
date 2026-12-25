@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type R
 import { useMutation, useQuery, useQueryClient, type UseMutationResult } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
-  BookOpen, CalendarClock, Check, ChevronRight, Clock, Compass, Copy, CreditCard, FileText, Gift, House, IdCard, Images,
+  BookOpen, CalendarClock, CalendarDays, Check, ChevronRight, Clock, Compass, Copy, CreditCard, FileText, Gift, House, IdCard, Images,
   KeyRound, Landmark, Lock, MapPin, MessageCircle, Phone, Plus, ShoppingCart, Star, UsersRound, Wifi, X,
 } from 'lucide-react';
 import { ApiClient } from '@/api/client';
@@ -14,6 +14,7 @@ import { boughtServices, type ExtraOrderView } from './stay-extras-model';
 import { useGuestSupplierCatalog } from './use-guest-supplier-catalog';
 import type { HouseGuide } from './house-guide-fields';
 import { languageNames, type RedesignText } from './stay-redesign-copy';
+import { offerDeadline, useGuestStayChange } from './use-guest-stay-change';
 import './stay-redesign.css';
 
 type Tone = 'orange' | 'amber' | 'blue' | 'green';
@@ -150,7 +151,7 @@ interface Balance { amount: number; total: number; currency: string; canPay: boo
 
 const dayOf = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00Z`);
 
-export function StayHome({ say, language, path, stay, brand, welcome, photos, phase, daysToArrival, checkInCompleted, identityRequested = false, payTax, extraToPay, supplierServices = false, href, photosDialog, onPhotos }: {
+export function StayHome({ say, language, path, stay, brand, welcome, photos, phase, daysToArrival, checkInCompleted, identityRequested = false, payTax, extraToPay, supplierServices = false, offersToCome = false, href, photosDialog, onPhotos }: {
   say: RedesignText;
   language: Language;
   path: string;
@@ -165,6 +166,7 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   payTax: boolean;
   extraToPay?: string;
   supplierServices?: boolean;
+  offersToCome?: boolean;
   href: StayHref;
   photosDialog: ReactNode;
   onPhotos: () => void;
@@ -174,6 +176,7 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
   const extras = useGuestHostExtras(path, language, !cancelled, true);
   const { flags } = useFeatureFlags();
   const supplier = useGuestSupplierCatalog(`${path}/supplier-orders`, supplierServices && !cancelled);
+  const offer = useGuestStayChange(path, offersToCome).data?.offer;
   const bought = cancelled ? [] : boughtServices(extras.data?.orders ?? [], supplier.data?.orders ?? []);
   const cart = flags.guestExtrasCart ? (extras.data?.orders ?? []).filter((item) => item.inCart && item.status === 'ReadyToPay') : [];
   const balance = useQuery({
@@ -211,6 +214,12 @@ export function StayHome({ say, language, path, stay, brand, welcome, photos, ph
 
   const todo: Task[] = [];
   const done: string[] = [];
+  if (offer) {
+    todo.push({
+      key: 'offer', tone: 'orange', icon: CalendarDays, title: say('offerTask'), hint: say('offerTaskHint', { date: offerDeadline(language, offer.expiresAt) }),
+      action: { href: href('details'), label: say('offerTaskAction'), short: say('offerTaskAction'), primary: true },
+    });
+  }
   if (!cancelled && phase !== 'after' && identityRequested) {
     todo.push({
       key: 'identity', tone: 'orange', icon: IdCard, title: say('identityTitle'), hint: say('identityHint'),
