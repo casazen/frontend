@@ -75,6 +75,7 @@ for (const width of [1440, 390]) {
       await page.goto(`${PORTAL}?lang=it`);
       const way = redesign ? page.getByTestId('guest-checklist-offer').getByRole('link') : page.getByTestId('stay-offer-link');
       await expect(way).toBeVisible();
+      await untilStill(page);
       await expectNothingSticksOut(page, 'home');
       await expectNoAxeViolations(page, { include: 'main' });
       await shot(page, `casa-${look}`, width);
@@ -139,6 +140,7 @@ for (const width of [1440, 390]) {
     await page.goto(`/app/short-rent/bookings/${OFFER_BOOKING}?tab=portal&${TOUR}`);
     const card = page.getByTestId('booking-stay-offer');
     await expect(card).toContainText('Aspetta l’ospite');
+    await page.getByTestId('agent-nudge-notice').getByRole('button', { name: 'Ho capito' }).click();
     await expectNothingSticksOut(page, 'offer of the host');
     await expectNoAxeViolations(page, { include: 'main' });
     await shot(page, 'host', width);
