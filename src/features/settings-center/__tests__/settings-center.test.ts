@@ -17,7 +17,7 @@ const context = (contextKey: ContextBootstrapDto['contextKey'], roleKey: string)
 
 const owner = [context('short-rent', 'property_owner'), context('account', 'org_owner'), context('long-rent', 'long_term_landlord')];
 const staff = [context('short-rent', 'property_staff')];
-const allAddons = ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'revenue', 'crm'];
+const allAddons = ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'pricing', 'revenue', 'crm'];
 
 function center(contexts: ContextBootstrapDto[], addons: string[] = allAddons, flags: Record<string, boolean> = { unifiedNavigation: true, stayJourney: true, agencyTier: true, ownerSettlementRules: true }) {
   return buildSettingsCenter(i18n.t.bind(i18n), {

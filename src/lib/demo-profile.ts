@@ -50,7 +50,7 @@ export function buildDemoProfile(persona: ExtendedDemoProfile): UserDetail {
     previousOfferEligible: persona === 'onboarding',
     workspaceSubscriptionActive: org === DEMO_HOST_ORG,
     commercialEnabledAddons: org === DEMO_HOST_ORG
-      ? ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'sdi', 'revenue', 'crm']
+      ? ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'sdi', 'pricing', 'revenue', 'crm']
       : [],
     orgId: org?.id ?? null,
     org,

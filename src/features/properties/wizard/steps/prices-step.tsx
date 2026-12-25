@@ -45,7 +45,7 @@ function TouristTaxNote({ propertyId, city }: { propertyId: string; city: string
 }
 
 export function PricesStep({ form, propertyId }: PricesStepProps) {
-  const revenue = useCommercialModule('revenue');
+  const pricing = useCommercialModule('pricing');
   const { t } = useTranslation();
   const { register, formState } = form;
   const property = useProperty(propertyId);
@@ -54,7 +54,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
 
   return (
     <>
-      {aiAccess !== false && revenue && <AiPriceCard form={form} propertyId={propertyId} currency={currency} />}
+      {aiAccess !== false && pricing && <AiPriceCard form={form} propertyId={propertyId} currency={currency} />}
 
       <div className="@container">
         <div className="grid min-w-0 grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,3fr)_minmax(19rem,2fr)] @3xl:items-start">
@@ -87,7 +87,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
               )}
             />
 
-            {revenue && <StayDiscountsEditor form={form} />}
+            {pricing && <StayDiscountsEditor form={form} />}
 
             {flags.staySupplements ? <StaySupplementsEditor form={form} currency={currency} /> : null}
 
@@ -98,7 +98,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
               {t('propertyWizard.prices.calendar')}
             </p>
           </div>
-          <StayPreview form={form} currency={currency} property={property.data} supplements={flags.staySupplements} discounts={revenue} />
+          <StayPreview form={form} currency={currency} property={property.data} supplements={flags.staySupplements} discounts={pricing} />
         </div>
       </div>
     </>

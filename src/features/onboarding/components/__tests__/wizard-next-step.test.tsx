@@ -83,10 +83,16 @@ describe('WizardNextStep, the next step at the end of a wizard (UX-10, AC-NF10-2
       expect(screen.getAllByTestId('wizard-next-step')).toHaveLength(1);
     });
 
-    it('continues to compliance when the workspace has no revenue add-on', async () => {
+    it('continues to compliance when the workspace does not have the prices', async () => {
       renderSuggestion('listings', ['channels', 'compliance']);
       const link = await screen.findByTestId('wizard-next-step-continue');
       expect(link).toHaveAttribute('href', '/app/short-rent/onboarding/parts/compliance');
+    });
+
+    it('continues to the prices on the Base plan, without the revenue module', async () => {
+      renderSuggestion('listings', ['channels', 'compliance', 'pricing']);
+      const link = await screen.findByTestId('wizard-next-step-continue');
+      expect(link).toHaveAttribute('href', '/app/short-rent/onboarding/parts/pricesRules');
     });
 
     it('Suggestion_NeverIsTheStepTheHostHasJustBeenThrough_EvenWhenItIsNotDoneYet', async () => {

@@ -28683,7 +28683,7 @@
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
           "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
-          "Per gli affitti brevi, Host Base e Agency Base includono il Channel Manager e le prenotazioni dirette. L’identificazione e la lettura NFC sono disponibili dove il servizio è attivo e con il consenso dell’ospite. Per le offerte precedenti controlla le condizioni sottoscritte.",
+          "Per gli affitti brevi, Host Base e Agency Base includono il Channel Manager, le prenotazioni dirette, i suggerimenti stagionali di prezzo e gli sconti per soggiorni lunghi. Il prezzo calcolato con l’AI richiede il modulo AI operativa e ne usa il credito. L’identificazione e la lettura NFC sono disponibili dove il servizio è attivo e con il consenso dell’ospite. Per le offerte precedenti controlla le condizioni sottoscritte.",
           "Se CasaZen lo registra, nella scheda di una persona (Persone › nome) leggi «Ultimo accesso», per esempio «oggi 09:12»; la Home di Amministrazione scrive in «Da controllare» la data del rinnovo, gli immobili da completare con ciò che manca e quelli senza credenziali di Alloggiati Web.",
           "In Amministrazione, Immobili mostra la completezza di ogni immobile in affitto breve con quello che manca; «Assegna» sceglie il responsabile e «Configura» apre la scheda in Impostazioni. In Persone lo stato dice anche quando scade un invito, «Ruoli e permessi» è accanto a «Invita» e, durante un invito, «Passi precedenti» riassume le risposte già date."
         ]
@@ -34218,7 +34218,7 @@
         "name": "Revenue Management",
         "line": "Valuta le tariffe suggerite dall’AI e monitora i ricavi.",
         "detail": "Confronta le tariffe e imposta regole stagionali. L’AI propone il prezzo per notte, le spese di pulizia e il soggiorno minimo, spiegandone i motivi. Scegli tu quali suggerimenti applicare.",
-        "plan": "Disponibilità da verificare con CasaZen. Nessun prezzo separato pubblicato."
+        "plan": "Prezzi suggeriti, regole stagionali e sconti per soggiorni lunghi inclusi in Host Base e Agency Base. Il prezzo calcolato dall’AI richiede il modulo AI operativa. Per i report sui ricavi verifica la disponibilità con CasaZen."
       },
       "crm": {
         "name": "CRM e marketing",
@@ -35269,6 +35269,7 @@
       "units_other": "{{count}} immobili",
       "benefits": {
         "channels": "Calendario, iCal, Channel Manager e Booking Engine",
+        "prices": "Prezzi suggeriti, regole stagionali e sconti per soggiorni lunghi",
         "guest": "Check-in, identificazione locale e adempimenti supportati",
         "operations": "Gestione affitti brevi e lunghi",
         "tax": "Preparazione dei documenti fiscali",
@@ -44574,7 +44575,8 @@
       "module": "Fa parte del modulo «{{module}}».",
       "adminOnly": "Questa pagina la vedono solo gli amministratori della fatturazione. Prezzo e condizioni sono in Amministrazione › Abbonamento CasaZen.",
       "modules": {
-        "sdi": "Con il modulo «SDI e conservazione» CasaZen trasmette allo SDI le fatture ai tuoi clienti e le conserva a norma, per ogni partita IVA."
+        "sdi": "Con il modulo «SDI e conservazione» CasaZen trasmette allo SDI le fatture ai tuoi clienti e le conserva a norma, per ogni partita IVA.",
+        "pricing": "I prezzi suggeriti e gli sconti per soggiorni lunghi sono compresi in Host Base e Agency Base. Nelle offerte precedenti fanno parte del modulo «Prezzi e ricavi»."
       },
       "today": {
         "title": "Cosa puoi fare già oggi",

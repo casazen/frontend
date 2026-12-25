@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commercialModuleForPath, commercialPartAllowed, commercialRouteAllowed } from '../commercial-access';
+import { availableWorkspaceFlows, commercialModuleForPath, commercialPartAllowed, commercialRouteAllowed } from '../commercial-access';
 
 const base = { workspaceSubscriptionActive: true, commercialEnabledAddons: [] };
 
@@ -77,7 +77,9 @@ describe('workspace subscription access', () => {
     ['fiscal', '/app/short-rent/accountant'],
     ['fiscal', '/app/short-rent/fiscal/reports'],
     ['fiscal', '/app/short-rent/fiscal'],
-    ['revenue', '/app/short-rent/properties/42/pricing?from=sheet'],
+    ['pricing', '/app/short-rent/properties/42/pricing?from=sheet'],
+    ['pricing', '/app/short-rent/onboarding/parts/pricesRules'],
+    ['pricing', '/app/short-rent/onboarding/parts/prices'],
     ['revenue', '/app/short-rent/reports/revenue'],
     ['revenue', '/app/short-rent/reports/occupancy'],
     ['revenue', '/app/short-rent/reports/channels'],
@@ -90,6 +92,19 @@ describe('workspace subscription access', () => {
   ])('opens %s only when the backend grants it', (code, path) => {
     expect(commercialRouteAllowed(base, path)).toBe(false);
     expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: [code] }, path)).toBe(true);
+  });
+
+  it('keeps the prices of the Base plan apart from the reports of the revenue module', () => {
+    const basePlan = { ...base, commercialEnabledAddons: ['channels', 'compliance', 'operations', 'pricing'] };
+    const reports = ['revenue', 'occupancy', 'channels', 'margins', 'owners', 'downloads', 'collections', 'channel-costs'].map((view) => `/app/short-rent/reports/${view}`);
+    expect(commercialRouteAllowed(basePlan, '/app/short-rent/properties/42/pricing')).toBe(true);
+    expect(commercialPartAllowed(basePlan, 'pricesRules')).toBe(true);
+    for (const path of [...reports, '/app/short-rent/payments/revenue']) {
+      expect(commercialModuleForPath(path)).toBe('revenue');
+      expect(commercialRouteAllowed(basePlan, path)).toBe(false);
+    }
+    expect(availableWorkspaceFlows(basePlan)).not.toContain('Reports');
+    expect(availableWorkspaceFlows({ ...basePlan, commercialEnabledAddons: ['pricing', 'revenue'] })).toEqual(['Reports']);
   });
 
   it.each(['/app/short-rent/reports', '/app/short-rent/reports/'])('opens the month report %s with the subscription alone', (path) => {

@@ -38,6 +38,12 @@ describe('NotIncludedPage', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('says that the prices come with the Base plans', () => {
+    render(<MemoryRouter><NotIncludedPage page={view('pricing')} /></MemoryRouter>);
+    expect(screen.getByText(/sono compresi in Host Base e Agency Base/)).toBeInTheDocument();
+    expect(screen.queryByText(/Fa parte del modulo/)).not.toBeInTheDocument();
+  });
+
   it('keeps the generic sentence for a module without its own text', () => {
     render(<MemoryRouter><NotIncludedPage page={view('crm')} /></MemoryRouter>);
     expect(screen.getByText(/Fa parte del modulo/)).toBeInTheDocument();

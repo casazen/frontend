@@ -37,6 +37,6 @@ export function formatEuro(amount: number, language: string): string {
 
 export const MODULE_IDS = ['ai', 'sdi'] as const;
 export function benefits(plan: SitePlanId) {
-  const standard = ['channels', 'guest', 'operations', 'tax'];
+  const standard = ['channels', 'prices', 'guest', 'operations', 'tax'];
   return plan === 'agency' ? [...standard, 'owners'] : standard;
 }

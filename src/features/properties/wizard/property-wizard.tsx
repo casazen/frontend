@@ -179,7 +179,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
   const commercial = useCommercialProfile();
   const connectorOn = flags.octorateConnector && commercialRouteAllowed(commercial, '/app/short-rent/ota');
   const directBooking = hasCommercialModule(commercial, 'direct-booking');
-  const revenue = hasCommercialModule(commercial, 'revenue');
+  const pricing = hasCommercialModule(commercial, 'pricing');
   const complianceOn = commercialRouteAllowed(commercial, '/app/short-rent/compliance');
   const billingOn = flags.fiscalDocumentIssuance && commercialRouteAllowed(commercial, '/app/short-rent/fiscal');
   const navigate = useNavigate();
@@ -302,7 +302,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
   const savePrices = async (values: PropertyWizardValues) => {
     if (!propertyId) return;
     await saveProperty.mutateAsync({ id: propertyId, data: pricesUpdatePayload(values) });
-    if (!revenue) return;
+    if (!pricing) return;
     const discounts = stayDiscountTiers(values.stayDiscounts);
     const signature = JSON.stringify(discounts);
     if (signature === savedDiscounts.current) return;

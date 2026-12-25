@@ -25,7 +25,7 @@ interface PropertyOverviewTabProps {
 }
 
 export function PropertyOverviewTab({ property, nextStep, canWrite, canReadBookings, canCreateBooking, canConfigure, welcomeQr }: PropertyOverviewTabProps) {
-  const revenue = useCommercialModule('revenue');
+  const pricing = useCommercialModule('pricing');
   const operations = useCommercialModule('operations');
   const compliance = useCommercialModule('compliance');
 
@@ -41,7 +41,7 @@ export function PropertyOverviewTab({ property, nextStep, canWrite, canReadBooki
           <div className="grid min-w-0 gap-5 max-md:gap-2.5">
             {nextStep}
             <PropertyBookingsCard property={property} canReadBookings={canReadBookings} canCreateBooking={canCreateBooking} />
-            {revenue ? <PropertySuggestionsCard property={property} canWrite={canWrite} /> : null}
+            {pricing ? <PropertySuggestionsCard property={property} canWrite={canWrite} /> : null}
             {phone ? null : sheetStatus}
           </div>
           <div className="grid min-w-0 gap-5 max-md:gap-2.5">
@@ -54,7 +54,7 @@ export function PropertyOverviewTab({ property, nextStep, canWrite, canReadBooki
           </div>
         </div>
       </div>
-      <PropertyMoreDetails property={property} canWrite={canWrite} id={revenue ? undefined : PRICING_SECTION_ID} />
+      <PropertyMoreDetails property={property} canWrite={canWrite} id={pricing ? undefined : PRICING_SECTION_ID} />
     </div>
   );
 }

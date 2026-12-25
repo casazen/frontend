@@ -9,7 +9,7 @@ const ACCOUNT_ACCESS = /^\/app\/(?:account\/(?:billing|profile)|(?:short|long)-r
 
 const PART_MODULES: Readonly<Record<string, string>> = {
   octorateconnection: 'channels', channels: 'channels', listings: 'channels',
-  prices: 'revenue', pricesrules: 'revenue', compliance: 'compliance', guestregistration: 'compliance',
+  prices: 'pricing', pricesrules: 'pricing', compliance: 'compliance', guestregistration: 'compliance',
   identification: 'identification', messagesai: 'ai', partners: 'operations',
 };
 
@@ -32,8 +32,9 @@ export function commercialModuleForPath(path: string): string | null {
   if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
   if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|owners\/[^/]+\/financial|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
+  if (/\/properties\/[^/]+\/pricing(?:\/|$)/.test(path)) return 'pricing';
   // «Il mese» and Panoramica are for every host: only the other views of the revenue belong to the revenue module.
-  if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports\/(?:revenue|occupancy|channels|margins|owners|downloads|collections|channel-costs))(?:\/|$)/.test(path)) return 'revenue';
+  if (/\/(?:payments\/revenue|reports\/(?:revenue|occupancy|channels|margins|owners|downloads|collections|channel-costs))(?:\/|$)/.test(path)) return 'revenue';
   if (/^\/app\/short-rent\/crm\/social(?:\/meta-callback)?\/?$/.test(path)) return 'social';
   if (/\/(?:crm|settings\/marketing)(?:\/|$)/.test(path)) return 'crm';
   return null;

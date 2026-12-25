@@ -125,7 +125,7 @@ Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): se nel pas
 I supplementi compaiono nella scheda del prezzo che vede l'ospite, come righe a parte («1 bambino 3–12 anni × € 15,00 a notte», «Supplemento animali»), e nel riepilogo del prezzo delle prenotazioni che inserisci tu. Le prenotazioni già fatte non cambiano.
 
 ### Calcolare il prezzo con l'AI
-Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): dipende da come è configurata la tua organizzazione.
+Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): serve il modulo AI operativa e il calcolo ne usa il credito.
 1. Nel passo «Prezzi» leggi la domanda «Vuoi che calcoli io il prezzo con l'AI?» e premi «Calcola il prezzo». Se preferisci fare da solo premi «No, lo scrivo io» (puoi cambiare idea con «Calcolalo con l'AI»).
 2. Rispondi a «Rispetto alle case simili della zona vuoi un prezzo…» con «Più basso», «In linea» o «Più alto».
 3. Aspetta «Sto calcolando…». Vedi «Prezzo consigliato»: prezzo a notte, supplemento weekend, pulizia e soggiorno minimo, con «Di solito tra … e … per case come la tua in zona» e, sotto «Basato su», i dati usati. «Perché questo prezzo» spiega la stima.
@@ -136,6 +136,8 @@ Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): dipende da
 > **Nota:** se l'AI non risponde, CasaZen calcola il prezzo dalle case simili del comune («L'AI non ha risposto, quindi ho calcolato il prezzo dalle … case simili»). Se non ce ne sono abbastanza, o il calcolo è sospeso (per esempio «sospeso fino al prossimo mese»), scrivi tu il prezzo. È sempre una stima: confrontala con il Calendario e con quello che chiedono gli altri.
 
 ### Attivare e usare i suggerimenti stagionali
+I suggerimenti stagionali e gli sconti per soggiorni lunghi sono compresi in Host Base e Agency Base. Nelle offerte precedenti fanno parte del modulo «Prezzi e ricavi». Non usano l'AI.
+
 1. Apri la scheda dell'immobile e, in **Panoramica**, la sezione «Prezzi»: premi «Gestisci i suggerimenti». Si apre «Suggerimenti stagionali».
 2. Se vedi «Manca il prezzo per notte» imposta prima il prezzo base («Modifica la struttura»).
 3. Attiva «Attiva i suggerimenti stagionali». CasaZen calcola un prezzo suggerito per ogni notte dei prossimi 90 giorni partendo dal prezzo base. Non cambia i prezzi applicati.

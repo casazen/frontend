@@ -1827,7 +1827,7 @@ I supplementi compaiono nella scheda del prezzo che vede l'ospite, come righe a 
 
 #### Calcolare il prezzo con l'AI
 
-Su attivazione (vedi Cosa significa «Su attivazione»?): dipende da come è configurata la tua organizzazione.
+Su attivazione (vedi Cosa significa «Su attivazione»?): serve il modulo AI operativa e il calcolo ne usa il credito.
 1. Nel passo «Prezzi» leggi la domanda «Vuoi che calcoli io il prezzo con l'AI?» e premi «Calcola il prezzo». Se preferisci fare da solo premi «No, lo scrivo io» (puoi cambiare idea con «Calcolalo con l'AI»).
 2. Rispondi a «Rispetto alle case simili della zona vuoi un prezzo…» con «Più basso», «In linea» o «Più alto».
 3. Aspetta «Sto calcolando…». Vedi «Prezzo consigliato»: prezzo a notte, supplemento weekend, pulizia e soggiorno minimo, con «Di solito tra … e … per case come la tua in zona» e, sotto «Basato su», i dati usati. «Perché questo prezzo» spiega la stima.
@@ -1837,6 +1837,7 @@ Suggerimento: per una stima più precisa indica prima i metri quadri (primo pass
 
 #### Attivare e usare i suggerimenti stagionali
 
+I suggerimenti stagionali e gli sconti per soggiorni lunghi sono compresi in Host Base e Agency Base. Nelle offerte precedenti fanno parte del modulo «Prezzi e ricavi». Non usano l'AI.
 1. Apri la scheda dell'immobile e, in Panoramica, la sezione «Prezzi»: premi «Gestisci i suggerimenti». Si apre «Suggerimenti stagionali».
 2. Se vedi «Manca il prezzo per notte» imposta prima il prezzo base («Modifica la struttura»).
 3. Attiva «Attiva i suggerimenti stagionali». CasaZen calcola un prezzo suggerito per ogni notte dei prossimi 90 giorni partendo dal prezzo base. Non cambia i prezzi applicati.
@@ -10878,11 +10879,11 @@ Il piano stabilisce quanti posti hai per il team. Contano le persone attive, anc
 
 Il confronto usa lo stesso numero di immobili e posti. La differenza tra canoni riguarda le tariffe fisse confrontabili a parità di valuta e trattamento IVA. I moduli e i consumi restano separati. Se il piano consente di cambiare il numero di immobili, digitando il nuovo valore vedi una stima prima della conferma.
 Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
-Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare
+Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, suggerimenti stagionali di prezzo e sconti per soggiorni lunghi, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali, 2 posti nel team compreso il titolare
 Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile
 Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token
 Modulo facoltativo: Fatturazione elettronica tramite SDI; Canone e quota mensile: 16,90 € per partita IVA con 50 documenti; Ricarica: 12,90 € per altri 50 documenti
-AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine o i suggerimenti automatici. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
+AI e invio SDI si attivano separatamente. Senza AI non vedi «Chiedi a CasaZen», le routine, i suggerimenti automatici dell’AI o il prezzo calcolato con l’AI. I suggerimenti stagionali di prezzo restano compresi nel Base. Senza SDI puoi preparare i documenti ed esportare l’XML. I comandi di invio, delega e gestione delle quote compaiono solo dopo l’attivazione. Puoi sempre consultare le fatture di abbonamento ricevute da CasaZen.
 Con Host Base e Agency Base, per attivare l’AI apri Amministrazione › Abbonamento CasaZen › Stato dei moduli e scegli «Attiva add-on». Il canone AI è unico per organizzazione. Con il servizio SDI per emittente, acquista il piano e poi attiva in Impostazioni ogni partita IVA idonea. Tre abbonamenti SDI costano complessivamente 50,70 € al mese, IVA esclusa.
 Quando finisce il credito AI puoi continuare a usare il Base. Puoi usare il tuo servizio di fatturazione ed esportare l’XML. Gli invii tramite CasaZen richiedono il modulo attivo, la delega e il collegamento dell’emittente. Per inviare oltre la quota mensile occorre una ricarica. Gli esiti delle pratiche prese in carico restano consultabili. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 Come attivare il servizio per una partita IVA

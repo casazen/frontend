@@ -28683,7 +28683,7 @@
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
-          "For short-term rentals, Host Base and Agency Base include Channel Manager and direct bookings. Guest identification and NFC reading are available where the service is enabled and with the guest’s consent. For earlier offers, check your agreed terms.",
+          "For short-term rentals, Host Base and Agency Base include Channel Manager, direct bookings, seasonal price suggestions and long-stay discounts. Prices worked out by AI need the operational AI module and use its credit. Guest identification and NFC reading are available where the service is enabled and with the guest’s consent. For earlier offers, check your agreed terms.",
           "Where CasaZen records it, a person's sheet (People › name) shows «Last access», for example «today 09:12»; the Administration Home lists under «To check» the renewal date, the properties to complete with what is missing and those without Alloggiati Web credentials.",
           "In Administration, Properties shows how complete each short-rental property is and what is missing; «Assign» chooses the person in charge and “Set up” opens the sheet in Settings. In People the status also says when an invitation expires, «Roles and permissions» is next to «Invite» and, during an invitation, «Previous steps» sums up the answers already given."
         ]
@@ -34218,7 +34218,7 @@
         "name": "Revenue Management",
         "line": "Review AI pricing suggestions and track revenue.",
         "detail": "Compare rates and set seasonal rules. AI suggests nightly rates, cleaning fees and minimum stays, explaining its recommendations. You choose which changes to apply.",
-        "plan": "Check availability with CasaZen. No separate price published."
+        "plan": "Suggested prices, seasonal rules and long-stay discounts are included in Host Base and Agency Base. Prices worked out by AI need the operational AI module. For revenue reports, check availability with CasaZen."
       },
       "crm": {
         "name": "CRM and marketing",
@@ -35269,6 +35269,7 @@
       "units_other": "{{count}} properties",
       "benefits": {
         "channels": "Calendar, iCal, Channel Manager and Booking Engine",
+        "prices": "Suggested prices, seasonal rules and long-stay discounts",
         "guest": "Check-in, local identification and supported compliance tasks",
         "operations": "Short- and long-term rental management",
         "tax": "Tax document preparation",
@@ -44574,7 +44575,8 @@
       "module": "Part of the «{{module}}» module.",
       "adminOnly": "Only billing administrators see this page. Price and terms are in Administration › CasaZen subscription.",
       "modules": {
-        "sdi": "With the «SDI and archiving» module CasaZen sends the invoices to your customers to the SDI and archives them as the law requires, for each VAT number."
+        "sdi": "With the «SDI and archiving» module CasaZen sends the invoices to your customers to the SDI and archives them as the law requires, for each VAT number.",
+        "pricing": "Suggested prices and long-stay discounts are included in Host Base and Agency Base. In earlier offers they are part of the «Rates and revenue» module."
       },
       "today": {
         "title": "What you can already do today",
