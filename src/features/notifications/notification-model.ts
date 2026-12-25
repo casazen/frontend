@@ -60,6 +60,9 @@ const swissRoute = propertyLayerRoute(swissLayerPath);
 
 const ASSIST_QUEUE_ROUTE = '/app/admin/onboarding-assist';
 
+/** An alarm about the agents, for the staff: the entity is the alarm, never a booking. */
+export const STAFF_AGENTS_ALERT = 'staff-agents-alert';
+
 const DOMAIN_SETTINGS_ROUTE = '/app/short-rent/settings/domain';
 
 /**
@@ -120,6 +123,7 @@ const KINDS: Record<string, NotificationKind> = {
   'agent-portal-stopped': { icon: Globe, textKey: 'notifications.types.agentPortalStopped', route: (id, context) => agentSitePath(agentsBaseOf(context), id) },
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
   'guest-stay-change-requested': { icon: CalendarClock, textKey: 'notifications.types.guestStayChange', route: bookingTab('portal') },
+  'guest-stay-offer-accepted': { icon: CalendarCheck2, textKey: 'notifications.types.guestStayOfferAccepted', route: bookingTab('portal') },
   'guest-extra-requested': { icon: Gift, textKey: 'notifications.types.guestExtraRequested', route: guestExtraRoute },
   'guest-extra-reminder': { icon: AlarmClock, textKey: 'notifications.types.guestExtraReminder', route: guestExtraRoute },
   'guest-extra-paid': { icon: CircleCheck, textKey: 'notifications.types.guestExtraPaid', route: guestExtraRoute },
@@ -168,6 +172,7 @@ const KINDS: Record<string, NotificationKind> = {
   'service-refund-issued': disputeNotification('refundIssued', 'host'),
   'service-dispute-replied': disputeNotification('disputeUpdated', 'host'),
   'service-dispute-ai-decision': disputeNotification('disputeUpdated', 'host'),
+  [STAFF_AGENTS_ALERT]: { icon: AlertTriangle, textKey: 'notifications.types.staffAgentsAlert', route: () => '/app/admin/agents' },
   'staff-dispute-opened': disputeNotification('disputeOpened', 'staff'),
   'staff-dispute-action': disputeNotification('disputeAction', 'staff'),
   'staff-dispute-resolved': disputeNotification('disputeResolved', 'staff'),

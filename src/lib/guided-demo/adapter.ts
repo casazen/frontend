@@ -6,21 +6,29 @@ import { buildDemoProfile } from '@/lib/demo-profile';
 import { addDays, endOfMonth, nightsBetween, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import type { AlloggiatiGuestSummaryDto } from '@/types/alloggiati.types';
 import type { CheckInSessionStatusDto } from '@/types/public-checkin.types';
-import type { LeaseDetail, LongRentPropertyAggregate } from '@/types';
+import type { Booking, LeaseDetail, LongRentPropertyAggregate } from '@/types';
 import type { BookingListItem } from '@/types/booking.types';
+import type { HostThread } from '@/types/guest-message.types';
 import type { BookingFlowSettings } from '@/types/booking-flow.types';
 import type { DashboardOverview } from '@/types/dashboard.types';
 import type { PagedResult } from '@/types/users.types';
 import { DEMO_ROUTINE_ID, DEMO_ROUTINE_NAME, demoRoutines } from './agents-data';
 import { answerDemoAgents, DEMO_AGENT_FLAGS } from './agents-server';
+import { readAgentHealthDemo } from './agent-health-demo';
 import { sampleBooking, sampleDay, sampleFlat, sampleLease, sampleVilla } from './scenario';
+import { ACCEPTED_BOOKING_ID, answerDemoOffer, demoBookings, directBookings, offerAcceptedAt } from './stay-offer-data';
 
 const cleaningId = 'cf000000-0000-4000-8000-000000000009';
 const routineId = DEMO_ROUTINE_ID;
 const routineName = DEMO_ROUTINE_NAME;
 
+function occupiedNightsOf(booking: Pick<Booking, 'checkInDate' | 'checkOutDate'>, from: string, to: string): number {
+  return Math.max(0, nightsBetween(from > booking.checkInDate ? from : booking.checkInDate, to < booking.checkOutDate ? addDays(to, 1) : booking.checkOutDate));
+}
+
 function shortReads(path: string, day: string, params: Record<string, string>): unknown {
-  const booking = sampleBooking(day);
+  const direct = directBookings(day);
+  const booking = direct.find(({ id }) => path.includes(id)) ?? sampleBooking(day);
   const empty = { count: 0, items: [] };
   switch (path) {
     case '/dashboard/today': return sampleDay(day);
@@ -28,11 +36,14 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       const from = params.from || (params.period === 'Last30Days' ? addDays(day, -29) : startOfMonth(day));
       const to = params.to || (params.period === 'Last30Days' ? day : endOfMonth(day));
       const nights = nightsBetween(from, to) + 1;
-      const occupiedNights = Math.max(0, nightsBetween(from > day ? from : day, to < booking.checkOutDate ? addDays(to, 1) : booking.checkOutDate));
+      const occupiedNights = [booking, ...direct].reduce((sum, stay) => sum + occupiedNightsOf(stay, from, to), 0);
       return {
         period: { kind: params.period || 'Month', from, to, nights }, today: day, propertyCount: 1,
         occupancy: { availableNights: nights, occupiedNights, closedNights: 0, rate: occupiedNights / nights },
-        upcoming: { count: 0, previousCount: 0, pendingApproval: 0 }, nextArrivals: [],
+        upcoming: { count: direct.length, previousCount: 0, pendingApproval: 0 },
+        nextArrivals: direct.map(({ id, propertyId, guest, numberOfGuests, checkInDate, checkOutDate }) => ({
+          bookingId: id, propertyId, propertyName: sampleVilla.name, guestName: `${guest.firstName} ${guest.lastName}`, numberOfGuests, checkInDate, checkOutDate, awaitingApproval: false,
+        })),
       } satisfies DashboardOverview;
     }
     case '/properties': return [sampleVilla];
@@ -55,9 +66,9 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       checkInLinkDaysBefore: 0, maxCheckInLinkDaysBefore: 7, propertyReadyMode: 'Automatic',
       propertyReadyTrigger: 'CleaningDone', isDefault: false,
     } satisfies BookingFlowSettings;
-    case '/bookings': return [booking];
+    case '/bookings': return [booking, ...direct];
     case '/bookings/search': return {
-      items: [{ ...booking, bookingCode: booking.bookingCode ?? '', channel: 'Manual', paymentState: 'None' }], totalCount: 1, page: 1, pageSize: 25,
+      items: demoBookings(day), totalCount: 1 + direct.length, page: 1, pageSize: 25,
     } satisfies PagedResult<BookingListItem>;
     case '/message-templates': return [];
     case '/trusted-suppliers': return ['Anna (TEST)', 'Marco (TEST)'].map((supplierName, index) => ({
@@ -65,6 +76,12 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       assignedPropertyIds: [sampleVilla.id], priority: index + 1, visibleInMarketplace: false, createdAt: booking.createdAt,
     } satisfies TrustedSupplier));
     case `/bookings/${booking.id}`: return booking;
+    case `/bookings/${booking.id}/guest-portal`: return { url: null, eligible: true };
+    case `/bookings/${booking.id}/guest-host-extras`:
+    case `/properties/${sampleVilla.id}/guest-host-extras`: return [];
+    case `/properties/${sampleVilla.id}/guest-house-guide`: return {};
+    case '/guest-portal/auto-reply-settings': return { enabled: false, canManage: true };
+    case `/bookings/${booking.id}/messages`: return { state: 'Open', closesAt: null, unreadCount: 0, needsReply: false, messages: [] } satisfies HostThread;
     case `/bookings/${booking.id}/checkin-session`: return {
       sessionId: 'cf000000-0000-4000-8000-000000000005', status: 'InCompilazione',
       sentAt: day + 'T07:00:00Z', expiresAt: booking.checkOutDate + 'T08:00:00Z',
@@ -72,10 +89,10 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
     } satisfies CheckInSessionStatusDto;
     case `/alloggiati/${booking.id}/status`: return {
       bookingId: booking.id, status: 'DaInviare', dataComplete: false,
-      deadlineAt: addDays(day, 1) + 'T14:00:00Z', isOverdue: false, isShortStay: false,
+      deadlineAt: addDays(booking.checkInDate, 1) + 'T14:00:00Z', isOverdue: false, isShortStay: false,
     };
     case `/alloggiati/${booking.id}/guest-summary`: return {
-      bookingId: booking.id, status: 'DaInviare', arrivalDate: day, stayDays: 2, stayExceedsMaxDays: false,
+      bookingId: booking.id, status: 'DaInviare', arrivalDate: booking.checkInDate, stayDays: nightsBetween(booking.checkInDate, booking.checkOutDate), stayExceedsMaxDays: false,
       declaredGuests: booking.numberOfGuests, dataComplete: false, exportReady: false, missingCodeTables: [], guests: [],
     } satisfies AlloggiatiGuestSummaryDto;
     case '/compliance/summary': return {
@@ -99,7 +116,10 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
     }
     case '/me/notifications':
     case '/me/notifications/unread-count': {
-      const items = [{ id: 'demo-booking', type: 'new-booking', entityId: booking.id, createdAt: booking.createdAt, readAt: null }];
+      const items = [
+        { id: 'demo-offer', type: 'guest-stay-offer-accepted', entityId: ACCEPTED_BOOKING_ID, createdAt: offerAcceptedAt(day), readAt: null },
+        { id: 'demo-booking', type: 'new-booking', entityId: booking.id, createdAt: booking.createdAt, readAt: null },
+      ];
       return path.endsWith('/unread-count') ? { count: items.length } : { items, totalCount: items.length, page: 1, pageSize: 20 };
     }
     case '/routines': return demoRoutines();
@@ -133,11 +153,15 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
         serviceRequestId: cleaningId, serviceName: 'Pulizie', supplierName: 'Pulizie Aurora',
         scheduledStartUtc: booking.checkOutDate + 'T10:00:00Z', scheduledEndUtc: booking.checkOutDate + 'T12:00:00Z',
       };
+      const taken = [
+        { kind: 'Created', at: booking.createdAt, state: 'Done', data: { source: booking.source, actor: booking.source === 'Direct' ? 'Guest' : 'Host' } },
+        { kind: 'Confirmed', at: booking.createdAt, state: 'Done', data: { actor: booking.source === 'Direct' ? 'System' : 'Host' } },
+      ];
+      if (direct.includes(booking)) return { bookingId: booking.id, events: taken };
       return {
         bookingId: booking.id,
         events: [
-          { kind: 'Created', at: booking.createdAt, state: 'Done', data: { source: booking.source, actor: 'Host' } },
-          { kind: 'Confirmed', at: booking.createdAt, state: 'Done', data: { actor: 'Host' } },
+          ...taken,
           { kind: 'ServiceRequested', at: booking.createdAt, state: 'Done',
             data: { ...service, actor: 'Routine', routineId, routineName } },
           { kind: 'CheckInLinkSent', at: day + 'T07:00:00Z', state: 'Current',
@@ -190,13 +214,18 @@ function preparationExamples(day: string): PreparationRow[] {
 }
 
 export function readGuidedFixture(path: string, persona: ExtendedDemoProfile, day: string, params: Record<string, string> = {}): unknown {
-  if (path === '/public/features') return persona === 'short-stay' || persona === 'dual' ? { routines: true, bookingFlowAgreedTimes: true, ...DEMO_AGENT_FLAGS } : {};
+  const staff = persona === 'admin' || persona === 'triple';
+  if (path === '/public/features') {
+    return {
+      ...(persona === 'short-stay' || persona === 'dual' ? { routines: true, bookingFlowAgreedTimes: true, guestPortal: true, ...DEMO_AGENT_FLAGS } : {}),
+      ...(staff ? { agentObservability: true } : {}),
+    };
+  }
   if (path === '/users/me') return buildDemoProfile(persona);
   if (path === '/onboarding/status') return { activated: true, roleChosen: true, orgProvisioned: true, consentsAccepted: true,
     propertyCreated: true, sitePublished: true, firstBookingTaken: true, steps: [] };
-  if ((persona === 'admin' || persona === 'triple') && path === '/admin/octorate-preparation') {
-    return preparationExamples(day);
-  }
+  if (staff && path === '/admin/octorate-preparation') return preparationExamples(day);
+  if (staff && path.startsWith('/admin/agents/')) return readAgentHealthDemo(path, day, params);
   if (persona === 'dual' && path === '/properties') {
     if (params.mode === 'long') return [sampleFlat];
     if (params.mode === 'short') return [sampleVilla];
@@ -219,20 +248,21 @@ function bodyOf(data: unknown): Record<string, unknown> {
   }
 }
 
-/** The jobs of the agents can be tried from the words to the result: only there the demo takes a write, and keeps it in the page. */
-function answerAgents(config: InternalAxiosRequestConfig, method: string, path: string) {
+/** The jobs of the agents and the offer to a guest can be tried from the words to the result: only there the demo takes a write, and keeps it in the page. */
+function answerInThePage(config: InternalAxiosRequestConfig, method: string, path: string) {
   const persona = getDemoProfileKey();
   if (persona !== 'short-stay' && persona !== 'dual') return null;
-  return answerDemoAgents({ method, path, params: config.params ?? {}, body: bodyOf(config.data) }, todayInRome());
+  const request = { method, path, params: config.params ?? {}, body: bodyOf(config.data) };
+  return answerDemoAgents(request, todayInRome()) ?? answerDemoOffer(request, todayInRome());
 }
 
 export const guidedDemoAdapter: AxiosAdapter = async (config) => {
   const method = config.method?.toLowerCase() ?? 'get';
   const read = method === 'get';
   const path = (config.url ?? '').split('?')[0];
-  const agents = answerAgents(config, method, path);
-  const data = agents ? agents.data : read ? readGuidedFixture(path, getDemoProfileKey(), todayInRome(), config.params) : undefined;
-  const status = agents?.status ?? (data !== undefined ? 200 : read ? 404 : 405);
+  const kept = answerInThePage(config, method, path);
+  const data = kept ? kept.data : read ? readGuidedFixture(path, getDemoProfileKey(), todayInRome(), config.params) : undefined;
+  const status = kept?.status ?? (data !== undefined ? 200 : read ? 404 : 405);
   if (status >= 400) {
     throw new AxiosError('Unavailable in the guided demo', 'ERR_BAD_REQUEST', config, undefined, {
       status, statusText: 'Unavailable in the guided demo', headers: {}, data: data ?? {}, config,

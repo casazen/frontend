@@ -1,4 +1,5 @@
 import {
+  Activity,
   BedDouble,
   BookOpen,
   Megaphone,
@@ -73,6 +74,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   CalendarClock,
   FileSpreadsheet,
   Scale,
+  Activity,
   BedDouble,
   Building2,
   Workflow,

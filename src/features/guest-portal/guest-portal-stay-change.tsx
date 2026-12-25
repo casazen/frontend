@@ -1,21 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '@/api/client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { guestStayChangeApi } from '@/api/stay-change.api';
 import { Link } from 'react-router-dom';
 import { getHttpStatus } from '@/lib/api-errors';
-
-interface StayChangeQuote {
-  previousTotal: number;
-  newTotal: number;
-  currency: string;
-}
-
-interface StayChangeStatus extends StayChangeQuote {
-  arrival: string;
-  departure: string;
-  approvedAt: string | null;
-  rejectedAt: string | null;
-}
+import type { StayChangeInput } from '@/types/stay-change.types';
+import { closedOfferOf, useGuestStayChange } from './use-guest-stay-change';
 
 const copy = {
   it: ['Modifica il soggiorno', 'Arrivo', 'Partenza', 'Adulti', 'Bambini', 'Età del bambino', 'Calcola il prezzo', 'Totale attuale', 'Nuovo totale', 'Invia richiesta', 'In attesa di approvazione', 'Modifica approvata', 'Richiesta rifiutata', 'Verifica le date e gli ospiti oppure riprova.', 'Chiudi'],
@@ -41,24 +30,16 @@ export function GuestPortalStayChange({ path, language, arrival, departure, paym
   paymentsHref: string;
 }) {
   const client = useQueryClient();
-  const endpoint = `${path}/stay-change`;
   const [open, setOpen] = useState(false);
-  const status = useQuery({
-    queryKey: [endpoint],
-    queryFn: ({ signal }) => ApiClient.get<{ canRequest: boolean; adults: number; children: number; latest: StayChangeStatus | null }>(
-      endpoint, undefined, { public: true, signal },
-    ),
-    retry: false,
-    gcTime: 0,
-    refetchInterval: (query) => query.state.data?.latest && !query.state.data.latest.approvedAt && !query.state.data.latest.rejectedAt ? 15000 : false,
-  });
+  const status = useGuestStayChange(path);
   const [title, arriveLabel, leaveLabel, adultsLabel, childrenLabel, ageLabel, calculate, before, after, send, pending, approved, rejected, error, close] = copy[language];
-  const latest = status.data?.latest;
-  const approvedAt = latest?.approvedAt;
+  const approvedAt = status.data?.latest?.approvedAt;
   useEffect(() => {
     if (approvedAt) void client.invalidateQueries({ queryKey: ['guest-portal', path.split('/').at(-1)] });
   }, [approvedAt, client, path]);
   if (!status.data) return status.isError && getHttpStatus(status.error) !== 404 ? <p role="alert">{error}</p> : null;
+  const toldByTheOffer = closedOfferOf(status.data)?.id === status.data.latest?.id;
+  const latest = toldByTheOffer ? null : status.data.latest;
   if (!status.data.canRequest && !latest) return null;
   const [difference, approvalTerms, payDifference] = quoteCopy[language];
   const dateRange = (start: string, end: string) => new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' })
@@ -71,7 +52,7 @@ export function GuestPortalStayChange({ path, language, arrival, departure, paym
       {status.data.canRequest && (
         <>
           <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? close : title}</button>
-          {open && <StayChangeForm endpoint={endpoint} arrival={arrival} departure={departure} adults={status.data.adults}
+          {open && <StayChangeForm path={path} arrival={arrival} departure={departure} adults={status.data.adults}
             children={status.data.children} language={language}
             labels={{ arriveLabel, leaveLabel, adultsLabel, childrenLabel, ageLabel, calculate, before, after, send, error, difference, approvalTerms }}
             onSent={() => { setOpen(false); void status.refetch(); }} />}
@@ -81,8 +62,8 @@ export function GuestPortalStayChange({ path, language, arrival, departure, paym
   );
 }
 
-function StayChangeForm({ endpoint, arrival, departure, adults, children, language, labels, onSent }: {
-  endpoint: string;
+function StayChangeForm({ path, arrival, departure, adults, children, language, labels, onSent }: {
+  path: string;
   arrival: string;
   departure: string;
   adults: number;
@@ -93,11 +74,10 @@ function StayChangeForm({ endpoint, arrival, departure, adults, children, langua
 }) {
   const [childCount, setChildCount] = useState(children);
   const quote = useMutation({
-    mutationFn: (input: { arrival: string; departure: string; adults: number; childrenAges: number[] }) =>
-      ApiClient.post<StayChangeQuote>(`${endpoint}/quote`, input, { public: true }),
+    mutationFn: (input: StayChangeInput) => guestStayChangeApi.quote(path, input),
   });
   const submit = useMutation({
-    mutationFn: () => ApiClient.post(endpoint, { ...quote.variables, expectedTotal: quote.data!.newTotal }, { public: true }),
+    mutationFn: () => guestStayChangeApi.request(path, quote.variables!, quote.data!.newTotal),
     onSuccess: onSent,
   });
   function preview(event: FormEvent<HTMLFormElement>) {

@@ -34,6 +34,7 @@ import { guestAccountStaysPath } from './guest-account-stays-page';
 import { GuestPortalPrivacy } from './guest-portal-privacy';
 import { StayHome, StayPhotos, StayShell, type StayTab } from './stay-redesign';
 import { redesignText } from './stay-redesign-copy';
+import { StayOfferCard, StayOfferLink } from './stay-offer-card';
 import { StayBooking } from './stay-booking';
 import { StayChat } from './stay-chat';
 import { StayGuide } from './stay-guide';
@@ -323,6 +324,11 @@ function GuestPortalPage({ token }: { token: string }) {
   const hasLayout = Boolean(stay && !failed);
   const extraToPay = redesign && overview?.nextStep?.key === 'services.payExtra' ? overview.nextStep.params?.orderId : undefined;
 
+  const offerCard = stay?.isDirect && overview?.stay && (
+    <StayOfferCard path={path} language={language} stay={overview.stay} paymentsHref={href('payments')} />
+  );
+  const offersToCome = Boolean(flags.agentEngine && stay?.isDirect && phase === 'before');
+
   useSeoMeta({ title: text('title'), noindex: true, referrer: 'no-referrer' });
 
   const pageTitle = text(checkingIn ? 'checkInSection' : services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title');
@@ -448,6 +454,7 @@ function GuestPortalPage({ token }: { token: string }) {
               <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} />
             ) : details ? (
               <>
+              {offerCard}
               {stay.canEditArrival ? <ArrivalForm stay={stay} path={path} text={text} onSaved={(arrivalTime) => {
                 queryClient.setQueryData<StayDetails>(queryKey, (current) => current && { ...current, arrivalTime });
               }} />
@@ -466,6 +473,7 @@ function GuestPortalPage({ token }: { token: string }) {
 
   const legacyHome = stay && !failed ? (
               <>
+                {offersToCome && <StayOfferLink path={path} language={language} href={href('details')} />}
                 {phase !== 'after' && (
                   <section className="stay-next">
                     <p className="sr-only">{text('next')}</p>
@@ -530,7 +538,7 @@ function GuestPortalPage({ token }: { token: string }) {
           {home ? (
             <StayHome say={say} language={language} path={path} stay={stay} brand={brand} welcome={overview.welcome} photos={photos}
               phase={phase} daysToArrival={daysToArrival} checkInCompleted={overview.checkInCompleted} identityRequested={identityRequested} payTax={Boolean(shouldPayTax)}
-              extraToPay={extraToPay} supplierServices={Boolean(overview.features?.supplierServices)} href={href} onPhotos={openGallery}
+              extraToPay={extraToPay} supplierServices={Boolean(overview.features?.supplierServices)} offersToCome={offersToCome} href={href} onPhotos={openGallery}
               photosDialog={<StayPhotos dialogRef={gallery} photos={photos} say={say} />} />
           ) : services || extras || supplierOrders ? (
             <StayExtras path={path} language={language} stay={stay} photo={photos[0]} hostName={brand.name}
@@ -546,7 +554,7 @@ function GuestPortalPage({ token }: { token: string }) {
               backHref={href()} guideHref={href('guide')} guide={stay.guide} guideLabels={guideLabels}
               channel={stay.isOta && overview.features?.hasSyncedChannelConversation ? channel : undefined} />
           ) : details ? (
-            <StayBooking say={say} language={language} stay={stay} photo={photos[0]} backHref={href()}
+            <StayBooking say={say} language={language} stay={stay} photo={photos[0]} backHref={href()} lead={offerCard}
               note={stay.isOta ? <>{text('otaChanges')} {channel && <a href={channel.url} rel="noreferrer">{channel.name}</a>}</> : undefined}
               links={[
                 ...(stay.status !== 'cancelled' ? [{ key: 'payments', href: href('payments'), label: text('payments'), hint: say('paymentsHint'), icon: CreditCard, tone: 'blue' as const }] : []),

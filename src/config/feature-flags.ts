@@ -151,6 +151,7 @@ export type FeatureFlagKey =
   | 'complianceWorkbench'
   | 'checkoutOnePage'
   | 'agentEngine'
+  | 'agentObservability'
   | (typeof DEPENDENT_AGENT_FLAGS)[number];
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
@@ -659,6 +660,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   agentBrowser: false,
   // The person's own access handed to CasaZen for those sites (backend `AgentSpidAccess`).
   agentSpidAccess: false,
+  // Page «Salute degli agenti» of the staff (backend `AgentObservability`). It does not depend on the engine: what went wrong has to stay readable after it is switched off.
+  agentObservability: false,
 };
 
 /** Without the engine, or for a workspace that may not use it, none of the flags of the agents counts. */

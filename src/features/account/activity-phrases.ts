@@ -8,6 +8,7 @@ const ASSIST_CREDENTIALS: ReadonlySet<string> = new Set(['panel', 'police', 'reg
 const ASSIST_STATUSES: ReadonlySet<string> = new Set(['inProgress', 'done', 'cancelled']);
 
 const RECHARGE_WAIVER_PART = 'portalCommissionRechargeWaiver';
+const OUTSIDE_ASSISTANTS_PARTS: ReadonlySet<string> = new Set(['outsideAssistantsOn', 'outsideAssistantsOff']);
 
 const SUPPORT_ACTOR_TYPES: ReadonlySet<string> = new Set(['OnboardingAssistUpdated']);
 
@@ -65,6 +66,7 @@ export function activityPhrase(entry: OrgActivityEntry, { t, memberName }: Phras
       return t('account.activity.planChanged', { from: getPlanTierLabel(details.fromTier ?? '', t), to: getPlanTierLabel(details.toTier ?? '', t) });
     case 'OrgSettingsChanged':
       if (details.part === RECHARGE_WAIVER_PART) return t('account.activity.rechargeWaiver');
+      if (OUTSIDE_ASSISTANTS_PARTS.has(details.part ?? '')) return t(`account.activity.${details.part}`);
       return t('account.activity.orgSettingsChanged');
     case 'AdminGrantedConcordatoFacileGift':
       return t('leaseRound.activity.adminGrantedGift');

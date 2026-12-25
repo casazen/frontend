@@ -226,6 +226,36 @@ describe('StayHome', () => {
   });
 });
 
+describe('StayHome, an offer to the guest', () => {
+  const offer = { id: 'offer-1', arrival: '2027-12-20', departure: '2027-12-24', adults: 2, children: 0, previousTotal: 486, newTotal: 620, currency: 'EUR', expiresAt: '2027-12-18T17:00:00Z' };
+  const answerWithOffer = () => {
+    mockApi();
+    const others = vi.mocked(ApiClient.get).getMockImplementation()!;
+    vi.mocked(ApiClient.get).mockImplementation(async (...args) => args[0].endsWith('/stay-change')
+      ? { canRequest: true, adults: 2, children: 0, latest: null, offer, lastOffer: null } : others(...args));
+  };
+  afterEach(() => vi.clearAllMocks());
+
+  it('OfferWaiting_IsTheFirstThingToDoAndLeadsToTheBooking', async () => {
+    answerWithOffer();
+    renderHome({ offersToCome: true });
+
+    const task = await screen.findByTestId('guest-checklist-offer');
+    expect(task).toHaveTextContent('C’è una proposta per il tuo soggiorno');
+    expect(task).toHaveTextContent('Rispondi entro sab 18 dic, 18:00');
+    expect(within(task).getByRole('link', { name: /Guarda/ })).toHaveAttribute('href', '/?page=details');
+    expect(document.querySelector('[data-testid^="guest-checklist-"]')).toBe(task);
+  });
+
+  it('NoOfferCanCome_AsksNothing', async () => {
+    answerWithOffer();
+    renderHome();
+
+    await screen.findByTestId('guest-checklist-checkin');
+    expect(vi.mocked(ApiClient.get).mock.calls.map(([url]) => url)).not.toContain(`${path}/stay-change`);
+  });
+});
+
 describe('StayShell', () => {
   it('Tabs_AnnounceWhatIsLeftToDo', () => {
     const tabs: StayTab[] = [

@@ -17,12 +17,13 @@ interface RadioCardsProps<T extends string> {
   plain?: boolean;
   /** Two short answers one beside the other, where there is room. */
   paired?: boolean;
+  className?: string;
 }
 
-export function RadioCards<T extends string>({ legend, options, value, onChange, disabled = false, plain = false, paired = false }: RadioCardsProps<T>) {
+export function RadioCards<T extends string>({ legend, options, value, onChange, disabled = false, plain = false, paired = false, className }: RadioCardsProps<T>) {
   const name = useId();
   return (
-    <fieldset role="radiogroup" className={paired ? 'grid gap-3 sm:grid-cols-2' : 'space-y-2'}>
+    <fieldset role="radiogroup" className={cn(paired ? 'grid gap-3 sm:grid-cols-2' : 'space-y-2', className)}>
       <legend className="sr-only">{legend}</legend>
       {options.map((option) => {
         const chosen = value === option.value;

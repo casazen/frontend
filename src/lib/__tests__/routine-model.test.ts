@@ -254,6 +254,11 @@ describe('the step that changes a stay', () => {
   });
 });
 
+it('says that a routine keeps quiet when an agent already answers the guest, in the log and in the test on a booking', () => {
+  expect(actionReasonKey({ type: 'MessageToGuest', outcome: 'skipped', code: 'routine_agent_answers' })).toBe('routines.log.code.agentAnswers');
+  expect(simulationCodeKey('routine_agent_answers')).toBe('routines.flow.why.agentAnswers');
+});
+
 describe('what the catalog says of the actions', () => {
   const catalog = toAvailability([
     { type: 'Wait', available: true, code: null },

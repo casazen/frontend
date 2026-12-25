@@ -2142,6 +2142,18 @@ const BASE_ROUTE_MANIFEST: RouteManifestEntry[] = [
     legacyPaths: ['/admin/jobs'],
   },
   {
+    path: '/app/admin/agents',
+    context: 'admin',
+    requiredPermissions: ['admin.jobs.read'],
+    featureFlag: 'agentObservability',
+    navKey: 'nav.agentHealth',
+    navGroup: 'system',
+    navPlacement: 'primary',
+    navOrder: 10.5,
+    icon: 'Activity',
+    component: async () => ({ default: (await import('@/features/admin/agent-health/agent-health-page')).AgentHealthPage }),
+  },
+  {
     path: '/app/admin/property-preparation',
     context: 'admin',
     requiredPermissions: ['admin.jobs.read'],

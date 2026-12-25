@@ -461,6 +461,7 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'routine_stay_change_missing', labelKey: 'routines.log.code.stayChangeMissing' },
   { code: 'routine_stay_change_outside_limits', labelKey: 'routines.log.code.stayChangeOutsideLimits' },
   { code: 'routine_stay_change_closed', labelKey: 'routines.log.code.stayChangeClosed' },
+  { code: 'routine_agent_answers', labelKey: 'routines.log.code.agentAnswers' },
   { code: 'routine_action_error', labelKey: 'routines.log.code.actionError' },
   { code: 'routine_wait_not_scheduled', labelKey: 'routines.log.code.waitNotScheduled' },
   { code: 'routine_activity_needs_booking', labelKey: 'routines.log.code.activityNeedsBooking' },
@@ -500,6 +501,7 @@ export function executionCodeKey(code: string | undefined): string | undefined {
 
 const SIMULATION_CODES: Readonly<Record<string, string>> = {
   routine_stay_change_closed: 'routines.flow.why.stayChangeClosed',
+  routine_agent_answers: 'routines.flow.why.agentAnswers',
   routine_ai_subscription_required: 'routines.flow.why.aiModuleRequired',
   routine_booking_not_active: 'routines.flow.why.bookingNotActive',
   routine_cleaning_already_planned: 'routines.flow.why.cleaningAlreadyPlanned',

@@ -2114,7 +2114,14 @@ Se l’ospite non arriva, apri Check-in online › Apri il check-in guidato il g
 4. Sopra l'elenco c'è una sola riga: ricerca, stati e, in fondo, «Filtri». Premi «Filtri» per restringere con «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in Capire a che punto è il check-in online).
 5. Sempre in «Filtri» trovi le viste per ciò che cerchi spesso: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sulle date blu per aprire la scheda completa. Il nome dell’ospite apre il riepilogo rapido.
-Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Se lo spazio di lavoro della prenotazione è attivo, sotto l'ospite trovi il codice breve dell'immobile e il codice della prenotazione, sotto le date notti e ospiti, il Pagamento ha una colonna sua prima del Totale, e puoi aggiungere anche le colonne Check-in, Check-out e Ospiti. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+
+#### Esportare le prenotazioni in CSV
+
+1. In Prenotazioni scegli lo stato, la ricerca e i filtri che ti servono.
+2. Premi «Filtri» e scegli le colonne che vuoi nel file.
+3. Sempre in «Filtri», premi l'esportazione. Il pulsante dice quante righe avrà il file.
+Risultato: il file CSV è tra i download. Con «Agenti AI» attivo (Agenti AI) contiene tutte le prenotazioni trovate; altrimenti «Esporta questa pagina» salva solo le righe che vedi. Per poche prenotazioni selezionale e premi «Esporta la selezione». Se qualcosa non va: «Le prenotazioni sono troppe per un solo file» vuol dire che sono 10.000 o più. Scegli un periodo più corto o un solo immobile, poi riprova.
 
 #### Usare le etichette
 
@@ -2362,7 +2369,7 @@ Solo dove il portale lo permette, tramite il tuo channel manager («Chiedi l'ann
 
 #### Posso importare le prenotazioni da un file Excel?
 
-No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare in CSV.
+No: in Prenotazioni non c'è un comando per importare da file. Le prenotazioni arrivano dal tuo sito, dai calendari iCal o dal tuo channel manager, oppure le inserisci tu una alla volta con «Nuova prenotazione». L'elenco lo puoi invece esportare: vedi «Esportare le prenotazioni in CSV».
 
 ### Glossario
 
@@ -3027,6 +3034,8 @@ Su attivazione (Cosa significa «Su attivazione»?). Quando è attivo, «Agenti 
 - Aggiornamenti. Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Da lì puoi tornare alla versione di prima. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu con «Usa la versione».
 - Miglioramenti. Quando attivi, CasaZen prova sui casi passati una versione migliore di un flusso. Ti mostra quanti casi vanno bene con la versione di adesso e quanti con quella nuova. Decide chi può modificare il flusso. Se la versione nuova fa peggio, CasaZen rimette quella di prima e ti avvisa.
 - Prezzi. Un agente può preparare i prezzi nuovi, ma li cambia solo con il tuo sì. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l'incarico dice dove arriva da solo e dove lo aggiorni tu.
+- Offerte agli ospiti. Un agente può proporre una notte in più o altre date a chi ha prenotato dal tuo sito. L'offerta vale al massimo 24 ore e la prenotazione cambia solo se l'ospite accetta. La vedi e la puoi ritirare nella prenotazione (Ritirare un'offerta fatta all'ospite).
+- Una sola risposta. Quando un agente sta già rispondendo a un ospite, le routine non gli scrivono: così non arrivano due risposte. Il registro della routine lo dice.
 - Risultati. Nell'incarico trovi quello che gli agenti hanno preparato: l'elenco delle prenotazioni già filtrato, la casa nuova a cui aggiungere foto e documenti, gli adempimenti di oggi, le ricevute dei siti. Chi amministra l'organizzazione, se la rendicontazione ai proprietari è attiva, trova anche i totali del mese, i bonifici e il report da scaricare. Ogni risultato ha il collegamento alla sua pagina e si vede solo se puoi aprire quella pagina.
 - Ricevute e invii. Il flusso «Ricevute e verifica degli invii» controlla ogni sera le ricevute di Alloggiati Web e gli esiti ISTAT e apre un'attività se qualcosa non torna. Non invia nulla (Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili). Se non ce l'hai ancora, chiedilo con «Affida un lavoro».
 - Che cosa non fanno. Gli agenti non pagano e non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. L'AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un'altra strada.
@@ -3455,7 +3464,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 #### La routine non ha mandato il messaggio. Perché?
 
-Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione). Un messaggio promozionale (una campagna) di una routine parte solo per e-mail, all'indirizzo dell'ospite, con chi lo manda e il link per annullare l'iscrizione, e solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione. Non parte per una prenotazione arrivata da un portale, che dà solo un suo indirizzo di inoltro, né per un ospite senza un indirizzo e-mail utilizzabile, né quando nelle «Impostazioni marketing» è scelto «Nessuna». Non dipende dalla conversazione: parte anche se la conversazione è chiusa, per esempio dopo la fine del soggiorno. In ognuno di questi casi il registro dice il motivo, e nella scheda «Soggiorno» della prenotazione il messaggio programmato mostra già prima perché non partirà.
+Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, un agente che sta già rispondendo all'ospite, esecuzione in simulazione). Un messaggio promozionale (una campagna) di una routine parte solo per e-mail, all'indirizzo dell'ospite, con chi lo manda e il link per annullare l'iscrizione, e solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione. Non parte per una prenotazione arrivata da un portale, che dà solo un suo indirizzo di inoltro, né per un ospite senza un indirizzo e-mail utilizzabile, né quando nelle «Impostazioni marketing» è scelto «Nessuna». Non dipende dalla conversazione: parte anche se la conversazione è chiusa, per esempio dopo la fine del soggiorno. In ognuno di questi casi il registro dice il motivo, e nella scheda «Soggiorno» della prenotazione il messaggio programmato mostra già prima perché non partirà.
 
 #### Gli agenti possono spendere i miei soldi?
 
@@ -9748,6 +9757,7 @@ Funzionalità: Richieste degli ospiti; Cosa fa: Gli extra chiesti dal portale da
 Funzionalità: Chat con l'host; Cosa fa: Messaggi tra ospite e host; risposte automatiche opzionali (funzione a parte, su attivazione); Dove si trova: Portale › «Chat con l'host»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Pagamenti e documenti; Cosa fa: Saldo, tassa di soggiorno, ricevute e documenti in PDF; Dove si trova: Portale › «Pagamenti», «Documenti e ricevute»; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Modifica del soggiorno; Cosa fa: L'ospite chiede nuove date o ospiti, tu approvi o rifiuti; Dove si trova: Portale › «Informazioni sulla prenotazione»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Rispondere a una richiesta di modifica del soggiorno
+Funzionalità: Offerta all'ospite; Cosa fa: Un agente propone una notte in più o altre date: l'ospite accetta o rifiuta, tu puoi ritirarla; Dove si trova: Portale › «Informazioni sulla prenotazione» · prenotazione › «Portale ospite»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Ritirare un'offerta fatta all'ospite
 Funzionalità: Cancellazione e recensione; Cosa fa: L'ospite annulla (prenotazioni dirette) e, dopo il soggiorno, recensisce; Dove si trova: Portale; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Come funziona
 Funzionalità: Richieste privacy; Cosa fa: L'ospite chiede copia o cancellazione dei suoi dati; Dove si trova: Portale › «Privacy e dati personali»; Chi può usarla: ospite, gestore; Disponibilità: Su attivazione; Come si usa: Gestire una richiesta privacy dal portale
 
@@ -9823,6 +9833,7 @@ La chat del portale arriva nella tua casella Messaggi (Messaggi, assistente e re
 - Check-in: lo stato lo leggi nella scheda «Check-in online» della prenotazione (Ospiti e check-in online).
 - Messaggi: arrivano in Messaggi.
 - Richieste di modifica del soggiorno: compaiono nella prenotazione con ospiti, totale attuale e totale proposto: «Approva la modifica» o «Rifiuta la richiesta».
+- Offerte degli agenti: con «Agenti AI» attivo, la scheda «Offerta all'ospite» mostra che cosa è stato proposto e, dopo, com'è finita.
 - Richieste privacy dal portale: compaiono nella scheda dell'ospite come «Richiesta di copia dei dati» o «Richiesta di cancellazione dei dati», con il pulsante «Chiudi richiesta» da premere dopo aver risposto all'ospite.
 - Ordini di servizi ed extra: nella prenotazione, sotto «Servizi e ordini».
 - Recensione scritta dopo il soggiorno: in Messaggi › Recensioni e sul tuo sito.
@@ -9903,6 +9914,21 @@ Ti serve: i permessi sulle prenotazioni (e sui pagamenti, se cambia la differenz
 3. Se compare «Impossibile aggiornare la richiesta», controlla date, prezzo e permessi e riprova.
 Cosa succede dopo: se approvi, le nuove date o i nuovi ospiti sostituiscono i vecchi e l'ospite vede la differenza da pagare; se rifiuti, resta la prenotazione originale. L'ospite vede lo stato («In attesa di approvazione», «Modifica approvata», «Richiesta rifiutata»).
 
+#### Ritirare un'offerta fatta all'ospite
+
+Ti serve: «Agenti AI» attivo (Agenti AI), il permesso di modificare le prenotazioni e un'offerta che aspetta ancora l'ospite.
+1. Apri la prenotazione e, nel suo menu, scegli «Portale ospite». Nella scheda «Offerta all'ospite» leggi date, ospiti, prezzo e fino a quando vale.
+2. Premi «Ritira l'offerta» e conferma.
+Risultato: l'ospite non può più accettarla e la prenotazione resta com'è. Per 7 giorni la scheda dice com'è finita: «Accettata», «Rifiutata», «Scaduta», «Ritirata» o «Non vale più». «Ritirata» compare anche quando l'ospite ha accettato e tu hai rifiutato la modifica. «Non vale più» compare se la prenotazione è cambiata nel frattempo, o se l'ospite prova ad accettare ma le notti sono già prese o il prezzo è cambiato. Finché l'ospite non prova, l'offerta resta aperta fino alla scadenza. Se qualcosa non va: se l'ospite ha risposto un attimo prima di te, la scheda mostra la sua risposta. Se ha accettato, la prenotazione è già aggiornata e ricevi una notifica.
+
+#### Rispondere a una proposta (per l'ospite)
+
+Ti serve: il link del tuo soggiorno e una prenotazione fatta sul sito della struttura.
+1. Apri il portale. Se c'è una proposta la trovi in alto, con «Rispondi entro» e l'ora.
+2. Aprila e confronta «Adesso» con «Se accetti»: date, notti e prezzo.
+3. Premi «Accetta» o «Rifiuta».
+Risultato: se accetti, il soggiorno cambia subito e, se c'è una differenza, la paghi con «Paga la differenza». Se rifiuti non cambia niente. A volte la struttura deve ancora confermare: la risposta arriva nella stessa pagina. Se qualcosa non va: se la risposta non parte, la proposta vale ancora: riprova tra poco. Se è scaduta puoi chiedere tu una modifica, nella stessa pagina.
+
 #### Approvare un extra che l'ospite paga dopo
 
 Ti serve: la funzione «extra pagati dopo l'approvazione» attiva; i permessi sulle prenotazioni; una richiesta di extra fatta dall'ospite dal portale.
@@ -9949,6 +9975,7 @@ Ti serve: il permesso di gestire gli ospiti.
 - Il portale cambia lingua tra italiano, inglese, tedesco, francese e spagnolo. Il resto dell'app e il sito di prenotazione sono in italiano e inglese.
 - Indirizzo preciso, istruzioni di accesso, codice della serratura e Wi-Fi solo dopo il check-in completato e solo per soggiorni in corso o in arrivo.
 - Annullare e cambiare le date dal portale vale solo per le prenotazioni dirette; per i portali si usa il canale.
+- Un'offerta all'ospite vale al massimo 24 ore e solo prima dell'arrivo. Finché l'ospite non accetta, la prenotazione resta com'è.
 - La recensione si scrive entro 14 giorni dopo la partenza.
 - La chat di una prenotazione si chiude 7 giorni dopo la partenza.
 - Le foto dei documenti nel check-in sono JPG, PNG o WebP fino a 5 MB.
@@ -10967,6 +10994,8 @@ Prima di confermare una decisione il dettaglio mostra dove finisce ogni euro: qu
 In Fornitori › Pagamenti vedi i pagamenti dei servizi: «Tutti», «Da controllare», «Trattenuti», «Pagati» e «Rimborsati». Per ognuno leggi quanto è stato pagato, quanto è tornato al cliente, quanto ha ricevuto il fornitore e quanto resta a CasaZen. «Da controllare» raccoglie i rimborsi rifiutati, i trasferimenti fermi, le contestazioni della banca e i pagamenti da confrontare con Stripe: quelli non compaiono negli altri gruppi. Apri un pagamento per vedere ogni movimento con i riferimenti da copiare. «Rimborsa…» restituisce tutto o una parte finché il fornitore non è stato pagato: al massimo il prezzo del fornitore, perché la garanzia resta sempre a CasaZen; l’app chiede conferma dell’importo. Se Stripe rifiuta un rimborso, «Invia di nuovo» ripete lo stesso importo. In Filtri scegli stato, fornitore, ritardo e data. «Esporta il mese» scarica il file CSV.
 Il riquadro «Decisioni dell’AI», sotto l’elenco, regola la «Decisione automatica», la «Soglia di fiducia» (dal 50 al 100%) e il «Rimborso massimo deciso dall’AI»: se lo lasci vuoto, l’AI non rimborsa mai da sola e propone soltanto. Non decide mai da sola quando il fornitore non ha risposto in tempo o non si è presentato, con il motivo «Altro», sopra il rimborso massimo o sotto la soglia. Se il servizio AI non è configurato, il riquadro lo dice e decide sempre lo staff.
 In Processi seleziona Processi non riusciti per isolare gli errori. Aggiorna rilegge gli esiti senza avviare i processi. In Ambiente demo verifica l’organizzazione prima di reimpostare la vetrina. Se annulli o cambi organizzazione, serve una nuova conferma.
+In Salute degli agenti, sotto Processi, vedi come lavorano gli agenti AI in tutti i workspace: numeri e codici, mai i contenuti dei clienti. Parti da Problemi aperti: ogni riga porta al punto della pagina da guardare. In Incarichi da controllare leggi perché un incarico è fallito, si è fermato o è passato a una persona. Copia la traccia per cercarla oppure, se c’è il collegamento, scegli Apri la traccia. Con «confronta» vedi come vanno le versioni del flusso.
+Nella scheda Prove con AI vera avvii un giro di casi inventati per vedere che cosa decide l’AI: non parte nessun messaggio, pagamento o invio, e il giro si ferma da solo quando arriva al tetto di token. In produzione le prove non partono.
 In Impostazioni › Integrazioni, leggi in Funzioni attive che cosa fa ogni funzione e se è attiva: le attive sono le prime e Mostra tutte apre l’elenco completo. Il pannello mostra lo stato dell’ambiente e non lo modifica.
 Se un servizio segnala Da completare o Non funziona, scegli Come risolvere. CasaZen ricontrolla il servizio e, se il problema persiste, chiede all’IA istruzioni mirate. Il controllo automatico della pagina non genera richieste IA. Valuta i passaggi suggeriti, applica le modifiche necessarie e scegli Verifica. Se manca il servizio IA, puoi configurarlo in Impostazioni.
 Se amministri un’agenzia con il piano Agency Base e la funzione è attiva, trovi le attività interne in Persone → Attività nell’area di amministrazione del tuo workspace.

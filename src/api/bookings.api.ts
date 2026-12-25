@@ -1,10 +1,12 @@
 import { ApiClient } from './client';
+import { fileApi } from './file.api';
 import type {
   Booking,
   BookingApprovalRequest,
   BookingCancellationQuote,
   BookingCounts,
   BookingEditQuote,
+  BookingExportParams,
   BookingFilterParams,
   BookingListItem,
   BookingListParams,
@@ -52,6 +54,8 @@ export const bookingsApi = {
     ApiClient.get<PagedResult<Booking> | Booking[]>('/bookings', { guestId }),
 
   search: (params: BookingListParams) => ApiClient.get<PagedResult<BookingListItem>>('/bookings/search', params),
+
+  export: (params: BookingExportParams, language: string) => fileApi.get('/bookings/export', { ...params }, { 'Accept-Language': language }),
 
   counts: (params: BookingFilterParams) => ApiClient.get<BookingCounts>('/bookings/counts', params),
 
