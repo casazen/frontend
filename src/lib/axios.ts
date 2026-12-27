@@ -4,6 +4,7 @@ import type { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'a
 import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { apiConfig } from '@/config/api.config';
 import { ACCOUNT_INACTIVE_CODE, AuthTokenUnavailableError, getProblemCode } from '@/lib/api-errors';
+import { attachRequestLanguage } from './request-language';
 import { attachSupplierDelegation } from './supplier-delegation';
 
 declare module 'axios' {
@@ -236,6 +237,7 @@ async function handleResponseError(error: unknown): Promise<AxiosResponse> {
 
 axiosInstance.interceptors.request.use(attachAccessToken);
 axiosInstance.interceptors.request.use(attachSupplierDelegation);
+axiosInstance.interceptors.request.use(attachRequestLanguage);
 axiosInstance.interceptors.response.use((response) => {
   if (!response.config.public && !isGuidedDemo()) checkWorkspace(response.config);
   return response;

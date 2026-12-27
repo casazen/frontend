@@ -66,8 +66,8 @@ const booking = (index: number) => ({
 });
 const page = (count: number, total = count) => ({ items: Array.from({ length: count }, (_, index) => booking(index)), totalCount: total, page: 1, pageSize: 5 }) as never;
 
-function signIn(role: ShortRentRoleKey, admin = true) {
-  const contexts = [contextOf('short-rent', role, [...SHORT_RENT_ROLE_PERMISSIONS[role]]), ...(admin ? [contextOf('account', 'admin', [ORG_BILLING_ADMIN_PERMISSION])] : [])];
+function signIn(role: ShortRentRoleKey, admin = true, accountRole = 'admin') {
+  const contexts = [contextOf('short-rent', role, [...SHORT_RENT_ROLE_PERMISSIONS[role]]), ...(admin ? [contextOf('account', accountRole, [ORG_BILLING_ADMIN_PERMISSION])] : [])];
   mocks.workspace.value = { contexts, hasPermission: workspacePredicateOf(contexts) };
 }
 
@@ -251,6 +251,29 @@ describe('a file made for the person', () => {
     await screen.findByTestId('agent-run-story');
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
     expect(screen.queryByTestId('agent-result-report')).toBeNull();
+  });
+
+  it('with the numbers of the month is for who works on the houses and reads their guests, also without the money of the owners', async () => {
+    api.report.mockResolvedValueOnce({ blob: file, contentDisposition: 'attachment; filename=casazen-istat-TEST.csv' });
+    signIn('property_manager', false);
+    openRun(specialistRun('istatMonth', 'report'));
+    const results = await screen.findAllByTestId('agent-result-report');
+    expect(results).toHaveLength(1);
+    const result = within(results[0]);
+    expect(result.getByRole('heading', { name: 'File pronto' })).toBeVisible();
+    expect(result.getByText('novembre 2026')).toBeVisible();
+
+    fireEvent.click(result.getByRole('button', { name: 'Scarica il report' }));
+    await waitFor(() => expect(saveBlobAs).toHaveBeenCalledWith(file, 'casazen-istat-TEST.csv'));
+    expect(api.report).toHaveBeenCalledWith(expect.objectContaining({ name: 'istat-month', search: '?from=2026-11&to=2026-11&format=csv' }), 'it');
+  });
+
+  it.each<ShortRentRoleKey>(['staff', 'accountant'])('with the numbers of the month is not offered to a role the server would refuse (%s), even with the money of the owners', async (role) => {
+    signIn(role, true, 'org_admin');
+    openRun(specialistRun('istatMonth', 'report'), STATEMENT_ON);
+    const results = await screen.findAllByTestId('agent-result-report');
+    expect(results).toHaveLength(1);
+    expect(within(results[0]).getByRole('heading', { name: 'Report dei proprietari' })).toBeVisible();
   });
 });
 

@@ -17,9 +17,11 @@ import type {
 } from '@/types';
 
 /**
- * The events the editor offers. Not `WeeklyRecurrence`: the API saves no routine on it (422 `routine_event_not_available`) because no job writes it yet, so offering it would be
- * offering a routine that can never be saved.
+ * The events nothing writes: no job raises the weekly one yet, and the Alloggiati receipts are read from the portal once a day, not as they arrive. The API saves no routine
+ * on them (422 `routine_event_not_available`), so offering one would be offering a routine that can never be saved.
  */
+export const UNAVAILABLE_EVENT_TYPES: readonly RoutineEventType[] = ['WeeklyRecurrence', 'AlloggiatiReceiptArrived'];
+
 export const EDITOR_EVENT_TYPES: readonly RoutineEventType[] = [
   'BookingNew',
   'BookingConfirmed',
@@ -40,7 +42,7 @@ export const MAX_EVENT_OFFSET = 365;
 
 export function eventOptionsFor(current?: RoutineEventType): RoutineEventType[] {
   const offered = [...EDITOR_EVENT_TYPES];
-  return current && current !== 'WeeklyRecurrence' && !offered.includes(current) ? [...offered, current] : offered;
+  return current && !UNAVAILABLE_EVENT_TYPES.includes(current) && !offered.includes(current) ? [...offered, current] : offered;
 }
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);

@@ -111,11 +111,13 @@ function renderPage() {
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const view = render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[ROUTINES_PATH]}>
-        <Routes>
-          <Route path={ROUTINES_PATH} element={<RoutinesPage />} />
-        </Routes>
-      </MemoryRouter>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, routines: true }, isLoading: false }}>
+        <MemoryRouter initialEntries={[ROUTINES_PATH]}>
+          <Routes>
+            <Route path={ROUTINES_PATH} element={<RoutinesPage />} />
+          </Routes>
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
   return { ...view, client };

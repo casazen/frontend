@@ -31,15 +31,15 @@ const past = (over: Partial<HostAutomationCase>): HostAutomationCase => ({
   would: true, code: 'would_send', amount: 240, currency: 'EUR', rating: null, ...over,
 } as HostAutomationCase);
 
-function show(children: React.ReactNode) {
-  const flags = { ...DEFAULT_FEATURE_FLAGS, dashboardPlanner: true, dashboardTodayCards: true };
+function show(children: React.ReactNode, more: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}) {
+  const flags = { ...DEFAULT_FEATURE_FLAGS, dashboardPlanner: true, dashboardTodayCards: true, ...more };
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}><MemoryRouter>{children}</MemoryRouter></FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
 }
-const open = (request: AutomationRequest) => show(<AutomationPanel request={request} onClose={vi.fn()} />);
+const open = (request: AutomationRequest, more?: Partial<typeof DEFAULT_FEATURE_FLAGS>) => show(<AutomationPanel request={request} onClose={vi.fn()} />, more);
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -120,6 +120,18 @@ describe('HostAutomation', () => {
     fireEvent.click(screen.getByLabelText(/Accetta da sola/));
     fireEvent.click(screen.getByTestId('automation-activate'));
     await waitFor(() => expect(hostAutomationsApi.save).toHaveBeenCalledWith('BookingRequests', expect.objectContaining({ mode: 'Automatic', condition: 'AllChecks' })));
+  });
+
+  it.each<[string, Partial<typeof DEFAULT_FEATURE_FLAGS>, string]>([
+    ['the page of the routines', { routines: true }, 'Routine AI'],
+    ['«Agenti AI», once it has taken the place of that page', { routines: true, agentEngine: true }, 'Agenti AI'],
+  ])('says where an automation with the AI is changed or turned off: %s', async (_, flags, place) => {
+    access.ai = true;
+    open({ kind: 'requests' }, flags);
+    fireEvent.click(await screen.findByTestId('automation-next'));
+    await screen.findByTestId('automation-trial');
+    fireEvent.click(screen.getByTestId('automation-next'));
+    expect(screen.getByText(`La cambi o la spegni quando vuoi in Impostazioni › ${place} o da Automatizza, nel Cruscotto.`)).toBeInTheDocument();
   });
 
   it('turns off from the panel, also for who has no AI module', async () => {

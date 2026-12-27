@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAgentOverview } from '@/queries/agents.queries';
-import { deadlineText, isAsking, type AskingRun } from '../agents-model';
+import { deadlineText, isAsking, mayAnswer, type AskingRun } from '../agents-model';
 import { AGENTS_PATH, agentRunPath, agentTabPath } from '../agents-paths';
 import { AgentCard, Row, RowList } from '../components/agent-parts';
 import { useAgentText } from '../use-agent-text';
@@ -35,7 +35,7 @@ function Today() {
             key={run.id}
             title={run.question.title}
             detail={[run.flowName, say(deadlineText(run.question.deadline ?? run.deadline, i18n.language))].filter(Boolean).join(' · ')}
-            end={<Answer run={run} canWrite={canWrite} />}
+            end={<Answer run={run} canAnswer={mayAnswer(run.question, canWrite)} />}
           />
         ))}
         {asking.length > SHOWN ? (
@@ -47,16 +47,16 @@ function Today() {
   );
 }
 
-function Answer({ run, canWrite }: { run: AskingRun; canWrite: boolean }) {
+function Answer({ run, canAnswer }: { run: AskingRun; canAnswer: boolean }) {
   const { t } = useTranslation();
   const openPortal = useOpenPortal();
   const portal = portalInputOf(run.question);
-  if (portal && canWrite && openPortal) {
+  if (portal && canAnswer && openPortal) {
     return <Button type="button" size="sm" className="min-h-11 max-md:w-full" aria-haspopup="dialog" onClick={() => openPortal(portal.value.connectionId)}>{t('agents.places.answer')}</Button>;
   }
   return (
-    <Button asChild size="sm" variant={canWrite ? 'default' : 'outline'} className="min-h-11 max-md:w-full">
-      <Link to={agentRunPath(AGENTS_PATH, run.id)}>{t(canWrite ? 'agents.places.answer' : 'agents.question.see')}</Link>
+    <Button asChild size="sm" variant={canAnswer ? 'default' : 'outline'} className="min-h-11 max-md:w-full">
+      <Link to={agentRunPath(AGENTS_PATH, run.id)}>{t(canAnswer ? 'agents.places.answer' : 'agents.question.see')}</Link>
     </Button>
   );
 }

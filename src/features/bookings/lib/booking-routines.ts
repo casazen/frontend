@@ -1,4 +1,4 @@
-import { readCondition, type RuleDraft } from '@/lib/routine-model';
+import { readCondition, UNAVAILABLE_EVENT_TYPES, type RuleDraft } from '@/lib/routine-model';
 import { nightsBetween, romeDateOf } from '@/lib/stay-dates';
 import type { Booking, Routine } from '@/types';
 import { bookingNights, stayDateOf } from './booking-price';
@@ -32,7 +32,7 @@ function matches(rule: RuleDraft, booking: StayFacts) {
 
 export function activeStayRoutines(routines: readonly Routine[], booking: StayFacts): Routine[] {
   return routines.filter(routine => {
-    if (!routine.active || routine.testMode || routine.eventType === 'WeeklyRecurrence') return false;
+    if (!routine.active || routine.testMode || UNAVAILABLE_EVENT_TYPES.includes(routine.eventType)) return false;
     const condition = readCondition(routine.conditionJson);
     if (condition.kind !== 'rules') return false;
     if (!condition.rules.length) return true;

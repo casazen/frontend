@@ -165,11 +165,11 @@ describe('Ask CasaZen navigation', () => {
     expect(body.topics.every((topic) => topic.hint.length > 0 && topic.hint.length <= 160)).toBe(true);
 
     vi.mocked(ApiClient.post).mockResolvedValueOnce({ kind: 'topic', term: 'invented' });
-    expect(await ask('Cosa dico agli ospiti prima che se ne vadano?')).toEqual({ links: [], message: 'ask.notUnderstood' });
+    expect(await ask('Cosa dico agli ospiti prima che se ne vadano?')).toEqual({ links: [], message: 'ask.notUnderstood', notUnderstood: true });
   });
 
   it('says it did not understand instead of pointing to the manual', async () => {
-    expect(await ask('Qual è il senso della vita?')).toEqual({ links: [], message: 'ask.notUnderstood' });
+    expect(await ask('Qual è il senso della vita?')).toEqual({ links: [], message: 'ask.notUnderstood', notUnderstood: true });
   });
 
   it('reads the current to-do list with routine reminders excluded', async () => {

@@ -10,7 +10,7 @@ import { useRoutines } from '@/queries/routines';
 import { useScheduledMessages } from '@/queries/use-scheduled-messages';
 import type { Booking } from '@/types';
 import type { AgentFlowSummary, AgentRunSummary } from '@/types/agents.types';
-import { flowChips, isOpenRun } from '../agents-model';
+import { flowChips, isOpenRun, mayAnswer } from '../agents-model';
 import { AGENTS_PATH, agentFlowPath, agentRunPath } from '../agents-paths';
 import { useAgentsStore } from '../agents-store';
 import { KindChip } from '../components/agent-parts';
@@ -29,7 +29,7 @@ interface FlowHere {
 export function BookingFlows({ booking }: { booking: Booking }) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
-  const { builder } = useAgentsOn();
+  const { builder, canWrite } = useAgentsOn();
   const open = useAgentsStore((store) => store.open);
   const flows = useAgentFlows();
   const runs = useAgentRuns({ subjectId: booking.id });
@@ -39,7 +39,9 @@ export function BookingFlows({ booking }: { booking: Booking }) {
   if (flows.isPending || runs.isPending) return null;
   const known = new Map((flows.data ?? []).map((flow) => [flow.id, flow]));
   const openRuns = (runs.data ?? []).filter((run) => isOpenRun(run.status));
-  const stateOf = (run: AgentRunSummary) => t(`agents.places.runNow.${run.status === 'waitingPerson' ? 'waitingPerson' : run.status === 'waiting' ? 'waiting' : 'running'}`);
+  // «Sta aspettando la tua risposta» is said to who may give it: for anybody else the job is waiting.
+  const waitsForReader = (run: AgentRunSummary) => run.status === 'waitingPerson' && mayAnswer(run.question, canWrite);
+  const stateOf = (run: AgentRunSummary) => t(`agents.places.runNow.${waitsForReader(run) ? 'waitingPerson' : run.status === 'running' ? 'running' : 'waiting'}`);
   const working: FlowHere[] = openRuns.map((run) => ({ id: run.id, name: run.flowName, detail: stateOf(run), to: agentRunPath(AGENTS_PATH, run.id), flow: known.get(run.flowId) }));
 
   const startOf = (routineId: string) => (Array.isArray(messages.data) ? messages.data : [])

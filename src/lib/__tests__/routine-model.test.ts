@@ -14,6 +14,7 @@ import {
   conditionFromRules,
   draftToAction,
   eventOptionsFor,
+  UNAVAILABLE_EVENT_TYPES,
   executionCodeKey,
   executionHeadline,
   isActionUnavailable,
@@ -38,10 +39,11 @@ import { describeRoutineError } from '../routine-errors';
 const rule = (overrides: Partial<RuleDraft>): RuleDraft => ({ ...newRuleDraft(1), ...overrides });
 
 describe('the events the editor offers', () => {
-  it('eventOptionsFor_Always_NeverOffersTheWeeklyRecurrence', () => {
-    expect(EDITOR_EVENT_TYPES).not.toContain('WeeklyRecurrence');
-    expect(eventOptionsFor()).not.toContain('WeeklyRecurrence');
-    expect(eventOptionsFor('WeeklyRecurrence')).not.toContain('WeeklyRecurrence');
+  it.each(['WeeklyRecurrence', 'AlloggiatiReceiptArrived'] as const)('eventOptionsFor_Always_NeverOffersTheStartNothingWrites_%s', (event) => {
+    expect(UNAVAILABLE_EVENT_TYPES).toContain(event);
+    expect(EDITOR_EVENT_TYPES).not.toContain(event);
+    expect(eventOptionsFor()).not.toContain(event);
+    expect(eventOptionsFor(event)).not.toContain(event);
   });
 
   it('eventOptionsFor_RoutineWithAnEventOutsideTheList_KeepsItSoThePickerShowsIt', () => {

@@ -5,7 +5,7 @@ import {
 import type { AgentFlowTrigger } from '@/types/agents.types';
 import {
   NO_FLOW_FILTERS, amountInput, askText, attemptsOf, autonomyRows, caseOf, currencyName, deadlineText, euros, filterFlows, flowAuthor, flowChips, flowProgress, isOutOfCredit, isRoutineOnly,
-  matchesRunFilter, matchesRunText, momentText, needsPerson, orderedOptions, parseAmount, routineVersionOf, guestsYes, isReadInRun, scriptParts, storyTime, webhookHost,
+  matchesRunFilter, matchesRunText, mayAnswer, momentText, needsPerson, orderedOptions, parseAmount, routineVersionOf, guestsYes, isReadInRun, scriptParts, storyTime, webhookHost,
 } from '../agents-model';
 
 const NOW = new Date(AGENTS_NOW);
@@ -164,6 +164,23 @@ describe('autonomy and questions', () => {
     expect(askText("Nessuno disponibile a 3 ore dall'arrivo", limits, 'it')).toBe("Nessuno disponibile a 3 ore dall'arrivo");
     expect(askText('something.new', limits, 'it')).toEqual({ key: 'agents.asks.other' });
     expect(askText('toString', limits, 'it')).toEqual({ key: 'agents.asks.other' });
+  });
+});
+
+describe('who may answer a question', () => {
+  it.each<[string, boolean | undefined, boolean, boolean]>([
+    ['who writes, when the server says yes', true, true, true],
+    ['who writes, when the server does not say', undefined, true, true],
+    ['nobody the server would refuse', false, true, false],
+    ['nobody who only reads, whatever the server says', true, false, false],
+    ['nobody who only reads, when the server does not say', undefined, false, false],
+  ])('%s', (_, canAnswer, canWrite, expected) => {
+    expect(mayAnswer({ canAnswer }, canWrite)).toBe(expected);
+  });
+
+  it('is asked only of a job that has a question', () => {
+    expect(mayAnswer(null, true)).toBe(true);
+    expect(mayAnswer(undefined, false)).toBe(false);
   });
 });
 

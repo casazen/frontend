@@ -16,7 +16,7 @@ import { automationIntent, canBeHandedOver, isWithoutAi, TURN_LENGTH, type Autom
 import { useAutomationStore } from '@/features/automation/automation-store';
 import { isOffered, ROUTINES_PATH, useAutomationOffers } from '@/features/automation/use-automation-offers';
 import { AGENTS_PATH } from '@/features/agents/agents-paths';
-import { useStartRequest } from '@/features/agents/builder/use-builder';
+import { useRequestOpen, useStartRequest } from '@/features/agents/builder/use-builder';
 import { useAgentsOn } from '@/features/agents/use-agents-on';
 import { getProblemMessage } from '@/lib/api-errors';
 import { asksForIncompleteArrivals } from './arrivals-capability';
@@ -130,8 +130,10 @@ export default function AskPanel({
   const openAutomation = useAutomationStore((state) => state.open);
   const { builder } = useAgentsOn();
   const startRequest = useStartRequest();
+  const requestOpen = useRequestOpen();
   const place = { ...(propertyId ? { propertyId } : {}), ...(bookingId ? { bookingId } : {}) };
   const pending = useRef<AbortController | null>(null);
+  const handingOver = useRef<string | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const sourceChosen = () => {
     navigated.current = true;
@@ -145,12 +147,15 @@ export default function AskPanel({
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
+    handingOver.current = text;
     setView({ kind: 'thinking' });
     try {
       await startRequest(text, place);
       if (!controller.signal.aborted) setView({ kind: 'builder' });
     } catch (error) {
       if (!controller.signal.aborted) setView({ kind: 'answer', answer: { links: [], message: getProblemMessage(error, t) ?? t('agents.builder.error') } });
+    } finally {
+      if (handingOver.current === text) handingOver.current = null;
     }
   };
   const chooseAutomation = (named: AutomationKind[], text: string) => {
@@ -165,6 +170,8 @@ export default function AskPanel({
     else setView({ kind: 'automations', kinds: open.filter((kind) => kind !== 'custom'), text });
   };
   const ask = async (value: string) => {
+    // Asked again while CasaZen is still answering them, the same words would open a second conversation.
+    if (handingOver.current === value.trim()) return;
     pending.current?.abort();
     const wanted = automates || builder ? automationIntent(value, talks || builder) : null;
     if (wanted) {
@@ -194,6 +201,10 @@ export default function AskPanel({
         }
         sourceChosen();
         navigate(to, { state });
+      } else if (builder && !isDemoMode && next.notUnderstood && handingOver.current === null && !requestOpen()) {
+        // What no page answers may be a question on how CasaZen works: the conversation of «Affida un lavoro» reads the guide. One that is open, or being opened,
+        // stays where it is, and the demo, whose conversation only shows how a flow is made, keeps the answer it had.
+        void handOverInWords(value.trim());
       } else {
         setView({ kind: 'answer', answer: next });
       }

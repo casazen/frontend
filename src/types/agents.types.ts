@@ -225,6 +225,8 @@ export interface AgentQuestion {
   deadline: string | null;
   options: AgentQuestionOption[];
   input: AgentQuestionInput | null;
+  /** Whether the reader may answer: it needs the right to do by hand what the question is about, in that home. A server that does not say it leaves it to the right to work with the agents. */
+  canAnswer?: boolean;
 }
 
 export interface AgentAssignee {

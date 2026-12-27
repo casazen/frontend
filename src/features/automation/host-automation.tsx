@@ -18,6 +18,7 @@ import { HOST_KIND_OF, isWithoutAi, type HostKind } from './automation-model';
 import type { AutomationRequest } from './automation-store';
 import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepProps } from './automation-parts';
 import { caseSubject, caseText, HOST_SHAPE, isDone, REQUEST_CONDITIONS, settingsOf, startedText, withMode } from './host-automation-model';
+import { useRoutinesPlace } from './use-automation-offers';
 import { WhereChoice } from './where-choice';
 
 type Props = AutomationStepProps & Pick<AutomationRequest, 'propertyId' | 'subjectId' | 'subject'> & { kind: HostKind };
@@ -87,6 +88,7 @@ function History({ kind }: { kind: HostKind }) {
 
 function Steps({ kind, saved, propertyId, subjectId, subject, needsModule, onBack, onClose, onDone, onBusy }: Props & { saved: SavedAutomation | undefined }) {
   const { t } = useTranslation();
+  const routinesPlace = useRoutinesPlace();
   const id = useId();
   const server = HOST_KIND_OF[kind];
   const shape = HOST_SHAPE[kind];
@@ -204,7 +206,7 @@ function Steps({ kind, saved, propertyId, subjectId, subject, needsModule, onBac
               <Label htmlFor={`${id}-start`} className="wrap-anywhere">{settings.mode === 'Prepare' ? t('automationMore.startPrepare', { subject: about }) : text('start', { subject: about })}</Label>
             </div>
           ) : null}
-          <p className="text-sm text-muted-foreground">{t(withoutAi ? 'automationMore.note.casazen' : 'automationMore.note.ai')}</p>
+          <p className="text-sm text-muted-foreground">{withoutAi ? t('automationMore.note.casazen') : t('automationMore.note.ai', { place: routinesPlace })}</p>
         </div>
       )}
 

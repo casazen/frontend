@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProposedRoutine, Routine, RoutineSimulationResult } from '@/types';
-import { automationIntent, cleaningRoutineOf, customRoutine, EMPTY_STEPS, hasLiveCleaning, NEW_MESSAGE, proposedRoutine, saidBy, stepsComplete, stepsOf, trialOutcome, turnsToSend } from '../automation-model';
+import { automationIntent, cleaningRoutineOf, CUSTOM_EVENTS, customRoutine, EMPTY_STEPS, hasLiveCleaning, NEW_MESSAGE, proposedRoutine, saidBy, stepsComplete, stepsOf, trialOutcome, turnsToSend } from '../automation-model';
 
 const routine = (extra: Partial<Routine>): Routine => ({
   id: 'r', orgId: 'o', name: 'Test', eventType: 'CheckinOccurred', eventConfig: '{}', conditionJson: '{}',
@@ -101,6 +101,10 @@ describe('proposedRoutine', () => {
 });
 
 describe('customRoutine', () => {
+  it.each(['WeeklyRecurrence', 'AlloggiatiReceiptArrived'] as const)('never offers the start nothing writes: %s', (event) => {
+    expect(CUSTOM_EVENTS).not.toContain(event);
+  });
+
   it('uses the message written on the spot once it is saved', () => {
     const steps = { ...EMPTY_STEPS, event: 'BookingConfirmed' as const, action: 'MessageToGuest' as const, templateId: NEW_MESSAGE };
     expect(stepsComplete(steps)).toBe(false);
