@@ -149,6 +149,7 @@ export type FeatureFlagKey =
   | 'ownerMonthlyStatement'
   | 'propertyStartingValues'
   | 'bookingLabels'
+  | 'revenueStrategy'
   | 'ownerPortalVisibility'
   | 'complianceWorkbench'
   | 'checkoutOnePage'
@@ -632,6 +633,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   propertyStartingValues: false,
   // The labels of the bookings: Impostazioni, the sheet of a booking and the filter of the list (backend `BookingLabels`).
   bookingLabels: false,
+  // «Strategia dei ricavi» in Impostazioni: the goals and the limits the agents keep to (backend `RevenueStrategy`).
+  revenueStrategy: false,
   // What the owners see in their portal, chosen by the agency (backend `OwnerPortalVisibility`). Off, they see everything as before.
   ownerPortalVisibility: false,
   // The state per property, the police register, the ready reports sent together and the ROSS1000 month day by day (backend `ComplianceWorkbench`).

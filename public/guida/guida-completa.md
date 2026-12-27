@@ -1874,6 +1874,7 @@ Serve essere titolare o amministratore. La pagina compare quando la funzione è 
 2. Compila weekend, sconto da 7 notti, sconto da 28 notti, soggiorno minimo, supplemento animale e ospite in più. Un campo vuoto non applica niente.
 3. Premi «Salva».
 Un immobile nuovo parte da queste regole. Ogni immobile può averne di proprie nella sua scheda e gli immobili che hai già non cambiano.
+Vuoi dare dei limiti agli agenti AI? Prezzo più basso e più alto, sconto massimo e periodi di alta domanda si scrivono in Impostazioni › Prenotazioni e prezzi › Strategia dei ricavi: vedi Scrivere la strategia dei ricavi.
 
 #### Impostare la politica di cancellazione
 
@@ -2980,6 +2981,10 @@ Funzionalità: Memoria di Agenti AI; Cosa fa: Quello che CasaZen ricorda di case
 Funzionalità: Suggerimenti; Cosa fa: I lavori che ripeti spesso e che puoi affidare; Dove si trova: Agenti AI › «Suggerimenti»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Rispondere a un suggerimento
 Funzionalità: Miglioramenti dei flussi; Cosa fa: Una versione migliore di un flusso, già provata sui casi passati: vedi prima e dopo e decidi tu; Dove si trova: Pagina del flusso · notifiche; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Decidere se usare una versione migliore
 Funzionalità: Prezzi preparati da un agente; Cosa fa: Il prezzo di adesso e quello nuovo, notte per notte, prima di cambiarlo; Dove si trova: Incarico; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Controllare i prezzi prima di dire sì
+Funzionalità: Andamento delle vendite e regole di soggiorno; Cosa fa: Quante notti sono occupate, dove c'è un buco che nessuno può prenotare e quali notti minime lo sistemano; Dove si trova: Incarico; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Migliorare i ricavi con un agente
+Funzionalità: Sconti per soggiorni lunghi preparati da un agente; Cosa fa: Le fasce di adesso e quelle nuove, prima di cambiarle; Dove si trova: Incarico; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Migliorare i ricavi con un agente
+Funzionalità: Strategia dei ricavi; Cosa fa: I limiti e i periodi che agenti e flussi rispettano su prezzi e notti minime; Dove si trova: Impostazioni › Prenotazioni e prezzi › «Strategia dei ricavi»; Chi può usarla: titolare, amministratore; Disponibilità: Su attivazione; Come si usa: Scrivere la strategia dei ricavi
+Funzionalità: Campagna preparata da un agente; Cosa fa: Una campagna e-mail per un gruppo di ospiti, che aspetta l'approvazione; Dove si trova: Incarico, poi «Da approvare»; Chi può usarla: chi gestisce il marketing; Disponibilità: Su attivazione; Come si usa: Far preparare una campagna a un agente
 Funzionalità: Risultati degli incarichi; Cosa fa: L'elenco delle prenotazioni, la casa nuova da completare, i conti dei proprietari e i file da scaricare; Dove si trova: Incarico; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Usare il risultato di un incarico
 Funzionalità: Flusso avviato da un altro programma; Cosa fa: Un indirizzo e una chiave con cui un altro programma fa partire il flusso; Dove si trova: Flusso › tre puntini › «Fai partire da un altro programma»; Chi può usarla: gestore, amministratore, collaboratore; Disponibilità: Su attivazione; Come si usa: Far partire un flusso da un altro programma
 Funzionalità: Dati mandati a un altro programma; Cosa fa: Un indirizzo confermato, un segreto per la firma e un sì a parte per i dati degli ospiti; Dove si trova: Agenti AI › Regole › «Indirizzi per i webhook»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Mandare dati a un altro programma
@@ -3187,6 +3192,34 @@ Ti serve: un flusso che lavora sui prezzi e il permesso di modificare gli immobi
 3. Se trovi «Da aggiornare a mano», in quei canali il prezzo lo cambi tu.
 4. Premi «Accetta», oppure «Rifiuta» per lasciare tutto com'è.
 Risultato: i prezzi cambiano solo dopo la tua conferma. Se qualcosa non va: se nel frattempo qualcuno ha cambiato i prezzi, CasaZen non scrive nulla e prepara una proposta nuova.
+
+#### Scrivere la strategia dei ricavi
+
+Ti serve: essere titolare o amministratore e avere il modulo «AI: agenti e assistente messaggi».
+1. Apri Impostazioni › Prenotazioni e prezzi › Strategia dei ricavi.
+2. Scegli se preferisci riempire il calendario o difendere il prezzo e, se vuoi, a quale occupazione punti e da quanti giorni una notte è «ultimo minuto».
+3. Scrivi i limiti: di quanto un prezzo può scendere o salire al massimo rispetto al prezzo della casa per quella notte, e fra quante notti resta il soggiorno minimo. Un campo vuoto non limita nulla.
+4. Per ogni immobile puoi scrivere il prezzo più basso e quello più alto.
+5. Aggiungi i periodi di domanda alta o bassa, per esempio una fiera, una festa o la bassa stagione, per tutti gli immobili o solo per alcuni.
+Risultato: agenti e flussi rispettano questi valori. Nelle notti di domanda alta non propongono sconti, in quelle di domanda bassa non propongono aumenti. Prima di dire sì leggi quante notti si sono fermate a un limite e quante restano com'erano per un periodo. Se qualcosa non va: i limiti valgono solo per le modifiche preparate da agenti e flussi. Quelle che fai a mano dal calendario non sono limitate.
+
+#### Migliorare i ricavi con un agente
+
+Ti serve: un flusso o un incarico che lavora su prezzi e calendario e il permesso di modificare gli immobili.
+1. Chiedi per esempio «come stanno vendendo le prossime settimane?» oppure «sistema i buchi tra le prenotazioni di marzo».
+2. Leggi quante notti sono occupate e quali restano libere. Un buco più corto del soggiorno minimo non lo può prenotare nessuno.
+3. Se l'agente propone notti minime, giorni senza arrivi o partenze, sconti o prezzi nuovi, guarda quante notti cambiano e in quali case.
+4. Premi «Accetta», oppure «Rifiuta» per lasciare tutto com'è.
+Risultato: regole, sconti e prezzi cambiano solo dopo la tua conferma. Gli sconti per soggiorni lunghi valgono per le prenotazioni dirette e per i preventivi fatti in CasaZen, non per i portali. Flussi pronti: «Riempi i buchi tra le prenotazioni», «Alza i prezzi quando la casa è quasi piena», «Abbassa le notti vuote» e «Campagna quando il calendario è vuoto».
+
+#### Far preparare una campagna a un agente
+
+Ti serve: il CRM con «Ospiti e marketing» attivo e il permesso di gestire il marketing.
+1. Chiedi per esempio «invita chi è già stato da noi a tornare per la fiera di aprile».
+2. L'agente dice a quanti ospiti puoi scrivere e perché agli altri no: mancano i consensi, l'e-mail è di un portale o l'ospite non vuole altre comunicazioni. Non vede nomi né indirizzi.
+3. Apri «Da approvare», rileggi la campagna e approvala, oppure rimandala indietro.
+Risultato: la campagna parte solo dopo l'approvazione di una persona. Se qualcosa non va: se per lo stesso gruppo e la stessa casa c'è già una campagna in attesa, rimandata indietro o scaduta, l'agente non ne prepara un'altra: chiudi prima quella.
+Attenzione: lo sconto scritto in una campagna è solo testo. Per farlo valere chiedi anche di abbassare il prezzo di quelle notti.
 
 #### Usare il risultato di un incarico
 
@@ -3438,6 +3471,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 - Routine AI e «Ospiti e marketing» sono spenti di partenza: compaiono solo se attivati per la tua organizzazione.
 - Al massimo 50 routine per organizzazione.
 - Agenti AI: gli agenti non pagano, paghi tu dalla pagina del pagamento. Rimborsi e altre operazioni delicate li conferma sempre una persona. Il cambio dei prezzi parte solo dopo la conferma.
+- Agenti AI: non approvano e non inviano campagne, non creano codici sconto, non comprano pubblicità, non pubblicano sui social e non fanno prezzi diversi per canale. Notti massime, anticipo minimo e chiusura alla vendita si impostano dal calendario.
 - Agenti AI: delle foto di una pulizia si controllano il numero e quelle obbligatorie, non che cosa si vede.
 - Assistente collegato: è spento finché un amministratore non lo accende. Legge solo quello che può vedere chi lo collega e non riceve contatti, documenti, IBAN e codici di accesso.
 - Una routine nasce in pausa; l'attivazione con azioni reali chiede conferma.

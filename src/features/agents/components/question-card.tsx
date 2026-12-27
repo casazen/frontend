@@ -1,13 +1,15 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useSettingsPagePath } from '@/features/settings-center/use-settings-page-path';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
 import { useAnswerAgentRun } from '@/queries/agents.queries';
-import { MAX_TEXT_ANSWER, amountInput, currencyName, deadlineText, euros, isAnsweredInRun, isReadInRun, needsPerson, orderedOptions, parseAmount, type AskingRun } from '../agents-model';
+import { MAX_TEXT_ANSWER, amountInput, currencyName, deadlineText, euros, isAnsweredInRun, isReadInRun, needsPerson, touchesRevenueLimits, orderedOptions, parseAmount, type AskingRun } from '../agents-model';
 import { agentRunPath } from '../agents-paths';
 import { useAgentsBase } from '../use-agents-base';
 import { portalInputOf } from '../portals/portal-model';
@@ -125,7 +127,19 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
         ? <AmountForm initial={amount.value} currency={amount.currency ?? 'EUR'} busy={answer.isPending} onCancel={() => { setAmountClosed(true); setOtherAmount(false); }} onSend={(value) => send(primary.key, value)} />
         : null}
       {rejecting ? <RejectReason className="mt-4" label={rejecting.label} busy={answer.isPending} onBack={() => setRefusal('left')} onReject={(reason) => send(rejecting.key, undefined, reason)} /> : null}
+      {touchesRevenueLimits(question) ? <RevenueLimitsLink /> : null}
     </article>
+  );
+}
+
+function RevenueLimitsLink() {
+  const { t } = useTranslation();
+  const path = useSettingsPagePath('bookings', 'revenue-strategy');
+  if (!path) return null;
+  return (
+    <div className="flex md:justify-end">
+      <Link to={path} className={`${LINK_BUTTON} gap-1.5`} data-testid="agent-revenue-limits"><ExternalLink aria-hidden="true" className="size-4" />{t('agents.question.limits')}</Link>
+    </div>
   );
 }
 

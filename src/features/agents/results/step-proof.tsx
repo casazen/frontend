@@ -13,6 +13,7 @@ const NAMES = {
   booking: 'agents.results.bookings.openOne', photo: 'agents.run.proofPhoto', proof: 'agents.run.proof', home: 'agents.results.home.open', calendar: 'agents.results.pages.calendar', guide: 'agents.results.pages.guide',
   prices: 'agents.results.pages.prices', homeData: 'agents.results.pages.homeData', homeActivation: 'agents.results.pages.homeActivation', homeDocuments: 'agents.results.pages.homeDocuments',
   homeChannels: 'agents.results.pages.homeChannels', payment: 'agents.results.pages.payment',
+  campaigns: 'agents.results.pages.campaigns', guestGroups: 'agents.results.pages.guestGroups', approvals: 'agents.results.pages.approvals',
 } as const satisfies Record<ProofLink['label'], string>;
 
 /** What proves a step: the page it worked on, a photo, or the receipt a site gave. */

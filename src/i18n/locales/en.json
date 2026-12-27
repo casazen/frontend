@@ -4481,6 +4481,7 @@
           "demoBookingSite": "Test site with a fictional guest and confirmation without payment.",
           "propertyStartingValues": "Settings: default values for new properties, shared prices and rules, and «Configure in bulk», which shows a preview before changing several properties together. Confirmed bookings do not change. Off: the three pages do not appear and each property is filled in on its own.",
           "bookingLabels": "Booking labels: the organisation creates them with a name and colour in Settings, assigns them from the booking and uses them to filter the list. Off: no labels, existing ones stay saved.",
+          "revenueStrategy": "“Revenue strategy” in Settings › Bookings and prices: goal, price and minimum-stay limits, minimum and maximum of each property, periods and events the AI agents keep to when they prepare prices and minimum stays. Changes made by hand are not limited. Off: the page does not appear and the agents work as before.",
           "ownerPortalVisibility": "Owner portal: in Settings the organisation chooses whether owners see bookings, statements and documents, whether they can write and in which language it opens. Off: owners see everything as before.",
           "complianceWorkbench": "Compliance workbench: police, ISTAT, tourist tax and CIN status for every property, the register of the police reports as CSV, one action to send the ready reports, and the ROSS1000 month day by day with rooms, the file to upload and the sending of the ready days. Off: the pages stay as before.",
           "demoWorkspaces": "At login, owners with linked demo profiles can choose a workspace for the current browser tab.",
@@ -28791,15 +28792,18 @@
       },
       "agents": {
         "title": "AI agents",
-        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home two answers offer guest templates ready flows decline reason supplier payment ready to pay cleaning photos",
+        "keywords": "ai agents flows jobs autonomy ai credit hand over a job memory suggestions improvements versions script webhook prices report routine automation receipts approval bookings transfers owners new home two answers offer guest templates ready flows decline reason supplier payment ready to pay cleaning photos revenue manager revenue strategy occupancy minimum nights minimum stay calendar gaps longer stay discounts limits lowest highest price fairs events campaigns marketing direct bookings",
         "steps": [
           "A flow is a job that repeats and that CasaZen does for you. It has a goal and some steps: routines, agents that decide with AI, checks, scripts, webhooks and your approvals. You find it in Settings → Operations and suppliers → AI agents, in place of «AI routines». Your routines are already there, with the same name and the same status: you do not have to do anything.",
           "If «Hand over a job» is on, describe a job in your own words or choose an example. CasaZen asks a few questions, proposes the steps and tries them on past cases without sending anything. If there are no past cases yet it tells you and starts from «Always asks you». You choose how much it can do on its own and press «Turn on». If a flow already does it, choose whether to change it or create a separate one. You find the same path in «Ask CasaZen». If you close halfway, you start again from where you were. If you see only some homes you can hand over jobs for those, but not create routines: they apply to the whole organization.",
-          "If «Hand over a job» is on, «Templates» also has the ready flows, for example the cleanings between stays or the ISTAT report of the month. Press «Use this flow», look at the steps, run a test and then decide whether to turn it on: nothing starts before that. You see only the ones you can use with your plan and your permissions.",
+          "If «Hand over a job» is on, «Templates» also has the ready flows, for example the cleanings between stays or the ISTAT report of the month. Press «Use this flow», look at the steps, run a test and then decide whether to turn it on: nothing starts before that. You see only the ones you can use with your plan and your permissions. For revenue there are flows that fill the gaps between bookings, raise the prices when the home is almost full and prepare a campaign when the calendar is empty.",
           "In the Flows tab the questions waiting for you are at the top, then the list with search, status and «Filters». Open a flow to see its goal, steps, autonomy and versions. Every flow has «Pause» and, under the three dots, the other actions. «Restore» brings back an earlier version: the jobs in progress finish with their own. Only the person who created a flow or an administrator can edit it. Everyone else can make a copy or ask for the change in their own words: the owner of the flow finds the request in Notifications and decides whether to have the change prepared.",
           "The Jobs tab shows every piece of work: what happened, what is missing and whether your answer is needed. You can accept, decline or answer with another amount. The answer belongs to those who have the permission to do by hand, on that home, what is asked: CasaZen tells everyone else to ask an administrator. If you decline you can write what was wrong: it is optional and CasaZen uses it to propose things that suit you better. If CasaZen asks you for information, write it in the job. With «Take over» CasaZen stops and you handle it; with «Cancel the job» the work ends, but the requests already sent are not withdrawn by themselves.",
           "When an agent is already answering a guest, routines do not write to that guest: this way two answers never arrive. You read it in the log of the routine and in the test on a booking.",
           "An agent can prepare the prices. Open the job: for each home you see how many nights change, today’s price, the new one and, when there is one, the reason. In CasaZen a night has one price, the same for every channel: the job says where it arrives by itself and where you update it. Prices change only if you confirm.",
+          "An agent can tell you how the coming nights are selling: how many are taken, which are still free and where there is a gap between two bookings that nobody can book, because it is shorter than the minimum stay. It can prepare the stay rules: minimum nights, arrivals and departures closed on some days, the minimum that fits each gap. It can also prepare the discounts for longer stays, which count for direct bookings and for quotes made in CasaZen, not for the portals. Rules and discounts change only if you confirm: first you see how many nights change and in which houses.",
+          "In Settings › Bookings and prices › Revenue strategy you tell the agents how you want to sell: whether you prefer to fill the calendar or to defend the price, the occupancy you aim for, from how many days a night is “last minute”, how far at most a night can go under or over the house price of that night (base price, seasons and weekend), between how many nights the minimum stay must remain, the lowest and highest price of each property and the periods of high or low demand, such as fairs, holidays and seasons. Agents and flows respect these values: a night does not go under the minimum or over the maximum, they propose no discounts on high-demand nights and no raises on low-demand nights. In the confirmation you read how many nights stopped at a limit and how many stay as they were because of a period. The limits apply to the changes prepared by agents and flows: the ones you make by hand on the calendar are not limited. An empty field limits nothing. The page is for the organization’s administrators, with the AI operations module.",
+          "If your plan includes the CRM, an agent can tell you how many guests you can write to and why not the others, how the campaigns went, and it can prepare an e-mail campaign for a group of guests. The campaign waits in «To approve»: it leaves only after a person approves it. Agents do not approve or send campaigns, and they see no names or addresses. A discount written in a campaign is only text: to make it true, also ask to lower the price of those nights.",
           "After a cleaning CasaZen checks how many photos there are, whether the required ones are there, whether the list is complete and whether the work ended on time. It does not look at what the photos show. If a cleaning was closed without all its photos or with points of the list not ticked, the cleaning flow asks you once whether you accept it as it is. When a supplier found in the marketplace proposes a price, the question shows the total you pay, with the CasaZen guarantee. The price or the time a supplier proposes is answered by who can edit the house. A flow can then prepare the payment: in the to-do list you find «Ready to pay» with the amount and the result of the check. «Open the payment» leads to the page of the job, where you pay yourself.",
           "The job also holds the result. If you ask for a list of bookings you see it already filtered: “Open the list” opens it, “Export” downloads it. If CasaZen prepares a new home, add its photos and documents there: you activate the home. If a site gives a receipt, you download it from its step. When the ISTAT report of the month is left to a person to send, the job holds the file with the numbers of the month: “Download the report” saves it. It is there for those who can edit the homes and read the guests’ data, with the numbers of the homes they see.",
           "If you administer the organization and the reports to the owners are on, you can ask for the accounts of the owners. The job shows the totals of the month, the transfers already paid and those to pay, and the report with the parts you asked for: “Download the report” saves it as PDF, Excel or CSV. CasaZen sends it to nobody and moves no money.",
@@ -28810,7 +28814,7 @@
           "When a flow is updated, a notice says what more you can do. If the new version can do more or ask you for fewer approvals, you turn it on yourself.",
           "If webhooks are on, a flow can work with other programs. To start it from outside, open the flow and, under the three dots, «Start from another program»: copy the address and create the key, which is shown only once. The flow reads only the data listed there; with «Remove the key» no program can start it any more. To send data out, an administrator confirms the address in Rules. Guest data needs a yes of its own: without it, CasaZen takes it out of what it sends.",
           "You also find the flows where you work: the decisions waiting on the Dashboard, the flows and their history on the booking, the cleaning flow on the property page, who made the request in the interventions, the steps to approve in To approve. In the messages, a reply written by an agent carries “Agent” and its name: “Open the job” shows what it did and, while the job is going on, “Answer yourself from here” stops the agent. In “To do”, a reminder created by a flow says its name.",
-          "What they do not do: agents do not pay, you pay from the payment page. They do not refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
+          "What they do not do: agents do not pay, you pay from the payment page. They do not refund anybody without your yes, do not sign contracts and do not open locks. They do not use your SPID. They do not create discount codes, buy advertising or publish on social networks: for a post, open the social page. Maximum nights, minimum notice and closing to sale are set from the calendar page. AI can make mistakes: before you say yes, check dates, amounts and texts. If CasaZen cannot do a job it tells you and suggests another way."
         ]
       },
       "connected-sites": {
@@ -44932,6 +44936,13 @@
         "description": "Weekend, discounts, surcharges and minimum stay",
         "synonyms": "weekly discount, monthly discount, minimum stay, pet fee, rates"
       },
+      "bookings_revenue_strategy": {
+        "title": "Revenue strategy",
+        "description": "Goals, limits and periods the AI agents keep to",
+        "synonyms": "revenue, revenue manager, minimum price, maximum price, occupancy, seasons, events, trade fair, last minute, maximum discount, minimum stay",
+        "intro": "Goals and limits the AI agents keep to when they prepare prices and minimum stays.",
+        "notIncluded": "It is for the AI agents, which your plan does not include."
+      },
       "bookings_labels": {
         "intro": "Booking labels.",
         "title": "Statuses and labels",
@@ -45059,6 +45070,125 @@
       "hints": {
         "weekendSurchargePercent": "Friday and Saturday",
         "petFee": "Per stay"
+      }
+    },
+    "revenueStrategy": {
+      "notice": "They apply to the changes prepared by the AI agents and by the flows, which always wait for your confirmation. The ones you make by hand are not limited.",
+      "firstTime": "No limit set. The agents use only the limits you write in the request.",
+      "loadError": "The revenue strategy could not be loaded.",
+      "goal": {
+        "title": "Goal",
+        "priority": "What matters most",
+        "priorities": {
+          "fill": {
+            "title": "Fill the calendar",
+            "hint": "More nights sold, even at a lower price."
+          },
+          "balanced": {
+            "title": "Balance",
+            "hint": "A bit of both."
+          },
+          "price": {
+            "title": "Protect the price",
+            "hint": "Full price, even with a few empty nights."
+          }
+        }
+      },
+      "limits": {
+        "title": "Limits for the agents",
+        "note": "An empty field limits nothing.",
+        "notePhone": "Drop and raise are measured on the home’s price for that night. An empty field limits nothing."
+      },
+      "fields": {
+        "targetOccupancyPercent": "Target occupancy (%)",
+        "lastMinuteDays": "Last minute (days)",
+        "maxDropPercent": "Maximum drop (%)",
+        "maxRaisePercent": "Maximum raise (%)",
+        "minNightsAtLeast": "Minimum stay: never under (nights)",
+        "minNightsAtMost": "Minimum stay: never over (nights)"
+      },
+      "names": {
+        "priority": "What matters most",
+        "targetOccupancyPercent": "Target occupancy",
+        "lastMinuteDays": "Last minute",
+        "maxDropPercent": "Maximum drop",
+        "maxRaisePercent": "Maximum raise",
+        "minNightsAtLeast": "Minimum stay: never under",
+        "minNightsAtMost": "Minimum stay: never over"
+      },
+      "hints": {
+        "targetOccupancyPercent": "Under the target the agents suggest lowering, over it raising.",
+        "lastMinuteDays": "The nights within these days are treated as last minute.",
+        "maxDropPercent": "A night never goes down more than this under the home’s price for that night: base price, seasons and weekends.",
+        "maxRaisePercent": "A night never goes up more than this over the home’s price for that night."
+      },
+      "errors": {
+        "range": "Between {{min}} and {{max}}.",
+        "floorOverCeiling": "The minimum is higher than the maximum.",
+        "atLeastOverAtMost": "The first number is higher than the second."
+      },
+      "houses": {
+        "title": "Minimum and maximum price of each property",
+        "titlePhone": "Minimum and maximum of each property",
+        "search": "Search a property",
+        "columns": {
+          "property": "Property",
+          "basePrice": "Base price",
+          "floor": "Minimum per night (€)",
+          "ceiling": "Maximum per night (€)"
+        },
+        "floorPhone": "Minimum (€)",
+        "ceilingPhone": "Maximum (€)",
+        "floorOf": "Minimum per night of {{name}}",
+        "ceilingOf": "Maximum per night of {{name}}",
+        "basePricePhone": "Base price {{price}}",
+        "baseUnderFloor": "The base price is under the minimum",
+        "note": "Empty: no limit for that property. The base price is changed in the property’s sheet."
+      },
+      "periods": {
+        "title": "Periods and events",
+        "description": "Trade fairs, local festivals, high and low season. The agents take them into account when they prepare prices, minimum stays and campaigns. Prices are not written here: they stay in the calendar and in the configurator.",
+        "descriptionPhone": "Trade fairs, local festivals, high and low season. Prices are not written here.",
+        "columns": {
+          "period": "Period",
+          "dates": "Dates",
+          "demand": "Demand",
+          "properties": "Properties",
+          "actions": "Actions"
+        },
+        "dates": "{{from}} – {{to}}",
+        "demand": {
+          "high": "High",
+          "low": "Low"
+        },
+        "all": "All",
+        "propertiesPhone": "Properties: {{properties}}",
+        "new": "New period",
+        "edit": "Edit “{{name}}”",
+        "empty": "No periods. Add the fairs, the festivals and the seasons that matter for your homes.",
+        "limit": "You already have {{max}} periods: delete one.",
+        "form": {
+          "name": "Name",
+          "nameHint": "Up to {{max}} characters",
+          "from": "From",
+          "to": "To",
+          "demand": "Demand",
+          "demandHint": "High: the agents do not suggest discounts for those nights. Low: they do not suggest raises.",
+          "demandHintPhone": "High: no discounts suggested for those nights. Low: no raises.",
+          "properties": "Properties",
+          "all": "All properties",
+          "some": "Only some",
+          "add": "Add",
+          "close": "Close without saving"
+        },
+        "errors": {
+          "name": "Enter a name.",
+          "endBeforeStart": "The end comes before the start.",
+          "tooLong": "At most {{max}} days.",
+          "noProperty": "Choose at least one property."
+        },
+        "deleteTitle": "Delete “{{name}}”?",
+        "deleteHint": "The agents will no longer take it into account. Prices and calendar rules stay as they are."
       }
     },
     "bulk": {
@@ -48207,7 +48337,8 @@
       "rejectReason": "What was wrong?",
       "rejectReasonHint": "CasaZen uses it to propose things that suit you better. {{max}} characters at most.",
       "goBack": "Go back",
-      "amountIn": "Amount in {{currency}}"
+      "amountIn": "Amount in {{currency}}",
+      "limits": "Limits and periods"
     },
     "deadline": {
       "today": "by {{time}}",
@@ -48281,6 +48412,8 @@
         "remind": "Send reminders",
         "guests": "Write to guests",
         "prices": "Change prices",
+        "stayRules": "Change the stay rules",
+        "campaigns": "Prepare campaigns",
         "bookings": "Change a stay",
         "any": "Do the job",
         "above": "Price above {{amount}}",
@@ -49240,7 +49373,10 @@
         "homeActivation": "Activate the home",
         "homeDocuments": "Open the documents of the home",
         "homeChannels": "Connect the portals of the home",
-        "payment": "Open the payment"
+        "payment": "Open the payment",
+        "campaigns": "Open the campaigns",
+        "guestGroups": "Open the guest groups",
+        "approvals": "Open «To approve»"
       }
     },
     "improvement": {
@@ -49567,9 +49703,11 @@
         "cleaning": "Cleanings and suppliers",
         "quality": "Quality",
         "prices": "Prices",
+        "revenue": "Occupancy and minimum stay",
         "accounting": "Accounting",
         "properties": "Properties",
-        "compliance": "Compliance"
+        "compliance": "Compliance",
+        "marketing": "Marketing"
       },
       "tools": {
         "bookings_search": "Search bookings",
@@ -49625,7 +49763,16 @@
         "istat_month_routes": "How to send the ISTAT month",
         "istat_month_send": "Send the month to ISTAT",
         "istat_receipt_fetch": "Download the ISTAT receipt",
-        "istat_month_handover": "Give the ISTAT month to a person"
+        "istat_month_handover": "Give the ISTAT month to a person",
+        "pricing_stay_discounts": "Discounts for longer stays",
+        "pricing_set_stay_discounts": "Change the discounts for longer stays",
+        "calendar_outlook": "How the nights are selling",
+        "calendar_propose_rules": "Try a change of the stay rules",
+        "calendar_apply_rules": "Change the stay rules",
+        "revenue_strategy": "Revenue strategy",
+        "marketing_audiences": "Guests you can write to",
+        "marketing_campaigns": "Campaigns and results",
+        "marketing_prepare_campaign": "Prepare a campaign"
       },
       "reasons": {
         "ai_out_of_credit": "The workspace has no AI credit left",

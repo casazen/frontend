@@ -176,6 +176,8 @@ Serve essere titolare o amministratore. La pagina compare quando la funzione è 
 
 Un immobile nuovo parte da queste regole. Ogni immobile può averne di proprie nella sua scheda e gli immobili che hai già non cambiano.
 
+> **Vuoi dare dei limiti agli agenti AI?** Prezzo più basso e più alto, sconto massimo e periodi di alta domanda si scrivono in **Impostazioni › Prenotazioni e prezzi › Strategia dei ricavi**: vedi [[routine-ai-crm#scrivere-la-strategia-dei-ricavi]].
+
 ### Impostare la politica di cancellazione
 **Ti serve:** il permesso di modifica degli immobili. Fallo prima di condividere il sito: senza una politica l'ospite che annulla non riceve indietro il prezzo del soggiorno.
 1. Apri il passo «Regole» della procedura (o il modulo «Modifica immobile»).

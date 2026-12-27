@@ -16,6 +16,7 @@ import { DEMO_ROUTINE_ID, DEMO_ROUTINE_NAME, demoRoutines } from './agents-data'
 import { answerDemoAgents, DEMO_AGENT_FLAGS } from './agents-server';
 import { demoJobToPay, demoPaymentToDo, demoWorkPhoto, PAYMENT_REQUEST_ID } from './agents-templates';
 import { readAgentHealthDemo } from './agent-health-demo';
+import { answerDemoRevenueStrategy } from './revenue-strategy-data';
 import { sampleBooking, sampleDay, sampleFlat, sampleLease, sampleVilla } from './scenario';
 import { ACCEPTED_BOOKING_ID, answerDemoOffer, demoBookings, directBookings, offerAcceptedAt } from './stay-offer-data';
 
@@ -253,12 +254,12 @@ function bodyOf(data: unknown): Record<string, unknown> {
   }
 }
 
-/** The jobs of the agents and the offer to a guest can be tried from the words to the result: only there the demo takes a write, and keeps it in the page. */
+/** The jobs of the agents, the limits they keep to and the offer to a guest can be tried from the words to the result: only there the demo takes a write, and keeps it in the page. */
 function answerInThePage(config: InternalAxiosRequestConfig, method: string, path: string) {
   const persona = getDemoProfileKey();
   if (persona !== 'short-stay' && persona !== 'dual') return null;
   const request = { method, path, params: config.params ?? {}, body: bodyOf(config.data) };
-  return answerDemoAgents(request, todayInRome()) ?? answerDemoOffer(request, todayInRome());
+  return answerDemoAgents(request, todayInRome()) ?? answerDemoRevenueStrategy(request) ?? answerDemoOffer(request, todayInRome());
 }
 
 export const guidedDemoAdapter: AxiosAdapter = async (config) => {

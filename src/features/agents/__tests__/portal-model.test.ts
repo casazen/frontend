@@ -105,7 +105,11 @@ describe('what a step leaves behind', () => {
   });
 
   it.each([
-    ['calendar', '/app/short-rent/calendar', 'calendar'],
+    ['calendar', '/app/short-rent/bookings/calendar', 'calendar'],
+    ['calendar', `/app/short-rent/bookings/calendar?propertyId=${HOME}&from=2027-02-10`, 'calendar'],
+    ['campaigns', '/app/short-rent/crm/campaigns', 'campaigns'],
+    ['guestGroups', '/app/short-rent/crm/segments', 'guestGroups'],
+    ['approvals', '/app/short-rent/approval-queue', 'approvals'],
     ['calendar', `/app/short-rent/properties/${HOME}/pricing`, 'prices'],
     ['property', `/app/short-rent/properties/${HOME}/edit`, 'homeData'],
     ['property', `/app/short-rent/properties/${HOME}/activation`, 'homeActivation'],
@@ -116,6 +120,9 @@ describe('what a step leaves behind', () => {
     ['property', `/app/short-rent/properties/${HOME}?tab=cin`, 'home'],
     ['guide', `/app/short-rent/settings/house-guide?propertyId=${HOME}`, 'guide'],
   ])('a page of kind %s at %s is called by its name', (kind, url, label) => expect(linkOf(proof(url, kind))).toEqual({ url, label }));
+
+  it('the calendar of an old job opens the calendar of today', () =>
+    expect(linkOf(proof('/app/short-rent/calendar', 'calendar'))).toEqual({ url: '/app/short-rent/bookings/calendar', label: 'calendar' }));
 
   it('a home and its tabs are one home', () => {
     const page = `/app/short-rent/properties/${HOME}`;

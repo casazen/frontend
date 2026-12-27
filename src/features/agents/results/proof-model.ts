@@ -73,9 +73,16 @@ export function receiptOf({ kind, url }: Proof): AgentReceipt | null {
   }
 }
 
+// The jobs already done keep the address of the calendar of their day.
+const CALENDAR_OF_BEFORE = '/app/short-rent/calendar';
+const CALENDAR = '/app/short-rent/bookings/calendar';
+
 const PAGES = [
   { label: 'booking', path: new RegExp(`^/app/short-rent/bookings/${ID}$`, 'i') },
-  { label: 'calendar', path: /^\/app\/short-rent\/calendar$/ },
+  { label: 'calendar', path: /^\/app\/short-rent\/bookings\/calendar$/ },
+  { label: 'campaigns', path: /^\/app\/short-rent\/crm\/campaigns$/ },
+  { label: 'guestGroups', path: /^\/app\/short-rent\/crm\/segments$/ },
+  { label: 'approvals', path: /^\/app\/short-rent\/approval-queue$/ },
   { label: 'guide', path: /^\/app\/short-rent\/settings\/house-guide$/ },
   { label: 'prices', path: new RegExp(`^/app/short-rent/properties/${ID}/pricing$`, 'i') },
   { label: 'homeData', path: new RegExp(`^/app/short-rent/properties/${ID}/edit$`, 'i') },
@@ -92,7 +99,8 @@ export interface ProofLink {
 
 /** An address that can be opened, with the name of what is there; `null` for anything else, and for a result: it has its own card, with its own way in. */
 export function linkOf(proof: Proof): ProofLink | null {
-  const { kind, url } = proof;
+  const { kind } = proof;
+  const url = proof.url === CALENDAR_OF_BEFORE ? CALENDAR : proof.url;
   if (kind === 'photo' && (/^https:\/\//i.test(url) || pageOf(url))) return { url, label: 'photo' };
   if (/^https:\/\//i.test(url)) return { url, label: 'proof' };
   const page = pageOf(url);
