@@ -92,9 +92,11 @@ function renderCard(client = new QueryClient({ defaultOptions: { queries: { retr
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const view = render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <PropertyCleaningCard propertyId={PROPERTY_ID} />
-      </MemoryRouter>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, routines: true }, isLoading: false }}>
+        <MemoryRouter>
+          <PropertyCleaningCard propertyId={PROPERTY_ID} />
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
   return { ...view, client };

@@ -13,7 +13,7 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import i18n from '@/i18n/config';
 import { buildDemoProfile } from '@/lib/demo-profile';
-import { ARRIVAL_FLOW, ARRIVAL_ROUTINE, CLEANING_FLOW, FLOWS, OVERVIEW, PRICE_RUN, ROUTINES, RUNS, runDetail } from '@/test/agents-fixtures';
+import { ARRIVAL_FLOW, ARRIVAL_ROUTINE, CLEANING_FLOW, FLOWS, NOBODY_RUN, OVERVIEW, PRICE_RUN, ROUTINES, RUNS, runDetail } from '@/test/agents-fixtures';
 import { expectNoAxeViolations } from '@/test/axe';
 import { SHORT_RENT_ROLE_PERMISSIONS, workspacePredicateOf } from '@/test/host-roles';
 import { contextOf } from '@/test/org-contexts';
@@ -46,6 +46,8 @@ const approval = { id: 'approval-1', itemType: 'AgentAction', itemId: PRICE_RUN.
 
 const EVERYTHING: readonly string[] = SHORT_RENT_ROLE_PERMISSIONS.property_owner;
 const ONLY_READS = EVERYTHING.filter((permission) => permission !== 'agents.write');
+const SOMEBODY_ELSE = 'Non hai il permesso per questa funzione in questa casa. Chiedi a un amministratore.';
+const notFor = (run: typeof PRICE_RUN): typeof PRICE_RUN => ({ ...run, question: { ...run.question, canAnswer: false } });
 
 function wrapper(flags: Partial<FeatureFlags> = {}, permissions = EVERYTHING) {
   const contexts = [contextOf('short-rent', 'property_owner', [...permissions])];
@@ -106,6 +108,14 @@ describe('on the Cruscotto', () => {
     await expectNoAxeViolations(card);
   });
 
+  it('a decision the server would not take from the reader is only shown, not asked', async () => {
+    api.overview.mockResolvedValue({ ...OVERVIEW, questions: [notFor(PRICE_RUN), NOBODY_RUN] });
+    show(<TodayAgents />);
+    const card = await screen.findByTestId('today-agents');
+    expect(within(card).getAllByRole('link', { name: 'Vedi' })[0]).toHaveAttribute('href', `${AGENTS_PATH}/runs/${PRICE_RUN.id}`);
+    expect(within(card).getByRole('link', { name: 'Rispondi' })).toHaveAttribute('href', `${AGENTS_PATH}/runs/${NOBODY_RUN.id}`);
+  });
+
   it('nothing is shown when no flow works and nobody waits', async () => {
     api.overview.mockResolvedValue({ ...OVERVIEW, questions: [] });
     api.flows.list.mockResolvedValue([]);
@@ -124,6 +134,27 @@ describe('on a booking', () => {
     expect(within(card).getByRole('link', { name: CLEANING_FLOW.name })).toHaveAttribute('href', `${AGENTS_PATH}/runs/${PRICE_RUN.id}`);
     fireEvent.click(screen.getByTestId('booking-add-flow'));
     expect(useAgentsStore.getState().panel).toEqual({ kind: 'build', request: { intent: 'new', context: { bookingId: 'booking-1', propertyId: 'property-1' } } });
+  });
+
+  it.each<[string, () => void, readonly string[]]>([
+    ['the server would refuse', () => api.runs.list.mockResolvedValue([notFor(PRICE_RUN)]), EVERYTHING],
+    ['only reads the agents', () => undefined, ONLY_READS],
+  ])('a job that waits for somebody else is waiting, not waiting for who %s', async (_, arrange, permissions) => {
+    arrange();
+    show(<BookingFlows booking={booking} />, {}, permissions);
+    const card = await screen.findByTestId('booking-flows');
+    expect(within(card).getByRole('link', { name: CLEANING_FLOW.name })).toHaveAttribute('href', `${AGENTS_PATH}/runs/${PRICE_RUN.id}`);
+    expect(card).toHaveTextContent('In attesa');
+    expect(card).not.toHaveTextContent('Sta aspettando la tua risposta');
+  });
+
+  it('the routines are not asked for where they are off, and the jobs at work are still told', async () => {
+    show(<><BookingFlows booking={booking} /><CleaningOrigin>Routine AI</CleaningOrigin></>, { routines: false });
+    const card = await screen.findByTestId('booking-flows');
+    expect(card).toHaveTextContent('Sta aspettando la tua risposta');
+    expect(card).not.toHaveTextContent('Parte il');
+    expect(screen.getByText('Routine AI')).toBeVisible();
+    expect(routinesApi.getAll).not.toHaveBeenCalled();
   });
 
   it('the history names who did each thing, and does not repeat the routines', async () => {
@@ -188,6 +219,7 @@ describe('in «Da approvare», in the messages and in the search', () => {
     const [onApprove, onReject] = [vi.fn(), vi.fn()];
     show(<AgentApproval item={approval} failure={null} busy={false} approving={false} onApprove={onApprove} onReject={onReject} />);
     expect(screen.getByRole('heading', { name: title })).toBeVisible();
+    expect(screen.getByTestId('approval-item')).toHaveTextContent(detail);
     expect(await screen.findByText(new RegExp(CLEANING_FLOW.name))).toBeVisible();
     expect(screen.getByRole('link', { name: 'Vedi' })).toHaveAttribute('href', `${AGENTS_PATH}/runs/${PRICE_RUN.id}`);
     fireEvent.click(screen.getByRole('button', { name: 'Approva' }));
@@ -195,6 +227,49 @@ describe('in «Da approvare», in the messages and in the search', () => {
     expect(onApprove).toHaveBeenCalledWith(approval);
     expect(onReject).toHaveBeenCalledWith(approval);
     expect(screen.queryByRole('button', { name: /Modifica/ })).toBeNull();
+  });
+
+  it('a step of a flow is told in the language of who reads, with the words of its job and not the ones the queue keeps in Italian', async () => {
+    await i18n.changeLanguage('en');
+    const inEnglish = { ...PRICE_RUN.question, title: 'Marco asks 70 € for Sunday. Your limit is 60 €', detail: 'Without an answer I ask the next person.\nThe guest arrives at 4 pm.' };
+    api.overview.mockResolvedValue({ ...OVERVIEW, questions: [{ ...PRICE_RUN, question: inEnglish }] });
+    show(<AgentApproval item={approval} failure={null} busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />);
+    expect(await screen.findByRole('heading', { name: inEnglish.title })).toBeVisible();
+    const entry = screen.getByTestId('approval-item');
+    expect(entry).toHaveTextContent('Without an answer I ask the next person.');
+    expect(entry).toHaveTextContent('The guest arrives at 4 pm.');
+    expect(entry).not.toHaveTextContent(title);
+    expect(entry).not.toHaveTextContent(detail);
+    expect(api.overview).toHaveBeenCalledTimes(1);
+    expect(api.runs.get).not.toHaveBeenCalled();
+  });
+
+  it('a step whose job is not among the questions keeps the words of the queue', async () => {
+    api.overview.mockResolvedValue({ ...OVERVIEW, questions: [NOBODY_RUN] });
+    show(<AgentApproval item={approval} failure={null} busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />);
+    await waitFor(() => expect(api.overview).toHaveBeenCalled());
+    expect(screen.getByRole('heading', { name: title })).toBeVisible();
+    expect(screen.getByTestId('approval-item')).toHaveTextContent(detail);
+  });
+
+  it.each<[string, () => void, readonly string[]]>([
+    ['the server would refuse', () => api.overview.mockResolvedValue({ ...OVERVIEW, questions: [notFor(PRICE_RUN)] }), EVERYTHING],
+    ['only reads the agents', () => undefined, ONLY_READS],
+  ])('a step of a flow has no yes and no no for who %s: it says who can, and leads to the job', async (_, arrange, permissions) => {
+    arrange();
+    show(<AgentApproval item={approval} failure={null} busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />, {}, permissions);
+    expect(await screen.findByTestId('approval-item-for-others')).toHaveTextContent(SOMEBODY_ELSE);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Vedi' })).toHaveAttribute('href', `${AGENTS_PATH}/runs/${PRICE_RUN.id}`);
+  });
+
+  it('what a connected assistant asks has no job: its yes stays with who decides in the queue', async () => {
+    const request = { ...approval, itemId: 'request-1', source: 'assistant' as const, contentText: 'Chiedi a un fornitore\nFornitore: Marco (TEST)' };
+    show(<AgentApproval item={request} failure={null} busy={false} approving={false} onApprove={vi.fn()} onReject={vi.fn()} />, {}, ONLY_READS);
+    await waitFor(() => expect(api.overview).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Approva' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Rifiuta' })).toBeVisible();
+    expect(screen.queryByTestId('approval-item-for-others')).toBeNull();
   });
 
   it('a request whose terms changed after the yes is approved again, not tried again', () => {

@@ -45,6 +45,11 @@ export type AskingRun = AgentRunSummary & { question: AgentQuestion };
 
 export const isAsking = (run: AgentRunSummary): run is AskingRun => run.question !== null;
 
+/** The server refuses the answer of who could not do by hand what is asked: the buttons are for who it would listen to. */
+export function mayAnswer(question: Pick<AgentQuestion, 'canAnswer'> | null | undefined, canWrite: boolean): boolean {
+  return canWrite && question?.canAnswer !== false;
+}
+
 export const isOpenRun = (status: AgentRunStatus): boolean => OPEN_RUN.has(status);
 
 export type RunnableCase = 'booking' | 'property';

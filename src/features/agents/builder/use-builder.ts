@@ -195,6 +195,20 @@ export function useBuilder(request: AgentBuilderRequest): Builder {
   };
 }
 
+/** CasaZen said yes, or said no without another way to offer: the person has nothing left to go on with. */
+const hasEnded = ({ status, gap }: AgentRequestState) => status === 'done' || (status === 'notPossible' && !gap?.alternative);
+
+/** Whether a conversation on a new job is still going on, here or before a reload: words that start another one would take its place. */
+export function useRequestOpen(): () => boolean {
+  const profile = useCommercialProfile();
+  const key = conversationKey(profile?.org?.id, profile?.id, undefined);
+  return () => {
+    const conversation = useBuilderStore.getState().conversations[key];
+    if (conversation?.state) return !hasEnded(conversation.state);
+    return Boolean(conversation?.draft) || savedRequest(key) !== null;
+  };
+}
+
 /** A request that starts outside the panel, with words already written: the panel then opens on its answer. */
 export function useStartRequest() {
   const profile = useCommercialProfile();

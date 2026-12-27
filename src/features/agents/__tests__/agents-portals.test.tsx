@@ -407,6 +407,17 @@ describe('an access only the person can do', () => {
     expect(api.runs.answer).toHaveBeenCalledWith('run-istat', { waitId: 'wait-istat', option: 'later' });
   });
 
+  it('is only closed by who may not answer the job that asked', async () => {
+    const run = runAsking(VENETO_CONNECTED.id);
+    asks({ ...run, question: { ...run.question!, canAnswer: false } });
+    panel({ connectionId: VENETO_CONNECTED.id });
+    await title('Manca solo il tuo accesso');
+    expect(screen.queryByRole('button', { name: 'Ricordamelo domani' })).toBeNull();
+    press('Più tardi');
+    await waitFor(() => expect(close).toHaveBeenCalled());
+    expect(api.runs.answer).not.toHaveBeenCalled();
+  });
+
   it('is left to CasaZen only with an explicit yes', async () => {
     api.portals.consentSpid.mockResolvedValue({ ...VENETO_SPID, status: 'testing' });
     panel({ connectionId: VENETO_CONNECTED.id });

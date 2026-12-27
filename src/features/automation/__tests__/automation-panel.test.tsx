@@ -145,6 +145,31 @@ describe('AutomationPanel', () => {
     expect(screen.getByTestId('automation-next')).toBeDisabled();
   });
 
+  it.each<[string, Partial<typeof DEFAULT_FEATURE_FLAGS>, string]>([
+    ['the page of the routines', {}, 'Routine AI'],
+    ['«Agenti AI», once it has taken the place of that page', { agentEngine: true }, 'Agenti AI'],
+  ])('names the place where the routine is kept: %s', async (_, flags, place) => {
+    vi.mocked(routinesApi.getAll).mockResolvedValue([{ ...mine, active: true }] as never);
+    const already = open({ kind: 'cleaning' }, flags);
+    expect(await screen.findByTestId('automation-already')).toHaveTextContent(`L’AI chiede già la pulizia per te. La gestisci in ${place}.`);
+    already.unmount();
+
+    vi.mocked(routinesApi.getAll).mockResolvedValue([]);
+    open({ kind: 'cleaning' }, flags);
+    await waitFor(() => expect(screen.getByTestId('automation-next')).toBeEnabled());
+    next();
+    await screen.findByTestId('automation-trial');
+    next();
+    expect(screen.getByText(`La trovi in Impostazioni › ${place}. La metti in pausa quando vuoi.`)).toBeInTheDocument();
+  });
+
+  it('names that place in English too', async () => {
+    await i18n.changeLanguage('en');
+    vi.mocked(routinesApi.getAll).mockResolvedValue([{ ...mine, active: true }] as never);
+    open({ kind: 'cleaning' }, { agentEngine: true });
+    expect(await screen.findByTestId('automation-already')).toHaveTextContent('AI already asks for the cleaning for you. Manage it in AI agents.');
+  });
+
   it('takes away a trial that was still being made when the person left', async () => {
     let made: (routine: never) => void = () => undefined;
     vi.mocked(routinesApi.create).mockReturnValue(new Promise((resolve) => { made = resolve; }));

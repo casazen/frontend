@@ -82,6 +82,7 @@ export function QuestionCard({ run, place, canAnswer, onOpenPerson, onAnswered }
             </p>
           ) : null}
           {detail ? <p className={cn('mt-0.5 text-sm text-(--stone-700) wrap-anywhere', byPage ? 'line-clamp-3' : 'whitespace-pre-line')}>{detail}</p> : null}
+          {canAnswer ? null : <p className="mt-0.5 text-sm text-(--stone-700) wrap-anywhere" data-testid="agent-question-for-others">{t('apiErrors.codes.agentAnswerNotAllowed')}</p>}
           {canAnswer && !rejecting && place === 'run' && amount && !otherAmount
             ? <button type="button" className={`${LINK_BUTTON} -mb-2`} autoFocus={amountClosed} onClick={() => setOtherAmount(true)} data-testid="agent-other-amount">{t('agents.question.otherAmount')}</button>
             : null}

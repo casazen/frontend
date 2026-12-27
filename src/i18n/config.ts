@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { i18nZodErrorMap, setZodErrorMapI18n } from './zod-error-map';
 import { APP_RESOURCES } from './resources';
 import { readStoredLocale } from './locale-storage';
+import { setRequestLanguage } from '@/lib/request-language';
 
 export { LOCALE_STORAGE_KEY, type AppLocale } from './locale-storage';
 
@@ -14,6 +15,7 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+setRequestLanguage(() => i18n.language);
 setZodErrorMapI18n(i18n);
 z.setErrorMap(i18nZodErrorMap);
 

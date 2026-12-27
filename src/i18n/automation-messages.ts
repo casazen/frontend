@@ -17,7 +17,7 @@ export const automationMessages = {
       on: { live: 'È attiva', trial: 'È in prova: non manda nulla', off: 'Spegni' },
       note: {
         casazen: 'Lo fa CasaZen, senza AI: non consuma credito. Lo spegni quando vuoi da Automatizza, nel Cruscotto.',
-        ai: 'La cambi o la spegni quando vuoi in Impostazioni › Routine AI o da Automatizza, nel Cruscotto.',
+        ai: 'La cambi o la spegni quando vuoi in Impostazioni › {{place}} o da Automatizza, nel Cruscotto.',
       },
       trial: {
         intro: 'Ecco che cosa avrebbe fatto nei casi passati. È una prova: nessuno ha ricevuto nulla.',
@@ -186,7 +186,7 @@ export const automationMessages = {
       on: { live: 'It is on', trial: 'It is in trial: it sends nothing', off: 'Turn off' },
       note: {
         casazen: 'CasaZen does it, without AI: it uses no credit. Turn it off whenever you want from Automate, in the dashboard.',
-        ai: 'Change it or turn it off whenever you want in Settings › AI routines or from Automate, in the dashboard.',
+        ai: 'Change it or turn it off whenever you want in Settings › {{place}} or from Automate, in the dashboard.',
       },
       trial: {
         intro: 'This is what it would have done in past cases. It is a trial: nobody received anything.',

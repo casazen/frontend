@@ -33,7 +33,7 @@ export const isWithoutAi = (kind: AutomationKind): boolean => WITHOUT_AI.include
 
 export const CUSTOM_EVENTS: readonly RoutineEventType[] = [
   'BeforeCheckin', 'AfterCheckin', 'BeforeCheckout', 'AfterCheckout', 'BookingNew', 'BookingConfirmed', 'BookingModified', 'BookingCanceled', 'CheckinOccurred', 'CheckoutOccurred',
-  'OnlineCheckinCompleted', 'IdVerificationCompleted', 'AlloggiatiReceiptArrived', 'GuestMessageReceived', 'ReviewReceived', 'PaymentSucceeded', 'PaymentFailed', 'ActivityCompleted',
+  'OnlineCheckinCompleted', 'IdVerificationCompleted', 'GuestMessageReceived', 'ReviewReceived', 'PaymentSucceeded', 'PaymentFailed', 'ActivityCompleted',
 ];
 const TIMED_EVENTS: readonly RoutineEventType[] = ['BeforeCheckin', 'AfterCheckin', 'BeforeCheckout', 'AfterCheckout'];
 export const CUSTOM_ACTIONS = ['MessageToGuest', 'NotifyTeam', 'NotifyStaff', 'NotifyOwner', 'CreateActivity', 'RequestReview', 'CreateCleaningRequest', 'SendAccessCode', 'AddTag'] as const;

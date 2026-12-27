@@ -87,6 +87,8 @@ function open(path: string, flags: Partial<FeatureFlags> = {}) {
   return render(element);
 }
 
+const SOMEBODY_ELSE = 'Non hai il permesso per questa funzione in questa casa. Chiedi a un amministratore.';
+const notFor = (run: typeof PRICE_RUN): typeof PRICE_RUN => ({ ...run, question: { ...run.question, canAnswer: false } });
 const problem = (status: number, code = 'x') => new AxiosError('', undefined, undefined, undefined, { status, data: { code, message: '' }, statusText: '', headers: {}, config: {} as never });
 const flowPath = (flow: AgentFlowSummary) => `${AGENTS_PATH}/flows/${flow.id}`;
 const runPath = (run: AgentRunSummary) => `${AGENTS_PATH}/runs/${run.id}`;
@@ -147,6 +149,20 @@ describe('the list', () => {
     await screen.findByTestId('agent-flows');
     expect(within(screen.getByTestId('agent-tabs')).getAllByRole('link').map((link) => link.textContent)).toEqual(['Flussi', 'Incarichi', 'Regole']);
     expect(screen.queryByTestId('agent-new')).toBeNull();
+  });
+
+  it.each<[string, string, string]>([
+    ['the list', AGENTS_PATH, 'agent-flows'],
+    ['a flow', flowPath(CLEANING_FLOW), 'agent-flow-page'],
+  ])('asks what a routine can do only where the routines are on: %s', async (_, path, shown) => {
+    const off = open(path, { routines: false });
+    await screen.findByTestId(shown);
+    expect(routines.getActionCatalog).not.toHaveBeenCalled();
+    off.unmount();
+
+    open(path);
+    await screen.findByTestId(shown);
+    await waitFor(() => expect(routines.getActionCatalog).toHaveBeenCalledTimes(1));
   });
 
   it('answers from the list with the amount that was asked, and takes the focus to the tabs', async () => {
@@ -241,8 +257,22 @@ describe('the list', () => {
     open(AGENTS_PATH);
     const card = await screen.findByTestId(`agent-question-${PRICE_RUN.id}`);
     expect(within(card).queryByRole('button')).toBeNull();
+    expect(card).toHaveTextContent(SOMEBODY_ELSE);
     await screen.findByTestId('agent-flows');
     expect(screen.queryByTestId('agent-models')).toBeNull();
+  });
+
+  it('offers no answer the server would refuse, says who can give it, and still leads to the job', async () => {
+    api.overview.mockResolvedValue({ ...OVERVIEW, questions: [notFor(PRICE_RUN), { ...NOBODY_RUN, question: { ...NOBODY_RUN.question, canAnswer: true } }] });
+    open(AGENTS_PATH);
+    const refused = await screen.findByTestId(`agent-question-${PRICE_RUN.id}`);
+    expect(within(refused).queryByRole('button')).toBeNull();
+    expect(within(refused).getByRole('link', { name: PRICE_RUN.question.title })).toHaveAttribute('href', runPath(PRICE_RUN));
+    expect(refused).toHaveTextContent(SOMEBODY_ELSE);
+
+    const allowed = screen.getByTestId(`agent-question-${NOBODY_RUN.id}`);
+    expect(within(allowed).getByTestId(`agent-question-open-${NOBODY_RUN.id}`)).toBeVisible();
+    expect(allowed).not.toHaveTextContent(SOMEBODY_ELSE);
   });
 
   it('tells once that the routines are here now', async () => {
@@ -300,6 +330,16 @@ describe('the jobs', () => {
     expect(status).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Conclusi/ }));
     expect(screen.getByText('Consegnato a una persona')).toBeVisible();
+  });
+
+  it('offers no answer the server would refuse in the page of the job either', async () => {
+    api.runs.get.mockResolvedValue(runDetail(notFor(PRICE_RUN)));
+    open(runPath(PRICE_RUN));
+    const card = await screen.findByTestId(`agent-question-${PRICE_RUN.id}`);
+    expect(card).toHaveTextContent(PRICE_RUN.question.title);
+    expect(card).toHaveTextContent(SOMEBODY_ELSE);
+    expect(within(card).queryByRole('button')).toBeNull();
+    expect(screen.queryByTestId('agent-other-amount')).toBeNull();
   });
 
   it('answers with another amount, only when it is one', async () => {

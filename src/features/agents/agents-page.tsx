@@ -15,7 +15,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useAgentFlows, useAgentOverview, useAgentRuns, useAgentSettings } from '@/queries/agents.queries';
 import type { AgentFlowSummary } from '@/types/agents.types';
-import { isAsking, isOpenRun, isOutOfCredit, isRoutineOnly, monthName, type AskingRun } from './agents-model';
+import { isAsking, isOpenRun, isOutOfCredit, isRoutineOnly, mayAnswer, monthName, type AskingRun } from './agents-model';
 import { AGENT_TABS, agentTabPath, type AgentTab } from './agents-paths';
 import { useAgentScreens, type AgentBuilderRequest } from './agents-screens';
 import { automationKindOf } from './builtin-automation';
@@ -127,7 +127,7 @@ export function AgentsPage() {
         <section aria-labelledby="agent-questions" className="space-y-3" data-testid="agent-questions">
           <h2 id="agent-questions" className="font-sans text-lg font-semibold tracking-normal max-md:sr-only">{t('agents.question.title')}</h2>
           {questions.map((run) => (
-            <QuestionCard key={run.question.id} run={run} place="list" canAnswer={canWrite} onOpenPerson={setAsking} onAnswered={() => tabsRef.current?.focus()} />
+            <QuestionCard key={run.question.id} run={run} place="list" canAnswer={mayAnswer(run.question, canWrite)} onOpenPerson={setAsking} onAnswered={() => tabsRef.current?.focus()} />
           ))}
         </section>
       ) : null}

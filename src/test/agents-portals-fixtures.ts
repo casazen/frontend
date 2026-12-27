@@ -101,6 +101,7 @@ export const RESULT_URLS = {
   compliance: '/app/short-rent/compliance',
   home: `/app/short-rent/properties/${HOME.id}`,
   report: '/api/agents/reports/owner-payments?from=2026-11&to=2026-12&parts=payments&format=xlsx',
+  istatMonth: '/api/agents/reports/istat-month?from=2026-11&to=2026-11&format=csv',
 } as const;
 
 export function specialistRun(...results: (keyof typeof RESULT_URLS)[]): AgentRunDetail {

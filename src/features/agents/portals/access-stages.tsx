@@ -29,7 +29,8 @@ interface StageProps {
 export function LaterButton({ run, onClose, disabled }: { run: AskingRun | null; onClose: () => void; disabled?: boolean }) {
   const { t } = useTranslation();
   const answer = useAnswerAgentRun();
-  const later = run?.question.options.find(({ primary }) => !primary);
+  // The reminder is an answer to the job: who may not give it only closes the panel.
+  const later = run?.question.canAnswer === false ? undefined : run?.question.options.find(({ primary }) => !primary);
   return (
     <Button
       type="button"

@@ -10,7 +10,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useAgentFlow, useAgentRun, useCancelAgentRun, useResumeAgentRun, useTakeOverAgentRun } from '@/queries/agents.queries';
 import type { AgentRunDetail, AgentRunStep } from '@/types/agents.types';
-import { deadlineText, isAsking, isLeftToYou, isOpenRun, momentText, storyTime } from './agents-model';
+import { deadlineText, isAsking, isLeftToYou, isOpenRun, mayAnswer, momentText, storyTime } from './agents-model';
 import { agentFlowPath, agentTabPath } from './agents-paths';
 import { AgentDetailHeader, PhoneActions } from './components/agent-detail-header';
 import { AgentCard, CheckList, FactList, RunStatusPill } from './components/agent-parts';
@@ -80,7 +80,7 @@ function Run({ run }: { run: AgentRunDetail }) {
     <div className="space-y-6 max-md:space-y-3.5" data-testid="agent-run-page">
       <AgentDetailHeader title={title} parent={{ label: run.flowName, to: agentFlowPath(base, run.flowId) }} status={<span aria-live="polite"><RunStatusPill run={run} managesFlow={managesFlow} /></span>} actions={buttons} />
 
-      {isAsking(run) ? <QuestionCard key={run.question.id} run={run} place="run" canAnswer={canWrite} onAnswered={() => storyRef.current?.focus()} /> : handedOver ? (
+      {isAsking(run) ? <QuestionCard key={run.question.id} run={run} place="run" canAnswer={mayAnswer(run.question, canWrite)} onAnswered={() => storyRef.current?.focus()} /> : handedOver ? (
         <p role="status" className="rounded-lg bg-warning-soft px-5 py-4 text-sm text-warning-foreground" data-testid="agent-run-handed-over">
           <strong className="block text-base font-semibold">{isLeftToYou(run, managesFlow) ? t('agents.run.yours') : run.assignee?.name ? t('agents.run.othersNamed', { name: run.assignee.name }) : t('agents.run.others')}</strong>{t(run.canResume ? 'agents.run.yoursText' : flow.data?.canEdit === false ? 'agents.run.yoursOthers' : 'agents.run.yoursOnly')}
         </p>

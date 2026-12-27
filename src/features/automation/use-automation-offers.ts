@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled } from '@/config/route-manifest';
+import { useTranslation } from 'react-i18next';
+import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled, isEntryReplaced } from '@/config/route-manifest';
 import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -11,6 +12,14 @@ import { hasLiveCleaning, HOST_KIND_OF, isWithoutAi, type HostKind, type Automat
 export const ROUTINES_PATH = '/app/short-rent/automations';
 export const ASSISTANT_PATH = '/app/short-rent/settings/assistant';
 export const SENDER_PATH = '/app/short-rent/compliance/sender';
+
+/** The name of the page where a routine is kept: «Agenti AI» once it has taken the place of «Routine AI», whose address then leads there. */
+export function useRoutinesPlace(): string {
+  const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const routines = getManifestEntry(ROUTINES_PATH);
+  return t(routines && isEntryReplaced(routines, flags) ? 'nav.agents' : 'nav.routines');
+}
 
 export type AutomationState = 'available' | 'active' | 'needsModule' | 'unknown';
 export type AutomationOffers = Partial<Record<AutomationKind, AutomationState>>;

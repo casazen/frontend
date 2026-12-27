@@ -39,6 +39,7 @@ const WEBHOOK_KEY = [AGENTS_KEY, 'webhook'] as const;
 const FLOW_WRITE_KEY = [AGENTS_KEY, 'write-flow'] as const;
 const RUN_WRITE_KEY = [AGENTS_KEY, 'write-run'] as const;
 const ROUTINES_KEY = ['routines'] as const;
+const APPROVALS_KEY = ['approval-queue'] as const;
 
 const STALE_TIME = 30_000;
 /** The channel in real time says what changed; the page asks again by itself in case the channel is down. */
@@ -57,8 +58,9 @@ function refreshFlows(client: QueryClient) {
   return invalidate(client, FLOWS_KEY, RUNS_KEY, OVERVIEW_KEY, NOTICES_KEY, IMPROVEMENTS_KEY, ROUTINES_KEY);
 }
 
+/** A job that is answered, stopped or asks again changes what waits in «Da approvare» too, and the numbers that count it. */
 function refreshRuns(client: QueryClient) {
-  return invalidate(client, RUNS_KEY, OVERVIEW_KEY, FLOWS_KEY);
+  return invalidate(client, RUNS_KEY, OVERVIEW_KEY, FLOWS_KEY, APPROVALS_KEY);
 }
 
 /** An access given to a site lets the jobs that waited for it go on. */

@@ -12,11 +12,12 @@ import i18n from '@/i18n/config';
 import { addDays, todayInRome } from '@/lib/stay-dates';
 import { usePropertyTextUpdates } from '@/features/properties/lib/property-text-updates';
 import { propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
+import type { AgentRequestState } from '@/types/agents.types';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import { useAutomationStore } from '@/features/automation/automation-store';
 import { useAgentsStore } from '@/features/agents/agents-store';
-import { useBuilderStore } from '@/features/agents/builder/builder-store';
-import { ASKS_WHO, PROPOSES_CLEANING } from '@/test/agents-create-fixtures';
+import { conversationKey, openRequest, useBuilderStore } from '@/features/agents/builder/builder-store';
+import { ASKS_WHO, CANNOT, PROPOSES_CLEANING } from '@/test/agents-create-fixtures';
 import { AskProvider } from '../ask-provider';
 import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
 import { asksForIncompleteArrivals, disambiguatingBookingReference, summarizeArrivals } from '../arrivals-capability';
@@ -24,7 +25,8 @@ import { TopicAnswer } from '../topic-answer';
 import { topicById } from '../topics';
 
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
-vi.mock('@/config/demo.config', async (original) => ({ ...(await original<object>()), isDemoMode: false }));
+const demo = vi.hoisted(() => ({ on: false }));
+vi.mock('@/config/demo.config', async (original) => ({ ...(await original<object>()), get isDemoMode() { return demo.on; } }));
 vi.mock('@/api/dashboard.api', () => ({ dashboardApi: { getToday: vi.fn() } }));
 vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 
@@ -594,6 +596,157 @@ describe('work handed over from Ask', () => {
       fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
       await screen.findByLabelText('La tua domanda');
       expect(screen.queryByTestId('ask-hand-over-words')).not.toBeInTheDocument();
+    });
+
+    describe('a question no page answers', () => {
+      const QUESTION = 'Qual è il senso della vita?';
+      const NOT_FOUND = /Non ho trovato una risposta/;
+      const ANSWERED: AgentRequestState = { ...ASKS_WHO, status: 'done', question: null, messages: [{ from: 'you', text: QUESTION }, { from: 'casazen', text: 'Risposta della guida (TEST).' }] };
+      const serverSays = (navigation: () => Promise<unknown>, conversation: () => Promise<unknown> = async () => ANSWERED) =>
+        vi.mocked(ApiClient.post).mockImplementation(((url: string) => (url === '/ask/navigation' ? navigation() : conversation())) as never);
+      const sent = (to: string) => vi.mocked(ApiClient.post).mock.calls.filter(([url]) => url === to);
+      const unknown = async () => ({ kind: 'unknown' });
+      const askAgain = (text = QUESTION) => {
+        fireEvent.change(screen.getByLabelText('La tua domanda'), { target: { value: text } });
+        fireEvent.click(screen.getByRole('button', { name: 'Chiedi' }));
+      };
+      // The browser remembers a conversation that was left open, as after a reload: each test starts with none.
+      beforeEach(() => sessionStorage.clear());
+      afterEach(() => { demo.on = false; });
+
+      it('is handed to the conversation in the words of the person, with the place they are in', async () => {
+        serverSays(unknown);
+        view('/app/short-rent/bookings/b1', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        expect(await screen.findByTestId('ask-builder')).toHaveTextContent('Risposta della guida (TEST).');
+        expect(sent('/agents/requests')).toEqual([['/agents/requests', { text: QUESTION, context: { bookingId: 'b1' } }, expect.anything()]]);
+        expect(sent('/ask/navigation')).toHaveLength(1);
+        expect(screen.queryByText(NOT_FOUND)).not.toBeInTheDocument();
+      });
+
+      it('is sent once, however many times it is asked while CasaZen answers', async () => {
+        let answer: (state: AgentRequestState) => void = () => undefined;
+        serverSays(unknown, () => new Promise((resolve) => { answer = resolve; }));
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        await waitFor(() => expect(sent('/agents/requests')).toHaveLength(1));
+        askAgain();
+        askAgain(`  ${QUESTION} `);
+        answer(ANSWERED);
+        expect(await screen.findByTestId('ask-builder')).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(1);
+        expect(sent('/ask/navigation')).toHaveLength(1);
+      });
+
+      it('starts no second conversation for other words while CasaZen answers the first ones', async () => {
+        let answer: (state: AgentRequestState) => void = () => undefined;
+        serverSays(unknown, () => new Promise((resolve) => { answer = resolve; }));
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        await waitFor(() => expect(sent('/agents/requests')).toHaveLength(1));
+        askAgain('Che cosa viene dopo la vita?');
+        expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
+        answer(ANSWERED);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(sent('/agents/requests')).toEqual([['/agents/requests', { text: QUESTION }, expect.anything()]]);
+        expect(screen.getByText(NOT_FOUND)).toBeInTheDocument();
+      });
+
+      it('keeps the pages that answer it, and starts no conversation', async () => {
+        serverSays(async () => ({ kind: 'page', term: 'Prenotazioni' }));
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        expect(await screen.findByText('Ecco dove puoi farlo:')).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(0);
+      });
+
+      it.each<[string, string[], FeatureFlags]>([
+        ['who may only read the flows', [...DRAFTER, 'agents.read'], BUILDER],
+        ['an organization without «Affida un lavoro»', OPERATOR, { ...BUILDER, agentBuilder: false }],
+      ])('keeps the answer it had for %s', async (_, permissions, flags) => {
+        serverSays(unknown);
+        view('/app/short-rent', 'A', permissions, flags);
+        await write(QUESTION);
+        expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(0);
+      });
+
+      it('leaves a conversation that is open where it is, and still offers to start another', async () => {
+        serverSays(unknown, async () => ASKS_WHO);
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write('Crea una routine per avvisare il team');
+        fireEvent.click(within(await screen.findByTestId('ask-builder')).getByRole('button', { name: 'Chiedi altro' }));
+        askAgain();
+        expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(1);
+        fireEvent.click(screen.getByTestId('ask-hand-over-words'));
+        await screen.findByTestId('ask-builder');
+        expect(sent('/agents/requests').map(([, body]) => body)).toEqual([{ text: 'Crea una routine per avvisare il team' }, { text: QUESTION }]);
+      });
+
+      it('is handed over after a request CasaZen could not do and had no other way to offer for', async () => {
+        const noOtherWay: AgentRequestState = { ...CANNOT, gap: { ...CANNOT.gap!, alternative: null } };
+        serverSays(unknown, vi.fn().mockResolvedValueOnce(noOtherWay).mockResolvedValue(ANSWERED));
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write('Automatizza l’apertura della porta quando arriva il tecnico');
+        fireEvent.click(within(await screen.findByTestId('ask-builder')).getAllByRole('button', { name: 'Chiedi altro' })[0]);
+        askAgain();
+        expect(await screen.findByTestId('ask-builder')).toHaveTextContent('Risposta della guida (TEST).');
+        expect(sent('/agents/requests')).toHaveLength(2);
+      });
+
+      it('leaves where it is a request CasaZen could not do but offered another way for', async () => {
+        serverSays(unknown, vi.fn().mockResolvedValue(CANNOT));
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write('Automatizza l’apertura della porta quando arriva il tecnico');
+        fireEvent.click(within(await screen.findByTestId('ask-builder')).getByRole('button', { name: 'Chiedi altro' }));
+        askAgain();
+        expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(1);
+      });
+
+      it('leaves a conversation the browser remembers from before a reload where it is too', async () => {
+        const me = buildDemoProfile('short-stay');
+        openRequest(conversationKey(me.org?.id, me.id, undefined), ASKS_WHO);
+        useBuilderStore.setState({ conversations: {} });
+        serverSays(unknown);
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(0);
+      });
+
+      it('keeps the answer it had in the demo, whose conversation only shows how a flow is made', async () => {
+        demo.on = true;
+        serverSays(unknown);
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
+        expect(sent('/agents/requests')).toHaveLength(0);
+      });
+
+      it('says that CasaZen cannot answer when the conversation does not start, and can be tried again', async () => {
+        serverSays(unknown, vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue(ANSWERED));
+        view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        expect(await screen.findByText('CasaZen non riesce a rispondere. Riprova tra poco.')).toBeInTheDocument();
+        fireEvent.click(screen.getByTestId('ask-hand-over-words'));
+        expect(await screen.findByTestId('ask-builder')).toHaveTextContent('Risposta della guida (TEST).');
+        expect(sent('/agents/requests')).toHaveLength(2);
+      });
+
+      it('is not handed over once the panel is gone', async () => {
+        let found: (intent: { kind: string }) => void = () => undefined;
+        serverSays(() => new Promise((resolve) => { found = resolve; }));
+        const change = view('/app/short-rent', 'A', OPERATOR, BUILDER);
+        await write(QUESTION);
+        await waitFor(() => expect(sent('/ask/navigation')).toHaveLength(1));
+        change('B');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        found({ kind: 'unknown' });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(sent('/agents/requests')).toHaveLength(0);
+      });
     });
   });
 });

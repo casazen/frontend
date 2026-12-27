@@ -12,7 +12,7 @@ import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { ASK_TOPICS, matchTopic, type AskTopic } from './topics';
 
 export interface AskLink { to: string; title: string; detail?: string; state?: object }
-export interface AskAnswer { links: AskLink[]; message?: string; direct?: boolean; topic?: string }
+export interface AskAnswer { links: AskLink[]; message?: string; direct?: boolean; topic?: string; notUnderstood?: boolean }
 type Answer = AskAnswer;
 type Intent = { kind: string; term?: string };
 
@@ -87,6 +87,7 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
   const page = (path: string) => canOpenPage(path, context);
   const direct = (to: string, title: string, state?: object): Answer => ({ links: [{ to, title, state }], direct: true });
   const unclear = (message: string): Answer => ({ links: [], message });
+  const notUnderstood = (): Answer => ({ ...unclear(t('ask.notUnderstood')), notUnderstood: true });
   const pages = prepareCommands(navigationSource.getItems(context).filter(item => item.to));
   const matches = (value: string) => searchCommands(pages, value, { activeArea }).flatMap(group => group.hits)
     .map(({ item }) => ({ to: item.to!, title: item.label, detail: item.subtitle }));
@@ -116,7 +117,7 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
   switch (intent?.kind) {
     case 'topic': {
       const topic = topics.find(candidate => candidate.id === intent.term);
-      return topic ? topicAnswer(topic) : unclear(t('ask.notUnderstood'));
+      return topic ? topicAnswer(topic) : notUnderstood();
     }
     case 'booking': {
       const path = '/app/short-rent/bookings';
@@ -205,7 +206,7 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
       if (ACTION_START.test(text) && hits.length === 1 && normalizeText(hits[0].title) === normalizeText(intent?.term ?? named))
         return direct(hits[0].to, hits[0].title);
       const links = hits.slice(0, 4);
-      return { links, message: t(links.length ? 'ask.whereFound' : 'ask.notUnderstood') };
+      return links.length ? { links, message: t('ask.whereFound') } : notUnderstood();
     }
   }
 }

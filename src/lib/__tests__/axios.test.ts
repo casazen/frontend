@@ -182,6 +182,56 @@ describe('request interceptor: explicit public flag (A9-20)', () => {
   });
 });
 
+describe('request interceptor: the language of the app', () => {
+  const language = (call: InternalAxiosRequestConfig) => call.headers.get('Accept-Language');
+
+  it('request_signedIn_carriesTheLanguageOnTheScreenAndFollowsItsChange', async () => {
+    const ctx = await load();
+    const { default: i18n } = await import('@/i18n/config');
+
+    await i18n.changeLanguage('en');
+    await ctx.api.get('/agents/overview');
+    await i18n.changeLanguage('it');
+    await ctx.api.post('/agents/runs/r1/answer', { option: 'approve' });
+
+    expect(ctx.calls.map(language)).toEqual(['en', 'it']);
+  });
+
+  it('request_callerNamesALanguage_keepsTheOneOfTheCaller', async () => {
+    const ctx = await load();
+    const { default: i18n } = await import('@/i18n/config');
+    const { ApiClient } = await import('@/api/client');
+    const { fileApi } = await import('@/api/file.api');
+
+    await i18n.changeLanguage('it');
+    await ApiClient.get('/agents/templates', undefined, { headers: { 'Accept-Language': 'en' } });
+    await fileApi.get('/bookings/export', undefined, { 'Accept-Language': 'en' });
+
+    expect(ctx.calls.map(language)).toEqual(['en', 'en']);
+  });
+
+  it('request_anonymousPageOrWidget_leavesTheLanguageToTheBrowser', async () => {
+    const ctx = await load(() => ({ status: 200, data: {} }));
+    const { default: i18n } = await import('@/i18n/config');
+    const { publicCheckinApi } = await import('@/api/checkin.api');
+    const { publicOrgApi } = await import('@/api/public-org.api');
+
+    await i18n.changeLanguage('en');
+    await publicCheckinApi.getContext('tok');
+    await publicOrgApi.getPublicOrg('demo');
+
+    expect(ctx.calls.map(language)).toEqual([undefined, undefined]);
+  });
+
+  it('request_translationsNeverLoaded_leavesTheLanguageToTheBrowser', async () => {
+    const ctx = await load();
+
+    await ctx.api.get('/properties');
+
+    expect(language(ctx.calls[0])).toBeUndefined();
+  });
+});
+
 describe('request interceptor: never sends a protected request without a token (A9-22)', () => {
   it('request_getterThrowsLoginRequired_rejectsUnsentAndStartsRelogin', async () => {
     const ctx = await load();

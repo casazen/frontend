@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import i18n from '@/i18n/config';
 import { LanguageSwitcher } from '../language-switcher';
 
@@ -54,5 +55,24 @@ describe('LanguageSwitcher (UI-05)', () => {
 
     expect(i18n.language).toBe('it');
     expect(localStorage.getItem('casazen.locale')).toBeNull();
+  });
+
+  it('LanguageSwitcher_ChoosingEnglish_ReadsAgainWhatTheServerWroteInTheOldLanguage', async () => {
+    const read = vi.fn(async () => `server text in ${i18n.language}`);
+    function ServerText() {
+      return <p>{useQuery({ queryKey: ['server-text'], queryFn: read, staleTime: Infinity }).data}</p>;
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LanguageSwitcher />
+        <ServerText />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('server text in it')).toBeInTheDocument();
+
+    fireEvent.click(english());
+
+    expect(await screen.findByText('server text in en')).toBeInTheDocument();
+    expect(read).toHaveBeenCalledTimes(2);
   });
 });

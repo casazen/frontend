@@ -23,7 +23,7 @@ import { Actions, Flow, ModeChoice, ModuleNeeded, StepBar, type AutomationStepPr
 import { CustomFlow } from './custom-steps';
 import { deleteDraftMessages, saveDraftMessages, type DraftMessage } from './message-drafts';
 import { RoutineConversation } from './routine-conversation';
-import { ROUTINES_PATH } from './use-automation-offers';
+import { ROUTINES_PATH, useRoutinesPlace } from './use-automation-offers';
 import { useRoutineConversation } from './use-routine-conversation';
 
 type Mode = 'live' | 'test';
@@ -36,6 +36,7 @@ const IDEAS = ['longStay', 'review', 'groups', 'arrival'] as const;
 
 export function RoutineAutomation({ kind, text: initialText = '', subjectId, subject, needsModule, onBack, onClose, onDone, onBusy, onPick }: AutomationStepProps & { kind: 'cleaning' | 'custom'; text?: string; subjectId?: string; subject?: string; onPick: (kind: AutomationKind) => void }) {
   const { t, i18n } = useTranslation();
+  const routinesPlace = useRoutinesPlace();
   const id = useId();
   const queryClient = useQueryClient();
   const custom = kind === 'custom';
@@ -249,7 +250,7 @@ export function RoutineAutomation({ kind, text: initialText = '', subjectId, sub
           {custom ? (steps ? <CustomFlow steps={steps} onChange={setSteps} /> : null) : (
             <Flow when={t('automation.cleaning.when')} does={t('automation.cleaning.does')} fail={t('automation.cleaning.fail')} />
           )}
-          {already && !needsModule ? <Alert variant="info" data-testid="automation-already"><Link to={ROUTINES_PATH} className="font-semibold underline">{t('automation.cleaning.already')}</Link></Alert> : null}
+          {already && !needsModule ? <Alert variant="info" data-testid="automation-already"><Link to={ROUTINES_PATH} className="font-semibold underline">{t('automation.cleaning.already', { place: routinesPlace })}</Link></Alert> : null}
           {routines.isError ? (
             <Alert variant="danger" data-testid="automation-load-error">
               {t('automation.cleaning.loadError')} <button type="button" className="min-h-11 font-semibold underline" onClick={() => void routines.refetch()}>{t('automation.retry')}</button>
@@ -299,7 +300,7 @@ export function RoutineAutomation({ kind, text: initialText = '', subjectId, sub
               <Label htmlFor={`${id}-start`} className="wrap-anywhere">{t('automationMore.cleaning.start', { subject: subject ?? t('automationMore.thisWork') })}</Label>
             </div>
           ) : null}
-          <p className="text-sm text-muted-foreground">{t('automation.activate.where')}</p>
+          <p className="text-sm text-muted-foreground">{t('automation.activate.where', { place: routinesPlace })}</p>
         </div>
       )}
 
