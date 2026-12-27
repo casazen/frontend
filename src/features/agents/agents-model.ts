@@ -224,7 +224,7 @@ export function isReadInRun({ code, detail }: Pick<AgentQuestion, 'code' | 'deta
   return WORDS_TO_SEND.has(code) || (detail !== null && (detail.length > SHORT_DETAIL || detail.trim().includes('\n')));
 }
 
-const LIMITED_BY_STRATEGY: ReadonlySet<string> = new Set(['pricing.apply', 'calendar.apply_rules', 'calendar.apply_rules_fill_gaps', 'pricing.set_stay_discounts']);
+const LIMITED_BY_STRATEGY: ReadonlySet<string> = new Set(['pricing.apply', 'calendar.apply_rules', 'calendar.apply_rules_fill_gaps']);
 
 export function touchesRevenueLimits({ code }: Pick<AgentQuestion, 'code'>): boolean {
   return LIMITED_BY_STRATEGY.has(code);

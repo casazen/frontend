@@ -100,7 +100,18 @@ describe('RevenueStrategyPage', () => {
     expect(api.save).toHaveBeenCalledExactlyOnceWith({ ...VALUES, priority: 'price', maxDropPercent: null, houses: [{ propertyId: 'lim', priceFloor: 80.5, priceCeiling: null }] });
     await waitFor(() => expect(screen.getByLabelText('Minimo a notte di Limonaia TEST')).toHaveValue('80,50'));
     expect(screen.getByTestId('sheet-save-bar')).toHaveTextContent('Tutto salvato');
-    expect(api.get).toHaveBeenCalledOnce();
+    expect(api.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves what a colleague changed since the page was opened', async () => {
+    api.save.mockResolvedValue(SAVED);
+    await open();
+    write('targetOccupancyPercent', '80');
+    write('floor:lim', '80');
+    api.get.mockResolvedValue({ ...SAVED, maxDropPercent: 10, houses: HOUSES.map((house) => (house.propertyId === 'lim' ? { ...house, priceCeiling: 300 } : house)) });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(api.save).toHaveBeenCalledOnce());
+    expect(api.save.mock.calls[0][0]).toEqual({ ...VALUES, targetOccupancyPercent: 80, maxDropPercent: 10, houses: [{ propertyId: 'lim', priceFloor: 80, priceCeiling: 300 }] });
   });
 
   it('keeps what was written when the save fails, and goes back to the saved values on request', async () => {
