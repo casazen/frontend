@@ -115,6 +115,13 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
     flag: 'propertyStartingValues',
     render: async () => ({ default: (await import('./pages/pricing-rules-page')).PricingRulesPage }),
   }),
+  page('bookings', 'revenue-strategy', {
+    billingAdmin: true,
+    flag: 'revenueStrategy',
+    module: 'ai',
+    permission: shortRent('property.write'),
+    render: async () => ({ default: (await import('./pages/revenue-strategy-page')).RevenueStrategyPage }),
+  }),
   page('bookings', 'labels', {
     billingAdmin: true,
     flag: 'bookingLabels',
@@ -247,6 +254,7 @@ export function settingsPageKeys(def: Pick<SettingsPageDef, 'id' | 'ownHeading'>
     descriptionKey: `settingsCenter.pages.${key}.description`,
     synonymsKey: `settingsCenter.pages.${key}.synonyms`,
     introKey: `settingsCenter.pages.${key}.intro`,
+    notIncludedKey: `settingsCenter.pages.${key}.notIncluded`,
     headingKey: `settingsCenter.pages.${key}.${def.ownHeading ? 'heading' : 'title'}`,
   };
 }

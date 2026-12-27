@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SETTINGS_ROOT } from '@/config/unified-navigation';
+import { settingsPageKeys } from './settings-catalog';
 import type { SettingsPageView } from './use-settings-center';
 import { useSeePlanPath } from './use-see-plan-path';
 
@@ -32,7 +33,7 @@ export function NotIncludedPage({ page }: { page: SettingsPageView }) {
   const { t, i18n } = useTranslation();
   const seePlan = useSeePlanPath();
   const today = page.module ? AVAILABLE_TODAY[page.module] : undefined;
-  const moduleKey = `settingsCenter.notIncluded.modules.${page.module}`;
+  const reasonKey = [settingsPageKeys(page.def).notIncludedKey, `settingsCenter.notIncluded.modules.${page.module}`].find((key) => i18n.exists(key));
   return (
     <div className="space-y-4" data-testid="settings-not-included">
       <div className="flex flex-wrap items-center gap-2">
@@ -43,8 +44,8 @@ export function NotIncludedPage({ page }: { page: SettingsPageView }) {
         </span>
       </div>
       <p className="text-sm text-muted-foreground">{page.description}</p>
-      {page.module && i18n.exists(moduleKey) ? (
-        <p className="text-sm">{t(moduleKey)}</p>
+      {page.module && reasonKey ? (
+        <p className="text-sm">{t(reasonKey)}</p>
       ) : page.module && ADDONS.has(page.module) && (
         <p className="text-sm">{t('settingsCenter.notIncluded.module', { module: t(`commercial.addons.${page.module}.title`) })}</p>
       )}

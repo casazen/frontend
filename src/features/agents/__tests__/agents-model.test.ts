@@ -154,6 +154,8 @@ describe('autonomy and questions', () => {
     const flow = flowDetail(CLEANING_FLOW);
     expect(autonomyRows(flow, 'it').map(({ action, freedom }) => [action, freedom])).toEqual([['contact', 'alone'], ['remind', 'alone'], ['above', 'asks'], ['pay', 'always']]);
     expect(autonomyRows({ ...flow, autonomy: 'ask' }, 'it').map(({ action, freedom }) => [action, freedom])).toEqual([['contact', 'asks'], ['remind', 'asks'], ['pay', 'always']]);
+    const revenue = [{ ...flow.steps[0], tools: ['calendar.outlook', 'calendar.apply_rules', 'marketing.audiences', 'marketing.prepare_campaign'] }];
+    expect(autonomyRows({ ...flow, autonomy: 'ask', steps: revenue }, 'it').map(({ action }) => action)).toEqual(['stayRules', 'campaigns', 'pay']);
     expect(autonomyRows({ ...flow, autonomy: 'testOnly', steps: [] }, 'it')[0]).toEqual({ action: 'any', freedom: 'test' });
   });
 

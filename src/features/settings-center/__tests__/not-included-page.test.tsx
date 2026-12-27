@@ -44,6 +44,16 @@ describe('NotIncludedPage', () => {
     expect(screen.queryByText(/Fa parte del modulo/)).not.toBeInTheDocument();
   });
 
+  it('says who a page serves when the page has its own words', () => {
+    const def = SETTINGS_PAGES.find(({ id }) => id === 'bookings.revenue-strategy')!;
+    render(<MemoryRouter><NotIncludedPage page={{ ...view('ai'), def, title: 'Strategia dei ricavi' }} /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Strategia dei ricavi' })).toBeInTheDocument();
+    expect(screen.getByText('Serve agli agenti AI, che il tuo piano non comprende.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Vedi il piano' })).toHaveAttribute('href', '/app/account/billing');
+    expect(screen.queryByText(/Fa parte del modulo/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
   it('keeps the generic sentence for a module without its own text', () => {
     render(<MemoryRouter><NotIncludedPage page={view('crm')} /></MemoryRouter>);
     expect(screen.getByText(/Fa parte del modulo/)).toBeInTheDocument();

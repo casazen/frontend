@@ -4481,6 +4481,7 @@
           "demoBookingSite": "Sito di prova con ospite fittizio e conferma senza pagamento.",
           "propertyStartingValues": "Impostazioni: valori predefiniti degli immobili nuovi, prezzi e regole comuni, e «Configura in blocco», che mostra l'anteprima prima di cambiare più immobili insieme. Le prenotazioni già confermate non cambiano. Spento: le tre pagine non compaiono e ogni immobile si compila da solo.",
           "bookingLabels": "Etichette delle prenotazioni: l'organizzazione le crea con nome e colore in Impostazioni, le assegna dalla scheda della prenotazione e le usa per filtrare l'elenco. Spento: nessuna etichetta, le esistenti restano salvate.",
+          "revenueStrategy": "«Strategia dei ricavi» in Impostazioni › Prenotazioni e prezzi: obiettivo, limiti di prezzo e di soggiorno minimo, minimo e massimo di ogni immobile, periodi ed eventi che gli agenti AI rispettano quando preparano prezzi e soggiorni minimi. Le modifiche fatte a mano non sono limitate. Spento: la pagina non compare e gli agenti lavorano come prima.",
           "ownerPortalVisibility": "Portale proprietari: in Impostazioni l'organizzazione sceglie se i proprietari vedono prenotazioni, rendiconti e documenti, se possono scrivere e in quale lingua si apre. Spento: i proprietari vedono tutto come prima.",
           "complianceWorkbench": "Lavoro sugli adempimenti: stato di polizia, ISTAT, imposta di soggiorno e CIN per ogni immobile, registro delle schedine in CSV, invio in un solo gesto delle schedine pronte e mese ROSS1000 giorno per giorno con camere, file da caricare e invio dei giorni pronti. Spento: le pagine restano come prima.",
           "demoWorkspaces": "Al login i titolari con profili demo collegati possono scegliere il workspace da aprire. La scelta vale per la scheda corrente.",
@@ -28791,15 +28792,18 @@
       },
       "agents": {
         "title": "Agenti AI",
-        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova due risposte offerta ospite modelli flussi pronti rifiuto motivo pagamento fornitore pronto da pagare foto pulizia",
+        "keywords": "agenti ai flussi incarichi autonomia credito ai affida un lavoro memoria suggerimenti miglioramenti versioni script webhook prezzi report routine automatismi automazioni ricevute conferma prenotazioni bonifici proprietari casa nuova due risposte offerta ospite modelli flussi pronti rifiuto motivo pagamento fornitore pronto da pagare foto pulizia ricavi revenue manager strategia dei ricavi occupazione notti minime soggiorno minimo buchi calendario sconti soggiorni lunghi limiti prezzo minimo massimo fiere eventi campagne marketing prenotazioni dirette",
         "steps": [
           "Un flusso è un lavoro che si ripete e che CasaZen fa per te. Ha un obiettivo e dei passi: routine, agenti che decidono con l’AI, controlli, script, webhook e le tue conferme. Lo trovi in Impostazioni → Operatività e fornitori → Agenti AI, al posto di «Routine AI». Le tue routine sono già lì, con lo stesso nome e lo stesso stato: non devi fare nulla.",
           "Se «Affida un lavoro» è attivo, descrivi un lavoro con parole tue o scegli un esempio. CasaZen fa poche domande, propone i passi e li prova sui casi passati senza mandare nulla. Se non ci sono ancora casi passati te lo dice e parte da «Chiede sempre a te». Tu scegli quanto può fare da solo e premi «Attiva». Se un flusso lo fa già, scegli se cambiarlo o crearne uno separato. Trovi lo stesso percorso in «Chiedi a CasaZen». Se chiudi a metà, riprendi da dove eri. Se vedi solo alcune case puoi affidare lavori per quelle, ma non creare routine: valgono per tutta l’organizzazione.",
-          "Se «Affida un lavoro» è attivo, in «Modelli» trovi anche i flussi pronti, per esempio le pulizie tra i soggiorni o l’ISTAT del mese. Premi «Usa questo flusso», guarda i passi, fai una prova e poi decidi se attivarlo: prima non parte nulla. Vedi solo quelli che puoi usare con il tuo piano e i tuoi permessi.",
+          "Se «Affida un lavoro» è attivo, in «Modelli» trovi anche i flussi pronti, per esempio le pulizie tra i soggiorni o l’ISTAT del mese. Premi «Usa questo flusso», guarda i passi, fai una prova e poi decidi se attivarlo: prima non parte nulla. Vedi solo quelli che puoi usare con il tuo piano e i tuoi permessi. Per i ricavi ci sono «Riempi i buchi tra le prenotazioni», «Alza i prezzi quando la casa è quasi piena» e «Campagna quando il calendario è vuoto».",
           "Nella scheda Flussi trovi in alto le domande che aspettano te, poi l’elenco con ricerca, stato e «Filtri». Apri un flusso per vedere obiettivo, passi, autonomia e versioni. Ogni flusso ha «Metti in pausa» e, nei tre puntini, le altre azioni. «Ripristina» rimette una versione precedente: gli incarichi in corso finiscono con la loro. Può modificare un flusso solo chi l’ha creato o un amministratore. Gli altri possono farne una copia o chiedere il cambio con parole loro: il titolare del flusso trova la richiesta in Notifiche e decide se far preparare la modifica.",
           "La scheda Incarichi mostra ogni lavoro: che cosa è successo, che cosa manca e se serve una tua risposta. Puoi accettare, rifiutare o rispondere con un altro importo. Risponde chi ha il permesso di fare a mano, in quella casa, la cosa chiesta: agli altri CasaZen dice di chiedere a un amministratore. Se rifiuti puoi scrivere che cosa non andava: è facoltativo e CasaZen lo usa per proporti cose più adatte. Se CasaZen ti chiede un’informazione, scrivila nell’incarico. Con «Prendi in mano» CasaZen si ferma e te ne occupi tu; con «Annulla incarico» il lavoro si chiude, ma le richieste già mandate non si ritirano da sole.",
           "Quando un agente sta già rispondendo a un ospite, le routine non gli scrivono: così non arrivano due risposte. Lo leggi nel registro della routine e nella prova su una prenotazione.",
           "Un agente può preparare i prezzi. Apri l’incarico: per ogni casa vedi quante notti cambiano, il prezzo di adesso, quello nuovo e, quando c’è, il motivo. In CasaZen una notte ha un solo prezzo, uguale per tutti i canali: l’incarico dice dove arriva da solo e dove lo aggiorni tu. I prezzi cambiano solo se confermi.",
+          "Un agente può dirti come stanno vendendo le prossime notti: quante sono occupate, quali restano libere e dove c’è un buco tra due prenotazioni che nessuno può prenotare, perché è più corto del soggiorno minimo. Può preparare le regole di soggiorno: notti minime, arrivi e partenze chiusi in certi giorni, il minimo adatto a ogni buco. Può preparare anche gli sconti per i soggiorni lunghi, che valgono per le prenotazioni dirette e per i preventivi fatti in CasaZen, non per i portali. Regole e sconti cambiano solo se confermi: prima vedi quante notti cambiano e in quali case.",
+          "In Impostazioni › Prenotazioni e prezzi › Strategia dei ricavi dici agli agenti come vuoi vendere: se preferisci riempire il calendario o difendere il prezzo, a quale occupazione punti, da quanti giorni una notte è «ultimo minuto», di quanto al massimo una notte può scendere sotto o salire sopra il prezzo della casa per quella notte (prezzo base, stagioni e fine settimana), fra quante notti deve restare il soggiorno minimo, il prezzo minimo e massimo di ogni immobile e i periodi di domanda alta o bassa, come fiere, feste e stagioni. Agenti e flussi rispettano questi valori: una notte non scende sotto il minimo e non sale sopra il massimo, nelle notti di domanda alta non propongono sconti e in quelle di domanda bassa non propongono aumenti. Nella conferma leggi quante notti si sono fermate a un limite e quante restano com’erano per un periodo. I limiti valgono per le modifiche preparate dagli agenti e dai flussi: quelle che fai a mano dal calendario non sono limitate. Un campo vuoto non limita nulla. La pagina la vede chi amministra l’organizzazione, con il modulo AI operativa.",
+          "Se il tuo piano comprende il CRM, un agente può dirti a quanti ospiti puoi scrivere e perché agli altri no, come sono andate le campagne, e può preparare una campagna e-mail per un gruppo di ospiti. La campagna resta in «Da approvare»: parte solo dopo che una persona l’ha approvata. Gli agenti non approvano e non inviano campagne, e non vedono nomi né indirizzi. Lo sconto scritto in una campagna è solo testo: per farlo valere chiedi anche di abbassare il prezzo di quelle notti.",
           "Dopo una pulizia CasaZen controlla quante foto ci sono, se ci sono quelle obbligatorie, se la lista è completa e se il lavoro è finito in orario. Non guarda che cosa si vede nelle foto. Se una pulizia è stata chiusa senza tutte le foto o con punti della lista non spuntati, il flusso delle pulizie ti chiede una volta se la accetti così. Quando un fornitore trovato nel marketplace propone un prezzo, la domanda mostra il totale che paghi, con la garanzia CasaZen. Al prezzo o all’orario proposto da un fornitore risponde chi può modificare la casa. Poi un flusso può preparare il pagamento: in «Da fare» trovi «Pronto da pagare» con l’importo e l’esito del controllo. «Apri il pagamento» porta alla pagina dell’intervento, dove paghi tu.",
           "Nell’incarico trovi anche il risultato. Se chiedi un elenco di prenotazioni lo vedi già filtrato: «Apri l’elenco» lo apre, «Esporta» lo scarica. Se CasaZen prepara una casa nuova, aggiungi lì le foto e i documenti: la casa la attivi tu. Se un sito dà una ricevuta, la scarichi dal passo. Quando l’ISTAT del mese resta da inviare a una persona, l’incarico ha il file con i numeri del mese: «Scarica il report» lo salva. Lo trova chi può modificare le case e leggere i dati degli ospiti, con i numeri delle case che vede.",
           "Se amministri l’organizzazione e la rendicontazione ai proprietari è attiva, puoi chiedere i conti dei proprietari. Nell’incarico trovi i totali del mese, i bonifici già pagati e quelli da pagare, e il report con le parti che hai chiesto: «Scarica il report» lo salva in PDF, Excel o CSV. CasaZen non lo manda a nessuno e non muove denaro.",
@@ -28810,7 +28814,7 @@
           "Quando un flusso viene aggiornato, un avviso dice che cosa puoi fare in più. Se la versione nuova può fare di più o chiederti meno conferme, la accendi tu.",
           "Se i webhook sono attivi, un flusso può lavorare con altri programmi. Per farlo partire da fuori apri il flusso e, nei tre puntini, «Fai partire da un altro programma»: copia l’indirizzo e crea la chiave, che si vede una volta sola. Il flusso legge solo i dati elencati lì; con «Rimuovi la chiave» nessun programma lo fa più partire. Per mandare dati fuori, un amministratore conferma l’indirizzo in Regole. I dati degli ospiti hanno un sì a parte: senza, CasaZen li toglie da quello che manda.",
           "Trovi i flussi anche dove lavori: le decisioni in attesa nel Cruscotto, i flussi e la loro storia nella prenotazione, il flusso delle pulizie nella scheda dell’immobile, chi ha fatto la richiesta negli interventi, i passi da approvare in Da approvare. Nei messaggi, la risposta scritta da un agente porta «Agente» e il suo nome: «Apri incarico» mostra che cosa ha fatto e, finché l’incarico è in corso, «Rispondi tu da qui» ferma l’agente. In «Da fare», il promemoria creato da un flusso ne dice il nome.",
-          "Che cosa non fanno: gli agenti non pagano, paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
+          "Che cosa non fanno: gli agenti non pagano, paghi tu dalla pagina del pagamento. Non rimborsano nessuno senza il tuo sì, non firmano contratti e non aprono serrature. Non usano il tuo SPID. Non creano codici sconto, non comprano pubblicità e non pubblicano sui social: per un post apri la pagina dei social. Notti massime, anticipo minimo e chiusura alla vendita si impostano dalla pagina del calendario. L’AI può sbagliare: prima di dire sì controlla date, importi e testi. Se CasaZen non può fare un lavoro te lo dice e ti propone un’altra strada."
         ]
       },
       "connected-sites": {
@@ -44932,6 +44936,13 @@
         "description": "Weekend, sconti, supplementi e soggiorno minimo",
         "synonyms": "sconto settimanale, sconto mensile, soggiorno minimo, supplemento animali, tariffe"
       },
+      "bookings_revenue_strategy": {
+        "title": "Strategia dei ricavi",
+        "description": "Obiettivi, limiti e periodi che gli agenti AI rispettano",
+        "synonyms": "revenue, revenue manager, prezzo minimo, prezzo massimo, occupazione, stagioni, eventi, fiera, ultimo minuto, last minute, sconto massimo, soggiorno minimo",
+        "intro": "Obiettivi e limiti che gli agenti AI rispettano quando preparano prezzi e soggiorni minimi.",
+        "notIncluded": "Serve agli agenti AI, che il tuo piano non comprende."
+      },
       "bookings_labels": {
         "intro": "Etichette delle prenotazioni.",
         "title": "Stati ed etichette",
@@ -45059,6 +45070,125 @@
       "hints": {
         "weekendSurchargePercent": "Venerdì e sabato",
         "petFee": "A soggiorno"
+      }
+    },
+    "revenueStrategy": {
+      "notice": "Valgono per le modifiche preparate dagli agenti AI e dai flussi, che aspettano sempre la tua conferma. Quelle che fai a mano non sono limitate.",
+      "firstTime": "Nessun limite impostato. Gli agenti usano solo i limiti che scrivi nella richiesta.",
+      "loadError": "Impossibile caricare la strategia dei ricavi.",
+      "goal": {
+        "title": "Obiettivo",
+        "priority": "Che cosa conta di più",
+        "priorities": {
+          "fill": {
+            "title": "Riempire il calendario",
+            "hint": "Più notti vendute, anche a un prezzo più basso."
+          },
+          "balanced": {
+            "title": "Equilibrio",
+            "hint": "Un po’ di entrambi."
+          },
+          "price": {
+            "title": "Difendere il prezzo",
+            "hint": "Prezzo pieno, anche con qualche notte vuota."
+          }
+        }
+      },
+      "limits": {
+        "title": "Limiti per gli agenti",
+        "note": "Un campo vuoto non limita nulla.",
+        "notePhone": "Ribasso e aumento si misurano sul prezzo della casa per quella notte. Un campo vuoto non limita nulla."
+      },
+      "fields": {
+        "targetOccupancyPercent": "Occupazione obiettivo (%)",
+        "lastMinuteDays": "Ultimo minuto (giorni)",
+        "maxDropPercent": "Ribasso massimo (%)",
+        "maxRaisePercent": "Aumento massimo (%)",
+        "minNightsAtLeast": "Soggiorno minimo: mai sotto (notti)",
+        "minNightsAtMost": "Soggiorno minimo: mai sopra (notti)"
+      },
+      "names": {
+        "priority": "Che cosa conta di più",
+        "targetOccupancyPercent": "Occupazione obiettivo",
+        "lastMinuteDays": "Ultimo minuto",
+        "maxDropPercent": "Ribasso massimo",
+        "maxRaisePercent": "Aumento massimo",
+        "minNightsAtLeast": "Soggiorno minimo: mai sotto",
+        "minNightsAtMost": "Soggiorno minimo: mai sopra"
+      },
+      "hints": {
+        "targetOccupancyPercent": "Sotto l’obiettivo gli agenti propongono di abbassare, sopra di alzare.",
+        "lastMinuteDays": "Le notti entro questi giorni sono trattate come ultimo minuto.",
+        "maxDropPercent": "Una notte non scende mai più di così sotto il prezzo della casa per quella notte: prezzo base, stagioni e fine settimana.",
+        "maxRaisePercent": "Una notte non sale mai più di così sopra il prezzo della casa per quella notte."
+      },
+      "errors": {
+        "range": "Tra {{min}} e {{max}}.",
+        "floorOverCeiling": "Il minimo supera il massimo.",
+        "atLeastOverAtMost": "Il primo numero supera il secondo."
+      },
+      "houses": {
+        "title": "Prezzo minimo e massimo di ogni immobile",
+        "titlePhone": "Minimo e massimo di ogni immobile",
+        "search": "Cerca un immobile",
+        "columns": {
+          "property": "Immobile",
+          "basePrice": "Prezzo base",
+          "floor": "Minimo a notte (€)",
+          "ceiling": "Massimo a notte (€)"
+        },
+        "floorPhone": "Minimo (€)",
+        "ceilingPhone": "Massimo (€)",
+        "floorOf": "Minimo a notte di {{name}}",
+        "ceilingOf": "Massimo a notte di {{name}}",
+        "basePricePhone": "Prezzo base {{price}}",
+        "baseUnderFloor": "Il prezzo base è sotto il minimo",
+        "note": "Vuoto: nessun limite per quell’immobile. Il prezzo base si cambia nella scheda dell’immobile."
+      },
+      "periods": {
+        "title": "Periodi ed eventi",
+        "description": "Fiere, feste del paese, alta e bassa stagione. Gli agenti ne tengono conto quando preparano prezzi, soggiorni minimi e campagne. I prezzi non si scrivono qui: restano nel calendario e nel configuratore.",
+        "descriptionPhone": "Fiere, feste del paese, alta e bassa stagione. I prezzi non si scrivono qui.",
+        "columns": {
+          "period": "Periodo",
+          "dates": "Date",
+          "demand": "Domanda",
+          "properties": "Immobili",
+          "actions": "Azioni"
+        },
+        "dates": "{{from}} – {{to}}",
+        "demand": {
+          "high": "Alta",
+          "low": "Bassa"
+        },
+        "all": "Tutti",
+        "propertiesPhone": "Immobili: {{properties}}",
+        "new": "Nuovo periodo",
+        "edit": "Modifica «{{name}}»",
+        "empty": "Nessun periodo. Aggiungi le fiere, le feste e le stagioni che contano per le tue case.",
+        "limit": "Hai già {{max}} periodi: eliminane uno.",
+        "form": {
+          "name": "Nome",
+          "nameHint": "Al massimo {{max}} caratteri",
+          "from": "Dal",
+          "to": "Al",
+          "demand": "Domanda",
+          "demandHint": "Alta: gli agenti non propongono sconti per quelle notti. Bassa: non propongono aumenti.",
+          "demandHintPhone": "Alta: niente sconti proposti per quelle notti. Bassa: niente aumenti.",
+          "properties": "Immobili",
+          "all": "Tutti gli immobili",
+          "some": "Solo alcuni",
+          "add": "Aggiungi",
+          "close": "Chiudi senza salvare"
+        },
+        "errors": {
+          "name": "Scrivi un nome.",
+          "endBeforeStart": "La fine viene prima dell’inizio.",
+          "tooLong": "Al massimo {{max}} giorni.",
+          "noProperty": "Scegli almeno un immobile."
+        },
+        "deleteTitle": "Eliminare «{{name}}»?",
+        "deleteHint": "Gli agenti non ne terranno più conto. Prezzi e regole del calendario restano come sono."
       }
     },
     "bulk": {
@@ -48207,7 +48337,8 @@
       "rejectReason": "Che cosa non andava?",
       "rejectReasonHint": "CasaZen lo usa per proporti cose più adatte. Al massimo {{max}} caratteri.",
       "goBack": "Torna indietro",
-      "amountIn": "Importo in {{currency}}"
+      "amountIn": "Importo in {{currency}}",
+      "limits": "Limiti e periodi"
     },
     "deadline": {
       "today": "entro le {{time}}",
@@ -48281,6 +48412,8 @@
         "remind": "Sollecitare",
         "guests": "Scrivere agli ospiti",
         "prices": "Cambiare i prezzi",
+        "stayRules": "Cambiare le regole di soggiorno",
+        "campaigns": "Preparare campagne",
         "bookings": "Cambiare un soggiorno",
         "any": "Fare il lavoro",
         "above": "Prezzo sopra {{amount}}",
@@ -49240,7 +49373,10 @@
         "homeActivation": "Attiva la casa",
         "homeDocuments": "Apri i documenti della casa",
         "homeChannels": "Collega i portali della casa",
-        "payment": "Apri il pagamento"
+        "payment": "Apri il pagamento",
+        "campaigns": "Apri le campagne",
+        "guestGroups": "Apri i gruppi di ospiti",
+        "approvals": "Apri «Da approvare»"
       }
     },
     "improvement": {
@@ -49567,9 +49703,11 @@
         "cleaning": "Pulizie e fornitori",
         "quality": "Qualità",
         "prices": "Prezzi",
+        "revenue": "Occupazione e soggiorno minimo",
         "accounting": "Contabilità",
         "properties": "Immobili",
-        "compliance": "Adempimenti"
+        "compliance": "Adempimenti",
+        "marketing": "Marketing"
       },
       "tools": {
         "bookings_search": "Cerca prenotazioni",
@@ -49625,7 +49763,16 @@
         "istat_month_routes": "Come inviare il mese ISTAT",
         "istat_month_send": "Invia il mese all'ISTAT",
         "istat_receipt_fetch": "Scarica la ricevuta ISTAT",
-        "istat_month_handover": "Affida il mese ISTAT a una persona"
+        "istat_month_handover": "Affida il mese ISTAT a una persona",
+        "pricing_stay_discounts": "Sconti per i soggiorni lunghi",
+        "pricing_set_stay_discounts": "Cambia gli sconti per i soggiorni lunghi",
+        "calendar_outlook": "Andamento delle vendite",
+        "calendar_propose_rules": "Prova un cambio delle regole di soggiorno",
+        "calendar_apply_rules": "Cambia le regole di soggiorno",
+        "revenue_strategy": "Strategia dei ricavi",
+        "marketing_audiences": "Ospiti a cui si può scrivere",
+        "marketing_campaigns": "Campagne e risultati",
+        "marketing_prepare_campaign": "Prepara una campagna"
       },
       "reasons": {
         "ai_out_of_credit": "Il credito AI del workspace è finito",

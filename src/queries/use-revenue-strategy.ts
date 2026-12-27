@@ -1,0 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { revenueStrategyApi } from '@/api/revenue-strategy.api';
+import type { RevenuePeriodInput, RevenueStrategy } from '@/types/revenue-strategy.types';
+
+export const REVENUE_STRATEGY_KEY = ['org-settings', 'revenue-strategy'] as const;
+
+export function useRevenueStrategy() {
+  return useQuery({ queryKey: REVENUE_STRATEGY_KEY, queryFn: () => revenueStrategyApi.get(), retry: false });
+}
+
+function useStrategyWrite<T>(write: (input: T) => Promise<RevenueStrategy>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: T) => write(input),
+    // Every answer is the whole strategy: one write at a time, or an older answer that arrives last would hide the newer one.
+    scope: { id: 'revenue-strategy' },
+    onSuccess: async (strategy) => {
+      await client.cancelQueries({ queryKey: REVENUE_STRATEGY_KEY });
+      client.setQueryData(REVENUE_STRATEGY_KEY, strategy);
+    },
+  });
+}
+
+export const useSaveRevenueStrategy = () => useStrategyWrite(revenueStrategyApi.save);
+
+export const useSaveRevenuePeriod = () =>
+  useStrategyWrite(({ id, body }: { id?: string; body: RevenuePeriodInput }) => (id ? revenueStrategyApi.updatePeriod(id, body) : revenueStrategyApi.createPeriod(body)));
+
+export const useDeleteRevenuePeriod = () => useStrategyWrite(revenueStrategyApi.removePeriod);

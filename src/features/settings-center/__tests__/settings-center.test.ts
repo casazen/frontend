@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import i18n from '@/i18n/config';
 import type { ContextBootstrapDto } from '@/api/contexts';
-import { buildSettingsCenter, searchPropertySheets, searchSettings } from '../use-settings-center';
+import { findSettingsPage } from '../settings-catalog';
+import { buildSettingsCenter, searchPropertySheets, searchSettings, settingsPageState } from '../use-settings-center';
 import { sectionTodoItems } from '../use-settings-todo';
 import { administrationPathForSettings, canonicalSettingsPath } from '../legacy-settings-redirects';
 import { settingsPathOutsideHub } from '../settings-access';
@@ -137,6 +138,35 @@ describe('settings center', () => {
     expect(allPaths(center(owner, allAddons, { unifiedNavigation: true, propertyGeneralDetails: false }))).not.toContain('/app/settings/properties/defaults');
     expect(allPaths(center(staff, allAddons, { unifiedNavigation: true, propertyGeneralDetails: true }))).not.toContain('/app/settings/properties/defaults');
     expect(searchSettings('arrivo tardi', built, () => '').map((result) => result.path)).toContain('/app/settings/properties/defaults');
+  });
+
+  describe('the revenue strategy', () => {
+    const path = '/app/settings/bookings/revenue-strategy';
+    const flags = { unifiedNavigation: true, bookingFlow: true, propertyStartingValues: true, revenueStrategy: true, bookingLabels: true };
+
+    it('is between the prices and the labels, and answers the words of a revenue manager', () => {
+      const built = center(owner, allAddons, flags);
+      const bookings = built.sections.find((section) => section.id === 'bookings')?.pages.map((page) => page.def.slug);
+      expect(bookings?.slice(-3)).toEqual(['pricing', 'revenue-strategy', 'labels']);
+      for (const term of ['revenue', 'revenue manager', 'prezzo minimo', 'prezzo massimo', 'occupazione', 'stagioni', 'eventi', 'fiera', 'ultimo minuto', 'last minute', 'sconto massimo', 'soggiorno minimo']) {
+        expect(searchSettings(term, built, () => '').map((result) => result.path), term).toContain(path);
+      }
+    });
+
+    it('is only for the administrators, with its flag on and the right to change the properties', () => {
+      expect(allPaths(center(owner, allAddons, { ...flags, revenueStrategy: false }))).not.toContain(path);
+      const forStaff = center(staff, [], flags);
+      expect([...allPaths(forStaff), ...forStaff.notIncluded.map((page) => page.path)]).not.toContain(path);
+      const page = findSettingsPage('bookings', 'revenue-strategy')!;
+      const profile = { workspaceSubscriptionActive: true, commercialEnabledAddons: allAddons };
+      expect(settingsPageState(page, { contexts: owner, hasPermission: (_, permission) => permission !== 'property.write', flags, profile })).toBeNull();
+    });
+
+    it('is listed as not included without the AI module', () => {
+      const built = center(owner, allAddons.filter((module) => module !== 'ai'), flags);
+      expect(allPaths(built)).not.toContain(path);
+      expect(built.notIncluded.find((page) => page.path === path)?.module).toBe('ai');
+    });
   });
 
   it('never shows a long-rent page to a customer', () => {

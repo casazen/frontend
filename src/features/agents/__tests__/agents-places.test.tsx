@@ -22,6 +22,7 @@ import type { ApprovalQueueItem } from '@/types/approval-queue.types';
 import type { ServiceRequest } from '@/types/service-request';
 import { AGENTS_PATH } from '../agents-paths';
 import { useAgentsStore } from '../agents-store';
+import { QuestionCard } from '../components/question-card';
 import { AgentApproval } from '../places/agent-approval';
 import { AgentReply } from '../places/agent-reply';
 import { BookingFlows } from '../places/booking-flows';
@@ -49,10 +50,9 @@ const ONLY_READS = EVERYTHING.filter((permission) => permission !== 'agents.writ
 const SOMEBODY_ELSE = 'Non hai il permesso per questa funzione in questa casa. Chiedi a un amministratore.';
 const notFor = (run: typeof PRICE_RUN): typeof PRICE_RUN => ({ ...run, question: { ...run.question, canAnswer: false } });
 
-function wrapper(flags: Partial<FeatureFlags> = {}, permissions = EVERYTHING) {
-  const contexts = [contextOf('short-rent', 'property_owner', [...permissions])];
+function wrapper(flags: Partial<FeatureFlags> = {}, permissions = EVERYTHING, contexts = [contextOf('short-rent', 'property_owner', [...permissions])], addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  client.setQueryData(['me'], buildDemoProfile('short-stay'));
+  client.setQueryData(['me'], { ...buildDemoProfile('short-stay'), ...(addons && { workspaceSubscriptionActive: true, commercialEnabledAddons: addons }) });
   return function Providers({ children }: { children: ReactElement }) {
     return (
       <QueryClientProvider client={client}>
@@ -66,6 +66,31 @@ function wrapper(flags: Partial<FeatureFlags> = {}, permissions = EVERYTHING) {
   };
 }
 const show = (element: ReactElement, flags?: Partial<FeatureFlags>, permissions?: readonly string[]) => render(element, { wrapper: wrapper(flags, permissions) });
+
+describe('the way from a question to the limits of the strategy', () => {
+  const LIMITS = { unifiedNavigation: true, revenueStrategy: true };
+  const administrator = [contextOf('short-rent', 'property_owner', [...EVERYTHING]), contextOf('account', 'org_owner', ['org.settings.manage'])];
+  const asks = (code: string) => ({ ...PRICE_RUN, question: { ...PRICE_RUN.question, code, input: null } });
+  const card = (code: string, flags: Partial<FeatureFlags> = LIMITS, contexts = administrator, addons = ['ai']) => {
+    const Providers = wrapper(flags, EVERYTHING, contexts, addons);
+    render(<Providers><QuestionCard run={asks(code)} place="list" canAnswer /></Providers>);
+    return screen.queryByRole('link', { name: 'Limiti e periodi' });
+  };
+
+  it.each(['pricing.apply', 'calendar.apply_rules', 'calendar.apply_rules_fill_gaps', 'pricing.set_stay_discounts'])('is in the question of %s', (code) => {
+    expect(card(code)).toHaveAttribute('href', '/app/settings/bookings/revenue-strategy');
+  });
+
+  it('is not in the other questions, nor for who cannot open the page', () => {
+    expect(card('amount.over_limit')).toBeNull();
+    cleanup();
+    expect(card('pricing.apply', { ...LIMITS, revenueStrategy: false })).toBeNull();
+    cleanup();
+    expect(card('pricing.apply', LIMITS, [contextOf('short-rent', 'property_manager', [...EVERYTHING])])).toBeNull();
+    cleanup();
+    expect(card('pricing.apply', LIMITS, administrator, [])).toBeNull();
+  });
+});
 
 beforeEach(async () => {
   await i18n.changeLanguage('it');

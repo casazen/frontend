@@ -5,11 +5,13 @@ import type { ServiceRequest } from '@/types/service-request';
 import * as demoConfig from '@/config/demo.config';
 import type { Booking, PagedResult, Routine } from '@/types';
 import type { AgentFlowDetail, AgentFlowSummary, AgentOverview, AgentRequestState, AgentRunDetail, AgentRunSummary, AgentTemplate, AgentWebhookTarget } from '@/types/agents.types';
+import type { RevenueStrategy } from '@/types/revenue-strategy.types';
 import type { HostStayChangeState } from '@/types/stay-change.types';
 import { invitationDestination } from '../host-invite-path';
 import { guidedDemoAdapter, readGuidedFixture } from './adapter';
 import { ASSISTED_ID } from './agents-data';
 import { answerDemoAgents, forgetDemoAgents } from './agents-server';
+import { forgetDemoRevenueStrategy } from './revenue-strategy-data';
 import { SAMPLE_BOOKING_ID, sampleBooking, sampleFlat, sampleLease, sampleVilla } from './scenario';
 import { ACCEPTED_BOOKING_ID, directBookings, forgetDemoOffer, OFFER_BOOKING_ID } from './stay-offer-data';
 
@@ -65,6 +67,35 @@ describe('guided tour reads', () => {
     expect(readGuidedFixture('/admin/agents/evaluations', 'admin', day)).toMatchObject({ allowed: false, reasonCode: 'not_enabled' });
     expect(readGuidedFixture('/admin/agents/evaluations/missing', 'admin', day)).toBeUndefined();
     await expect(guidedDemoAdapter({ url: '/admin/agents/evaluations', method: 'post', headers })).rejects.toMatchObject({ response: { status: 405 } });
+  });
+});
+
+describe('the revenue strategy in the demo', () => {
+  const path = '/orgs/me/revenue-strategy';
+  const send = async (method: string, url: string, body?: unknown): Promise<RevenueStrategy> =>
+    (await guidedDemoAdapter({ method, url, headers: new AxiosHeaders(), data: body === undefined ? undefined : JSON.stringify(body) })).data as RevenueStrategy;
+
+  beforeEach(() => {
+    vi.spyOn(demoConfig, 'getDemoProfileKey').mockReturnValue('short-stay');
+    forgetDemoRevenueStrategy();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the values and the houses that were changed', async () => {
+    const { houses, periods, updatedAt, updatedBy, ...values } = await send('get', path);
+    expect([houses.length, periods.length, updatedAt, updatedBy?.displayName]).toEqual([4, 3, '2026-12-27T09:00:00Z', 'Marta R.']);
+    const [first, second] = houses;
+    await send('put', path, { ...values, priority: 'fill', houses: [{ propertyId: second.propertyId, priceFloor: 75, priceCeiling: null }] });
+    expect(await send('get', path)).toMatchObject({ priority: 'fill', targetOccupancyPercent: 70, houses: [first, { ...second, priceFloor: 75, priceCeiling: null }, houses[2], houses[3]], periods });
+  });
+
+  it('takes, changes and removes a period', async () => {
+    const fair = { name: 'Fiera TEST', from: '2027-03-01', to: '2027-03-05', demand: 'high', propertyIds: null };
+    const [created] = (await send('post', `${path}/periods`, fair)).periods;
+    expect(created).toMatchObject(fair);
+    expect((await send('put', `${path}/periods/${created.id}`, { ...fair, demand: 'low' })).periods[0]).toEqual({ ...created, demand: 'low' });
+    expect((await send('delete', `${path}/periods/${created.id}`)).periods).toHaveLength(3);
+    await expect(send('delete', `${path}/periods/${created.id}`)).rejects.toMatchObject({ response: { status: 404 } });
   });
 });
 
