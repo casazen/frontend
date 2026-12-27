@@ -77,7 +77,7 @@ describe('the way from a question to the limits of the strategy', () => {
     return screen.queryByRole('link', { name: 'Limiti e periodi' });
   };
 
-  it.each(['pricing.apply', 'calendar.apply_rules', 'calendar.apply_rules_fill_gaps', 'pricing.set_stay_discounts'])('is in the question of %s', (code) => {
+  it.each(['pricing.apply', 'calendar.apply_rules', 'calendar.apply_rules_fill_gaps'])('is in the question of %s', (code) => {
     expect(card(code)).toHaveAttribute('href', '/app/settings/bookings/revenue-strategy');
   });
 

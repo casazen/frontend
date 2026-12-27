@@ -50,7 +50,12 @@ function StrategyEditor({ strategy }: { strategy: RevenueStrategy }) {
     return t('settingsCenter.revenueStrategy.errors.range', { min: numberText(error.min, i18n.language), max: numberText(error.max, i18n.language) });
   };
   const invalid = Object.keys(errors).length > 0;
-  const save = () => update.mutate(strategyUpdate(draft, saved, strategy.houses), {
+  const updateOf = (latest: RevenueStrategy) => {
+    const now = strategyDraft(latest, i18n.language);
+    const written = Object.fromEntries(Object.entries(edits).filter(([key, value]) => key in now && value !== saved[key]));
+    return strategyUpdate({ ...now, ...written }, now, latest.houses);
+  };
+  const save = () => update.mutate(updateOf, {
     onSuccess: () => setEdits((current) => Object.fromEntries(Object.entries(current).filter(([key, value]) => value !== draft[key]))),
   });
 
