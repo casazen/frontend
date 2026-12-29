@@ -58,8 +58,12 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
     '@type': 'WebSite',
     '@id': `${origin}/#website`,
     inLanguage: 'it',
-    hasPart: [SEARCH_PATH, sitePageById('destinations').path, sitePageById('lake').path, sitePageById('about').path,
-      sitePageById('ticino').path, sitePageById('hostTools').path]
+    hasPart: [
+      sitePageById('aiPms').path, sitePageById('shortRent').path, sitePageById('channels').path,
+      sitePageById('longRent').path, sitePageById('features').path,
+      SEARCH_PATH, sitePageById('destinations').path, sitePageById('lake').path, sitePageById('about').path,
+      sitePageById('ticino').path, sitePageById('hostTools').path,
+    ]
       .map(path => ({ '@id': origin + path + '#page', url: origin + path })),
     alternateName: new URL(origin).hostname.replace(/^www\./, ''),
     name: 'CasaZen',
