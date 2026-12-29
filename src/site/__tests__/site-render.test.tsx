@@ -230,6 +230,23 @@ describe('public site render (SEO-VETRINA)', () => {
     }
   });
 
+  it.each(['it', 'en'] as const)('render_aiPms_linksTheAgencyExampleAndOffersVoluntaryFeedbackIn_%s', (lng) => {
+    const doc = new DOMParser().parseFromString(render('aiPms', LEGAL, lng), 'text/html');
+    const example = doc.getElementById('esempio-agenzia');
+    expect(example?.textContent).toContain(lng === 'it' ? 'dati di prova' : 'sample data');
+    expect(example?.textContent).toContain('255');
+    const features = new DOMParser().parseFromString(render('features', LEGAL, lng), 'text/html');
+    for (const id of ['operations', 'owners']) {
+      expect(example?.querySelector(`a[href="/funzionalita#${id}"]`)).not.toBeNull();
+      expect(features.getElementById(id)).not.toBeNull();
+    }
+    const feedback = doc.querySelector('#esperienza a')?.getAttribute('href');
+    const subject = lng === 'it' ? 'La mia esperienza con CasaZen PMS' : 'My experience with CasaZen PMS';
+    expect(feedback).toBe(`mailto:${LEGAL.email}?subject=${encodeURIComponent(subject)}`);
+    expect(doc.getElementById('esperienza')?.textContent).toContain(lng === 'it' ? 'consenso' : 'permission');
+    expect(render('aiPms', { ...LEGAL, email: null }, lng)).not.toContain('id="esperienza"');
+  });
+
   it('render_aiPms_keepsDeepLinksAndTenQuestionsWithoutAnotherStickyMenu', () => {
     for (const lng of ['it', 'en'] as const) {
       const doc = new DOMParser().parseFromString(render('aiPms', LEGAL, lng), 'text/html');

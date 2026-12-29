@@ -80,6 +80,25 @@ export function AiPmsPage({ legal }: { legal: SiteLegal }) {
         />
       </Section>
 
+      <Section id="esempio-agenzia" title={t('site.aiPms.example.title')} intro={t('site.aiPms.example.scenario')}>
+        <div className="max-w-[var(--cz-reading-width)] space-y-4 text-base leading-relaxed text-ink-600 sm:text-lg">
+          <h3 className="text-lg font-semibold text-ink-800">
+            <a className="underline underline-offset-4" href={`${sitePageById('features').path}#operations`}>
+              {t('site.aiPms.example.operations')}
+            </a>
+          </h3>
+          <p>{t('site.aiPms.example.departure')}</p>
+          <h3 className="text-lg font-semibold text-ink-800">
+            <a className="underline underline-offset-4" href={`${sitePageById('features').path}#owners`}>
+              {t('site.aiPms.example.owners')}
+            </a>
+          </h3>
+          <p>{t('site.aiPms.example.statement')}</p>
+          <p>{t('site.aiPms.example.plan')}</p>
+          <SecondaryLink href="#calcolatore">{t('site.aiPms.example.pricing')}</SecondaryLink>
+        </div>
+      </Section>
+
       <AiLimits subprocessorsHref={LEGAL_SUBPROCESSORS_PATH} />
 
       <PricingSection legal={legal} />
@@ -93,6 +112,18 @@ export function AiPmsPage({ legal }: { legal: SiteLegal }) {
 
       <Section id="invito" title={t('site.home.finalCta.title')} intro={t('site.home.finalCta.text')} tone="terra">
         <InviteCta legal={legal} />
+        {legal.email && (
+          <div id="esperienza" className="mt-10 border-t border-ink-700/10 pt-8">
+            <h3 className="text-lg font-semibold text-ink-800">{t('site.aiPms.example.feedback')}</h3>
+            <p className="mt-4 max-w-[var(--cz-reading-width)] text-base leading-relaxed text-ink-600">
+              {t('site.aiPms.example.call')}
+            </p>
+            <a className="mt-4 inline-block font-semibold text-ink-800 underline underline-offset-4"
+              href={`mailto:${legal.email}?subject=${encodeURIComponent(t('site.aiPms.example.subject'))}`}>
+              {t('site.aiPms.example.link')}
+            </a>
+          </div>
+        )}
         <nav aria-labelledby="approfondisci-title" className="mt-10 border-t border-ink-700/10 pt-8">
           <h3 id="approfondisci-title" className="text-lg font-semibold text-ink-800">
             {t('site.aiPms.moreTitle')}
