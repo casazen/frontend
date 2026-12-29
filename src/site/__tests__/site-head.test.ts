@@ -7,7 +7,6 @@ import type { SiteLegal } from '../site-config';
 
 const PROFILE_URLS = [
    'https://www.instagram.com/casazenpms/',
-  'https://www.linkedin.com/company/casazenpms/',
   'https://www.facebook.com/1571781939341242/',
 ];
 const NO_LEGAL: SiteLegal = { name: null, vatId: null, address: null, email: null };
