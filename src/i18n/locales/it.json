@@ -34417,8 +34417,8 @@
         "description": "Per chi affitta a lungo termine: contratti 4+4, 3+2 e transitori, canoni con Stripe, registrazione del contratto (RLI) con la tua delega e cedolare secca."
       },
       "aiPms": {
-        "title": "PMS AI: cos'è, come funziona e cosa automatizza | CasaZen",
-        "description": "Cos'è un PMS AI e cosa automatizza: risposte agli ospiti, pulizie, prezzi, annunci e adempimenti, con l'autonomia che scegli tu. Cosa non fa, e piani da {{price}} al mese."
+        "title": "CasaZen PMS AI per affitti brevi e lunghi in Italia",
+        "description": "CasaZen PMS per host e property manager, piani da {{price}} al mese più IVA. Confronta i costi per 3 o 10 appartamenti, con AI facoltativa."
       },
       "channels": {
         "title": "Channel manager per case vacanze e affitti brevi | CasaZen",
@@ -35368,9 +35368,9 @@
       "allIn": "Totale mensile con AI e SDI · 1 partita IVA"
     },
     "aiPms": {
-      "eyebrow": "PMS AI",
+      "eyebrow": "CasaZen PMS",
       "title": "PMS AI per affitti brevi e lunghi",
-      "intro": "CasaZen è il PMS con intelligenza artificiale per host, property manager e agenzie in Italia: immobili, prenotazioni, calendari, sito di prenotazione e fornitori in un unico gestionale, con un'AI che risponde agli ospiti, organizza le pulizie, scrive annunci e campagne, propone i prezzi e porta avanti gli adempimenti.",
+      "intro": "CasaZen è il PMS per host e property manager in Italia. Nello stesso gestionale segui le prenotazioni dirette e dai portali, i contratti di affitto a lungo termine e i rendiconti per i proprietari. Con il modulo AI puoi approvare le risposte agli ospiti e attivare un agente che organizza le pulizie al check-out.",
       "whatTitle": "Che cos'è un PMS con AI",
       "what1": "Un PMS (property management system) è il gestionale dove tieni immobili, prenotazioni, ospiti, calendari e pagamenti. Un PMS AI fa un passo in più: non si limita a conservare i dati, li usa per lavorare al posto tuo.",
       "what2": "In CasaZen l'intelligenza artificiale legge i messaggi e prepara le risposte, sceglie quali azioni eseguire a ogni arrivo e partenza, scrive testi e campagne e propone i prezzi. Tutto dentro lo stesso gestionale, con i dati che CasaZen ha già: niente copia e incolla da un programma all'altro.",
@@ -35389,8 +35389,8 @@
       "after4": "Chiedi a CasaZen a parole e ci arrivi subito.",
       "faqTitle": "Domande sul PMS AI",
       "faqIntro": "Cosa fa l'AI di CasaZen, cosa no e quanto costa.",
-      "q1": "Che cos'è un PMS AI?",
-      "a1": "È un gestionale per affitti (property management system) che usa l'intelligenza artificiale per svolgere parte del lavoro: preparare le risposte agli ospiti, organizzare le pulizie, scrivere annunci e campagne, proporre i prezzi. CasaZen è un PMS AI per affitti brevi e lunghi in Italia.",
+      "q1": "Che cos’è CasaZen PMS? Posso gestire affitti brevi e lunghi insieme?",
+      "a1": "CasaZen è un PMS (Property Management System) con AI facoltativa. Se affitti due case ai turisti e una con contratto 4+4, puoi seguire prenotazioni e arrivi delle prime due e controllare canoni e scadenze della terza nello stesso gestionale. I collegamenti con i portali richiedono l’attivazione del channel manager.",
       "q2": "Cosa fa da sola l'AI di CasaZen?",
       "a2": "Gli agenti AI che attivi lavorano da soli sugli eventi dei soggiorni: per esempio organizzano la pulizia dopo il check-out o mandano le istruzioni prima dell'arrivo, con i tuoi modelli di messaggio. Le risposte agli ospiti, le campagne e le risposte alle recensioni restano bozze finché non le approvi.",
       "q3": "L'AI risponde agli ospiti senza di me?",
@@ -35399,10 +35399,10 @@
       "a4": "L'assistente scrive in italiano, inglese, francese, spagnolo e tedesco, i testi dell'annuncio arrivano fino a 14 lingue e la traduzione ti fa leggere ogni messaggio nella tua lingua.",
       "q5": "Come vengono trattati i dati degli ospiti?",
       "a5": "Prima di chiedere all'AI, CasaZen toglie i dati personali che non servono, e codici di accesso e Wi-Fi non passano mai dall'AI. Al check-in il documento viene letto con l'AI solo se l'ospite acconsente. I fornitori dei servizi sono elencati nella pagina dei sub-responsabili.",
-      "q6": "Quanto costa?",
-      "a6": "Host Base parte da {{price}} al mese. Agency Base costa 14 € per appartamento attivo al mese. IVA esclusa.",
-      "q7": "Il modulo AI è incluso nel prezzo?",
-      "a7": "L’AI è facoltativa per Host e Agency. Costa 9 € al mese per organizzazione con 2 milioni di token.",
+      "q6": "Quanto costa CasaZen per tre case vacanze di proprietà?",
+      "a6": "Host Base costa {{hostTotal}} al mese per tre case, con {{price}} per la prima e {{extraHome}} per ogni altra. Include il sito per le prenotazioni dirette. Con {{aiPrice}} in più per organizzazione puoi usare il modulo AI per preparare le risposte agli ospiti. Le controlli tu prima dell’invio. Il totale con AI è {{hostWithAi}} al mese, IVA esclusa. Per gli incassi online si applicano le tariffe di Stripe.",
+      "q7": "Gestisco 10 appartamenti per conto terzi. Quanto costa il PMS con rendiconti e programmazione delle pulizie?",
+      "a7": "Agency Base include il portale proprietari e i rendiconti mensili per immobile. Con 10 appartamenti attivi a {{agencyUnit}} ciascuno spendi {{agencyTotal}} al mese. Per programmare le pulizie al check-out puoi aggiungere il modulo AI facoltativo a {{aiPrice}} al mese per organizzazione, con {{aiTokens}} milioni di token. Il canone con AI è {{agencyWithAi}} al mese, IVA esclusa. Il lavoro dell’impresa di pulizie resta a parte.",
       "q8": "Posso provare un agente prima di attivarlo?",
       "a8": "Sì: in modalità di prova vedi cosa farebbe su una prenotazione vera, senza che parta nulla. Poi lo attivi, e ogni esecuzione finisce nel registro.",
       "q9": "Che differenza c'è tra un agente e l'assistente dei messaggi?",

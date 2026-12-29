@@ -53,7 +53,6 @@ describe('public site render (SEO-VETRINA)', () => {
     const links = doc.querySelectorAll<HTMLAnchorElement>(`footer nav[aria-label="${label}"] a`);
     expect(Array.from(links, link => [link.textContent, link.href])).toEqual([
       ['Instagram', 'https://www.instagram.com/casazenpms/'],
-      ['LinkedIn', 'https://www.linkedin.com/company/casazenpms/'],
       ['Facebook', 'https://www.facebook.com/1571781939341242/'],
     ]);
   });
