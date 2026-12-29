@@ -35369,6 +35369,20 @@
     },
     "aiPms": {
       "eyebrow": "CasaZen PMS",
+      "example": {
+        "title": "How to manage a check-out and prepare an owner statement",
+        "scenario": "Example with sample data. You manage ten apartments for other owners. In apartment 4, one guest leaves at 10 am and the next arrives at 3 pm. Under your management agreement, the owner covers the €45 cleaning fee.",
+        "operations": "Cleaning at check-out",
+        "departure": "The optional AI module lets you activate an agent to schedule cleaning at check-out. Track the request and confirm with the cleaner that the apartment will be ready by 3 pm.",
+        "owners": "Monthly owner statement",
+        "statement": "At the end of the month, prepare the statement for apartment 4. If cleaning is the only deduction from €300 in receipts, the owner gets €255. Check that the €45 appears only once before sharing the document in the owner portal.",
+        "plan": "Agency Base includes owner statements and the owner portal. The AI module is optional. You pay the cleaning company separately.",
+        "pricing": "Calculate your PMS subscription",
+        "feedback": "Already using CasaZen PMS for work?",
+        "call": "Tell us about a specific experience, including anything that went wrong. Leave out names, documents and guest details. We’ll ask for your permission before publishing your review or a case study.",
+        "link": "Share your experience with CasaZen",
+        "subject": "My experience with CasaZen PMS"
+      },
       "title": "AI PMS for short and long-term rentals",
       "intro": "CasaZen is a property management system for hosts and property managers in Italy. Manage short and long-term rentals, channel bookings, direct bookings, leases and owner statements in one place. With the optional AI module, you can review guest replies before sending them and enable an agent to schedule cleaning at check-out.",
       "whatTitle": "What is an AI PMS",

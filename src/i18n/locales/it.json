@@ -35369,6 +35369,20 @@
     },
     "aiPms": {
       "eyebrow": "CasaZen PMS",
+      "example": {
+        "title": "Come gestire un check-out e il rendiconto del proprietario",
+        "scenario": "Esempio con dati di prova. Gestisci dieci appartamenti per conto terzi. Nell’appartamento 4 un ospite parte alle 10 e il prossimo arriva alle 15. La pulizia costa 45 € e, secondo il mandato, è a carico del proprietario.",
+        "operations": "Pulizie al check-out",
+        "departure": "Con il modulo AI puoi attivare l’agente che programma la pulizia alla partenza. Controlla lo stato della richiesta e verifica con l’impresa che la casa sia pronta entro le 15.",
+        "owners": "Rendiconto mensile",
+        "statement": "A fine mese prepara il rendiconto dell’appartamento 4. Se dall’incasso di 300 € devi sottrarre solo la pulizia, al proprietario spettano 255 €. Verifica che i 45 € compaiano una sola volta prima di condividere il documento nel portale proprietari.",
+        "plan": "Il piano Agency Base comprende rendiconti e portale proprietari. Il modulo AI è facoltativo. Il compenso dell’impresa è una spesa separata.",
+        "pricing": "Calcola il canone del PMS",
+        "feedback": "Usi già CasaZen PMS per lavoro?",
+        "call": "Raccontaci un episodio concreto, anche se qualcosa è andato storto. Ometti nomi, documenti e dati degli ospiti. Prima di pubblicare la tua recensione o un caso studio ti chiederemo il consenso.",
+        "link": "Racconta la tua esperienza a CasaZen",
+        "subject": "La mia esperienza con CasaZen PMS"
+      },
       "title": "PMS AI per affitti brevi e lunghi",
       "intro": "CasaZen è il PMS per host e property manager in Italia. Nello stesso gestionale segui le prenotazioni dirette e dai portali, i contratti di affitto a lungo termine e i rendiconti per i proprietari. Con il modulo AI puoi approvare le risposte agli ospiti e attivare un agente che organizza le pulizie al check-out.",
       "whatTitle": "Che cos'è un PMS con AI",
