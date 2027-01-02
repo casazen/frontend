@@ -52,7 +52,7 @@ const HOST = ['booking.read', 'booking.write'];
 const DRAFTER = [...HOST, 'property.read', 'property.write', 'guestportal.manage', 'org.billing.admin'];
 const ASK_FLAGS: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS, guestPortal: true, askActions: true };
 
-function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS, aiAccess = true) {
+function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS, aiAccess = true, area: 'short-rent' | 'account' = 'short-rent') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const tree = (orgId: string, allowed: string[]) => (
@@ -61,10 +61,10 @@ function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = D
       <MemoryRouter initialEntries={[path]}>
         <WorkspaceContext.Provider
           value={{
-            activeContext: 'short-rent',
+            activeContext: area,
             contexts: [
               {
-                contextKey: 'short-rent',
+                contextKey: area,
                 displayName: 'Host',
                 roleKey: 'host',
                 defaultRoute: path,
@@ -77,7 +77,7 @@ function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = D
             getDefaultRoute: () => path,
           }}
         >
-          <AskProvider area="short-rent" orgId={orgId} orgName={orgId} userId="user">
+          <AskProvider area={area} orgId={orgId} orgName={orgId} userId="user">
             <AskCasaZenButton />
             <AskArrivalsButton />
             <AskArrivalInstructionsButton propertyId="p1" />
@@ -552,8 +552,43 @@ describe('work handed over from Ask', () => {
     const BUILDER: FeatureFlags = { ...CARDS, routineProposals: true, agentEngine: true, agentBuilder: true };
     const OPERATOR = [...DRAFTER, 'agents.read', 'agents.write'];
     beforeEach(() => {
+      window.sessionStorage.clear();
       useBuilderStore.setState({ conversations: {} });
       vi.mocked(ApiClient.post).mockResolvedValue(ASKS_WHO);
+    });
+
+    it('offers accessible account pages and lets the person edit an example before sending', async () => {
+      view('/app/account/billing', 'A', [...OPERATOR, 'org.members.manage'], { ...BUILDER, unifiedNavigation: true }, true, 'account');
+      fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
+      const field = await screen.findByLabelText('La tua domanda');
+      expect(screen.getByRole('link', { name: i18n.t('ask.billingDetails') })).toHaveAttribute('href', '/app/account/billing/details');
+      expect(screen.getByRole('link', { name: i18n.t('ask.invite') })).toHaveAttribute('href', '/app/account/people/invite');
+      expect(screen.getByRole('link', { name: i18n.t('ask.plan') })).toHaveAttribute('href', '/app/account/billing/plan');
+      fireEvent.click(screen.getByTestId('ask-job-example'));
+      expect(field).toHaveFocus();
+      expect(field).toHaveValue(i18n.t('ask.exampleJob'));
+      expect(ApiClient.post).not.toHaveBeenCalled();
+      const text = 'Avvisami di ogni pagamento rifiutato';
+      fireEvent.change(field, { target: { value: text } });
+      fireEvent.click(screen.getByRole('button', { name: 'Chiedi' }));
+      await screen.findByTestId('ask-builder');
+      expect(vi.mocked(ApiClient.post).mock.calls[0][1]).toEqual({ text });
+    });
+
+    it('opens the original job chooser without submitting an example', async () => {
+      view('/app/short-rent', 'A', OPERATOR, BUILDER);
+      fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Altri lavori' }));
+      expect(await screen.findByTestId('agent-builder-write')).toBeInTheDocument();
+      expect(ApiClient.post).not.toHaveBeenCalled();
+    });
+
+    it('keeps restricted billing and invitation links out of the account panel', async () => {
+      view('/app/account', 'A', HOST, { ...BUILDER, unifiedNavigation: true }, true, 'account');
+      fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
+      await screen.findByLabelText('La tua domanda');
+      expect(screen.queryByText(i18n.t('ask.account'))).not.toBeInTheDocument();
+      expect(screen.queryByTestId('ask-hand-over-words')).not.toBeInTheDocument();
     });
 
     it('builds the flow in the same panel, from the words already written', async () => {

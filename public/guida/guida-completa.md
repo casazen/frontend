@@ -793,7 +793,7 @@ Alternativa: «Richiedi una nuova foto» o «Rifiuta il check-in» (chiude il ch
 
 #### Chiedere a CasaZen
 
-1. Premi «Chiedi a CasaZen» in alto, accanto a «Cerca».
+1. Premi «Chiedi a CasaZen» in alto, accanto a «Cerca». In Amministrazione trovi i collegamenti ai dati di fatturazione, agli inviti e al piano se il tuo profilo può aprirli.
 2. Scrivi cosa vuoi fare («come imposto le istruzioni di arrivo?»), una pagina («impostazioni») o una prenotazione («prenotazione Rossi») e premi «Chiedi».
 3. Leggi la risposta e premi il pulsante che ti porta al punto giusto.
 Trovare i check-in incompleti di oggi
@@ -3234,7 +3234,7 @@ Risultato: hai la pagina o il file che avevi chiesto. CasaZen non manda il repor
 #### Affidare un lavoro a CasaZen
 
 Ti serve: «Affida un lavoro» attivo per la tua organizzazione.
-1. In «Agenti AI» premi «Affida un lavoro», oppure apri «Chiedi a CasaZen» e scegli «Affida un lavoro».
+1. In «Agenti AI» premi «Affida un lavoro», oppure apri «Chiedi a CasaZen» e scegli «Altri lavori» sotto «Affida un lavoro». Puoi anche toccare l’esempio di automazione, modificare il testo e inviarlo.
 2. Scegli un esempio o premi «Scrivi con parole tue», descrivi il lavoro e premi «Continua».
 3. Rispondi alle domande.
 4. Controlla i passi. Per cambiarli premi «Modifica» e scrivi che cosa vuoi. Poi premi «Prova».

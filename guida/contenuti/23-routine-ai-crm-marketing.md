@@ -314,7 +314,7 @@ Il registro mostra le ultime esecuzioni.
 
 ### Affidare un lavoro a CasaZen
 **Ti serve:** «Affida un lavoro» attivo per la tua organizzazione.
-1. In «Agenti AI» premi «Affida un lavoro», oppure apri «Chiedi a CasaZen» e scegli «Affida un lavoro».
+1. In «Agenti AI» premi «Affida un lavoro», oppure apri «Chiedi a CasaZen» e scegli «Altri lavori» sotto «Affida un lavoro». Puoi anche toccare l’esempio di automazione, modificare il testo e inviarlo.
 2. Scegli un esempio o premi «Scrivi con parole tue», descrivi il lavoro e premi «Continua».
 3. Rispondi alle domande.
 4. Controlla i passi. Per cambiarli premi «Modifica» e scrivi che cosa vuoi. Poi premi «Prova».
