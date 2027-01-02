@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarCheck, MessageCircleQuestion, PenLine, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUp, CalendarCheck, ChevronRight, CreditCard, ListChecks, MessageCircleQuestion, PenLine, ReceiptText, RefreshCw, ShieldCheck, Sparkles, UserRoundPlus, Workflow } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+
 import { getArea } from '@/config/areas';
 import { isDemoMode } from '@/config/demo.config';
 import type { AppContextKey } from '@/config/route-manifest';
@@ -23,7 +23,7 @@ import { asksForIncompleteArrivals } from './arrivals-capability';
 import type { AskRequest } from './ask-context';
 import type { DraftGates } from './draft-kinds';
 import { ArrivalsResult } from './arrivals-result';
-import { availableTopics, resolveAsk, type AskAnswer } from './navigation';
+import { availableTopics, canOpenPage, resolveAsk, type AskAnswer } from './navigation';
 import { TopicAnswer } from './topic-answer';
 import { topicById, type AskTopic } from './topics';
 
@@ -48,6 +48,12 @@ type View =
   | { kind: 'builder' }
   | { kind: 'topic'; topic: AskTopic; propertyId: string | null; autoDraft: boolean }
   | { kind: 'answer'; answer: AskAnswer };
+
+const ACCOUNT_LINKS = [
+  { path: '/app/account/billing/details', label: 'ask.billingDetails', icon: ReceiptText },
+  { path: '/app/account/people/invite', label: 'ask.invite', icon: UserRoundPlus },
+  { path: '/app/account/billing/plan', label: 'ask.plan', icon: CreditCard },
+] as const;
 
 const EXAMPLES = [
   { topic: 'arrival-instructions', key: 'ask.examples.arrival' },
@@ -117,6 +123,8 @@ export default function AskPanel({
   const initialQuestion = request.intent === 'search' ? request.question : undefined;
   const [view, setView] = useState<View>(() => initialView(request, propertyId));
   const [term, setTerm] = useState(initialQuestion ?? '');
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [job, setJob] = useState(false);
   const navigated = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
   const context = useCommandContext(area);
@@ -227,6 +235,8 @@ export default function AskPanel({
         : null;
   const queryLabel = [orgName, t(getArea(area).nameKey), detail].filter(Boolean).join(' · ');
   const topics = new Set(availableTopics(context).map((topic) => topic.id));
+  const shortcuts = area === 'account' ? ACCOUNT_LINKS.filter(({ path }) => canOpenPage(path, context)) : [];
+  const tasks = area === 'short-rent' && canOpenPage('/app/short-rent/activities', context);
   const proposals = PROPOSED.filter((kind) => isOffered(offers[kind]));
   const examples = EXAMPLES.filter((example) => topics.has(example.topic));
 
@@ -239,7 +249,8 @@ export default function AskPanel({
     >
       <DialogContent
         className={cn(
-          'max-h-[82dvh] overflow-y-auto overscroll-contain sm:max-w-2xl',
+          'max-h-[82dvh] overflow-y-auto overscroll-contain sm:max-w-2xl max-sm:px-5',
+          view.kind === 'idle' && 'sm:max-w-[520px]',
           mobilePrimary &&
             'max-sm:bottom-[calc(var(--bottom-nav-height)+var(--mobile-primary-height)+env(safe-area-inset-bottom))] max-sm:max-h-[60dvh]',
         )}
@@ -252,15 +263,15 @@ export default function AskPanel({
           if (!navigated.current && opener.isConnected) opener.focus({ preventScroll: true });
         }}
       >
-        <DialogHeader className="rounded-xl bg-primary-soft px-4 py-4 pr-8 text-left">
-          <DialogTitle ref={title} tabIndex={-1} className="flex items-center gap-3 text-xl tracking-tight outline-none">
-            <Sparkles className="size-9 rounded-lg bg-card p-2 text-primary-text" aria-hidden="true" />
-            {t('ask.title')}
-          </DialogTitle>
-          <DialogDescription className="break-words text-primary-text">
-            {queryLabel}
-            {isDemoMode && <> · {t('ask.demo')}</>}
-          </DialogDescription>
+        <DialogHeader className="flex-row items-center gap-3 space-y-0 pr-9 text-left">
+          <Sparkles className="size-11 shrink-0 rounded-2xl bg-primary-soft p-2.5 text-primary-text" aria-hidden="true" />
+          <div className="min-w-0">
+            <DialogTitle ref={title} tabIndex={-1} className="text-xl tracking-tight outline-none">{t('ask.title')}</DialogTitle>
+            <DialogDescription className="mt-0.5 text-[13px] wrap-anywhere">
+              {queryLabel}
+              {isDemoMode && <> · {t('ask.demo')}</>}
+            </DialogDescription>
+          </div>
         </DialogHeader>
         {view.kind === 'builder' && (
           <Suspense fallback={<p role="status" className="text-sm font-medium">{t('ask.resolving')}</p>}>
@@ -272,24 +283,35 @@ export default function AskPanel({
           className="space-y-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (term.trim()) void ask(term);
+            if (!term.trim()) return;
+            if (job && builder && !requestOpen()) void handOverInWords(term.trim());
+            else void ask(term);
           }}
         >
-          <label htmlFor={id} className="text-sm font-medium">
-            {t('ask.field')}
-          </label>
-          <div className="flex items-center gap-2">
-            <Input
+          <label htmlFor={id} className="sr-only">{t('ask.field')}</label>
+          <div className="flex items-end gap-2 rounded-2xl border border-primary/35 bg-card p-3 shadow-sm focus-within:ring-2 focus-within:ring-primary">
+            <textarea
               id={id}
+              ref={field}
+              rows={2}
               autoComplete="off"
               maxLength={talks || builder ? TURN_LENGTH : QUESTION_LENGTH}
               value={term}
-              onChange={(event) => setTerm(event.target.value)}
-              placeholder={t(talks ? 'automation.ask.talk' : automates ? 'automation.ask.placeholder' : 'ask.placeholder')}
-              className="min-w-0 flex-1"
+              onChange={(event) => {
+                setTerm(event.target.value);
+                if (!event.target.value.trim()) setJob(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
+              placeholder={t('ask.prompt')}
+              className="min-w-0 flex-1 resize-none bg-transparent px-1 text-base outline-none placeholder:text-muted-foreground"
             />
-            <Button type="submit" disabled={!term.trim()} aria-label={t('ask.submit')}>
-              <ArrowRight className="size-4" aria-hidden="true" />
+            <Button type="submit" className="size-11 shrink-0 rounded-full p-0" disabled={!term.trim()} aria-label={t('ask.submit')}>
+              <ArrowUp className="size-5" aria-hidden="true" />
             </Button>
           </div>
         </form>
@@ -361,13 +383,58 @@ export default function AskPanel({
 
         {(view.kind === 'idle' || view.kind === 'answer') && (
           <div className="space-y-2">
-            {view.kind === 'idle' && <p className="text-sm text-muted-foreground">{t(automates ? 'automation.ask.hint' : 'ask.searchHint')}</p>}
+            {view.kind === 'idle' && builder && (
+              <section className="space-y-2 pb-3" data-testid="ask-hand-over">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-sans text-base font-semibold tracking-normal">{t('agents.handOver')}</h3>
+                  <button type="button" className="min-h-11 text-sm font-medium text-primary-text hover:underline" onClick={() => setView({ kind: 'builder' })}>{t('ask.moreJobs')}</button>
+                </div>
+                <button type="button" data-testid="ask-hand-over-words" onClick={() => {
+                  if (requestOpen()) setView({ kind: 'builder' });
+                  else if (term.trim()) void handOverInWords(term.trim());
+                  else {
+                    setJob(true);
+                    setTerm(t('ask.exampleJob'));
+                    field.current?.focus();
+                  }
+                }} className="flex w-full items-center gap-3 rounded-2xl bg-primary-soft p-4 text-left text-primary-text transition-colors hover:bg-primary/15">
+                  <Workflow aria-hidden="true" className="size-11 shrink-0 rounded-xl bg-card p-2.5" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{t(term.trim() ? 'automation.ask.yours' : 'ask.create')}</span>
+                    <span className="mt-1 block text-sm">{term.trim() ? t('ask.prepare') : t('ask.exampleJob')}</span>
+                  </span>
+                  <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+                </button>
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="size-4 shrink-0" aria-hidden="true" />{t('ask.checkFirst')}</p>
+              </section>
+            )}
+            {view.kind === 'idle' && shortcuts.length > 0 && (
+              <section>
+                <h3 className="font-sans text-base font-semibold tracking-normal">{t('ask.account')}</h3>
+                {shortcuts.map(({ path, label, icon: Icon }) => (
+                  <Link key={path} to={path} onClick={sourceChosen} className="flex min-h-14 items-center gap-3 border-b px-1 py-3 text-sm font-medium hover:text-primary-text">
+                    <Icon className="size-5 shrink-0 text-primary-text" aria-hidden="true" />
+                    {t(label)}
+                    <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                ))}
+              </section>
+            )}
+            {view.kind === 'idle' && tasks && (
+              <Button type="button" variant="soft" className="h-auto min-h-11 w-full justify-start whitespace-normal text-left" onClick={() => {
+                setJob(false);
+                setTerm(t('ask.tasks'));
+                void ask(t('ask.tasks'));
+              }}><ListChecks aria-hidden="true" />{t('ask.tasks')}</Button>
+            )}
+            {view.kind === 'idle' && !builder && !automates && !tasks && !canReadArrivals && !shortcuts.length && <p className="text-sm text-muted-foreground">{t('ask.searchHint')}</p>}
             {canReadArrivals && (
               <Button
                 type="button"
                 variant="soft"
                 className="min-h-11 h-auto w-full justify-start whitespace-normal text-left"
                 onClick={() => {
+                  setJob(false);
                   setTerm(t('ask.question'));
                   void ask(t('ask.question'));
                 }}
@@ -376,30 +443,33 @@ export default function AskPanel({
                 {t('ask.question')}
               </Button>
             )}
-            {view.kind === 'idle' && ((automates && proposals.length > 0) || builder) && (
-              <section className="space-y-2 pt-2" data-testid="ask-hand-over">
+            {view.kind === 'idle' && automates && proposals.length > 0 && (
+              <section className="space-y-2 pt-2" data-testid={builder ? undefined : 'ask-hand-over'}>
                 <h3 className="text-sm font-semibold">{t('automation.ask.section')}</h3>
                 {automates && proposals.map((kind) => <AutomationButton key={kind} kind={kind} onClick={() => handOver(kind)} />)}
-                {builder && <HandOverButton hint={t('agents.builder.ownWords')} onClick={() => setView({ kind: 'builder' })} />}
               </section>
             )}
             {view.kind === 'answer' && builder && term.trim() && <HandOverButton hint={t('automation.ask.yours')} onClick={() => void handOverInWords(term.trim())} />}
-            {examples.map((example) => (
-              <Button
-                key={example.topic}
-                type="button"
-                variant="outline"
-                className="min-h-11 h-auto w-full justify-start whitespace-normal text-left"
-                onClick={() => {
-                  const topic = topicById(example.topic);
-                  setTerm(t(example.key));
-                  if (topic) setView({ kind: 'topic', topic, propertyId, autoDraft: false });
-                }}
-              >
-                <MessageCircleQuestion aria-hidden="true" className="size-5 shrink-0" />
-                {t(example.key)}
-              </Button>
-            ))}
+            {examples.length > 0 && <details className="space-y-2">
+              <summary className="cursor-pointer py-3 text-sm font-semibold text-primary-text">{t('ask.guideQuestions')}</summary>
+              {examples.map((example) => (
+                <Button
+                  key={example.topic}
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 h-auto w-full justify-start whitespace-normal text-left"
+                  onClick={() => {
+                    const topic = topicById(example.topic);
+                    setJob(false);
+                    setTerm(t(example.key));
+                    if (topic) setView({ kind: 'topic', topic, propertyId, autoDraft: false });
+                  }}
+                >
+                  <MessageCircleQuestion aria-hidden="true" className="size-5 shrink-0" />
+                  {t(example.key)}
+                </Button>
+              ))}
+            </details>}
           </div>
         )}
       </DialogContent>

@@ -68,7 +68,7 @@ function topicAnswer(topic: AskTopic): Answer {
   return { links: [], topic: topic.id };
 }
 
-function canOpenPage(path: string, context: CommandContext): boolean {
+export function canOpenPage(path: string, context: CommandContext): boolean {
   const entry = getManifestEntry(path);
   return Boolean(entry && hasEntryPermission(entry, context.hasPermission) && isEntryFeatureEnabled(entry, context.flags) && context.canOpenPath?.(path) !== false);
 }

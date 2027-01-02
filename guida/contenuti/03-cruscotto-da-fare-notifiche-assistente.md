@@ -353,7 +353,7 @@ Alternativa: «Richiedi una nuova foto» o «Rifiuta il check-in» (chiude il ch
 3. Premi «Ignora» solo se l'avviso non ti serve.
 
 ### Chiedere a CasaZen
-1. Premi «Chiedi a CasaZen» in alto, accanto a «Cerca».
+1. Premi «Chiedi a CasaZen» in alto, accanto a «Cerca». In Amministrazione trovi i collegamenti ai dati di fatturazione, agli inviti e al piano se il tuo profilo può aprirli.
 2. Scrivi cosa vuoi fare («come imposto le istruzioni di arrivo?»), una pagina («impostazioni») o una prenotazione («prenotazione Rossi») e premi «Chiedi».
 3. Leggi la risposta e premi il pulsante che ti porta al punto giusto.
 
