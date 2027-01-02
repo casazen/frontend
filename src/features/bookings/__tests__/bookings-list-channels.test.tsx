@@ -410,14 +410,24 @@ describe('booking list with the booking workspace', () => {
     cell(true, 'dates', row);
     expect(screen.getByTestId('booking-row-stay')).toHaveTextContent('4 notti · 2 ospiti');
     cleanup();
-    cell(true, 'checkIn', row);
-    expect(screen.getByText('1 ott 2027')).toBeInTheDocument();
-    cleanup();
     cell(true, 'payment', row);
     expect(screen.getByTestId('booking-row-payment')).toHaveTextContent('Incassato in parte');
     cleanup();
     cell(true, 'total', row);
     expect(screen.queryByText('Incassato in parte')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['2026-12-20', '1 ott 2027'],
+    ['2027-01-02', '1 ott'],
+  ])('shows the arrival year only for a different year on %s', (today, expected) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(today + 'T12:00:00Z') });
+    try {
+      cell(true, 'checkIn', item({}));
+      expect(screen.getByText(expected)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps the phone cards as they are: they do not follow the columns', () => {
