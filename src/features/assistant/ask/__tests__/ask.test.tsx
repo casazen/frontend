@@ -552,6 +552,7 @@ describe('work handed over from Ask', () => {
     const BUILDER: FeatureFlags = { ...CARDS, routineProposals: true, agentEngine: true, agentBuilder: true };
     const OPERATOR = [...DRAFTER, 'agents.read', 'agents.write'];
     beforeEach(() => {
+      window.sessionStorage.clear();
       useBuilderStore.setState({ conversations: {} });
       vi.mocked(ApiClient.post).mockResolvedValue(ASKS_WHO);
     });
@@ -563,7 +564,7 @@ describe('work handed over from Ask', () => {
       expect(screen.getByRole('link', { name: i18n.t('ask.billingDetails') })).toHaveAttribute('href', '/app/account/billing/details');
       expect(screen.getByRole('link', { name: i18n.t('ask.invite') })).toHaveAttribute('href', '/app/account/people/invite');
       expect(screen.getByRole('link', { name: i18n.t('ask.plan') })).toHaveAttribute('href', '/app/account/billing/plan');
-      fireEvent.click(screen.getByTestId('ask-hand-over-words'));
+      fireEvent.click(screen.getByTestId('ask-job-example'));
       expect(field).toHaveFocus();
       expect(field).toHaveValue(i18n.t('ask.exampleJob'));
       expect(ApiClient.post).not.toHaveBeenCalled();
@@ -572,6 +573,14 @@ describe('work handed over from Ask', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Chiedi' }));
       await screen.findByTestId('ask-builder');
       expect(vi.mocked(ApiClient.post).mock.calls[0][1]).toEqual({ text });
+    });
+
+    it('opens the original job chooser without submitting an example', async () => {
+      view('/app/short-rent', 'A', OPERATOR, BUILDER);
+      fireEvent.click(screen.getByRole('button', { name: /Chiedi a CasaZen/ }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Altri lavori' }));
+      expect(await screen.findByTestId('agent-builder-write')).toBeInTheDocument();
+      expect(ApiClient.post).not.toHaveBeenCalled();
     });
 
     it('keeps restricted billing and invitation links out of the account panel', async () => {

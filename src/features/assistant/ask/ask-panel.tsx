@@ -284,8 +284,10 @@ export default function AskPanel({
           onSubmit={(event) => {
             event.preventDefault();
             if (!term.trim()) return;
-            if (job && builder && !requestOpen()) void handOverInWords(term.trim());
-            else void ask(term);
+            if (job && builder && !requestOpen()) {
+              setJob(false);
+              void handOverInWords(term.trim());
+            } else void ask(term);
           }}
         >
           <label htmlFor={id} className="sr-only">{t('ask.field')}</label>
@@ -387,9 +389,9 @@ export default function AskPanel({
               <section className="space-y-2 pb-3" data-testid="ask-hand-over">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-sans text-base font-semibold tracking-normal">{t('agents.handOver')}</h3>
-                  <button type="button" className="min-h-11 text-sm font-medium text-primary-text hover:underline" onClick={() => setView({ kind: 'builder' })}>{t('ask.moreJobs')}</button>
+                  <button type="button" data-testid="ask-hand-over-words" className="min-h-11 text-sm font-medium text-primary-text hover:underline" onClick={() => setView({ kind: 'builder' })}>{t('ask.moreJobs')}</button>
                 </div>
-                <button type="button" data-testid="ask-hand-over-words" onClick={() => {
+                <button type="button" data-testid="ask-job-example" onClick={() => {
                   if (requestOpen()) setView({ kind: 'builder' });
                   else if (term.trim()) void handOverInWords(term.trim());
                   else {
